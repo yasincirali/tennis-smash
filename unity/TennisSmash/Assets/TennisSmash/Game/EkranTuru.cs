@@ -44,7 +44,10 @@ namespace TennisSmash.Game
             yield return null; root = FindFirstObjectByType<GameRoot>(); Debug.Log("EkranTuru GameRoot " + (root != null));
             if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
             GameRoot.Bot = Bot;
-            yield return Bekle(.6f); yield return Cek("01_acilis");
+            yield return Bekle(.6f); yield return Cek("00_acilis_perdesi");
+            Screen.SetResolution(768, 1024, false); yield return Bekle(1f); yield return Cek("00_acilis_perdesi_ipad");
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            root.AcilisKapat(); yield return Bekle(.6f); yield return Cek("01_acilis");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVurus == Vurus.Servis, 20); yield return Cek("02_servis");
             yield return Kadar(() => root.Mac.zamanK < .6f, 40); yield return Cek("03_agir_cekim_pencere");
             benVurdu = false; yield return Kadar(() => benVurdu, 40); yield return null; yield return null; yield return Cek("04_vurusum");

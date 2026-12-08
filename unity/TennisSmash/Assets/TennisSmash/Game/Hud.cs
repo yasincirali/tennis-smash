@@ -34,7 +34,7 @@ namespace TennisSmash.Game
             return h;
         }
 
-        static PanelSettings Panel()
+        internal static PanelSettings Panel()
         {
             var p = Resources.Load<PanelSettings>("ui/PanelSettings"); if (p == null) { p = ScriptableObject.CreateInstance<PanelSettings>(); p.name = "hud_panel"; }
             p.scaleMode = PanelScaleMode.ConstantPixelSize; p.scale = 1f;   // ölçü pikselde; pt dönüşümü Pt() ile
@@ -42,7 +42,7 @@ namespace TennisSmash.Game
             return p;
         }
 
-        static float Pt(float pt) { float d = Screen.dpi; return d > 1f ? pt * d / 163f : pt * Screen.height / 852f; }
+        internal static float Pt(float pt) { float d = Screen.dpi; return d > 1f ? pt * d / 163f : pt * Screen.height / 852f; }
 
         static Label Yazi(float pt, FontStyle fs = FontStyle.Normal)
         {

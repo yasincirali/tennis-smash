@@ -1,0 +1,22 @@
+// Marka görsellerinin içe aktarma ayarı (2026-12-08). Neden kodda: .meta dosyaları depoda yok (Birdie düzeni), Unity
+// varsayılanı NPOT dokuyu 2'nin kuvvetine çeker (1290×2796 → 1024×2048: oran bozulur) ve 2048'e küçültür.
+// Simge: sıkıştırmasız 1024, alfa yok (App Store 1024'lük simgede alfa kabul etmez). Açılış: oran korunur, mip yok
+// (tam ekran tek boy), yüksek kaliteli sıkıştırma (iOS'ta ASTC).
+using UnityEditor;
+
+namespace TennisSmash.EditorTools
+{
+    public class GorselIthal : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            bool simge = assetPath == CiBuild.Icon, acilis = assetPath.StartsWith("Assets/Resources/acilis/");
+            if (!simge && !acilis) return;
+            var t = (TextureImporter)assetImporter;
+            t.npotScale = TextureImporterNPOTScale.None; t.mipmapEnabled = false; t.sRGBTexture = true;
+            t.alphaSource = TextureImporterAlphaSource.None; t.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+            t.maxTextureSize = simge ? 1024 : 4096;
+            t.textureCompression = simge ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+        }
+    }
+}
