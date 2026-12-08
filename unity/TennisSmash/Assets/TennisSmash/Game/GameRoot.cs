@@ -1,0 +1,83 @@
+// Graybox oynanabilir katman: sahne koddan kurulur (Birdie GameRoot.Boot/Awake yaklaşımı), Core maçı sürülür.
+// Kare sırası (2026-12-08): girdi → match.Update(dt) → görünümler → olaylar (His) → HUD. Olay tamponu (ev[0..evN)) yalnız
+// son Update'ten sonra geçerli olduğu için His ve HUD aynı karede, Update'in hemen ardından okur.
+// Time.timeScale'e dokunulmaz: ağır çekimi Core kendi saatine uygular (zamanK); görünüm gerçek süreyle akar.
+// dt sınırı .05 sn: uzun takılmada top ışınlanmasın (Core ayrıca 1/240'lık sabit adıma böler).
+using TennisSmash.Core;
+using UnityEngine;
+
+namespace TennisSmash.Game
+{
+    public class GameRoot : MonoBehaviour
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
+
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud;
+        readonly Girdi girdi = new Girdi();
+        Vector3 kamPos; Rect sonGuvenli; int sonW, sonH;
+
+        void Awake()
+        {
+            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            // Sahnede başka kamera/ışık varsa kapat (boş Demo sahnesi beklenir; elle eklenen nesne kadrajı bozmasın).
+            foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c.transform.root != transform) c.gameObject.SetActive(false);
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.transform.root != transform) l.gameObject.SetActive(false);
+            var cg = new GameObject("kamera"); cg.transform.SetParent(transform, false); cam = cg.AddComponent<Camera>(); cg.AddComponent<AudioListener>();
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.nearClipPlane = .3f; cam.farClipPlane = 90f;
+            // Tek yönlü ışık: önden-yandan, gölge yumuşak; oyuncunun gölgesi sağa-arkaya düşer, vuruş yayı okunur.
+            var lg = new GameObject("isik"); lg.transform.SetParent(transform, false); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
+            sun.intensity = 1.05f; sun.shadows = LightShadows.Soft; sun.shadowStrength = .55f; lg.transform.rotation = Quaternion.Euler(55, -30, 0);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(.45f, .48f, .52f);
+            QualitySettings.shadowDistance = 45f;
+
+            YeniMac();
+            Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
+            top = BallView.Build(transform);
+            ben = PlayerView.Build(transform, 0, Kit.Hex("#e9eef2")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#c4473b"));
+            hud = Hud.Build(transform);
+            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
+            Kadrajla();
+        }
+
+        void YeniMac()
+        {
+            // Tohum zamandan (her maç farklı); MatchOptions varsayılan (Yardımlı, sert zemin), tek set tekler.
+            match = new Match(System.Environment.TickCount, new MatchOptions { skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+        }
+
+        // Kadraj yalnız ekran/güvenli alan değişince (Kadraj.Hesapla ~1 ms; karede koşmaz).
+        void Kadrajla()
+        {
+            var s = Screen.safeArea; if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH) return;
+            sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
+            float W = Mathf.Max(1, Screen.width), H = Mathf.Max(1, Screen.height);
+            // Üst bant: skor tablosu (~2 satır + servis satırı + dolgu ≈ 118 pt) uzak arka çizginin üstüne binmesin.
+            float pt = Screen.dpi > 1f ? Screen.dpi / 163f : H / 852f, ustBos = 2f * Mathf.Min(118f * pt, H * .2f) / H;
+            var k = Kadraj.Hesapla(W / H, 2f * s.xMin / W - 1f, 2f * s.xMax / W - 1f, 2f * s.yMin / H - 1f, 2f * s.yMax / H - 1f, ustBos);
+            if (!k.ok) k = Kadraj.Hesapla(W / H, -1f, 1f, -1f, 1f, 0f);   // aşırı güvenli alan: tam ekranla dene
+            cam.fieldOfView = k.fov; kamPos = new Vector3(0f, k.y, k.z);
+            cam.transform.localPosition = kamPos; cam.transform.localRotation = Quaternion.Euler(k.egim, 0f, 0f);
+        }
+
+        void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            Kadrajla();
+            girdi.Oku();
+            if (girdi.Basti && match.faz != Faz.Bitti) match.OnTouchDown();
+            if (girdi.Birakti)
+            {
+                if (match.faz == Faz.Bitti) YeniMac();   // maç sonu: tüm ekran dokunma hedefi (HIG ≥ 44 pt)
+                else match.SwipeShot(girdi.Son);       // servis de buradan (Match.SwipeShot → SwipeServe)
+            }
+            match.Update(Mathf.Min(.05f, dt));
+            top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt);
+            his.Isle(match);
+            hud.Sync(match);
+            // Kamera sarsıntısı (His.Sarsinti, hareketAzalt'ta 0): küçük, sönen, rastgele değil sinüs (ayırma yok).
+            float sr = his.Sarsinti;
+            cam.transform.localPosition = sr > 0f ? kamPos + new Vector3(Mathf.Sin(Time.unscaledTime * 53f), Mathf.Sin(Time.unscaledTime * 41f + 1.3f), 0f) * sr : kamPos;
+        }
+    }
+}

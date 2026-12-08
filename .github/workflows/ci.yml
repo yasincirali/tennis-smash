@@ -10,3 +10,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y mono-mcs mono-runtime
       - run: bash tool/core_test.sh
+  # Unity'siz Core + Game derleme kapısı (2026-12-08): bulutta ve CI'da Unity yok; Game kodu ancak burada derlenir.
+  # Secret gerektirmez (Unity lisansı yok); başvuru DLL'leri nuget.org'dan.
+  derleme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: bash tool/unity_test/derleme/derle.sh
