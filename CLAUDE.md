@@ -13,6 +13,10 @@ olabilir ama mekanikler benzer olsun"). Ad, bundle id ve mağaza kaydı yasin'in
 - **Birdie'den alınan his:** kaydırmanın yönü hedef, hızı vuruş türü; vuruş anında ağır çekim; Yardımlı / Yarı yardımlı /
   Pro; her olay üç kanal (ses + titreşim + görsel). Performans ve takılma sorunu olmaz; hareket anatomik akıcı olur
   (tek uzuv pozu yok), raket hep sağ elde. Klip sözleşmesi `docs/hareket_sartnamesi.md`.
+- **TestFlight (2026-12-09):** `main`'e birleşme → `ios-testflight.yml` (ubuntu'da Unity Xcode projesi, macOS'ta fastlane
+  `beta_unity`; match dalı `harcliklarim`, Birdie ile ortak). Secret eksikse kapı atlar. Testçi notu `store_listing/whats_new.txt`
+  (sade dil, simge yok), sürüm adı `store_listing/surum.txt`. Bundle id tek karar: `CiBuild.Bundle` + `ios/fastlane`.
+  yasin'in elle adımları `YAPMAN_GEREKENLER.md`.
 - Kaynak yorumları karar kaydıdır ("neden", tarihle). Repoya secret yazılmaz. Birdie reposuna dokunulmaz (yalnız okunur).
 - Skill: Unity işi `birdie-unity` (yöntem aynı), karakter `3d-animator` + `birdie-karakter`, arayüz `ui-ux-pro-max`,
   `unslop`, hareket `animate` / `apple-design`; kod keşfi önce `codebase-memory-mcp`.

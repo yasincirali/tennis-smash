@@ -1,0 +1,14 @@
+İlk deneme sürümü. Oyun henüz iskelet halinde: tek kort, tek rakip, menü yok.
+
+Ne denenir:
+1. Uygulamayı aç. Gün batımı kortu görseli gelir, top yerinde döner. Ekrana dokun.
+2. Maç başlar. Servis için atmak istediğin yöne doğru kaydır.
+3. Top sana gelirken vurmak istediğin yöne doğru kaydır. Hızlı kaydırma sert vuruş, yavaş kaydırma yumuşak vuruştur.
+4. Birkaç sayı oyna. Skor üstte tenis sayımıyla ilerler (15, 30, 40, oyun).
+
+Neye bakılır:
+- Oyun takılmadan akıyor mu, telefon ısınıyor mu.
+- Oyuncu, kort ve tribünler düzgün görünüyor mu, yazılar ekrana sığıyor mu.
+- Vuruş anında ses geliyor mu.
+
+Bilinen eksikler: titreşim henüz yok. Oyuncu hareketleri şimdilik badmintondan ödünç. Tenise özgü servis, forehand ve backhand hareketleri sıradaki sürümde gelecek.
