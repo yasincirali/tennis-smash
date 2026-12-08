@@ -14,7 +14,8 @@ namespace TennisSmash.EditorTools
             if (!simge && !acilis) return;
             var t = (TextureImporter)assetImporter;
             t.npotScale = TextureImporterNPOTScale.None; t.mipmapEnabled = false; t.sRGBTexture = true;
-            t.alphaSource = TextureImporterAlphaSource.None; t.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+            bool alfa = assetPath.EndsWith(".png") && !simge;   // top.png alfalıdır; simge ve jpg açılış alfasız
+            t.alphaSource = alfa ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; t.alphaIsTransparency = alfa; t.wrapMode = UnityEngine.TextureWrapMode.Clamp;
             t.maxTextureSize = simge ? 1024 : 4096;
             t.textureCompression = simge ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
         }
