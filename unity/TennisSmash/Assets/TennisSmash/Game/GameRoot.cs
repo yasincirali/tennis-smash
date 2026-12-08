@@ -36,7 +36,7 @@ namespace TennisSmash.Game
             YeniMac();
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform);
-            ben = PlayerView.Build(transform, 0, Kit.Hex("#e9eef2")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#c4473b"));
+            ben = PlayerView.Build(transform, 0, Kit.Hex("#e9eef2")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             hud = Hud.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
@@ -48,8 +48,9 @@ namespace TennisSmash.Game
 
         void YeniMac()
         {
+            // Zemin toprak (2026-12-08): simge ve açılış görseli "gün batımı toprak kortu"; perde kalkınca aynı kort görünsün.
             // Tohum zamandan (her maç farklı); MatchOptions varsayılan (Yardımlı, sert zemin), tek set tekler.
-            match = new Match(System.Environment.TickCount, new MatchOptions { skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = Surface.Toprak, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         }
 
         // Kadraj yalnız ekran/güvenli alan değişince (Kadraj.Hesapla ~1 ms; karede koşmaz).
