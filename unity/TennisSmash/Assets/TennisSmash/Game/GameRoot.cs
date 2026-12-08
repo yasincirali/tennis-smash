@@ -14,6 +14,8 @@ namespace TennisSmash.Game
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
         Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud;
+        public static System.Action<Match> Bot;
+        public Match Mac { get { return match; } }
         readonly Girdi girdi = new Girdi();
         Vector3 kamPos; Rect sonGuvenli; int sonW, sonH;
 
@@ -71,6 +73,7 @@ namespace TennisSmash.Game
                 if (match.faz == Faz.Bitti) YeniMac();   // maç sonu: tüm ekran dokunma hedefi (HIG ≥ 44 pt)
                 else match.SwipeShot(girdi.Son);       // servis de buradan (Match.SwipeShot → SwipeServe)
             }
+            if (Bot != null) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             match.Update(Mathf.Min(.05f, dt));
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt);
             his.Isle(match);
