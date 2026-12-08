@@ -1,0 +1,187 @@
+name: iOS — TestFlight
+
+# Her main push'ta Unity projesinden TestFlight build'i (Birdie Smash ios-testflight.yml Unity yolundan uyarlandı,
+# 2026-12-09, yasin: "Tf de göreyim oyunu"). İki iş: ubuntu'da game-ci/unity-builder Xcode projesini üretir (artifact),
+# macOS'ta fastlane `beta_unity` imzalar ve yükler. Flutter yedek yolu bu uygulamada yok.
+# Not metni store_listing/whats_new.txt, sürüm adı store_listing/surum.txt.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'store_listing/**'
+      - 'tool/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Secrets kapısı (ubuntu, saniyeler): Apple ya da Unity secret'ları girilmeden pahalı işler hiç başlamaz
+  # (depo özel, macOS dakikası kotada 10× sayılır). Secret'lar `if:` içinde okunamaz, bu yüzden ayrı iş + çıktı.
+  kapi:
+    runs-on: ubuntu-latest
+    outputs:
+      hazir: ${{ steps.k.outputs.hazir }}
+    steps:
+      - id: k
+        env:
+          ASC: ${{ secrets.ASC_KEY_ID }}
+          MATCH: ${{ secrets.MATCH_PASSWORD }}
+          U_LIC: ${{ secrets.UNITY_LICENSE }}
+          U_MAIL: ${{ secrets.UNITY_EMAIL }}
+          U_PASS: ${{ secrets.UNITY_PASSWORD }}
+        # Yalnız varlık denetlenir; değer hiçbir yere basılmaz.
+        run: |
+          eksik=""
+          [ -n "$ASC" ] || eksik="$eksik ASC_KEY_ID"
+          [ -n "$MATCH" ] || eksik="$eksik MATCH_PASSWORD"
+          [ -n "$U_LIC" ] || eksik="$eksik UNITY_LICENSE"
+          [ -n "$U_MAIL" ] || eksik="$eksik UNITY_EMAIL"
+          [ -n "$U_PASS" ] || eksik="$eksik UNITY_PASSWORD"
+          if [ -z "$eksik" ]; then
+            echo "hazir=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hazir=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::TestFlight adımı atlandı, eksik secret:$eksik (YAPMAN_GEREKENLER.md)."
+          fi
+
+  # 1/2: Xcode projesini ubuntu'da üret (GameCI iOS imajı Linux dakikasıyla çalışır; macOS yalnız derleme + imza + yükleme).
+  unity_xcode:
+    needs: kapi
+    if: needs.kapi.outputs.hazir == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      # iOS imajı ~5,6 GB, Library + Xcode projesi birkaç GB daha; runner'ın boş diski buna dar.
+      - name: Disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Unity Library önbelleği
+        uses: actions/cache@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-ios-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**', 'unity/TennisSmash/ProjectSettings/**') }}
+          restore-keys: |
+            unity-library-ios-
+
+      - name: Unity iOS build (Xcode projesi)
+        id: unity1
+        # continue-on-error: kırılırsa sonraki adım IL2CPP çökmesi mi diye bakar; değilse iş orada kırılır.
+        continue-on-error: true
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: iOS
+          projectPath: unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.iOS
+          # Sürüm adı/build numarası fastlane'de (TestFlight son numara + 1); git etiketi aranmasın.
+          versioning: None
+
+      # IL2CPP yeniden denemesi (Birdie 2026-10-29): il2cpp ara sıra SIGSEGV ile düşüyor, aynı commit yeniden denemede
+      # geçiyor. CiBuild.iOS yalnız o durumda build/iOS/il2cpp_cokme.txt yazar; yalnız o zaman, yalnız bir kez denenir.
+      - name: IL2CPP çökmesi mi?
+        id: cokme
+        if: steps.unity1.outcome == 'failure'
+        run: |
+          if [ -f build/iOS/il2cpp_cokme.txt ]; then
+            echo "::warning::IL2CPP çöktü (Segmentation fault); bir kez yeniden deneniyor"
+            sudo rm -rf build/iOS
+            echo "yeniden=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Unity iOS build kırıldı (IL2CPP çökmesi değil, yeniden denenmez)"
+            exit 1
+          fi
+
+      - name: Unity iOS build (yeniden deneme)
+        if: steps.cokme.outputs.yeniden == 'true'
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: iOS
+          projectPath: unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.iOS
+          versioning: None
+
+      # tar: upload-artifact çalıştırılabilir bitlerini düşürür; Xcode projesindeki betikler bitsiz kalırsa macOS'ta derleme kırılır.
+      - name: Xcode projesini paketle
+        run: |
+          test -d build/iOS/iOS/Unity-iPhone.xcodeproj || { echo "::error::Unity Xcode projesi üretilmedi (build/iOS/iOS)"; exit 1; }
+          sudo tar -C build/iOS -cf unity-ios-xcode.tar iOS
+          ls -lh unity-ios-xcode.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unity-ios-xcode
+          path: unity-ios-xcode.tar
+          retention-days: 3
+          if-no-files-found: error
+
+  # 2/2: macOS'ta imzala, derle, TestFlight'a yükle (match readonly + ASC anahtarı).
+  unity_upload:
+    needs: [kapi, unity_xcode]
+    if: needs.kapi.outputs.hazir == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: unity-ios-xcode
+
+      - name: Xcode projesini aç
+        run: |
+          mkdir -p "$RUNNER_TEMP/unity"
+          tar -C "$RUNNER_TEMP/unity" -xf unity-ios-xcode.tar
+          rm unity-ios-xcode.tar
+          echo "UNITY_XCODE_DIR=$RUNNER_TEMP/unity/iOS" >> "$GITHUB_ENV"
+
+      - name: Select stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "^26.0"   # Birdie ile aynı sabit (2026-10-31): latest-stable yeni ana sürüme kendiliğinden geçmesin
+
+      - name: Set up Ruby (fastlane)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+          working-directory: ios
+
+      - name: Fastlane beta_unity (match + gym + TestFlight)
+        working-directory: ios
+        timeout-minutes: 60
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ITC_TEAM_ID: ${{ secrets.ITC_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          MATCH_GIT_URL: ${{ secrets.MATCH_GIT_URL }}
+          MATCH_GIT_BASIC_AUTH: ${{ secrets.MATCH_GIT_BASIC_AUTH }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_READONLY: "true"
+          FASTLANE_HIDE_CHANGELOG: "1"
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "180"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "5"
+        run: bundle exec fastlane beta_unity

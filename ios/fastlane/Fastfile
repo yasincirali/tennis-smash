@@ -1,0 +1,199 @@
+require "shellwords"
+require "fileutils"
+
+default_platform(:ios)
+
+# Birdie Smash `ios/fastlane/Fastfile`'ından uyarlandı (2026-12-09, yasin: "Tf de göreyim oyunu"). Yalnız Unity yolu:
+# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: CocoaPods (reklam paketi yok), Game Center / iCloud yetkisi,
+# ikon seti kopyalama (Unity 1024'lük alfasız simgeden üretir). Gerekince Birdie'deki aynı bloklar taşınır.
+
+# Tek yer: Unity tarafındaki karşılığı Editor/CiBuild.cs `Bundle`; Matchfile ve Appfile de aynı değeri taşır.
+BUNDLE_ID = "com.tennissmash.app"
+GORUNEN_AD = "Tennis Smash"
+# Sürüm adı tek satırlık dosyada: mağazaya çıkarken yalnız o dosya değişir, build numarası TestFlight'tan sayılır.
+SURUM_DOSYASI = File.expand_path("../../store_listing/surum.txt", __dir__)
+CHANGELOG_LIMIT = 4000
+
+def asc_api_key
+  app_store_connect_api_key(
+    key_id: ENV["ASC_KEY_ID"],
+    issuer_id: ENV["ASC_ISSUER_ID"],
+    key_content: ENV["ASC_KEY_CONTENT"],
+    is_key_content_base64: false,
+    in_house: false
+  )
+end
+
+def surum_adi
+  s = File.read(SURUM_DOSYASI, encoding: "UTF-8").strip
+  UI.user_error!("store_listing/surum.txt sürüm adı taşımıyor (ör. 0.1.0): '#{s}'") unless s =~ /\A\d+\.\d+(\.\d+)?\z/
+  s
+end
+
+# App Store Connect "What to Test" bazı simgeleri reddediyor (Birdie 2026-11-07: build yüklendi ama not yazılamadı,
+# iş kırmızı bitti). Harf, rakam, boşluk ve yaygın noktalama kalır; emoji ve diğer simgeler düşer.
+def apple_metni(metin)
+  metin = metin.gsub("›", ">").gsub("→", ">").gsub("✓", "")
+  metin.gsub(/[^\p{L}\p{M}\p{N}\p{Zs}\n.,;:!?'"()\[\]\-\/%+&#@*=_·—–…’‘“”×°₺$€<>]/, "").gsub(/[ \t]+\n/, "\n")
+end
+
+# Kimlik satırı başta (Birdie 2026-11-08): sondayken uzun notta kesilip kayboluyordu.
+def testflight_changelog(build_number)
+  notes = File.read("../../store_listing/whats_new.txt", encoding: "UTF-8").scrub("").strip
+  kimlik = begin
+    sha = sh("git rev-parse --short HEAD", log: false).to_s.force_encoding("UTF-8").scrub("").strip
+    "Build #{build_number} · #{sha}"
+  rescue StandardError
+    "Build #{build_number}"
+  end
+  full = apple_metni("#{kimlik}\n———\n\n#{notes}")
+  full.length > CHANGELOG_LIMIT ? full[0, CHANGELOG_LIMIT] : full
+end
+
+# Headless runner'da izole, kilidi açık keychain + match (readonly). Yoksa codesign etkileşimli parola ister, iş asılır.
+def ci_imza_hazirla(api_key)
+  keychain_path = File.expand_path("~/Library/Keychains/tennissmash_ci-db")
+  if is_ci
+    create_keychain(
+      name: "tennissmash_ci",
+      password: ENV["MATCH_PASSWORD"],
+      default_keychain: true,
+      unlock: true,
+      timeout: 3600,
+      lock_when_sleeps: false,
+      require_create: false
+    )
+    existing = sh("security list-keychains -d user", log: false)
+                 .lines.map { |l| l.strip.delete('"') }.reject(&:empty?)
+    sh("security list-keychains -d user -s #{([keychain_path] + existing).uniq.shelljoin}")
+    # `log: false` ŞART: parola günlüğe yazılmasın.
+    sh("security unlock-keychain -p #{ENV['MATCH_PASSWORD'].to_s.shellescape} #{keychain_path.shellescape}", log: false)
+  end
+
+  match(
+    type: "appstore",
+    readonly: true,
+    api_key: api_key,
+    keychain_name: is_ci ? "tennissmash_ci" : nil,
+    keychain_password: is_ci ? ENV["MATCH_PASSWORD"] : nil
+  )
+
+  if is_ci
+    identities = sh("security find-identity -v -p codesigning #{keychain_path.shellescape} || true", log: false)
+    unless identities.include?("Apple Distribution")
+      UI.user_error!("Keychain'de 'Apple Distribution' kimliği yok: MATCH_PASSWORD yanlış ya da profil üretilmemiş (Setup Match iş akışı çalıştırıldı mı?).")
+    end
+  end
+end
+
+def sonraki_build_numarasi(api_key, version)
+  build_in_version = latest_testflight_build_number(
+    app_identifier: BUNDLE_ID, api_key: api_key, version: version, initial_build_number: 0
+  ) || 0
+  build_any = latest_testflight_build_number(
+    app_identifier: BUNDLE_ID, api_key: api_key, initial_build_number: 0
+  ) || 0
+  [build_in_version, build_any].max + 1
+end
+
+platform :ios do
+  desc "İlk kurulum: bundle id'yi kaydet (yoksa) ve Match ile App Store profili üret (tek seferlik)"
+  lane :setup_match_certificates do
+    api_key = asc_api_key
+    # Bundle id kaydı (2026-12-09): yasin'in elle yapacağı adım bir eksilsin diye ASC API anahtarıyla burada açılır.
+    # Anahtarın yetkisi yetmezse ya da kimlik başka takımda kayıtlıysa uyarı verir; match aşağıda net hatayla düşer.
+    begin
+      Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.create(
+        key_id: ENV["ASC_KEY_ID"], issuer_id: ENV["ASC_ISSUER_ID"], key: ENV["ASC_KEY_CONTENT"]
+      )
+      if Spaceship::ConnectAPI::BundleId.find(BUNDLE_ID)
+        UI.message("Bundle id zaten kayıtlı: #{BUNDLE_ID}")
+      else
+        Spaceship::ConnectAPI::BundleId.create(name: GORUNEN_AD, platform: "IOS", identifier: BUNDLE_ID)
+        UI.success("Bundle id kaydedildi: #{BUNDLE_ID}")
+      end
+    rescue => e
+      UI.important("Bundle id kaydı yapılamadı (Apple Developer > Identifiers'tan elle açılabilir): #{e.message}")
+    end
+    match(type: "appstore", readonly: false, force: ENV["MATCH_FORCE"] == "true", force_for_new_devices: false, api_key: api_key)
+    UI.success("Match tamam: #{BUNDLE_ID} profili sertifika deposuna yazıldı")
+  end
+
+  desc "Unity'nin ürettiği Xcode projesini imzala, derle, TestFlight'a yükle"
+  lane :beta_unity do
+    dir = ENV["UNITY_XCODE_DIR"].to_s
+    UI.user_error!("UNITY_XCODE_DIR yok ya da Unity-iPhone.xcodeproj içermiyor: #{dir}") unless File.directory?(File.join(dir, "Unity-iPhone.xcodeproj"))
+    xcodeproj = File.join(dir, "Unity-iPhone.xcodeproj")
+    plist = File.join(dir, "Info.plist")
+    profile = "match AppStore #{BUNDLE_ID}"
+
+    api_key = asc_api_key
+    ci_imza_hazirla(api_key)
+
+    # Uygulama hedefi match profiliyle elle imzalanır. UnityFramework bir framework: profil almaz
+    # (verilirse Xcode "does not support provisioning profiles" der), yalnız kimlik + takım.
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: xcodeproj,
+      team_id: ENV["APPLE_TEAM_ID"],
+      code_sign_identity: "Apple Distribution",
+      bundle_identifier: BUNDLE_ID,
+      profile_name: profile,
+      targets: ["Unity-iPhone"],
+      build_configurations: ["Release"]
+    )
+    update_code_signing_settings(
+      use_automatic_signing: false,
+      path: xcodeproj,
+      team_id: ENV["APPLE_TEAM_ID"],
+      code_sign_identity: "Apple Distribution",
+      targets: ["UnityFramework"],
+      build_configurations: ["Release"]
+    )
+
+    # Unity bir yetki dosyası yazdıysa CODE_SIGN_ENTITLEMENTS Docker yoluna (/github/workspace/...) işaret eder ve
+    # arşiv kırılır (Birdie 2026-10-26). Bu uygulamada yetki gerektiren özellik yok: ayar varsa temizlenir.
+    begin
+      require "xcodeproj"
+      proj = Xcodeproj::Project.open(xcodeproj)
+      hedef = proj.targets.find { |t| t.name == "Unity-iPhone" }
+      degisti = false
+      hedef.build_configurations.each { |c| degisti = true if c.build_settings.delete("CODE_SIGN_ENTITLEMENTS") }
+      proj.save if degisti
+      UI.message("Unity'nin yazdığı yetki ayarı kaldırıldı") if degisti
+    rescue => e
+      UI.important("Yetki ayarı denetlenemedi: #{e.message}")
+    end
+
+    version = surum_adi
+    next_build_number = sonraki_build_numarasi(api_key, version)
+    UI.message("Unity · sürüm #{version}, build #{next_build_number}")
+    set_info_plist_value(path: plist, key: "CFBundleShortVersionString", value: version)
+    set_info_plist_value(path: plist, key: "CFBundleVersion", value: next_build_number.to_s)
+    # Unity de yazar (CiBuild.PlistSifreleme); burada ikinci kez, çünkü anahtar yoksa build
+    # "Missing Compliance"ta bekler ve testçiye hiç görünmez.
+    set_info_plist_value(path: plist, key: "ITSAppUsesNonExemptEncryption", value: false)
+    set_info_plist_value(path: plist, key: "CFBundleDisplayName", value: GORUNEN_AD)
+    set_info_plist_value(path: plist, key: "UISupportedInterfaceOrientations", value: ["UIInterfaceOrientationPortrait"])
+    set_info_plist_value(path: plist, key: "UISupportedInterfaceOrientations~ipad", value: ["UIInterfaceOrientationPortrait"])
+    set_info_plist_value(path: plist, key: "UIRequiresFullScreen", value: true)
+
+    build_app(
+      project: xcodeproj,
+      scheme: "Unity-iPhone",
+      configuration: "Release",
+      export_method: "app-store",
+      clean: false,
+      output_directory: "./build",
+      output_name: "tennissmash-unity.ipa",
+      export_options: { provisioningProfiles: { BUNDLE_ID => profile } }
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      skip_waiting_for_build_processing: true,
+      changelog: testflight_changelog(next_build_number)
+    )
+    UI.success("TestFlight'a yüklendi: #{version} (#{next_build_number})")
+  end
+end

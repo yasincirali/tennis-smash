@@ -20,7 +20,10 @@ namespace TennisSmash.EditorTools
         // gerçek değer belirlenince yalnız burası değişir (DemoKurulum da buradan okur).
         public const string UrunAdi = "Tennis Smash";
         public const string Sirket = "Tennis Smash";
-        public const string Bundle = "com.example.tennissmash";   // TODO(yasin): gerçek bundle id
+        // 2026-12-09 (yasin: "Tf de göreyim oyunu"): TestFlight hattı için gerçek kimlik gerekir; önerilen değer yazıldı
+        // (Birdie'nin com.birdiesmash.app kalıbı). Mağaza adı gibi sonradan değişmez: ilk yüklemeden ÖNCE yasin başka
+        // değer seçerse burası ve ios/fastlane (Fastfile BUNDLE_ID, Matchfile, Appfile) birlikte değişir.
+        public const string Bundle = "com.tennissmash.app";
         const string IosMinSurum = "15.0";                         // Birdie ile aynı alt sınır (App Store Nisan 2027 kuralı)
         // Simge (2026-12-08, yasin'in gönderdiği "Topspin": lacivert zemin, top, turuncu yay; 1024, alfa yok).
         public const string Icon = "Assets/TennisSmash/Icon/AppIcon.png";
@@ -28,9 +31,20 @@ namespace TennisSmash.EditorTools
         static readonly Color AcilisRengi = new Color(0x12 / 255f, 0x22 / 255f, 0x44 / 255f);
         // ==================================================================================
 
+        // IL2CPP çökme izi (Birdie 2026-10-29): `il2cpp --convert-to-cpp` runner'da ara sıra SIGSEGV ile düşüyor, aynı commit
+        // yeniden denemede geçiyor. Yalnız günlükte "il2cpp" ve "Segmentation fault" aynı iletideyse il2cpp_cokme.txt yazılır;
+        // ios-testflight.yml yalnız bu dosya varsa bir kez yeniden dener. C# derleme hatası bu yola girmez.
+        static bool il2cppCokme;
+        static void GunlukDinle(string msg, string iz, LogType tip)
+        {
+            if (msg == null) return;
+            if (msg.IndexOf("il2cpp", StringComparison.OrdinalIgnoreCase) >= 0 && msg.IndexOf("Segmentation fault", StringComparison.Ordinal) >= 0) il2cppCokme = true;
+        }
+
         public static void iOS()
         {
             string path = Arg("-customBuildPath") ?? "build/iOS/iOS";
+            Application.logMessageReceived += GunlukDinle;
             try
             {
                 DemoKurulum.Kur();   // sahne + build listesi + shader/girdi/panel ayarları (CI kopyası taze)
@@ -44,12 +58,18 @@ namespace TennisSmash.EditorTools
                 var rep = BuildPipeline.BuildPlayer(opt);
                 if (rep.summary.result != BuildResult.Succeeded) throw new Exception("BuildPlayer: " + rep.summary.result + ", hata " + rep.summary.totalErrors);
                 PlistSifreleme(Path.Combine(path, "Info.plist"));
-                // TODO: ProMotion (Birdie CiBuild PlistProMotion), oyun modu (PlistOyunModu), yerelleştirme (IosYerellestirme),
-                // IL2CPP çökme yeniden denemesi (Birdie CiBuild ~23–31, ~59–66) gerekirse buraya.
+                // TODO: ProMotion (Birdie CiBuild PlistProMotion), oyun modu (PlistOyunModu), yerelleştirme (IosYerellestirme).
                 Debug.Log(UrunAdi + " iOS Xcode projesi: " + path);
                 EditorApplication.Exit(0);
             }
-            catch (Exception e) { Debug.LogError(UrunAdi + " iOS build kırıldı: " + e); EditorApplication.Exit(1); }
+            catch (Exception e)
+            {
+                Debug.LogError(UrunAdi + " iOS build kırıldı: " + e);
+                if (il2cppCokme)
+                    try { File.WriteAllText(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path)), "il2cpp_cokme.txt"), "il2cpp Segmentation fault\n"); }
+                    catch (Exception e2) { Debug.LogWarning("il2cpp_cokme.txt yazılamadı: " + e2.Message); }
+                EditorApplication.Exit(1);
+            }
         }
 
         // Ekran görüntüsü / duman testi oyuncusu (Birdie unity-ekran.yml yolu): Mono, pencereli, arka planda koşar. Mağazaya gitmez.
@@ -110,10 +130,23 @@ namespace TennisSmash.EditorTools
             var ikon = AssetDatabase.LoadAssetAtPath<Texture2D>(Icon);
             if (ikon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { ikon });
             else Debug.LogWarning("Tennis Smash: ikon yok (" + Icon + ")");
-            // TODO: iOS sistem açılış ekranı (LaunchScreen) rengi (Birdie CiBuild IosAcilisRengi ~230–240) TestFlight hattıyla birlikte.
+            IosAcilisRengi(AcilisRengi);
             // TODO: ATT / izin metinleri yalnız reklam ya da izleme gelirse (Birdie PlistReklam).
         }
 #pragma warning restore 618
+
+        // iOS sistem açılış ekranının zemini ProjectSettings'te (iOSLaunchScreenBackgroundColor); public API yok, SerializedObject
+        // ile yazılır (Birdie kalıbı). Alan bulunamazsa uyarı verir, build sürer. Renk perdenin gök rengi: sıçrama olmaz (HIG).
+        static void IosAcilisRengi(Color c)
+        {
+            var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (ps == null || ps.Length == 0) { Debug.LogWarning("ProjectSettings.asset okunamadı"); return; }
+            var so = new SerializedObject(ps[0]); bool ok = false;
+            var t = so.FindProperty("iOSLaunchScreenType"); if (t != null) { t.intValue = 0; ok = true; }   // 0 = düz renk
+            var b = so.FindProperty("iOSLaunchScreenBackgroundColor"); if (b != null) { b.colorValue = c; ok = true; }
+            var bp = so.FindProperty("iOSLaunchScreeniPadBackgroundColor"); if (bp != null) bp.colorValue = c;
+            if (!ok) Debug.LogWarning("iOS açılış rengi alanı yok"); so.ApplyModifiedPropertiesWithoutUndo();
+        }
 
         // Plist metin olarak düzenlenir: UnityEditor.iOS.Xcode yalnız iOS modülü kuruluyken derlenir (Birdie notu).
         // ITSAppUsesNonExemptEncryption=false: yoksa build App Store Connect'te "Missing Compliance"ta bekler.

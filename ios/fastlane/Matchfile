@@ -1,0 +1,11 @@
+# Sertifika deposu MATCH_GIT_URL, Birdie Smash ve Harçlıklarım ile AYNI dal (`harcliklarim`) ve AYNI parola
+# (Birdie Matchfile kararı 2026-10-19). Neden: Apple takım başına 3 dağıtım sertifikasına izin veriyor ve sınır dolu;
+# ayrı dal yeni sertifika üretmeye çalışıp düşer. Ortak dalda sertifika paylaşılır, yalnız bu bundle için profil eklenir.
+git_url(ENV["MATCH_GIT_URL"])
+git_branch("harcliklarim")
+storage_mode("git")
+type("appstore")
+app_identifier(["com.tennissmash.app"])
+username(ENV["APPLE_ID"])
+git_basic_authorization(ENV["MATCH_GIT_BASIC_AUTH"])
+readonly(ENV["MATCH_READONLY"] == "true")
