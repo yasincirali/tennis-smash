@@ -45,7 +45,7 @@ namespace TennisSmash.Game
             if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
             GameRoot.Bot = Bot;
             yield return Bekle(.6f); yield return Cek("00_acilis_perdesi");
-            yield return Bekle(.31f); yield return Cek("00_acilis_perdesi_top_tepede");
+            yield return Bekle(.5f); yield return Cek("00_acilis_perdesi_top_donmus");
             Screen.SetResolution(768, 1024, false); yield return Bekle(1f); yield return Cek("00_acilis_perdesi_ipad");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AcilisKapat(); yield return Bekle(.6f); yield return Cek("01_acilis");

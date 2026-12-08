@@ -5,13 +5,14 @@
 // olduğu için 3:4 iPad'de de 9:19,5 telefonda da kadrajda kalır. Görsel yoksa düz lacivert zemin (çökmez).
 // HIG: tüm ekran dokunma hedefi (≥ 44 pt); başlık göğün düz lacivertinde (#122244 üstünde #F6F1E7 ≈ 14:1), ipucu %72 koyu
 // zeminli hap içinde (kort turuncusu üstünde de ≥ 7:1); güvenli alan içinde; Hareketi Azalt'ta solma yok, anında kapanır.
-// Canlılık (2026-12-08, yasin: "canlı bir loading hissi veren bir gif ... zekice bir şey"): GIF değil kod. Servis öncesi
-// ritüel: top ön kortta sabit yükseklikte seker (oyuncunun servisten önce topu sektirmesi), dokununca top yukarı atılır
-// (servis atışı) ve perde solarken maç senin servisinle açılır; bekleme ile oyunun ilk hareketi aynı jest olur. Neden GIF değil:
-// Unity GIF oynatmaz, kare dizisi 60 fps'te takılır ve ağırdır; iki dönüşüm (translate/scale/rotate) yerleşim tetiklemez,
-// ayırma yapmaz. Top dokusu simgedeki topun kendisi (Resources/acilis/top.png, simgeden kesildi; yeni görsel üretilmedi).
-// İleride gerçek yükleme (varlık, çevrimiçi) gelirse aynı sekme onun göstergesi olur; şimdilik sahte bekleme YOK, oyun hazır.
-// Hareketi Azalt: top yerde durur, sekme ve atış yok.
+// Canlılık (2026-12-08, yasin: "canlı bir loading hissi veren bir gif ... zekice bir şey"): GIF değil kod, ve yeni nesne yok.
+// İlk deneme ön kortta seken ikinci bir toptu; yasin: "zaten bir top görseli var, 2. top tezat yaratıyor". Bu yüzden görseldeki
+// büyük topun KENDİSİ döner (yükleme göstergesi = topspin): top görselden iki katmana ayrıldı (tool yok, tek seferlik kesim):
+// acilis/top.png = ışığı düzlenmiş keçe + dikiş (döner), acilis/top_isik.png = topun kendi gölgesi (dönmez; ışık yönü sabit
+// kalır, yoksa gölge de döner ve top kâğıt disk gibi görünür). Katman, görseldeki topun tam üstüne oturur (1,5 px taşar).
+// Dokununca dönüş hızlanır ve perde solar: maç senin servisinle açılır. Neden GIF değil: Unity GIF oynatmaz, kare dizisi
+// ağırdır; tek rotate dönüşümü yerleşim tetiklemez, ayırma yapmaz. Sahte bekleme YOK (oyun hazır); gerçek yükleme gelirse
+// aynı dönüş onun göstergesi olur. Hareketi Azalt: katman hiç çizilmez, görsel olduğu gibi durur.
 // Maç perde açıkken ilerlemez (GameRoot); kapanınca görsel bellekten atılır (≈ 14 MB ham, oyunda gerekmez).
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,8 +22,9 @@ namespace TennisSmash.Game
     public class Acilis : MonoBehaviour
     {
         const float SOLMA = .25f;   // sn; çıkış kısa ve ease-out (giriş animasyonu yok: ilk kare tam görünür)
-        const float PERIYOT = .62f, EZILME = .07f;   // sn; el sektirmesi temposu (~97/dk). Temasın iki yanında periyodun %7'si ezilir
-        UIDocument doc; VisualElement perde, icerik, topE, golge; Texture2D gorsel, topDoku; bool kuruldu; float kapanT = -1f, saat, cap, yer, tepe;
+        const float GW = 1290f, GH = 2796f, TX = 595f, TY = 968f, TN = 452f;   // görsel boyu ve top katmanının görseldeki kutusu (px)
+        const float DONUS = 180f;   // °/sn, saat yönü; 2 sn'de bir tur: sakin, "çalışıyor" hissi (hızlı dönüş telaş okunur)
+        UIDocument doc; VisualElement perde, icerik, topE, isikE; Texture2D gorsel, topDoku, isikDoku; bool kuruldu; float kapanT = -1f, aci;
         Rect sonGuvenli; int sonW, sonH;
         public bool Acik { get; private set; }
 
@@ -65,12 +67,17 @@ namespace TennisSmash.Game
             ipucu.style.paddingTop = ipucu.style.paddingBottom = Hud.Pt(12); ipucu.style.paddingLeft = ipucu.style.paddingRight = Hud.Pt(20);
             ipucu.style.marginBottom = Hud.Pt(40); ipucu.style.marginLeft = ipucu.style.marginRight = Hud.Pt(24);
             icerik.Add(ipucu);
-            // Gölge + top (perdenin çocuğu, içerikten önce çizilir; yazıların altında kalır). Konum Yerles()'te, hareket Update'te.
-            golge = new VisualElement(); golge.pickingMode = PickingMode.Ignore; golge.style.position = Position.Absolute; golge.style.backgroundColor = new Color(.16f, .055f, .024f, .5f);
-            topE = new VisualElement(); topE.pickingMode = PickingMode.Ignore; topE.style.position = Position.Absolute;
-            topDoku = Resources.Load<Texture2D>("acilis/top");
-            if (topDoku != null) topE.style.backgroundImage = new StyleBackground(topDoku); else topE.style.backgroundColor = Kit.Hex("#D7F23C");
-            perde.Insert(0, golge); perde.Insert(1, topE);
+            // Dönen top katmanı (perdenin ilk çocukları; yazıların altında). Yalnız arka plan görseli varsa ve Hareketi Azalt kapalıysa.
+            if (gorsel != null && !His.hareketAzalt)
+            {
+                topDoku = Resources.Load<Texture2D>("acilis/top"); isikDoku = Resources.Load<Texture2D>("acilis/top_isik");
+                if (topDoku != null && isikDoku != null)
+                {
+                    topE = new VisualElement(); topE.pickingMode = PickingMode.Ignore; topE.style.position = Position.Absolute; topE.style.backgroundImage = new StyleBackground(topDoku);
+                    isikE = new VisualElement(); isikE.pickingMode = PickingMode.Ignore; isikE.style.position = Position.Absolute; isikE.style.backgroundImage = new StyleBackground(isikDoku);
+                    perde.Insert(0, topE); perde.Insert(1, isikE);
+                }
+            }
             kuruldu = true; sonW = 0;
         }
 
@@ -85,7 +92,9 @@ namespace TennisSmash.Game
         {
             kapanT = -1f; if (perde != null) { perde.style.backgroundImage = StyleKeyword.None; perde.style.display = DisplayStyle.None; }
             if (gorsel != null) { Resources.UnloadAsset(gorsel); gorsel = null; }
-            if (topDoku != null) { topE.style.backgroundImage = StyleKeyword.None; Resources.UnloadAsset(topDoku); topDoku = null; }
+            if (topE != null) { topE.style.backgroundImage = StyleKeyword.None; isikE.style.backgroundImage = StyleKeyword.None; }
+            if (topDoku != null) { Resources.UnloadAsset(topDoku); topDoku = null; }
+            if (isikDoku != null) { Resources.UnloadAsset(isikDoku); isikDoku = null; }
             gameObject.SetActive(false);
         }
 
@@ -97,31 +106,19 @@ namespace TennisSmash.Game
             {   // panel pikselde ve y aşağı; safeArea ekran pikselinde, y yukarı (Hud.GuvenliAlan ile aynı)
                 sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
                 icerik.style.left = s.xMin; icerik.style.right = Screen.width - s.xMax; icerik.style.top = Screen.height - s.yMax; icerik.style.bottom = s.yMin;
-                // Top: çap genişliğin %13,5'i; zemin, ipucu hapının (alt 40 pt + ~48 pt yükseklik) 16 pt üstü; tepe yüksekliğin %16,5'i.
-                cap = Screen.width * .135f; yer = Screen.height - s.yMin - Hud.Pt(104); tepe = Screen.height * .165f;
-                topE.style.width = cap; topE.style.height = cap; topE.style.left = Screen.width * .5f - cap * .5f; topE.style.top = yer - cap;
-                float k = cap * .5f; if (topDoku == null) topE.style.borderTopLeftRadius = topE.style.borderTopRightRadius = topE.style.borderBottomLeftRadius = topE.style.borderBottomRightRadius = k;
-                golge.style.width = cap; golge.style.height = cap * .18f; golge.style.left = Screen.width * .5f - cap * .5f; golge.style.top = yer - cap * .09f;
-                golge.style.borderTopLeftRadius = golge.style.borderTopRightRadius = golge.style.borderBottomLeftRadius = golge.style.borderBottomRightRadius = cap * .5f;
+                if (topE != null)
+                {   // ScaleAndCrop eşlemesi: görsel ekranı kırparak doldurur, ortalanır → katman görseldeki topla çakışır (her oranda)
+                    float o = Mathf.Max(Screen.width / GW, Screen.height / GH), n = TN * o;
+                    float x = Screen.width * .5f + (TX - GW * .5f) * o, y = Screen.height * .5f + (TY - GH * .5f) * o;
+                    topE.style.left = x; topE.style.top = y; topE.style.width = n; topE.style.height = n;
+                    isikE.style.left = x; isikE.style.top = y; isikE.style.width = n; isikE.style.height = n;
+                }
             }
-            float dt = Mathf.Min(.05f, Time.unscaledDeltaTime);
-            if (!His.hareketAzalt)
-            {
-                saat += dt; float h, sx = 1f, sy = 1f, aci = -150f * saat;
-                if (kapanT < 0f)
-                {   // sekme: parabol (sabit tepe = el itişi), temasın yanında ezilme (hacim korunur gibi: en genişler, boy kısalır)
-                    float u = (saat % PERIYOT) / PERIYOT, p = 2f * u - 1f; h = tepe * (1f - p * p);
-                    float e = 1f - Mathf.Clamp01(Mathf.Min(u, 1f - u) / EZILME); sx = 1f + .14f * e; sy = 1f - .20f * e;
-                }
-                else
-                {   // atış: yukarı hızlanarak çıkar (servis atışı), perde solarken ekranın üstünden kaybolur
-                    float a = 1f - Mathf.Clamp01(kapanT / SOLMA); h = Screen.height * (.25f * a + 1.2f * a * a); aci -= 500f * a;
-                }
-                topE.style.translate = new Translate(0f, -h, 0f);
-                topE.style.scale = new Scale(new Vector3(sx, sy, 1f)); topE.style.rotate = new Rotate(aci);
-                topE.style.transformOrigin = new TransformOrigin(Length.Percent(50), Length.Percent(sy < 1f ? 100 : 50), 0f);   // ezilirken taban yerde kalır
-                float q = Mathf.Clamp01(1f - h / (tepe * 1.6f));   // gölge: top yükseldikçe küçülür ve solar
-                golge.style.scale = new Scale(new Vector3(.55f + .45f * q, 1f, 1f)); golge.style.opacity = q;
+            if (topE != null)
+            {   // kapanırken dönüş 3 katına hızlanır (vuruş öncesi gerilim), perdeyle birlikte solar
+                float hiz = kapanT >= 0f ? DONUS * (1f + 2f * (1f - Mathf.Clamp01(kapanT / SOLMA))) : DONUS;
+                aci += hiz * Mathf.Min(.05f, Time.unscaledDeltaTime); if (aci >= 360f) aci -= 360f;
+                topE.style.rotate = new Rotate(aci);
             }
             if (kapanT >= 0f)
             {
