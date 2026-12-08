@@ -56,6 +56,12 @@ namespace TennisSmash.Game
             yield return Kadar(() => root.Mac.faz == Faz.Ara, 60); yield return Bekle(.25f); yield return Cek("06_sayi_sonu");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 3 && root.Mac.sonVuran == 1, 90); yield return Cek("07_ralli");
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 1, 240); yield return Bekle(.5f); yield return Cek("08_rakip_servis");
+            // Yakın plan (2026-12-08, rig'li sporcu): oyun kamerası 30 m uzakta, model ayrıntısı okunmuyor. Tur kamerayı iki kare için
+            // sporcunun önüne alır (LateUpdate GameRoot'tan sonra yazar); oyun kadrajına dokunmaz.
+            yakin = 0; yield return Bekle(.4f); yield return Cek("12_sporcu_yakin");
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .12f, 60); yield return Cek("13_sporcu_vurus_yakin");
+            yakin = 1; yield return Bekle(.4f); yield return Cek("14_rakip_yakin"); yakin = -1;
+            if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
             // Kare hızı: 5 sn (yazılım GL; cihaz hızı değildir, yalnız kaba sağlık ve takılma göstergesi)
             int k0 = Time.frameCount; float t0 = Time.realtimeSinceStartup, enUzun = 0;
             while (Time.realtimeSinceStartup - t0 < 5f) { enUzun = Mathf.Max(enUzun, Time.unscaledDeltaTime); yield return null; }
@@ -70,6 +76,15 @@ namespace TennisSmash.Game
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             Debug.Log("EkranTuru bitti: " + kare + " kare");
             Application.Quit(0);
+        }
+
+        int yakin = -1; Camera kam; Quaternion rot0; float fov0;
+        void LateUpdate()
+        {
+            if (yakin < 0 || root == null) return;
+            if (kam == null) { kam = FindFirstObjectByType<Camera>(); if (kam == null) return; rot0 = kam.transform.localRotation; fov0 = kam.fieldOfView; }
+            var a = yakin == 0 ? root.Mac.me : root.Mac.op; Vector3 p = Kit.W(a.x, a.y, 0f); float yon = yakin == 0 ? 1f : -1f;
+            kam.transform.position = p + new Vector3(1.6f * yon, 1.5f, 3.4f * yon); kam.transform.LookAt(p + new Vector3(0f, 1f, 0f)); kam.fieldOfView = 40f;
         }
 
         IEnumerator Bekle(float sn) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < sn) yield return null; }
