@@ -1,0 +1,116 @@
+// Kort çevresi (2026-12-08, yasin: "atmosfer de yaratabiliriz oyun alanı dışındaki yerlere"). Açılış görselindeki "gün batımı
+// toprak kortu" havası oyuna taşınır: lacivert rüzgâr brandalı çit, arkada ve yanlarda basamaklı tribün + seyirci, hakem
+// kulesi, oyuncu bankları, aydınlatma direkleri ve sol dışta uzun gölge düşüren ağaçlar. Hepsi oyun alanının DIŞINDA
+// (CourtView.ARKA / YAN payının ötesinde): top, oyuncu ve çizgi okunurluğuna dokunmaz; Core bunların hiçbirini bilmez.
+// Neden kodla ve kutularla: Birdie düzeni (sahne koddan, .meta yok); hazır model seçilene kadar siluet yeter, kamera 40° yukarıdan
+// baktığı için çevre zaten küçük ve ayrıntısız görünür. Maliyet: malzeme başına TEK birleşik mesh (7 çizim çağrısı + 5 ağaç),
+// hepsi durağan, karede iş yok. Yüzler çift taraflı üretilir (sarım yönü tek tek doğrulanmak zorunda kalmasın; ~9 bin üçgen).
+// Renkler marka paletinden: lacivert #14213D, toprak turuncusu #E2703A, top sarısı #D7F23C, kırık beyaz #F6F1E7.
+using System.Collections.Generic;
+using TennisSmash.Core;
+using UnityEngine;
+
+namespace TennisSmash.Game
+{
+    public static class Cevre
+    {
+        const float CIT_Y = 8f, CIT_X = 7f, CIT_H = 3f;   // çit: arka çizginin 8 m, yan çizginin 7 m dışı (oyun payı 6,5 / 4 m)
+
+        sealed class Yigin { public readonly List<Vector3> v = new List<Vector3>(); public readonly List<int> ix = new List<int>(); }
+
+        public static void Kur(Transform parent)
+        {
+            var root = new GameObject("cevre_sus").transform; root.SetParent(parent, false);
+            Yigin lacivert = new Yigin(), beton = new Yigin(), beyaz = new Yigin(), turuncu = new Yigin(), sari = new Yigin(), lamba = new Yigin();
+            float L = Court.L, CW = Court.CW, N = Court.NET;
+
+            // Çit (uzak arka + iki yan) ve üstünde ince turuncu şerit.
+            Kutu(lacivert, -CIT_X, CW + CIT_X, -CIT_Y - .15f, -CIT_Y, 0, CIT_H); Kutu(turuncu, -CIT_X, CW + CIT_X, -CIT_Y - .17f, -CIT_Y + .02f, CIT_H, CIT_H + .12f);
+            for (int s = 0; s < 2; s++)
+            {
+                float x = s == 0 ? -CIT_X : CW + CIT_X, d = s == 0 ? -.15f : .15f;
+                Kutu(lacivert, Mathf.Min(x, x + d), Mathf.Max(x, x + d), -CIT_Y, L + 6f, 0, CIT_H);
+                Kutu(turuncu, Mathf.Min(x, x + d) - .01f, Mathf.Max(x, x + d) + .01f, -CIT_Y, L + 6f, CIT_H, CIT_H + .12f);
+            }
+
+            // Tribünler: uzak arkada 6, yanlarda 4 basamak; her basamak 1,3 m derin, 0,75 m yükselir (çitin üstünden görünür).
+            var rng = new System.Random(11);
+            for (int k = 0; k < 6; k++)
+            {
+                float y1 = -CIT_Y - .6f - k * 1.3f, z = CIT_H - .4f + k * .75f;
+                Kutu(beton, -CIT_X - 2f, CW + CIT_X + 2f, y1 - 1.3f, y1, 0, z);
+                for (float x = -CIT_X - 1.5f; x < CW + CIT_X + 1.5f; x += .62f) Seyirci(rng, x, y1 - .75f, z, true, lacivert, beyaz, turuncu, sari);
+            }
+            for (int s = 0; s < 2; s++) for (int k = 0; k < 4; k++)
+            {
+                float x1 = s == 0 ? -CIT_X - .6f - k * 1.3f : CW + CIT_X + .6f + k * 1.3f, z = CIT_H - .4f + k * .75f;
+                Kutu(beton, Mathf.Min(x1, x1 + (s == 0 ? -1.3f : 1.3f)), Mathf.Max(x1, x1 + (s == 0 ? -1.3f : 1.3f)), -CIT_Y + 1f, L + 2f, 0, z);
+                for (float y = -CIT_Y + 1.5f; y < L + 1.5f; y += .62f) Seyirci(rng, x1 + (s == 0 ? -.75f : .75f), y, z, false, lacivert, beyaz, turuncu, sari);
+            }
+
+            // Hakem kulesi (sol direğin dışında, file hizasında): dört ayak, oturak, sırtlık.
+            float hx = -Court.DIREK - 1.1f;
+            for (int i = 0; i < 4; i++) { float ax = hx + (i % 2 == 0 ? -.3f : .3f), ay = N + (i < 2 ? -.3f : .3f); Kutu(lacivert, ax - .04f, ax + .04f, ay - .04f, ay + .04f, 0, 1.85f); }
+            Kutu(beyaz, hx - .38f, hx + .38f, N - .38f, N + .38f, 1.85f, 1.93f); Kutu(lacivert, hx - .38f, hx - .30f, N - .38f, N + .38f, 1.93f, 2.6f);
+            Kutu(turuncu, hx - .22f, hx + .18f, N - .2f, N + .2f, 1.93f, 2.45f);   // hakem gövdesi (siluet)
+            Kutu(beyaz, hx - .14f, hx + .10f, N - .12f, N + .12f, 2.45f, 2.72f);
+
+            // Oyuncu bankları: kulenin iki yanında, üstünde havlu (top sarısı) ve çanta (lacivert).
+            for (int s = 0; s < 2; s++)
+            {
+                float y0 = s == 0 ? N - 4.6f : N + 2.6f;
+                Kutu(beyaz, hx - .25f, hx + .25f, y0, y0 + 2f, .38f, .46f); Kutu(lacivert, hx - .2f, hx + .2f, y0 + .1f, y0 + .2f, 0, .38f); Kutu(lacivert, hx - .2f, hx + .2f, y0 + 1.8f, y0 + 1.9f, 0, .38f);
+                Kutu(sari, hx - .18f, hx + .18f, y0 + .3f, y0 + .75f, .46f, .5f); Kutu(lacivert, hx - .2f, hx + .2f, y0 + 1.1f, y0 + 1.7f, .46f, .78f);
+            }
+
+            // Aydınlatma direkleri (dört köşe, çitin dışında) ve lamba kutuları (ışık vermez, yalnız parlak yüzey).
+            for (int i = 0; i < 4; i++)
+            {
+                float x = i % 2 == 0 ? -CIT_X - 1f : CW + CIT_X + 1f, y = i < 2 ? -CIT_Y - 1f : L + 5f;
+                Kutu(lacivert, x - .12f, x + .12f, y - .12f, y + .12f, 0, 11f); Kutu(lamba, x - .9f, x + .9f, y - .25f, y + .25f, 11f, 11.9f);
+            }
+
+            Ekle(root, "cit", lacivert, Kit.Lit(Kit.Hex("#14213D"), .1f)); Ekle(root, "tribun", beton, Kit.Lit(Kit.Hex("#3a2f3a"), .05f));
+            Ekle(root, "beyaz", beyaz, Kit.Lit(Kit.Hex("#F6F1E7"), .1f)); Ekle(root, "turuncu", turuncu, Kit.Lit(Kit.Hex("#E2703A"), .1f));
+            Ekle(root, "sari", sari, Kit.Lit(Kit.Hex("#D7F23C"), .1f)); Ekle(root, "lamba", lamba, Kit.Unlit(Kit.Hex("#FFE9B8")), false);
+
+            // Ağaçlar: sol dışta (tribünün arkasında) sıra; alçak güneşte gölgeleri korta doğru uzar (açılış görselindeki çizgiler).
+            var kure = Kit.Sphere(12, 8); var yesil = Kit.Lit(Kit.Hex("#1f3a2c"), 0f);
+            for (int i = 0; i < 5; i++)
+            {
+                var g = Kit.MeshObj("agac", root, kure, yesil, true); float r = 6.5f + (i * 37 % 5) * .5f;
+                g.transform.localPosition = Kit.W(-CIT_X - 9f - (i % 2) * 2f, -4f + i * 7.5f, 7.5f + (i % 3) * .8f); g.transform.localScale = new Vector3(r, r * 1.25f, r);
+            }
+        }
+
+        // Seyirci: gövde + baş kutusu; koltukların ~%78'i dolu, renk paletten rastgele (tohum sabit: her açılışta aynı tribün).
+        static void Seyirci(System.Random rng, float x, float y, float z, bool arka, Yigin lacivert, Yigin beyaz, Yigin turuncu, Yigin sari)
+        {
+            int r = rng.Next(100); if (r < 22) return;
+            Yigin g = r < 50 ? lacivert : r < 74 ? beyaz : r < 92 ? turuncu : sari;
+            float w = .22f, d = .16f; float gx = arka ? w : d, gy = arka ? d : w;
+            Kutu(g, x - gx, x + gx, y - gy, y + gy, z, z + .55f);
+            Kutu(r % 3 == 0 ? lacivert : beyaz, x - .11f, x + .11f, y - .11f, y + .11f, z + .58f, z + .8f);
+        }
+
+        // Kort koordinatında kutu (x enine, y boyuna, z yukarı); taban yüzü yok. Her yüz çift taraflı, kendi köşeleriyle (düz gölgeleme).
+        static void Kutu(Yigin m, float x0, float x1, float y0, float y1, float z0, float z1)
+        {
+            Vector3 a = Kit.W(x0, y0, z0), b = Kit.W(x1, y0, z0), c = Kit.W(x1, y1, z0), d = Kit.W(x0, y1, z0);
+            Vector3 e = Kit.W(x0, y0, z1), f = Kit.W(x1, y0, z1), g = Kit.W(x1, y1, z1), h = Kit.W(x0, y1, z1);
+            Yuz(m, e, f, g, h); Yuz(m, a, b, f, e); Yuz(m, b, c, g, f); Yuz(m, c, d, h, g); Yuz(m, d, a, e, h);
+        }
+        static void Yuz(Yigin m, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            int k = m.v.Count; m.v.Add(a); m.v.Add(b); m.v.Add(c); m.v.Add(d); m.ix.Add(k); m.ix.Add(k + 1); m.ix.Add(k + 2); m.ix.Add(k); m.ix.Add(k + 2); m.ix.Add(k + 3);
+            k = m.v.Count; m.v.Add(a); m.v.Add(b); m.v.Add(c); m.v.Add(d); m.ix.Add(k); m.ix.Add(k + 2); m.ix.Add(k + 1); m.ix.Add(k); m.ix.Add(k + 3); m.ix.Add(k + 2);
+        }
+        static void Ekle(Transform root, string ad, Yigin m, Material mt, bool golge = true)
+        {
+            if (m.v.Count == 0) return;
+            var mesh = Kit.FromLists(ad, m.v, m.ix);
+            if (m.v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            Kit.MeshObj(ad, root, mesh, mt, golge);
+        }
+    }
+}
