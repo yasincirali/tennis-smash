@@ -1,0 +1,19 @@
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+*.csproj
+*.sln
+*.p12
+*.p8
+*.mobileprovision
+*.keystore
+*.ulf
+# Unity'siz derleme kapısının indirdiği başvuru DLL'leri ve dotnet çıktısı (tool/unity_test/derleme/derle.sh)
+tool/unity_test/derleme/ue_dll/
+tool/unity_test/derleme/bin/
+tool/unity_test/derleme/obj/
+!tool/unity_test/derleme/Derleme.csproj

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Bkz. derle.sh: Unity'siz Core + Game derleme kapısı (yalnız hata listesi; çıktı kullanılmaz). Birdie Smash
+       tool/unity_test/derleme/Derleme.csproj'un uyarlaması (2026-12-08). Editor/ dahil değil: nuget unityengine.modules
+       paketinde UnityEditor.dll yok; Editor betikleri yalnız gerçek Unity'de derlenir. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0618;CS0414;CS0169;CS0649;CS0219;CS0162;CS0168;CS8632</NoWarn>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../unity/TennisSmash/Assets/TennisSmash/Core/**/*.cs;../../../unity/TennisSmash/Assets/TennisSmash/Game/**/*.cs" />
+  </ItemGroup>
+  <!-- DLL başvuruları derle.sh'in yazdığı ue_dll/basvuru.props'tan (HintPath ile tek tek): Birdie'de CI'daki SDK 8.0.4xx
+       Reference globunu çözmedi (29 Kas), açık liste her sürümde aynı. -->
+  <Import Project="ue_dll/basvuru.props" Condition="Exists('ue_dll/basvuru.props')" />
+</Project>

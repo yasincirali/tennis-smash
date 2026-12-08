@@ -1,0 +1,20 @@
+Library/
+Temp/
+Obj/
+Build/
+Builds/
+Logs/
+UserSettings/
+MemoryCaptures/
+*.csproj
+*.sln
+*.unityproj
+.vs/
+.idea/
+# 2026-12-08 (Birdie ile aynı yaklaşım): sahne, ayarlar ve .meta koddan / Unity'den üretilir, depoya girmez.
+# Neden: elle ya da başka sürümle yazılmış asset sessizce bozulur; DemoKurulum + CiBuild her açılışta aynı sonucu üretir.
+*.meta
+Assets/Scenes/
+Assets/Resources/ui/PanelSettings.asset
+ProjectSettings/*
+!ProjectSettings/ProjectVersion.txt
