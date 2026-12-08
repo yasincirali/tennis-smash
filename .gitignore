@@ -16,3 +16,4 @@ UserSettings/
 tool/unity_test/derleme/ue_dll/
 tool/unity_test/derleme/bin/
 tool/unity_test/derleme/obj/
+!tool/unity_test/derleme/Derleme.csproj
