@@ -17,7 +17,7 @@ namespace TennisSmash.Game
         const float SAVUR = .22f, BITIR = .35f, GERI_BASLA = .9f;
         const float K_YAY = 26f, K_HAZIR = 9f, K_GOVDE = 12f, K_EGIL = 7f;
 
-        int taraf; Transform govde, bel, omuz; float yaw0;
+        int taraf; Transform govde, bel, omuz; float yaw0; SporcuView sporcu;
         string sonKlip; Tur tur; bool klipBh;
         float rYaw = 30f, rPitch = 25f, belYaw, hop; Vector3 egim;
 
@@ -25,6 +25,9 @@ namespace TennisSmash.Game
         {
             var g = new GameObject(taraf == 0 ? "ben" : "rakip"); g.transform.SetParent(parent, false);
             var pv = g.AddComponent<PlayerView>(); pv.taraf = taraf; pv.yaw0 = taraf == 0 ? 0f : 180f;
+            // Rig'li model varsa (Resources/karakter/atlet.fbx) o çizilir; yoksa ya da içe aktarım eksikse kutu sporcu kalır (2026-12-08).
+            pv.sporcu = SporcuView.Build(g, taraf, forma, taraf == 0 ? Kit.Hex("#14213D") : Kit.Hex("#F6F1E7"), taraf == 0 ? Kit.Hex("#E2703A") : Kit.Hex("#D7F23C"));
+            if (pv.sporcu != null) return pv;
             pv.govde = new GameObject("govde").transform; pv.govde.SetParent(g.transform, false);
             pv.bel = new GameObject("bel").transform; pv.bel.SetParent(pv.govde, false); pv.bel.localPosition = new Vector3(0, .95f, 0);
             var mForma = Kit.Lit(forma, .2f); var mTen = Kit.Lit(Kit.Hex("#d9a47e"), .3f);
@@ -104,6 +107,7 @@ namespace TennisSmash.Game
 
         public void Sync(Match M, float dtGercek)
         {
+            if (sporcu != null) { sporcu.Sync(M, dtGercek); return; }
             var a = taraf == 0 ? M.me : M.op; float dt = dtGercek * M.zamanK;
             if (!ReferenceEquals(a.klip, sonKlip)) { sonKlip = a.klip; tur = Sinifla(a.klip ?? "", out klipBh); if (tur == Tur.Forehand || tur == Tur.Backhand || tur == Tur.Vole || tur == Tur.Slice) klipBh = a.bh; }
 

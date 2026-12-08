@@ -29,14 +29,18 @@ namespace TennisSmash.Game
             cam.clearFlags = CameraClearFlags.SolidColor; cam.nearClipPlane = .3f; cam.farClipPlane = 90f;
             // Tek yönlü ışık: önden-yandan, gölge yumuşak; oyuncunun gölgesi sağa-arkaya düşer, vuruş yayı okunur.
             var lg = new GameObject("isik"); lg.transform.SetParent(transform, false); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
-            sun.intensity = 1.05f; sun.shadows = LightShadows.Soft; sun.shadowStrength = .55f; lg.transform.rotation = Quaternion.Euler(55, -30, 0);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(.45f, .48f, .52f);
-            QualitySettings.shadowDistance = 45f;
+            // Gün batımı ışığı (2026-12-08, yasin: atmosfer; açılış görseli): güneş solda ve alçakta (28°), sıcak renk; gölgeler sağa ve
+            // kameraya doğru uzar. Ortam ışığı soğuk mor-lacivert: gölgeler siyaha değil akşam mavisine döner. İlk turda (r3) düz beyaz
+            // ışık + yüksek ortam toprağı soluk pembe gösteriyordu (yayılan > 1). Top gölgesi ışıktan bağımsızdır (BallView lekesi, dik iner).
+            sun.color = new Color(1f, .78f, .56f); sun.intensity = 1.5f; sun.shadows = LightShadows.Soft; sun.shadowStrength = .42f;
+            lg.transform.rotation = Quaternion.LookRotation(new Vector3(.83f, -.47f, -.30f));
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(.30f, .28f, .40f);
+            QualitySettings.shadowDistance = 75f;   // tribün ve ağaç gölgeleri de (kamera ~45 m uzağı görür)
 
             YeniMac();
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform);
-            ben = PlayerView.Build(transform, 0, Kit.Hex("#e9eef2")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
+            ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             hud = Hud.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;

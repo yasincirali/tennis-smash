@@ -20,7 +20,7 @@ namespace TennisSmash.Game
         {
             switch (id)
             {
-                case "clay": ic = Kit.Hex("#b85a34"); dis = Kit.Hex("#a85030"); arka = Kit.Hex("#2a1e18"); break;
+                case "clay": ic = Kit.Hex("#b4502a"); dis = Kit.Hex("#9a4224"); arka = Kit.Hex("#14213D"); break;   // 2026-12-08: açılış görselinin koyu turuncusu; ilk tur (r3) soluk pembeydi
                 case "grass": ic = Kit.Hex("#4f8a3c"); dis = Kit.Hex("#457c35"); arka = Kit.Hex("#16241a"); break;
                 default: ic = Kit.Hex("#33669e"); dis = Kit.Hex("#3c7a5c"); arka = Kit.Hex("#141c24"); break;
             }
@@ -50,6 +50,7 @@ namespace TennisSmash.Game
             Kit.MeshObj("cizgiler", g.transform, Kit.FromLists("cizgiler", v, ix), Kit.Unlit(new Color(.95f, .96f, .97f)));
 
             cv.file = FileKur(g.transform);
+            Cevre.Kur(g.transform);   // oyun alanı dışı süs (çit, tribün, hakem kulesi); Core bilmez
             return cv;
         }
 
