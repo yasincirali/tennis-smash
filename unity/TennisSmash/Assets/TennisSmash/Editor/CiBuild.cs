@@ -2,7 +2,7 @@
 // `buildMethod` ile çağırır: iOS() Xcode projesi üretir (imza/yükleme fastlane'de, burada değil), Linux() ekran görüntüsü
 // hattı için Mono oyuncusu. Neden ayarlar kodda: ProjectSettings.asset depoda yok (Unity ilk açılışta üretir); elle yazılmış
 // asset sürümle uyuşmazsa sessizce bozulur. Build anında PlayerSettings koddan yazılır, CI kopyası ile Editor aynı sonucu verir.
-// Bilinçli olarak YOK (graybox): reklam (AdMob), UGS, satın alma (IAP), Game Center, açılış görseli, ikon, ATT metni,
+// Bilinçli olarak YOK (graybox): reklam (AdMob), UGS, satın alma (IAP), Game Center, ATT metni,
 // yerelleştirme tabloları. Hepsi ad/bundle/mağaza kararından sonra (aşağıdaki TODO'lar Birdie satırlarını gösterir).
 using System;
 using System.IO;
@@ -22,7 +22,10 @@ namespace TennisSmash.EditorTools
         public const string Sirket = "Tennis Smash";
         public const string Bundle = "com.example.tennissmash";   // TODO(yasin): gerçek bundle id
         const string IosMinSurum = "15.0";                         // Birdie ile aynı alt sınır (App Store Nisan 2027 kuralı)
-        static readonly Color AcilisRengi = new Color(.08f, .11f, .14f);   // kamera arka planına yakın koyu; ilk kareye siyah girmez
+        // Simge (2026-12-08, yasin'in gönderdiği "Topspin": lacivert zemin, top, turuncu yay; 1024, alfa yok).
+        public const string Icon = "Assets/TennisSmash/Icon/AppIcon.png";
+        // Açılış perdesinin gök rengi (#122244, Game/Acilis.cs): sistem açılışından perdeye renk sıçraması olmaz (HIG).
+        static readonly Color AcilisRengi = new Color(0x12 / 255f, 0x22 / 255f, 0x44 / 255f);
         // ==================================================================================
 
         public static void iOS()
@@ -103,8 +106,11 @@ namespace TennisSmash.EditorTools
             PlayerSettings.statusBarHidden = true;
             PlayerSettings.muteOtherAudioSources = false;   // oyuncunun kendi müziği susmasın
             PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false; PlayerSettings.SplashScreen.backgroundColor = AcilisRengi;
-            // TODO: iOS açılış ekranı rengi/görseli (Birdie CiBuild IosAcilisRengi ~230–240, IosAcilisTopu ~249–260),
-            // uygulama ikonu (Birdie ~207–212, Icon sabiti satır 21) ad ve marka kararından sonra.
+            // Unknown grubu = "Default Icon": Unity tüm iOS boylarını bu 1024'lükten üretir (Birdie ~207–214).
+            var ikon = AssetDatabase.LoadAssetAtPath<Texture2D>(Icon);
+            if (ikon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { ikon });
+            else Debug.LogWarning("Tennis Smash: ikon yok (" + Icon + ")");
+            // TODO: iOS sistem açılış ekranı (LaunchScreen) rengi (Birdie CiBuild IosAcilisRengi ~230–240) TestFlight hattıyla birlikte.
             // TODO: ATT / izin metinleri yalnız reklam ya da izleme gelirse (Birdie PlistReklam).
         }
 #pragma warning restore 618

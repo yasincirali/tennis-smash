@@ -46,7 +46,10 @@ namespace TennisSmash.Game
             return Nokta(-hx, 0, hz, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(hx, 0, hz, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
                 && Nokta(-hx, 0, -hz, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(hx, 0, -hz, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
                 && Nokta(-OYUNCU_YAN, 0, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(OYUNCU_YAN, 0, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
-                && Nokta(0, OYUNCU_BOY, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1);
+                && Nokta(0, OYUNCU_BOY, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
+                // Rakip (2026-12-08, ilk ekran turu r2): yalnız kort köşeleri sığdırılınca uzak arka çizginin gerisinde duran rakip
+                // skor tablosunun altında kalıyor, ekranın alt %30'u da boş duruyordu. Rakibin başı da (yan adım payıyla) kadraja girer.
+                && Nokta(-OYUNCU_YAN, OYUNCU_BOY, -zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(OYUNCU_YAN, OYUNCU_BOY, -zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1);
         }
 
         // Kamera uzayı: ileri f = (0, −sinθ, cosθ), yukarı u = (0, cosθ, sinθ), sağ = +x.

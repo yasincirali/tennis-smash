@@ -13,7 +13,9 @@ namespace TennisSmash.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
-        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud;
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis;
+        public static System.Action<Match> Bot;
+        public Match Mac { get { return match; } }
         readonly Girdi girdi = new Girdi();
         Vector3 kamPos; Rect sonGuvenli; int sonW, sonH;
 
@@ -34,16 +36,21 @@ namespace TennisSmash.Game
             YeniMac();
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform);
-            ben = PlayerView.Build(transform, 0, Kit.Hex("#e9eef2")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#c4473b"));
+            ben = PlayerView.Build(transform, 0, Kit.Hex("#e9eef2")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             hud = Hud.Build(transform);
+            acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
             Kadrajla();
         }
 
+        public bool AcilisAcik { get { return acilis != null && acilis.Acik; } }
+        public void AcilisKapat() { if (acilis != null) acilis.Kapat(); }
+
         void YeniMac()
         {
+            // Zemin toprak (2026-12-08): simge ve açılış görseli "gün batımı toprak kortu"; perde kalkınca aynı kort görünsün.
             // Tohum zamandan (her maç farklı); MatchOptions varsayılan (Yardımlı, sert zemin), tek set tekler.
-            match = new Match(System.Environment.TickCount, new MatchOptions { skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = Surface.Toprak, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         }
 
         // Kadraj yalnız ekran/güvenli alan değişince (Kadraj.Hesapla ~1 ms; karede koşmaz).
@@ -65,13 +72,16 @@ namespace TennisSmash.Game
             float dt = Time.unscaledDeltaTime;
             Kadrajla();
             girdi.Oku();
-            if (girdi.Basti && match.faz != Faz.Bitti) match.OnTouchDown();
-            if (girdi.Birakti)
+            bool perde = AcilisAcik;   // perde açıkken dokunuş yalnız perdeyi kapatır, maç saati durur
+            if (perde) { if (girdi.Birakti) acilis.Kapat(); }
+            else if (girdi.Basti && match.faz != Faz.Bitti) match.OnTouchDown();
+            if (!perde && girdi.Birakti)
             {
                 if (match.faz == Faz.Bitti) YeniMac();   // maç sonu: tüm ekran dokunma hedefi (HIG ≥ 44 pt)
                 else match.SwipeShot(girdi.Son);       // servis de buradan (Match.SwipeShot → SwipeServe)
             }
-            match.Update(Mathf.Min(.05f, dt));
+            if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
+            if (!perde) match.Update(Mathf.Min(.05f, dt));
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt);
             his.Isle(match);
             hud.Sync(match);

@@ -9,7 +9,7 @@ namespace TennisSmash.Game
     {
         // Görsel büyütme (2026-12-08): gerçek top (Ball.R = 3,35 cm) portre ekranda uzak yarıda 2–3 px kalıyor, okunmuyor.
         // ×1,8 yakın yarıda hâlâ top boyunda görünür, uzakta seçilir. Fizik (Core) gerçek yarıçapla kalır.
-        public const float GORSEL_K = 1.8f;
+        public const float GORSEL_K = 3f;   // 1,8 ilk ekran turunda (r2) telefonda ~4 px kaldı, top seçilmiyordu
         const int IZ_N = 10;   // ~0,17 sn'lik iz (60 fps)
 
         Transform top, golge, isaret; LineRenderer iz; Renderer isaretR;

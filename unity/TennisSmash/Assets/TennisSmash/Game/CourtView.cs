@@ -31,7 +31,9 @@ namespace TennisSmash.Game
             var g = new GameObject("kort"); g.transform.SetParent(parent, false); var cv = g.AddComponent<CourtView>();
             Color ic, dis; Renk(zemin != null ? zemin.id : "hard", out ic, out dis, out arkaplan);
             var v = new List<Vector3>(); var ix = new List<int>();
-            Kit.Rect(v, ix, -YAN, Court.CW + YAN, -ARKA, Court.L + ARKA, 0f);
+            // Görünen zemin oyun alanından (ARKA/YAN) geniş çizilir (2026-12-08, ekran turu r2): kamera uzak tarafın ötesini de
+            // görüyor, zemin 6,5 m'de bitince üstte koyu bant ve köşe üçgenleri çıkıyordu. Tribün/arka plan gelene kadar düz zemin.
+            Kit.Rect(v, ix, -30f, Court.CW + 30f, -60f, Court.L + 12f, 0f);
             Kit.MeshObj("cevre", g.transform, Kit.FromLists("cevre", v, ix), Kit.Lit(dis, .1f), true).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             v.Clear(); ix.Clear();
             Kit.Rect(v, ix, 0, Court.CW, 0, Court.L, .002f);
