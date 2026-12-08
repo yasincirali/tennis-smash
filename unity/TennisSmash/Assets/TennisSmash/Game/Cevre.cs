@@ -78,8 +78,10 @@ namespace TennisSmash.Game
             var kure = Kit.Sphere(12, 8); var yesil = Kit.Lit(Kit.Hex("#1f3a2c"), 0f);
             for (int i = 0; i < 5; i++)
             {
-                var g = Kit.MeshObj("agac", root, kure, yesil, true); float r = 6.5f + (i * 37 % 5) * .5f;
-                g.transform.localPosition = Kit.W(-CIT_X - 9f - (i % 2) * 2f, -4f + i * 7.5f, 7.5f + (i % 3) * .8f); g.transform.localScale = new Vector3(r, r * 1.25f, r);
+                // İlk tur (r4): 6,5 m'lik taçlar kortun yarısını gölgeye boğuyor, top ve çizgi okunurluğunu düşürüyordu. Taçlar küçüldü ve
+                // uzaklaştı: gölge sol payı ve sol yan çizgiyi yalar, oyun alanının ortası güneşte kalır.
+                var g = Kit.MeshObj("agac", root, kure, yesil, true); float r = 4.2f + (i * 37 % 5) * .35f;
+                g.transform.localPosition = Kit.W(-CIT_X - 12f - (i % 2) * 2f, -4f + i * 7.5f, 6.2f + (i % 3) * .6f); g.transform.localScale = new Vector3(r, r * 1.25f, r);
             }
         }
 
