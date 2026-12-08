@@ -1,0 +1,94 @@
+name: Unity — ekran görüntüleri
+
+# Gerçek Unity render'ı (2026-12-08, Birdie Smash unity-ekran.yml'den uyarlandı). Bulutta Unity Editor ve cihaz yok; bu iş
+# sahneyi Linux oyuncusu olarak derler, xvfb + Mesa (yazılım GL) altında `-tsekran` ile koşar (Game/EkranTuru.cs) ve
+# PNG'leri + rapor.txt'yi `ekran-sonuc` dalına run numarasıyla yazar. Mağazaya ve TestFlight'a dokunmaz.
+# Tetik: `ekran/**` ve `claude/**` dallarına push (main'e değil), yalnız unity/ ya da bu dosya değişince.
+
+on:
+  push:
+    branches: ['ekran/**', 'claude/**']
+    paths: ['unity/**', '.github/workflows/unity-ekran.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: unity-ekran-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  ekran:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      # restore/save ayrı: sonraki adım kırılsa da (ilk derleme uzun) önbellek kaydedilsin.
+      - name: Unity Library önbelleği (geri yükle)
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+          restore-keys: |
+            unity-library-linux-v1-
+
+      - name: Unity Linux oyuncusu
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.Linux
+          buildName: TennisSmash
+          versioning: None
+
+      - name: Unity Library önbelleği (kaydet)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+
+      - name: xvfb altında ekran turu
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa > /dev/null
+          ls -la build/StandaloneLinux64 || true
+          EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
+          sudo chmod -R a+rwX build
+          mkdir -p "$RUNNER_TEMP/ekran"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -tsekran "$RUNNER_TEMP/ekran" || echo "oyuncu çıkış kodu $?"
+          ls -la "$RUNNER_TEMP/ekran"
+          grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/player.log" | grep -v ALSA | tail -60 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-ekran
+          path: ${{ runner.temp }}/ekran
+          retention-days: 5
+
+      # Sonuçlar ayrı dala (bulut oturumu artifact indiremiyor, dalı çekebiliyor): ekran-sonuc/r<run>/
+      - name: ekran-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "tennis-ekran"; git config user.email "ekran@users.noreply.github.com"
+          W="$RUNNER_TEMP/sonuc"
+          if git fetch origin ekran-sonuc; then git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
+          else git worktree add --detach "$W" && (cd "$W" && git checkout --orphan ekran-sonuc && git rm -rfq . ); fi   # ilk koşu: boş dal
+          D="r${{ github.run_number }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
+          echo "${{ github.sha }}" > "$W/$D/sha.txt"
+          cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
+          for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc || true; done
