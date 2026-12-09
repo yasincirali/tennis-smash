@@ -1,0 +1,104 @@
+# Tenis kliplerini Birdie Smash karakter hattıyla üretir (2026-12-09). Birdie reposu yalnız OKUNUR: karakter.py ve
+# unity_fbx.py kaynak olarak yüklenir, tenis_pozlar.py aynı ad alanında çalışır ve klip tablosunun yerine geçer.
+#   BIRDIE=<birdie-smash yolu> BS_MODEL=sade python3 -I tool/karakter/tenis.py -- <çıktı> onizle [ad,ad…]   anahtar poz kareleri
+#   BIRDIE=<birdie-smash yolu> BS_MODEL=sade python3 -I tool/karakter/tenis.py -- <çıktı> fbx               atlet.fbx + atlet_clips.json
+# Neden kaynak yamasıyla: Birdie betikleri içe aktarılınca çalışan düz betikler (sahne kurar, render eder); kopyalamak iki
+# repoda ayrışan bir hat demekti. Yamalanan satır bulunamazsa betik durur (Birdie değiştiyse sessizce yanlış üretmesin).
+import sys, os, json
+BURASI = os.path.dirname(os.path.abspath(__file__))
+BIRDIE = os.environ.get('BIRDIE') or os.path.join(BURASI, '..', '..', '..', 'birdie-smash')
+KAR = os.path.join(BIRDIE, 'tool', 'karakter')
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = args[0] if args else '/tmp/tenis_klip'; KIP = args[1] if len(args) > 1 else 'onizle'; SEC = args[2].split(',') if len(args) > 2 else None
+os.makedirs(OUT, exist_ok=True)
+sys.path.insert(0, KAR)   # insan.py, sade.py
+POZ = open(os.path.join(BURASI, 'tenis_pozlar.py'), encoding='utf-8').read()
+
+
+def yama(src, eski, yeni):
+    assert eski in src, 'Birdie kaynağında beklenen satır yok: ' + eski[:60]
+    return src.replace(eski, yeni, 1)
+
+
+if KIP == 'fbx':
+    src = open(os.path.join(KAR, 'unity_fbx.py'), encoding='utf-8').read()
+    src = yama(src, "CLIPS, build, objs = ns['CLIPS'], ns['build'], ns['objs']",
+               "exec(compile(POZ, 'tenis_pozlar.py', 'exec'), ns)\nCLIPS, build, objs = ns['TENIS_CLIPS'], ns['build'], ns['objs']")
+    src = yama(src, "build(CLIPS['idle'][0])\nOY = ns['OY']", "build(CLIPS['idle_ready'][0])\nOY = ns['OY']")
+    src = yama(src, "LOOP = {", "LOOP = TENIS_LOOP_YER or {")
+    src = yama(src, "FR, GAP, FPS = 3, 10, 30", "LOOP = ns['TENIS_LOOP']; FR, GAP, FPS = 3, 10, 30")
+    src = src.replace("build(CLIPS['idle'][0])", "build(CLIPS['idle_ready'][0])")
+    sys.argv = [sys.argv[0], '--', OUT, 'atlet']
+    g = {'__name__': '__main__', '__file__': os.path.join(KAR, 'unity_fbx.py'), 'POZ': POZ, 'TENIS_LOOP_YER': None}
+    exec(compile(src, 'unity_fbx.py', 'exec'), g)
+    # Unity JsonUtility null int okumaz: hitK yoksa -1, hold yoksa 0; drop alanı kullanılmıyor
+    yol = os.path.join(OUT, 'atlet_clips.json'); j = json.load(open(yol, encoding='utf-8'))
+    for c in j['clips']:
+        c['hitK'] = -1 if c.get('hitK') is None else c['hitK']; c['hold'] = 0 if c.get('hold') is None else c['hold']; c.pop('drop', None)
+    json.dump(j, open(yol, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    print('TENIS FBX', len(j['clips']), 'klip')
+else:
+    src = open(os.path.join(KAR, 'karakter.py'), encoding='utf-8').read()
+    bas, sahne = src.split('# ---------- sahne ----------')
+    sahne = sahne.split("if MODE=='stil':")[0]   # ışık, kamera, render yardımcıları; Birdie'nin kendi kipleri değil
+    sys.argv = [sys.argv[0], '--', OUT, 'keys']
+    ns = {'__name__': 'karakter', '__file__': os.path.join(KAR, 'karakter.py')}
+    exec(compile(bas, 'karakter.py', 'exec'), ns); exec(compile(POZ, 'tenis_pozlar.py', 'exec'), ns); exec(compile(sahne, 'karakter_sahne', 'exec'), ns)
+    import math
+    from mathutils import Vector
+    sc, cam = ns['sc'], ns['cam']; sc.cycles.samples = 8; sc.render.resolution_x = 300; sc.render.resolution_y = 400; cam.data.ortho_scale = 2.9
+    # dört bakış: arkadan (oyuncu kamerası), önden (rakip), sağ yandan, üstten çapraz
+    BAKIS = {'arka': (0, -1, 0.35), 'on': (0, 1, 0.35), 'yan': (1, 0.05, 0.15), 'sol': (-1, 0.05, 0.15)}
+    def bak(v):
+        d = Vector(BAKIS[v]).normalized(); cam.location = Vector((0, 0, 0.62)) + d * 4; cam.rotation_mode = 'XYZ'
+        el = math.atan2(d.z, math.hypot(d.x, d.y)); cam.rotation_euler = (math.pi / 2 - el, 0, math.atan2(d.y, d.x) + math.pi / 2)
+    # Önizlemede tenis raketi (2026-12-09, yasin: "Tenis raketi bu değil ki"): hat her pozda Birdie'nin badminton raketini kurar.
+    # O parçalar silinir; aynı elde, aynı eksende gerçek ölçülü tenis raketi çizilir (68,5 cm; kafa 26 × 34 cm; oyundaki
+    # raket Game/SporcuView.RaketKur ile aynı oranlar). Yalnız önizleme: FBX'te raket Unity'de kodla kurulur.
+    import bpy
+    from mathutils import Matrix
+    RTAG = ('cerceve', 'tel', 'tel2', 'grip', 'koyu')
+    def _mat(ad, rgba):
+        m = bpy.data.materials.get(ad)
+        if m is None:
+            m = bpy.data.materials.new(ad); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = rgba; b.inputs['Roughness'].default_value = .45
+        return m
+    _bizim = []
+    def tenis_raketi(p):
+        objs = ns['objs']; eski = [o for o in objs if o.get('tag') in RTAG]
+        if not eski: return
+        rd = Vector(p['rk']).normalized(); fn = Vector(p.get('rkFace', (1, 0, 0))); fn = fn - rd * fn.dot(rd)
+        fn = fn.normalized() if fn.length > 1e-4 else rd.orthogonal().normalized()
+        pts = [o.matrix_world @ v.co for o in eski if o.type == 'MESH' for v in o.data.vertices]
+        # ölçek: Birdie raketi 67,5 cm çizilir (model ölçeğiyle); tenis raketi aynı ölçekten metreyle kurulur
+        t0 = min(q.dot(rd) for q in pts); B = (max(q.dot(rd) for q in pts) - t0) / .675; yan = [q - rd * q.dot(rd) for q in pts if q.dot(rd) < t0 + .08]
+        dip = sum(yan, Vector()) / len(yan) + rd * t0   # sapın dip ucu: el aynı yerde kalır
+        for o in eski: o.hide_render = True   # silinmez: hat bir sonraki pozda kendi listesinden temizler
+        for o in _bizim: bpy.data.objects.remove(o)
+        _bizim.clear()
+        M = Matrix.Translation(dip) @ Matrix((rd.cross(fn), fn, rd)).transposed().to_4x4()   # yerel z = raket ekseni, y = yüz normali
+        def ekle(o, loc, rot=(0, 0, 0), sc=(1, 1, 1), m=None):
+            o.matrix_world = M @ Matrix.Translation(loc) @ Matrix.Rotation(rot[0], 4, 'X') @ Matrix.Rotation(rot[1], 4, 'Y') @ Matrix.Diagonal((*sc, 1))
+            o.data.materials.append(m); _bizim.append(o)
+        koyu = _mat('tr_koyu', (.05, .07, .12, 1)); grip = _mat('tr_grip', (.96, .94, .90, 1)); cerc = _mat('tr_cerceve', (.89, .44, .23, 1)); tel = _mat('tr_tel', (.95, .95, .9, 1))
+        bpy.ops.mesh.primitive_cylinder_add(radius=.016 * B, depth=.20 * B, vertices=12); ekle(bpy.context.object, (0, 0, .10 * B), m=grip)
+        for sx in (-1, 1):   # boğaz: saptan kafanın iki yanına açılan çatal
+            a_ = Vector((0, 0, .20 * B)); b_ = Vector((sx * .085 * B, 0, .375 * B)); d = b_ - a_
+            bpy.ops.mesh.primitive_cylinder_add(radius=.010 * B, depth=d.length, vertices=8)
+            ekle(bpy.context.object, (a_ + b_) / 2, rot=(0, math.atan2(d.x, d.z), 0), m=koyu)
+        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.085, major_segments=40, minor_segments=8)
+        ekle(bpy.context.object, (0, 0, .515 * B), rot=(math.pi / 2, 0, 0), sc=(.13 * B, .17 * B, .13 * B), m=cerc)
+        for i in range(-5, 6):   # kordaj: dikey ve yatay teller, elipsin içinde kalan boyda
+            x = i * .021 * B; h = .165 * B * math.sqrt(max(0, 1 - (x / (.125 * B)) ** 2))
+            bpy.ops.mesh.primitive_cylinder_add(radius=.0012 * B, depth=2 * h, vertices=4); ekle(bpy.context.object, (x, 0, .515 * B), m=tel)
+        for i in range(-7, 8):
+            z = i * .021 * B; w = .125 * B * math.sqrt(max(0, 1 - (z / (.165 * B)) ** 2))
+            bpy.ops.mesh.primitive_cylinder_add(radius=.0012 * B, depth=2 * w, vertices=4); ekle(bpy.context.object, (0, 0, .515 * B + z), rot=(0, math.pi / 2, 0), m=tel)
+    n = 0
+    for ad, ps in ns['TENIS_KEYS'].items():
+        if SEC and ad not in SEC: continue
+        for j, p in enumerate(ps):
+            ns['build'](p); ns['hide_bands'](False); tenis_raketi(p)
+            for v in BAKIS: bak(v); ns['render'](f'{OUT}/{ad}{j}_{v}.png')
+            n += 1
+    print('TENIS ONIZLE', n, 'poz')
