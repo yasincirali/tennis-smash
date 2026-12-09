@@ -3,7 +3,7 @@
  "scale": 1.75,
  "clips": [
   {
-   "name": "idle",
+   "name": "idle_ready",
    "first": 1,
    "last": 25,
    "loop": true,
@@ -12,344 +12,170 @@
    "hold": 0
   },
   {
-   "name": "run",
+   "name": "ready_return",
    "first": 35,
    "last": 59,
    "loop": true,
    "poses": 8,
    "hitK": -1,
-   "hold": 0,
-   "adim": 1.321
-  },
-  {
-   "name": "smash",
-   "first": 69,
-   "last": 108,
-   "loop": false,
-   "poses": 14,
-   "hitK": 9,
-   "hold": 2
-  },
-  {
-   "name": "clear",
-   "first": 118,
-   "last": 157,
-   "loop": false,
-   "poses": 14,
-   "hitK": 9,
-   "hold": 2
-  },
-  {
-   "name": "drive",
-   "first": 167,
-   "last": 188,
-   "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
-  },
-  {
-   "name": "kill",
-   "first": 198,
-   "last": 216,
-   "loop": false,
-   "poses": 7,
-   "hitK": 3,
-   "hold": 2
-  },
-  {
-   "name": "low",
-   "first": 226,
-   "last": 247,
-   "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
-  },
-  {
-   "name": "lunge",
-   "first": 257,
-   "last": 278,
-   "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
-  },
-  {
-   "name": "serve",
-   "first": 288,
-   "last": 345,
-   "loop": false,
-   "poses": 20,
-   "hitK": 10,
    "hold": 0
-  },
-  {
-   "name": "serve_gec",
-   "first": 355,
-   "last": 412,
-   "loop": false,
-   "poses": 20,
-   "hitK": 11,
-   "hold": 0
-  },
-  {
-   "name": "serve_bh",
-   "first": 422,
-   "last": 449,
-   "loop": false,
-   "poses": 10,
-   "hitK": 5,
-   "hold": 0
-  },
-  {
-   "name": "serve_flick",
-   "first": 459,
-   "last": 486,
-   "loop": false,
-   "poses": 10,
-   "hitK": 5,
-   "hold": 0
-  },
-  {
-   "name": "block",
-   "first": 496,
-   "last": 511,
-   "loop": false,
-   "poses": 6,
-   "hitK": 3,
-   "hold": 2
-  },
-  {
-   "name": "bh_over",
-   "first": 521,
-   "last": 548,
-   "loop": false,
-   "poses": 10,
-   "hitK": 5,
-   "hold": 2
-  },
-  {
-   "name": "bh_drive",
-   "first": 558,
-   "last": 579,
-   "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
-  },
-  {
-   "name": "bh_kill",
-   "first": 589,
-   "last": 607,
-   "loop": false,
-   "poses": 7,
-   "hitK": 3,
-   "hold": 2
-  },
-  {
-   "name": "bh_low",
-   "first": 617,
-   "last": 638,
-   "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
-  },
-  {
-   "name": "bh_lunge",
-   "first": 648,
-   "last": 669,
-   "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
   },
   {
    "name": "split",
-   "first": 679,
-   "last": 697,
+   "first": 69,
+   "last": 87,
    "loop": false,
    "poses": 7,
    "hitK": -1,
    "hold": 0
   },
   {
-   "name": "chasse_r",
-   "first": 707,
-   "last": 731,
+   "name": "shuffle_r",
+   "first": 97,
+   "last": 121,
    "loop": true,
    "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.5674
-  },
-  {
-   "name": "chasse_l",
-   "first": 741,
-   "last": 765,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.5674
-  },
-  {
-   "name": "fwd",
-   "first": 775,
-   "last": 799,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.8159
-  },
-  {
-   "name": "back_r",
-   "first": 809,
-   "last": 833,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.566
-  },
-  {
-   "name": "back_l",
-   "first": 843,
-   "last": 867,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.566
-  },
-  {
-   "name": "jump",
-   "first": 877,
-   "last": 916,
-   "loop": false,
-   "poses": 14,
-   "hitK": 9,
-   "hold": 2
-  },
-  {
-   "name": "yorgun",
-   "first": 926,
-   "last": 956,
-   "loop": true,
-   "poses": 10,
    "hitK": -1,
    "hold": 0
   },
   {
-   "name": "drop",
-   "first": 966,
-   "last": 1005,
+   "name": "shuffle_l",
+   "first": 131,
+   "last": 155,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "sprint_fwd",
+   "first": 165,
+   "last": 189,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "backpedal",
+   "first": 199,
+   "last": 223,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "fh_open",
+   "first": 233,
+   "last": 266,
    "loop": false,
-   "poses": 14,
-   "hitK": 9,
-   "hold": 2
+   "poses": 12,
+   "hitK": 7,
+   "hold": 3
   },
   {
-   "name": "net",
-   "first": 1015,
-   "last": 1036,
+   "name": "fh_topspin",
+   "first": 276,
+   "last": 309,
    "loop": false,
-   "poses": 8,
-   "hitK": 4,
-   "hold": 2
+   "poses": 12,
+   "hitK": 7,
+   "hold": 3
   },
   {
-   "name": "kros_r",
-   "first": 1046,
-   "last": 1070,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.9284
-  },
-  {
-   "name": "kros_l",
-   "first": 1080,
-   "last": 1104,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 0.9284
-  },
-  {
-   "name": "geri_r",
-   "first": 1114,
-   "last": 1138,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 1.1605
-  },
-  {
-   "name": "geri_l",
-   "first": 1148,
-   "last": 1172,
-   "loop": true,
-   "poses": 8,
-   "hitK": -1,
-   "hold": 0,
-   "adim": 1.1605
-  },
-  {
-   "name": "rth",
-   "first": 1182,
-   "last": 1221,
-   "loop": false,
-   "poses": 14,
-   "hitK": 9,
-   "hold": 2
-  },
-  {
-   "name": "bh_drop",
-   "first": 1231,
-   "last": 1258,
+   "name": "fh_slice",
+   "first": 319,
+   "last": 346,
    "loop": false,
    "poses": 10,
    "hitK": 5,
    "hold": 2
   },
   {
-   "name": "bh_net",
-   "first": 1268,
-   "last": 1289,
+   "name": "fh_stretch",
+   "first": 356,
+   "last": 377,
    "loop": false,
    "poses": 8,
    "hitK": 4,
    "hold": 2
   },
   {
-   "name": "net_spin",
-   "first": 1299,
-   "last": 1320,
+   "name": "bh2_drive",
+   "first": 387,
+   "last": 420,
+   "loop": false,
+   "poses": 12,
+   "hitK": 7,
+   "hold": 3
+  },
+  {
+   "name": "bh1_slice",
+   "first": 430,
+   "last": 457,
+   "loop": false,
+   "poses": 10,
+   "hitK": 5,
+   "hold": 2
+  },
+  {
+   "name": "bh_stretch",
+   "first": 467,
+   "last": 488,
    "loop": false,
    "poses": 8,
    "hitK": 4,
    "hold": 2
   },
   {
-   "name": "block_govde",
-   "first": 1330,
-   "last": 1345,
+   "name": "fh_volley",
+   "first": 498,
+   "last": 516,
    "loop": false,
-   "poses": 6,
+   "poses": 7,
    "hitK": 3,
-   "hold": 2
+   "hold": 1
+  },
+  {
+   "name": "bh_volley",
+   "first": 526,
+   "last": 544,
+   "loop": false,
+   "poses": 7,
+   "hitK": 3,
+   "hold": 1
+  },
+  {
+   "name": "overhead",
+   "first": 554,
+   "last": 587,
+   "loop": false,
+   "poses": 12,
+   "hitK": 7,
+   "hold": 3
+  },
+  {
+   "name": "serve_setup",
+   "first": 597,
+   "last": 615,
+   "loop": true,
+   "poses": 6,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "serve_flat",
+   "first": 625,
+   "last": 682,
+   "loop": false,
+   "poses": 20,
+   "hitK": 13,
+   "hold": 9
   }
  ],
  "model": "atlet",
  "parts": [
-  "Cone__tuy",
-  "Sphere__mantar",
   "raket_kafa__cerceve",
   "raket_koyu__koyu",
   "raket_sap__grip",

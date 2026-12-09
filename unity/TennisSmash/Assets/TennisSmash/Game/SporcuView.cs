@@ -1,9 +1,9 @@
 // Rig'li sporcu görünümü (2026-12-08, yasin: "neden kutularla geliştirdik, free modellerden bir oyuncu modeli bulalım" → adaylardan
 // "A ile ilerleyelim"). Model A · Atlet: Mesh2Motion mankeni (CC0) + UE adlı iskelet, Birdie'nin karakter hattından FBX
 // (Resources/karakter/atlet.fbx, klip aralıkları atlet_clips.json; üretim tool/karakter/README.md).
-// GEÇİCİ KLİP EŞLEMESİ: FBX şimdilik Birdie'nin badminton kliplerini taşır; tenise en yakın olanlar kullanılır (forehand = drive,
-// backhand = bh_drive, vole = kill, slice = low, servis/smaç = smash, yan adım = chasse). Tenise özgü klipler
-// (docs/hareket_sartnamesi.md, ilk 11) aynı adlarla gelince yalnız ESLE tablosu değişir.
+// KLİPLER TENİSE ÖZGÜ (2026-12-09, yasin: "animasyonlar o sporun doğasına uygun olmalı"): FBX artık tool/karakter/tenis_pozlar.py
+// kliplerini taşır ve adlar Core/Match.cs'in yazdığı adlardır (fh_open, fh_topspin, bh2_drive iki elli, bh1_slice, fh/bh_volley,
+// overhead, serve_flat, serve_setup, ready_return…). Henüz çizilmemiş ad (serve_kick, karşılama bloğu) Yedek() ile en yakın klibe düşer.
 // Zamanlama Core'dan (prosedürel yay ile aynı sözleşme, PlayerView notu): temas klibin hitK karesidir; hazırlıkta klip zamanı
 // = temas − prepT (geri çekiş pozunda bekler), temastan sonra temas + klipT. Böylece raket topa tam temas karesinde değer.
 // Legacy Animation elle örneklenir (Sample): ağır çekimde Core saati yavaşlayınca klip de yavaşlar, Time.timeScale'e dokunulmaz.
@@ -21,7 +21,7 @@ namespace TennisSmash.Game
         [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; }
         [System.Serializable] class Meta { public int fps; public float scale; public Klip[] clips; }
 
-        const float BOY = 1.85f, POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .9f, BITIR = .45f;
+        const float BOY = 1.85f, POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .9f, BITIR = .55f;
         static Meta meta;
 
         int taraf; float yaw0; Animation anim; Transform model;
@@ -41,10 +41,10 @@ namespace TennisSmash.Game
             if (sv.anim == null) { Debug.LogWarning("Tennis Smash: atlet.fbx Animation taşımıyor (Editor/KarakterImport çalışmadı mı?)"); Destroy(m); Destroy(sv); return null; }
             sv.anim.playAutomatically = false; sv.anim.Stop(); sv.anim.cullingType = AnimationCullingType.AlwaysAnimate;
             foreach (var c in meta.clips) { var st = sv.anim[c.name]; if (st == null) continue; st.enabled = false; st.weight = 0f; st.wrapMode = c.loop ? WrapMode.Loop : WrapMode.ClampForever; sv.durum[c.name] = st; sv.klip[c.name] = c; }
-            if (!sv.durum.ContainsKey("idle")) { Debug.LogWarning("Tennis Smash: atlet.fbx klipleri bölünmemiş (idle yok)"); Destroy(m); Destroy(sv); return null; }
-            sv.Ornekle(sv.durum["idle"], 0f, null, 0f, 0f);
+            if (!sv.durum.ContainsKey("idle_ready")) { Debug.LogWarning("Tennis Smash: atlet.fbx klipleri bölünmemiş (idle yok)"); Destroy(m); Destroy(sv); return null; }
+            sv.Ornekle(sv.durum["idle_ready"], 0f, null, 0f, 0f);
             sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur();
-            sv.simdi = sv.durum["idle"];
+            sv.simdi = sv.durum["idle_ready"];
             return sv;
         }
 
@@ -139,14 +139,20 @@ namespace TennisSmash.Game
             return Kit.FromLists("kordaj", v, ix, uv);
         }
 
-        // Tenis vuruşu → eldeki (şimdilik badminton) klip. Tenis klipleri gelince yalnız bu tablo değişir.
-        static string Esle(bool servis, bool vole, bool slice, bool bh)
+        // Core'un klip adı → FBX'teki klip. Ad FBX'te varsa kendisi; yoksa aynı ailenin çizilmiş klibi (şartnamenin P1/P2 klipleri
+        // gelene kadar). Hazırlıkta vuruş türü henüz bilinmez (oyuncu kaydırmadı): yalnız taraf ve vole bilgisiyle seçilir.
+        string Yedek(string k, bool bh)
         {
-            if (servis) return "smash";
-            if (vole) return bh ? "bh_kill" : "kill";
-            if (slice) return bh ? "bh_low" : "low";
-            return bh ? "bh_drive" : "drive";
+            if (k != null && durum.ContainsKey(k)) return k;
+            if (k == null) return null;
+            if (k.StartsWith("serve", System.StringComparison.Ordinal)) return "serve_flat";
+            if (k.StartsWith("overhead", System.StringComparison.Ordinal)) return "overhead";
+            if (k.IndexOf("volley", System.StringComparison.Ordinal) >= 0 || k.StartsWith("return_block", System.StringComparison.Ordinal)) return bh ? "bh_volley" : "fh_volley";
+            if (k.IndexOf("slice", System.StringComparison.Ordinal) >= 0 || k.IndexOf("drop", System.StringComparison.Ordinal) >= 0) return bh ? "bh1_slice" : "fh_slice";
+            if (k.StartsWith("fh", System.StringComparison.Ordinal) || k.StartsWith("bh", System.StringComparison.Ordinal)) return bh ? "bh2_drive" : "fh_open";
+            return null;
         }
+        static string Hazirlik(bool vole, bool bh) { return vole ? (bh ? "bh_volley" : "fh_volley") : (bh ? "bh2_drive" : "fh_open"); }
 
         void Ornekle(AnimationState a, float ta, AnimationState b, float tb, float wb)
         {
@@ -166,34 +172,35 @@ namespace TennisSmash.Game
         {
             var a = taraf == 0 ? M.me : M.op; float dt = dtGercek * M.zamanK;
             var vW = new Vector3(a.vx, 0, -a.vy); float sur = vW.magnitude;
-            string k = a.klip ?? ""; bool servisKlip = k.StartsWith("serve", System.StringComparison.Ordinal) && k != "serve_setup" || k == "overhead";
+            string k = a.klip ?? "";
             bool bekliyor = M.faz == Faz.Servis && M.Servisci == taraf;
             AnimationState st = null; float t = 0f;
 
             if (bekliyor)
-            {   // servis bekleyişi: hazırken trofi pozu (smash klibinin bekleme karesi), değilken dinlenme
+            {   // servis bekleyişi: hazırken kupa pozu (serve_flat'in bekleme karesi), değilken servis duruşu döngüsü
                 bool trofi = M.ServisHazir && (taraf == 0 || M.servisT < .6f);
-                if (trofi && durum.TryGetValue("smash", out st)) t = klip["smash"].hold * POZ_SN; else st = null;
+                if (trofi && durum.TryGetValue("serve_flat", out st)) t = klip["serve_flat"].hold * POZ_SN;
+                else if (durum.TryGetValue("serve_setup", out st)) { faz += dt; if (faz > 1000f) faz -= 1000f; t = faz % Mathf.Max(.1f, st.length); }
             }
             else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf)
             {   // hazırlık: geri çekiş pozunda bekle, temasa prepT kala savur
-                string ad = Esle(false, M.gelen.vole, false, M.gelen.bh);
+                string ad = Hazirlik(M.gelen.vole, M.gelen.bh);
                 if (durum.TryGetValue(ad, out st)) { var c = klip[ad]; t = Mathf.Clamp(c.hitK * POZ_SN - a.prepT, c.hold * POZ_SN, c.hitK * POZ_SN); }
             }
             else if (k.Length > 0 && k != "serve_setup" && a.klipT < BITIR)
             {   // temas sonrası bitiriş
-                bool vole = k.IndexOf("volley", System.StringComparison.Ordinal) >= 0, slice = k.IndexOf("slice", System.StringComparison.Ordinal) >= 0;
-                bool vurus = servisKlip || vole || slice || k.StartsWith("fh", System.StringComparison.Ordinal) || k.StartsWith("bh", System.StringComparison.Ordinal);
-                string ad = vurus ? Esle(servisKlip, vole, slice, a.bh) : null;
-                if (ad != null && durum.TryGetValue(ad, out st)) t = klip[ad].hitK * POZ_SN + a.klipT; else st = null;
+                string ad = k == "idle_ready" || k == "ready_return" ? null : Yedek(k, a.bh);
+                if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0) t = klip[ad].hitK * POZ_SN + a.klipT; else st = null;
             }
             if (st == null)
             {   // yer değiştirme: fileye dönük kalır; yana kayma (chassé), ileri, geri ya da dinlenme
-                var yerel = Quaternion.Euler(0, -yaw0, 0) * vW; string ad = "idle";
-                if (sur > .35f) ad = Mathf.Abs(yerel.x) >= Mathf.Abs(yerel.z) ? (yerel.x > 0f ? "chasse_r" : "chasse_l") : (yerel.z > 0f ? "fwd" : "back_r");
-                if (!durum.TryGetValue(ad, out st)) st = durum["idle"];
+                // Dururken: servisi karşılayan alçak karşılama duruşunda, diğer zamanlarda hazır duruş (sol el raketin boğazında).
+                var yerel = Quaternion.Euler(0, -yaw0, 0) * vW; string ad = M.faz == Faz.Servis && k == "ready_return" ? "ready_return" : "idle_ready";
+                bool durur = sur <= .35f;
+                if (!durur) ad = Mathf.Abs(yerel.x) >= Mathf.Abs(yerel.z) ? (yerel.x > 0f ? "shuffle_r" : "shuffle_l") : (yerel.z > 0f ? "sprint_fwd" : "backpedal");
+                if (!durum.TryGetValue(ad, out st)) st = durum["idle_ready"];
                 float uzun = Mathf.Max(.1f, st.length);
-                faz += dt * (ad == "idle" ? 1f : Mathf.Clamp(sur / 2.6f, .7f, 2.2f)); if (faz > 1000f) faz -= 1000f;
+                faz += dt * (durur ? 1f : Mathf.Clamp(sur / 2.6f, .7f, 2.2f)); if (faz > 1000f) faz -= 1000f;
                 t = faz % uzun;
             }
             Gec(st, t);

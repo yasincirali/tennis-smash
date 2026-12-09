@@ -1,0 +1,169 @@
+# Tenis pozları ve klipleri (2026-12-09, yasin: "animasyonlar o sporun doğasına uygun olmalı"; "geliştirmelere iteratif
+# devam edelim"). Birdie Smash tool/karakter/karakter.py'nin ad alanında çalıştırılır (tenis.py): oradaki D, sample, dongu,
+# bukuk, READY ve baş üstü pozları (S_PREP/S_DROP/S_HIT/S_FOL) hazır gelir; Birdie dosyası değişmez, yalnız okunur.
+# Poz çerçevesi Birdie ile aynı: x sağ, y file yönü, z yukarı; 1 birim ≈ 1,75 m. twist + = göğüs sağa dönük (sağ omuz geride).
+# Kaynak: docs/hareket_sartnamesi.md §2 (kinetik zincir) ve §3 (temas geometrisi). Kırmızı çizgiler: raket hep sağ elde,
+# backhand ayrı klip (aynalama yok), hiçbir klip tek uzuv pozu değil (kalça, göğüs, boş kol, baş ve ayaklar birlikte).
+# Klip adları Core/Match.cs'in yazdığı adlardır (fh_open, bh2_drive, serve_flat…); Game/SporcuView.cs doğrudan bu adı arar.
+
+def _sol_el(p, uzak):
+    """Sol eli raketin üstüne koyar: sağ bilekten raket doğrultusunda `uzak` birim (0,055 = sapta üst el, iki elli
+    backhand; 0,17 = boğaz, hazır duruş). İki elin ayrı ayrı yazılması karışımda sapı ikiye bölerdi."""
+    w = p['wrR']; r = Vector(p['rk']).normalized()
+    return D(p, wrL=(round(w[0] + r.x * uzak, 4), round(w[1] + r.y * uzak, 4), round(w[2] + r.z * uzak, 4)))
+
+def _iki_el(keys, uzak=.055):
+    return [(t, _sol_el(p, uzak)) for t, p in keys]
+
+# ---- hazır duruş: ayaklar omuzdan geniş, raket gövdenin önünde, sol el boğazda (şartname idle_ready) ----
+TR = _sol_el(D(READY, root=(0, 0, 0.42), lean=(0, 0.10, 0), twist=0, wrR=(0.08, 0.27, 0.55), elR=(1, -0.3, -0.6), rk=(-0.22, 0.72, 0.66),
+               rkFace=(1, 0.3, 0), elL=(-1, -0.3, -0.6), anR=(0.16, -0.01, 0.05), anL=(-0.16, 0.03, 0.05), knR=(0.2, 1, 0), knL=(-0.2, 1, 0),
+               ftR=(0.15, 1, 0), ftL=(-0.15, 1, 0)), .17)
+idle_ready = sample([(0, TR), (0.5, _sol_el(D(TR, root=(0, 0, 0.428), wrR=(0.08, 0.27, 0.57)), .17)), (1, TR)], 8, loop=True)
+# karşılama: daha alçak ve geniş, ağırlık bir ayaktan ötekine kayar (servisi bekleyen oyuncunun salınımı)
+_RR = lambda sx: _sol_el(D(TR, root=(sx, 0.01, 0.385), lean=(sx * .4, 0.13, 0), wrR=(0.08 + sx, 0.29, 0.50), anR=(0.20, -0.01, 0.05), anL=(-0.20, 0.03, 0.05),
+                           knR=(0.3, 1, 0), knL=(-0.3, 1, 0), look=(0, 1, 0.05)), .17)
+ready_return = sample([(0, _RR(.025)), (0.5, _RR(-.025)), (1, _RR(.025))], 8, loop=True)
+
+# ---- split step: Birdie'nin ölçülmüş küçük sıçraması (ayaklar ~4 cm, iniş 1,4 × omuz), eller tenis hazır duruşunda ----
+_SPU = dict(wrR=TR['wrR'], rk=TR['rk'], rkFace=TR['rkFace'], wrL=TR['wrL'], twist=0)
+split = sample([(0, TR), (1 / 6, D(SP_HAVA, root=(0, 0, 0.44), anR=(0.15, -0.01, ZEMIN + .02), anL=(-0.15, 0.03, ZEMIN + .02), **_SPU)),
+                (2 / 6, D(SP_HAVA, anR=(0.17, -0.01, ZEMIN + .03), anL=(-0.17, 0.03, ZEMIN + .03), **_SPU)),
+                (3 / 6, D(SP_INIS, anR=(0.20, -0.01, ZEMIN), anL=(-0.20, 0.03, ZEMIN), **_SPU)),
+                (4 / 6, D(SP_INIS, root=(0, 0.01, 0.40), anR=(0.18, -0.01, ZEMIN), anL=(-0.18, 0.03, ZEMIN), **_SPU)), (1, TR)], 7)
+
+# ---- ayak işi (dongu: basan ayak sabit hızla geri gider, oyunda kayma olmaz) ----
+def _kayma(sgn):   # yan kayma: omuz fileye açık, ayaklar çaprazlanmaz, kalça alçak ve sabit
+    ust = D(TR, root=(0, 0, 0.405), lean=(sgn * 0.02, 0.09, 0))
+    return dongu(8, (sgn, 0), .46, .5, .3, .04, {'R': (0.16, -0.01), 'L': (-0.16, 0.03)}, ust, root=.405, bob=.008,
+                 once='R' if sgn > 0 else 'L', kn=((0.25, 1, 0), (-0.25, 1, 0)), ft=((0.2, 1, 0), (-0.2, 1, 0)))
+shuffle_r = _kayma(1); shuffle_l = _kayma(-1)
+# öne koşu: raket tek elde, gövdeye yakın; kollar karşıt sallanır
+_KOS = D(TR, root=(0, 0, .41), lean=(0, 0.13, 0), wrR=(0.24, 0.16, 0.56), rk=(0.1, 0.55, 0.83), wrL=(-0.21, 0.06, 0.46))
+sprint_fwd = dongu(8, (0, 1), 1.0, .38, .5, .09, {'R': (0.10, 0.0), 'L': (-0.10, 0.0)}, _KOS, root=.41, bob=.02, kol=.12, tw=10, pel=8)
+# geri adım: yüz fileye dönük kısa adımlar (lob takibi için dön-koş ayrı klip, P1)
+backpedal = dongu(8, (0, -1), .46, .55, .5, .045, {'R': (0.13, -0.02), 'L': (-0.13, 0.02)}, D(TR, root=(0, 0, .41), lean=(0, 0.06, 0)), root=.41, bob=.01)
+
+# ================= FOREHAND (açık duruş): birim dönüş → yükleme → düşüş (raket gecikir) → temas önde → karşı omuza =================
+# Zincir: sağ ayak dışa basar ve yüklenir, kalça göğüsten önce açılır (lead=1), raket başı temastan önce elin altına düşer,
+# temas gövdenin sağ önünde kalça hizasında, takipte raket sol omzun üstünde biter, sağ ayak dönerek öne gelir.
+F_UNIT = D(TR, root=(0.03, 0, 0.41), lean=(0.02, 0.07, 0), twist=50, pelvis=28, wrR=(0.27, 0.06, 0.68), elR=(1, -0.4, -0.5), rk=(0.15, -0.15, 0.97),
+           rkFace=(1, 0.2, 0), wrL=(0.17, 0.12, 0.70), elL=(-0.6, 0.4, -0.7), anR=(0.20, -0.04, 0.05), ftR=(0.65, 0.75, 0), knR=(0.6, 0.8, 0),
+           anL=(-0.13, 0.05, 0.05), look=(0.25, 1, 0))
+F_BACK = D(F_UNIT, root=(0.05, -0.01, 0.38), lean=(0.03, 0.04, 0), twist=85, pelvis=45, wrR=(0.27, -0.22, 0.70), elR=(1, -0.7, 0.1), rk=(0.30, -0.45, 0.84),
+           rkFace=(1, 0.5, 0), wrL=(0.20, 0.20, 0.68), elL=(-0.3, 0.6, -0.7), fpL=-10, look=(0.4, 1, -0.05))
+F_DROP = D(F_BACK, root=(0.05, 0.0, 0.375), twist=58, pelvis=15, wrR=(0.31, -0.10, 0.44), elR=(1, -0.8, 0.2), rk=(0.35, -0.85, -0.38), rkFace=(0.1, 0.4, -0.9),
+           burgu=1., wrL=(0.02, 0.24, 0.62), elL=(-0.8, 0.2, -0.6), fpL=-12, look=(0.45, 1, -0.15))
+F_HIT = bukuk(D(TR, root=(0.03, 0.04, 0.405), lean=(0.02, 0.06, 0), twist=-12, pelvis=-25, wrR=(0.29, 0.28, 0.54), elR=(1, 0.1, -0.5), rk=(0.82, 0.50, 0.18),
+                rkFace=(-0.5, 0.86, 0), burgu=1., wrL=(-0.17, 0.08, 0.58), elL=(-1, -0.5, -0.2), anR=(0.20, -0.04, 0.05), ftR=(0.4, 0.9, 0), knR=(0.3, 1, 0), fpR=-14,
+                anL=(-0.13, 0.05, 0.05), look=(0.55, 0.8, -0.25)), 158)
+F_FOL = D(TR, root=(0.0, 0.06, 0.41), lean=(-0.01, 0.07, 0), twist=-68, pelvis=-45, wrR=(-0.15, 0.17, 0.79), elR=(0.3, 1, 0.1), rk=(-0.55, -0.55, 0.62),
+          rkFace=(-0.6, 0.6, 0.5), burgu=1., wrL=(-0.17, 0.12, 0.70), elL=(-1, -0.2, -0.4), anR=(0.17, 0.10, 0.05), ftR=(-0.2, 1, 0), fpR=-22,
+          anL=(-0.13, 0.05, 0.05), look=(0.1, 1, 0))
+FH = lambda k: k / 11
+fh_open = sample([(0, TR), (FH(1), F_UNIT), (FH(3), F_BACK), (FH(5), F_DROP), (FH(7), F_HIT), (FH(9), F_FOL), (1, TR)], 12, hit=4, hold=2, lead=1)
+# topspin: diz hizası topa alçaktan yükseğe. Kalça daha alçak, raket topun altına düşer, takip başın üstünden dolanır.
+FT_BACK = D(F_BACK, root=(0.05, -0.01, 0.355))
+FT_DROP = D(F_DROP, root=(0.05, 0.0, 0.34), wrR=(0.31, -0.08, 0.34), rk=(0.30, -0.70, -0.65), wrL=(0.0, 0.24, 0.58))
+FT_HIT = bukuk(D(F_HIT, root=(0.03, 0.04, 0.38), wrR=(0.29, 0.28, 0.46), rk=(0.86, 0.48, -0.12), rkFace=(-0.48, 0.86, 0.12), look=(0.55, 0.8, -0.4)), 158)
+FT_FOL = D(F_FOL, root=(0.0, 0.06, 0.425), wrR=(-0.10, 0.14, 0.90), elR=(0.5, 1, 0.5), rk=(-0.75, -0.50, 0.42))
+fh_topspin = sample([(0, TR), (FH(1), F_UNIT), (FH(3), FT_BACK), (FH(5), FT_DROP), (FH(7), FT_HIT), (FH(9), FT_FOL), (1, TR)], 12, hit=4, hold=2, lead=1)
+# savunma uzanması: sağa geniş adım, alçak, kol tam açık; boş kol geride denge (Core topa %45'ten az yetiştiğinde seçer)
+FX_BACK = D(F_BACK, root=(0.10, -0.01, 0.37), anR=(0.30, -0.02, 0.05), wrR=(0.33, -0.16, 0.62))
+FX_HIT = bukuk(D(F_HIT, root=(0.17, 0.02, 0.33), lean=(0.07, 0.05, -0.02), twist=18, pelvis=5, wrR=(0.50, 0.20, 0.46), rk=(0.90, 0.38, 0.05), rkFace=(-0.38, 0.92, 0),
+                 anR=(0.42, 0.02, 0.05), ftR=(0.8, 0.6, 0), knR=(0.8, 0.6, 0), fpR=0, anL=(-0.14, 0.02, 0.05), fpL=-18, wrL=(-0.22, -0.10, 0.52), look=(0.8, 0.6, -0.25)), 168)
+FX_FOL = D(FX_HIT, root=(0.15, 0.03, 0.35), twist=-5, wrR=(0.40, 0.34, 0.60), rk=(0.45, 0.80, 0.40))
+fh_stretch = sample([(0, TR), (2 / 7, FX_BACK), (4 / 7, FX_HIT), (5 / 7, FX_FOL), (1, TR)], 8, hit=2, hold=1)
+# forehand slice: raket yukarıdan aşağı-ileri iner, yüz açık (20–30°), takip uzun ve ileri
+FS_BACK = D(F_UNIT, twist=62, pelvis=30, wrR=(0.27, -0.08, 0.82), elR=(1, -0.6, -0.1), rk=(0.25, -0.35, 0.90), wrL=(0.10, 0.20, 0.66))
+FS_HIT = bukuk(D(F_HIT, twist=12, pelvis=-5, wrR=(0.29, 0.27, 0.55), rk=(0.86, 0.45, 0.10), rkFace=(-0.38, 0.80, 0.46), burgu=1., look=(0.55, 0.8, -0.2)), 155)
+FS_FOL = D(FS_HIT, root=(0.02, 0.06, 0.40), twist=-10, wrR=(0.14, 0.40, 0.50), rk=(0.45, 0.85, 0.20), rkFace=(-0.3, 0.3, 0.9), look=(0.2, 1, -0.1))
+fh_slice = sample([(0, TR), (2 / 9, FS_BACK), (5 / 9, FS_HIT), (7 / 9, FS_FOL), (1, TR)], 10, hit=2, hold=1)
+
+# ================= İKİ ELLİ BACKHAND (varsayılan): sağ el altta sapı tutar, sol el üstte güç verir =================
+# Zincir: sola birim dönüş (sağ omuz çenenin altına), sağ ayak fileye doğru adım atar (adım hazırlıkta biter, temasta yerde),
+# raket düşer, kalça açılır, temas sağ kalçanın önünde; iki el birlikte sağ omzun üstünde biter, sol ayak sürüklenerek gelir.
+B_UNIT = D(TR, root=(-0.03, 0, 0.41), lean=(-0.02, 0.07, 0), twist=-48, pelvis=-26, wrR=(-0.10, 0.12, 0.62), elR=(0.6, 0.6, -0.6), rk=(-0.30, -0.10, 0.95),
+           rkFace=(0, 1, 0), elL=(-1, -0.2, -0.5), anL=(-0.20, -0.03, 0.05), ftL=(-0.65, 0.75, 0), knL=(-0.6, 0.8, 0), anR=(0.13, 0.03, 0.05), look=(-0.2, 1, 0))
+B_BACK = D(B_UNIT, root=(-0.05, 0.02, 0.385), lean=(-0.03, 0.05, 0), twist=-95, pelvis=-52, wrR=(-0.21, -0.07, 0.58), elR=(0.2, 1, -0.5), rk=(-0.28, -0.72, 0.63),
+           elL=(-0.6, -1, -0.2), anR=(0.02, 0.21, 0.05), ftR=(-0.35, 0.95, 0), knR=(-0.3, 1, 0), anL=(-0.20, -0.03, 0.05), look=(0.35, 1, -0.05))
+B_DROP = D(B_BACK, root=(-0.04, 0.04, 0.375), twist=-72, pelvis=-24, wrR=(-0.21, 0.00, 0.44), elR=(0.3, 1, -0.3), rk=(-0.25, -0.88, -0.40), elL=(-0.8, -0.8, 0),
+           look=(0.3, 1, -0.15))
+B_HIT = D(B_BACK, root=(-0.02, 0.09, 0.40), lean=(-0.01, 0.07, 0), twist=-22, pelvis=2, wrR=(-0.15, 0.27, 0.52), elR=(0.5, 0.6, -0.6), rk=(-0.82, 0.50, 0.16),
+          elL=(-1, -0.2, -0.4), fpL=-16, ftL=(-0.3, 1, 0), knL=(-0.2, 1, 0), look=(-0.5, 0.85, -0.25))
+B_FOL = D(B_HIT, root=(0.0, 0.11, 0.415), lean=(0.01, 0.06, 0), twist=42, pelvis=24, wrR=(0.15, 0.16, 0.80), elR=(1, 0.3, -0.2), rk=(0.45, -0.55, 0.70),
+          elL=(-0.2, 1, 0.3), anL=(-0.13, 0.10, 0.05), fpL=-22, ftL=(0.1, 1, 0), look=(-0.1, 1, 0))
+BH = lambda k: k / 11
+bh2_drive = sample(_iki_el([(0, TR), (BH(1), B_UNIT), (BH(3), B_BACK), (BH(5), B_DROP), (BH(7), B_HIT), (BH(9), B_FOL)]) + [(1, TR)], 12, hit=4, hold=2, lead=1)
+
+# ================= TEK ELLİ BACKHAND SLICE: raket omuz hizasında açılır, aşağı-ileri keser; sol kol geriye açılıp dengeler =================
+SL_BACK = _sol_el(D(B_BACK, root=(-0.04, 0.02, 0.40), twist=-82, pelvis=-40, wrR=(-0.17, -0.02, 0.80), elR=(0.3, 1, 0.1), rk=(-0.30, -0.50, 0.81), look=(0.3, 1, 0)), .17)
+SL_HIT = bukuk(D(B_BACK, root=(-0.03, 0.08, 0.395), lean=(-0.01, 0.07, 0), twist=-58, pelvis=-30, wrR=(-0.15, 0.37, 0.55), elR=(0.3, 0.8, -0.5), rk=(-0.88, 0.40, 0.10),
+                 rkFace=(0.36, 0.82, 0.44), wrL=(-0.12, -0.30, 0.60), elL=(-1, -0.6, -0.3), fpL=-10, look=(-0.5, 0.85, -0.2)), 160)
+SL_FOL = D(SL_HIT, root=(-0.02, 0.10, 0.40), twist=-48, wrR=(-0.02, 0.46, 0.58), rk=(-0.35, 0.88, 0.32), rkFace=(0.3, 0.3, 0.9), wrL=(-0.18, -0.36, 0.66), fpL=-20, look=(-0.2, 1, -0.1))
+bh1_slice = sample([(0, TR), (2 / 9, SL_BACK), (5 / 9, SL_HIT), (7 / 9, SL_FOL), (1, TR)], 10, hit=2, hold=1)
+# backhand uzanması: tek el, sola geniş adım (sağ ayak çapraz öne), alçak
+BX_BACK = _sol_el(D(SL_BACK, root=(-0.10, 0.02, 0.385), anR=(-0.06, 0.20, 0.05), wrR=(-0.22, 0.02, 0.70)), .17)
+BX_HIT = bukuk(D(SL_HIT, root=(-0.20, 0.06, 0.33), lean=(-0.07, 0.06, -0.02), twist=-70, wrR=(-0.48, 0.26, 0.46), rk=(-0.92, 0.36, 0.05), rkFace=(0.33, 0.85, 0.42),
+                 anR=(-0.30, 0.22, 0.05), ftR=(-0.75, 0.65, 0), knR=(-0.7, 0.7, 0), anL=(-0.10, -0.08, 0.05), fpL=-22, wrL=(0.02, -0.26, 0.56), look=(-0.8, 0.6, -0.25)), 168)
+BX_FOL = D(BX_HIT, root=(-0.18, 0.07, 0.35), wrR=(-0.36, 0.40, 0.56), rk=(-0.50, 0.80, 0.33))
+bh_stretch = sample([(0, TR), (2 / 7, BX_BACK), (4 / 7, BX_HIT), (5 / 7, BX_FOL), (1, TR)], 8, hit=2, hold=1)
+
+# ================= VOLE: kısa blok. Geri salınım yok denecek kadar az, raket başı bileğin üstünde, karşı ayak adım atar =================
+# 7 kare: adım hazırlık (1) ile temas (3) arasında, dönüş takip (4) ile hazır (6) arasında; komşu karede ayak yer değiştirmez.
+VF_PREP = D(TR, root=(0.01, 0.02, 0.41), twist=24, pelvis=10, wrR=(0.27, 0.14, 0.74), elR=(1, -0.3, -0.7), rk=(0.35, 0.05, 0.94), rkFace=(-0.2, 0.97, 0),
+            wrL=(-0.10, 0.22, 0.62), look=(0.3, 1, 0.1))
+VF_HIT = D(VF_PREP, anL=(-0.10, 0.22, 0.05), root=(0.01, 0.07, 0.395), lean=(0.01, 0.11, 0), twist=8, pelvis=0, wrR=(0.28, 0.33, 0.71), rk=(0.50, 0.22, 0.84), rkFace=(-0.25, 0.95, -0.1), burgu=1.,
+           wrL=(-0.18, 0.14, 0.58), fpR=-14, look=(0.4, 0.9, 0.1))
+VF_FOL = D(VF_HIT, wrR=(0.25, 0.38, 0.64), rk=(0.50, 0.35, 0.79))
+fh_volley = sample([(0, TR), (1 / 6, VF_PREP), (3 / 6, VF_HIT), (4 / 6, VF_FOL), (1, TR)], 7, hit=2, hold=1)
+VB_PREP = _sol_el(D(TR, root=(-0.01, 0.02, 0.41), twist=-36, pelvis=-16, wrR=(-0.09, 0.15, 0.74), elR=(0.4, 0.7, -0.7), rk=(-0.35, 0.05, 0.94), rkFace=(0.2, 0.97, 0),
+                    look=(-0.3, 1, 0.1)), .17)
+VB_HIT = D(VB_PREP, anR=(0.07, 0.24, 0.05), ftR=(-0.2, 1, 0), root=(-0.01, 0.08, 0.395), lean=(-0.01, 0.11, 0), twist=-30, wrR=(-0.13, 0.36, 0.71), rk=(-0.50, 0.22, 0.84), rkFace=(0.25, 0.95, 0.1),
+           wrL=(-0.20, -0.06, 0.60), elL=(-1, -0.6, -0.2), fpL=-14, look=(-0.4, 0.9, 0.1))
+VB_FOL = D(VB_HIT, wrR=(-0.10, 0.41, 0.64), rk=(-0.50, 0.35, 0.79), wrL=(-0.22, -0.12, 0.62))
+bh_volley = sample([(0, TR), (1 / 6, VB_PREP), (3 / 6, VB_HIT), (4 / 6, VB_FOL), (1, TR)], 7, hit=2, hold=1)
+
+# ================= SERVİS: sallanma → atış → kupa → raket düşüşü → tam uzanmış temas → kort içine iniş =================
+# Duruş çizgiye yan: sol ayak önde, omuz çizgisi fileye ~45–60°. Atışta sol kol tam uzar ve temasa kadar yukarıda kalır
+# (topu işaret eder), sağ kol aşağıdan geriye sarkaçla kupa pozuna çıkar. Dizler kupada bükülür, bacak itişi raket düşerken
+# başlar; temas parmak ucunda tam boy (bilek 2,2 m, raket yüzü ~2,65 m), iniş sol ayakla kortun içinde, sağ bacak geride.
+# 20 kare: 0 duruş, 3 geri sallanma, 6 atış, 9 kupa (bekleme karesi), 11 düşüş, 13 temas, 16 iniş, 19 hazır.
+_SV_AYAK = dict(anL=(-0.05, 0.13, 0.05), ftL=(0.55, 0.85, 0), knL=(0.4, 0.9, 0), anR=(0.13, -0.13, 0.05), ftR=(0.9, 0.4, 0), knR=(0.8, 0.6, 0))
+SV_SET = _sol_el(D(TR, root=(0.02, 0.0, 0.43), lean=(0, 0.05, 0), twist=55, pelvis=45, wrR=(0.02, 0.24, 0.56), elR=(1, -0.5, -0.6), rk=(-0.50, 0.70, 0.50), rkFace=(0.6, 0.6, 0.5),
+                   look=(-0.5, 1, 0), **_SV_AYAK), .17)
+SV_ROCK = D(SV_SET, root=(0.05, -0.04, 0.42), lean=(0.01, 0.02, 0), twist=62, wrR=(0.12, 0.10, 0.44), rk=(0.0, 0.55, -0.83), wrL=(-0.04, 0.22, 0.46), elL=(-1, -0.2, -0.4), fpL=10,
+            look=(-0.5, 1, -0.05))
+SV_TOSS = D(SV_ROCK, root=(0.03, 0.0, 0.425), lean=(0.01, 0.0, 0), twist=68, pelvis=42, wrR=(0.22, -0.18, 0.48), elR=(1, -0.6, 0.2), rk=(0.25, -0.75, -0.60), rkFace=(-1, 0, 0.2),
+            wrL=(-0.02, 0.26, 0.96), elL=(-1, 0.2, -0.2), fpL=0, look=(-0.3, 0.7, 0.7))
+SV_KUPA = D(SV_TOSS, root=(0.02, 0.02, 0.37), lean=(0.02, -0.07, 0.01), twist=72, pelvis=30, wrR=(0.21, -0.21, 0.84), elR=(1, -0.5, 0.3), rk=(-0.2, -0.3, 0.93), rkFace=(-1, 0, 0.2),
+            burgu=1., wrL=(-0.05, 0.22, 1.02), elL=(-1, 0.2, 0), fpR=-12, look=(-0.15, 0.45, 1))
+SV_DUS = D(SV_KUPA, root=(0.01, 0.04, 0.44), lean=(0.01, -0.03, 0.015), twist=42, pelvis=4, wrR=(0.22, -0.05, 0.88), elR=(1, 0.6, -0.1), rk=(0.22, -0.48, -0.85), rkFace=(-1, -0.5, 0),
+           wrL=(-0.12, 0.20, 0.78), elL=(-1, 0, -0.2), fpR=-25, fpL=-18, look=(-0.1, 0.5, 0.95))
+SV_HIT = D(SV_DUS, root=(0.0, 0.08, 0.47), lean=(0, 0.06, 0.02), twist=-12, pelvis=-22, wrR=(0.10, 0.28, 1.26), elR=(1, 0.2, 0.3), rk=(0.03, 0.50, 0.87), rkFace=(0.25, 0.85, -0.45),
+           wrL=(-0.10, 0.20, 0.62), elL=(-1, -0.4, -0.3), anL=(-0.05, 0.13, 0.065), fpL=-32, anR=(0.13, -0.11, 0.075), fpR=-35, look=(0.05, 0.6, 0.8))
+SV_INIS = D(TR, root=(-0.01, 0.20, 0.375), lean=(0, 0.15, -0.02), twist=-48, pelvis=-40, wrR=(-0.20, 0.36, 0.42), elR=(1, 0.5, -0.3), rk=(-0.42, 0.40, -0.81), rkFace=(1, 0.2, 0), burgu=1.,
+            wrL=(-0.20, 0.14, 0.50), elL=(-1, -0.5, -0.3), anL=(-0.06, 0.30, 0.05), ftL=(0.1, 1, 0), knL=(0, 1, 0), anR=(0.12, -0.06, 0.20), ftR=(0.3, 0.95, 0), knR=(0.2, 1, 0), fpR=-40,
+            look=(0, 1, -0.1))
+SV = lambda k: k / 19
+serve_flat = sample([(0, SV_SET), (SV(3), SV_ROCK), (SV(6), SV_TOSS), (SV(9), SV_KUPA), (SV(11), SV_DUS), (SV(13), SV_HIT), (SV(16), SV_INIS), (1, TR)], 20, hit=5, hold=3, lead=1)
+# servis duruşu (döngü): topu raketin boğazında tutar, ağırlık öne arkaya hafif sallanır
+serve_setup = sample([(0, SV_SET), (0.5, _sol_el(D(SV_SET, root=(0.03, -0.015, 0.428), wrR=(0.03, 0.23, 0.55)), .17)), (1, SV_SET)], 6, loop=True)
+
+# ================= SMAÇ (ayakta): servisin kısaltılmışı; sol kol topu işaret eder, yan duruş =================
+OH_PREP = D(SV_KUPA, root=(0.02, -0.02, 0.40), anL=(-0.07, 0.12, 0.05), anR=(0.15, -0.14, 0.05), fpR=0)
+OH_DUS = D(SV_DUS, root=(0.01, 0.0, 0.43), anL=(-0.07, 0.12, 0.05), anR=(0.15, -0.14, 0.05))
+OH_HIT = D(SV_HIT, root=(0.0, 0.03, 0.455), anL=(-0.07, 0.12, 0.05), anR=(0.15, -0.12, 0.05), fpL=-10, fpR=-28)
+OH_FOL = D(SV_INIS, root=(0.0, 0.08, 0.39), lean=(0, 0.12, -0.02), anL=(-0.07, 0.12, 0.05), ftL=(0.3, 0.95, 0), anR=(0.13, 0.16, 0.05), fpR=6, ftR=(0.1, 1, 0))
+OH = lambda k: k / 11
+overhead = sample([(0, TR), (OH(3), OH_PREP), (OH(5), OH_DUS), (OH(7), OH_HIT), (OH(9), OH_FOL), (1, TR)], 12, hit=3, hold=1, lead=1)
+
+# Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
+TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
+                   fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,
+                   fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat)
+TENIS_LOOP = {'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup'}
+# Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
+TENIS_KEYS = dict(hazir=[TR, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
+                  bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
+                  vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL])
