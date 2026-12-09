@@ -172,6 +172,15 @@
    "poses": 20,
    "hitK": 13,
    "hold": 9
+  },
+  {
+   "name": "serve_kick",
+   "first": 692,
+   "last": 749,
+   "loop": false,
+   "poses": 20,
+   "hitK": 13,
+   "hold": 9
   }
  ],
  "model": "atlet",

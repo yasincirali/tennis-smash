@@ -1,6 +1,6 @@
 // His (feel): her Core olayı üç kanal: ses + titreşim + görsel (CLAUDE.md, Birdie'den alınan kural).
 // Ses (2026-12-08): kodla bir kez sentezlenen AudioClip'ler, dosya yok (graybox; gerçek kayıtlar gelince yalnız Sentez değişir).
-// Titreşim: ITitresim arayüzü; varsayılan boş. Birdie'de yerel köprü Assets/Plugins/iOS/BirdieYerel.mm (UIImpactFeedbackGenerator)
+// Titreşim: ITitresim arayüzü; iOS'ta Game/Yerel.cs → Plugins/iOS/TenisYerel.mm (UIKit darbeleri, 2026-12-09), başka yerde boş.
 // + C# tarafında [DllImport("__Internal")]; TODO: tenis için aynı köprü (ad/bundle kararı sonrası).
 // Görsel: vuruş halkası (topta, kameraya dönük), sekme izi (zeminde, solar), file sallanması, HUD vurgusu, kamera sarsıntısı.
 // hareketAzalt (Apple HIG "Reduce Motion"): sarsıntı ve ölçek patlaması kapanır, ses ve titreşim kalır. TODO: iOS'tan
@@ -33,6 +33,7 @@ namespace TennisSmash.Game
         public static His Build(Transform parent, Transform dinleyici)
         {
             var g = new GameObject("his"); g.transform.SetParent(parent, false); var h = g.AddComponent<His>();
+            h.titresim = Yerel.Titresim();   // iOS: UIKit darbeleri; başka yerde boş
             h.kaynak = new AudioSource[KAYNAK_N];
             for (int i = 0; i < KAYNAK_N; i++) { var s = dinleyici.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; h.kaynak[i] = s; }
             h.Sentezle();

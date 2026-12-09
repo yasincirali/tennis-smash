@@ -6,8 +6,8 @@ yasin 2026-12-08: "free modellerden bir oyuncu modeli bulalım" → üç aday (A
 - **Hat:** Birdie Smash `tool/karakter/` (yalnız okunur, kopyalanmadı): `sade.py` gövdeyi keser ve boyar, `karakter.py` poz
   sözlüklerini iskelete uygular, `unity_fbx.py` tek FBX + klip aralıklarını yazar.
 - **Klipler tenise özgüdür (2026-12-09):** pozlar `tenis_pozlar.py` (bu klasör), Birdie'nin ad alanında çalışır; Birdie dosyaları
-  değişmez. 19 klip: hazır duruş, karşılama, split, yan kayma, öne koşu, geri adım, forehand (açık duruş, topspin, slice, uzanma),
-  iki elli backhand, tek elli slice, backhand uzanması, iki vole, smaç, servis duruşu, düz servis. Yeni klip listenin SONUNA eklenir.
+  değişmez. 20 klip: hazır duruş, karşılama, split, yan kayma, öne koşu, geri adım, forehand (açık duruş, topspin, slice, uzanma),
+  iki elli backhand, tek elli slice, backhand uzanması, iki vole, smaç, servis duruşu, düz servis, kick servis. Yeni klip listenin SONUNA eklenir.
 
 ## Yeniden üretim (bulut)
 

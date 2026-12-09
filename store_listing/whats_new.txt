@@ -13,4 +13,4 @@ Neye bakılır:
 
 Bu sürümde yeni: oyuncu artık tenis hareketleriyle oynuyor. Servisi topu havaya atıp yukarıdan vuruyor, sağından gelen topa forehand, solundan gelene iki elle backhand vuruyor, fileye yakınken vole yapıyor. Hareketler doğal ve akıcı görünüyor mu, raket topa değdiği anda mı vuruyor, ona bak.
 
-Bilinen eksik: titreşim henüz yok.
+Ayrıca yeni: vuruşta, sekmede ve sayı sonunda telefon titrer (sessiz tuşu ve Ayarlar > Sesler ve Dokunuş > Sistem Dokunuşları açık olmalı). İkinci servis artık farklı bir hareketle atılır: top başın üstüne atılır, raket alttan yukarı fırçalar.
