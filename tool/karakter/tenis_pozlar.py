@@ -147,6 +147,16 @@ SV_INIS = D(TR, root=(-0.01, 0.20, 0.375), lean=(0, 0.15, -0.02), twist=-48, pel
             look=(0, 1, -0.1))
 SV = lambda k: k / 19
 serve_flat = sample([(0, SV_SET), (SV(3), SV_ROCK), (SV(6), SV_TOSS), (SV(9), SV_KUPA), (SV(11), SV_DUS), (SV(13), SV_HIT), (SV(16), SV_INIS), (1, TR)], 20, hit=5, hold=3, lead=1)
+# kick (ikinci servis): atış başın üstünde ve hafif solda-geride, gövde daha çok yay yapar, raket topa alttan yukarı fırçalar;
+# temas düz servisten alçak ve geride, takip sağ yana açılır (düz serviste karşı kalçaya iner). Kupaya kadar pozlar aynı:
+# karşılayan servisin türünü atıştan önce okuyamaz.
+SK_TOSS = D(SV_TOSS, wrL=(-0.07, 0.17, 0.97), look=(-0.35, 0.5, 0.8))
+SK_KUPA = D(SV_KUPA, root=(0.02, 0.01, 0.36), lean=(0.0, -0.10, 0.01), wrL=(-0.09, 0.14, 1.02), look=(-0.2, 0.25, 1))
+SK_DUS = D(SV_DUS, lean=(-0.02, -0.06, 0.015), wrR=(0.20, -0.08, 0.86), rk=(0.30, -0.40, -0.87), look=(-0.15, 0.3, 1))
+SK_HIT = D(SV_HIT, root=(0.0, 0.05, 0.465), lean=(-0.04, 0.0, 0.02), twist=18, pelvis=-8, wrR=(0.06, 0.12, 1.24), rk=(-0.30, 0.25, 0.92), rkFace=(0.55, 0.80, -0.05),
+           look=(-0.05, 0.4, 0.9))
+SK_INIS = D(SV_INIS, root=(0.0, 0.16, 0.385), twist=-25, pelvis=-30, wrR=(0.26, 0.30, 0.50), elR=(1, 0.2, -0.3), rk=(0.55, 0.35, -0.75))
+serve_kick = sample([(0, SV_SET), (SV(3), SV_ROCK), (SV(6), SK_TOSS), (SV(9), SK_KUPA), (SV(11), SK_DUS), (SV(13), SK_HIT), (SV(16), SK_INIS), (1, TR)], 20, hit=5, hold=3, lead=1)
 # servis duruşu (döngü): topu raketin boğazında tutar, ağırlık öne arkaya hafif sallanır
 serve_setup = sample([(0, SV_SET), (0.5, _sol_el(D(SV_SET, root=(0.03, -0.015, 0.428), wrR=(0.03, 0.23, 0.55)), .17)), (1, SV_SET)], 6, loop=True)
 
@@ -161,9 +171,10 @@ overhead = sample([(0, TR), (OH(3), OH_PREP), (OH(5), OH_DUS), (OH(7), OH_HIT), 
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
                    fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,
-                   fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat)
+                   fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat,
+                   serve_kick=serve_kick)   # 2026-12-09 ikinci tur
 TENIS_LOOP = {'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup'}
 # Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
 TENIS_KEYS = dict(hazir=[TR, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
                   bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
-                  vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL])
+                  vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL], sk=[SK_KUPA, SK_DUS, SK_HIT, SK_INIS])
