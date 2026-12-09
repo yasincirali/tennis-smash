@@ -11,4 +11,6 @@ Neye bakılır:
 - Oyuncu, kort ve tribünler düzgün görünüyor mu, yazılar ekrana sığıyor mu.
 - Vuruş anında ses geliyor mu.
 
-Bilinen eksikler: titreşim henüz yok. Oyuncu hareketleri şimdilik badmintondan ödünç. Tenise özgü servis, forehand ve backhand hareketleri sıradaki sürümde gelecek.
+Bu sürümde yeni: oyuncu artık tenis hareketleriyle oynuyor. Servisi topu havaya atıp yukarıdan vuruyor, sağından gelen topa forehand, solundan gelene iki elle backhand vuruyor, fileye yakınken vole yapıyor. Hareketler doğal ve akıcı görünüyor mu, raket topa değdiği anda mı vuruyor, ona bak.
+
+Bilinen eksik: titreşim henüz yok.
