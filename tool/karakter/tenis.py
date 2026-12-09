@@ -52,11 +52,53 @@ else:
     def bak(v):
         d = Vector(BAKIS[v]).normalized(); cam.location = Vector((0, 0, 0.62)) + d * 4; cam.rotation_mode = 'XYZ'
         el = math.atan2(d.z, math.hypot(d.x, d.y)); cam.rotation_euler = (math.pi / 2 - el, 0, math.atan2(d.y, d.x) + math.pi / 2)
+    # Önizlemede tenis raketi (2026-12-09, yasin: "Tenis raketi bu değil ki"): hat her pozda Birdie'nin badminton raketini kurar.
+    # O parçalar silinir; aynı elde, aynı eksende gerçek ölçülü tenis raketi çizilir (68,5 cm; kafa 26 × 34 cm; oyundaki
+    # raket Game/SporcuView.RaketKur ile aynı oranlar). Yalnız önizleme: FBX'te raket Unity'de kodla kurulur.
+    import bpy
+    from mathutils import Matrix
+    RTAG = ('cerceve', 'tel', 'tel2', 'grip', 'koyu')
+    def _mat(ad, rgba):
+        m = bpy.data.materials.get(ad)
+        if m is None:
+            m = bpy.data.materials.new(ad); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = rgba; b.inputs['Roughness'].default_value = .45
+        return m
+    _bizim = []
+    def tenis_raketi(p):
+        objs = ns['objs']; eski = [o for o in objs if o.get('tag') in RTAG]
+        if not eski: return
+        rd = Vector(p['rk']).normalized(); fn = Vector(p.get('rkFace', (1, 0, 0))); fn = fn - rd * fn.dot(rd)
+        fn = fn.normalized() if fn.length > 1e-4 else rd.orthogonal().normalized()
+        pts = [o.matrix_world @ v.co for o in eski if o.type == 'MESH' for v in o.data.vertices]
+        # ölçek: Birdie raketi 67,5 cm çizilir (model ölçeğiyle); tenis raketi aynı ölçekten metreyle kurulur
+        t0 = min(q.dot(rd) for q in pts); B = (max(q.dot(rd) for q in pts) - t0) / .675; yan = [q - rd * q.dot(rd) for q in pts if q.dot(rd) < t0 + .08]
+        dip = sum(yan, Vector()) / len(yan) + rd * t0   # sapın dip ucu: el aynı yerde kalır
+        for o in eski: o.hide_render = True   # silinmez: hat bir sonraki pozda kendi listesinden temizler
+        for o in _bizim: bpy.data.objects.remove(o)
+        _bizim.clear()
+        M = Matrix.Translation(dip) @ Matrix((rd.cross(fn), fn, rd)).transposed().to_4x4()   # yerel z = raket ekseni, y = yüz normali
+        def ekle(o, loc, rot=(0, 0, 0), sc=(1, 1, 1), m=None):
+            o.matrix_world = M @ Matrix.Translation(loc) @ Matrix.Rotation(rot[0], 4, 'X') @ Matrix.Rotation(rot[1], 4, 'Y') @ Matrix.Diagonal((*sc, 1))
+            o.data.materials.append(m); _bizim.append(o)
+        koyu = _mat('tr_koyu', (.05, .07, .12, 1)); grip = _mat('tr_grip', (.96, .94, .90, 1)); cerc = _mat('tr_cerceve', (.89, .44, .23, 1)); tel = _mat('tr_tel', (.95, .95, .9, 1))
+        bpy.ops.mesh.primitive_cylinder_add(radius=.016 * B, depth=.20 * B, vertices=12); ekle(bpy.context.object, (0, 0, .10 * B), m=grip)
+        for sx in (-1, 1):   # boğaz: saptan kafanın iki yanına açılan çatal
+            a_ = Vector((0, 0, .20 * B)); b_ = Vector((sx * .085 * B, 0, .375 * B)); d = b_ - a_
+            bpy.ops.mesh.primitive_cylinder_add(radius=.010 * B, depth=d.length, vertices=8)
+            ekle(bpy.context.object, (a_ + b_) / 2, rot=(0, math.atan2(d.x, d.z), 0), m=koyu)
+        bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.085, major_segments=40, minor_segments=8)
+        ekle(bpy.context.object, (0, 0, .515 * B), rot=(math.pi / 2, 0, 0), sc=(.13 * B, .17 * B, .13 * B), m=cerc)
+        for i in range(-5, 6):   # kordaj: dikey ve yatay teller, elipsin içinde kalan boyda
+            x = i * .021 * B; h = .165 * B * math.sqrt(max(0, 1 - (x / (.125 * B)) ** 2))
+            bpy.ops.mesh.primitive_cylinder_add(radius=.0012 * B, depth=2 * h, vertices=4); ekle(bpy.context.object, (x, 0, .515 * B), m=tel)
+        for i in range(-7, 8):
+            z = i * .021 * B; w = .125 * B * math.sqrt(max(0, 1 - (z / (.165 * B)) ** 2))
+            bpy.ops.mesh.primitive_cylinder_add(radius=.0012 * B, depth=2 * w, vertices=4); ekle(bpy.context.object, (0, 0, .515 * B + z), rot=(0, math.pi / 2, 0), m=tel)
     n = 0
     for ad, ps in ns['TENIS_KEYS'].items():
         if SEC and ad not in SEC: continue
         for j, p in enumerate(ps):
-            ns['build'](p); ns['hide_bands'](False)
+            ns['build'](p); ns['hide_bands'](False); tenis_raketi(p)
             for v in BAKIS: bak(v); ns['render'](f'{OUT}/{ad}{j}_{v}.png')
             n += 1
     print('TENIS ONIZLE', n, 'poz')
