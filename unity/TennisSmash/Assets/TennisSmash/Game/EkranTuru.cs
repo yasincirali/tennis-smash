@@ -86,6 +86,9 @@ namespace TennisSmash.Game
             yield return Kadar(() => root.Mac.faz == Faz.Ara, 60); yield return Bekle(.25f); yield return Cek("06_sayi_sonu");
             yield return Bekle(.5f); yield return KamCek("06b_kamera_sayi_sonu");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 3 && root.Mac.sonVuran == 1, 90); yield return Cek("07_ralli");
+            // Zamanlama halkası (2026-12-10): oyun kamerasından kapanırken ve Mükemmel penceresinde.
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .3f, 60); yield return Cek("07a_zaman_halkasi");
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .04f, 60); yield return Cek("07a2_zaman_tam");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && Mathf.Abs(root.Kam.Yan) > Kamera.KUTU_YAN * root.Kam.Olcek * .6f, 60); yield return KamCek("07b_kamera_ralli_yanal");
             // Sert vuruş ya da smaç: bot %25 hızlı kaydırır (Sert); smaç bot için nadir. Darbe tepesi ~3–4 kare sonra.
             float d0 = root.Kam.SonDarbeT;

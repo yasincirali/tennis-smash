@@ -78,7 +78,7 @@ namespace TennisSmash.Game
             return d;
         }
         static VisualElement YaziDugme(string s, float yuk, Color zemin, Color yazi, System.Action tik, float pt = 16)
-        { var d = Dugme(yuk, zemin, tik); var l = Yazi(s, pt, yazi, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; d.Add(l); return d; }
+        { var d = Dugme(yuk, zemin, tik); var l = Yazi(s, pt, yazi, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.NoWrap; d.style.flexShrink = 0; d.Add(l); return d; }
 
         static VisualElement Cubuk(float oran, float yuk, Color dolu)
         {
@@ -112,18 +112,24 @@ namespace TennisSmash.Game
         // Menü kamerası: oyuncumun önünde, hafif yandan. Oyuncum ekranında bakış noktası aşağı iner ki oyuncu ekranın üst
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
+        const float KAM_BOY = 2.3f;
         void LateUpdate()
         {
             if (!Acik || Durum == Ekran.Odul || root == null || root.Cam == null) return;
+            // Kadraj (ekran turu r16: sabit 4,7 m uzaklıkta oyuncunun başı ekran dışında kalıyor, yalnız bacaklar görünüyordu).
+            // Uzaklık ölçüden hesaplanır: oyuncu (raketle KAM_BOY m) ekran yüksekliğinin f kadarını kaplar ve ortası ekranın
+            // üstünden c oranında durur. Oyuncum'da alt panel ekranın ~%62'sini kapladığı için oyuncu üst %8–%36'ya sığar.
             var a = root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); bool dar = Durum != Ekran.Ana;
-            Vector3 hedef = p + (dar ? new Vector3(.55f, 1.25f, 4.7f) : new Vector3(.75f, 1.45f, 4.9f));
-            Quaternion bakis = Quaternion.LookRotation(p + new Vector3(0f, dar ? -.35f : .35f, 0f) - hedef);
+            float fov = dar ? 50f : 40f, f = dar ? .27f : .52f, c = dar ? .22f : .40f, tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad);
+            float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
+            Vector3 hedef = p + new Vector3(.12f * uz, 1.5f, uz);
+            Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.Euler(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, 0f, 0f);
             var t = root.Cam.transform;
             if (kamGecis <= 0f) { kamP = t.position; kamR = t.rotation; }
             kamGecis = Mathf.Min(1f, kamGecis + Time.unscaledDeltaTime / .35f); float u = 1f - (1f - kamGecis) * (1f - kamGecis);
             if (kamGecis >= 1f) { kamP = hedef; kamR = bakis; t.position = hedef; t.rotation = bakis; }
             else { t.position = Vector3.Lerp(kamP, hedef, u); t.rotation = Quaternion.Slerp(kamR, bakis, u); }
-            root.Cam.fieldOfView = 34f;
+            root.Cam.fieldOfView = fov;
         }
 
         // ---------- kurulum ----------
@@ -183,7 +189,7 @@ namespace TennisSmash.Game
             var alt = Kutu(); alt.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .86f); Dolgu(alt, 16, 16); alt.style.borderTopLeftRadius = alt.style.borderTopRightRadius = Pt(22);
             var k = Yazi("Sıradaki rakip", 14, SOLUK); k.style.unityTextAlign = TextAnchor.MiddleCenter; alt.Add(k);
             var b = Yazi(siradaki, 20, BEJ, true); b.style.unityTextAlign = TextAnchor.MiddleCenter; b.style.marginTop = Pt(2); b.style.marginBottom = Pt(12); alt.Add(b);
-            alt.Add(YaziDugme("Oyna", 56, TOPRAK, Color.white, () => { if (OynaIstendi != null) OynaIstendi(); }, 20));
+            alt.Add(YaziDugme("Oyna", 56, TOPRAK, LAC, () => { if (OynaIstendi != null) OynaIstendi(); }, 20));
             kok.Add(alt);
         }
 
@@ -251,7 +257,7 @@ namespace TennisSmash.Game
             var dr = Kutu(true); dr.style.marginTop = Pt(2); dr.style.flexWrap = Wrap.Wrap;
             if (giyili) dr.Add(Yazi("Giyili", 12, SARI, true));
             else if (acik) dr.Add(Yazi("Sende var", 12, SOLUK));
-            else if (p.seviye > 0) dr.Add(Yazi("Kilitli · Seviye " + p.seviye, 12, SOLUK));
+            else if (p.seviye > 0) { var kl = Yazi("Kilitli · Sv " + p.seviye, 12, SOLUK); kl.style.whiteSpace = WhiteSpace.NoWrap; dr.Add(kl); }
             else { dr.Add(TopSimge(10)); dr.Add(Yazi(Bin(p.fiyat), 12, BEJ, true)); }
             k.Add(dr);
             k.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); secili = i; OnizleSifirla(); onizle[(int)p.kat] = i; root.Giydir(onizle); Kur(); });
@@ -275,7 +281,7 @@ namespace TennisSmash.Game
             {
                 alt = "Alınca " + Bin(I.top - p.fiyat) + " topun kalır";
                 dg = Dugme(48, TOPRAK, () => { if (Kayit.SatinAl(i)) { Kayit.Giy(i); secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.His_Satin(); Kur(); } });
-                dg.Add(TopSimge(14)); var l = Yazi(Bin(p.fiyat) + " · Satın al", 15, Color.white, true); dg.Add(l);
+                dg.Add(TopSimge(14)); var l = Yazi(Bin(p.fiyat) + " · Satın al", 15, LAC, true); l.style.whiteSpace = WhiteSpace.NoWrap; dg.style.flexShrink = 0; dg.Add(l);
             }
             bil.Add(Yazi(alt, 13, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; cb.Add(dg);
             return cb;
@@ -303,7 +309,7 @@ namespace TennisSmash.Game
                 if (du == Ilerleme.Durum.Tam) { dg = YaziDugme("Tam", 44, new Color(0, 0, 0, 0), SARI, null, 14); Cerceve(dg, 1.5f, new Color(SARI.r, SARI.g, SARI.b, .5f)); }
                 else if (du == Ilerleme.Durum.SeviyeYetmez) dg = YaziDugme("Seviye " + Ilerleme.Kapi(k), 44, KART, SOLUK, null, 13);
                 else if (du == Ilerleme.Durum.TopYetmez) { dg = Dugme(44, KART, null); dg.Add(TopSimge(11)); dg.Add(Yazi(Ilerleme.Bedel(k).ToString(), 14, SOLUK, true)); }
-                else { dg = Dugme(44, TOPRAK, () => { if (Kayit.I.Yukselt(yy)) { Kayit.Kaydet(); root.His_Satin(); Kur(); } }); dg.Add(TopSimge(11)); dg.Add(Yazi(Ilerleme.Bedel(k).ToString(), 14, Color.white, true)); }
+                else { dg = Dugme(44, new Color(BEJ.r, BEJ.g, BEJ.b, .1f), () => { if (Kayit.I.Yukselt(yy)) { Kayit.Kaydet(); root.His_Satin(); Kur(); } }); Cerceve(dg, 1.5f, new Color(BEJ.r, BEJ.g, BEJ.b, .45f)); dg.Add(TopSimge(11)); dg.Add(Yazi(Ilerleme.Bedel(k).ToString(), 14, BEJ, true)); }
                 dg.style.minWidth = Pt(84); dg.style.flexShrink = 0; sat.Add(dg);
                 sv.Add(sat);
             }
@@ -314,7 +320,7 @@ namespace TennisSmash.Game
         {
             int a = Ilerleme.EtkiYuzde(y, k), b = Ilerleme.EtkiYuzde(y, k + 1); bool son = k >= Ilerleme.KADEME_MAX;
             string ne = y == Yetenek.Servis ? "Servis hızı ve isabeti" : y == Yetenek.Forehand ? "Forehand isabeti" : y == Yetenek.Backhand ? "Backhand isabeti" : y == Yetenek.Ayak ? "Topa yetişme hızı" : "Vole ve smaç isabeti";
-            return son ? ne + " +%" + a : ne + " +%" + a + ", sonra +%" + b;
+            return son ? ne + " +%" + a : a == 0 ? ne + ": ilk yükseltmede +%" + b : ne + " +%" + a + ", sonra +%" + b;
         }
 
         // ---------- ayarlar ----------
@@ -357,7 +363,7 @@ namespace TennisSmash.Game
             sv.Add(Yazi(o.seviyeSonra > o.seviyeOnce ? "Seviye atladın: Seviye " + o.seviyeSonra : "Seviye " + o.seviyeSonra, 15, o.seviyeSonra > o.seviyeOnce ? SARI : BEJ, true));
             sv.Add(Yazi(var_ + " / " + gerek + " XP", 13, SOLUK)); kt.Add(sv);
             var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 8, SARI); c.style.marginTop = Pt(6); kt.Add(c);
-            var dv = YaziDugme("Devam", 56, TOPRAK, Color.white, () => { if (DevamIstendi != null) DevamIstendi(); }, 18); dv.style.marginTop = Pt(18); kt.Add(dv);
+            var dv = YaziDugme("Devam", 56, TOPRAK, LAC, () => { if (DevamIstendi != null) DevamIstendi(); }, 18); dv.style.marginTop = Pt(18); kt.Add(dv);
             kok.Add(kt);
         }
         static void Kalem(VisualElement kt, string ad, int xp, int top, bool kalin = false)
