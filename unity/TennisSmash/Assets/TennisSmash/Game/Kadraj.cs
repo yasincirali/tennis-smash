@@ -75,6 +75,11 @@ namespace TennisSmash.Game
         // Rakibin başı (Hesapla'daki ek nokta) burada yok: vuruş anında birkaç kare skor bandına girebilir, okunurluk yakın oyuncuda.
         // Kutu köşelerinde (yanal ±, ileri/alçalma/FOV/sarsıntı en büyük, hepsi aynı anda) sığan en büyük ölçek ikili aramayla bulunur;
         // Kamera her sapmayı kutu × ölçek ile kırpar. Ara değerler de sığar: izdüşüm bu küçük aralıkta tekdüze (KameraIzgara ölçer).
+        // Köşe taşması (2026-12-10, ekran turu r10): eğim 33'te dik telefonda bağlayıcı kenar ekran genişliği; yakın arka çizginin
+        // köşeleri tam içeride kalsın denince ölçek 0,34'e iniyor, yanal takip 0,12 m, FOV darbesi ~1,3° kalıyordu (yasin: "dinamik
+        // bi kamera da olmalı"). Yakın köşeler yanal olarak ekran dışına KoseTasma (NDC; 0,12 ≈ genişliğin %6'sı) kadar çıkabilir:
+        // çıkan parça takip yönünün tersindeki köşedir, top ve oyuncu o anda öbür yandadır. Oyuncu ve uzak çizgi sınırı aynı kalır.
+        public static float KoseTasma = .12f;
         public static KameraKoruma KameraKorumasi(KadrajSonuc taban, float aspect, float ndcSol, float ndcSag, float ndcAlt, float ndcUst, float ustBos, KameraKutu kutu)
         {
             var r = new KameraKoruma(); if (!taban.ok) return r;
@@ -117,7 +122,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < 4; i++)
             {   // sarsıntının dört köşesi (sinüs sarsıntısı yanal ve dikeyde ayrı fazlı: en kötü köşe)
                 float sx = (i & 1) == 0 ? -sr : sr, sy = (i & 2) == 0 ? -sr : sr, cx = ox + sx, cyy = cy + sy;
-                if (!Nokta(-hx - cx, 0, -hz, cyy, cz, sn, cs, tw, th, sl, sg, al, us) || !Nokta(hx - cx, 0, -hz, cyy, cz, sn, cs, tw, th, sl, sg, al, us)) return false;
+                if (!Nokta(-hx - cx, 0, -hz, cyy, cz, sn, cs, tw, th, sl - KoseTasma, sg + KoseTasma, al, us) || !Nokta(hx - cx, 0, -hz, cyy, cz, sn, cs, tw, th, sl - KoseTasma, sg + KoseTasma, al, us)) return false;
                 if (!Nokta(-OYUNCU_YAN - cx, 0, zp, cyy, cz, sn, cs, tw, th, sl, sg, al, us) || !Nokta(OYUNCU_YAN - cx, 0, zp, cyy, cz, sn, cs, tw, th, sl, sg, al, us)) return false;
                 if (!Nokta(-cx, OYUNCU_BOY, zp, cyy, cz, sn, cs, tw, th, sl, sg, al, us)) return false;
                 if (!Nokta(-hx - cx, 0, hz, cyy, cz, sn, cs, tw, th, sl, sg, al, us - ub) || !Nokta(hx - cx, 0, hz, cyy, cz, sn, cs, tw, th, sl, sg, al, us - ub)) return false;
