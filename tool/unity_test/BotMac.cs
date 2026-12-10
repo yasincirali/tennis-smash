@@ -23,7 +23,7 @@ public static class BotMac
     class Sonuc
     {
         public bool bitti, nan, ustUste, isinlanma, pencereBozuk, donmaUzun, alanBozuk; public int kazanan, vurusBen, pencereTam, mukemmel, vurusOlay, parmak; public Match M; public string skor;
-        public int[] tur = new int[9];
+        public int[] tur = new int[9], rakipTur = new int[9]; public int rakipVurus;
         // Tür başına uçuş (benim vuruşlarım, vuruştan hemen sonra Court.Simulate): sekme tepesi, ilk sekmenin fileye uzaklığı,
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
@@ -71,6 +71,7 @@ public static class BotMac
                 var e = M.ev[i];
                 // 2026-12-10: vuran oyuncu temastan sonra TOPARLAN_GECIKME kadar yerinde kalır (hedef = durduğu yer); bitiriş adımı kaymasın.
                 if (e.tip == Ev.Vurus && kip != Kip.Pro) { var va = e.taraf == 0 ? M.me : M.op; if (va.toparT <= 0f || Math.Abs(va.hx - va.x) + Math.Abs(va.hy - va.y) > .25f) S.toparYok++; }
+                if (e.tip == Ev.Vurus && e.taraf == 1) { S.rakipTur[(int)e.vurus]++; S.rakipVurus++; }
                 if (e.tip == Ev.Vurus && e.taraf == 0)
                 {
                     int ti = (int)e.vurus; S.vurusBen++; S.tur[ti]++;
@@ -232,6 +233,26 @@ public static class BotMac
         for (int s = 1; s <= 16; s++) { if (Oyna(500 + s, zayif, Surface.Sert, Kip.Yardimli, .03f).kazanan == 0) kz++; if (Oyna(700 + s, guclu, Surface.Sert, Kip.Yardimli, .03f).kazanan == 0) kg++; }
         Kontrol("Zayıf rakibe karşı ≥ 13/16", kz >= 13, kz + "/16");
         Kontrol("Güçlü rakibe karşı ≤ 8/16", kg <= 8, kg + "/16");
+
+        // 2b) Kişilikli rakipler (2026-12-10): üçü de yenilebilir ve yenebilir; tarzları ölçülebilir biçimde ayrışır.
+        {
+            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18;
+            for (int i = 0; i < 3; i++)
+            {
+                long rt = 0, sn = 0, kes = 0, rv = 0, rAce = 0;
+                for (int s = 1; s <= RN; s++)
+                {
+                    var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); if (r.kazanan == 0) kazan[i]++;
+                    rt += r.M.ralliToplam; sn += r.M.sayiAdet; kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; rv += r.rakipVurus; rAce += r.rakipTur[(int)Vurus.Sert];
+                }
+                ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
+            }
+            string ko = "Duvar " + kazan[0] + ", Topçu " + kazan[1] + ", Kesici " + kazan[2] + " / " + RN;
+            Kontrol("Üç rakip de yenilir ve yener (her birine 4–15/" + RN + ")", kazan[0] >= 4 && kazan[0] <= 15 && kazan[1] >= 4 && kazan[1] <= 15 && kazan[2] >= 4 && kazan[2] <= 15, ko);
+            Kontrol("Duvar'la ralli Topçu'dan uzun (≥ 1,25 kat)", ralliO[0] >= ralliO[1] * 1.25, ralliO[0].ToString("0.0") + " / " + ralliO[1].ToString("0.0") + " vuruş");
+            Kontrol("Topçu en çok sert vuran (ötekilerin ≥ 1,8 katı)", aceO[1] >= aceO[0] * 1.8 && aceO[1] >= aceO[2] * 1.8, "%" + aceO[0].ToString("0.0") + " / %" + aceO[1].ToString("0.0") + " / %" + aceO[2].ToString("0.0"));
+            Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
+        }
 
         // 3) Kipler: Yarı ve Pro'da da maç biter, sağlık kontrolleri tutar
         int kb = 0, kk = 0;

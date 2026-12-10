@@ -18,7 +18,7 @@ namespace TennisSmash.Game
         Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis;
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
-        Kamera kamera; bool sonAzalt;
+        Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         public Kamera Kam { get { return kamera; } }
         readonly Girdi girdi = new Girdi();
         Rect sonGuvenli; int sonW, sonH;
@@ -33,7 +33,7 @@ namespace TennisSmash.Game
             cam.clearFlags = CameraClearFlags.SolidColor; cam.nearClipPlane = .3f; cam.farClipPlane = 90f;
             His.hareketAzalt = Kamera.HareketAzalt; kamera = Kamera.Kur(cam);
             // Tek yönlü ışık: önden-yandan, gölge yumuşak; oyuncunun gölgesi sağa-arkaya düşer, vuruş yayı okunur.
-            var lg = new GameObject("isik"); lg.transform.SetParent(transform, false); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
+            var lg = new GameObject("isik"); lg.transform.SetParent(transform, false); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional; gunes = sun;
             // Gün batımı ışığı (2026-12-08, yasin: atmosfer; açılış görseli): güneş solda ve alçakta (28°), sıcak renk; gölgeler sağa ve
             // kameraya doğru uzar. Ortam ışığı soğuk mor-lacivert: gölgeler siyaha değil akşam mavisine döner. İlk turda (r3) düz beyaz
             // ışık + yüksek ortam toprağı soluk pembe gösteriyordu (yayılan > 1). Top gölgesi ışıktan bağımsızdır (BallView lekesi, dik iner).
@@ -49,25 +49,27 @@ namespace TennisSmash.Game
             hud = Hud.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
-            hud.Ipucu(SonrakiIpucu());
+            hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kadrajla();
         }
 
         public bool AcilisAcik { get { return acilis != null && acilis.Acik; } }
-        public void AcilisKapat() { if (acilis != null) acilis.Kapat(); }
+        public void AcilisKapat() { if (acilis != null && acilis.Acik) { acilis.Kapat(); hud.Duyuru(match.stil.ipucu); } }
 
         // Üç zemin (2026-12-10, yasin: "var olan tüm çim, kum, sert zemin kortlar bulunsun"): menü gelene kadar her maç sıradaki
         // kortta oynanır (toprak, sert, çim), maç sonu ekranı sıradakini yazar. İlk açılış hep toprak (2026-12-08: simge ve
         // açılış görseli "gün batımı toprak kortu"; perde kalkınca aynı kort görünsün), bu yüzden sıra kaydedilmez.
         static readonly Surface[] ZEMINLER = { Surface.Toprak, Surface.Sert, Surface.Cim };
         int zeminSira;
-        string SonrakiIpucu() { return "Sıradaki kort: " + ZEMINLER[(zeminSira + 1) % ZEMINLER.Length].ad + ". Oynamak için dokun"; }
+        // Rakip sırası zeminle aynı adımda dönmesin (3 zemin × 3 rakip hep aynı eşleşirdi): her üç maçta bir rakip bir kayar.
+        static Style RakipSec(int mac) { return Style.Rakipler[(mac + mac / 3) % Style.Rakipler.Length]; }
+        string SonrakiIpucu() { return "Sıradaki: " + ZEMINLER[(zeminSira + 1) % ZEMINLER.Length].ad + " kort, rakip " + RakipSec(macSayisi + 1).ad + "\nOynamak için dokun"; }
 
         void YeniMac(bool sonraki = true)
         {
-            if (sonraki) zeminSira = (zeminSira + 1) % ZEMINLER.Length;
+            if (sonraki) { zeminSira = (zeminSira + 1) % ZEMINLER.Length; macSayisi++; }
             // Tohum zamandan (her maç farklı); Yardımlı, tek set tekler.
-            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = RakipSec(macSayisi), skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
             if (kort != null) KortKur();
         }
 
@@ -76,7 +78,35 @@ namespace TennisSmash.Game
         {
             Destroy(kort.gameObject);
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
-            his.kort = kort; hud.Ipucu(SonrakiIpucu());
+            his.kort = kort; hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); hud.Duyuru(match.stil.ipucu); Hava();
+        }
+
+        // Korta göre ışık (2026-12-10, yasin: "var olan tüm kortlar"; üçü de aynı gün batımında aynı yer gibi duruyordu).
+        // Toprak: gün batımı (açılış görseli, 2026-12-08 ayarı). Sert: gece maçı, tepeden soğuk beyaz projektör, koyu ortam.
+        // Çim: öğle güneşi, yüksek ve nötr ışık, aydınlık ortam, açık gökyüzü. Yalnız kort kurulurken çalışır.
+        // Şiddet (ekran turu r12): tepeden gelen ışık zemini toprağın yatık güneşinin iki katı aydınlatır (N·L ≈ .9'a karşı .47);
+        // ilk değerlerde (1,25 / 1,3) sert kort soluk maviye, çim neon yeşile yandı. Zemin parlaklığı toprakla aynı banda çekildi.
+        void Hava()
+        {
+            string id = match.zemin.id;
+            if (id == "hard")
+            {
+                gunes.color = new Color(.90f, .94f, 1f); gunes.intensity = .70f; gunes.shadowStrength = .30f;
+                gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.25f, -.90f, .35f));
+                RenderSettings.ambientLight = new Color(.17f, .19f, .28f); cam.backgroundColor = Kit.Hex("#0d1420");
+            }
+            else if (id == "grass")
+            {
+                gunes.color = new Color(1f, .97f, .90f); gunes.intensity = .80f; gunes.shadowStrength = .5f;
+                gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.45f, -.80f, .40f));
+                RenderSettings.ambientLight = new Color(.30f, .33f, .34f); cam.backgroundColor = Kit.Hex("#9cc3e0");
+            }
+            else
+            {
+                gunes.color = new Color(1f, .78f, .56f); gunes.intensity = 1.5f; gunes.shadowStrength = .42f;
+                gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.83f, -.47f, -.30f));
+                RenderSettings.ambientLight = new Color(.30f, .28f, .40f); cam.backgroundColor = Kit.Hex("#14213D");
+            }
         }
 
         // Ekran turu ve ileride kort seçimi menüsü: verilen sıradaki zeminde yeni maç.
@@ -108,7 +138,7 @@ namespace TennisSmash.Game
             Kadrajla();
             girdi.Oku();
             bool perde = AcilisAcik;   // perde açıkken dokunuş yalnız perdeyi kapatır, maç saati durur
-            if (perde) { if (girdi.Birakti) acilis.Kapat(); }
+            if (perde) { if (girdi.Birakti) AcilisKapat(); }
             else if (girdi.Basti && match.faz != Faz.Bitti) match.OnTouchDown();
             if (!perde && girdi.Birakti)
             {
