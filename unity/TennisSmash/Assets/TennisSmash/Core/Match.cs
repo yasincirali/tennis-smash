@@ -48,7 +48,19 @@ namespace TennisSmash.Core
     {
         public string ad = "Rakip";
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
+        public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
+        public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
         public Style Clone() { return (Style)MemberwiseClone(); }
+
+        // Kişilikli rakipler (2026-12-10, yasin: "arcade", tasarım planı "her maç ayrı biri: bir güçlü bir zayıf yan"). Üç tip,
+        // aynı zorluk bandında (BotMac: Yardımlı bot üçüne de hem kazanır hem kaybeder), farkı oyunun tadı yapar:
+        //  Duvar: hızlı ve hatasız ama saldırmaz; ralli uzar, sayıyı senin açman gerekir.
+        //  Topçu: servis ve sert vuruş (vuruşlarının ~%20'si sert); ralli kısa, ayağı ağır.
+        //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
+        public static readonly Style Duvar = new Style { ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
+        public static readonly Style Topcu = new Style { ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
+        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .95f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
+        public static readonly Style[] Rakipler = { Duvar, Topcu, Kesici };
     }
 
     public class MatchOptions
@@ -333,7 +345,8 @@ namespace TennisSmash.Core
             else if (b.z > VurusTablo.SMAC_Z_SEKME && q > .5f) tip = Vurus.Smac;   // yüksek sekmeye smaç (2026-12-10)
             else if (q < .45f) tip = r < .5f ? Vurus.Slice : Vurus.Guvenli;
             else if (Math.Abs(me.y - Court.NET) < 4.5f && r < .45f) tip = Vurus.Lob;
-            else if (me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f) tip = Vurus.Kisa;
+            else if (me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f + stil.kisa) tip = Vurus.Kisa;
+            else if (stil.kesme > 0f && Rnd() < stil.kesme) tip = Vurus.Slice;   // yalnız kesme eğilimli rakipte ek zar (öbürlerinde rasgele dizi değişmez)
             else if (r < stil.hucum * .5f && q > .6f) tip = Vurus.Sert;
             else tip = r < .6f + stil.hucum * .3f ? Vurus.Topspin : Vurus.Guvenli;
             float kenar = 1.1f + stil.hata * .5f, tx = Rnd() < .45f + stil.hucum * .4f ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;

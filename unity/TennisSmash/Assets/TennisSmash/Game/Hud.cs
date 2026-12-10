@@ -17,7 +17,7 @@ namespace TennisSmash.Game
         static readonly string[] PUAN = { "0", "15", "30", "40", "Av" };
         static readonly string[] SAYI = new string[100];
         static Hud() { for (int i = 0; i < SAYI.Length; i++) SAYI[i] = i.ToString(); }
-        public const int RALLI_ESIK = 4, RALLI_UZUN = 8;
+        public const int RALLI_ESIK = 4, RALLI_UZUN = 8; const float DUYURU_SURE = 3.5f;   // iki kısa cümle rahat okunur
         static readonly string[] RALLI_AD = RalliAdlar();
         static string[] RalliAdlar() { var a = new string[100]; for (int i = 0; i < 100; i++) a[i] = "Ralli " + i; return a; }
         static string S(int n) { return SAYI[n < 0 ? 0 : n > 99 ? 99 : n]; }
@@ -69,7 +69,7 @@ namespace TennisSmash.Game
                 var sat = new VisualElement(); sat.pickingMode = PickingMode.Ignore; sat.style.flexDirection = FlexDirection.Row; sat.style.alignItems = Align.Center;
                 var n = new VisualElement(); n.pickingMode = PickingMode.Ignore; float d = Pt(10); n.style.width = d; n.style.height = d; Kose(n, d * .5f);
                 n.style.backgroundColor = Kit.Hex("#d9f03a"); n.style.marginRight = Pt(8); nokta[t] = n; sat.Add(n);
-                var ad = Yazi(17); ad.text = t == 0 ? "Sen" : "Rakip"; ad.style.width = Pt(64); sat.Add(ad);
+                var ad = Yazi(17); ad.text = t == 0 ? "Sen" : rakipAd; ad.style.width = Pt(64); sat.Add(ad); if (t == 1) rakipYazi = ad;
                 oyun[t] = Yazi(22, FontStyle.Bold); oyun[t].style.width = Pt(30); oyun[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(oyun[t]);
                 puan[t] = Yazi(22, FontStyle.Bold); puan[t].style.width = Pt(48); puan[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(puan[t]);
                 tablo.Add(sat);
@@ -79,6 +79,8 @@ namespace TennisSmash.Game
 
             neden = Yazi(22, FontStyle.Bold); neden.style.alignSelf = Align.Center; neden.style.marginTop = Pt(24);
             neden.style.backgroundColor = Zemin; Kose(neden, Pt(10)); Dolgu(neden, Pt(6), Pt(14)); neden.style.display = DisplayStyle.None; kok.Add(neden);
+            // Duyuru iki cümle olabilir: dar telefonda taşmasın diye sarar (2026-12-10); kısa sayı nedenleri tek satır kalır.
+            neden.style.whiteSpace = WhiteSpace.Normal; neden.style.maxWidth = Pt(330); neden.style.unityTextAlign = TextAnchor.MiddleCenter;
 
             // Ralli sayacı (2026-12-10, yasin: "arcade olabilmeli"): RALLI_ESIK vuruştan sonra sağ üstte görünür, seri uzadıkça
             // gerilim okunur; RALLI_UZUN'da top sarısına döner (renk tek işaret değil: sayı da büyür). Yalnız sayı değişince yazılır.
@@ -89,7 +91,7 @@ namespace TennisSmash.Game
             bitis.style.left = 0f; bitis.style.right = 0f; bitis.style.top = 0f; bitis.style.bottom = 0f; bitis.style.justifyContent = Justify.Center; bitis.style.alignItems = Align.Center;
             var kutu = new VisualElement(); kutu.pickingMode = PickingMode.Ignore; kutu.style.backgroundColor = new Color(.06f, .08f, .11f, .85f); kutu.style.alignItems = Align.Center;
             Kose(kutu, Pt(14)); Dolgu(kutu, Pt(18), Pt(24));
-            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.marginTop = Pt(12);
+            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.unityTextAlign = TextAnchor.MiddleCenter; bitisIpucu.style.marginTop = Pt(12);
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
             kuruldu = true; cDurum = -1; sonW = 0;
         }
@@ -106,6 +108,14 @@ namespace TennisSmash.Game
 
         string ipucu = "Yeniden oynamak için dokun";
         public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = s; }
+        // Rakip adı ve maç başı duyurusu (2026-12-10, kişilikli rakipler): dizgeler rakip değişince bir kez kurulur (karede ayırma yok).
+        string rakipAd = "Rakip", servisRakip = "Servis: Rakip", servisRakip2 = "Servis: Rakip · 2. servis", duyuru; Label rakipYazi;
+        public void Rakip(string ad)
+        {
+            rakipAd = ad; servisRakip = "Servis: " + ad; servisRakip2 = servisRakip + " · 2. servis"; cDurum = -1;
+            if (rakipYazi != null) rakipYazi.text = ad;
+        }
+        public void Duyuru(string s) { duyuru = s; }
         public void Vurgu() { vurguT = .25f; }
 
         public void Sync(Match M)
@@ -123,7 +133,7 @@ namespace TennisSmash.Game
                 oyun[0].text = S(g0); oyun[1].text = S(g1);
                 puan[0].text = sk.MacBitti ? "" : tb ? S(p0 - 100) : PUAN[p0]; puan[1].text = sk.MacBitti ? "" : tb ? S(p1 - 100) : PUAN[p1];
                 for (int t = 0; t < 2; t++) nokta[t].style.visibility = !sk.MacBitti && sv == t ? Visibility.Visible : Visibility.Hidden;
-                servisYazi.text = sk.MacBitti ? "" : M.IkinciServis ? (sv == 0 ? "Servis: Sen · 2. servis" : "Servis: Rakip · 2. servis") : (sv == 0 ? "Servis: Sen" : "Servis: Rakip");
+                servisYazi.text = sk.MacBitti ? "" : M.IkinciServis ? (sv == 0 ? "Servis: Sen · 2. servis" : servisRakip2) : (sv == 0 ? "Servis: Sen" : servisRakip);
                 bitis.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
                 if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = kazandim ? "Maçı kazandın" : "Maçı kaybettin"; bitisSkor.text = S(g0) + " – " + S(g1); }
             }
@@ -136,6 +146,7 @@ namespace TennisSmash.Game
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))
             { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { neden.text = cNeden; nedenT = 1.2f; } }
+            if (duyuru != null) { neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Time.unscaledDeltaTime;
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti ? DisplayStyle.Flex : DisplayStyle.None; }
             if (vurguT > 0f)
