@@ -84,20 +84,22 @@ namespace TennisSmash.Game
         // Korta göre ışık (2026-12-10, yasin: "var olan tüm kortlar"; üçü de aynı gün batımında aynı yer gibi duruyordu).
         // Toprak: gün batımı (açılış görseli, 2026-12-08 ayarı). Sert: gece maçı, tepeden soğuk beyaz projektör, koyu ortam.
         // Çim: öğle güneşi, yüksek ve nötr ışık, aydınlık ortam, açık gökyüzü. Yalnız kort kurulurken çalışır.
+        // Şiddet (ekran turu r12): tepeden gelen ışık zemini toprağın yatık güneşinin iki katı aydınlatır (N·L ≈ .9'a karşı .47);
+        // ilk değerlerde (1,25 / 1,3) sert kort soluk maviye, çim neon yeşile yandı. Zemin parlaklığı toprakla aynı banda çekildi.
         void Hava()
         {
             string id = match.zemin.id;
             if (id == "hard")
             {
-                gunes.color = new Color(.90f, .94f, 1f); gunes.intensity = 1.25f; gunes.shadowStrength = .30f;
+                gunes.color = new Color(.90f, .94f, 1f); gunes.intensity = .70f; gunes.shadowStrength = .30f;
                 gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.25f, -.90f, .35f));
-                RenderSettings.ambientLight = new Color(.24f, .27f, .38f); cam.backgroundColor = Kit.Hex("#0d1420");
+                RenderSettings.ambientLight = new Color(.17f, .19f, .28f); cam.backgroundColor = Kit.Hex("#0d1420");
             }
             else if (id == "grass")
             {
-                gunes.color = new Color(1f, .97f, .90f); gunes.intensity = 1.3f; gunes.shadowStrength = .5f;
+                gunes.color = new Color(1f, .97f, .90f); gunes.intensity = .80f; gunes.shadowStrength = .5f;
                 gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.45f, -.80f, .40f));
-                RenderSettings.ambientLight = new Color(.50f, .54f, .58f); cam.backgroundColor = Kit.Hex("#9cc3e0");
+                RenderSettings.ambientLight = new Color(.30f, .33f, .34f); cam.backgroundColor = Kit.Hex("#9cc3e0");
             }
             else
             {
