@@ -36,11 +36,12 @@ public static class BotMac
     // biraz erken kaldırmaya eğilimli (ortalama +0,02); σ 0,06 ile Yardımlı mükemmel penceresine (±0,07) vuruşların ~%70'i
     // düşer, ~%2'si 0,1 sn'den geç kalıp topu kaçırır (yaklaşık; cihaz testinde ölçülecek).
     const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
+    static int[] botYetenek;   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt)
     {
         var rng = new Random(seed * 7919 + 13);
-        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         for (int kare = 0; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
@@ -287,6 +288,37 @@ public static class BotMac
             bool ciz = !Court.Out(-.02f, 5f) && !Court.Out(Court.CW + .02f, 5f) && !Court.Out(4f, Court.L + .03f) && Court.Out(-.07f, 5f) && Court.Out(4f, -.07f)
                 && Court.InServiceBox(Court.MID + .02f, Court.NET - 3f, true, true) && !Court.InServiceBox(Court.MID + .07f, Court.NET - 3f, true, true) && Court.InServiceBox(2f, Court.NET - Court.SERVIS - .02f, true, true) && !Court.InServiceBox(2f, Court.NET - Court.SERVIS - .07f, true, true);
             Kontrol("Çizgiye değen top içeride (kort ve servis karesi)", ciz, "pay " + (Court.CIZGI * 100).ToString("0.0") + " cm");
+        }
+
+        // 6) İlerleme (2026-12-10, yasin: "level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"; Core/Ilerleme.cs)
+        {
+            var I = new Ilerleme();
+            // Kurallar: seviye kapısı parayla aşılmaz; Top yetmezse alınmaz; alınca bakiye düşer; kayıt gidip gelir.
+            I.top = 5000; bool k1 = I.Yukselt(Yetenek.Servis), k2 = I.YukseltDurum(Yetenek.Servis) == Ilerleme.Durum.SeviyeYetmez && !I.Yukselt(Yetenek.Servis);
+            I.top = 10; bool k3 = I.YukseltDurum(Yetenek.Ayak) == Ilerleme.Durum.TopYetmez && !I.Yukselt(Yetenek.Ayak) && !I.Harca(11) && I.Harca(10) && I.top == 0;
+            Kontrol("Yetenek: seviye kapısı Top'la aşılmaz, Top yetmezse alınmaz", k1 && k2 && k3 && I.kademe[0] == 2, "servis kademe " + I.kademe[0] + ", seviye " + I.Seviye);
+            var J = new Ilerleme { xp = 777, top = 321, mac = 9, galibiyet = 4, sonGun = 20261210 }; J.kademe[2] = 4; var J2 = new Ilerleme();
+            bool kay = J2.Yukle(J.Kaydet()) && J2.xp == 777 && J2.top == 321 && J2.kademe[2] == 4 && J2.sonGun == 20261210 && J2.Seviye == J.Seviye && !new Ilerleme().Yukle("bozuk") && !new Ilerleme().Yukle("9;1;1;1;1;1;1,1,1,1,1");
+            Kontrol("İlerleme kaydı gidip gelir, bozuk metin durumu bozmaz", kay, J.Kaydet());
+            var G = new Ilerleme(); var o1 = G.Hesapla(true, 30, 2, 12, 9, 20261210); G.Uygula(ref o1, 20261210); var o2 = G.Hesapla(true, 30, 2, 12, 9, 20261210); var o3 = G.Hesapla(false, 10, 0, 3, 4, 20261211);
+            Kontrol("Günün ilk galibiyeti günde bir kez; kaybeden de kazanır", o1.topGun == Ilerleme.TOP_GUN && o2.topGun == 0 && o3.topGun == 0 && o3.top >= 20 && o3.xp >= 40 && o1.top > o3.top && o1.seviyeSonra > o1.seviyeOnce && o1.topSeviye > 0, "galibiyet " + o1.xp + " XP " + o1.top + " Top (+" + o1.topSeviye + " seviye), mağlubiyet " + o3.xp + " XP " + o3.top + " Top");
+            // Hız: bot 40 maç oynar (üç rakip sırayla, üç zemin), her maçtan sonra alabildiği en ucuz yeteneği alır. Günde 4 maç.
+            var P = new Ilerleme(); int s5 = -1, s10 = -1, hepsiTam = -1, kazanilan = 0; string iz = "";
+            for (int m = 0; m < 60; m++)
+            {
+                botYetenek = P.KademeKopya(); var r = Oyna(3000 + m, Style.Rakipler[m % 3], zeminler[m % 3], Kip.Yardimli, .03f); botYetenek = null;
+                int gun = 20261210 + m / 4; var odl = P.Hesapla(r.M, gun); P.Uygula(ref odl, gun); if (odl.kazandi) kazanilan++;
+                for (bool aldi = true; aldi;) { aldi = false; int en = -1; for (int y = 0; y < 5; y++) if (P.YukseltDurum((Yetenek)y) == Ilerleme.Durum.Alinabilir && (en < 0 || P.kademe[y] < P.kademe[en])) en = y; if (en >= 0) aldi = P.Yukselt((Yetenek)en); }
+                if (s5 < 0 && P.Seviye >= 5) s5 = m + 1; if (s10 < 0 && P.Seviye >= 10) s10 = m + 1;
+                int top5 = 0; foreach (int k in P.kademe) top5 += k; if (hepsiTam < 0 && top5 == 25) hepsiTam = m + 1;
+                if (m == 0 || m == 4 || m == 9 || m == 19 || m == 39 || m == 59) iz += (m + 1) + ". maç: sv " + P.Seviye + ", kademe " + top5 + "/25, " + P.top + " Top; ";
+            }
+            Console.WriteLine("     " + iz + "galibiyet " + kazanilan + "/60");
+            Kontrol("İlerleme hızı: 5. seviye 5–12 maçta, 10. seviye 18–40 maçta", s5 >= 5 && s5 <= 12 && s10 >= 18 && s10 <= 40, "sv5 " + s5 + ". maç, sv10 " + s10 + ". maç, tüm yetenekler " + (hepsiTam < 0 ? "60+" : hepsiTam + ".") + " maç");
+            // Güç: hepsiTam yetenek orta rakibe karşı kazanma oranını artırır ama maçı garanti etmez.
+            int w1 = 0, w5 = 0; const int GN = 24;
+            for (int i = 0; i < GN; i++) { if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w1++; botYetenek = new[] { 5, 5, 5, 5, 5 }; if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w5++; botYetenek = null; }
+            Kontrol("Tüm yetenekler güçlendirir ama garanti etmez (+%10 ile +%40)", w5 - w1 >= GN * .10 && w5 - w1 <= GN * .40 && w5 < GN, "kademe 1: " + w1 + "/" + GN + ", kademe 5: " + w5 + "/" + GN);
         }
 
         // 4) Belirlenim: aynı tohum aynı maç

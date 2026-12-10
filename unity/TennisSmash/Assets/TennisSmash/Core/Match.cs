@@ -68,6 +68,7 @@ namespace TennisSmash.Core
     {
         public Kip kip = Kip.Yardimli; public Surface zemin = Surface.Sert; public SkorAyar skor; public Style stil = new Style();
         public int ilkServis = 0;
+        public int[] yetenek;   // benim yetenek kademelerim (Core/Ilerleme.Yetenek sırası, 1..5); null = hepsi 1
     }
 
     // Karşılayanın topu nerede karşılayacağı: vuruş anında bir kez hesaplanır (tahmin = canlı uçuş).
@@ -140,7 +141,7 @@ namespace TennisSmash.Core
         public readonly GameEvent[] ev = new GameEvent[32]; public int evN;
         // İstatistik (maç sonu özeti ve BotMac)
         public readonly int[] ace = new int[2], ciftHata = new int[2], kazanan = new int[2], hataSayi = new int[2];
-        public int ilkServisAtilan, ilkServisIceri, enUzunRalli, sayiAdet, ralliToplam;
+        public int ilkServisAtilan, ilkServisIceri, enUzunRalli, sayiAdet, ralliToplam, mukemmelBen;
 
         readonly Random rng; float birikim, vurusT, donma, yavasT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu;
 
@@ -148,11 +149,14 @@ namespace TennisSmash.Core
         {
             o = opt ?? new MatchOptions(); stil = o.stil ?? new Style(); zemin = o.zemin ?? Surface.Sert; rng = new Random(seed);
             skor.Sifirla(o.skor ?? new SkorAyar { ciftler = false }, o.ilkServis);
+            me.hiz *= Ilerleme.Carpan(Yet(Yetenek.Ayak), Ilerleme.AYAK_HIZ);
             op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
             me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
             ServisKur();
         }
 
+        // Yetenek kademesi (2026-12-10, Core/Ilerleme.cs): yalnız benim tarafım; rakibin gücü Style'dan gelir.
+        int Yet(Yetenek y) { return o.yetenek != null && o.yetenek.Length > (int)y ? o.yetenek[(int)y] : 1; }
         Athlete A(int taraf) { return taraf == 0 ? me : op; }
         static int Taraf(float y) { return y > Court.NET ? 0 : 1; }
         static float Sag(int taraf) { return taraf == 0 ? 1f : -1f; }   // oyuncunun sağı +x mi (raket hep sağ elde)
@@ -205,8 +209,9 @@ namespace TennisSmash.Core
             float cx = KareX(sv, sag), tx = cx + nisan * (Court.MID * .5f - .3f);
             float d = Court.SERVIS * (.80f + .17f * guc), ty = sv == 0 ? Court.NET - d : Court.NET + d;
             float sig = (.48f + 2.0f * guc * guc) * (ikinci ? .9f : 1f) * (sv == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
+            if (sv == 0) sig /= Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_SAPMA);
             tx += Gauss() * sig; ty += Gauss() * sig * .9f;
-            float v = ikinci ? 30f + 6f * guc : 38f + 17f * guc, top = ikinci ? 3600f : 600f, yan = ikinci ? 1400f * Sag(sv) : 0f;
+            float v = (ikinci ? 30f + 6f * guc : 38f + 17f * guc) * (sv == 0 ? Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_HIZ) : 1f), top = ikinci ? 3600f : 600f, yan = ikinci ? 1400f * Sag(sv) : 0f;
             b.x = s.x + Sag(sv) * .25f; b.y = s.y + (sv == 0 ? -.3f : .3f); b.z = SERVIS_Z;
             float vx, vy, vz; AimInfo info;
             Court.Aim(b.x, b.y, b.z, tx, ty, v, top, yan, ikinci ? .25f : .06f, out vx, out vy, out vz, out info);
@@ -315,6 +320,11 @@ namespace TennisSmash.Core
             else if (taraf == 1 && q > .92f) muk = true;   // rakibin kusursuz teması (görünüm: halka); ödül yok, q zaten yüksek
             float yon = taraf == 0 ? -1f : 1f, ty = Court.NET + yon * Math.Min(Math.Max(T.derin, VurusTablo.DERIN_MAX), T.derin + VurusTablo.GUC_DERIN * guc) * (Court.NET - .6f);
             sapK *= 1f + VurusTablo.GUC_SAPMA * Math.Max(0f, guc); hizK *= 1f + VurusTablo.GUC_HIZ * guc;
+            if (taraf == 0)
+            {   // yetenek: file vuruşları File'dan, yer vuruşları elin tarafına göre Forehand / Backhand'den
+                if (tip == Vurus.Vole || tip == Vurus.Smac || havada) sapK /= Ilerleme.Carpan(Yet(Yetenek.File), Ilerleme.FILE_SAPMA);
+                else { int k = Yet(bh ? Yetenek.Backhand : Yetenek.Forehand); sapK /= Ilerleme.Carpan(k, Ilerleme.VURUS_SAPMA); hizK *= Ilerleme.Carpan(k, Ilerleme.VURUS_HIZ); }
+            }
             float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * (taraf == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
             tx += Gauss() * sig; ty += Gauss() * sig * .5f;
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
@@ -332,7 +342,7 @@ namespace TennisSmash.Core
             Toparlan(taraf, tx);
             var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, zemin = zemin };
             Emit(g); sonVurusEv = g;
-            if (muk) { g.tip = Ev.Mukemmel; g.guc = q; Emit(g); }
+            if (muk) { g.tip = Ev.Mukemmel; g.guc = q; Emit(g); if (taraf == 0) mukemmelBen++; }
             // Donma ve ek ağır çekim (sabitler yukarıda).
             float dn = taraf == 0 ? T.donma : tip == Vurus.Smac ? RAKIP_SMAC_DONMA : 0f;
             if (taraf == 0 && muk) { dn = Math.Max(dn, tip == Vurus.Smac ? SMAC_MUKEMMEL_DONMA : MUKEMMEL_DONMA); yavasT = MUKEMMEL_YAVAS; }
