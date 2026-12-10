@@ -19,6 +19,8 @@ Neye bakılır:
 - Her vuruşun sesi, titreşimi ve top izi farklı. Gözün kapalıyken hangi vuruş olduğunu ayırt edebiliyor musun.
 - Oyuncu vurduktan sonra bir an yerinde kalıp sonra ortaya dönüyor. Vuruşun bitişi doğal görünüyor mu, yoksa geç mi kalıyor.
 - Ralli dört vuruşu geçince sağ üstte ralli sayacı çıkar, sekizden sonra büyür ve sarıya döner. Skor tablosuyla üst üste biniyor mu.
+- Üç kort var: toprak, sert ve çim. Her maç bittiğinde sıradaki korta geçilir. Topun sekmesi ve sesi kortlar arasında fark ediyor mu.
+- Kamera artık daha yatık bakıyor, oyuncular daha büyük görünüyor. Vuruşlar rahat seçiliyor mu, karşı sahaya nişan almak zorlaştı mı.
 - Toprak kortta top iz ve toz bırakıyor mu.
 - İstediğin vuruş mu çıkıyor, yoksa oyun başka bir vuruş mu anlıyor. Hangisi karışıyorsa onu yaz.
 - Oyun takılmadan akıyor mu.

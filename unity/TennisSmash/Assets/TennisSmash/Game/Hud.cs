@@ -89,7 +89,7 @@ namespace TennisSmash.Game
             bitis.style.left = 0f; bitis.style.right = 0f; bitis.style.top = 0f; bitis.style.bottom = 0f; bitis.style.justifyContent = Justify.Center; bitis.style.alignItems = Align.Center;
             var kutu = new VisualElement(); kutu.pickingMode = PickingMode.Ignore; kutu.style.backgroundColor = new Color(.06f, .08f, .11f, .85f); kutu.style.alignItems = Align.Center;
             Kose(kutu, Pt(14)); Dolgu(kutu, Pt(18), Pt(24));
-            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = "Yeniden oynamak için dokun"; bitisIpucu.style.marginTop = Pt(12);
+            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.marginTop = Pt(12);
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
             kuruldu = true; cDurum = -1; sonW = 0;
         }
@@ -104,6 +104,8 @@ namespace TennisSmash.Game
             kok.style.left = s.xMin; kok.style.right = Screen.width - s.xMax; kok.style.top = Screen.height - s.yMax; kok.style.bottom = s.yMin;
         }
 
+        string ipucu = "Yeniden oynamak için dokun";
+        public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = s; }
         public void Vurgu() { vurguT = .25f; }
 
         public void Sync(Match M)

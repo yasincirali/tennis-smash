@@ -98,6 +98,26 @@ namespace TennisSmash.Game
             Screen.SetResolution(768, 1024, false); yield return Bekle(1.2f); yield return KamCek("10_ipad_3x4");
             Screen.SetResolution(450, 800, false); yield return Bekle(1.2f); yield return KamCek("11_telefon_9x16");
             Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+            // Üç zemin ve üç kamera eğimi (2026-12-10, yasin: tüm kortlar; açı vuruşları göstersin, oynamayı zorlaştırmasın).
+            // Her zeminde ralli ortası bir kare; eğim adayları sert kortta aynı anda art arda çekilir (karşılaştırma için).
+            string[] zAd = { "toprak", "sert", "cim" };
+            for (int z = 1; z <= 3; z++)
+            {
+                root.ZeminSec(z % 3); yield return Bekle(.5f);
+                yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2 && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                yield return KamCek("14_kort_" + zAd[z % 3]);
+                if (z % 3 == 1)
+                {
+                    float e0 = Kadraj.Egim; float[] eg = { 40f, 27f };
+                    for (int i = 0; i < eg.Length; i++)
+                    {
+                        Kadraj.Egim = eg[i]; root.KadrajYenile(); yield return Bekle(1.2f);
+                        yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                        yield return KamCek("15_egim_" + eg[i].ToString("0"));
+                    }
+                    Kadraj.Egim = e0; root.KadrajYenile(); yield return Bekle(.6f);
+                }
+            }
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
             rap.AppendLine("ekran " + Screen.width + "x" + Screen.height + " dpi " + Screen.dpi + " guvenli " + Screen.safeArea);

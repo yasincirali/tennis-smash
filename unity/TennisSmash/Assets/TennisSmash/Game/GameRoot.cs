@@ -42,25 +42,46 @@ namespace TennisSmash.Game
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(.30f, .28f, .40f);
             QualitySettings.shadowDistance = 75f;   // tribün ve ağaç gölgeleri de (kamera ~45 m uzağı görür)
 
-            YeniMac();
+            YeniMac(false);
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform);
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             hud = Hud.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
+            hud.Ipucu(SonrakiIpucu());
             Kadrajla();
         }
 
         public bool AcilisAcik { get { return acilis != null && acilis.Acik; } }
         public void AcilisKapat() { if (acilis != null) acilis.Kapat(); }
 
-        void YeniMac()
+        // Üç zemin (2026-12-10, yasin: "var olan tüm çim, kum, sert zemin kortlar bulunsun"): menü gelene kadar her maç sıradaki
+        // kortta oynanır (toprak, sert, çim), maç sonu ekranı sıradakini yazar. İlk açılış hep toprak (2026-12-08: simge ve
+        // açılış görseli "gün batımı toprak kortu"; perde kalkınca aynı kort görünsün), bu yüzden sıra kaydedilmez.
+        static readonly Surface[] ZEMINLER = { Surface.Toprak, Surface.Sert, Surface.Cim };
+        int zeminSira;
+        string SonrakiIpucu() { return "Sıradaki kort: " + ZEMINLER[(zeminSira + 1) % ZEMINLER.Length].ad + ". Oynamak için dokun"; }
+
+        void YeniMac(bool sonraki = true)
         {
-            // Zemin toprak (2026-12-08): simge ve açılış görseli "gün batımı toprak kortu"; perde kalkınca aynı kort görünsün.
-            // Tohum zamandan (her maç farklı); MatchOptions varsayılan (Yardımlı, sert zemin), tek set tekler.
-            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = Surface.Toprak, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            if (sonraki) zeminSira = (zeminSira + 1) % ZEMINLER.Length;
+            // Tohum zamandan (her maç farklı); Yardımlı, tek set tekler.
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            if (kort != null) KortKur();
         }
+
+        // Kort ve çevresi yalnız maç değişirken yeniden kurulur (maç sonu ekranının arkasında; rallide iş yok).
+        void KortKur()
+        {
+            Destroy(kort.gameObject);
+            Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
+            his.kort = kort; hud.Ipucu(SonrakiIpucu());
+        }
+
+        // Ekran turu ve ileride kort seçimi menüsü: verilen sıradaki zeminde yeni maç.
+        public void ZeminSec(int sira) { zeminSira = ((sira % ZEMINLER.Length) + ZEMINLER.Length - 1) % ZEMINLER.Length; YeniMac(); }
+        public void KadrajYenile() { sonW = 0; Kadrajla(); }
 
         // Kadraj yalnız ekran/güvenli alan değişince (Kadraj.Hesapla ~1 ms; karede koşmaz).
         // Hareketi azalt değişince de yeniden: o kipte yönetmenin ek payı (Kamera.EK_PAY) düşer, kort en büyük haliyle görünür.

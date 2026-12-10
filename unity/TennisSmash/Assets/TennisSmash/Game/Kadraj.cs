@@ -23,7 +23,11 @@ namespace TennisSmash.Game
     {
         // Eğim 40° (2026-12-08, graybox başlangıcı): daha düz açıda uzak yarı ekranda çok incelir (uzak çizgiler 1 px'in altına),
         // daha dikte yakın oyuncunun gövdesi kısalır, vuruş pozu okunmaz. Dikey FOV 46°: ekran kenarında germe görünmez.
-        public const float EGIM = 40f, FOV = 46f, PAY = .04f, OYUNCU_GERI = 1.5f, OYUNCU_BOY = 2.3f, OYUNCU_YAN = .9f;
+        // Eğim ayarlanabilir (2026-12-10, yasin: "açı tüm detayları, vuruşları görebileceğimiz gibi ve oynamayı zorlaştırmayan
+        // şekilde olmalı", yayın açısı örneğiyle): sabit yerine alan; ekran turu üç adayı (40 / 33 / 27) aynı maçta çeker,
+        // seçilen değer buraya varsayılan yazılır. Daha yatık açı oyuncu gövdesini ve vuruş yayını büyütür, uzak yarıyı inceltir.
+        public static float Egim = 33f;   // 40 → 33 (2026-12-10): yakın oyuncu ekranda ~%50 büyür (39 → 58 pt, 390x845), uzak arka alan 69 → 60 pt; yasin'in seçimi bekleniyor
+        public const float FOV = 46f, PAY = .04f, OYUNCU_GERI = 1.5f, OYUNCU_BOY = 2.3f, OYUNCU_YAN = .9f;
 
         // aspect = ekran genişlik / yükseklik. Güvenli alan NDC sınırları (−1..1): sol, sağ, alt, üst. ustBos: üstte skor için
         // ayrılan NDC payı (güvenli alanın içinden düşülür).
@@ -32,10 +36,10 @@ namespace TennisSmash.Game
         public static KadrajSonuc Hesapla(float aspect, float ndcSol, float ndcSag, float ndcAlt, float ndcUst, float ustBos, float ekPay = 0f)
         {
             const float L = 23.77f, CW = 8.23f; float hz = L * .5f, hx = CW * .5f, zp = -hz - OYUNCU_GERI;
-            float th = (float)Math.Tan(FOV * .5 * Math.PI / 180.0), tw = th * aspect, e = EGIM * (float)Math.PI / 180f;
+            float th = (float)Math.Tan(FOV * .5 * Math.PI / 180.0), tw = th * aspect, e = Egim * (float)Math.PI / 180f;
             float sn = (float)Math.Sin(e), cs = (float)Math.Cos(e);
             float p = PAY + ekPay, x0 = ndcSol + p, x1 = ndcSag - p, y0 = ndcAlt + p, y1 = ndcUst - p - ustBos;
-            var r = new KadrajSonuc { egim = EGIM, fov = FOV };
+            var r = new KadrajSonuc { egim = Egim, fov = FOV };
             if (x1 <= x0 || y1 <= y0) return r;
             float enIyiD = float.MaxValue, enIyiZ = 0;
             for (float hzT = -hz; hzT <= hz; hzT += .25f)
