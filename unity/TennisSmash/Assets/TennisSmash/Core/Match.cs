@@ -39,6 +39,7 @@ namespace TennisSmash.Core
         public float hiz = 5.2f, tepkiT, split, manualT;
         public string klip = "idle_ready"; public float klipT; public bool bh;
         public float prepT = float.NaN;           // temasa kalan süre (sn); NaN = hazırlık yok
+        public float toparT, thx, thy;            // vuruş sonrası yerinde kalma süresi ve ertelenen toparlanma hedefi
         public float Surat { get { return (float)Math.Sqrt(vx * vx + vy * vy); } }
     }
 
@@ -149,7 +150,7 @@ namespace TennisSmash.Core
             float yan = sag ? 1f : -1f;
             s.hx = Court.MID + Sag(sv) * yan * 1.0f; s.hy = sv == 0 ? Court.L + .35f : -.35f;
             r.hx = KareX(sv, sag) + (KareX(sv, sag) - Court.MID) * .35f; r.hy = al == 0 ? Court.L + 1.5f : -1.5f;
-            s.manualT = r.manualT = 0; s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
+            s.manualT = r.manualT = 0; s.toparT = r.toparT = 0; s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             servisT = 1.3f + Rnd() * .5f; tamponT = -9f;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
@@ -314,10 +315,14 @@ namespace TennisSmash.Core
         }
 
         // Vuruştan sonra toparlanma: rakibin açılarının açıortayı (çapraz vurduysan ortaya tam dönmezsin).
+        public const float TOPARLAN_GECIKME = .18f;   // sn; gerçek teniste bitiriş + toparlanma adımı ~0,2-0,3 sn
         void Toparlan(int taraf, float tx)
         {
             Athlete a = A(taraf); if (taraf == 0 && o.kip == Kip.Pro) return;
-            a.hx = Court.MID - (tx - Court.MID) * .28f; a.hy = taraf == 0 ? Court.L + .8f : -.8f;
+            // Gecikme (2026-12-10, yasin: "hareketler zeminde kayıyor"): temas anında koşu başlarsa vuruşun bitiriş adımı
+            // görünmez, gövde vuruş pozunda kayar. Oyuncu TOPARLAN_GECIKME kadar yerinde fren yapar, hedef sonra verilir (Kos).
+            a.thx = Court.MID - (tx - Court.MID) * .28f; a.thy = taraf == 0 ? Court.L + .8f : -.8f;
+            a.toparT = TOPARLAN_GECIKME; a.hx = a.x; a.hy = a.y;
         }
 
         // Rakibin vuruş seçimi: yükseklik ve konuma göre tür, benden uzağa hedef; hata stil.hata ve kaliteyle büyür.
@@ -342,6 +347,7 @@ namespace TennisSmash.Core
         {
             if (a.tepkiT > 0) a.tepkiT -= dt; if (a.manualT > 0) a.manualT -= dt; if (a.split > 0) a.split -= dt * 3f; a.klipT += dt;
             bool oto = taraf == 1 || o.kip != Kip.Pro;
+            if (a.toparT > 0) { a.toparT -= dt; if (a.toparT <= 0 && a.manualT <= 0) { a.hx = a.thx; a.hy = a.thy; } }
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
             a.prepT = faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && sonVuran != taraf ? gelen.t - t : float.NaN;
             float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * (taraf == 0 && o.kip == Kip.YariYardimli && a.manualT <= 0 ? .9f : 1f);

@@ -27,7 +27,7 @@ public static class BotMac
         // Tür başına uçuş (benim vuruşlarım, vuruştan hemen sonra Court.Simulate): sekme tepesi, ilk sekmenin fileye uzaklığı,
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
-        public int donusTers, klipYanlis, donmaKare;
+        public int donusTers, klipYanlis, donmaKare, toparYok;
     }
 
     // Bot: Yardımlı kipte koşuyu yardım yapar; bot yalnız kaydırır. pIska: vuruşu kaçırma olasılığı (insan hatası).
@@ -69,6 +69,8 @@ public static class BotMac
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
+                // 2026-12-10: vuran oyuncu temastan sonra TOPARLAN_GECIKME kadar yerinde kalır (hedef = durduğu yer); bitiriş adımı kaymasın.
+                if (e.tip == Ev.Vurus && kip != Kip.Pro) { var va = e.taraf == 0 ? M.me : M.op; if (va.toparT <= 0f || Math.Abs(va.hx - va.x) + Math.Abs(va.hy - va.y) > .25f) S.toparYok++; }
                 if (e.tip == Ev.Vurus && e.taraf == 0)
                 {
                     int ti = (int)e.vurus; S.vurusBen++; S.tur[ti]++;
@@ -137,7 +139,7 @@ public static class BotMac
         int bitti = 0, gecerli = 0, nan = 0, ust = 0, isin = 0, pb = 0, N = 0, vurus = 0, tam = 0;
         long ralliT = 0, sayi = 0, ilkA = 0, ilkI = 0, cift = 0, ace = 0, servisSayi = 0; int[] kaz = new int[2]; float[] ralliZ = new float[3];
         var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
-        int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0; int[] turT = new int[9];
+        int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
         for (int z = 0; z < 3; z++)
         {
             long rt = 0, sn = 0;
@@ -149,7 +151,7 @@ public static class BotMac
                 var M = r.M; rt += M.ralliToplam; sn += M.sayiAdet; ilkA += M.ilkServisAtilan; ilkI += M.ilkServisIceri; cift += M.ciftHata[0] + M.ciftHata[1]; ace += M.ace[0] + M.ace[1];
                 vurus += r.parmak; tam += r.pencereTam;
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
-                if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; mukN += r.mukemmel; benV += r.vurusBen;
+                if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
             }
             ralliT += rt; sayi += sn; ralliZ[z] = (float)rt / Math.Max(1, sn);
         }
@@ -186,6 +188,7 @@ public static class BotMac
         Kontrol("Slice toprakta çimden yavaş çıkar (sekme sonrası yatay)", Ort(Z[1], sl, 'v') < Ort(Z[2], sl, 'v'), "toprak " + Ort(Z[1], sl, 'v').ToString("0.0") + " çim " + Ort(Z[2], sl, 'v').ToString("0.0") + " m/s");
         Kontrol("Olay alanları dolu (hız, zemin; rakipte zamanlama yok)", alan == 0, alan + " maç bozuk");
         Kontrol("Dönüş işareti türe uyar (topspin +, slice/drop/vole −)", donusT == 0, donusT.ToString());
+        Kontrol("Vuran temastan sonra " + Match.TOPARLAN_GECIKME + " sn yerinde kalır, sonra toparlanır", topar == 0, topar.ToString());
         Kontrol("Klip türü izler (bh slice tek el, drive iki el, smaç, vole)", klipY == 0, klipY.ToString());
         float mo = 100f * mukN / Math.Max(1, benV);
         Kontrol("Mükemmel zamanlama: bot vuruşlarının %40–90'ı", mo >= 40 && mo <= 90, mo.ToString("0.0") + "%  (σ " + ZAMAN_SIGMA + " sn)");
