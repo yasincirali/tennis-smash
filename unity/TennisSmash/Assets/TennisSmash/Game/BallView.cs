@@ -23,6 +23,19 @@ namespace TennisSmash.Game
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         static readonly Color IZ_TOP = new Color(1f, .72f, .25f), IZ_SLICE = new Color(.35f, .9f, 1f), IZ_DUZ = new Color(.9f, 1f, .7f);
 
+        // Zamanlama halkası (2026-12-10, yasin: "tam ne zaman vurmalıyım oyuncu bunu anlayabilmeli"): bana gelen topun çevresinde
+        // kameraya dönük halka, ideal temasa ZH_SURE maç sn kala ZH_BAS çapında belirir ve temas anında topun hemen dışına
+        // (ZH_SON) kapanır: "halka topa kapanınca bırak". Kaynak Core'un kendi ideal temas anı (BenKalan), yani Mükemmel
+        // ölçüsüyle aynı saat. Göz zaten topta olduğu için işaret yerde değil topun üstünde. Mükemmel penceresinde halka top
+        // sarısına döner ve kalınlaşır (renk + biçim: yalnız renkle anlam yok); temas geçtiyse söner. Ağır çekim maç saatini
+        // yavaşlattığı için kapanış son anda kendiliğinden yavaşlar. Hareketi Azalt'ta da kalır (süs değil, bilgi).
+        // Karede ayırma yok: iki hazır malzeme, renk MaterialPropertyBlock'suz tek Color ataması (kendi malzemesi).
+        // Boy dünya metresinde (ekran turu r16: top çapına bağlı ilk sürüm telefonda 14 px'lik 1 px çizgiydi, görünmüyordu):
+        // 2,4 m'den 0,55 m'ye kapanır; 0,55 m'lik sabit ince "hedef" halkası kapanışın nereye varacağını baştan gösterir.
+        public const float ZH_SURE = .55f, ZH_BAS = 2.4f, ZH_SON = .55f, ZH_GEC = .15f;
+        static readonly Color ZH_UZAK = new Color(.96f, .945f, .906f, .7f), ZH_TAM = new Color(.843f, .949f, .235f, 1f);
+        public Camera cam;
+        Transform zh, zhHedef; Renderer zhR, zhHedefR; Material zhInce, zhKalin;
         Transform top, golge, isaret; LineRenderer iz; Renderer isaretR;
         readonly Vector3[] izNokta = new Vector3[IZ_N]; int izDolu; Vector3 sonPos; bool vardi;
         Color izRenk = IZ_DUZ; float izAlfa = .35f, ezilT; float cap;
@@ -38,6 +51,9 @@ namespace TennisSmash.Game
             bv.golge.localScale = Vector3.one * cap * 1.6f;
             var isaretGo = Kit.MeshObj("inis", g.transform, duz, Kit.Clear(new Color(1f, .95f, .55f, .85f), Kit.RingTex(64, .14f)));
             bv.isaret = isaretGo.transform; bv.isaret.localScale = Vector3.one * .55f; bv.isaretR = isaretGo.GetComponent<Renderer>(); bv.isaretR.enabled = false;
+            bv.zhInce = Kit.Clear(ZH_UZAK, Kit.RingTex(96, .12f)); bv.zhKalin = Kit.Clear(ZH_TAM, Kit.RingTex(96, .28f));
+            var zhH = Kit.MeshObj("zaman_hedef", g.transform, duz, Kit.Clear(new Color(ZH_UZAK.r, ZH_UZAK.g, ZH_UZAK.b, .45f), Kit.RingTex(96, .1f))); bv.zhHedef = zhH.transform; bv.zhHedefR = zhH.GetComponent<Renderer>(); bv.zhHedefR.enabled = false;
+            var zhGo = Kit.MeshObj("zaman_halkasi", g.transform, duz, bv.zhInce); bv.zh = zhGo.transform; bv.zhR = zhGo.GetComponent<Renderer>(); bv.zhR.enabled = false;
             var ig = new GameObject("iz"); ig.transform.SetParent(g.transform, false); bv.iz = ig.AddComponent<LineRenderer>();
             bv.iz.useWorldSpace = true; bv.iz.positionCount = 0; bv.iz.widthMultiplier = cap * .8f;
             bv.iz.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(1, 0));   // dizi yeni→eski: baş kalın, kuyruk sivri
@@ -96,6 +112,21 @@ namespace TennisSmash.Game
             }
             else iz.positionCount = 0;
             vardi = ucuyor; sonPos = p;
+
+            // Zamanlama halkası: top bana geliyor, ben henüz vurmadım, temasa ZH_SURE'den az kaldı.
+            float kalan = M.BenKalan;
+            bool zhGoster = M.faz == Faz.Ralli && M.topCanli && M.sonVuran == 1 && !float.IsNaN(kalan) && kalan < ZH_SURE && kalan > -ZH_GEC;
+            zhR.enabled = zhGoster; zhHedefR.enabled = zhGoster;
+            if (zhGoster)
+            {
+                bool tam = Mathf.Abs(kalan) <= Match.MUKEMMEL_PENCERE[(int)M.o.kip];
+                float u = Mathf.Clamp01(kalan / ZH_SURE), boy = Mathf.Lerp(ZH_SON, ZH_BAS, u);
+                zhR.sharedMaterial = tam ? zhKalin : zhInce;
+                if (!tam) { var c = ZH_UZAK; c.a = kalan < 0f ? ZH_UZAK.a * Mathf.Clamp01(1f + kalan / ZH_GEC) : ZH_UZAK.a * Mathf.Clamp01((1f - u) * 4f); zhInce.color = c; }
+                zh.localPosition = p; zh.localScale = new Vector3(boy, 1, boy);
+                zhHedef.localPosition = p; zhHedef.localScale = new Vector3(ZH_SON, 1, ZH_SON); zhHedefR.enabled = !tam;
+                if (cam != null) { zh.localRotation = Quaternion.LookRotation(cam.transform.forward, cam.transform.up) * Quaternion.Euler(-90, 0, 0); zhHedef.localRotation = zh.localRotation; }
+            }
 
             // İniş işareti: top bana geliyor ve tahmin geçerli (Core gelen.ix, iy = ilk sekme).
             bool goster = M.faz == Faz.Ralli && M.gelenTaraf == 0 && M.gelen.gecerli;

@@ -119,6 +119,18 @@ namespace TennisSmash.Game
             Debug.Log("Tennis Smash: atlet ölçü h=" + h.ToString("0.000") + " ölçek=" + model.localScale.x.ToString("0.000"));
         }
 
+        // Görünüm parçaları (2026-12-10, Oyuncum ekranı): forma, şort, ayakkabı ve raket çerçevesi rengi. Yalnız menüde ve maç
+        // başında çağrılır (malzeme rengi yazar; karede değil). Raket koddan kurulduğu için çerçeve adından bulunur.
+        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve)
+        {
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
+                if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort; else if (et == "taban") r.material.color = ayakkabi;
+                else if (ad == "cerceve") r.material.color = cerceve;
+            }
+        }
+
         // Parça adı "<ad>__<etiket>": forma/şort/bant takım rengine boyanır, ten ve saç FBX'in kendi rengini korur.
         void Boya(Color forma, Color sort, Color vurgu)
         {

@@ -63,17 +63,32 @@ namespace TennisSmash.Game
             yield return Bekle(.5f); yield return Cek("00_acilis_perdesi_top_donmus");
             Screen.SetResolution(768, 1024, false); yield return Bekle(1f); yield return Cek("00_acilis_perdesi_ipad");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            servisBekle = true; root.AcilisKapat(); yield return Bekle(.6f); yield return Cek("01_acilis");
+            // Menü (2026-12-10): tur kalıcı kaydı bozmasın diye geçici durumla koşar; önce ana ekran karesi, sonra maça girilir.
+            Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.kademe[0] = 3; Kayit.I.kademe[1] = 2; Kayit.I.kademe[3] = 2; Kayit.sahip[2] = true;
+            servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
+            root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
+            root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
+            root.Men.TurAc(false, 2, 12); yield return Bekle(.5f); yield return Cek("42b_oyuncum_raket");
+            root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43_oyuncum_yetenek");
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.TurAc(true, 0, -1); yield return Bekle(.4f); yield return Cek("43b_yetenek_320");
+            root.Men.TurAc(false, 0, 1); yield return Bekle(.4f); yield return Cek("42c_onizleme_320");
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); Kayit.I.Uygula(ref od, 20261210); root.Men.OdulGoster(od, "6 – 4"); yield return Bekle(.5f); yield return Cek("44_mac_sonu_odul"); }
+            root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
+            root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);
             yield return KamCek("01b_kamera_servis"); servisBekle = false;
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVurus == Vurus.Servis, 20); yield return Cek("02_servis");
-            yield return Kadar(() => root.Mac.zamanK < .6f, 40); yield return Cek("03_agir_cekim_pencere");
+            yield return Kadar(() => root.Mac.zamanK < Match.PENCERE_TABAN[0] + .03f, 40); yield return Cek("03_agir_cekim_pencere");   // taban artık .68 (2026-12-10); sabit .6 beklemek r14'te zaman aşımına düştü
             benVurdu = false; yield return Kadar(() => benVurdu, 40); yield return null; yield return null; yield return Cek("04_vurusum");
             yield return null; yield return KamCek("04b_kamera_darbe");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 0 && root.Mac.b.y < Court.NET - 2f, 40); yield return Cek("05_top_karsida");
             yield return Kadar(() => root.Mac.faz == Faz.Ara, 60); yield return Bekle(.25f); yield return Cek("06_sayi_sonu");
             yield return Bekle(.5f); yield return KamCek("06b_kamera_sayi_sonu");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 3 && root.Mac.sonVuran == 1, 90); yield return Cek("07_ralli");
+            // Zamanlama halkası (2026-12-10): oyun kamerasından kapanırken ve Mükemmel penceresinde.
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .3f, 60); yield return Cek("07a_zaman_halkasi");
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .04f, 60); yield return Cek("07a2_zaman_tam");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && Mathf.Abs(root.Kam.Yan) > Kamera.KUTU_YAN * root.Kam.Olcek * .6f, 60); yield return KamCek("07b_kamera_ralli_yanal");
             // Sert vuruş ya da smaç: bot %25 hızlı kaydırır (Sert); smaç bot için nadir. Darbe tepesi ~3–4 kare sonra.
             float d0 = root.Kam.SonDarbeT;
