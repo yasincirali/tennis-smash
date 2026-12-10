@@ -1,8 +1,16 @@
-// Dokunma + fare → SwipeInput. Birdie GameRoot.ReadInput / SwipeVec anlamıyla aynı (2026-12-08):
-//  • Konumlar "referans piksel": ekran yüksekliği 640 birim (Ref = 640 / Screen.height), y aşağı; böylece Core'daki eşikler
-//    (SwipeTur: dy > 30, dist < 60, hız .45 / .5 / 1.5 px/ms) cihaz çözünürlüğünden ve DPI'dan bağımsız.
-//  • dx, dy ve hız son 90 ms'lik örneklerden (parmağın kalkıştaki hareketi; yavaş başlayıp hızlanan kaydırma hızlı sayılır).
-//  • dist: basıştan kalkışa toplam yol; 24 birimden kısa = dokunma (tap).
+// Dokunma + fare → SwipeInput. Birdie GameRoot.ReadInput / SwipeVec anlamıyla aynı (2026-12-08), birim 2026-12-10'da değişti:
+//  • Konumlar iOS noktası (pt = 1/163 inç; Hud.Pt ile aynı dönüşüm: dpi okunamazsa ekran yüksekliği 852 pt), y aşağı.
+//    Neden (2026-12-10, yasin TestFlight 1: "tek parmakla rahat kontrol"): önceki "referans piksel" ekran yüksekliğine
+//    bağlıydı; aynı parmak yolu iPad'de kısa, küçük telefonda uzun sayılıyordu. Nokta parmağın gerçek yoluna yakındır;
+//    Core eşikleri (VurusTablo: drop < 70 pt, slice dy > 30 pt, sert > 2,1 pt/ms …) bu birimdedir.
+//  • dx, dy ve hız son PENCERE_MS (90 ms) örneklerinden (parmağın kalkıştaki hareketi; yavaş başlayıp hızlanan kaydırma hızlı
+//    sayılır). Sağlamlık (2026-12-10): parmak kalkmadan önce durursa son 90 ms neredeyse sıfır yol verir ve uzun bir kaydırma
+//    "yavaş/dokunma" sanılırdı. Bu yüzden pencere yolu DURMA_YOL'dan kısaysa yön tüm hareketten (kalkış − basış) alınır ve
+//    hız en az tüm hareketin ortalama hızının ORT_HIZ_K katıdır.
+//  • dist: basıştan kalkışa düz yol (pt); TAP_YOL'dan kısa ve TAP_MS'den kısa basış = dokunma. Uzun basılı tutup kıpırdatmadan
+//    bırakmak da dokunmadır (güvenli vuruş); TAP_MS yalnız hızlı dokunmayı "kısa drop" ile karıştırmamak için yol eşiğini
+//    gevşetir: çok kısa sürede (≤ TAP_MS) TAP_YOL_HIZLI'ya kadar kayan parmak da dokunmadır (titrek başparmak).
+//  • ms: basıştan kalkışa süre (Core bilgi olarak taşır).
 // Kalkışta GameRoot match.SwipeShot(sw) çağırır (servis de oradan geçer). Pro kipinde elle koşu (RunTo) TODO: Birdie'de
 // sürükleme koşudur (GameRoot ~1061), tenis için hangi hareketin koşu, hangisinin vuruş olduğu tasarım kararı bekliyor.
 // Karede ayırma yok: örnekler sabit halka tamponda.
@@ -13,17 +21,18 @@ namespace TennisSmash.Game
 {
     public class Girdi
     {
-        public const float REF_YUKSEKLIK = 640f, PENCERE_MS = 90f, TAP_YOL = 24f;
+        public const float PENCERE_MS = 90f, TAP_YOL = 20f, TAP_YOL_HIZLI = 28f, TAP_MS = 120f, DURMA_YOL = 8f, ORT_HIZ_K = .8f;
         const int N = 64;
-        readonly Vector3[] iz = new Vector3[N]; int bas, say;   // (x, y, ms)
-        Vector2 p0; bool basili; int parmak = -1;
+        readonly Vector3[] iz = new Vector3[N]; int bas, say;   // (x pt, y pt, ms)
+        Vector2 p0; float t0; bool basili; int parmak = -1;
 
         public bool Basti { get; private set; }
         public bool Birakti { get; private set; }
         public SwipeInput Son;   // Birakti true iken geçerli
 
-        static float Ref { get { return REF_YUKSEKLIK / Mathf.Max(1, Screen.height); } }
-        static Vector2 RefPos(Vector2 s) { return new Vector2(s.x * Ref, (Screen.height - s.y) * Ref); }
+        // Piksel → pt (Hud.Pt'nin tersi).
+        static float PtK { get { float d = Screen.dpi; return d > 1f ? 163f / d : 852f / Mathf.Max(1, Screen.height); } }
+        static Vector2 PtPos(Vector2 s) { float k = PtK; return new Vector2(s.x * k, (Screen.height - s.y) * k); }
 
         public void Oku()
         {
@@ -46,14 +55,17 @@ namespace TennisSmash.Game
                 if (parmak >= 0) { parmak = -1; if (basili) { up = true; pos = Input.mousePosition; } }   // dokunuş izsiz kayboldu
                 else { pos = Input.mousePosition; down = Input.GetMouseButtonDown(0); up = Input.GetMouseButtonUp(0); held = Input.GetMouseButton(0) && !down; }
             }
-            float now = Time.unscaledTime * 1000f; var q = RefPos(pos);
-            if (down) { basili = true; p0 = q; say = 0; Ekle(q, now); Basti = true; }
+            float now = Time.unscaledTime * 1000f; var q = PtPos(pos);
+            if (down) { basili = true; p0 = q; t0 = now; say = 0; Ekle(q, now); Basti = true; }
             else if (held && basili) Ekle(q, now);
             else if (up && basili)
             {
                 basili = false; Ekle(q, now);
-                float far = Vector2.Distance(q, p0), dx, dy, sp; Vektor(out dx, out dy, out sp);
-                Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, tap = far < TAP_YOL };
+                float far = Vector2.Distance(q, p0), sure = Mathf.Max(1f, now - t0), dx, dy, sp; Vektor(out dx, out dy, out sp);
+                if (Mathf.Sqrt(dx * dx + dy * dy) < DURMA_YOL && far >= TAP_YOL) { dx = q.x - p0.x; dy = q.y - p0.y; }   // durup bırakılan kaydırma
+                sp = Mathf.Max(sp, ORT_HIZ_K * far / Mathf.Max(16f, sure));
+                bool tap = far < TAP_YOL || (sure <= TAP_MS && far < TAP_YOL_HIZLI);
+                Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, ms = sure, tap = tap };
                 Birakti = true;
             }
         }

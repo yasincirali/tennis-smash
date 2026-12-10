@@ -10,6 +10,18 @@
 // Klip değişiminde 0,12 sn karışım (iki durum ağırlıkla): poz sıçramaz. Karede ayırma yok (durumlar kurulumda önbelleğe alınır).
 // Ölçü ve yön çalışma anında iskeletten çıkarılır (boy = baş–ayak, ileri = topuk→parmak): FBX birimi/ekseni ne gelirse gelsin
 // sporcu 1,85 m ve fileye dönük durur. Raket HEP sağ elde: badminton raketi gizlenir, ekseninden tenis raketi kurulur.
+// AYAK ZEMİNDE (2026-12-10, yasin TestFlight 1: "Hareketler zemine göre değil, kayıyor zeminde"; "zemin ve top hissi çok kritik").
+// Kaymanın üç nedeni vardı: (1) ayak işi evresi hızdan tahminle ilerliyordu (faz += dt · sur/2,6, 0,7–2,2 kırpık); klibin bir
+// döngüde taşıdığı yol (1,2 m yan kayma, 2,67 m koşu) hiç bilinmiyordu: 5 m/s'de ayak yerde ~3 m/s kayıyordu. (2) Tek yön klibi
+// seçiliyordu: çapraz gidişte dik bileşen olduğu gibi kayıyordu. (3) Vuruş hazırlığında ve bitirişte gövde Core'la koşmaya devam
+// ederken TÜM beden vuruş klibindeydi (bacaklar yerinde): koşu hızıyla kayma.
+// Şimdi: evre = bu karede KAT EDİLEN YOL (Core konum farkı, hız alanı değil) / ölçülmüş adım boyu (atlet_clips.json "adim",
+// tool/karakter/tenis.py ölçer; adim / boy × 1,85 m). Yön klipleri karışım ağacıyla: yan grup (yana kayma → hızlıda çapraz
+// koşu) ve ileri grup (kısa adım → koşu; geride geri adım) ağırlıkları, basan ayağın döngü yolu tam gidiş vektörüne eşit olacak
+// şekilde (w_i ∝ |v_eksen| / adim_i): doğrusal karışımda ayak yerde durur. Dururken hazır duruşa hız ağırlığıyla (m) geçilir,
+// evre 1/m ile telafi edilir (yarım ağırlıklı bacak yarım yol taşır). Vuruşta bacaklar ayrı katmandır: pelvis + iki bacak ayak
+// işinden m ağırlığıyla, gövde ve kollar vuruş klibinden (koşarak geri çekiş, toparlanma adımında bitiriş, gerçek tenisteki gibi).
+// Hepsi kurulumda önbelleğe alınır; karede ayırma, LINQ, dizgi yok.
 using System.Collections.Generic;
 using TennisSmash.Core;
 using UnityEngine;
@@ -18,15 +30,30 @@ namespace TennisSmash.Game
 {
     public class SporcuView : MonoBehaviour
     {
-        [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; }
-        [System.Serializable] class Meta { public int fps; public float scale; public Klip[] clips; }
+        [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; public float adim; }
+        [System.Serializable] class Meta { public int fps; public float scale; public float boy; public Klip[] clips; }
 
         const float BOY = 1.85f, POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .9f, BITIR = .55f;
+        // Ayak işi eşikleri (2026-12-10, m/s, Core hızı 5,2 m/s'ye kadar). Yan: 2,4–3,4 arasında yana kayma (döngü 1,2 m) → çapraz
+        // koşu (1,88 m): 3,4 m/s'de kayma 2,8 döngü/sn, 5,2'de çapraz 2,8 döngü/sn. İleri: 1,8–3,0 arasında kısa adım (1,65 m) →
+        // koşu (2,67 m). M0–M1: ayak işi ağırlığı (m) 0 → 1; altında hazır duruş. TUR_MAX: Birdie'nin ölçtüğü üst sınır (3,6 döngü/sn,
+        // üstü pırpır); yalnız hızlı geri adımda (> 4,3 m/s) ve küçük m'de devreye girer. ISINLA: servis dizilişi ışınlarsa adım sayılmaz.
+        const float KROS0 = 2.4f, KROS1 = 3.4f, ADIM0 = 1.8f, ADIM1 = 3.0f, M0 = .08f, M1 = .8f, M_TABAN = .2f, TUR_MAX = 3.6f, ISINLA = 12f;
+        const int SR = 0, SL = 1, KR = 2, KL = 3, AF = 4, KF = 5, GR = 6, NL = 7;
+        static readonly string[] LOKO = { "shuffle_r", "shuffle_l", "kros_r", "kros_l", "step_fwd", "sprint_fwd", "backpedal" };
+        // Yedek adım boyları (m, 1,85 m sporcu): json'da adim yoksa (eski FBX). Değerler 2026-12-10 ölçümü (tenis.py fbx günlüğü).
+        static readonly float[] ADIM_YEDEK = { 1.20f, 1.20f, 1.88f, 1.88f, 1.65f, 2.67f, 1.20f };
+        static readonly Vector2[] EKSEN = { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -1) };
         static Meta meta;
 
         int taraf; float yaw0; Animation anim; Transform model;
         readonly Dictionary<string, AnimationState> durum = new Dictionary<string, AnimationState>(); readonly Dictionary<string, Klip> klip = new Dictionary<string, Klip>();
-        AnimationState simdi, onceki; float tSimdi, tOnceki, karisim, faz, hop; Vector3 egim;
+        // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
+        // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).
+        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; Vector3 egim;
+        readonly AnimationState[] lTam = new AnimationState[NL], lAlt = new AnimationState[NL]; readonly float[] lAdim = new float[NL], lW = new float[NL];
+        readonly AnimationState[] acik = new AnimationState[24]; int acikN;
+        float faz, ayakW, px, py, hazirT; Vector2 sv; bool ilk = true, bacakKatmani; AnimationState hazirSt;
 
         public static bool Var() { return Resources.Load<GameObject>("karakter/atlet") != null; }
 
@@ -42,10 +69,35 @@ namespace TennisSmash.Game
             sv.anim.playAutomatically = false; sv.anim.Stop(); sv.anim.cullingType = AnimationCullingType.AlwaysAnimate;
             foreach (var c in meta.clips) { var st = sv.anim[c.name]; if (st == null) continue; st.enabled = false; st.weight = 0f; st.wrapMode = c.loop ? WrapMode.Loop : WrapMode.ClampForever; sv.durum[c.name] = st; sv.klip[c.name] = c; }
             if (!sv.durum.ContainsKey("idle_ready")) { Debug.LogWarning("Tennis Smash: atlet.fbx klipleri bölünmemiş (idle yok)"); Destroy(m); Destroy(sv); return null; }
-            sv.Ornekle(sv.durum["idle_ready"], 0f, null, 0f, 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur();
-            sv.simdi = sv.durum["idle_ready"];
+            sv.Tekil(sv.durum["idle_ready"], 0f);
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.AyakIsiKur();
             return sv;
+        }
+
+        // Ayak işi klipleri: tam beden durumu (gövde katmanı) + bacak katmanı kopyası (aynı klip, katman 1, yalnız root/pelvis +
+        // iki bacak). Pelvis bacak katmanındadır: bacak açıları pelvise göre çizildi, pelvis yüksekliği vuruş klibinden gelseydi
+        // ayak zemine girer ya da havada kalırdı. Adım boyu dünya metresine: adim / boy × 1,85 (boy Olc ile aynı ölçü, tenis.py).
+        void AyakIsiKur()
+        {
+            Transform kok = Bul("root"), pel = Bul("pelvis"), ul = Bul("thigh_l"), ur = Bul("thigh_r");
+            bacakKatmani = pel != null && ul != null && ur != null;
+            if (!bacakKatmani) Debug.LogWarning("Tennis Smash: pelvis/thigh kemiği yok; vuruşta bacak katmanı kapalı");
+            for (int i = 0; i < NL; i++)
+            {
+                AnimationState st; Klip c; lAdim[i] = ADIM_YEDEK[i];
+                if (!durum.TryGetValue(LOKO[i], out st)) continue;
+                lTam[i] = st;
+                if (klip.TryGetValue(LOKO[i], out c) && c.adim > 0f && meta.boy > 0f) lAdim[i] = c.adim / meta.boy * BOY;
+                if (!bacakKatmani) continue;
+                string ad = LOKO[i] + "__bacak"; anim.AddClip(st.clip, ad); var b = anim[ad]; if (b == null) continue;
+                b.enabled = false; b.weight = 0f; b.wrapMode = WrapMode.Loop; b.layer = 1; b.blendMode = AnimationBlendMode.Blend;
+                if (kok != null && kok != pel) b.AddMixingTransform(kok, false);
+                b.AddMixingTransform(pel, false); b.AddMixingTransform(ul, true); b.AddMixingTransform(ur, true);
+                lAlt[i] = b;
+            }
+            if (lTam[SR] == null || lTam[SL] == null || lTam[KF] == null || lTam[GR] == null) Debug.LogWarning("Tennis Smash: ayak işi klipleri eksik (shuffle/sprint/backpedal)");
+            lW[SR] = 1f;   // ilk adıma kadar varsayılan yön; ağırlık toplamı hep 1 kalır
+            string s = "Tennis Smash: adım boyu m/döngü"; for (int i = 0; i < NL; i++) s += " " + LOKO[i] + "=" + lAdim[i].ToString("0.00"); Debug.Log(s);
         }
 
         Transform Bul(string ad)
@@ -154,18 +206,90 @@ namespace TennisSmash.Game
         }
         static string Hazirlik(bool vole, bool bh) { return vole ? (bh ? "bh_volley" : "fh_volley") : (bh ? "bh2_drive" : "fh_open"); }
 
-        void Ornekle(AnimationState a, float ta, AnimationState b, float tb, float wb)
+        // Kurulumda tek durum örnekleme (Olc idle'ın ilk karesinde ölçer).
+        void Tekil(AnimationState a, float ta) { a.enabled = true; a.weight = 1f; a.time = ta; anim.Sample(); a.enabled = false; }
+
+        void Ekle(AnimationState st, float t, float w)
         {
-            a.enabled = true; a.weight = 1f - wb; a.time = ta;
-            if (b != null && wb > 0f) { b.enabled = true; b.weight = wb; b.time = tb; }
+            if (st == null || w <= 1e-4f) return;
+            if (st.enabled) { st.weight += w; return; }   // iki kaynakta aynı ayak işi durumu: aynı evre, ağırlık toplanır
+            if (acikN >= acik.Length) return;
+            st.enabled = true; st.weight = w; st.time = t; acik[acikN++] = st;
+        }
+        // Kaynağın gövde katmanına katkısı; döndürdüğü: bacaklara giden ayak işi payı (serbest kaynakta m · w).
+        float KaynakEkle(bool serbest, AnimationState st, float t, float w)
+        {
+            if (!serbest) { Ekle(st, t, w); return 0f; }
+            Ekle(st, t, w * (1f - ayakW));
+            for (int i = 0; i < NL; i++) if (lW[i] > 0f && lTam[i] != null) Ekle(lTam[i], faz * lTam[i].length, w * ayakW * lW[i]);
+            return w * ayakW;
+        }
+        // Bacak katmanı ağırlığı L: üst katman önce alır, kalan (1 − L) gövde katmanına. Gövde katmanında zaten q kadar ayak işi
+        // varsa bacaklardaki toplam ayak işi L + (1 − L)·q; bunu m'ye eşitleyen L = (m − q)/(1 − q). Böylece serbest ↔ vuruş geçişinde
+        // de bacaklardaki ayak işi payı tam m kalır ve evre telafisi (1/m) her kipte doğru olur.
+        void Ornekle()
+        {
+            float f = karisim > 0f ? karisim / KARISIM : 0f;
+            acikN = 0;
+            float q = KaynakEkle(sSerbest, sSt, sT, 1f - f);
+            if (f > 0f) q += KaynakEkle(oSerbest, oSt, oT, f);
+            if (bacakKatmani && ayakW > 1e-3f)
+            {
+                float L = q < ayakW - 1e-4f ? (ayakW - q) / Mathf.Max(1e-4f, 1f - q) : 0f;
+                for (int i = 0; i < NL; i++) if (lW[i] > 0f && lAlt[i] != null) Ekle(lAlt[i], faz * lAlt[i].length, L * lW[i]);
+            }
             anim.Sample();
-            a.enabled = false; if (b != null) b.enabled = false;
+            for (int i = 0; i < acikN; i++) { acik[i].enabled = false; acik[i] = null; }
+            acikN = 0;
         }
 
-        void Gec(AnimationState yeni, float t)
+        void Kaynak(bool serbest, AnimationState st, float t)
         {
-            if (!ReferenceEquals(yeni, simdi)) { onceki = simdi; tOnceki = tSimdi; simdi = yeni; karisim = KARISIM; }
-            tSimdi = t;
+            if (kaynakVar && (serbest != sSerbest || !ReferenceEquals(st, sSt))) { oSerbest = sSerbest; oSt = sSt; oT = sT; karisim = KARISIM; }
+            sSerbest = serbest; sSt = st; sT = t; kaynakVar = true;
+        }
+
+        static float Duz(float a, float b, float x) { float u = Mathf.Clamp01((x - a) / (b - a)); return u * u * (3f - 2f * u); }
+
+        // Ayak işi: yön ağırlıkları, ağırlık m ve evre. Yol Core konum farkından (hız alanı ivme sınırlı ama konumla aynı karede
+        // değil; ayağın tuttuğu zemin konumdur). Yön, titremesin diye 0,12 sn süzülmüş hızdan; evre süzgeçsiz yoldan (Birdie
+        // 2026-10-26 ölçümü: 120 ms süzgeç kalkış/duruşta 1,5–2 m/s geride kalıp kaydırıyordu). Ters gidişte evre geri sarar.
+        void AyakIsi(Athlete a, float dt)
+        {
+            if (dt <= 0f) return;
+            if (ilk) { px = a.x; py = a.y; ilk = false; }
+            float dx = a.x - px, dy = a.y - py; px = a.x; py = a.y;
+            var dL3 = Quaternion.Euler(0, -yaw0, 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = fileye
+            var d = new Vector2(dL3.x, dL3.z);
+            if (d.magnitude > ISINLA * dt) { d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
+            float vAn = d.magnitude / dt;
+            sv += (d / dt - sv) * (1f - Mathf.Exp(-dt / .12f));
+            ayakW += (Duz(M0, M1, vAn) - ayakW) * (1f - Mathf.Exp(-dt / .06f));
+
+            float sx = Mathf.Abs(sv.x), sz = Mathf.Abs(sv.y);
+            if (sx + sz > .05f)
+            {
+                bool sag = sv.x >= 0f, ileri = sv.y >= 0f;
+                float kS = lTam[KR] != null && lTam[KL] != null ? Duz(KROS0, KROS1, sx) : 0f;
+                float kA = ileri && lTam[AF] != null ? 1f - Duz(ADIM0, ADIM1, sz) : 0f;   // ileri grupta kısa adımın payı
+                float Ss = Mathf.Lerp(lAdim[sag ? SR : SL], lAdim[sag ? KR : KL], kS);
+                float Sf = ileri ? Mathf.Lerp(lAdim[KF], lAdim[AF], kA) : lAdim[GR];
+                float aS = sx / Ss, aF = sz / Sf, gS = aS / (aS + aF), gF = 1f - gS;
+                for (int i = 0; i < NL; i++) lW[i] = 0f;
+                lW[sag ? SR : SL] = gS * (1f - kS); lW[sag ? KR : KL] += gS * kS;
+                if (ileri) { lW[KF] = gF * (1f - kA); lW[AF] = gF * kA; } else lW[GR] = gF;
+                for (int i = 0; i < NL; i++) if (lTam[i] == null && lW[i] > 0f) { lW[i] = 0f; }   // eksik klip: payı düşer, aşağıda normalize
+                float top = 0f; for (int i = 0; i < NL; i++) top += lW[i];
+                if (top > 1e-4f) for (int i = 0; i < NL; i++) lW[i] /= top; else { lW[SR] = 1f; }
+            }
+            // Basan ayağın bir döngüde gövdeye göre taşıdığı yol F = Σ w_i · adim_i · eksen_i; evre artışı yolun F üstündeki izdüşümü.
+            var F = Vector2.zero; for (int i = 0; i < NL; i++) if (lW[i] > 0f) F += EKSEN[i] * (lW[i] * lAdim[i]);
+            float F2 = F.sqrMagnitude;
+            if (F2 > 1e-6f)
+            {
+                float df = Vector2.Dot(d, F) / F2 / Mathf.Max(ayakW, M_TABAN), dmax = TUR_MAX * dt;
+                faz += Mathf.Clamp(df, -dmax, dmax); faz -= Mathf.Floor(faz);
+            }
         }
 
         public void Sync(Match M, float dtGercek)
@@ -174,38 +298,43 @@ namespace TennisSmash.Game
             var vW = new Vector3(a.vx, 0, -a.vy); float sur = vW.magnitude;
             string k = a.klip ?? "";
             bool bekliyor = M.faz == Faz.Servis && M.Servisci == taraf;
-            AnimationState st = null; float t = 0f;
+            AyakIsi(a, dt);
+            if (dt > 0f) { zaman += dt; if (zaman > 1000f) zaman -= 1000f; }
+            AnimationState st = null; float t = 0f; bool hazirlik = false;
 
             if (bekliyor)
             {   // servis bekleyişi: hazırken kupa pozu (serve_flat'in bekleme karesi), değilken servis duruşu döngüsü
                 bool trofi = M.ServisHazir && (taraf == 0 || M.servisT < .6f);
                 if (trofi && durum.TryGetValue("serve_flat", out st)) t = klip["serve_flat"].hold * POZ_SN;
-                else if (durum.TryGetValue("serve_setup", out st)) { faz += dt; if (faz > 1000f) faz -= 1000f; t = faz % Mathf.Max(.1f, st.length); }
+                else if (durum.TryGetValue("serve_setup", out st)) t = zaman % Mathf.Max(.1f, st.length);
             }
             else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf)
-            {   // hazırlık: geri çekiş pozunda bekle, temasa prepT kala savur
+            {   // hazırlık: birim dönüşten oynar, geri çekiş pozunda bekler, temasa prepT kala savurur.
+                // 2026-12-10 (kayma): eskiden doğrudan bekleme karesine (geri çekiş) 0,12 sn karışımla atlıyordu; hazır duruştan geri
+                // çekişe ayak değişimi (forehand yükleme adımı, backhand'de sağ ayağın öne adımı ~25 cm) karışımda yerde kayıyordu.
+                // Şimdi klip 0. kareden (hazır duruşla aynı poz) kendi hızında akar; adımlar klipteki yayla, yerden kalkarak atılır.
                 string ad = Hazirlik(M.gelen.vole, M.gelen.bh);
-                if (durum.TryGetValue(ad, out st)) { var c = klip[ad]; t = Mathf.Clamp(c.hitK * POZ_SN - a.prepT, c.hold * POZ_SN, c.hitK * POZ_SN); }
+                if (durum.TryGetValue(ad, out st))
+                {
+                    hazirlik = true; var c = klip[ad]; if (!ReferenceEquals(st, hazirSt)) { hazirSt = st; hazirT = 0f; } else hazirT += dt;
+                    float temas = c.hitK * POZ_SN; t = Mathf.Clamp(Mathf.Max(Mathf.Min(hazirT, c.hold * POZ_SN), temas - a.prepT), 0f, temas);
+                }
             }
             else if (k.Length > 0 && k != "serve_setup" && a.klipT < BITIR)
             {   // temas sonrası bitiriş
                 string ad = k == "idle_ready" || k == "ready_return" ? null : Yedek(k, a.bh);
                 if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0) t = klip[ad].hitK * POZ_SN + a.klipT; else st = null;
             }
-            if (st == null)
-            {   // yer değiştirme: fileye dönük kalır; yana kayma (chassé), ileri, geri ya da dinlenme
-                // Dururken: servisi karşılayan alçak karşılama duruşunda, diğer zamanlarda hazır duruş (sol el raketin boğazında).
-                var yerel = Quaternion.Euler(0, -yaw0, 0) * vW; string ad = M.faz == Faz.Servis && k == "ready_return" ? "ready_return" : "idle_ready";
-                bool durur = sur <= .35f;
-                if (!durur) ad = Mathf.Abs(yerel.x) >= Mathf.Abs(yerel.z) ? (yerel.x > 0f ? "shuffle_r" : "shuffle_l") : (yerel.z > 0f ? "sprint_fwd" : "backpedal");
+            if (!hazirlik) hazirSt = null;   // hazırlık bitti: sonraki top birim dönüşten başlar
+            if (st != null) Kaynak(false, st, t);
+            else
+            {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
+                string ad = M.faz == Faz.Servis && k == "ready_return" ? "ready_return" : "idle_ready";
                 if (!durum.TryGetValue(ad, out st)) st = durum["idle_ready"];
-                float uzun = Mathf.Max(.1f, st.length);
-                faz += dt * (durur ? 1f : Mathf.Clamp(sur / 2.6f, .7f, 2.2f)); if (faz > 1000f) faz -= 1000f;
-                t = faz % uzun;
+                Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
             }
-            Gec(st, t);
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
-            Ornekle(simdi, tSimdi, karisim > 0f ? onceki : null, tOnceki, karisim / KARISIM);
+            Ornekle();
 
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.
             float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * .1f : 0f;

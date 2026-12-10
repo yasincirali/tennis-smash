@@ -1,7 +1,8 @@
 // Top fiziği ölçümü (2026-12-08): Core/Ball.cs + Core/Court.cs'i oyunun kendi kod yoluyla (Aim → Simulate → Adim)
 // koşturur, her ölçümü gerçek tenisten bir bantla karşılaştırır ve PASS/FAIL basar; bir tanesi bile kalırsa çıkış kodu 1.
 // Bantlar kaynaklarıyla yanında yazılı; geçsin diye bant genişletilmez (ölçüm gerçeği tutmuyorsa raporda söylenir).
-//   mcs -out:/tmp/fizikolc.exe tool/unity_test/FizikOlc.cs unity/TennisSmash/Assets/TennisSmash/Core/Ball.cs unity/TennisSmash/Assets/TennisSmash/Core/Court.cs && mono /tmp/fizikolc.exe
+//   mcs -out:/tmp/fizikolc.exe tool/unity_test/FizikOlc.cs unity/TennisSmash/Assets/TennisSmash/Core/*.cs && mono /tmp/fizikolc.exe
+// (2026-12-10: tüm Core derlenir; 11. bölüm Match'in vuruş tablosunu, VurusTablo.P, okur.)
 using System;
 using System.Diagnostics;
 using TennisSmash.Core;
@@ -290,6 +291,55 @@ static class FizikOlc
             float vx, vy, vz; AimInfo a;
             bool ok = Court.AimAci(MID, N + 2f, .8f, MID - 1f, 1.5f, .78f, 1500f, 0f, 1f, out vx, out vy, out vz, out a);
             Dogru("AimAci lob 45°: çözdü", ok && a.hata < .05f, "v " + a.v.ToString("0.0") + " m/s pay " + a.pay.ToString("0.00") + " m", "");
+        }
+
+        // 11. Vuruş türleri × zemin (2026-12-10, yasin TestFlight 1: "kesme/slice, drop, smaç ayırt edilebilmeli", "zemin ve
+        //     top hissi çok kritik"). Match'in kendi tablosu (VurusTablo.P) ve kendi nişan yolu (Aim / AimAci), kalite 1,
+        //     arka çizginin 0,8 m gerisinden 0,95 m yükseklikten (Match.Z_IDEAL) kortun ortasına. Bantlar (yaklaşık; profesyonel
+        //     maç gözlemi ve Cross & Lindsey 2005 "Technical Tennis" bölüm 3–4, Brody/Cross/Lindsey 2002 nitel anlatımı):
+        //     • Topspin sekmesi omuz hizasına çıkar: sertte 1,0–1,8 m; toprakta en yüksek, çimde en alçak.
+        //     • Slice alçak kalır (diz–kalça): sertte 0,3–0,8 m; her zeminde topspin tepesinin ≤ %60'ı; çimde topraktan alçak.
+        //     • Slice sekmede yatay hızını topspin'den çok kaybeder (geri dönüş zemini "tutar"); toprakta çimden çok.
+        //     • Drop fileye 1–4 m düşer ve ölür: sekme sonrası yatay hız toprak/sertte < 5 m/s, iki sekme arası sertte ≤ 3,5 m
+        //       (ikinci sekme servis çizgisinden önce).
+        //     • Sert (düz) en hızlı varır, file payı en küçük; lob tepesi ≥ 3 m.
+        {
+            Surface[] zs = { Surface.Toprak, Surface.Sert, Surface.Cim };
+            Vurus[] tur = { Vurus.Guvenli, Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Kisa, Vurus.Lob };
+            float[,] tepe = new float[6, 3], vh = new float[6, 3], kor = new float[6, 3], ara = new float[6, 3]; float[] pay = new float[6], vin = new float[6], fileye = new float[6];
+            Bilgi("tür       v0    kalkış  pay    fileye  geliş        | tepe (toprak/sert/çim)  sekme sonrası yatay m/s  korunum        iki sekme arası");
+            for (int i = 0; i < tur.Length; i++)
+            {
+                var T = VurusTablo.P[(int)tur[i]]; float fx = MID, fy = L + .8f, fz = .95f, ty = N - T.derin * (N - .6f), vx, vy, vz; AimInfo a;
+                if (T.aci > 0) Court.AimAci(fx, fy, fz, MID, ty, T.aci, T.top, 0, T.pay, out vx, out vy, out vz, out a);
+                else Court.Aim(fx, fy, fz, MID, ty, T.v, T.top, 0, T.pay, out vx, out vy, out vz, out a);
+                var b = new Ball { x = fx, y = fy, z = fz, vx = vx, vy = vy, vz = vz, wx = a.wx, wy = a.wy, wz = a.wz };
+                string st = "", sv = "", sk = "", sa = ""; SimResult r0 = null;
+                for (int z = 0; z < 3; z++)
+                {
+                    var r = Court.Simulate(b, zs[z], false); if (z == 1) r0 = r;
+                    float h = Yatay(r.sonra.vx, r.sonra.vy), hin = r.vIn * (float)Math.Cos(r.aciIn / 57.29578f);
+                    tepe[i, z] = r.zTepe - Ball.R; vh[i, z] = h; kor[i, z] = h / hin; ara[i, z] = r.sekti2 ? Yatay(r.x2 - r.x, r.y2 - r.y) : 99f;
+                    string ay = z < 2 ? "/" : ""; st += tepe[i, z].ToString("0.00") + ay; sv += vh[i, z].ToString("0.0") + ay; sk += kor[i, z].ToString("0.00") + ay; sa += ara[i, z].ToString("0.0") + ay;
+                }
+                pay[i] = r0.net.pay; vin[i] = r0.vIn; fileye[i] = N - r0.y;
+                Bilgi(tur[i].ToString().PadRight(9) + a.v.ToString("0.0").PadLeft(5) + (a.elev * 57.3f).ToString("0.0").PadLeft(7) + "°" + r0.net.pay.ToString("0.00").PadLeft(6) + fileye[i].ToString("0.0").PadLeft(7) + " m " + r0.vIn.ToString("0.0").PadLeft(5) + "@" + r0.aciIn.ToString("0") + "°  | " + st.PadRight(22) + "  " + sv.PadRight(23) + "  " + sk.PadRight(14) + " " + sa);
+            }
+            const int G = 0, TS = 1, SE = 2, SL = 3, DR = 4, LB = 5, TOP = 0, SER = 1, CIM = 2;
+            Bant("Topspin: sertte sekme tepesi", tepe[TS, SER], 1.0f, 1.8f, "m", "omuz hizası (yaklaşık)");
+            Dogru("Topspin tepesi toprak > sert > çim", tepe[TS, TOP] > tepe[TS, SER] && tepe[TS, SER] > tepe[TS, CIM], tepe[TS, TOP].ToString("0.00") + " > " + tepe[TS, SER].ToString("0.00") + " > " + tepe[TS, CIM].ToString("0.00") + " m", "ITF CPR sezgisi");
+            Bant("Slice: sertte sekme tepesi", tepe[SL, SER], .3f, .8f, "m", "diz–kalça (yaklaşık)");
+            float sOran = Math.Max(tepe[SL, TOP] / tepe[TS, TOP], Math.Max(tepe[SL, SER] / tepe[TS, SER], tepe[SL, CIM] / tepe[TS, CIM]));
+            Bant("Slice / topspin tepe (en kötü zemin)", sOran, 0f, .6f, "", "slice alçak kalır");
+            Dogru("Slice tepesi çimde < toprakta", tepe[SL, CIM] < tepe[SL, TOP], tepe[SL, CIM].ToString("0.00") + " < " + tepe[SL, TOP].ToString("0.00") + " m", "çimde kayar");
+            Dogru("Sekmede yatay korunum topspin > slice (sert)", kor[TS, SER] > kor[SL, SER], kor[TS, SER].ToString("0.00") + " > " + kor[SL, SER].ToString("0.00"), "topspin öne fırlar, slice frenlenir");
+            Dogru("Slice yatay hızı toprakta < çimde", vh[SL, TOP] < vh[SL, CIM], vh[SL, TOP].ToString("0.0") + " < " + vh[SL, CIM].ToString("0.0") + " m/s", "Cross & Lindsey 2005");
+            Bant("Drop: fileye uzaklık (ilk sekme)", fileye[DR], 1f, 4f, "m", "drop fileye yakın düşer");
+            Bant("Drop: sekme sonrası yatay hız (toprak, sert en büyüğü)", Math.Max(vh[DR, TOP], vh[DR, SER]), 0f, 5f, "m/s", "drop ölür");
+            Bant("Drop: iki sekme arası (sert)", ara[DR, SER], 0f, 3.5f, "m", "ikinci sekme servis çizgisinden önce");
+            Dogru("Drop toprakta çimden çabuk ölür", vh[DR, TOP] < vh[DR, CIM] && ara[DR, TOP] < ara[DR, CIM], "yatay " + vh[DR, TOP].ToString("0.0") + " < " + vh[DR, CIM].ToString("0.0") + ", ara " + ara[DR, TOP].ToString("0.0") + " < " + ara[DR, CIM].ToString("0.0"), "");
+            Dogru("Sert: en hızlı varış, en küçük file payı", vin[SE] > vin[TS] && vin[SE] > vin[G] && vin[SE] > vin[SL] && pay[SE] < pay[TS] && pay[SE] < pay[G], "varış " + vin[SE].ToString("0.0") + " m/s, pay " + pay[SE].ToString("0.00") + " m", "");
+            Bant("Lob: sertte sekme tepesi", tepe[LB, SER], 3f, 6f, "m", "lob");
         }
 
         Console.WriteLine();

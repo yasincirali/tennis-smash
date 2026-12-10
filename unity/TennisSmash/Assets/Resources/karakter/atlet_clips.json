@@ -36,7 +36,8 @@
    "loop": true,
    "poses": 8,
    "hitK": -1,
-   "hold": 0
+   "hold": 0,
+   "adim": 0.5932
   },
   {
    "name": "shuffle_l",
@@ -45,7 +46,8 @@
    "loop": true,
    "poses": 8,
    "hitK": -1,
-   "hold": 0
+   "hold": 0,
+   "adim": 0.5932
   },
   {
    "name": "sprint_fwd",
@@ -54,7 +56,8 @@
    "loop": true,
    "poses": 8,
    "hitK": -1,
-   "hold": 0
+   "hold": 0,
+   "adim": 1.321
   },
   {
    "name": "backpedal",
@@ -63,7 +66,8 @@
    "loop": true,
    "poses": 8,
    "hitK": -1,
-   "hold": 0
+   "hold": 0,
+   "adim": 0.5932
   },
   {
    "name": "fh_open",
@@ -181,6 +185,36 @@
    "poses": 20,
    "hitK": 13,
    "hold": 9
+  },
+  {
+   "name": "kros_r",
+   "first": 759,
+   "last": 783,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0,
+   "adim": 0.9284
+  },
+  {
+   "name": "kros_l",
+   "first": 793,
+   "last": 817,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0,
+   "adim": 0.9284
+  },
+  {
+   "name": "step_fwd",
+   "first": 827,
+   "last": 851,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0,
+   "adim": 0.8159
   }
  ],
  "model": "atlet",
@@ -208,5 +242,6 @@
   "dz": 0.0652,
   "df": -0.0057,
   "r": 0.0546
- }
+ },
+ "boy": 0.9142
 }

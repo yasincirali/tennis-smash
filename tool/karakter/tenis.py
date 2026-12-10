@@ -28,13 +28,54 @@ if KIP == 'fbx':
     src = yama(src, "LOOP = {", "LOOP = TENIS_LOOP_YER or {")
     src = yama(src, "FR, GAP, FPS = 3, 10, 30", "LOOP = ns['TENIS_LOOP']; FR, GAP, FPS = 3, 10, 30")
     src = src.replace("build(CLIPS['idle'][0])", "build(CLIPS['idle_ready'][0])")
+    # Adım boyu (2026-12-10, yasin TestFlight 1: "Hareketler zemine göre değil, kayıyor zeminde"): Birdie hattı basan ayağın
+    # döngü başına yolunu ("adim") yalnız kendi ayak işi adları için ölçüyordu; tenis adlarında alan boş kalıyor, SporcuView
+    # evreyi hızdan tahminle sürüyordu (kaymanın ana nedeni). Ayak izi BÜTÜN kliplerde kaydedilir: ayak işi döngülerinde adim
+    # yazılır, vuruş kliplerinde yalnız tanı basılır (basılı ayağın klip içi kayması).
+    src = yama(src, "ADIM_KLIP = (", "ADIM_KLIP = tuple(CLIPS); _birdie_adim_klip = (")
+    # Tanı izi: ayağın bütün kemikleri (ayak bileği + ball). Topuk ya da tabanda dönen ayakta bir nokta yerinde kalır; kayma
+    # = basılı iki poz arasında EN AZ yer değiştiren kemiğin yolu (dönüşü kayma saymaz).
+    src = yama(src, "adim_iz.setdefault(fklip[f], []).append((z, xy))",
+               "adim_iz.setdefault(fklip[f], []).append((z, xy)); tenis_iz.setdefault(fklip[f], []).append((z, {k: [(mw_ @ b.head).xy.copy() for b in AYAK[k]] for k in 'rl'}))")
     sys.argv = [sys.argv[0], '--', OUT, 'atlet']
-    g = {'__name__': '__main__', '__file__': os.path.join(KAR, 'unity_fbx.py'), 'POZ': POZ, 'TENIS_LOOP_YER': None}
+    g = {'__name__': '__main__', '__file__': os.path.join(KAR, 'unity_fbx.py'), 'POZ': POZ, 'TENIS_LOOP_YER': None, 'tenis_iz': {}}
     exec(compile(src, 'unity_fbx.py', 'exec'), g)
+    from mathutils import Vector
+    ns_ = g['ns']; ADIM = set(ns_['TENIS_ADIM'])
+    # boy: Game/SporcuView.Olc ile AYNI ölçü (idle_ready ilk karesi, (baş kemiği − sol ball kemiği) / 0,90), aynı uzayda.
+    # Unity adımı dünya metresine böyle çevirir: adim / boy × 1,85 m. FBX birimi/ölçeği ne gelirse gelsin oran değişmez.
+    bsc = g['sc']; bsc.frame_set(1); g['bpy'].context.view_layer.update(); mw = g['ao'].matrix_world; pb = g['pb']
+    boy = ((mw @ pb['head'].head).z - (mw @ pb['ball_l'].head).z) / .90
+    M = lambda u: u / boy * 1.85   # model birimi → oyun metresi
     # Unity JsonUtility null int okumaz: hitK yoksa -1, hold yoksa 0; drop alanı kullanılmıyor
     yol = os.path.join(OUT, 'atlet_clips.json'); j = json.load(open(yol, encoding='utf-8'))
+    j['boy'] = round(boy, 4)
+    print('boy', round(boy, 4), 'model birimi = 1,85 m')
     for c in j['clips']:
         c['hitK'] = -1 if c.get('hitK') is None else c['hitK']; c['hold'] = 0 if c.get('hold') is None else c['hold']; c.pop('drop', None)
+        iz = g['adim_iz'].get(c['name'])
+        if not iz: c.pop('adim', None); continue
+        zt = min(min(z.values()) for z, _ in iz) + .006
+        # basılı ayağın poz başına yer değiştirmesi: düzgün evrede hepsi eşit olmalı (eşit değilse döngü içinde kayar)
+        adimlar = []; yol_top = 0.
+        for (za, a), (zb, b) in zip(iz, iz[1:]):
+            for k in 'rl':
+                if za[k] < zt and zb[k] < zt: d = a[k] - b[k]; adimlar.append(d); yol_top += d.length
+        if c['name'] in ADIM and c.get('adim'):
+            n = len(iz) - 1; ort = c['adim'] / n   # döngü adımının poz başına payı (uçuş evresi dahil düzeltilmiş)
+            eks = sum(adimlar, Vector((0, 0))).normalized() if adimlar else Vector((0, 1))
+            sap = max((abs(d.dot(eks) - ort) for d in adimlar), default=0.); yan = max((abs(d.cross(eks)) for d in adimlar), default=0.)
+            print(f"ADIM {c['name']}: {c['adim']} birim = {M(c['adim']):.3f} m/döngü; poz başına sapma en çok {M(sap) * 100:.1f} cm "
+                  f"(%{100 * sap / max(ort, 1e-6):.0f}), yan kayma en çok {M(yan) * 100:.1f} cm")
+        else:
+            c.pop('adim', None); top = 0.; ayr = []
+            tz = g['tenis_iz'][c['name']]
+            for i, ((za, a), (zb, b)) in enumerate(zip(tz, tz[1:])):
+                for k in 'rl':
+                    if za[k] < zt and zb[k] < zt:
+                        d = min((p - q).length for p, q in zip(a[k], b[k])); top += d
+                        if M(d) > .02: ayr.append(f"{k.upper()} {i}→{i + 1} {M(d) * 100:.0f}")
+            print(f"KAYMA {c['name']}: basılı ayak klip içinde toplam {M(top) * 100:.1f} cm" + (" [" + ", ".join(ayr) + "]" if ayr else ""))
     json.dump(j, open(yol, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print('TENIS FBX', len(j['clips']), 'klip')
 else:

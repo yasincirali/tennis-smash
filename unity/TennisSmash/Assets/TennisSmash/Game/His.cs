@@ -2,13 +2,31 @@
 // Ses (2026-12-08): kodla bir kez sentezlenen AudioClip'ler, dosya yok (graybox; gerçek kayıtlar gelince yalnız Sentez değişir).
 // Titreşim: ITitresim arayüzü; iOS'ta Game/Yerel.cs → Plugins/iOS/TenisYerel.mm (UIKit darbeleri, 2026-12-09), başka yerde boş.
 // + C# tarafında [DllImport("__Internal")]; TODO: tenis için aynı köprü (ad/bundle kararı sonrası).
-// Görsel: vuruş halkası (topta, kameraya dönük), sekme izi (zeminde, solar), file sallanması, HUD vurgusu, kamera sarsıntısı.
+// Görsel: vuruş halkası (topta, kameraya dönük), sekme izi ve toz (CourtView.Sekme, 2026-12-10), file sallanması, HUD vurgusu, kamera sarsıntısı.
 // hareketAzalt (Apple HIG "Reduce Motion"): sarsıntı ve ölçek patlaması kapanır, ses ve titreşim kalır. TODO: iOS'tan
 // UIAccessibilityIsReduceMotionEnabled okuyan yerel köprü; şimdilik bayrak elle.
 // Bilinçli istisna (2026-12-08): RAKİBİN split step'i titreşim vermez (her vuruşta iki kez titreşim yorucu); ses ve sıçrama kalır.
 // Karede ayırma yok: kaynaklar, halkalar ve izler kurulumda havuzlanır.
+// Vuruş türü hissi (2026-12-10, yasin TestFlight 1: "topspin, slice, backhand, drop, smaç ayırt edilebilmeli", "arcade",
+// "zemin ve top hissi çok kritik"): her tür kendi sesini, titreşimini ve halka rengini alır; tür ve dönüş Core olayından
+// (GameEvent.vurus / donus / mukemmel), His tahmin etmez.
+//  • Ses (tür): topspin = fırçalanan tel (yükselen tiz hışırtı + gövde), sert = kuru çatırtı (çok kısa, parlak), slice = kesik
+//    "tok" + uzun hışırtı, drop = yumuşak boğuk dokunuş, lob = hafif fırça, vole = kısa "pop", smaç = patlama (alçalan gövde +
+//    çatırtı), güvenli = eski orta vuruş. Perde ve ses düzeyi normalize güçten; rakibin vuruşu %70 düzeyde (uzak taraf).
+//  • Ses (zemin sekmesi): toprak = boğuk "tup" + kum çıtırtısı, sert = keskin "tak" + hafif boş kort çınlaması, çim = yumuşak
+//    "puf". Düzey çarpma hızından (Sekme.hiz).
+//  • Titreşim (benim vuruşum): sert/smaç Guclu, topspin/vole Orta, slice/drop/lob/güvenli Hafif; mükemmel Basari (Yerel aynı
+//    karede yalnız güçlüyü geçirir). Rakip vuruşu Hafif (üç kanal kuralı; rakip split step istisnası aşağıda).
+//  • Görsel: halka rengi türden (topspin turuncu, slice/drop camgöbeği, sert beyaz, smaç altın); smaç ve mükemmelde ekran
+//    parlaması (FLAS_SURE, düşük opaklık: ışığa duyarlılık; Hareketi Azalt'ta FLAS_AZALT) ve kısa sarsıntı. Donma (hit-stop)
+//    Core'dadır (Match.Donma); His her kare Match.hitStopKapali = hareketAzalt yazar.
+//  • Tür etiketi: benim vuruşumda kısa ad ("Slice", "Drop", "Smaç"; güvenli gösterilmez) ekranın üst üçte birinde ETIKET_SURE
+//    sn, mükemmelde altında altın "Mükemmel". Yazı ≥ 17 pt, koyu zemin üstünde beyaz (Hud ile aynı kontrast), dokunma almaz.
+//    Hud dosyasına dokunmamak için kendi UIDocument'i (aynı PanelSettings: Hud.Panel()).
+//  • Sekme izi ve toz: CourtView.Sekme (zemine göre); sayı bitince izler solar (CourtView.IzleriSoldur).
 using TennisSmash.Core;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace TennisSmash.Game
 {
@@ -23,12 +41,16 @@ namespace TennisSmash.Game
         public CourtView kort; public Hud hud; public Camera cam;
         public float Sarsinti { get; private set; }   // GameRoot kameraya uygular (hareketAzalt'ta 0)
 
-        const int KAYNAK_N = 8, HALKA_N = 8, IZ_N = 12, SR = 44100;
+        const int KAYNAK_N = 10, HALKA_N = 8, SR = 44100;
+        public const float FLAS_SURE = .12f, FLAS_SMAC = .45f, FLAS_MUKEMMEL = .3f, FLAS_AZALT = .12f, ETIKET_SURE = .9f, RAKIP_SES = .7f;
         AudioSource[] kaynak; int kaynakSira;
         AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cSplit, cMukemmel, cAce, cKacti;
+        AudioClip cTopspin, cSert, cSlice, cDrop, cLob, cVole, cSmac, cSekmeToprak, cSekmeCim;
+        AudioClip[] turSes; Tit[] turTit; Color[] turRenk;
 
         Transform[] halka; Material[] halkaM; float[] halkaT, halkaOmur, halkaBoy; Color[] halkaC; int halkaSira;
-        Transform[] iz; Material[] izM; float[] izT; int izSira;
+        Transform flas; Material flasM; float flasT, flasGuc; bool flasTint; static readonly int TINT = Shader.PropertyToID("_TintColor");
+        UIDocument etiketDoc; VisualElement etiketKutu; Label etiketAd, etiketMuk; float etiketT; bool etiketKuruldu;
 
         public static His Build(Transform parent, Transform dinleyici)
         {
@@ -37,33 +59,34 @@ namespace TennisSmash.Game
             h.kaynak = new AudioSource[KAYNAK_N];
             for (int i = 0; i < KAYNAK_N; i++) { var s = dinleyici.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; h.kaynak[i] = s; }
             h.Sentezle();
-            var duz = Kit.FlatQuad(); var ring = Kit.RingTex(64, .16f); var radial = Kit.RadialTex();
+            var duz = Kit.FlatQuad(); var ring = Kit.RingTex(64, .16f);
             h.halka = new Transform[HALKA_N]; h.halkaM = new Material[HALKA_N]; h.halkaT = new float[HALKA_N]; h.halkaOmur = new float[HALKA_N]; h.halkaBoy = new float[HALKA_N]; h.halkaC = new Color[HALKA_N];
             for (int i = 0; i < HALKA_N; i++)
             {
                 h.halkaM[i] = Kit.Clear(Color.white, ring);
                 var o = Kit.MeshObj("halka", g.transform, duz, h.halkaM[i]); h.halka[i] = o.transform; o.SetActive(false);
             }
-            h.iz = new Transform[IZ_N]; h.izM = new Material[IZ_N]; h.izT = new float[IZ_N];
-            for (int i = 0; i < IZ_N; i++)
-            {
-                h.izM[i] = Kit.Clear(new Color(1, 1, 1, .5f), radial);
-                var o = Kit.MeshObj("sekme_izi", g.transform, duz, h.izM[i]); h.iz[i] = o.transform; o.SetActive(false);
-            }
+            // Tür tabloları (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis).
+            h.turSes = new[] { h.cVurus, h.cTopspin, h.cSert, h.cSlice, h.cDrop, h.cLob, h.cVole, h.cSmac, h.cServis };
+            h.turTit = new[] { Tit.Hafif, Tit.Orta, Tit.Guclu, Tit.Hafif, Tit.Hafif, Tit.Hafif, Tit.Orta, Tit.Guclu, Tit.Orta };
+            h.turRenk = new[] { Color.white, Kit.Hex("#ffb347"), Color.white, Kit.Hex("#7fe6ff"), Kit.Hex("#bff3ff"), Kit.Hex("#ffd59a"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), Color.white };
+            var eg = new GameObject("vurus_etiketi"); eg.SetActive(false); eg.transform.SetParent(g.transform, false);
+            h.etiketDoc = eg.AddComponent<UIDocument>(); h.etiketDoc.panelSettings = Hud.Panel(); h.etiketDoc.sortingOrder = 1; eg.SetActive(true);
             return h;
         }
 
         // ---------- olay → üç kanal ----------
         public void Isle(Match M)
         {
+            M.hitStopKapali = hareketAzalt;   // donma ve ek ağır çekim Core'da; Hareketi Azalt'ta kapalı
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i]; bool ben = e.taraf == 0; var p = Kit.W(e.x, e.y, e.z);
                 switch (e.tip)
                 {
-                    case Ev.Vurus: Cal(cVurus, .55f + .45f * Mathf.Clamp01(e.guc), .85f + .35f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? Tit.Orta : Tit.Hafif); Halka(p, Color.white, .5f + .3f * e.guc, .22f); break;
-                    case Ev.Servis: Cal(cServis, .9f, .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? Tit.Orta : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
-                    case Ev.Sekme: Cal(cSekme, .35f + .5f * Mathf.Clamp01(e.guc), 1f); titresim.Titret(Tit.Hafif); Iz(e.x, e.y); break;
+                    case Ev.Vurus: VurusCal(e, ben, p); break;
+                    case Ev.Servis: Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
+                    case Ev.Sekme: Sekme(e); break;
                     case Ev.File: Cal(cFile, .9f, 1f); titresim.Titret(Tit.Orta); if (kort != null) kort.Salla(hareketAzalt ? .25f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
                     case Ev.Bant: Cal(cBant, .8f, 1f); titresim.Titret(Tit.Hafif); if (kort != null) kort.Salla(hareketAzalt ? .1f : .4f); Halka(p, Kit.Hex("#fff2a0"), .5f, .25f); break;
                     case Ev.Hata: Cal(cHata, .8f, 1f); titresim.Titret(Tit.Orta); Halka(p, Kit.Hex("#ff6a5a"), .9f, .4f); if (hud != null) hud.Vurgu(); break;
@@ -72,13 +95,67 @@ namespace TennisSmash.Game
                     case Ev.Disari: Cal(cDisari, .8f, 1f); titresim.Titret(Tit.Orta); Halka(Kit.W(e.x, e.y, .02f), Kit.Hex("#ff6a5a"), 1f, .45f); break;
                     case Ev.Yetisemedi: Cal(cKacti, .6f, 1f); titresim.Titret(Tit.Hafif); Halka(p, new Color(.8f, .8f, .8f), .8f, .4f); break;
                     case Ev.Ace: Cal(cAce, .9f, 1f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ffd84a"), 1.4f, .5f); Sars(.12f); break;
-                    case Ev.Mukemmel: Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Orta); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); break;
+                    case Ev.Mukemmel:
+                        if (ben) { Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL); Etiket(e.vurus, true); }
+                        else Halka(p, Kit.Hex("#ffd84a"), .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
+                        break;
                     case Ev.Split: Cal(cSplit, ben ? .25f : .12f, ben ? 1f : .9f); if (ben) titresim.Titret(Tit.Hafif); break;   // görsel: PlayerView sıçraması
-                    case Ev.Sayi: Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); break;
+                    case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); break;
                     case Ev.Oyun: case Ev.Set: Cal(cOyun, .8f, e.tip == Ev.Set ? .85f : 1f); titresim.Titret(ben ? Tit.Basari : Tit.Orta); if (hud != null) hud.Vurgu(); if (ben) Sars(.06f); break;
                     case Ev.MacSonu: Cal(ben ? cMac : cKaybet, 1f, ben ? 1f : .8f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); if (ben) Sars(.1f); break;
                 }
             }
+        }
+
+        // Vuruş: ses, titreşim ve halka türden; düzey ve perde normalize güçten (e.guc = çıkış hızı / 42 m/s).
+        void VurusCal(GameEvent e, bool ben, Vector3 p)
+        {
+            int t = Mathf.Clamp((int)e.vurus, 0, turSes.Length - 1); float g = Mathf.Clamp01(e.guc);
+            Cal(turSes[t], (.6f + .4f * g) * (ben ? 1f : RAKIP_SES), .9f + .2f * g);
+            titresim.Titret(ben ? turTit[t] : Tit.Hafif);
+            bool smac = e.vurus == Core.Vurus.Smac, sert = smac || e.vurus == Core.Vurus.Sert;
+            Halka(p, turRenk[t], (sert ? .75f : .5f) + .3f * g, sert ? .26f : .22f);
+            if (ben && smac) { Flas(FLAS_SMAC); Sars(.08f); }
+            if (ben && !e.mukemmel) Etiket(e.vurus, false);   // mükemmelde etiket Mukemmel olayıyla gelir (aynı karede)
+        }
+
+        // Sekme: zemin sesi, iz ve toz. Düzey çarpma hızından (30 m/s ≈ tam).
+        void Sekme(GameEvent e)
+        {
+            string id = e.zemin != null ? e.zemin.id : "hard"; float g = Mathf.Clamp01(e.hiz / 30f);
+            var c = id == "clay" ? cSekmeToprak : id == "grass" ? cSekmeCim : cSekme;
+            Cal(c, .3f + .6f * g, .92f + .16f * g);
+            titresim.Titret(Tit.Hafif);
+            if (kort != null) kort.Sekme(e.x, e.y, e.vx, e.vy, e.hiz);
+        }
+
+        void Flas(float guc) { flasGuc = Mathf.Max(flasGuc * (flasT / FLAS_SURE), hareketAzalt ? Mathf.Min(guc, FLAS_AZALT) : guc); flasT = FLAS_SURE; }
+
+        // Tür etiketi (yalnız benim vuruşum, güvenli hariç). Metinler sabit dizgeler (VurusTablo.Ad): ayırma yok.
+        void Etiket(Core.Vurus v, bool muk)
+        {
+            if (v == Core.Vurus.Guvenli && !muk) return;
+            if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
+            etiketAd.text = VurusTablo.Ad(v); etiketMuk.style.display = muk ? DisplayStyle.Flex : DisplayStyle.None;
+            etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
+        }
+        void EtiketKur()
+        {
+            if (etiketDoc == null || etiketDoc.rootVisualElement == null) return;
+            var r = etiketDoc.rootVisualElement; r.pickingMode = PickingMode.Ignore;
+            r.style.position = Position.Absolute; r.style.left = 0f; r.style.right = 0f; r.style.top = 0f; r.style.bottom = 0f;
+            var kap = new VisualElement(); kap.pickingMode = PickingMode.Ignore; kap.style.position = Position.Absolute;
+            kap.style.left = 0f; kap.style.right = 0f; kap.style.top = Length.Percent(34); kap.style.alignItems = Align.Center; r.Add(kap);
+            etiketKutu = new VisualElement(); etiketKutu.pickingMode = PickingMode.Ignore; etiketKutu.style.alignItems = Align.Center;
+            etiketKutu.style.backgroundColor = new Color(.06f, .08f, .11f, .72f);
+            float k = Hud.Pt(12); etiketKutu.style.borderTopLeftRadius = etiketKutu.style.borderTopRightRadius = etiketKutu.style.borderBottomLeftRadius = etiketKutu.style.borderBottomRightRadius = k;
+            etiketKutu.style.paddingTop = etiketKutu.style.paddingBottom = Hud.Pt(6); etiketKutu.style.paddingLeft = etiketKutu.style.paddingRight = Hud.Pt(16);
+            etiketAd = new Label(); etiketAd.pickingMode = PickingMode.Ignore; etiketAd.style.color = Color.white; etiketAd.style.fontSize = Hud.Pt(26);
+            etiketAd.style.unityFontStyleAndWeight = FontStyle.Bold; etiketAd.style.unityTextAlign = TextAnchor.MiddleCenter;
+            etiketMuk = new Label(); etiketMuk.pickingMode = PickingMode.Ignore; etiketMuk.text = "Mükemmel"; etiketMuk.style.color = Kit.Hex("#ffd84a");
+            etiketMuk.style.fontSize = Hud.Pt(17); etiketMuk.style.unityTextAlign = TextAnchor.MiddleCenter;
+            etiketKutu.Add(etiketAd); etiketKutu.Add(etiketMuk); etiketKutu.style.display = DisplayStyle.None; kap.Add(etiketKutu);
+            etiketKuruldu = true;
         }
 
         void Cal(AudioClip c, float vol, float pitch)
@@ -93,12 +170,6 @@ namespace TennisSmash.Game
             int i = halkaSira; halkaSira = (halkaSira + 1) % HALKA_N;
             halka[i].localPosition = p; halkaT[i] = 0; halkaOmur[i] = omur; halkaBoy[i] = hareketAzalt ? boy * .6f : boy; halkaC[i] = c;
             halka[i].gameObject.SetActive(true);
-        }
-        void Iz(float x, float y)
-        {
-            int i = izSira; izSira = (izSira + 1) % IZ_N;
-            iz[i].localPosition = Kit.W(x, y, .005f); iz[i].localScale = new Vector3(.12f, 1, .16f); izT[i] = 1.2f;
-            iz[i].gameObject.SetActive(true);
         }
 
         void Update()
@@ -115,11 +186,31 @@ namespace TennisSmash.Game
                 halka[i].localScale = new Vector3(s, 1, s); halka[i].localRotation = yuz;   // düz dörtgen kameraya dönük
                 var c = halkaC[i]; c.a = 1f - u; halkaM[i].color = c;
             }
-            for (int i = 0; i < IZ_N; i++)
+            // Parlama: kameranın önünde ekranı kaplayan toplamalı dörtgen (cam GameRoot'ta Build'den sonra atanır: ilk kullanımda kurulur).
+            if (flasT > 0f)
             {
-                if (izT[i] <= 0f) continue;
-                izT[i] -= dt; if (izT[i] <= 0f) { iz[i].gameObject.SetActive(false); continue; }
-                izM[i].color = new Color(1, 1, 1, .5f * Mathf.Clamp01(izT[i] / 1.2f));
+                if (flas == null && cam != null)
+                {
+                    flasM = Kit.Additive(Color.clear); flasTint = flasM.HasProperty(TINT);
+                    var o = Kit.MeshObj("flas", cam.transform, Kit.FlatQuad(), flasM); flas = o.transform;
+                    flas.localPosition = new Vector3(0f, 0f, cam.nearClipPlane + .02f); flas.localRotation = Quaternion.Euler(-90f, 0f, 0f); flas.localScale = new Vector3(4f, 1f, 4f);
+                }
+                flasT = Mathf.Max(0f, flasT - dt);
+                if (flas != null)
+                {
+                    float u = flasT / FLAS_SURE; var c = new Color(1f, .97f, .85f, flasGuc * u * u);
+                    if (flasTint) flasM.SetColor(TINT, c); else flasM.color = c;
+                    flas.gameObject.SetActive(flasT > 0f);
+                }
+            }
+            // Tür etiketi: kısa büyüme (Hareketi Azalt'ta yok) ve sonda solma.
+            if (etiketT > 0f && etiketKuruldu)
+            {
+                etiketT = Mathf.Max(0f, etiketT - dt); float gecen = ETIKET_SURE - etiketT;
+                etiketKutu.style.opacity = Mathf.Clamp01(etiketT / .25f);
+                float s = hareketAzalt ? 1f : 1f + .15f * Mathf.Clamp01(1f - gecen / .12f);
+                etiketKutu.style.scale = new Scale(new Vector3(s, s, 1f));
+                if (etiketT <= 0f) etiketKutu.style.display = DisplayStyle.None;
             }
         }
 
@@ -128,7 +219,8 @@ namespace TennisSmash.Game
         {
             cVurus = Klip("vurus", .14f, (t, r) => Gurultu(r) * Mathf.Exp(-60 * t) * .7f + Mathf.Sin(2 * Mathf.PI * 520 * t) * Mathf.Exp(-28 * t) * .6f + Mathf.Sin(2 * Mathf.PI * 1250 * t) * Mathf.Exp(-45 * t) * .25f);
             cServis = Klip("servis", .2f, (t, r) => Gurultu(r) * Mathf.Exp(-40 * t) * .8f + Mathf.Sin(2 * Mathf.PI * 440 * t) * Mathf.Exp(-22 * t) * .7f);
-            cSekme = Klip("sekme", .16f, (t, r) => Mathf.Sin(2 * Mathf.PI * (150 - 200 * t) * t) * Mathf.Exp(-24 * t) * .9f + Gurultu(r) * Mathf.Exp(-90 * t) * .3f);
+            // Sert kort sekmesi (2026-12-10): keskin "tak" (çok kısa tık) + alçalan gövde + hafif boş kort çınlaması.
+            cSekme = Klip("sekme", .14f, (t, r) => Mathf.Sin(2 * Mathf.PI * (190 - 260 * t) * t) * Mathf.Exp(-30 * t) * .8f + Gurultu(r) * Mathf.Exp(-160 * t) * .5f + Mathf.Sin(2 * Mathf.PI * 1100 * t) * Mathf.Exp(-50 * t) * .15f);
             float lp = 0; cFile = Klip("file", .32f, (t, r) => { lp += (Gurultu(r) - lp) * .08f; return lp * Mathf.Exp(-11 * t) * 2.2f; });
             cBant = Klip("bant", .08f, (t, r) => Mathf.Sin(2 * Mathf.PI * 1900 * t) * Mathf.Exp(-70 * t) * .7f);
             cHata = Klip("hata", .42f, (t, r) => Ton(t, 0f, .18f, 330f) + Ton(t, .2f, .2f, 262f));
@@ -141,6 +233,21 @@ namespace TennisSmash.Game
             cSplit = Klip("split", .07f, (t, r) => Mathf.Sin(2 * Mathf.PI * (2400 + 6000 * t) * t) * Mathf.Sin(Mathf.PI * t / .07f) * .5f);
             cMukemmel = Klip("mukemmel", .3f, (t, r) => Ton(t, 0f, .3f, 1568f) * .6f + Ton(t, .05f, .25f, 2093f) * .4f);
             cAce = Klip("ace", .5f, (t, r) => Gurultu(r) * Mathf.Exp(-20 * t) * .3f + Ton(t, .05f, .4f, 988f) + Ton(t, .15f, .3f, 1319f));
+            // Tür sesleri (2026-12-10). f = tel/gövde tonu, Gurultu = keçe ve tel hışırtısı; süzgeçler tek kutuplu (closure durumu).
+            float hp1 = 0; cTopspin = Klip("topspin", .18f, (t, r) => { float n = Gurultu(r); hp1 += (n - hp1) * .25f; float firca = (n - hp1) * (1f - Mathf.Exp(-t / .012f)) * Mathf.Exp(-22 * t);
+                return firca * .55f + Mathf.Sin(2 * Mathf.PI * 470 * t) * Mathf.Exp(-30 * t) * .5f + n * Mathf.Exp(-150 * t) * .35f; });
+            cSert = Klip("sert", .13f, (t, r) => Gurultu(r) * Mathf.Exp(-110 * t) * .9f + Mathf.Sin(2 * Mathf.PI * 980 * t) * Mathf.Exp(-35 * t) * .5f + Mathf.Sin(2 * Mathf.PI * 2400 * t) * Mathf.Exp(-60 * t) * .3f + Mathf.Sin(2 * Mathf.PI * 180 * t) * Mathf.Exp(-40 * t) * .4f);
+            float hp2 = 0; cSlice = Klip("slice", .28f, (t, r) => { float n = Gurultu(r); hp2 += (n - hp2) * .3f; float hisir = t < .005f ? 0f : (n - hp2) * Mathf.Exp(-9 * t) * .32f;
+                return Mathf.Sin(2 * Mathf.PI * (380 - 120 * t) * t) * Mathf.Exp(-40 * t) * .55f + hisir + n * Mathf.Exp(-180 * t) * .25f; });
+            float lp1 = 0; cDrop = Klip("drop", .11f, (t, r) => { lp1 += (Gurultu(r) - lp1) * .1f; return Mathf.Sin(2 * Mathf.PI * 300 * t) * Mathf.Exp(-45 * t) * .6f + lp1 * Mathf.Exp(-70 * t) * .9f; });
+            float hp3 = 0; cLob = Klip("lob", .2f, (t, r) => { float n = Gurultu(r); hp3 += (n - hp3) * .25f; return Mathf.Sin(2 * Mathf.PI * 420 * t) * Mathf.Exp(-25 * t) * .5f + (n - hp3) * (1f - Mathf.Exp(-t / .02f)) * Mathf.Exp(-15 * t) * .25f; });
+            cVole = Klip("vole", .07f, (t, r) => Mathf.Sin(2 * Mathf.PI * 680 * t) * Mathf.Exp(-75 * t) * .7f + Gurultu(r) * Mathf.Exp(-200 * t) * .5f);
+            float faz = 0; cSmac = Klip("smac", .32f, (t, r) => { faz += 2 * Mathf.PI * (55f + 95f * Mathf.Exp(-14 * t)) / SR;
+                return Gurultu(r) * Mathf.Exp(-60 * t) * .9f + Mathf.Sin(faz) * Mathf.Exp(-9 * t) * .9f + Mathf.Sin(2 * Mathf.PI * 700 * t) * Mathf.Exp(-25 * t) * .4f; });
+            // Zemin sekmeleri: sert = cSekme'nin yerine keskin "tak" (aşağıda), toprak boğuk + kum, çim yumuşak.
+            float lp2 = 0; cSekmeToprak = Klip("sekme_toprak", .2f, (t, r) => { float n = Gurultu(r); lp2 += (n - lp2) * .05f; float kum = r.NextDouble() < .02 * Mathf.Exp(-12 * t) ? n * .6f : 0f;
+                return lp2 * Mathf.Exp(-30 * t) * 2.2f + Mathf.Sin(2 * Mathf.PI * 105 * t) * Mathf.Exp(-28 * t) * .7f + kum; });
+            float lp3 = 0; cSekmeCim = Klip("sekme_cim", .14f, (t, r) => { lp3 += (Gurultu(r) - lp3) * .04f; return Mathf.Sin(2 * Mathf.PI * 120 * t) * Mathf.Exp(-35 * t) * .7f + lp3 * Mathf.Exp(-40 * t) * 1.6f; });
             cKacti = Klip("kacti", .25f, (t, r) => Mathf.Sin(2 * Mathf.PI * (300 - 400 * t) * t) * Mathf.Exp(-10 * t) * .5f);
         }
 

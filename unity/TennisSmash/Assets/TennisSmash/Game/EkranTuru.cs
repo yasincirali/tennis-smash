@@ -2,6 +2,9 @@
 // oyuncusu olarak derler, xvfb + yazılım GL altında `-tsekran <klasör>` ile koşar. Bu sınıf maçı bir bota oynatır, belirli
 // anlarda kareyi PNG olarak yazar ve rapor.txt'ye ölçümleri (kare hızı, olay sayıları) döker.
 // Yalnız `-tsekran` argümanıyla açılır; mağaza derlemesinde hiç çalışmaz (argüman verilmez).
+// Kamera yönetmeni kareleri (2026-12-10, "Dinamik kamera açıları"): 01b servis kadrajı (bot servisi bekletir, kamera oturur),
+// 04b vuruş darbesi (FOV tepesi ~60 ms), 06b sayı sonu itişi, 07b rallide yanal kayma, 07c sert vuruş/smaç darbesi, 09 hareketi
+// azalt (taban poz). Her kamera karesi rapor.txt'ye durum + sapma + koruma ölçeği yazar (render olmadan da okunur).
 using System.Collections;
 using System.IO;
 using System.Text;
@@ -13,7 +16,19 @@ namespace TennisSmash.Game
     public class EkranTuru : MonoBehaviour
     {
         string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); int kare, vurusBen, vurusRakip, sayi; System.Random rng = new System.Random(7);
-        bool benVurdu;
+
+        // 2026-12-10: tur botu artık her vuruş türünü dener (yasin: "kesme, drop, slice, smash ayırt edilebilmeli");
+        // birimler pt ve pt/ms (VurusTablo). Oranlar karelerde çeşit görünsün diye, denge ölçümü BotMac'te.
+        SwipeInput TurVurus(System.Random r)
+        {
+            float dx = (float)(r.NextDouble() * 266 - 133); double p = r.NextDouble();
+            if (p < .15) return new SwipeInput { dx = dx, dy = -150, speed = 2.6f, dist = 200, ms = 80 };          // sert
+            if (p < .30) return new SwipeInput { dx = dx * .4f, dy = 130, speed = 1.2f, dist = 140, ms = 120 };    // slice
+            if (p < .38) return new SwipeInput { dx = dx * .2f, dy = -40, speed = .35f, dist = 45, ms = 130 };     // drop
+            if (p < .45) return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320 };   // lob
+            return new SwipeInput { dx = dx, dy = -146, speed = 1.33f, dist = 200, ms = 150 };                     // topspin
+        }
+        bool benVurdu, servisBekle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -28,12 +43,12 @@ namespace TennisSmash.Game
         void Bot(Match M)
         {
             for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if (e.tip == Ev.Vurus) { if (e.taraf == 0) { vurusBen++; benVurdu = true; } else vurusRakip++; } if (e.tip == Ev.Sayi) sayi++; }
-            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
-                M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -120, speed = .8f + (float)rng.NextDouble(), dist = 140 });
+            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && !servisBekle)
+                M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 212 - 106), dy = -160, speed = 1.1f + 1.3f * (float)rng.NextDouble(), dist = 186, ms = 120 });
             if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow())
             {
                 float k = M.BenKalan;
-                if (float.IsNaN(k) || k <= .03f) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = -110, speed = rng.NextDouble() < .25 ? 1.9f : 1f, dist = 150 });
+                if (float.IsNaN(k) || k <= .03f) M.SwipeShot(TurVurus(rng));
             }
         }
 
@@ -48,13 +63,22 @@ namespace TennisSmash.Game
             yield return Bekle(.5f); yield return Cek("00_acilis_perdesi_top_donmus");
             Screen.SetResolution(768, 1024, false); yield return Bekle(1f); yield return Cek("00_acilis_perdesi_ipad");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            root.AcilisKapat(); yield return Bekle(.6f); yield return Cek("01_acilis");
+            servisBekle = true; root.AcilisKapat(); yield return Bekle(.6f); yield return Cek("01_acilis");
+            yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);
+            yield return KamCek("01b_kamera_servis"); servisBekle = false;
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVurus == Vurus.Servis, 20); yield return Cek("02_servis");
             yield return Kadar(() => root.Mac.zamanK < .6f, 40); yield return Cek("03_agir_cekim_pencere");
             benVurdu = false; yield return Kadar(() => benVurdu, 40); yield return null; yield return null; yield return Cek("04_vurusum");
+            yield return null; yield return KamCek("04b_kamera_darbe");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 0 && root.Mac.b.y < Court.NET - 2f, 40); yield return Cek("05_top_karsida");
             yield return Kadar(() => root.Mac.faz == Faz.Ara, 60); yield return Bekle(.25f); yield return Cek("06_sayi_sonu");
+            yield return Bekle(.5f); yield return KamCek("06b_kamera_sayi_sonu");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 3 && root.Mac.sonVuran == 1, 90); yield return Cek("07_ralli");
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && Mathf.Abs(root.Kam.Yan) > Kamera.KUTU_YAN * root.Kam.Olcek * .6f, 60); yield return KamCek("07b_kamera_ralli_yanal");
+            // Sert vuruş ya da smaç: bot %25 hızlı kaydırır (Sert); smaç bot için nadir. Darbe tepesi ~3–4 kare sonra.
+            float d0 = root.Kam.SonDarbeT;
+            yield return Kadar(() => root.Kam.SonDarbeT > d0 && root.Kam.SonDarbeTaraf == 0 && (root.Kam.SonDarbeTur == Vurus.Sert || root.Kam.SonDarbeTur == Vurus.Smac), 90);
+            yield return Bekle(.05f); yield return KamCek("07c_kamera_sert_darbe");
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 1, 240); yield return Bekle(.5f); yield return Cek("08_rakip_servis");
             // Yakın plan (2026-12-08, rig'li sporcu): oyun kamerası 30 m uzakta, model ayrıntısı okunmuyor. Tur kamerayı iki kare için
             // sporcunun önüne alır (LateUpdate GameRoot'tan sonra yazar); oyun kadrajına dokunmaz.
@@ -62,14 +86,38 @@ namespace TennisSmash.Game
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .12f, 60); yield return Cek("13_sporcu_vurus_yakin");
             yakin = 1; yield return Bekle(.4f); yield return Cek("14_rakip_yakin"); yakin = -1;
             if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
+            // Hareketi azalt: kamera taban pozda (ek pay da düşer, kort büyür). Rallide çekilir ki takip olsaydı görünecek an olsun.
+            Kamera.HareketAzaltAyarla(true);
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 0, 60); yield return Bekle(.3f); yield return KamCek("09_hareket_azalt");
+            Kamera.HareketAzaltAyarla(false); yield return null;
             // Kare hızı: 5 sn (yazılım GL; cihaz hızı değildir, yalnız kaba sağlık ve takılma göstergesi)
             int k0 = Time.frameCount; float t0 = Time.realtimeSinceStartup, enUzun = 0;
             while (Time.realtimeSinceStartup - t0 < 5f) { enUzun = Mathf.Max(enUzun, Time.unscaledDeltaTime); yield return null; }
             rap.AppendLine("kare_hizi " + ((Time.frameCount - k0) / 5f).ToString("0.0") + " fps, en uzun kare " + (enUzun * 1000f).ToString("0") + " ms (yazılım GL)");
             // Başka ekran oranları: iPad 3:4 ve 9:16
-            Screen.SetResolution(768, 1024, false); yield return Bekle(1.2f); yield return Cek("10_ipad_3x4");
-            Screen.SetResolution(450, 800, false); yield return Bekle(1.2f); yield return Cek("11_telefon_9x16");
+            Screen.SetResolution(768, 1024, false); yield return Bekle(1.2f); yield return KamCek("10_ipad_3x4");
+            Screen.SetResolution(450, 800, false); yield return Bekle(1.2f); yield return KamCek("11_telefon_9x16");
             Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+            // Üç zemin ve üç kamera eğimi (2026-12-10, yasin: tüm kortlar; açı vuruşları göstersin, oynamayı zorlaştırmasın).
+            // Her zeminde ralli ortası bir kare; eğim adayları sert kortta aynı anda art arda çekilir (karşılaştırma için).
+            string[] zAd = { "toprak", "sert", "cim" };
+            for (int z = 1; z <= 3; z++)
+            {
+                root.ZeminSec(z % 3); yield return Bekle(.5f);
+                yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2 && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                yield return KamCek("14_kort_" + zAd[z % 3]);
+                if (z % 3 == 1)
+                {
+                    float e0 = Kadraj.Egim; float[] eg = { 40f, 27f };
+                    for (int i = 0; i < eg.Length; i++)
+                    {
+                        Kadraj.Egim = eg[i]; root.KadrajYenile(); yield return Bekle(1.2f);
+                        yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                        yield return KamCek("15_egim_" + eg[i].ToString("0"));
+                    }
+                    Kadraj.Egim = e0; root.KadrajYenile(); yield return Bekle(.6f);
+                }
+            }
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
             rap.AppendLine("ekran " + Screen.width + "x" + Screen.height + " dpi " + Screen.dpi + " guvenli " + Screen.safeArea);
@@ -85,6 +133,15 @@ namespace TennisSmash.Game
             if (kam == null) { kam = FindFirstObjectByType<Camera>(); if (kam == null) return; rot0 = kam.transform.localRotation; fov0 = kam.fieldOfView; }
             var a = yakin == 0 ? root.Mac.me : root.Mac.op; Vector3 p = Kit.W(a.x, a.y, 0f); float yon = yakin == 0 ? 1f : -1f;
             kam.transform.position = p + new Vector3(1.6f * yon, 1.5f, 3.4f * yon); kam.transform.LookAt(p + new Vector3(0f, 1f, 0f)); kam.fieldOfView = 40f;
+        }
+
+        // Kamera karesi: önce durum satırı (kare çekilmeden önceki değer), sonra PNG.
+        IEnumerator KamCek(string ad)
+        {
+            var k = root.Kam;
+            rap.AppendLine("kamera " + ad + ": durum " + k.Durum + " yan " + k.Yan.ToString("0.000") + " ileri " + k.Ileri.ToString("0.000")
+                + " fov_darbe " + k.FovDarbe.ToString("0.00") + " olcek " + k.Olcek.ToString("0.000") + " azalt " + Kamera.HareketAzalt + " ekran " + Screen.width + "x" + Screen.height);
+            yield return Cek(ad);
         }
 
         IEnumerator Bekle(float sn) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < sn) yield return null; }

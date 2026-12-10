@@ -62,7 +62,11 @@ jobs:
 
       - name: xvfb altında ekran turu
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa > /dev/null
+          # 2026-12-10: koşu 48581486399 "Unable to locate package libglu1-mesa" ile düştü (runner imajında paket adı/indeks
+          # değişti). Zorunlu ikili ayrı kurulur, indeks bir kez yeniden denenir; GLU isteğe bağlıdır (oyuncu onsuz da açılır).
+          sudo apt-get update -qq || (sleep 10 && sudo apt-get update -qq)
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          sudo apt-get install -y -qq libglu1-mesa > /dev/null 2>&1 || sudo apt-get install -y -qq libglu1 > /dev/null 2>&1 || echo "GLU paketi yok, onsuz devam"
           ls -la build/StandaloneLinux64 || true
           EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
           sudo chmod -R a+rwX build

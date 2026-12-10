@@ -17,11 +17,14 @@ namespace TennisSmash.Game
         static readonly string[] PUAN = { "0", "15", "30", "40", "Av" };
         static readonly string[] SAYI = new string[100];
         static Hud() { for (int i = 0; i < SAYI.Length; i++) SAYI[i] = i.ToString(); }
+        public const int RALLI_ESIK = 4, RALLI_UZUN = 8;
+        static readonly string[] RALLI_AD = RalliAdlar();
+        static string[] RalliAdlar() { var a = new string[100]; for (int i = 0; i < 100; i++) a[i] = "Ralli " + i; return a; }
         static string S(int n) { return SAYI[n < 0 ? 0 : n > 99 ? 99 : n]; }
 
         UIDocument doc; VisualElement kok, tablo, bitis; bool kuruldu;
         readonly VisualElement[] nokta = new VisualElement[2]; readonly Label[] oyun = new Label[2], puan = new Label[2];
-        Label servisYazi, neden, bitisBaslik, bitisSkor, bitisIpucu;
+        Label servisYazi, neden, bitisBaslik, bitisSkor, bitisIpucu, ralliYazi; int cRalli = -1;
         Rect sonGuvenli; int sonW, sonH;
         // Değişim anahtarı (önbellek)
         int cG0 = -1, cG1 = -1, cP0 = -1, cP1 = -1, cSv = -1, cDurum = -1; string cNeden; float nedenT, vurguT;
@@ -77,11 +80,16 @@ namespace TennisSmash.Game
             neden = Yazi(22, FontStyle.Bold); neden.style.alignSelf = Align.Center; neden.style.marginTop = Pt(24);
             neden.style.backgroundColor = Zemin; Kose(neden, Pt(10)); Dolgu(neden, Pt(6), Pt(14)); neden.style.display = DisplayStyle.None; kok.Add(neden);
 
+            // Ralli sayacı (2026-12-10, yasin: "arcade olabilmeli"): RALLI_ESIK vuruştan sonra sağ üstte görünür, seri uzadıkça
+            // gerilim okunur; RALLI_UZUN'da top sarısına döner (renk tek işaret değil: sayı da büyür). Yalnız sayı değişince yazılır.
+            ralliYazi = Yazi(17, FontStyle.Bold); ralliYazi.style.position = Position.Absolute; ralliYazi.style.right = Pt(12); ralliYazi.style.top = Pt(12);
+            ralliYazi.style.backgroundColor = Zemin; Kose(ralliYazi, Pt(10)); Dolgu(ralliYazi, Pt(6), Pt(12)); ralliYazi.style.display = DisplayStyle.None; kok.Add(ralliYazi);
+
             bitis = new VisualElement(); bitis.pickingMode = PickingMode.Ignore; bitis.style.position = Position.Absolute;
             bitis.style.left = 0f; bitis.style.right = 0f; bitis.style.top = 0f; bitis.style.bottom = 0f; bitis.style.justifyContent = Justify.Center; bitis.style.alignItems = Align.Center;
             var kutu = new VisualElement(); kutu.pickingMode = PickingMode.Ignore; kutu.style.backgroundColor = new Color(.06f, .08f, .11f, .85f); kutu.style.alignItems = Align.Center;
             Kose(kutu, Pt(14)); Dolgu(kutu, Pt(18), Pt(24));
-            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = "Yeniden oynamak için dokun"; bitisIpucu.style.marginTop = Pt(12);
+            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.marginTop = Pt(12);
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
             kuruldu = true; cDurum = -1; sonW = 0;
         }
@@ -96,6 +104,8 @@ namespace TennisSmash.Game
             kok.style.left = s.xMin; kok.style.right = Screen.width - s.xMax; kok.style.top = Screen.height - s.yMax; kok.style.bottom = s.yMin;
         }
 
+        string ipucu = "Yeniden oynamak için dokun";
+        public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = s; }
         public void Vurgu() { vurguT = .25f; }
 
         public void Sync(Match M)
@@ -116,6 +126,12 @@ namespace TennisSmash.Game
                 servisYazi.text = sk.MacBitti ? "" : M.IkinciServis ? (sv == 0 ? "Servis: Sen · 2. servis" : "Servis: Rakip · 2. servis") : (sv == 0 ? "Servis: Sen" : "Servis: Rakip");
                 bitis.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
                 if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = kazandim ? "Maçı kazandın" : "Maçı kaybettin"; bitisSkor.text = S(g0) + " – " + S(g1); }
+            }
+            int rl = (M.faz == Faz.Ralli || M.faz == Faz.Ara) && M.ralli >= RALLI_ESIK && !bitti ? M.ralli : 0;
+            if (rl != cRalli)
+            {
+                cRalli = rl; ralliYazi.style.display = rl > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                if (rl > 0) { ralliYazi.text = RALLI_AD[rl > 99 ? 99 : rl]; bool uzun = rl >= RALLI_UZUN; ralliYazi.style.color = uzun ? Kit.Hex("#d9f03a") : Color.white; ralliYazi.style.fontSize = Pt(uzun ? 22 : 17); }
             }
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))
