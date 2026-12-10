@@ -79,7 +79,7 @@ namespace TennisSmash.Game
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);
             yield return KamCek("01b_kamera_servis"); servisBekle = false;
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVurus == Vurus.Servis, 20); yield return Cek("02_servis");
-            yield return Kadar(() => root.Mac.zamanK < .6f, 40); yield return Cek("03_agir_cekim_pencere");
+            yield return Kadar(() => root.Mac.zamanK < Match.PENCERE_TABAN[0] + .03f, 40); yield return Cek("03_agir_cekim_pencere");   // taban artık .68 (2026-12-10); sabit .6 beklemek r14'te zaman aşımına düştü
             benVurdu = false; yield return Kadar(() => benVurdu, 40); yield return null; yield return null; yield return Cek("04_vurusum");
             yield return null; yield return KamCek("04b_kamera_darbe");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 0 && root.Mac.b.y < Court.NET - 2f, 40); yield return Cek("05_top_karsida");
