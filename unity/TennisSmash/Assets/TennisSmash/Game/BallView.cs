@@ -1,4 +1,4 @@
-// Top görünümü: küre, zemin gölgesi, iz, bana gelen topun iniş işareti. Konum her kare Core'dan (b.x, b.y, b.z).
+// Top görünümü: küre, zemin gölgesi, iz, bana gelen topun iniş işareti. Konum her kare Core görünüm konumundan (M.gbx, gby, gbz: Tik arası ara değer, 2026-12-10; ham b.x ağır çekimde titriyordu).
 // Karede ayırma yok: iz noktaları sabit dizide halka tampon, LineRenderer'a aynı dizi verilir.
 // Vuruş türü okunurluğu (2026-12-10, yasin TestFlight 1: "topspin, slice, drop, smaç ayırt edilebilmeli", "top hissi kritik"):
 //  • İz rengi dönüşten: topspin sıcak sarı-turuncu, geri dönüş (slice/drop/vole) soğuk camgöbeği, düz/az dönüş beyaz-yeşil.
@@ -48,7 +48,7 @@ namespace TennisSmash.Game
 
         public void Sync(Match M, float dt)
         {
-            var b = M.b; var p = Kit.W(b.x, b.y, b.z);
+            var b = M.b; var p = Kit.W(M.gbx, M.gby, M.gbz);
             top.localPosition = p;
             // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
             for (int i = 0; i < M.evN; i++)
@@ -63,8 +63,8 @@ namespace TennisSmash.Game
                 else if (e.tip == Ev.Sekme) { ezilT = His.hareketAzalt ? 0f : EZIL_SURE; izAlfa *= .55f; }
             }
             // Gölge: top yükseldikçe büyür ve solar (yükseklik okuması; graybox'ta tek ışık gölgesi de var).
-            float yuks = Mathf.Max(0f, b.z), k = 1f + yuks * .25f;
-            golge.localPosition = Kit.W(b.x, b.y, .006f); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
+            float yuks = Mathf.Max(0f, M.gbz), k = 1f + yuks * .25f;
+            golge.localPosition = Kit.W(M.gbx, M.gby, .006f); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
 
             // Ezilme / uzama. Dünya ekseni Kit.W ile: Core (vx, vy, vz) → (vx, vz, −vy).
             float hiz = b.Speed;

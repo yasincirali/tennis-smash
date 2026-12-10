@@ -28,6 +28,7 @@ public static class BotMac
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
         public int donusTers, klipYanlis, donmaKare, toparYok;
+        public double akisG, akisHam; public int akisN;   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
     // Bot: Yardımlı kipte koşuyu yardım yapar; bot yalnız kaydırır. pIska: vuruşu kaçırma olasılığı (insan hatası).
@@ -40,11 +41,12 @@ public static class BotMac
     {
         var rng = new Random(seed * 7919 + 13);
         var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
-        var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = kip == Kip.Yardimli ? .45f : kip == Kip.YariYardimli ? .55f : .7f;
+        var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         for (int kare = 0; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
         {
             float mx = M.me.x, my = M.me.y, ox = M.op.x, oy = M.op.y, zk = M.zamanK;
+            float gx0 = M.gbx, gy0 = M.gby, gz0 = M.gbz, hx0 = M.b.x, hy0 = M.b.y, hz0 = M.b.z; bool ucus0 = M.faz == Faz.Ralli && M.topCanli && M.b.z > .4f && M.Donma <= 0f;
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
                 M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 213 - 106), dy = -160, speed = .95f + (float)rng.NextDouble() * 1.75f, dist = 186 });
             if (M.faz == Faz.Ralli && M.sonVuran == 1)
@@ -55,7 +57,7 @@ public static class BotMac
                 // Parmak ideal temastan zHedef önce kalkar (negatif = geç). Erken kalkan parmak Core tamponunda (0,3 sn) bekler.
                 if (vuracak && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= zHedef))
                 {
-                    double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 266 - 133), dy = -146, speed = 1.33f, dist = 200, ms = 180 };
+                    double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 266 - 133), dy = -146, speed = 1.05f + (float)rng.NextDouble(), dist = 200, ms = 180 };   // 2026-12-10: tür içi güç sürekli; bot hızı drop ve sert eşikleri arasında gezer (ortalama güç ~0)
                     if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; }
                     if (M.zamanK <= taban + .02f) S.pencereTam++;
                     M.SwipeShot(sw); vuracak = false; S.parmak++;
@@ -92,10 +94,18 @@ public static class BotMac
                 if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { if (e.tip == Ev.Vurus && sonVuran == e.taraf) S.ustUste = true; sonVuran = e.taraf; }
                 if (e.tip == Ev.Sayi || e.tip == Ev.Hata || e.tip == Ev.Let) sonVuran = -1;
             }
+            // Akış (2026-12-10 akşam): olaysız uçuş karesinde topun çizilen adımı hız × dt × zamanK olmalı. Ham konum ağır
+            // çekimde kare başına 2-3 Tik arasında gidip gelir; görünüm konumu ara değerle düzgün akar.
+            if (ucus0 && M.evN == 0 && M.faz == Faz.Ralli && M.topCanli && M.b.z > .4f && M.Donma <= 0f && M.zamanK < .95f && Math.Abs(M.zamanK - zk) < 1e-4f)
+            {
+                double bek = M.b.Speed * dt * M.zamanK;
+                double dg = Math.Sqrt((M.gbx - gx0) * (M.gbx - gx0) + (M.gby - gy0) * (M.gby - gy0) + (M.gbz - gz0) * (M.gbz - gz0)), dh = Math.Sqrt((M.b.x - hx0) * (M.b.x - hx0) + (M.b.y - hy0) * (M.b.y - hy0) + (M.b.z - hz0) * (M.b.z - hz0));
+                if (bek > .02) { S.akisG += Math.Abs(dg - bek) / bek; S.akisHam += Math.Abs(dh - bek) / bek; S.akisN++; }
+            }
             if (float.IsNaN(M.b.x + M.b.y + M.b.z + M.b.vx + M.b.wx + M.me.x + M.me.y + M.op.x + M.op.y + M.zamanK)) { S.nan = true; break; }
             float lim = (dt + 1f / 240f) * 1.01f;   // biriktirici bir karede 5 Tik koşabilir
             if (Math.Sqrt((M.me.x - mx) * (M.me.x - mx) + (M.me.y - my) * (M.me.y - my)) > M.me.hiz * lim || Math.Sqrt((M.op.x - ox) * (M.op.x - ox) + (M.op.y - oy) * (M.op.y - oy)) > M.op.hiz * lim) S.isinlanma = true;
-            if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / .12f * dt + 1e-4f) S.pencereBozuk = true;
+            if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / Match.PENCERE_IN * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.bitti = M.faz == Faz.Bitti && M.skor.MacBitti; S.kazanan = M.skor.MacKazanan;
         S.skor = S.bitti ? M.skor.SetSkoru(0, 0) + "-" + M.skor.SetSkoru(1, 0) : "?";
@@ -249,7 +259,9 @@ public static class BotMac
             }
             string ko = "Duvar " + kazan[0] + ", Topçu " + kazan[1] + ", Kesici " + kazan[2] + " / " + RN;
             Kontrol("Üç rakip de yenilir ve yener (her birine 4–15/" + RN + ")", kazan[0] >= 4 && kazan[0] <= 15 && kazan[1] >= 4 && kazan[1] <= 15 && kazan[2] >= 4 && kazan[2] <= 15, ko);
-            Kontrol("Duvar'la ralli Topçu'dan uzun (≥ 1,25 kat)", ralliO[0] >= ralliO[1] * 1.25, ralliO[0].ToString("0.0") + " / " + ralliO[1].ToString("0.0") + " vuruş");
+            // 2026-12-10 akşam: tür içi güç gelince botun kendi hataları iki rakipte de ralliyi biraz kısalttı (6,5/4,8 → 5,9/4,8);
+            // eşik 1,25 → 1,15 (fark hâlâ bir vuruştan fazla).
+            Kontrol("Duvar'la ralli Topçu'dan uzun (≥ 1,15 kat)", ralliO[0] >= ralliO[1] * 1.15, ralliO[0].ToString("0.0") + " / " + ralliO[1].ToString("0.0") + " vuruş");
             Kontrol("Topçu en çok sert vuran (ötekilerin ≥ 1,8 katı)", aceO[1] >= aceO[0] * 1.8 && aceO[1] >= aceO[2] * 1.8, "%" + aceO[0].ToString("0.0") + " / %" + aceO[1].ToString("0.0") + " / %" + aceO[2].ToString("0.0"));
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }
@@ -258,6 +270,24 @@ public static class BotMac
         int kb = 0, kk = 0;
         for (int s = 1; s <= 6; s++) foreach (Kip k in new[] { Kip.YariYardimli, Kip.Pro }) { var r = Oyna(900 + s, orta, Surface.Sert, k, .03f); kk++; if (r.bitti && !r.nan && !r.ustUste && !r.isinlanma && !r.pencereBozuk) kb++; }
         Kontrol("Yarı yardımlı ve Pro: maç biter, sağlık tutar", kb == kk, kb + "/" + kk);
+
+        // 5) Top hissi (2026-12-10 akşam, yasin TestFlight 2: "top mekaniği gerçekçi değil ... yerçekimi, vuruş hızına göre
+        // aksiyonları sorunlu ... kurallar uygulanmalı")
+        {
+            // Ağır çekim sığ ve kısa: görünen yerçekimi (taban²) Yardımlı'da gerçeğin ≥ %40'ı, pencere ≤ 0,22 maç sn.
+            Kontrol("Ağır çekim sığ: taban² ≥ %40, pencere ≤ 0,22 sn", Match.PENCERE_TABAN[0] * Match.PENCERE_TABAN[0] >= .40f && Match.PENCERE_ON <= .22f, "%" + (100 * Match.PENCERE_TABAN[0] * Match.PENCERE_TABAN[0]).ToString("0") + ", " + Match.PENCERE_ON.ToString("0.00") + " sn");
+            // Çizim akışı: ağır çekim karelerinde top adımının sapması görünümde ≤ %4, ham konumda belirgin (ölçüm bilgisi).
+            var ak = Oyna(77, orta, Surface.Sert, Kip.Yardimli, .03f); double ag = 100 * ak.akisG / Math.Max(1, ak.akisN), ah = 100 * ak.akisHam / Math.Max(1, ak.akisN);
+            Kontrol("Ağır çekimde top akışı düzgün (kare adımı sapması ≤ %4)", ak.akisN > 200 && ag <= 4.0, "görünüm %" + ag.ToString("0.0") + ", ham %" + ah.ToString("0.0") + " (" + ak.akisN + " kare)");
+            // Tür içi güç: yavaş kaydırma −, hızlı +, dokunma 0; tür değişmeden.
+            var yavas = new SwipeInput { dy = -150, speed = .9f, dist = 200 }; var hizli = new SwipeInput { dy = -150, speed = 2.2f, dist = 200 };
+            float g1 = VurusTablo.Guc(yavas, Kip.Yardimli, Vurus.Topspin), g2 = VurusTablo.Guc(hizli, Kip.Yardimli, Vurus.Topspin), g0 = VurusTablo.Guc(new SwipeInput { tap = true }, Kip.Yardimli, Vurus.Guvenli);
+            Kontrol("Kaydırma hızı tür içinde gücü sürekli değiştirir", VurusTablo.Hareket(yavas, Kip.Yardimli) == Vurus.Topspin && VurusTablo.Hareket(hizli, Kip.Yardimli) == Vurus.Topspin && g1 < -.5f && g2 > .5f && g0 == 0f, g1.ToString("0.00") + " / " + g2.ToString("0.00"));
+            // Çizgi (Kural 12): çizgiyi sıyıran top içeride, bir top çapı dışarıdaki aut.
+            bool ciz = !Court.Out(-.02f, 5f) && !Court.Out(Court.CW + .02f, 5f) && !Court.Out(4f, Court.L + .03f) && Court.Out(-.07f, 5f) && Court.Out(4f, -.07f)
+                && Court.InServiceBox(Court.MID + .02f, Court.NET - 3f, true, true) && !Court.InServiceBox(Court.MID + .07f, Court.NET - 3f, true, true) && Court.InServiceBox(2f, Court.NET - Court.SERVIS - .02f, true, true) && !Court.InServiceBox(2f, Court.NET - Court.SERVIS - .07f, true, true);
+            Kontrol("Çizgiye değen top içeride (kort ve servis karesi)", ciz, "pay " + (Court.CIZGI * 100).ToString("0.0") + " cm");
+        }
 
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);

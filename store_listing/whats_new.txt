@@ -14,6 +14,10 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Top hissi bu sürümde değişti. Vuruş anındaki ağır çekim artık çok daha kısa ve hafif, top sekerken havada asılı kalmıyor. Topun düşüşü ve sekmesi gerçek bir tenis topu gibi görünüyor mu, vurmaya yetişmek zorlaştı mı.
+- Kaydırmanın hızı artık topa yansıyor: aynı vuruşu yavaş kaydırınca top daha yumuşak ve kısa, hızlı kaydırınca daha sert ve derin gider, ama hata payı da büyür. Farkı hissediyor musun.
+- Ağır çekim anında top titremeden, düzgün akıyor mu.
+- Çizgiye değen top artık içeride sayılır. Çizgi üstüne düşen toplarda karar doğru mu.
 - Oyuncunun ayakları yerde kayıyor mu, yoksa adımlar yere basıyor mu. Yana, ileri, geri ve çapraz koşarken ayrı ayrı bak.
 - Kamera servis, ralli, sert vuruş ve sayı sonunda hareket ediyor. Bu sürümde hareket iki katından fazla belirginleşti. Rahatsız ediyor mu, topu takip etmek kolay mı.
 - Her vuruşun sesi, titreşimi ve top izi farklı. Gözün kapalıyken hangi vuruş olduğunu ayırt edebiliyor musun.

@@ -97,6 +97,27 @@ namespace TennisSmash.Core
             return h;
         }
 
+        // Sürekli güç (2026-12-10 akşam, yasin TestFlight 2: "vuruş hızına göre aksiyonları sorunlu"): tür ayrık kalıyor ama
+        // aynı türün içinde parmak hızı topa yansımıyordu; yavaş ve hızlı topspin kaydırması aynı topu atıyordu. Birdie'de
+        // kaydırma hızı derinliği sürekli değiştirir (Match.cs clear: (sp − .75)·1.4). Burada −1..+1 arası güç:
+        //  • Topspin: drop eşiği (KISA_HIZ) ile sert eşiği (SERT_HIZ) arası doğrusal; ortası 0.
+        //  • Slice: .5–2.0 pt/ms aynı biçimde. Sert: eşiğin üstü 0..+1 (1,2 pt/ms'de tavan). Vole ve smaç: topspin ölçeği.
+        //  • Dokunma, drop, lob: 0 (drop ve lob açıyla çözülür; hızı hedef belirler).
+        // Etki Match.Vur'da: hız ×(1 + GUC_HIZ·g), derinlik + GUC_DERIN·g, isabet hatası ×(1 + GUC_SAPMA·max(g,0)).
+        // Ölçülü tutuldu (±%10 hız): tür kimliği bozulmasın (yavaş topspin slice hızına inmesin), fark sekmede ve uçuş
+        // süresinde görünsün (FizikOlc: yavaş topspin ile hızlı topspin arası uçuş süresi farkı ≥ 0,12 sn).
+        public const float GUC_HIZ = .10f, GUC_DERIN = .05f, GUC_SAPMA = .15f, DERIN_MAX = .92f;
+        public static float Guc(SwipeInput s, Kip kip, Vurus tip)
+        {
+            if (s.tap || tip == Vurus.Guvenli || tip == Vurus.Kisa || tip == Vurus.Lob || tip == Vurus.Servis) return 0f;
+            int k = (int)kip; float g;
+            if (tip == Vurus.Sert) g = (s.speed - SERT_HIZ[k]) / 1.2f;
+            else if (tip == Vurus.Slice) g = (s.speed - 1.25f) / .75f;
+            else { float a = KISA_HIZ[k], c = SERT_HIZ[k]; g = (s.speed - (a + c) * .5f) / ((c - a) * .5f); }
+            if (tip == Vurus.Sert && g < 0f) g = 0f;
+            return g < -1f ? -1f : g > 1f ? 1f : g;
+        }
+
         // Görünüm ipucu: dönüşe göre iz tonu −1 (geri dönüş) .. +1 (topspin). rpm ölçeği 3000.
         public static float DonusTon(float rpm) { float u = rpm / 3000f; return u < -1f ? -1f : u > 1f ? 1f : u; }
     }
