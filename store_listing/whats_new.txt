@@ -1,16 +1,22 @@
-İlk deneme sürümü. Oyun henüz iskelet halinde: tek kort, tek rakip, menü yok.
+Bu sürüm oynanış hissine odaklanır: ayak hareketi, kamera ve vuruş türleri. Menü henüz yok.
 
 Ne denenir:
-1. Uygulamayı aç. Gün batımı kortu görseli gelir, top yerinde döner. Ekrana dokun.
-2. Maç başlar. Servis için atmak istediğin yöne doğru kaydır.
-3. Top sana gelirken vurmak istediğin yöne doğru kaydır. Hızlı kaydırma sert vuruş, yavaş kaydırma yumuşak vuruştur.
-4. Birkaç sayı oyna. Skor üstte tenis sayımıyla ilerler (15, 30, 40, oyun).
+1. Uygulamayı aç, ekrana dokun, maç başlar. Servis için atmak istediğin yöne kaydır.
+2. Vuruş türlerini tek parmakla dene:
+   - Dokun: güvenli vuruş.
+   - Yukarı kaydır: topspin. Top yüksek seker.
+   - Yukarı çok hızlı kaydır: sert vuruş.
+   - Aşağı kaydır: slice (kesme). Top alçak kalır ve kayar.
+   - Kısa ve yavaş kaydır: drop. Top filenin hemen arkasına düşer ve söner.
+   - Yukarı uzun ve yavaş kaydır: lob.
+   - Top yüksekteyken hızlı kaydır: smaç.
+   Kaydırmanın yönü her zaman topun gideceği yeri belirler.
+3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
-- Oyun takılmadan akıyor mu, telefon ısınıyor mu.
-- Oyuncu, kort ve tribünler düzgün görünüyor mu, yazılar ekrana sığıyor mu.
-- Vuruş anında ses geliyor mu.
-
-Bu sürümde yeni: oyuncu artık tenis hareketleriyle oynuyor. Servisi topu havaya atıp yukarıdan vuruyor, sağından gelen topa forehand, solundan gelene iki elle backhand vuruyor, fileye yakınken vole yapıyor. Hareketler doğal ve akıcı görünüyor mu, raket topa değdiği anda mı vuruyor, ona bak.
-
-Ayrıca yeni: vuruşta, sekmede ve sayı sonunda telefon titrer (sessiz tuşu ve Ayarlar > Sesler ve Dokunuş > Sistem Dokunuşları açık olmalı). İkinci servis artık farklı bir hareketle atılır: top başın üstüne atılır, raket alttan yukarı fırçalar.
+- Oyuncunun ayakları yerde kayıyor mu, yoksa adımlar yere basıyor mu. Yana, ileri, geri ve çapraz koşarken ayrı ayrı bak.
+- Kamera servis, ralli, sert vuruş ve sayı sonunda hareket ediyor. Rahatsız ediyor mu, topu takip etmek kolay mı.
+- Her vuruşun sesi, titreşimi ve top izi farklı. Gözün kapalıyken hangi vuruş olduğunu ayırt edebiliyor musun.
+- Toprak kortta top iz ve toz bırakıyor mu.
+- İstediğin vuruş mu çıkıyor, yoksa oyun başka bir vuruş mu anlıyor. Hangisi karışıyorsa onu yaz.
+- Oyun takılmadan akıyor mu.

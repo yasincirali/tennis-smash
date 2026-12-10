@@ -20,6 +20,12 @@ python3 -I tool/karakter/tenis.py -- /tmp/fbx_tenis fbx          # atlet.fbx + a
 cp /tmp/fbx_tenis/atlet.fbx /tmp/fbx_tenis/atlet_clips.json unity/TennisSmash/Assets/Resources/karakter/
 ```
 
+Ayak kayması ölçümü (2026-12-10, yasin TestFlight 1: "kayıyor zeminde"): `fbx` günlüğünde `ADIM <klip>` satırı ayak işi
+döngüsünün adım boyunu (oyun metresi, 1,85 m sporcu) ve döngü içi sapmayı, `KAYMA <klip>` satırı vuruş kliplerinde basılı ayağın
+klip içi toplam kaymasını ve 2 cm'yi aşan poz çiftlerini verir. `atlet_clips.json`: `boy` (Olc ile aynı ölçü) ve ayak işi
+kliplerinde `adim` (model birimi); SporcuView evreyi yol / (adim / boy × 1,85) ile sürer. 23 klip (2026-12-10: `kros_r`,
+`kros_l` hızlı yan koşu, `step_fwd` kısa öne adım).
+
 Günlükteki "adım yayı: … komşu karelerde" satırı = ayak tek karede yer değiştiriyor (kayma). 0,07 birimin üstü düzeltilir
 (adım bir önceki anahtara taşınır ya da araya kare eklenir).
 

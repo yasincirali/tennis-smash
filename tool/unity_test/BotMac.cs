@@ -5,6 +5,11 @@
 // ~%60–65 içeri, sayı başına ~4–5 vuruş, ace ~%8–10, çift hata ~%3–4; yaklaşık, kaynak doğrulanmadı: bantlar geniş tutuldu);
 // zayıf rakip yenilir, güçlü rakip zorlar; aynı taraf üst üste vurmaz; oyuncu ışınlanmaz (kare başı yol ≤ hız × dt);
 // ağır çekim tabanın altına inmez, tek karede sıçramaz ve vuruşlarımın çoğunda temastan önce tabana iner.
+// 2026-12-10 (vuruş hissi, yasin TestFlight 1): girdi birimi pt / pt/ms; bot parmağını ideal temas anına göre Gauss
+// dağılımlı bir zamanda kaldırır (σ ZAMAN_SIGMA; önceden hep 0,03 sn önce kaldırıyordu, mükemmel zamanlama ödülü gelince
+// bot insanüstü olurdu). Yeni kontroller: hareket tablosu (her kanonik hareket beklenen türü verir), tür başına uçuşun
+// ayrışması (topspin sekmesi slice'tan yüksek, drop kısa düşüp ölür, sert en hızlı), olay alanları (dönüş işareti türe
+// uyar, sekme zemini taşır), mükemmel zamanlama ödülü ve nazik ceza, donma (hit-stop) sınırı ve Hareketi Azalt'ta kapanması.
 // Yeni kural = Core değişikliği + buraya kontrol satırı (tarihle).
 using System;
 using TennisSmash.Core;
@@ -17,39 +22,70 @@ public static class BotMac
 
     class Sonuc
     {
-        public bool bitti, nan, ustUste, isinlanma, pencereBozuk; public int kazanan, vurusBen, pencereTam; public Match M; public string skor;
+        public bool bitti, nan, ustUste, isinlanma, pencereBozuk, donmaUzun, alanBozuk; public int kazanan, vurusBen, pencereTam, mukemmel, vurusOlay, parmak; public Match M; public string skor;
+        public int[] tur = new int[9];
+        // Tür başına uçuş (benim vuruşlarım, vuruştan hemen sonra Court.Simulate): sekme tepesi, ilk sekmenin fileye uzaklığı,
+        // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
+        public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
+        public int donusTers, klipYanlis, donmaKare;
     }
 
     // Bot: Yardımlı kipte koşuyu yardım yapar; bot yalnız kaydırır. pIska: vuruşu kaçırma olasılığı (insan hatası).
-    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska)
+    // Botun parmak kaldırma zamanı: ideal temastan ZAMAN_ORTA + Gauss·σ önce (maç sn). İnsan iniş işaretini gördüğü için
+    // biraz erken kaldırmaya eğilimli (ortalama +0,02); σ 0,06 ile Yardımlı mükemmel penceresine (±0,07) vuruşların ~%70'i
+    // düşer, ~%2'si 0,1 sn'den geç kalıp topu kaçırır (yaklaşık; cihaz testinde ölçülecek).
+    const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
+    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
+    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt)
     {
         var rng = new Random(seed * 7919 + 13);
         var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = kip == Kip.Yardimli ? .45f : kip == Kip.YariYardimli ? .55f : .7f;
-        bool karar = false, vuracak = false;
+        bool karar = false, vuracak = false; float zHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         for (int kare = 0; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
         {
             float mx = M.me.x, my = M.me.y, ox = M.op.x, oy = M.op.y, zk = M.zamanK;
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
-                M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -120, speed = .7f + (float)rng.NextDouble() * 1.3f, dist = 140 });
+                M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 213 - 106), dy = -160, speed = .95f + (float)rng.NextDouble() * 1.75f, dist = 186 });
             if (M.faz == Faz.Ralli && M.sonVuran == 1)
             {
                 if (kip == Kip.Pro && M.gelenTaraf == 0 && M.gelen.gecerli) M.RunTo(M.gelen.sx, M.gelen.sy, .2f);
                 float k = M.BenKalan;
-                if (!karar && M.gelenTaraf == 0) { karar = true; vuracak = rng.NextDouble() >= pIska; }
-                if (vuracak && M.HitWindow() && (float.IsNaN(k) || k <= .03f))
+                if (!karar && M.gelenTaraf == 0) { karar = true; vuracak = rng.NextDouble() >= pIska; zHedef = ZAMAN_ORTA + (float)(Gauss(rng) * sigma); }
+                // Parmak ideal temastan zHedef önce kalkar (negatif = geç). Erken kalkan parmak Core tamponunda (0,3 sn) bekler.
+                if (vuracak && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= zHedef))
                 {
-                    double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = -110, speed = 1f, dist = 150 };
-                    if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 1.9f; else if (r < .45) { sw.dy = 90; sw.dx *= .3f; } else if (r < .5) { sw.dist = 40; sw.speed = .3f; sw.dy = -40; }
+                    double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 266 - 133), dy = -146, speed = 1.33f, dist = 200, ms = 180 };
+                    if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; }
                     if (M.zamanK <= taban + .02f) S.pencereTam++;
-                    if (M.SwipeShot(sw)) S.vurusBen++;
+                    M.SwipeShot(sw); vuracak = false; S.parmak++;
                 }
             }
             else karar = false;
+            float d0 = M.Donma;
             M.Update(dt);
+            if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
+            if (donmaT > Match.DONMA_MAX + dt + 1e-4f || (azalt && M.Donma > 0f)) S.donmaUzun = true;
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
+                if (e.tip == Ev.Vurus && e.taraf == 0)
+                {
+                    int ti = (int)e.vurus; S.vurusBen++; S.tur[ti]++;
+                    if ((e.vurus == Vurus.Topspin || e.vurus == Vurus.Lob || e.vurus == Vurus.Sert) && e.donus <= 0f) S.donusTers++;
+                    if ((e.vurus == Vurus.Slice || e.vurus == Vurus.Kisa || e.vurus == Vurus.Vole) && e.donus >= 0f) S.donusTers++;
+                    if (!KlipUyar(e.vurus, M.me.klip, M.me.bh)) S.klipYanlis++;
+                    var r = Court.Simulate(M.b, zemin, false);
+                    if (r.sekti && !r.disari && r.net.ok && Taraf(r.y) == 1)
+                    {
+                        S.uN[ti]++; S.tepe[ti] += r.zTepe - Ball.R; S.derin[ti] += Court.NET - r.y; S.hiz[ti] += e.hiz;
+                        S.vhSonra[ti] += Math.Sqrt(r.sonra.vx * r.sonra.vx + r.sonra.vy * r.sonra.vy);
+                        S.ara[ti] += r.sekti2 ? Math.Sqrt((r.x2 - r.x) * (r.x2 - r.x) + (r.y2 - r.y) * (r.y2 - r.y)) : 12.0;
+                    }
+                }
+                if (e.tip == Ev.Mukemmel && e.taraf == 0) S.mukemmel++;
+                if (e.tip == Ev.Vurus) { S.vurusOlay++; if (float.IsNaN(e.hiz) || e.hiz <= 0f || e.zemin != zemin || (e.taraf == 1 && !float.IsNaN(e.zamanlama))) S.alanBozuk = true; }
+                if (e.tip == Ev.Sekme && (e.zemin != zemin || e.hiz <= 0f)) S.alanBozuk = true;
                 if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { if (e.tip == Ev.Vurus && sonVuran == e.taraf) S.ustUste = true; sonVuran = e.taraf; }
                 if (e.tip == Ev.Sayi || e.tip == Ev.Hata || e.tip == Ev.Let) sonVuran = -1;
             }
@@ -62,6 +98,26 @@ public static class BotMac
         S.skor = S.bitti ? M.skor.SetSkoru(0, 0) + "-" + M.skor.SetSkoru(1, 0) : "?";
         return S;
     }
+
+    // Zemin toplamından tür ortalaması: h hız, t tepe, d fileye, v sekme sonrası yatay, a iki sekme arası.
+    static double Al(Sonuc s, int t, char c) { return c == 'h' ? s.hiz[t] : c == 't' ? s.tepe[t] : c == 'd' ? s.derin[t] : c == 'v' ? s.vhSonra[t] : s.ara[t]; }
+    static double Ort(Sonuc s, int t, char c) { return s.uN[t] > 0 ? Al(s, t, c) / s.uN[t] : double.NaN; }
+    static double Top(Sonuc[] Z, int t, char c) { double a = 0; int n = 0; foreach (var s in Z) { a += Al(s, t, c); n += s.uN[t]; } return n > 0 ? a / n : double.NaN; }
+
+    static int Taraf(float y) { return y > Court.NET ? 0 : 1; }
+    // Klip türü izler: slice/drop tek el kesme (bh1_slice / fh_slice), drive iki el (bh2_drive), smaç overhead, vole vole
+    // (drop vole / lob vole dahil). Zorlanmış (stretch) klip yer vuruşunda her türe izinli. Ad seti atlet_clips.json.
+    static bool KlipUyar(Vurus v, string k, bool bh)
+    {
+        if (v == Vurus.Smac) return k == "overhead";
+        if (k == "fh_volley" || k == "bh_volley") return v == Vurus.Vole || v == Vurus.Kisa || v == Vurus.Lob;
+        if (v == Vurus.Vole) return false;
+        if (v == Vurus.Slice || v == Vurus.Kisa) return k == (bh ? "bh1_slice" : "fh_slice");
+        if (k == "fh_stretch" || k == "bh_stretch") return true;
+        return bh ? k == "bh2_drive" : (k == "fh_topspin" || k == "fh_open");
+    }
+
+    static double Gauss(Random r) { double u = 1.0 - r.NextDouble(), v = r.NextDouble(); return Math.Sqrt(-2.0 * Math.Log(u)) * Math.Cos(2.0 * Math.PI * v); }
 
     static bool SkorGecerli(Match M)
     {
@@ -80,6 +136,8 @@ public static class BotMac
         // 1) Genel sağlık: 3 zemin × 12 maç, orta rakip
         int bitti = 0, gecerli = 0, nan = 0, ust = 0, isin = 0, pb = 0, N = 0, vurus = 0, tam = 0;
         long ralliT = 0, sayi = 0, ilkA = 0, ilkI = 0, cift = 0, ace = 0, servisSayi = 0; int[] kaz = new int[2]; float[] ralliZ = new float[3];
+        var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
+        int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0; int[] turT = new int[9];
         for (int z = 0; z < 3; z++)
         {
             long rt = 0, sn = 0;
@@ -89,7 +147,9 @@ public static class BotMac
                 if (r.bitti) { bitti++; if (SkorGecerli(r.M)) gecerli++; kaz[r.kazanan]++; }
                 if (r.nan) nan++; if (r.ustUste) ust++; if (r.isinlanma) isin++; if (r.pencereBozuk) pb++;
                 var M = r.M; rt += M.ralliToplam; sn += M.sayiAdet; ilkA += M.ilkServisAtilan; ilkI += M.ilkServisIceri; cift += M.ciftHata[0] + M.ciftHata[1]; ace += M.ace[0] + M.ace[1];
-                vurus += r.vurusBen; tam += r.pencereTam;
+                vurus += r.parmak; tam += r.pencereTam;
+                for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
+                if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; mukN += r.mukemmel; benV += r.vurusBen;
             }
             ralliT += rt; sayi += sn; ralliZ[z] = (float)rt / Math.Max(1, sn);
         }
@@ -107,6 +167,62 @@ public static class BotMac
         Kontrol("Ace sayıların %2–15'i", ac >= 2 && ac <= 15, ac.ToString("0.0") + "%");
         Kontrol("Vuruşlarımın ≥ %85'inde ağır çekim tabanda", pt >= 85, pt.ToString("0.0") + "%");
         Kontrol("Orta rakip: iki taraf da maç kazanır", kaz[0] >= 6 && kaz[1] >= 4, "ben " + kaz[0] + " rakip " + kaz[1]);
+
+        // 1b) Vuruş türleri (2026-12-10, yasin: türler ayırt edilebilmeli). Ortalamalar benim kortta kalan vuruşlarımdan.
+        Console.WriteLine("     tür       adet   hız   tepe  fileye  sekme sonrası yatay  iki sekme arası   (sert / toprak / çim ortalaması)");
+        for (int t = 0; t < 8; t++)
+        {
+            int n = Z[0].uN[t] + Z[1].uN[t] + Z[2].uN[t]; if (n == 0) { Console.WriteLine("     " + ((Vurus)t).ToString().PadRight(9) + " 0"); continue; }
+            Console.WriteLine("     " + ((Vurus)t).ToString().PadRight(9) + turT[t].ToString().PadLeft(5) + "  " + (Top(Z, t, 'h') / 1).ToString("0.0").PadLeft(5) + "  " + Top(Z, t, 't').ToString("0.00") + "  " + Top(Z, t, 'd').ToString("0.0").PadLeft(5) + "  " + Top(Z, t, 'v').ToString("0.0").PadLeft(10) + "  " + Top(Z, t, 'a').ToString("0.0").PadLeft(16)
+                + "   tepe " + Ort(Z[0], t, 't').ToString("0.00") + "/" + Ort(Z[1], t, 't').ToString("0.00") + "/" + Ort(Z[2], t, 't').ToString("0.00"));
+        }
+        int ts = (int)Vurus.Topspin, sl = (int)Vurus.Slice, ks = (int)Vurus.Kisa, se = (int)Vurus.Sert;
+        bool tepeSira = true; string ts3 = "";
+        for (int z = 0; z < 3; z++) { tepeSira &= Ort(Z[z], ts, 't') > 1.4 * Ort(Z[z], sl, 't'); ts3 += (z > 0 ? ", " : "") + Ort(Z[z], ts, 't').ToString("0.00") + "/" + Ort(Z[z], sl, 't').ToString("0.00"); }
+        Kontrol("Her zeminde topspin sekmesi slice'ın ≥ 1,4 katı", tepeSira, "topspin/slice tepe (sert, toprak, çim) " + ts3);
+        Kontrol("Topspin sekmesi toprakta > sert > çim", Ort(Z[1], ts, 't') > Ort(Z[0], ts, 't') && Ort(Z[0], ts, 't') > Ort(Z[2], ts, 't'), Ort(Z[1], ts, 't').ToString("0.00") + " > " + Ort(Z[0], ts, 't').ToString("0.00") + " > " + Ort(Z[2], ts, 't').ToString("0.00") + " m");
+        Kontrol("Drop fileye ≤ 4,5 m düşer, iki sekme arası ≤ 4 m", Top(Z, ks, 'd') <= 4.5 && Top(Z, ks, 'a') <= 4.0, "fileye " + Top(Z, ks, 'd').ToString("0.0") + " m, ara " + Top(Z, ks, 'a').ToString("0.0") + " m (topspin " + Top(Z, ts, 'a').ToString("0.0") + ")");
+        Kontrol("Hız sırası sert > topspin > slice > drop", Top(Z, se, 'h') > Top(Z, ts, 'h') && Top(Z, ts, 'h') > Top(Z, sl, 'h') && Top(Z, sl, 'h') > Top(Z, ks, 'h'), Top(Z, se, 'h').ToString("0.0") + " > " + Top(Z, ts, 'h').ToString("0.0") + " > " + Top(Z, sl, 'h').ToString("0.0") + " > " + Top(Z, ks, 'h').ToString("0.0") + " m/s");
+        Kontrol("Slice toprakta çimden yavaş çıkar (sekme sonrası yatay)", Ort(Z[1], sl, 'v') < Ort(Z[2], sl, 'v'), "toprak " + Ort(Z[1], sl, 'v').ToString("0.0") + " çim " + Ort(Z[2], sl, 'v').ToString("0.0") + " m/s");
+        Kontrol("Olay alanları dolu (hız, zemin; rakipte zamanlama yok)", alan == 0, alan + " maç bozuk");
+        Kontrol("Dönüş işareti türe uyar (topspin +, slice/drop/vole −)", donusT == 0, donusT.ToString());
+        Kontrol("Klip türü izler (bh slice tek el, drive iki el, smaç, vole)", klipY == 0, klipY.ToString());
+        float mo = 100f * mukN / Math.Max(1, benV);
+        Kontrol("Mükemmel zamanlama: bot vuruşlarının %40–90'ı", mo >= 40 && mo <= 90, mo.ToString("0.0") + "%  (σ " + ZAMAN_SIGMA + " sn)");
+        Kontrol("Donma (hit-stop) ≤ " + Match.DONMA_MAX + " sn ve maçta görülür", donmaU == 0 && donmaK > 0, donmaU + " aşım, " + donmaK + " donuk kare");
+
+        // 1c) Hareket tablosu: kanonik parmak hareketleri (pt, pt/ms) her kademede beklenen türü verir.
+        int hy = 0, hn = 0; string hk = "";
+        foreach (Kip k in new[] { Kip.Yardimli, Kip.YariYardimli, Kip.Pro })
+        {
+            Func<SwipeInput, int, float, Vurus, bool> H = (sw, sk, z, bek) => { hn++; var g = VurusTablo.Sec(sw, k, sk, z); if (g != bek) { hy++; hk += " " + k + ":" + bek + "→" + g; } return g == bek; };
+            H(new SwipeInput { tap = true, dist = 5 }, 1, 1f, Vurus.Guvenli);
+            H(new SwipeInput { dx = 20, dy = -180, speed = 1.3f, dist = 180 }, 1, 1f, Vurus.Topspin);
+            H(new SwipeInput { dx = -60, dy = -200, speed = 3.0f, dist = 210 }, 1, 1f, Vurus.Sert);
+            H(new SwipeInput { dx = 30, dy = 120, speed = 1.2f, dist = 125 }, 1, 1f, Vurus.Slice);
+            H(new SwipeInput { dx = 10, dy = -40, speed = .35f, dist = 42 }, 1, 1f, Vurus.Kisa);
+            H(new SwipeInput { dx = 0, dy = 35, speed = .3f, dist = 36 }, 1, 1f, Vurus.Kisa);          // kısa yavaş aşağı = drop
+            H(new SwipeInput { dx = 15, dy = -170, speed = .5f, dist = 170 }, 1, 1f, Vurus.Lob);
+            H(new SwipeInput { dx = 20, dy = -180, speed = 1.3f, dist = 180 }, 0, 1.1f, Vurus.Vole);   // filede bel hizası
+            H(new SwipeInput { dx = 20, dy = -180, speed = 1.3f, dist = 180 }, 0, 2.3f, Vurus.Smac);   // filede yüksek
+            H(new SwipeInput { tap = true, dist = 5 }, 0, 2.3f, Vurus.Vole);                            // yüksekte dokunma: güvenli vole
+            H(new SwipeInput { dx = 10, dy = -40, speed = .35f, dist = 42 }, 0, 1.0f, Vurus.Kisa);     // drop vole
+            H(new SwipeInput { dx = 20, dy = -180, speed = 1.6f, dist = 180 }, 1, 2.5f, Vurus.Smac);   // yüksek sekmeye smaç
+            H(new SwipeInput { dx = 30, dy = 120, speed = 1.2f, dist = 125 }, 1, 2.5f, Vurus.Slice);   // yüksek sekmede slice isteği kalır
+        }
+        Kontrol("Hareket tablosu (13 hareket × 3 kademe)", hy == 0, (hn - hy) + "/" + hn + hk);
+        Kontrol("Yardımlı'da Sert daha zor, drop penceresi daha geniş", VurusTablo.Hareket(new SwipeInput { dy = -200, speed = 2.2f, dist = 200 }, Kip.Yardimli) == Vurus.Topspin && VurusTablo.Hareket(new SwipeInput { dy = -200, speed = 2.2f, dist = 200 }, Kip.Pro) == Vurus.Sert && VurusTablo.Hareket(new SwipeInput { dy = -70, speed = .65f, dist = 75 }, Kip.Yardimli) == Vurus.Kisa && VurusTablo.Hareket(new SwipeInput { dy = -70, speed = .65f, dist = 75 }, Kip.Pro) == Vurus.Topspin, "2,2 pt/ms; 75 pt .65 pt/ms");
+
+        // 1d) Zamanlama ödülü: dakik bot (σ 0,02) dağınık bottan (σ 0,2) daha çok sayı alır; Hareketi Azalt'ta donma yok.
+        long pd = 0, pdn = 0, pg = 0, pgn = 0; int az = 0;
+        for (int s = 1; s <= 8; s++)
+        {
+            var d = Oyna(1100 + s, orta, Surface.Sert, Kip.Yardimli, .03f, .02f, false); pd += d.M.kazanan[0]; pdn += d.M.sayiAdet;
+            var g = Oyna(1100 + s, orta, Surface.Sert, Kip.Yardimli, .03f, .2f, true); pg += g.M.kazanan[0]; pgn += g.M.sayiAdet; if (g.donmaUzun || g.donmaKare > 0) az++;
+        }
+        float od = 100f * pd / Math.Max(1, pdn), og = 100f * pg / Math.Max(1, pgn);
+        Kontrol("Dakik zamanlama dağınıktan çok sayı alır (+≥ 5 puan)", od >= og + 5f, "dakik %" + od.ToString("0.0") + ", dağınık %" + og.ToString("0.0"));
+        Kontrol("Hareketi Azalt: donma hiç olmaz", az == 0, az + "/8 maçta donma");
 
         // 2) Denge: zayıf rakip yenilir, güçlü rakip zorlar
         int kz = 0, kg = 0;

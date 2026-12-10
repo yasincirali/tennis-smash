@@ -4,6 +4,12 @@
 // 2,5 cm. Böylece ekranda çizgiye değen top Core'da da içeridir.
 // Çevre (2026-12-08): arka çizgilerin 6,5 m, yanların 4 m gerisine kadar zemin (ITF önerisi 6,40 / 3,66 m); kamera arka
 // çizginin gerisinde olduğu için yakın oyuncu ve gölgesi zeminde kalır.
+// Sekme izi ve toz (2026-12-10, yasin TestFlight 1: "zemin ve top hissi çok kritik"): zemin türü sekmede görünür olsun.
+//  • Toprak: topun kaydığı oval iz (gerçek toprakta hakem izi okur), sayı bitene kadar kalır, sayı bitince IZ_SOL sn'de
+//    solar; uzunluğu sekme sonrası yatay hızdan (kayan top uzun iz). Küçük toz bulutu (TOZ_SURE sn: büyür, yükselir, solar).
+//  • Sert: hafif açık leke, IZ_SERT sn. Çim: hafif koyu leke (ezilmiş çim), IZ_CIM sn, toz yerine çok soluk tutam.
+//  • Havuz: IZ_N iz + TOZ_N toz, kurulumda bir kez; en eskinin yerine yazılır (üst sınır), karede ayırma yok.
+//  • Görsel büyütme: top ×3 çizildiği için (BallView.GORSEL_K) iz de gerçek boyunun (~5 × 10–20 cm) ~2 katı; yoksa seçilmez.
 using System.Collections.Generic;
 using TennisSmash.Core;
 using UnityEngine;
@@ -14,6 +20,10 @@ namespace TennisSmash.Game
     {
         public const float ARKA = 6.5f, YAN = 4f, CIZGI = .05f, ARKA_CIZGI = .10f;
         Transform file; float salla;   // file sallanması (His: File olayı görsel kanalı)
+        public const int IZ_N = 14, TOZ_N = 8;
+        public const float IZ_TOPRAK_MAX = 20f, IZ_SOL = .8f, IZ_SERT = 1.0f, IZ_CIM = 1.6f, TOZ_SURE = .55f;
+        string zeminId = "hard";
+        Transform[] iz, toz; Material[] izM, tozM; float[] izT, izOmur, izA, tozT, tozBoy; Color izRenk, tozRenk; int izSira, tozSira;
 
         // Zemin rengi Surface.id'den (2026-12-08): sert = ABD açığı gibi iç mavi, dış yeşil; toprak tek ton; çim iki ton yeşil.
         static void Renk(string id, out Color ic, out Color dis, out Color arka)
@@ -50,6 +60,7 @@ namespace TennisSmash.Game
             Kit.MeshObj("cizgiler", g.transform, Kit.FromLists("cizgiler", v, ix), Kit.Unlit(new Color(.95f, .96f, .97f)));
 
             cv.file = FileKur(g.transform);
+            cv.zeminId = zemin != null ? zemin.id : "hard"; cv.IzKur(g.transform, ic);
             Cevre.Kur(g.transform);   // oyun alanı dışı süs (çit, tribün, hakem kulesi); Core bilmez
             return cv;
         }
@@ -88,6 +99,62 @@ namespace TennisSmash.Game
         static void Direk(Transform p, Mesh cyl, Material mt, float x, float r)
         {
             var g = Kit.MeshObj("direk", p, cyl, mt, true); g.transform.localPosition = Kit.W(x, Court.NET, 0); g.transform.localScale = new Vector3(r, Court.NETP, r);
+        }
+
+        void IzKur(Transform parent, Color ic)
+        {
+            var duz = Kit.FlatQuad(); var radial = Kit.RadialTex();
+            switch (zeminId)
+            {
+                case "clay": izRenk = new Color(ic.r * .62f, ic.g * .55f, ic.b * .5f, .6f); tozRenk = new Color(.86f, .55f, .38f, .55f); break;
+                case "grass": izRenk = new Color(ic.r * .7f, ic.g * .75f, ic.b * .6f, .35f); tozRenk = new Color(.55f, .75f, .45f, .18f); break;
+                default: izRenk = new Color(1f, 1f, 1f, .18f); tozRenk = new Color(1f, 1f, 1f, 0f); break;
+            }
+            iz = new Transform[IZ_N]; izM = new Material[IZ_N]; izT = new float[IZ_N]; izOmur = new float[IZ_N]; izA = new float[IZ_N];
+            for (int i = 0; i < IZ_N; i++) { izM[i] = Kit.Clear(izRenk, radial); var o = Kit.MeshObj("top_izi", parent, duz, izM[i]); iz[i] = o.transform; o.SetActive(false); }
+            toz = new Transform[TOZ_N]; tozM = new Material[TOZ_N]; tozT = new float[TOZ_N]; tozBoy = new float[TOZ_N];
+            for (int i = 0; i < TOZ_N; i++) { tozM[i] = Kit.Clear(tozRenk, radial); var o = Kit.MeshObj("toz", parent, duz, tozM[i]); toz[i] = o.transform; o.SetActive(false); }
+        }
+
+        // Sekme: (x, y) Core noktası, (vx, vy) sekme sonrası yatay hız, hiz çarpma hızı (m/s). His çağırır (Sekme olayı).
+        public void Sekme(float x, float y, float vx, float vy, float hiz)
+        {
+            float h = Mathf.Sqrt(vx * vx + vy * vy);
+            int i = izSira; izSira = (izSira + 1) % IZ_N;
+            bool toprak = zeminId == "clay";
+            float boy = (toprak ? .22f : .16f) + Mathf.Clamp(h, 0f, 25f) * (toprak ? .012f : .004f), en = toprak ? .13f : .11f;
+            iz[i].localPosition = Kit.W(x, y, .006f + i * .0002f);   // aynı yere düşen izler z-savaşı yapmasın
+            iz[i].localRotation = h > .1f ? Quaternion.LookRotation(new Vector3(vx, 0f, -vy)) : Quaternion.identity;
+            iz[i].localScale = new Vector3(en, 1f, boy);
+            izOmur[i] = toprak ? IZ_TOPRAK_MAX : zeminId == "grass" ? IZ_CIM : IZ_SERT; izT[i] = izOmur[i]; izA[i] = izRenk.a * Mathf.Clamp01(.5f + hiz / 30f);
+            izM[i].color = new Color(izRenk.r, izRenk.g, izRenk.b, izA[i]); iz[i].gameObject.SetActive(true);
+            if (tozRenk.a <= 0f) return;
+            int k = tozSira; tozSira = (tozSira + 1) % TOZ_N;
+            tozBoy[k] = (toprak ? .5f : .25f) * Mathf.Clamp(.4f + hiz / 25f, .4f, 1.4f) * (His.hareketAzalt ? .6f : 1f); tozT[k] = TOZ_SURE;
+            toz[k].localPosition = Kit.W(x, y, .05f); toz[k].localRotation = Quaternion.Euler(-75f, 0f, 0f);   // kameraya (−z, hafif yukarıdan) dönük dik dörtgen
+            toz[k].gameObject.SetActive(true);
+        }
+
+        // Sayı bitti: toprak izleri IZ_SOL sn'de solar (yeni sayıya temiz kort).
+        public void IzleriSoldur() { for (int i = 0; i < IZ_N; i++) if (izT[i] > IZ_SOL) izT[i] = IZ_SOL; }
+
+        void LateUpdate()
+        {
+            float dt = Time.unscaledDeltaTime;
+            for (int i = 0; i < IZ_N; i++)
+            {
+                if (izT[i] <= 0f) continue;
+                izT[i] -= dt; if (izT[i] <= 0f) { iz[i].gameObject.SetActive(false); continue; }
+                if (izT[i] < IZ_SOL || izOmur[i] < IZ_SOL * 2f) izM[i].color = new Color(izRenk.r, izRenk.g, izRenk.b, izA[i] * Mathf.Clamp01(izT[i] / Mathf.Min(IZ_SOL, izOmur[i])));
+            }
+            for (int k = 0; k < TOZ_N; k++)
+            {
+                if (tozT[k] <= 0f) continue;
+                tozT[k] -= dt; if (tozT[k] <= 0f) { toz[k].gameObject.SetActive(false); continue; }
+                float u = 1f - tozT[k] / TOZ_SURE, s = tozBoy[k] * (.35f + .65f * (1f - (1f - u) * (1f - u)));
+                var p = toz[k].localPosition; p.y = .05f + .25f * u * tozBoy[k]; toz[k].localPosition = p;
+                toz[k].localScale = new Vector3(s, 1f, s * .7f); tozM[k].color = new Color(tozRenk.r, tozRenk.g, tozRenk.b, tozRenk.a * (1f - u) * (1f - u));
+            }
         }
 
         // File olayında kısa sönümlü sallanma (görsel kanal). hareketAzalt açıksa çağıran genliği küçültür.

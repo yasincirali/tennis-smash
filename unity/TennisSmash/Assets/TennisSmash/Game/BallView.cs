@@ -1,5 +1,13 @@
-// Top görünümü: küre, zemin gölgesi, kısa iz, bana gelen topun iniş işareti. Konum her kare Core'dan (b.x, b.y, b.z).
+// Top görünümü: küre, zemin gölgesi, iz, bana gelen topun iniş işareti. Konum her kare Core'dan (b.x, b.y, b.z).
 // Karede ayırma yok: iz noktaları sabit dizide halka tampon, LineRenderer'a aynı dizi verilir.
+// Vuruş türü okunurluğu (2026-12-10, yasin TestFlight 1: "topspin, slice, drop, smaç ayırt edilebilmeli", "top hissi kritik"):
+//  • İz rengi dönüşten: topspin sıcak sarı-turuncu, geri dönüş (slice/drop/vole) soğuk camgöbeği, düz/az dönüş beyaz-yeşil.
+//    Ton Core'un canlı dönüşünden (Ball.TopRpm) değil son vuruş olayından alınır: sekmede dönüş değişir ama oyuncunun
+//    okuyacağı şey "ne vuruldu"dur; sekmeden sonra iz soluklaşır (top ölüyor okuması).
+//  • İz uzunluğu ve kalınlığı hızdan: 15 m/s'de 6 nokta, 40 m/s'de IZ_N (0,27 sn). Smaç ve sert vuruş uzun, drop kısa.
+//  • Sekmede ezilme/gerilme (squash & stretch): EZIL_SURE boyunca dikeyde ezilir, yatayda yayılır; uçuşta hızla orantılı
+//    hafif uzama (hız yönünde). Yalnız ölçek ve dönüş: maliyeti bir Quaternion.
+//  • Hareketi Azalt açıkken ezilme ve uzama kapalı (His.hareketAzalt); iz rengi kalır (anlam taşır, hareket değil).
 using TennisSmash.Core;
 using UnityEngine;
 
@@ -10,15 +18,19 @@ namespace TennisSmash.Game
         // Görsel büyütme (2026-12-08): gerçek top (Ball.R = 3,35 cm) portre ekranda uzak yarıda 2–3 px kalıyor, okunmuyor.
         // ×1,8 yakın yarıda hâlâ top boyunda görünür, uzakta seçilir. Fizik (Core) gerçek yarıçapla kalır.
         public const float GORSEL_K = 3f;   // 1,8 ilk ekran turunda (r2) telefonda ~4 px kaldı, top seçilmiyordu
-        const int IZ_N = 10;   // ~0,17 sn'lik iz (60 fps)
+        const int IZ_N = 16;   // en uzun iz ~0,27 sn (60 fps); 2026-12-08'de sabit 10'du
+        const int IZ_MIN = 6;
+        public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
+        static readonly Color IZ_TOP = new Color(1f, .72f, .25f), IZ_SLICE = new Color(.35f, .9f, 1f), IZ_DUZ = new Color(.9f, 1f, .7f);
 
         Transform top, golge, isaret; LineRenderer iz; Renderer isaretR;
         readonly Vector3[] izNokta = new Vector3[IZ_N]; int izDolu; Vector3 sonPos; bool vardi;
+        Color izRenk = IZ_DUZ; float izAlfa = .35f, ezilT; float cap;
 
         public static BallView Build(Transform parent)
         {
             var g = new GameObject("top"); g.transform.SetParent(parent, false); var bv = g.AddComponent<BallView>();
-            float cap = Ball.R * 2f * GORSEL_K;
+            float cap = Ball.R * 2f * GORSEL_K; bv.cap = cap;
             bv.top = Kit.MeshObj("kure", g.transform, Kit.Sphere(14, 10), Kit.Lit(Kit.Hex("#d9f03a"), .35f), true).transform;
             bv.top.localScale = Vector3.one * cap;
             var duz = Kit.FlatQuad();
@@ -29,7 +41,7 @@ namespace TennisSmash.Game
             var ig = new GameObject("iz"); ig.transform.SetParent(g.transform, false); bv.iz = ig.AddComponent<LineRenderer>();
             bv.iz.useWorldSpace = true; bv.iz.positionCount = 0; bv.iz.widthMultiplier = cap * .8f;
             bv.iz.widthCurve = new AnimationCurve(new Keyframe(0, 1), new Keyframe(1, 0));   // dizi yeni→eski: baş kalın, kuyruk sivri
-            bv.iz.sharedMaterial = Kit.Additive(new Color(.85f, 1f, .4f, .35f));
+            bv.iz.sharedMaterial = Kit.Additive(Color.white);   // renk köşe renginden (startColor/endColor): türe göre, malzeme tek
             bv.iz.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; bv.iz.receiveShadows = false;
             return bv;
         }
@@ -38,19 +50,49 @@ namespace TennisSmash.Game
         {
             var b = M.b; var p = Kit.W(b.x, b.y, b.z);
             top.localPosition = p;
+            // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
+            for (int i = 0; i < M.evN; i++)
+            {
+                var e = M.ev[i];
+                if (e.tip == Ev.Vurus || e.tip == Ev.Servis)
+                {
+                    float ton = VurusTablo.DonusTon(e.donus);
+                    izRenk = ton >= 0f ? Color.Lerp(IZ_DUZ, IZ_TOP, ton) : Color.Lerp(IZ_DUZ, IZ_SLICE, -ton);
+                    izAlfa = e.tip == Ev.Vurus && (e.vurus == Vurus.Smac || e.mukemmel) ? .6f : .4f;
+                }
+                else if (e.tip == Ev.Sekme) { ezilT = His.hareketAzalt ? 0f : EZIL_SURE; izAlfa *= .55f; }
+            }
             // Gölge: top yükseldikçe büyür ve solar (yükseklik okuması; graybox'ta tek ışık gölgesi de var).
             float yuks = Mathf.Max(0f, b.z), k = 1f + yuks * .25f;
-            golge.localPosition = Kit.W(b.x, b.y, .006f); golge.localScale = new Vector3(k, 1, k) * Ball.R * 2f * GORSEL_K * 1.6f;
+            golge.localPosition = Kit.W(b.x, b.y, .006f); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
 
-            // İz yalnız top uçarken; servis bekleyişinde ve sayı arasında toplanır.
+            // Ezilme / uzama. Dünya ekseni Kit.W ile: Core (vx, vy, vz) → (vx, vz, −vy).
+            float hiz = b.Speed;
+            if (ezilT > 0f)
+            {
+                ezilT -= dt; float u = Mathf.Clamp01(ezilT / EZIL_SURE), s = EZIL_K * u * u;   // hızlı ezil, yumuşak geri dön
+                top.localRotation = Quaternion.identity; top.localScale = new Vector3(1f + s * .6f, 1f - s, 1f + s * .6f) * cap;
+            }
+            else if (!His.hareketAzalt && hiz > 8f && M.topCanli)
+            {
+                var v = new Vector3(b.vx, b.vz, -b.vy); float uz = UZAMA_K * Mathf.Clamp01((hiz - 8f) / 32f);
+                top.localRotation = Quaternion.LookRotation(v / hiz); top.localScale = new Vector3(1f - uz * .3f, 1f - uz * .3f, 1f + uz) * cap;
+            }
+            else { top.localRotation = Quaternion.identity; top.localScale = Vector3.one * cap; }
+
+            // İz yalnız top uçarken; servis bekleyişinde ve sayı arasında toplanır. Uzunluk ve kalınlık hızdan.
             bool ucuyor = M.topCanli && M.faz == Faz.Ralli;
             if (!ucuyor || !vardi || (p - sonPos).sqrMagnitude > 4f) izDolu = 0;
-            if (ucuyor)
+            if (ucuyor && M.Donma > 0f) { }   // donma (hit-stop): iz olduğu gibi kalır, yoksa top durduğu için noktaya büzülürdü
+            else if (ucuyor)
             {
-                if (izDolu < IZ_N) izDolu++;
+                int hedefN = IZ_MIN + (int)((IZ_N - IZ_MIN) * Mathf.Clamp01((hiz - 15f) / 25f));
+                if (izDolu < hedefN) izDolu++; else if (izDolu > hedefN) izDolu--;   // kısalma da yumuşak (karede bir nokta)
                 for (int i = izDolu - 1; i > 0; i--) izNokta[i] = izNokta[i - 1];
                 izNokta[0] = p;
                 iz.positionCount = izDolu; iz.SetPositions(izNokta);
+                var c = izRenk; c.a = izAlfa; iz.startColor = c; c.a = 0f; iz.endColor = c;
+                iz.widthMultiplier = cap * (.6f + .5f * Mathf.Clamp01(hiz / 40f));
             }
             else iz.positionCount = 0;
             vardi = ucuyor; sonPos = p;

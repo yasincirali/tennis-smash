@@ -3,6 +3,8 @@
 // son Update'ten sonra geçerli olduğu için His ve HUD aynı karede, Update'in hemen ardından okur.
 // Time.timeScale'e dokunulmaz: ağır çekimi Core kendi saatine uygular (zamanK); görünüm gerçek süreyle akar.
 // dt sınırı .05 sn: uzun takılmada top ışınlanmasın (Core ayrıca 1/240'lık sabit adıma böler).
+// Kamera (2026-12-10): konum/FOV'u yalnız Kamera yazar (taban poz Kadraj, sapmalar Kamera yönetmeni); His.Sarsinti oraya geçer.
+// Hareketi azalt tek anahtar: Kamera.HareketAzalt (PlayerPrefs) Awake'te His.hareketAzalt'a da yazılır.
 using TennisSmash.Core;
 using UnityEngine;
 
@@ -16,8 +18,10 @@ namespace TennisSmash.Game
         Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis;
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
+        Kamera kamera; bool sonAzalt;
+        public Kamera Kam { get { return kamera; } }
         readonly Girdi girdi = new Girdi();
-        Vector3 kamPos; Rect sonGuvenli; int sonW, sonH;
+        Rect sonGuvenli; int sonW, sonH;
 
         void Awake()
         {
@@ -27,6 +31,7 @@ namespace TennisSmash.Game
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.transform.root != transform) l.gameObject.SetActive(false);
             var cg = new GameObject("kamera"); cg.transform.SetParent(transform, false); cam = cg.AddComponent<Camera>(); cg.AddComponent<AudioListener>();
             cam.clearFlags = CameraClearFlags.SolidColor; cam.nearClipPlane = .3f; cam.farClipPlane = 90f;
+            His.hareketAzalt = Kamera.HareketAzalt; kamera = Kamera.Kur(cam);
             // Tek yönlü ışık: önden-yandan, gölge yumuşak; oyuncunun gölgesi sağa-arkaya düşer, vuruş yayı okunur.
             var lg = new GameObject("isik"); lg.transform.SetParent(transform, false); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional;
             // Gün batımı ışığı (2026-12-08, yasin: atmosfer; açılış görseli): güneş solda ve alçakta (28°), sıcak renk; gölgeler sağa ve
@@ -58,17 +63,22 @@ namespace TennisSmash.Game
         }
 
         // Kadraj yalnız ekran/güvenli alan değişince (Kadraj.Hesapla ~1 ms; karede koşmaz).
+        // Hareketi azalt değişince de yeniden: o kipte yönetmenin ek payı (Kamera.EK_PAY) düşer, kort en büyük haliyle görünür.
         void Kadrajla()
         {
-            var s = Screen.safeArea; if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH) return;
-            sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
+            var s = Screen.safeArea; bool az = Kamera.HareketAzalt;
+            if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH && az == sonAzalt) return;
+            sonGuvenli = s; sonW = Screen.width; sonH = Screen.height; sonAzalt = az;
             float W = Mathf.Max(1, Screen.width), H = Mathf.Max(1, Screen.height);
             // Üst bant: skor tablosu (~2 satır + servis satırı + dolgu ≈ 118 pt) uzak arka çizginin üstüne binmesin.
             float pt = Screen.dpi > 1f ? Screen.dpi / 163f : H / 852f, ustBos = 2f * Mathf.Min(118f * pt, H * .2f) / H;
-            var k = Kadraj.Hesapla(W / H, 2f * s.xMin / W - 1f, 2f * s.xMax / W - 1f, 2f * s.yMin / H - 1f, 2f * s.yMax / H - 1f, ustBos);
-            if (!k.ok) k = Kadraj.Hesapla(W / H, -1f, 1f, -1f, 1f, 0f);   // aşırı güvenli alan: tam ekranla dene
-            cam.fieldOfView = k.fov; kamPos = new Vector3(0f, k.y, k.z);
-            cam.transform.localPosition = kamPos; cam.transform.localRotation = Quaternion.Euler(k.egim, 0f, 0f);
+            float sl = 2f * s.xMin / W - 1f, sg = 2f * s.xMax / W - 1f, al = 2f * s.yMin / H - 1f, us = 2f * s.yMax / H - 1f;
+            var k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, az ? 0f : Kamera.EK_PAY);
+            if (!k.ok && !az) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos);   // ek pay sığmadı: yönetmensiz taban (ölçek aşağıda 0'a iner)
+            if (!k.ok) { k = Kadraj.Hesapla(W / H, -1f, 1f, -1f, 1f, 0f); sl = al = -1f; sg = us = 1f; ustBos = 0f; }   // aşırı güvenli alan: tam ekranla dene
+            var g = Kadraj.KameraKorumasi(k, W / H, sl, sg, al, us, ustBos,
+                new KameraKutu { yan = Kamera.KUTU_YAN, ileri = Kamera.KUTU_ILERI, alcal = Kamera.KUTU_ALCAL, fov = Kamera.KUTU_FOV, sars = Kamera.KUTU_SARS });
+            kamera.Taban(k, g.ok ? g.olcek : 0f);
         }
 
         void Update()
@@ -89,9 +99,9 @@ namespace TennisSmash.Game
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt);
             his.Isle(match);
             hud.Sync(match);
-            // Kamera sarsıntısı (His.Sarsinti, hareketAzalt'ta 0): küçük, sönen, rastgele değil sinüs (ayırma yok).
-            float sr = his.Sarsinti;
-            cam.transform.localPosition = sr > 0f ? kamPos + new Vector3(Mathf.Sin(Time.unscaledTime * 53f), Mathf.Sin(Time.unscaledTime * 41f + 1.3f), 0f) * sr : kamPos;
+            // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
+            // maç saati durur, olay işlenmez: kamera dt 0 ile taban/servis pozunda bekler.
+            kamera.Sync(match, perde ? 0f : dt, his.Sarsinti);
         }
     }
 }

@@ -1,0 +1,103 @@
+// Vuruş türleri: tek parmak hareketi → tür (Hareket), tür → top (Param), tür → his ipuçları (Ad, donma).
+// Neden ayrı dosya (2026-12-10, yasin TestFlight 1: "vuruş hissi çok önemli; kesme/slice, backhand, drop, smaç ayırt
+// edilebilmeli", "arcade olmalı", "zemin ve top hissi çok kritik"): tablo hem Match'in (vuruş), hem FizikOlc'un (gerçek
+// sayılarla ölçüm), hem görünümün (ad, iz rengi) okuduğu tek kaynak olsun. Önceden Match içinde özel bir diziydi; ölçüm
+// aracı aynı sayıları kopyalamak zorunda kalıyordu.
+// Ayrım üç katmanda (2026-12-10): (1) parmak: yön hep nişan, hız/yol/yön türü seçer (Hareket); (2) top: hız, kalkış,
+// dönüş işareti/büyüklüğü ve file payı türe özgü, sekme zeminle birlikte gerçek fizikten çıkar (Ball.Sek, Court.Surface);
+// (3) his: ses, titreşim, iz rengi, donma (Game/His.cs, BallView.cs) türe ve olayın taşıdığı dönüş/hıza bakar.
+using System;
+
+namespace TennisSmash.Core
+{
+    // v m/s (aci > 0 ise hız çözülür), top rpm (+ topspin, − backspin), derin = hedefin fileden uzaklığı / (NET − 0,6),
+    // pay = bandın üstünden istenen en az boşluk (m), aci = sabit kalkış açısı (rad, 0 = hız sabit, açı çözülür),
+    // sapma = isabet hatası çarpanı (risk), donma = vuruş anı donması (sn, gerçek süre; hit-stop).
+    public struct VurusParam
+    {
+        public float v, top, derin, pay, aci, sapma, donma;
+        public VurusParam(float v, float top, float derin, float pay, float aci, float sapma, float donma)
+        { this.v = v; this.top = top; this.derin = derin; this.pay = pay; this.aci = aci; this.sapma = sapma; this.donma = donma; }
+    }
+
+    public static class VurusTablo
+    {
+        // Tablo (2026-12-10). Kaynak ölçek gerçek tenis (yaklaşık; profesyonel rally ölçüleri, Cross & Lindsey 2005
+        // "Technical Tennis", Brody/Cross/Lindsey 2002 "The Physics and Technology of Tennis"):
+        //  • Topspin drive: 30–34 m/s, 2500–3500 rpm, fileyi ~1 m geçer, sekmede öne-yukarı fırlar. Arcade için 3200 rpm:
+        //    yüksek kavis telefonda uzaktan da okunsun.
+        //  • Sert (düz): 36–42 m/s, < 1000 rpm, filenin hemen üstü; en hızlı ama en riskli (sapma 1,45).
+        //  • Slice: 20–27 m/s, −2000 / −3500 rpm geri dönüş: Magnus kaldırır (süzülür), alçak gelir, sekmede alçak kalır ve
+        //    çimde kayar, toprakta frenlenir. İlk deneme 22 m/s −2800 süzülüp 22°'yle iniyor, 0,8 m sekiyordu (yüksek); 26 m/s
+        //    −2400 ile alçak kavis (15° iniş), sertte 0,52 m: topspin tepesinin %45'i (FizikOlc 11).
+        //  • Drop (Kisa): 10–16 m/s, yukarı ~20°, yoğun geri dönüş (−3000): fileye yakın düşer, sekmede ölür
+        //    (ikinci sekme ~1–3 m içinde). Açı sabit, hız çözülür (Court.AimAci).
+        //  • Lob: ~45–50°, topspin lob 2000–3000 rpm; derine, fileyi 1,5 m+ geçer.
+        //  • Vole: 18–24 m/s, hafif geri dönüş (punch, kısa backswing).
+        //  • Smaç: 40–50 m/s, neredeyse düz; yüksek toptan aşağı.
+        //  • Güvenli: dokunma; orta hız, ~1 m pay, küçük hata (Yardımlı oyuncunun ilk dostu). Dönüş 800 rpm: ilk denemede
+        //    1600 rpm + 0,55 pay topspin'den yüksek sekiyordu; "öne-yukarı fırlayan" top topspin'in imzası kalsın.
+        //  • Drop sekmesi sertte ~1,1 m çıkıyor (gerçekte diz–bel): arka çizgiden fileyi geçmek için kavis gerekiyor ve modelde
+        //    düşey geri sekme dönüşten bağımsız. Ölme yataydan okunur: sekme sonrası 2–4 m/s, ikinci sekme ~2 m içinde.
+        // Donma (Birdie Match 473–477, 2026-10/11): smaç 80 ms, sert vuruş 25–30 ms "tok temas"; ötekiler akışı bozmasın diye 0.
+        public static readonly VurusParam[] P = {
+            new VurusParam(25f,   800f, .70f, .50f, 0f,   .70f, 0f),     // Guvenli
+            new VurusParam(29f,  3200f, .84f, .45f, 0f,   1.0f, .02f),   // Topspin
+            new VurusParam(37f,   700f, .88f, .15f, 0f,   1.45f, .03f),  // Sert
+            new VurusParam(26f, -2400f, .72f, .20f, 0f,   .90f, 0f),     // Slice
+            new VurusParam(0f,  -3000f, .18f, .22f, .36f, 1.1f, 0f),     // Kisa (drop)
+            new VurusParam(0f,   2200f, .88f, 1.5f, .85f, 1.1f, 0f),     // Lob
+            new VurusParam(21f,  -900f, .66f, .20f, 0f,   .80f, .015f),  // Vole
+            new VurusParam(40f,   400f, .62f, .12f, 0f,   1.1f, .08f),   // Smac
+        };
+
+        // Oyuncuya görünen kısa ad (HUD etiketi). Türkçe sporda yerleşik adlar: slice, drop, lob İngilizce kalır.
+        static readonly string[] AD = { "Güvenli", "Topspin", "Sert", "Slice", "Drop", "Lob", "Vole", "Smaç", "Servis" };
+        public static string Ad(Vurus v) { int i = (int)v; return i >= 0 && i < AD.Length ? AD[i] : ""; }
+
+        // ---------- hareket → tür ----------
+        // Birim (2026-12-10): iOS noktası (pt, 1/163 inç) ve pt/ms. Önceki "referans piksel" (ekran yüksekliği 640) cihaz
+        // boyuna bağlıydı: iPad'de aynı parmak hareketi daha kısa sayılıyordu. Nokta parmağın gerçek yoluna yakındır
+        // (iPhone 15: 852 pt, eski 1 birim ≈ 1,33 pt; eşikler bu oranla taşındı). Game/Girdi.cs pt üretir.
+        // Sıra önemlidir, ilk tutan kazanır:
+        //   1. dokunma (Girdi: yol < 20 pt)                         → Güvenli
+        //   2. kısa ve yavaş (yol < KISA_YOL, hız < KISA_HIZ)        → Drop (her yöne; yön yine nişan)
+        //   3. aşağı baskın (dy > SLICE_DY, dy > |dx|·0,7)           → Slice
+        //   4. yukarı uzun ve yavaş (−dy > LOB_DY, hız < LOB_HIZ)    → Lob
+        //   5. çok hızlı (hız > SERT_HIZ)                            → Sert (düz)
+        //   6. geri kalan her kaydırma                               → Topspin
+        // Bağlam (Sec): top havadaysa (sekmeden) vole; yüksekse (z > SMAC_Z) smaç. Sekmiş ama çok yüksek top (z > SMAC_Z_SEKME)
+        // hızlı kaydırmayla smaç (yüksek sekmeye smaç). Fileye yakın drop ve lob bilinçli seçimdir: drop vole / lob vole kalır.
+        // Kademeye göre bağışlayıcılık (2026-12-10): Yardımlı'da riskli Sert daha zor tetiklenir, drop penceresi geniş;
+        // Pro'da tersine (ince ayar ödüllendirilir). Sıra: Yardımlı, Yarı, Pro.
+        public static readonly float[] KISA_YOL = { 80f, 70f, 60f }, KISA_HIZ = { .70f, .60f, .50f }, SERT_HIZ = { 2.4f, 2.1f, 1.9f };
+        public const float SLICE_DY = 30f, SLICE_ORAN = .7f, LOB_DY = 70f, LOB_HIZ = .75f;
+        public const float SMAC_Z = 1.9f, SMAC_Z_SEKME = 2.25f, SMAC_HIZ = 1.0f;
+
+        public static Vurus Hareket(SwipeInput s, Kip kip)
+        {
+            int k = (int)kip;
+            if (s.tap) return Vurus.Guvenli;
+            if (s.dist < KISA_YOL[k] && s.speed < KISA_HIZ[k]) return Vurus.Kisa;
+            if (s.dy > SLICE_DY && s.dy > Math.Abs(s.dx) * SLICE_ORAN) return Vurus.Slice;
+            if (-s.dy > LOB_DY && s.speed < LOB_HIZ) return Vurus.Lob;
+            return s.speed > SERT_HIZ[k] ? Vurus.Sert : Vurus.Topspin;
+        }
+
+        // Hareket + topun durumu (havada mı, yükseklik) → vurulacak tür. sekme 0 = top sekmeden karşılanıyor (vole bölgesi).
+        public static Vurus Sec(SwipeInput s, Kip kip, int sekme, float z)
+        {
+            Vurus h = Hareket(s, kip);
+            if (sekme == 0)
+            {
+                if (h == Vurus.Kisa || h == Vurus.Lob) return h;   // drop vole, lob vole: oyuncu bilerek istedi
+                return z > SMAC_Z && !s.tap ? Vurus.Smac : Vurus.Vole;
+            }
+            if (z > SMAC_Z_SEKME && !s.tap && s.speed >= SMAC_HIZ && (h == Vurus.Topspin || h == Vurus.Sert)) return Vurus.Smac;
+            return h;
+        }
+
+        // Görünüm ipucu: dönüşe göre iz tonu −1 (geri dönüş) .. +1 (topspin). rpm ölçeği 3000.
+        public static float DonusTon(float rpm) { float u = rpm / 3000f; return u < -1f ? -1f : u > 1f ? 1f : u; }
+    }
+}
