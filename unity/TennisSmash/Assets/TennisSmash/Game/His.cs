@@ -84,7 +84,12 @@ namespace TennisSmash.Game
                 var e = M.ev[i]; bool ben = e.taraf == 0; var p = Kit.W(e.x, e.y, e.z);
                 switch (e.tip)
                 {
-                    case Ev.Vurus: VurusCal(e, ben, p); break;
+                    case Ev.Vurus:
+                        VurusCal(e, ben, p);
+                        // Erken / Geç (2026-12-10, yasin: "tam ne zaman vurmalıyım oyuncu bunu anlayabilmeli"): zamanlama cezası
+                        // başladığında (|fark| > ZAMAN_KOTU) yön yazıyla söylenir; oyuncu bir sonraki vuruşta neyi düzelteceğini bilir.
+                        if (ben && !e.mukemmel && !float.IsNaN(e.zamanlama) && Mathf.Abs(e.zamanlama) > Match.ZAMAN_KOTU) Etiket(e.vurus, false, e.zamanlama < 0f ? "Erken" : "Geç");
+                        break;
                     case Ev.Servis: Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
                     case Ev.Sekme: Sekme(e); break;
                     case Ev.File: Cal(cFile, .9f, 1f); titresim.Titret(Tit.Orta); if (kort != null) kort.Salla(hareketAzalt ? .25f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
@@ -132,11 +137,13 @@ namespace TennisSmash.Game
         void Flas(float guc) { flasGuc = Mathf.Max(flasGuc * (flasT / FLAS_SURE), hareketAzalt ? Mathf.Min(guc, FLAS_AZALT) : guc); flasT = FLAS_SURE; }
 
         // Tür etiketi (yalnız benim vuruşum, güvenli hariç). Metinler sabit dizgeler (VurusTablo.Ad): ayırma yok.
-        void Etiket(Core.Vurus v, bool muk)
+        static readonly Color MUK_RENK = new Color(1f, .847f, .29f), NOT_RENK = new Color(.96f, .945f, .906f);
+        void Etiket(Core.Vurus v, bool muk, string not = null)
         {
-            if (v == Core.Vurus.Guvenli && !muk) return;
+            if (v == Core.Vurus.Guvenli && !muk && not == null) return;
             if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
-            etiketAd.text = VurusTablo.Ad(v); etiketMuk.style.display = muk ? DisplayStyle.Flex : DisplayStyle.None;
+            etiketAd.text = VurusTablo.Ad(v); etiketMuk.text = muk ? "Mükemmel" : not; etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
+            etiketMuk.style.display = muk || not != null ? DisplayStyle.Flex : DisplayStyle.None;
             etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
         }
         void EtiketKur()
