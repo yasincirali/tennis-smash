@@ -116,6 +116,8 @@ namespace TennisSmash.Game
             if (rakipYazi != null) rakipYazi.text = ad;
         }
         public void Duyuru(string s) { duyuru = s; }
+        // Menü açıkken HUD gizlenir (2026-12-10): belge kapatılmaz (kök yeniden kurulurdu), yalnız görünürlük.
+        public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
         public void Vurgu() { vurguT = .25f; }
 
         public void Sync(Match M)

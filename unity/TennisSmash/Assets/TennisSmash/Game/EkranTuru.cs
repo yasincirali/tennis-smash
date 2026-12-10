@@ -63,7 +63,19 @@ namespace TennisSmash.Game
             yield return Bekle(.5f); yield return Cek("00_acilis_perdesi_top_donmus");
             Screen.SetResolution(768, 1024, false); yield return Bekle(1f); yield return Cek("00_acilis_perdesi_ipad");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            servisBekle = true; root.AcilisKapat(); yield return Bekle(.6f); yield return Cek("01_acilis");
+            // Menü (2026-12-10): tur kalıcı kaydı bozmasın diye geçici durumla koşar; önce ana ekran karesi, sonra maça girilir.
+            Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.kademe[0] = 3; Kayit.I.kademe[1] = 2; Kayit.I.kademe[3] = 2; Kayit.sahip[2] = true;
+            servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
+            root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
+            root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
+            root.Men.TurAc(false, 2, 12); yield return Bekle(.5f); yield return Cek("42b_oyuncum_raket");
+            root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43_oyuncum_yetenek");
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.TurAc(true, 0, -1); yield return Bekle(.4f); yield return Cek("43b_yetenek_320");
+            root.Men.TurAc(false, 0, 1); yield return Bekle(.4f); yield return Cek("42c_onizleme_320");
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); Kayit.I.Uygula(ref od, 20261210); root.Men.OdulGoster(od, "6 – 4"); yield return Bekle(.5f); yield return Cek("44_mac_sonu_odul"); }
+            root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
+            root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);
             yield return KamCek("01b_kamera_servis"); servisBekle = false;
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVurus == Vurus.Servis, 20); yield return Cek("02_servis");
