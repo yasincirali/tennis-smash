@@ -40,6 +40,7 @@ namespace TennisSmash.Core
         public string klip = "idle_ready"; public float klipT; public bool bh;
         public float prepT = float.NaN;           // temasa kalan süre (sn); NaN = hazırlık yok
         public float toparT, thx, thy;            // vuruş sonrası yerinde kalma süresi ve ertelenen toparlanma hedefi
+        public float px, py, gx, gy;              // önceki Tik konumu ve görünüm konumu (Match.Update ara değerler)
         public float Surat { get { return (float)Math.Sqrt(vx * vx + vy * vy); } }
     }
 
@@ -86,8 +87,15 @@ namespace TennisSmash.Core
         public const float YUKSELIS_TABAN = .55f, YUKSELIS_KALITE = 1.3f, RAKIP_ERISIM = .8f, IVME = 11f;
         public const float SERVIS_Z = 2.7f, ARA_SURE = 1.15f, HATA_SURE = .8f, TAMPON = .3f;
         // Ağır çekim penceresi (Birdie Pencereler(): hız tek karede inmez, ~0,12 sn'de iner, ~0,15 sn'de çıkar).
-        public const float PENCERE_ON = .30f, PENCERE_IN = .12f, PENCERE_OUT = .15f;
-        static readonly float[] PENCERE_TABAN = { .45f, .55f, .7f };   // Yardımlı, Yarı, Pro
+        // 2026-12-10 akşam (yasin TestFlight 2: "top mekaniği gerçekçi değil, zeminle etkileşimi, yerçekimi ... sorunlu"):
+        // fizik ölçümleri gerçek sayılarda (FizikOlc), ama her gelen topta saat 0,45'e iniyor ve 0,30 maç sn sürüyordu. Göz
+        // düşüşü hızın karesiyle okur: 0,45 hızda yerçekimi 9,81 × 0,45² ≈ 2 m/s² görünür, top sekmeden sonra "ay yüzeyinde"
+        // gibi süzülür; sekmenin tepesi ve inişi tam bu pencereye denk gelir. Taban yükseltildi (görünen yerçekimi Yardımlı
+        // %20 → %46, Yarı %30 → %58, Pro %49 → %74) ve pencere kısaltıldı (0,30 → 0,20 maç sn): ağır çekim
+        // artık temasın hemen önündeki kısa vurgudur, sekmenin tamamını kaplamaz. Zamanlama pencereleri maç saatiyle aynı
+        // kaldı; gerçek sürede Yardımlı ±0,16 → ±0,10 sn (insan tepki dağılımı σ ~0,06 sn ile hâlâ çoğunluk içeride).
+        public const float PENCERE_ON = .20f, PENCERE_IN = .10f, PENCERE_OUT = .12f;
+        public static readonly float[] PENCERE_TABAN = { .68f, .76f, .86f };   // Yardımlı, Yarı, Pro
         static readonly float[] KIP_SAPMA = { .7f, .85f, 1f };
         // Benim erişimim kademeye göre (2026-12-10): zamanlama ödülü gelince geç kalan parmak topu kaçırmaya başladı (bot
         // ölçümü: 0,1 maç sn'den geç kalkan parmakların yarısı ıska). Yardımlı'da top gövdeyi biraz geçmiş olsa da uzanarak
@@ -123,6 +131,11 @@ namespace TennisSmash.Core
         // geçerli, bunlar kalıcı). Donma > 0 iken maç saati durur (hit-stop): kamera bunu "darbe anı" olarak okuyabilir.
         public GameEvent sonVurusEv, sonSekmeEv;
         public float Donma { get { return donma; } }
+        // Görünüm konumu (2026-12-10 akşam): Tik 1/240 sn, kare 1/60 sn. Ağır çekimde kare başına 1,8–3 Tik düşer; görünüm
+        // doğrudan b.x okuyunca top bir karede 2, ötekinde 3 adım ilerliyor, hız %30–50 dalgalanıyordu (ağır çekimde titrek
+        // top; takılma kuralı). Görünüm artık son iki Tik arasında birikim oranıyla ara değer okur: top (gbx, gby, gbz) ve
+        // oyuncular (Athlete.gx, gy). Kurallar ve tahmin b.x'i kullanmaya devam eder; bu yalnız çizim konumudur.
+        public float gbx, gby, gbz; float pbx, pby, pbz;
         public bool hitStopKapali;
         public readonly GameEvent[] ev = new GameEvent[32]; public int evN;
         // İstatistik (maç sonu özeti ve BotMac)
@@ -136,6 +149,7 @@ namespace TennisSmash.Core
             o = opt ?? new MatchOptions(); stil = o.stil ?? new Style(); zemin = o.zemin ?? Surface.Sert; rng = new Random(seed);
             skor.Sifirla(o.skor ?? new SkorAyar { ciftler = false }, o.ilkServis);
             op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
+            me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
             ServisKur();
         }
 
@@ -266,13 +280,13 @@ namespace TennisSmash.Core
 
         void BenVur(SwipeInput sw, float uzak, bool bh)
         {
-            Vurus tip = VurusTablo.Sec(sw, o.kip, sekme, b.z);
+            Vurus tip = VurusTablo.Sec(sw, o.kip, sekme, b.z); float g = VurusTablo.Guc(sw, o.kip, tip);
             // Nişan payı 53 pt (2026-12-10; eski 40 referans piksel × 1,33): kısa drop/aşağı slice da yön versin ama tam yana
             // gitmesin. Dokunma: karşı köşeye yarım açı (güvenli çapraz).
             float nisan = sw.tap ? (me.x < Court.MID ? .35f : -.35f) : Clamp(sw.dx / Math.Max(53f, Math.Abs(sw.dy)), -1.2f, 1.2f);
             float tx = Clamp(Court.MID + nisan * (Court.MID - .5f), .35f, Court.CW - .35f);
             float zaman = gelenTaraf == 0 && gelen.gecerli ? tamponT - gelen.t : float.NaN;
-            tamponT = -9f; Vur(0, tip, tx, Kalite(0, uzak), bh, zaman);
+            tamponT = -9f; Vur(0, tip, tx, Kalite(0, uzak), bh, zaman, g);
         }
 
         // Vuruş kalitesi 0..1: temas noktasına uzaklık, yükseklik ve koşarken vurma. Hata ve hız buna bağlanır.
@@ -286,7 +300,8 @@ namespace TennisSmash.Core
             return Clamp(q, .1f, 1f);
         }
 
-        void Vur(int taraf, Vurus tip, float tx, float q, bool bh, float zaman = float.NaN)
+        // guc: −1..+1, kaydırma hızının tür içindeki yeri (VurusTablo.Guc); rakipte 0.
+        void Vur(int taraf, Vurus tip, float tx, float q, bool bh, float zaman = float.NaN, float guc = 0f)
         {
             Athlete a = A(taraf); VurusParam T = VurusTablo.P[(int)tip]; bool havada = sekme == 0;
             // Zamanlama (yalnız benim vuruşum; rakip planlı temas anında vurur): ödül ve nazik ceza, sabitler yukarıda.
@@ -298,7 +313,8 @@ namespace TennisSmash.Core
                 else if (az > ZAMAN_KOTU) q = Math.Max(.1f, q - Math.Min(ZAMAN_CEZA_MAX, (az - ZAMAN_KOTU) * ZAMAN_CEZA));
             }
             else if (taraf == 1 && q > .92f) muk = true;   // rakibin kusursuz teması (görünüm: halka); ödül yok, q zaten yüksek
-            float yon = taraf == 0 ? -1f : 1f, ty = Court.NET + yon * T.derin * (Court.NET - .6f);
+            float yon = taraf == 0 ? -1f : 1f, ty = Court.NET + yon * Math.Min(Math.Max(T.derin, VurusTablo.DERIN_MAX), T.derin + VurusTablo.GUC_DERIN * guc) * (Court.NET - .6f);
+            sapK *= 1f + VurusTablo.GUC_SAPMA * Math.Max(0f, guc); hizK *= 1f + VurusTablo.GUC_HIZ * guc;
             float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * (taraf == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
             tx += Gauss() * sig; ty += Gauss() * sig * .5f;
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
@@ -437,8 +453,25 @@ namespace TennisSmash.Core
             float hedef = pencere ? PENCERE_TABAN[(int)o.kip] : 1f, hizK = (1f - PENCERE_TABAN[(int)o.kip]) / (hedef < zamanK ? PENCERE_IN : PENCERE_OUT) * dt;
             zamanK = hedef < zamanK ? Math.Max(hedef, zamanK - hizK) : Math.Min(hedef, zamanK + hizK);
             birikim += gd * zamanK;
-            while (birikim >= Ball.DT && faz != Faz.Bitti) { birikim -= Ball.DT; Tik(Ball.DT); }
+            while (birikim >= Ball.DT && faz != Faz.Bitti)
+            {
+                birikim -= Ball.DT; pbx = b.x; pby = b.y; pbz = b.z; me.px = me.x; me.py = me.y; op.px = op.x; op.py = op.y;
+                Tik(Ball.DT);
+            }
+            Gorunum(birikim / Ball.DT);
             dokundu = false;
+        }
+
+        // Ara değer: u = birikmiş kesir (0..1); çizim son iki Tik arasında, yani en çok bir Tik (4 ms) geriden gelir. İleriye
+        // uzatma (b + d·u) seçilmedi: sekme karesinde top zeminin altına taşardı. Konum bir Tik'te 2 m'den fazla sıçradıysa (servis kurulumu: top
+        // ele, oyuncu yerine alınır) ara değer alınmaz, yoksa top bir kare boyunca kortu boydan boya uçar görünürdü.
+        void Gorunum(float u)
+        {
+            float dx = b.x - pbx, dy = b.y - pby, dz = b.z - pbz;
+            if (dx * dx + dy * dy + dz * dz > 4f) { gbx = b.x; gby = b.y; gbz = b.z; }
+            else { gbx = pbx + dx * u; gby = pby + dy * u; gbz = pbz + dz * u; }
+            me.gx = me.px + (me.x - me.px) * u; me.gy = me.py + (me.y - me.py) * u;
+            op.gx = op.px + (op.x - op.px) * u; op.gy = op.py + (op.y - op.py) * u;
         }
 
         void Tik(float dt)

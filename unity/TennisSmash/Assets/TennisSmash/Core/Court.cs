@@ -34,7 +34,11 @@ namespace TennisSmash.Core
         // Çizgi içeridir (Kural 1, çizgiler kortun parçası): top merkezinin çizginin dış kenarında ya da içinde olması.
         // Gerçekte topun temas izi çizgiye değerse içeridir, yani merkez birkaç cm dışarıda da "in" olabilir; merkez
         // kuralı bunu birkaç cm sıkı tutar (2026-12-08, okunur ve görünümdeki gölge noktasıyla aynı karar).
-        public static bool Out(float x, float y) { return x < 0f || x > CW || y < 0f || y > L; }
+        // 2026-12-10 (yasin: "sporların kuralları uygulanmalı"): merkez kuralı çizgiyi sıyıran topu aut sayıyordu. Kural 12:
+        // topun bir parçası çizgiye değdiyse top içeridir. Sıkışmış topun temas izi yarıçapı ~R (33,5 mm; hızlı topta daha
+        // geniş, yaklaşık): merkez çizginin dış kenarından CIZGI kadar dışarıdayken de iz çizgiye değer.
+        public const float CIZGI = Ball.R;
+        public static bool Out(float x, float y) { return x < -CIZGI || x > CW + CIZGI || y < -CIZGI || y > L + CIZGI; }
 
         // Servis karesi (2026-12-08). serverNear: servisi atan y≈L tarafında (ben), kare karşı tarafta y ∈ [NET−6,40, NET].
         // deuce: servisi atanın SAĞ yarısından atılır, top çapraz karşıdaki kareye gider (karşılayanın sağ yarısı).
@@ -43,13 +47,13 @@ namespace TennisSmash.Core
         //  • Ben (y≈L): sağım x > MID. Deuce'ta x > MID'den atarım, hedef kare x ∈ [0, MID]. Avantajda hedef x ∈ [MID, CW].
         //  • Rakip (y≈0, bana bakıyor): sağı x < MID. Deuce'ta hedef kare benim tarafımda y ∈ [NET, NET+6,40], x ∈ [MID, CW];
         //    avantajda x ∈ [0, MID].
-        // Çizgiler dahil (merkez kuralı Out ile aynı).
+        // Çizgiler dahil, temas izi payıyla (CIZGI; Out ile aynı kural).
         public static bool InServiceBox(float x, float y, bool serverNear, bool deuce)
         {
             bool sagYari = serverNear ? !deuce : deuce;   // hedef kare x ∈ [MID, CW] mi
-            if (serverNear) { if (y < NET - SERVIS || y > NET) return false; }
-            else { if (y < NET || y > NET + SERVIS) return false; }
-            return sagYari ? (x >= MID && x <= CW) : (x >= 0f && x <= MID);
+            if (serverNear) { if (y < NET - SERVIS - CIZGI || y > NET) return false; }
+            else { if (y < NET || y > NET + SERVIS + CIZGI) return false; }
+            return sagYari ? (x >= MID - CIZGI && x <= CW + CIZGI) : (x >= -CIZGI && x <= MID + CIZGI);
         }
 
         // File teması (2026-12-08). pay = top ALT yüzeyinin bant üstünden yüksekliği (merkez − NetLimit − R); pay ≥ 0

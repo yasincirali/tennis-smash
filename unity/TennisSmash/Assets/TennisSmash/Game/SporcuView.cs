@@ -257,8 +257,8 @@ namespace TennisSmash.Game
         void AyakIsi(Athlete a, float dt)
         {
             if (dt <= 0f) return;
-            if (ilk) { px = a.x; py = a.y; ilk = false; }
-            float dx = a.x - px, dy = a.y - py; px = a.x; py = a.y;
+            if (ilk) { px = a.gx; py = a.gy; ilk = false; }
+            float dx = a.gx - px, dy = a.gy - py; px = a.gx; py = a.gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
             var dL3 = Quaternion.Euler(0, -yaw0, 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = fileye
             var d = new Vector2(dL3.x, dL3.z);
             if (d.magnitude > ISINLA * dt) { d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
@@ -341,7 +341,7 @@ namespace TennisSmash.Game
             hop += (hedefHop - hop) * (1f - Mathf.Exp(-30f * dt));
             var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(8f, sur * 1.6f) : Vector3.zero;
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-7f * dt));
-            transform.localPosition = Kit.W(a.x, a.y, 0) + new Vector3(0, hop, 0);
+            transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
         }

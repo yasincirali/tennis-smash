@@ -128,7 +128,7 @@ namespace TennisSmash.Game
             var vW = new Vector3(a.vx, 0, -a.vy); float sur = vW.magnitude;
             var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(12f, sur * 2.5f) : Vector3.zero;
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-K_EGIL * dt));
-            transform.localPosition = Kit.W(a.x, a.y, 0) + new Vector3(0, hop, 0);
+            transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
         }
