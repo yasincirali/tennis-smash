@@ -74,6 +74,7 @@ namespace TennisSmash.Game
             root.Men.TurAc(false, 0, 1); yield return Bekle(.4f); yield return Cek("42c_onizleme_320");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); Kayit.I.Uygula(ref od, 20261210); root.Men.OdulGoster(od, "6 – 4"); yield return Bekle(.5f); yield return Cek("44_mac_sonu_odul"); }
+            root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);
@@ -89,6 +90,11 @@ namespace TennisSmash.Game
             // Zamanlama halkası (2026-12-10): oyun kamerasından kapanırken ve Mükemmel penceresinde.
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .3f, 60); yield return Cek("07a_zaman_halkasi");
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .04f, 60); yield return Cek("07a2_zaman_tam");
+            // Birebir savurma (2026-12-11): top erişimde değilken kaydırınca oyuncu o an savurur (boş savurma karesi, yakın kamera).
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && !root.Mac.HitWindow() && root.Mac.BenKalan < .5f && root.Mac.BenKalan > .34f, 90);
+            root.Mac.SwipeShot(new SwipeInput { dx = 20, dy = -146, speed = 1.4f, dist = 200, ms = 160 }); yakin = 0; yield return null; yield return null; yield return null; yield return null;
+            rap.AppendLine("bos_savurma savur=" + root.Mac.me.savur + " klip=" + root.Mac.me.klip + " klipT=" + root.Mac.me.klipT.ToString("0.000"));
+            yield return Cek("07d_bos_savurma"); yakin = -1;
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && Mathf.Abs(root.Kam.Yan) > Kamera.KUTU_YAN * root.Kam.Olcek * .6f, 60); yield return KamCek("07b_kamera_ralli_yanal");
             // Sert vuruş ya da smaç: bot %25 hızlı kaydırır (Sert); smaç bot için nadir. Darbe tepesi ~3–4 kare sonra.
             float d0 = root.Kam.SonDarbeT;

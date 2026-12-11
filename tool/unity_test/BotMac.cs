@@ -321,6 +321,36 @@ public static class BotMac
             Kontrol("Tüm yetenekler güçlendirir ama garanti etmez (+%10 ile +%40)", w5 - w1 >= GN * .10 && w5 - w1 <= GN * .40 && w5 < GN, "kademe 1: " + w1 + "/" + GN + ", kademe 5: " + w5 + "/" + GN);
         }
 
+        // 7) Birebir savurma (2026-12-11, yasin: "swipe hareketlerimin birebir anında gecikme olmadan oyuncunun yapabilmesi"):
+        //    erişim dışındayken kaydırmak o an boş savurma başlatır (Ev.Savur); Yardımlı'da top 0,3 sn içinde gelirse aynı
+        //    savurma karşılar ve klip baştan başlamaz; Pro'da 0,12 sn'lik pencere dışındaki erken savurma boşa gider.
+        {
+            Func<Kip, int, int[]> dene = (kp, seed) =>
+            {
+                var M = new Match(seed, new MatchOptions { kip = kp, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                int savurEv = 0, vurdu = 0, klipSurdu = 0, kapandi = 0; bool atildi = false; float atT = 0f;
+                for (int kare = 0; kare < 60 * 120 && M.faz != Faz.Bitti; kare++)
+                {
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 });
+                    float k = M.BenKalan;
+                    if (!atildi && M.faz == Faz.Ralli && M.sonVuran == 1 && M.gelenTaraf == 0 && M.gelen.gecerli && M.gelen.yetisir && !M.HitWindow() && k > .2f && k < .26f)
+                    { M.SwipeShot(new SwipeInput { dx = 20, dy = -146, speed = 1.4f, dist = 200, ms = 160 }); atildi = true; atT = M.t; if (M.me.savur) savurEv |= 2; }
+                    else if (!atildi && M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow()) M.SwipeShot(new SwipeInput { dx = 20, dy = -146, speed = 1.4f, dist = 200, ms = 160 });
+                    M.Update(1f / 60f);
+                    if (atildi)
+                    {
+                        for (int i = 0; i < M.evN; i++) { if (M.ev[i].tip == Ev.Savur) savurEv |= 1; if ((M.ev[i].tip == Ev.Vurus) && M.ev[i].taraf == 0) { vurdu = 1; if (M.me.klipT > .1f) klipSurdu = 1; } }
+                        if (M.t - atT > .7f) { kapandi = M.me.savur ? 0 : 1; break; }
+                    }
+                }
+                return new[] { atildi ? 1 : 0, savurEv, vurdu, klipSurdu, kapandi };
+            };
+            int[] y = null, pr = null; for (int sd = 5000; sd < 5040 && (y == null || y[0] == 0); sd++) y = dene(Kip.Yardimli, sd); for (int sd = 5000; sd < 5040 && (pr == null || pr[0] == 0); sd++) pr = dene(Kip.Pro, sd);
+            Kontrol("Erken kaydırma o an boş savurma başlatır (olay + durum)", y[0] == 1 && y[1] == 3 && pr[0] == 1 && pr[1] == 3, "yardımlı " + y[1] + ", pro " + pr[1]);
+            Kontrol("Yardımlı: boş savurma 0,3 sn içinde gelen topu karşılar, klip baştan başlamaz", y[2] == 1 && y[3] == 1, "vurdu " + y[2] + ", klip sürdü " + y[3]);
+            Kontrol("Pro: 0,2 sn erken savurma boşa gider ve savurma durumu kapanır", pr[2] == 0 && pr[4] == 1, "vurdu " + pr[2] + ", kapandı " + pr[4]);
+        }
+
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);
         Kontrol("Aynı tohum aynı maç", a1.skor == a2.skor && a1.M.sayiAdet == a2.M.sayiAdet && a1.M.t == a2.M.t, a1.skor + " / " + a2.skor + ", " + a1.M.sayiAdet + " sayı");

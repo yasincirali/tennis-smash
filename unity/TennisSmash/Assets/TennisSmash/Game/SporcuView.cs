@@ -320,7 +320,7 @@ namespace TennisSmash.Game
                 if (trofi && durum.TryGetValue("serve_flat", out st)) t = klip["serve_flat"].hold * POZ_SN;
                 else if (durum.TryGetValue("serve_setup", out st)) t = zaman % Mathf.Max(.1f, st.length);
             }
-            else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf)
+            else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf && !a.savur)
             {   // hazırlık: birim dönüşten oynar, geri çekiş pozunda bekler, temasa prepT kala savurur.
                 // 2026-12-10 (kayma): eskiden doğrudan bekleme karesine (geri çekiş) 0,12 sn karışımla atlıyordu; hazır duruştan geri
                 // çekişe ayak değişimi (forehand yükleme adımı, backhand'de sağ ayağın öne adımı ~25 cm) karışımda yerde kayıyordu.
@@ -329,7 +329,13 @@ namespace TennisSmash.Game
                 if (durum.TryGetValue(ad, out st))
                 {
                     hazirlik = true; var c = klip[ad]; if (!ReferenceEquals(st, hazirSt)) { hazirSt = st; hazirT = 0f; } else hazirT += dt;
-                    float temas = c.hitK * POZ_SN; t = Mathf.Clamp(Mathf.Max(Mathf.Min(hazirT, c.hold * POZ_SN), temas - a.prepT), 0f, temas);
+                    // Birebir savurma (2026-12-11, yasin: "swipe hareketlerimin birebir anında ... oyuncunun yapabilmesi"): benim oyuncum
+                    // geri çekişte BEKLER, ileri savurmayı yalnız parmağım başlatır (Core Vur ya da boş savurma → aşağıdaki bitiriş
+                    // dalı temas karesinden oynar). Eskiden ileri savurma tahmini temas saatine göre kendiliğinden başlıyordu:
+                    // erken kaydırınca raket geride, geç kaydırınca raket çoktan önde oluyor, hareket parmağa ait hissettirmiyordu.
+                    // Rakip planlı temas anında vurduğu için onun savurması saatle akmaya devam eder.
+                    float temas = c.hitK * POZ_SN, bekle = Mathf.Min(hazirT, c.hold * POZ_SN);
+                    t = Mathf.Clamp(taraf == 0 ? bekle : Mathf.Max(bekle, temas - a.prepT), 0f, temas);
                 }
             }
             else if (k.Length > 0 && k != "serve_setup" && a.klipT < BITIR)

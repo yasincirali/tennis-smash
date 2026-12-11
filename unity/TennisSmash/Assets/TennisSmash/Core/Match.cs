@@ -16,7 +16,7 @@ namespace TennisSmash.Core
     public enum Faz { Servis, Ralli, Ara, Bitti }
     public enum Kip { Yardimli, YariYardimli, Pro }
     public enum Vurus { Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis }
-    public enum Ev { Vurus, Sekme, File, Bant, Servis, Hata, CiftHata, Let, Sayi, Oyun, Set, MacSonu, Split, Mukemmel, Ace, Yetisemedi, Disari }
+    public enum Ev { Vurus, Sekme, File, Bant, Servis, Hata, CiftHata, Let, Sayi, Oyun, Set, MacSonu, Split, Mukemmel, Ace, Yetisemedi, Disari, Savur }
 
     // Görünüme giden olay (değer tipi, sabit tampon: Update içinde tahsis yok).
     // Ek alanlar (2026-12-10, vuruş hissi): görünüm, kamera ve animasyon türü tahmin etmesin, Core söylesin.
@@ -39,6 +39,7 @@ namespace TennisSmash.Core
         public float hiz = 5.2f, tepkiT, split, manualT;
         public string klip = "idle_ready"; public float klipT; public bool bh;
         public float prepT = float.NaN;           // temasa kalan süre (sn); NaN = hazırlık yok
+        public bool savur;                        // boş savurma sürüyor (kaydırdım, top henüz erişimde değil): görünüm savurmayı hemen oynatır
         public float toparT, thx, thy;            // vuruş sonrası yerinde kalma süresi ve ertelenen toparlanma hedefi
         public float px, py, gx, gy;              // önceki Tik konumu ve görünüm konumu (Match.Update ara değerler)
         public float Surat { get { return (float)Math.Sqrt(vx * vx + vy * vy); } }
@@ -87,6 +88,9 @@ namespace TennisSmash.Core
         public const float BASKI_ESIK = 1.5f, BASKI_OLCEK = 2.6f, SAPMA_TABAN = 1.0f, SAPMA_KALITE = 1.8f;
         public const float YUKSELIS_TABAN = .55f, YUKSELIS_KALITE = 1.3f, RAKIP_ERISIM = .8f, IVME = 11f;
         public const float SERVIS_Z = 2.7f, ARA_SURE = 1.15f, HATA_SURE = .8f, TAMPON = .3f;
+        // Boş savurmanın topu hâlâ karşılayabildiği süre (maç sn). Yardımlı eski tamponla aynı (denge değişmesin); Yarı ve Pro'da
+        // savurma gerçekten "o an"dır.
+        public static readonly float[] SAVUR_PENCERE = { .3f, .2f, .12f };
         // Ağır çekim penceresi (Birdie Pencereler(): hız tek karede inmez, ~0,12 sn'de iner, ~0,15 sn'de çıkar).
         // 2026-12-10 akşam (yasin TestFlight 2: "top mekaniği gerçekçi değil, zeminle etkileşimi, yerçekimi ... sorunlu"):
         // fizik ölçümleri gerçek sayılarda (FizikOlc), ama her gelen topta saat 0,45'e iniyor ve 0,30 maç sn sürüyordu. Göz
@@ -143,7 +147,7 @@ namespace TennisSmash.Core
         public readonly int[] ace = new int[2], ciftHata = new int[2], kazanan = new int[2], hataSayi = new int[2];
         public int ilkServisAtilan, ilkServisIceri, enUzunRalli, sayiAdet, ralliToplam, mukemmelBen;
 
-        readonly Random rng; float birikim, vurusT, donma, yavasT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu;
+        readonly Random rng; float birikim, vurusT, donma, yavasT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu, savurOlay;
 
         public Match(int seed, MatchOptions opt)
         {
@@ -280,7 +284,19 @@ namespace TennisSmash.Core
             if (faz == Faz.Servis) return SwipeServe(sw);
             if (faz != Faz.Ralli || sonVuran == 0) return false;
             float u; bool bh;
-            tampon = sw; tamponT = t; return ErisimBilgi(0, out u, out bh);   // vuruş bir sonraki Tik'te (≤ 4 ms): olay sırası tek yerden
+            // Birebir savurma (2026-12-11, yasin: "swipe hareketlerimin birebir anında gecikme olmadan oyuncunun yapabilmesi"):
+            // kaydırma her zaman savurmadır. Top erişimdeyse bir sonraki Tik'te (≤ 4 ms) vurulur; değilse oyuncu yine o an
+            // savurur (boş savurma: klip + Ev.Savur, ses ve hafif titreşim) ve top SAVUR_PENCERE içinde erişime girerse
+            // aynı savurma topu karşılar. Eskiden erken kaydırma 0,3 sn sessizce bekliyor, oyuncu kıpırdamıyor, top sonra
+            // "kendiliğinden" vuruluyordu: parmakla oyuncu arasındaki bağ kopuyordu.
+            tampon = sw; tamponT = t; bool var = ErisimBilgi(0, out u, out bh);
+            if (!var && topCanli && sonVuran == 1)
+            {
+                bool sol = gelenTaraf == 0 && gelen.gecerli ? gelen.bh : (b.x - me.x) * Sag(0) < 0f;
+                me.savur = true; me.bh = sol; me.klipT = 0; me.klip = sw.dy > VurusTablo.SLICE_DY ? (sol ? "bh1_slice" : "fh_slice") : (sol ? "bh2_drive" : "fh_topspin");
+                savurOlay = true;   // olay bir sonraki Tik'te (Update olay tamponunu kare başında sıfırlar)
+            }
+            return var;
         }
 
         void BenVur(SwipeInput sw, float uzak, bool bh)
@@ -334,7 +350,7 @@ namespace TennisSmash.Core
             // sonucudur. Raket yüzü açısındaki küçük sapma dikey hıza eklenir; aynı sapma hem file hem uzun hatayı üretir.
             vz += Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * (taraf == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
-            sonVuran = taraf; sonVurus = tip; servis = false; sekme = 0; ralli++; vurusT = t; a.bh = bh; a.prepT = float.NaN; a.klipT = 0;
+            sonVuran = taraf; sonVurus = tip; servis = false; sekme = 0; ralli++; vurusT = t; a.bh = bh; a.prepT = float.NaN; if (!(a.savur && a.klipT < SAVUR_PENCERE[(int)o.kip])) a.klipT = 0; a.savur = false;   // süren boş savurma topu karşıladıysa klip baştan başlamaz (çift savurma olmasın)
             // Klip türü izler (2026-12-10, yasin: backhand slice ile iki el drive ayırt edilsin): slice/drop tek el kesme,
             // öteki yer vuruşları iki el drive; sekmeden drop/lob (drop vole, lob vole) vole klibi. Adlar atlet_clips.json'daki
             // set (docs/hareket_sartnamesi.md); yeni ad eklenmez.
@@ -384,7 +400,7 @@ namespace TennisSmash.Core
 
         void Kos(Athlete a, int taraf, float dt)
         {
-            if (a.tepkiT > 0) a.tepkiT -= dt; if (a.manualT > 0) a.manualT -= dt; if (a.split > 0) a.split -= dt * 3f; a.klipT += dt;
+            if (a.tepkiT > 0) a.tepkiT -= dt; if (a.manualT > 0) a.manualT -= dt; if (a.split > 0) a.split -= dt * 3f; a.klipT += dt; if (a.savur && a.klipT > .55f) a.savur = false;
             bool oto = taraf == 1 || o.kip != Kip.Pro;
             if (a.toparT > 0) { a.toparT -= dt; if (a.toparT <= 0 && a.manualT <= 0) { a.hx = a.thx; a.hy = a.thy; } }
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
@@ -504,7 +520,8 @@ namespace TennisSmash.Core
             if (faz != Faz.Ralli) return;
             float u; bool bh;
             // Benim tamponlu kaydırmam
-            if (tamponT > -1f) { if (t - tamponT > TAMPON) tamponT = -9f; else if (ErisimBilgi(0, out u, out bh)) BenVur(tampon, u, bh); }
+            if (savurOlay) { savurOlay = false; Emit(Ev.Savur, 0, me.x, me.y, 0); }
+            if (tamponT > -1f) { if (t - tamponT > SAVUR_PENCERE[(int)o.kip]) tamponT = -9f; else if (ErisimBilgi(0, out u, out bh)) BenVur(tampon, u, bh); }
             // Rakip: planlanan temas anında (ya da top uzaklaşmaya başladıysa) vurur
             if (faz == Faz.Ralli && gelenTaraf == 1 && gelen.gecerli && t >= gelen.t - dt && ErisimBilgi(1, out u, out bh) && u <= RAKIP_ERISIM) RakipVur(u, bh);
             // Güvenlik: sekip duran / çok uzun süren top

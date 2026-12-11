@@ -29,7 +29,8 @@ namespace TennisSmash.Game
             ben.Giy(Kit.Hex(Kayit.P[parca[(int)Kategori.Forma]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Sort]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Raket]].renk));
         }
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
-        string Siradaki() { return match.stil.ad + " · " + match.zemin.ad + " kort"; }
+        public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
+        string Siradaki() { menu.rakip = match.stil.ad; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return match.stil.ad + " · " + match.zemin.ad + " kort"; }
         void Oyna()
         {   // Yetenek menüde değişmiş olabilir: maç aynı kort ve rakiple, güncel kademelerle yeniden kurulur (kort yeniden kurulmaz).
             MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
@@ -67,7 +68,7 @@ namespace TennisSmash.Game
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
-            Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; Giydir(Kayit.giyili);
+            Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Kadrajla();
         }
 
