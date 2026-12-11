@@ -231,7 +231,9 @@
   "sade_sac__sac",
   "sade_sort__sort",
   "sade_taban__taban",
-  "sade_ten__ten"
+  "sade_tabanalt__tabanalt",
+  "sade_ten__ten",
+  "sade_yuz__yuz"
  ],
  "raket": {
   "kemik": "hand_r",
@@ -239,9 +241,9 @@
  },
  "hit": {},
  "bant": {
-  "dz": 0.0652,
-  "df": -0.0057,
-  "r": 0.0546
+  "dz": 0.1074,
+  "df": -0.0098,
+  "r": 0.0777
  },
  "boy": 0.9142
 }

@@ -26,7 +26,7 @@ namespace TennisSmash.Game
             var g = new GameObject(taraf == 0 ? "ben" : "rakip"); g.transform.SetParent(parent, false);
             var pv = g.AddComponent<PlayerView>(); pv.taraf = taraf; pv.yaw0 = taraf == 0 ? 0f : 180f;
             // Rig'li model varsa (Resources/karakter/atlet.fbx) o çizilir; yoksa ya da içe aktarım eksikse kutu sporcu kalır (2026-12-08).
-            pv.sporcu = SporcuView.Build(g, taraf, forma, taraf == 0 ? Kit.Hex("#14213D") : Kit.Hex("#F6F1E7"), taraf == 0 ? Kit.Hex("#E2703A") : Kit.Hex("#D7F23C"));
+            pv.sporcu = SporcuView.Build(g, taraf, forma, taraf == 0 ? Kit.Hex("#14213D") : Kit.Hex("#F6F1E7"), taraf == 0 ? Kit.Hex("#F6F1E7") : Kit.Hex("#D7F23C"));   // 2026-12-11 konsept karakter: oyuncumun bandı ve bileklikleri beyaz
             if (pv.sporcu != null) return pv;
             pv.govde = new GameObject("govde").transform; pv.govde.SetParent(g.transform, false);
             pv.bel = new GameObject("bel").transform; pv.bel.SetParent(pv.govde, false); pv.bel.localPosition = new Vector3(0, .95f, 0);
