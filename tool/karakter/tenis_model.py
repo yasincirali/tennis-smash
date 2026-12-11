@@ -8,7 +8,7 @@
 #   - ayakkabı dolgun, tabanında ince vurgu şeridi; çorap bileğin üstünde (BS_SADE_CORAP, tenis.py verir)
 #   - kol, bacak, omuz hafif dolgun (atletik siluet)
 # DEĞİŞMEYEN: iskelet (kemik adları, eklem yerleri, ölçü), klipler, boyanabilir parça etiketleri (forma, sort, taban, bant,
-# bilek; raket çerçevesi Unity'de). Yeni etiketler (goz, gozak, kas, agiz, tabanalt) Unity'de boyanmaz, FBX rengini korur.
+# bilek; raket çerçevesi Unity'de). Yeni etiketler (yuz, tabanalt) Unity'de boyanmaz, FBX rengini korur.
 # Koordinat: sade.py figürü 180° döndürüp ölçekler; burada kaynak (paket) metresiyle düşünülür: yüz -y, sağ kol -x, z yukarı.
 # K(x, y, z) kaynak noktasını sahne uzayına çevirir.
 import bpy, bmesh, math, os
@@ -210,3 +210,17 @@ def guncelle(s):
         vg = o.vertex_groups.new(name=kemik); vg.add(list(range(len(o.data.vertices))), 1, 'REPLACE')
         m = o.modifiers.new('a', 'ARMATURE'); m.object = ao; o.data.name = o.name; s.kalici.append(o)
     print('tenis_model: parçalar', sorted((o.name, o['tag'], len(o.data.vertices)) for o in s.kalici))
+
+    # ---- parça sayısını azalt (2026-12-11, ekran turu r19: kare hızı 29 → 18 fps, parça başına ayrı derili çizim). Burun ve
+    # kulak gövde ağına, iki bileklik tek ağa, yüz parçaları (göz akı, göz, kaş, ağız) dört malzemeli tek "yuz" ağına girer.
+    # Köşe grupları ada göre birleşir; boyanabilir etiketler değişmez.
+    def kat(hedef, digerleri, tag=None):
+        bpy.ops.object.select_all(action='DESELECT')
+        for o in digerleri: s.kalici.remove(o); o.select_set(True)
+        hedef.select_set(True); bpy.context.view_layer.objects.active = hedef; bpy.ops.object.join()
+        if tag: hedef['tag'] = tag; hedef.name = 'sade_' + tag; hedef.data.name = hedef.name
+    ad = lambda n: [o for o in s.kalici if o.name == n or o.name.startswith(n + '_')]
+    kat(ten, ad('sade_burun') + ad('sade_kulak'))
+    bl = ad('sade_bilek'); kat(bl[0], bl[1:])
+    kat(ad('sade_gozak')[0], ad('sade_goz') + ad('sade_kas') + ad('sade_agiz'), 'yuz')
+    print('tenis_model: birleşik parçalar', sorted((o.name, o['tag'], len(o.data.vertices), len(o.data.materials)) for o in s.kalici))
