@@ -74,6 +74,7 @@ namespace TennisSmash.Game
             root.Men.TurAc(false, 0, 1); yield return Bekle(.4f); yield return Cek("42c_onizleme_320");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); Kayit.I.Uygula(ref od, 20261210); root.Men.OdulGoster(od, "6 – 4"); yield return Bekle(.5f); yield return Cek("44_mac_sonu_odul"); }
+            root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);

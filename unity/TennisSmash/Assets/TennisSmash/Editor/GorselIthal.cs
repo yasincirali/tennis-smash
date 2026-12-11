@@ -11,6 +11,13 @@ namespace TennisSmash.EditorTools
         void OnPreprocessTexture()
         {
             bool simge = assetPath == CiBuild.Icon, acilis = assetPath.StartsWith("Assets/Resources/acilis/");
+            // Menü simgeleri ve eşya küçük resimleri (2026-12-11): alfa korunur, oran bozulmaz, küçültülerek çizildiği için mip açık.
+            if (assetPath.StartsWith("Assets/Resources/ui/") && assetPath.EndsWith(".png"))
+            {
+                var u = (TextureImporter)assetImporter; u.npotScale = TextureImporterNPOTScale.None; u.mipmapEnabled = true; u.sRGBTexture = true;
+                u.alphaSource = TextureImporterAlphaSource.FromInput; u.alphaIsTransparency = true; u.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+                u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ; return;
+            }
             if (!simge && !acilis) return;
             var t = (TextureImporter)assetImporter;
             t.npotScale = TextureImporterNPOTScale.None; t.mipmapEnabled = false; t.sRGBTexture = true;

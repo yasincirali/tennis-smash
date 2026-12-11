@@ -44,7 +44,7 @@ namespace TennisSmash.Game
         const int KAYNAK_N = 10, HALKA_N = 8, SR = 44100;
         public const float FLAS_SURE = .12f, FLAS_SMAC = .45f, FLAS_MUKEMMEL = .3f, FLAS_AZALT = .12f, ETIKET_SURE = .9f, RAKIP_SES = .7f;
         AudioSource[] kaynak; int kaynakSira;
-        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cSplit, cMukemmel, cAce, cKacti, cSavur;
+        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cSplit, cMukemmel, cAce, cKacti, cSavur, cTik;
         AudioClip cTopspin, cSert, cSlice, cDrop, cLob, cVole, cSmac, cSekmeToprak, cSekmeCim;
         AudioClip[] turSes; Tit[] turTit; Color[] turRenk;
 
@@ -166,6 +166,7 @@ namespace TennisSmash.Game
             etiketKuruldu = true;
         }
 
+        public void Tik() { if (cTik != null) Cal(cTik, .22f, 1f); titresim.Titret(Tit.Hafif); }
         void Cal(AudioClip c, float vol, float pitch)
         {
             var s = kaynak[kaynakSira]; kaynakSira = (kaynakSira + 1) % KAYNAK_N;
@@ -257,6 +258,7 @@ namespace TennisSmash.Game
                 return lp2 * Mathf.Exp(-30 * t) * 2.2f + Mathf.Sin(2 * Mathf.PI * 105 * t) * Mathf.Exp(-28 * t) * .7f + kum; });
             float lp3 = 0; cSekmeCim = Klip("sekme_cim", .14f, (t, r) => { lp3 += (Gurultu(r) - lp3) * .04f; return Mathf.Sin(2 * Mathf.PI * 120 * t) * Mathf.Exp(-35 * t) * .7f + lp3 * Mathf.Exp(-40 * t) * 1.6f; });
             float sv1 = 0; cSavur = Klip("savur", .16f, (t, r) => { float n = Gurultu(r); sv1 += (n - sv1) * (.08f + 1.6f * t); return sv1 * Mathf.Sin(Mathf.PI * t / .16f) * .9f; });   // raketin havayı kesmesi: süzülmüş gürültü, açılıp kapanan zarf
+            cTik = Klip("tik", .035f, (t, r) => Mathf.Sin(2 * Mathf.PI * 1500 * t) * Mathf.Exp(-110 * t));   // menü dokunuşu: kısa, tok
             cKacti = Klip("kacti", .25f, (t, r) => Mathf.Sin(2 * Mathf.PI * (300 - 400 * t) * t) * Mathf.Exp(-10 * t) * .5f);
         }
 
