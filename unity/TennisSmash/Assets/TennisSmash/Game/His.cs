@@ -44,7 +44,7 @@ namespace TennisSmash.Game
         const int KAYNAK_N = 10, HALKA_N = 8, SR = 44100;
         public const float FLAS_SURE = .12f, FLAS_SMAC = .45f, FLAS_MUKEMMEL = .3f, FLAS_AZALT = .12f, ETIKET_SURE = .9f, RAKIP_SES = .7f;
         AudioSource[] kaynak; int kaynakSira;
-        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cSplit, cMukemmel, cAce, cKacti;
+        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cSplit, cMukemmel, cAce, cKacti, cSavur;
         AudioClip cTopspin, cSert, cSlice, cDrop, cLob, cVole, cSmac, cSekmeToprak, cSekmeCim;
         AudioClip[] turSes; Tit[] turTit; Color[] turRenk;
 
@@ -104,6 +104,7 @@ namespace TennisSmash.Game
                         if (ben) { Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL); Etiket(e.vurus, true); }
                         else Halka(p, Kit.Hex("#ffd84a"), .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
+                    case Ev.Savur: Cal(cSavur, .35f, 1f); titresim.Titret(Tit.Hafif); break;   // boş savurma: hava sesi + hafif darbe (görsel: SporcuView savurması)
                     case Ev.Split: Cal(cSplit, ben ? .25f : .12f, ben ? 1f : .9f); if (ben) titresim.Titret(Tit.Hafif); break;   // görsel: PlayerView sıçraması
                     case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); break;
                     case Ev.Oyun: case Ev.Set: Cal(cOyun, .8f, e.tip == Ev.Set ? .85f : 1f); titresim.Titret(ben ? Tit.Basari : Tit.Orta); if (hud != null) hud.Vurgu(); if (ben) Sars(.06f); break;
@@ -255,6 +256,7 @@ namespace TennisSmash.Game
             float lp2 = 0; cSekmeToprak = Klip("sekme_toprak", .2f, (t, r) => { float n = Gurultu(r); lp2 += (n - lp2) * .05f; float kum = r.NextDouble() < .02 * Mathf.Exp(-12 * t) ? n * .6f : 0f;
                 return lp2 * Mathf.Exp(-30 * t) * 2.2f + Mathf.Sin(2 * Mathf.PI * 105 * t) * Mathf.Exp(-28 * t) * .7f + kum; });
             float lp3 = 0; cSekmeCim = Klip("sekme_cim", .14f, (t, r) => { lp3 += (Gurultu(r) - lp3) * .04f; return Mathf.Sin(2 * Mathf.PI * 120 * t) * Mathf.Exp(-35 * t) * .7f + lp3 * Mathf.Exp(-40 * t) * 1.6f; });
+            float sv1 = 0; cSavur = Klip("savur", .16f, (t, r) => { float n = Gurultu(r); sv1 += (n - sv1) * (.08f + 1.6f * t); return sv1 * Mathf.Sin(Mathf.PI * t / .16f) * .9f; });   // raketin havayı kesmesi: süzülmüş gürültü, açılıp kapanan zarf
             cKacti = Klip("kacti", .25f, (t, r) => Mathf.Sin(2 * Mathf.PI * (300 - 400 * t) * t) * Mathf.Exp(-10 * t) * .5f);
         }
 

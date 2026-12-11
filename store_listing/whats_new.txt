@@ -14,6 +14,8 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Kaydırdığın an oyuncu savurur. Top henüz gelmemişken kaydırırsan oyuncu yine o an boşa savurur, bir hava sesi ve hafif titreşim gelir. Oyuncu artık senden önce kendi kendine savurmuyor, raket geride bekliyor. Savurma parmağına ait hissettiriyor mu.
+- Hızlı kaydırmalarda vuruş parmağın kalkmasını beklemeden çıkar. Gecikme hissi kalktı mı, istemediğin bir vuruş çıkıyor mu (özellikle sert vuruş ve drop).
 - Top sana gelirken çevresinde bir halka belirir ve topa doğru kapanır. Halka topa kapandığı an parmağını bırak. Tam zamanında halka sarıya döner ve kalınlaşır. Ne zaman vuracağın artık anlaşılıyor mu, halka topu görmeyi zorlaştırıyor mu.
 - Erken ya da geç vurursan ekranda Erken ya da Geç yazar. Yazı doğru mu, işe yarıyor mu.
 - Açılıştan sonra ana ekran gelir. Oyna ile maça gir, maç bitince kazandığın deneyim ve top kalem kalem gösterilir. Sayılar anlaşılır mı.

@@ -13,6 +13,12 @@
 //  • ms: basıştan kalkışa süre (Core bilgi olarak taşır).
 // Kalkışta GameRoot match.SwipeShot(sw) çağırır (servis de oradan geçer). Pro kipinde elle koşu (RunTo) TODO: Birdie'de
 // sürükleme koşudur (GameRoot ~1061), tenis için hangi hareketin koşu, hangisinin vuruş olduğu tasarım kararı bekliyor.
+//  • Erken tanıma (2026-12-11, yasin: "swipe hareketlerimin birebir anında gecikme olmadan oyuncunun yapabilmesi"): vuruş artık
+//    parmağın kalkmasını beklemez. Hızlı bir kaydırma (pencere hızı ≥ ERKEN_HIZ) ERKEN_YOL'u geçip yavaşlamaya başladığı an
+//    (hız tepe değerinin ERKEN_DUSUS katına indi: savurmanın sonu) ya da ERKEN_UZUN yolu aştığı an tamamlanmış sayılır;
+//    parmak ekrandayken Birakti olur ve o dokunuşun kalkışı yok sayılır. Kazanç tipik bir kaydırmada 60–150 ms.
+//    Yavaş hareketler (drop, lob) ve dokunma bilerek kalkışı bekler: türleri yolun tamamından okunur. Tepe hız beklendiği için
+//    sert vuruş (hız eşiği) erken kesilip topspin sanılmaz.
 // Karede ayırma yok: örnekler sabit halka tamponda.
 using TennisSmash.Core;
 using UnityEngine;
@@ -22,9 +28,10 @@ namespace TennisSmash.Game
     public class Girdi
     {
         public const float PENCERE_MS = 90f, TAP_YOL = 20f, TAP_YOL_HIZLI = 28f, TAP_MS = 120f, DURMA_YOL = 8f, ORT_HIZ_K = .8f;
+        public const float ERKEN_YOL = 48f, ERKEN_HIZ = .9f, ERKEN_DUSUS = .85f, ERKEN_UZUN = 130f;
         const int N = 64;
         readonly Vector3[] iz = new Vector3[N]; int bas, say;   // (x pt, y pt, ms)
-        Vector2 p0; float t0; bool basili; int parmak = -1;
+        Vector2 p0; float t0, tepe; bool basili, atildi; int parmak = -1;
 
         public bool Basti { get; private set; }
         public bool Birakti { get; private set; }
@@ -56,8 +63,22 @@ namespace TennisSmash.Game
                 else { pos = Input.mousePosition; down = Input.GetMouseButtonDown(0); up = Input.GetMouseButtonUp(0); held = Input.GetMouseButton(0) && !down; }
             }
             float now = Time.unscaledTime * 1000f; var q = PtPos(pos);
-            if (down) { basili = true; p0 = q; t0 = now; say = 0; Ekle(q, now); Basti = true; }
-            else if (held && basili) Ekle(q, now);
+            if (down) { basili = true; atildi = false; tepe = 0f; p0 = q; t0 = now; say = 0; Ekle(q, now); Basti = true; }
+            else if (held && basili)
+            {
+                Ekle(q, now);
+                if (!atildi)
+                {
+                    float far = Vector2.Distance(q, p0), dx, dy, sp; Vektor(out dx, out dy, out sp); if (sp > tepe) tepe = sp;
+                    if ((far >= ERKEN_YOL && sp >= ERKEN_HIZ && sp < tepe * ERKEN_DUSUS) || far >= ERKEN_UZUN)
+                    {
+                        float sure = Mathf.Max(1f, now - t0);
+                        Son = new SwipeInput { dx = dx, dy = dy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, tap = false };
+                        Birakti = true; atildi = true;
+                    }
+                }
+            }
+            else if (up && basili && atildi) basili = false;   // erken tanınan kaydırmanın kalkışı: ikinci vuruş üretmez
             else if (up && basili)
             {
                 basili = false; Ekle(q, now);
