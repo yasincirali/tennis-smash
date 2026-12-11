@@ -14,6 +14,7 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Oyuncu modeli yenilendi: artık yüzü, saçı, saç bandı ve bileklikleri var. Maçta ve Oyuncum ekranında nasıl göründüğüne, hareket ederken saçta ya da yüzde bozulma olup olmadığına bak.
 - Menüler yenilendi: yeni yazı tipi, sekmelerde simgeler, ana ekranda sıradaki maçın kartı (rakip, kort, kazanacağın top). Oyuncum ekranında her parçanın oyuncunun üstündeki resmi görünür. Yazılar okunuyor mu, düğmelere rahat basılıyor mu, dokununca kısa bir ses ve hafif titreşim geliyor mu bak.
 - Kaydırdığın an oyuncu savurur. Top henüz gelmemişken kaydırırsan oyuncu yine o an boşa savurur, bir hava sesi ve hafif titreşim gelir. Oyuncu artık senden önce kendi kendine savurmuyor, raket geride bekliyor. Savurma parmağına ait hissettiriyor mu.
 - Hızlı kaydırmalarda vuruş parmağın kalkmasını beklemeden çıkar. Gecikme hissi kalktı mı, istemediğin bir vuruş çıkıyor mu (özellikle sert vuruş ve drop).

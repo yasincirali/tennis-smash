@@ -224,13 +224,21 @@
   "raket_sap__grip",
   "raket_tel2__tel2",
   "raket_tel__tel",
+  "sade_agiz__agiz",
   "sade_bant__bant",
   "sade_beyaz__beyaz",
+  "sade_bilek_9__bilek",
   "sade_bilek__bilek",
+  "sade_burun__ten",
   "sade_forma__forma",
+  "sade_goz__goz",
+  "sade_gozak__gozak",
+  "sade_kas__kas",
+  "sade_kulak__ten",
   "sade_sac__sac",
   "sade_sort__sort",
   "sade_taban__taban",
+  "sade_tabanalt__tabanalt",
   "sade_ten__ten"
  ],
  "raket": {
@@ -239,9 +247,9 @@
  },
  "hit": {},
  "bant": {
-  "dz": 0.0652,
-  "df": -0.0057,
-  "r": 0.0546
+  "dz": 0.1074,
+  "df": -0.0098,
+  "r": 0.0777
  },
  "boy": 0.9142
 }

@@ -12,6 +12,15 @@ args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = args[0] if args else '/tmp/tenis_klip'; KIP = args[1] if len(args) > 1 else 'onizle'; SEC = args[2].split(',') if len(args) > 2 else None
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, KAR)   # insan.py, sade.py
+# Görünüm (2026-12-11, konsept karakter): Birdie'nin sade.py'si gövdeyi kurar, tenis_model.py hemen ardından yüzü, saçı,
+# bandı, bileklikleri ve oranları ekler. İskelet ve boyanabilir etiketler aynı kalır. TS_MODEL=0 eski yalın mankeni verir.
+os.environ.setdefault('BS_SADE_CORAP', '.27')   # çorap bileğin üstünde (konsept)
+if os.environ.get('TS_MODEL', '1') != '0':
+    sys.path.insert(0, BURASI)
+    import sade, tenis_model
+    _sade_kur = sade.Sade.__init__
+    def _kur(s, M, stil=None): _sade_kur(s, M, stil); tenis_model.guncelle(s)
+    sade.Sade.__init__ = _kur
 POZ = open(os.path.join(BURASI, 'tenis_pozlar.py'), encoding='utf-8').read()
 
 
@@ -87,11 +96,14 @@ else:
     exec(compile(bas, 'karakter.py', 'exec'), ns); exec(compile(POZ, 'tenis_pozlar.py', 'exec'), ns); exec(compile(sahne, 'karakter_sahne', 'exec'), ns)
     import math
     from mathutils import Vector
-    sc, cam = ns['sc'], ns['cam']; sc.cycles.samples = 8; sc.render.resolution_x = 300; sc.render.resolution_y = 400; cam.data.ortho_scale = 2.9
+    sc, cam = ns['sc'], ns['cam']; E = os.environ.get   # önizleme ayarları: RX, RY (piksel), SMP (örnek), OS (kadraj genişliği), KZ (bakış yüksekliği), BAKIS (ad,ad), SAYDAM=1
+    sc.cycles.samples = int(E('SMP', '8')); sc.render.resolution_x = int(E('RX', '300')); sc.render.resolution_y = int(E('RY', '400')); cam.data.ortho_scale = float(E('OS', '2.9'))
+    sc.render.film_transparent = E('SAYDAM') == '1'; KZ = float(E('KZ', '.62'))
     # dört bakış: arkadan (oyuncu kamerası), önden (rakip), sağ yandan, üstten çapraz
-    BAKIS = {'arka': (0, -1, 0.35), 'on': (0, 1, 0.35), 'yan': (1, 0.05, 0.15), 'sol': (-1, 0.05, 0.15)}
+    BAKIS = {'arka': (0, -1, 0.35), 'on': (0, 1, 0.35), 'yan': (1, 0.05, 0.15), 'sol': (-1, 0.05, 0.15), 'duz': (0, 1, 0.02), 'capraz': (0.45, 1, 0.22), 'tepe': (0, -1, 1.1)}
+    if E('BAKIS'): BAKIS = {k: BAKIS[k] for k in E('BAKIS').split(',')}
     def bak(v):
-        d = Vector(BAKIS[v]).normalized(); cam.location = Vector((0, 0, 0.62)) + d * 4; cam.rotation_mode = 'XYZ'
+        d = Vector(BAKIS[v]).normalized(); cam.location = Vector((0, 0, KZ)) + d * 4; cam.rotation_mode = 'XYZ'
         el = math.atan2(d.z, math.hypot(d.x, d.y)); cam.rotation_euler = (math.pi / 2 - el, 0, math.atan2(d.y, d.x) + math.pi / 2)
     # Önizlemede tenis raketi (2026-12-09, yasin: "Tenis raketi bu değil ki"): hat her pozda Birdie'nin badminton raketini kurar.
     # O parçalar silinir; aynı elde, aynı eksende gerçek ölçülü tenis raketi çizilir (68,5 cm; kafa 26 × 34 cm; oyundaki

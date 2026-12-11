@@ -9,6 +9,11 @@ yasin 2026-12-08: "free modellerden bir oyuncu modeli bulalım" → üç aday (A
   değişmez. 20 klip: hazır duruş, karşılama, split, yan kayma, öne koşu, geri adım, forehand (açık duruş, topspin, slice, uzanma),
   iki elli backhand, tek elli slice, backhand uzanması, iki vole, smaç, servis duruşu, düz servis, kick servis. Yeni klip listenin SONUNA eklenir.
 
+- **Görünüm (2026-12-11, yasin'in konsept görseli):** `tenis_model.py`, `sade.py` gövdeyi kurduktan hemen sonra çalışır: baş
+  büyür, yüz (göz, kaş, burun, ağız, kulak), hacimli saç, geniş saç bandı, iki bileklik, dolgun ayakkabı ve taban şeridi
+  eklenir. İskelet, klipler ve boyanabilir etiketler (forma, sort, taban, bant, bilek) aynı kalır. `TS_MODEL=0` eski yalın
+  mankeni verir. Önizleme ayarları: `RX RY SMP OS KZ BAKIS SAYDAM` (tenis.py).
+
 ## Yeniden üretim (bulut)
 
 ```bash
