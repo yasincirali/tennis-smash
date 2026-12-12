@@ -14,6 +14,8 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- File oyunu geldi. Kortun içinden (arka çizginin önünden) topa kaydırarak vurursan oyuncu fileye çıkar ve ekranda Fileye çıkış yazar. Sadece dokunursan geride kalır. File önünde top sekmeden vole vurursun, yüksek gelen topa hızlı kaydırınca smaç çıkar. Rakip seni lobla geri itmeye çalışır, o da zaman zaman fileye gelir. Fileye çıkmak sayı kazandırıyor mu, yoksa hep geçiliyor musun, bunu yaz.
+- Oyuncu ters yöne koşarken arkasına düşen topa artık boşuna uzanmıyor, yetişebileceği noktaya gidiyor. Topa geç kalma ya da yanlış yere koşma görüyor musun.
 - Maç sırasında sağ üstte duraklat düğmesi var. Basınca maç durur: Devam et, Maçı yeniden başlat ve Maçtan çık seçenekleri gelir. Üçü de çalışıyor mu, devam edince maç kaldığı yerden sürüyor mu bak. Uygulamayı arka plana atıp dönünce de maç duraklamış olmalı.
 - Servis artık gerçek tenisteki gibi: parmağını ekrana basınca oyuncu topu havaya atar, top tepedeyken atmak istediğin yöne kaydırırsın. Halka topa kapandığı an kaydırırsan Mükemmel yazar ve servis daha hızlı, daha isabetli olur. Erken ya da geç kaydırırsan servis zayıflar. Topu atıp vurmazsan top geri tutulur, hakkın yanmaz. Sadece dokunup bırakırsan güvenli servis atılır. İlk servis karede değilse ikinci servis hakkın var, o da kaçarsa çift hata olur.
 - Ekranın altında Güç çubuğu var. Her vuruşunla, en çok da Mükemmel zamanlamayla dolar. Dolunca Süper hazır yazar: o anda yukarı çok hızlı kaydırırsan (sert vuruş) ya da smaç vurursan süper vuruş çıkar. Top belirgin hızlı gidiyor mu, ses ve titreşim farklı mı, çubuk boşalıyor mu bak.

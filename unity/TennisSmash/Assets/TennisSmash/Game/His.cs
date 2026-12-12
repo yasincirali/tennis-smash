@@ -1,4 +1,4 @@
-// His (feel): her Core olayı üç kanal: ses + titreşim + görsel (CLAUDE.md, Birdie'den alınan kural).
+﻿// His (feel): her Core olayı üç kanal: ses + titreşim + görsel (CLAUDE.md, Birdie'den alınan kural).
 // Ses (2026-12-08): kodla bir kez sentezlenen AudioClip'ler, dosya yok (graybox; gerçek kayıtlar gelince yalnız Sentez değişir).
 // Titreşim: ITitresim arayüzü; iOS'ta Game/Yerel.cs → Plugins/iOS/TenisYerel.mm (UIKit darbeleri, 2026-12-09), başka yerde boş.
 // + C# tarafında [DllImport("__Internal")]; TODO: tenis için aynı köprü (ad/bundle kararı sonrası).
@@ -105,6 +105,8 @@ namespace TennisSmash.Game
                         else Halka(p, Kit.Hex("#ffd84a"), .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
                     case Ev.Atis: Cal(cSavur, ben ? .22f : .1f, 1.35f); if (ben) titresim.Titret(Tit.Hafif); break;   // top atışı: kısa hava sesi + hafif darbe (görsel: top yükselir, halka)
+                    // Fileye çıkış (2026-12-12): oyuncu neden öne koştuğunu bilsin. Benim çıkışımda etiket + hafif titreşim; rakipte yalnız etiket yok, koşusu görünür.
+                    case Ev.FileCikis: if (ben) { titresim.Titret(Tit.Hafif); Etiket(e.vurus, false, "Fileye çıkış"); } break;
                     // Süper vuruş (2026-12-12): güç çubuğu dolunca gelen sert vuruş. Üç kanal: kalın ses, güçlü titreşim, flaş + sarsıntı + etiket.
                     case Ev.Super: Cal(cMukemmel, .8f, .7f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#E2703A"), 1.5f, .4f); Sars(.1f); Flas(FLAS_SMAC); Etiket(e.vurus, false, "Süper vuruş"); break;
                     case Ev.Savur: Cal(cSavur, .35f, 1f); titresim.Titret(Tit.Hafif); break;   // boş savurma: hava sesi + hafif darbe (görsel: SporcuView savurması)

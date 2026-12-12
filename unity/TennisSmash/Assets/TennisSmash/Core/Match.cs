@@ -1,4 +1,4 @@
-// Tenis maçı (tekler): servis, ralli, sayı kararı, kaydırmayla vuruş, yardım kademeleri, rakip.
+﻿// Tenis maçı (tekler): servis, ralli, sayı kararı, kaydırmayla vuruş, yardım kademeleri, rakip.
 // Neden Birdie'nin Match'i kopyalanmadı (2026-12-08): o dosya tüy topa, ralli skoruna ve havada vuruşa gömülü. Taşınan
 // şey mekaniklerin hissi (yasin 8 Ara: "oyun mekanikleri benzer olsun, zevk alma açısından"): kaydırmanın yönü hedef,
 // hızı vuruş türü; vuruş anında ağır çekim penceresi; Yardımlı / Yarı yardımlı / Pro koşu kademeleri; her olay görünüme
@@ -16,7 +16,7 @@ namespace TennisSmash.Core
     public enum Faz { Servis, Ralli, Ara, Bitti }
     public enum Kip { Yardimli, YariYardimli, Pro }
     public enum Vurus { Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis }
-    public enum Ev { Vurus, Sekme, File, Bant, Servis, Hata, CiftHata, Let, Sayi, Oyun, Set, MacSonu, Split, Mukemmel, Ace, Yetisemedi, Disari, Savur, Atis, Super }
+    public enum Ev { Vurus, Sekme, File, Bant, Servis, Hata, CiftHata, Let, Sayi, Oyun, Set, MacSonu, Split, Mukemmel, Ace, Yetisemedi, Disari, Savur, Atis, Super, FileCikis }
 
     // Görünüme giden olay (değer tipi, sabit tampon: Update içinde tahsis yok).
     // Ek alanlar (2026-12-10, vuruş hissi): görünüm, kamera ve animasyon türü tahmin etmesin, Core söylesin.
@@ -41,6 +41,7 @@ namespace TennisSmash.Core
         public float prepT = float.NaN;           // temasa kalan süre (sn); NaN = hazırlık yok
         public bool savur;                        // boş savurma sürüyor (kaydırdım, top henüz erişimde değil): görünüm savurmayı hemen oynatır
         public float toparT, thx, thy;            // vuruş sonrası yerinde kalma süresi ve ertelenen toparlanma hedefi
+        public bool file;                         // file oyununda (kısa topun ardından fileye çıktı): toparlanma hedefi file önü
         public float px, py, gx, gy;              // önceki Tik konumu ve görünüm konumu (Match.Update ara değerler)
         public float Surat { get { return (float)Math.Sqrt(vx * vx + vy * vy); } }
     }
@@ -201,7 +202,7 @@ namespace TennisSmash.Core
             float yan = sag ? 1f : -1f;
             s.hx = Court.MID + Sag(sv) * yan * 1.0f; s.hy = sv == 0 ? Court.L + .35f : -.35f;
             r.hx = KareX(sv, sag) + (KareX(sv, sag) - Court.MID) * .35f; r.hy = al == 0 ? Court.L + 1.5f : -1.5f;
-            s.manualT = r.manualT = 0; s.toparT = r.toparT = 0; s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
+            s.manualT = r.manualT = 0; s.toparT = r.toparT = 0; s.file = r.file = false; s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             servisT = 1.3f + Rnd() * .5f; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
@@ -266,19 +267,26 @@ namespace TennisSmash.Core
             if (!sim.net.var || !sim.net.ok || !sim.sekti || sim.disari || Taraf(sim.y) != al) return;   // dışarı / file: karşılayan bırakır
             if (servis && !Court.InServiceBox(sim.x, sim.y, sonVuran == 0, skor.ServisSagdan)) return;
             gelen.ix = sim.x; gelen.iy = sim.y;
-            bool filede = !servis && Math.Abs(a.y - Court.NET) < 5f;
+            bool filede = !servis && (a.file || Math.Abs(a.y - Court.NET) < 5f);
             float sag = Sag(al), enIyi = -1e9f, pz = 0; int n = sim.path.Count;
             for (int i = 0; i < n; i++)
             {
                 PathPt p = sim.path[i]; bool cikiyor = p.z > pz; pz = p.z;
                 if (Taraf(p.y) != al) continue;
                 bool once = p.t < sim.t;
-                if (once) { if (!filede || p.z < .7f || p.z > 2.6f) continue; }
+                if (once) { if (!filede || p.z < (a.file ? VOLE_Z_MIN : .7f) || p.z > 2.6f) continue; }
                 else if (p.z < .3f || p.z > 2.4f) continue;
                 if (al == 0 ? p.y > Court.L + 5f : p.y < -5f) continue;
                 bool bh = (p.x - a.x) * sag < -.2f;
-                float sx = p.x - sag * (bh ? -TEMAS_YAN_BH : TEMAS_YAN), need = a.tepkiT + Hyp(sx - a.x, p.y - a.y) / a.hiz * 1.05f, pay = p.t - need;
+                float sx = p.x - sag * (bh ? -TEMAS_YAN_BH : TEMAS_YAN), uzakS = Hyp(sx - a.x, p.y - a.y), need = a.tepkiT + uzakS / a.hiz * 1.05f;
+                // Koşu yönü (2026-12-12): ters yöne koşan oyuncu önce durur (ivme IVME); süre hesabı bunu saymazsa fileye
+                // koşarken arkasına düşen top "yetişir" görünüp kaçıyordu. Hedefe doğru olmayan hız bileşeni / ivme kadar ek süre.
+                if (uzakS > .3f) need += Math.Max(0f, a.Surat - (a.vx * (sx - a.x) + a.vy * (p.y - a.y)) / uzakS) / IVME * DONUS_PAY;
+                float pay = p.t - need;
                 float puan = -Math.Abs(p.z - Z_IDEAL) - (!once && cikiyor ? .3f : 0f) + (pay < 0 ? pay * 6f : 0f) + (once ? .15f : 0f);
+                // Filedeki oyuncu topu erken alır: yükseklik ikinci planda, yetişebildiği en erken nokta öne geçer (yoksa ideal
+                // yükseklik arkasına düşen noktada kalıyor, top başının üstünden geçip gidiyordu; voleye çıkışların %35'i).
+                if (once && a.file) puan = -Math.Abs(p.z - Z_IDEAL) * VOLE_Z_AGIRLIK - p.t * VOLE_ERKEN + (pay < 0 ? pay * 6f : VOLE_ONCELIK);
                 if (puan > enIyi) { enIyi = puan; gelen.gecerli = true; gelen.x = p.x; gelen.y = p.y; gelen.z = p.z; gelen.t = t + p.t; gelen.sx = sx; gelen.sy = p.y; gelen.bh = bh; gelen.vole = once; gelen.yetisir = pay > -.2f; gelen.baski = Hyp(sx - a.x, p.y - a.y) / Math.Max(.2f, p.t - a.tepkiT); }
             }
         }
@@ -391,10 +399,12 @@ namespace TennisSmash.Core
             // öteki yer vuruşları iki el drive; sekmeden drop/lob (drop vole, lob vole) vole klibi. Adlar atlet_clips.json'daki
             // set (docs/hareket_sartnamesi.md); yeni ad eklenmez.
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
+            bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
             var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin };
             Emit(g); sonVurusEv = g;
             if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
+            if (cikti) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Vurus; }
             if (muk) { g.tip = Ev.Mukemmel; g.guc = q; Emit(g); if (taraf == 0) mukemmelBen++; }
             // Donma ve ek ağır çekim (sabitler yukarıda).
             float dn = taraf == 0 ? T.donma : tip == Vurus.Smac ? RAKIP_SMAC_DONMA : 0f;
@@ -406,6 +416,30 @@ namespace TennisSmash.Core
             GelenHesapla(1 - taraf);
         }
 
+        // File oyunu (2026-12-12, yasin: "vuruşları, saha içi karakterin hareketi, fileye vuruşlar, topun fiziği sürekli
+        // gelişmeli"). Ölçüm: toparlanma hep arka çizgiye döndüğü için 6.900 vuruşta 156 vole, 8 smaç vardı; kısa top gelince
+        // oyuncu vurup geri kaçıyordu. Kural tenisteki gibi: servis çizgisinin içinden (FILE_GIRIS) baskılı bir vuruş yapan
+        // fileye çıkar (approach), file önünde (FILE_Y; split step mesafesi ~2-3 m) bekler; lob, drop ya da güvenli vuruş
+        // (dokunma) yapan, kötü temas eden (q < FILE_Q) çıkmaz: oyuncu için kaydırmak = hücum et ve çık, dokunmak = geride kal.
+        // İlk deneme (eşik servis çizgisi) hiç tetiklenmedi: 51.000 temasın 278'i servis çizgisinin içindeydi ve hepsi
+        // uzanarak kurtarılan toplardı; eşik arka çizginin 1,5 m içi (FILE_GIRIS) olunca maç başına ~3 çıkış oluyor.
+        // Fileden çıkış: arka çizgiye yakın (FILE_CIKIS) vurmak zorunda kaldıysa (lobla geri itildi). Ölçüm (36 maç): vole
+        // 156 → 228, smaç 8 → 19; filede biten sayıların %58'i fileye çıkanın. Rakip her fırsatta çıkmaz: olasılığı hücum eğilimidir (Duvar nadiren, Topçu sık). Pro kipte oyuncu
+        // kendi koşar, kural onu yönlendirmez (Toparlan zaten erken döner).
+        public const float FILE_GIRIS = Court.NET - 1.5f, FILE_CIKIS = Court.NET - .6f, FILE_Y = 2.7f, FILE_Q = .6f, FILE_YAN = .32f, FILE_YAN_MAX = 2.2f;
+        public const float VOLE_Z_MIN = .35f, VOLE_ONCELIK = .6f, VOLE_Z_AGIRLIK = .35f, VOLE_ERKEN = .4f, DONUS_PAY = .8f;   // filedeki oyuncu alçak voleyi de alır ve topu sektirmeden karşılamayı yeğler
+        public const float FILE_RAKIP_TABAN = .15f, FILE_RAKIP_HUCUM = .7f;
+        public int[] fileCikis = new int[2];      // ölçüm (BotMac): fileye çıkış sayısı
+        public int[] fileBitti = new int[2], fileKazandi = new int[2];   // ölçüm: taraf filedeyken biten ve kazandığı sayılar
+        bool FileKarar(int taraf, Vurus tip, float q)
+        {
+            Athlete a = A(taraf); float d = Math.Abs(b.y - Court.NET);
+            if (a.file) { if (d > FILE_CIKIS) a.file = false; return false; }
+            if (d > FILE_GIRIS || q < FILE_Q || tip == Vurus.Lob || tip == Vurus.Kisa || tip == Vurus.Guvenli) return false;
+            if (taraf == 1 && Rnd() > FILE_RAKIP_TABAN + stil.hucum * FILE_RAKIP_HUCUM) return false;
+            a.file = true; fileCikis[taraf]++; return true;
+        }
+
         // Vuruştan sonra toparlanma: rakibin açılarının açıortayı (çapraz vurduysan ortaya tam dönmezsin).
         public const float TOPARLAN_GECIKME = .18f;   // sn; gerçek teniste bitiriş + toparlanma adımı ~0,2-0,3 sn
         void Toparlan(int taraf, float tx)
@@ -414,6 +448,9 @@ namespace TennisSmash.Core
             // Gecikme (2026-12-10, yasin: "hareketler zeminde kayıyor"): temas anında koşu başlarsa vuruşun bitiriş adımı
             // görünmez, gövde vuruş pozunda kayar. Oyuncu TOPARLAN_GECIKME kadar yerinde fren yapar, hedef sonra verilir (Kos).
             a.thx = Court.MID - (tx - Court.MID) * .28f; a.thy = taraf == 0 ? Court.L + .8f : -.8f;
+            // File oyunu: file önünde beklenir ve topun gittiği yana kayılır (çizgi boyu geçişi kapatmak için; arka çizgide tersine
+            // ortaya dönülür). Hedef x kendi konumundan en çok FILE_YAN_MAX uzaklaşır: fileye çıkış çapraz koşuya dönmesin.
+            if (a.file) { a.thx = Clamp(Court.MID + (tx - Court.MID) * FILE_YAN, a.x - FILE_YAN_MAX, a.x + FILE_YAN_MAX); a.thy = Court.NET + (taraf == 0 ? FILE_Y : -FILE_Y); }
             a.toparT = TOPARLAN_GECIKME; a.hx = a.x; a.hy = a.y;
         }
 
@@ -457,6 +494,7 @@ namespace TennisSmash.Core
         void Sayi(int kim, string neden, Ev ek)
         {
             if (faz != Faz.Ralli) return;
+            for (int i = 0; i < 2; i++) if (A(i).file) { fileBitti[i]++; if (kim == i) fileKazandi[i]++; }
             sonNeden = neden; kazanan[kim]++; sayiAdet++; ralliToplam += ralli; if (ralli > enUzunRalli) enUzunRalli = ralli;
             if (ek != Ev.Sayi) Emit(ek, kim, b.x, b.y, b.z);
             Olay ol = skor.SayiVer(kim);
