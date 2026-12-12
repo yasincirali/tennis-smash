@@ -427,7 +427,8 @@ public static class BotMac
 
         // 3c) Tutarlı vuruş (2026-12-12, yasin: "her aynı koşul gerçekleştiğinde aynı şekilde vurabileceğimi bilmem gerekir").
         //     Aynı top, aynı kaydırma, aynı an: farklı maç tohumlarında top aynı yere iner (oyuncunun vuruşunda zar yok).
-        //     Koşul değişince (geç vuruş) sonuç değişir ve yine her seferinde aynıdır.
+        //     Koşul değişince (geç vuruş) sonuç değişir ve yine her seferinde aynıdır. Yön de denetlenir: geç vuruş UZAR (ilk sürümde
+        //     derinlik işareti tersti, geç vuruş kısalıyordu; game-designer taraması 2026-12-12 buldu).
         {
             Func<int, float, float, float[]> dene = (sd, gec, dx) =>
             {
@@ -448,7 +449,7 @@ public static class BotMac
             var g1 = dene(21, .1f, 40f); var g2 = dene(22, .1f, 40f); var sol = dene(23, 0f, -60f);
             float gecFark = Math.Abs(g1[0] - tAna[0]) + Math.Abs(g1[1] - tAna[1]), gecTekrar = Math.Abs(g1[0] - g2[0]) + Math.Abs(g1[1] - g2[1]);
             Kontrol("Tutarlı vuruş: aynı top + aynı kaydırma 7 maçta aynı yere iner", !float.IsNaN(tAna[0]) && enFark < .01f && tur == 6, "en büyük fark " + (enFark * 100).ToString("0.0") + " cm, iniş (" + tAna[0].ToString("0.00") + ", " + tAna[1].ToString("0.00") + ")");
-            Kontrol("Koşul değişince sonuç değişir, yine tekrarlanır (geç vuruş, sola nişan)", gecFark > .3f && gecTekrar < .01f && sol[0] < tAna[0] - 1f, "geç vuruş " + gecFark.ToString("0.00") + " m kaydı (tekrar farkı " + (gecTekrar * 100).ToString("0.0") + " cm), sola nişan x " + sol[0].ToString("0.00") + " / " + tAna[0].ToString("0.00"));
+            Kontrol("Koşul değişince sonuç değişir, yine tekrarlanır (geç vuruş uzar, sola nişan sola)", gecFark > .3f && g1[1] < tAna[1] - .2f && gecTekrar < .01f && sol[0] < tAna[0] - 1f, "geç vuruş (derine, y " + g1[1].ToString("0.00") + " / " + tAna[1].ToString("0.00") + ") " + gecFark.ToString("0.00") + " m kaydı (tekrar farkı " + (gecTekrar * 100).ToString("0.0") + " cm), sola nişan x " + sol[0].ToString("0.00") + " / " + tAna[0].ToString("0.00"));
         }
 
         // 4) Belirlenim: aynı tohum aynı maç

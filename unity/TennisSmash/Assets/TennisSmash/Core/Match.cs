@@ -398,7 +398,7 @@ namespace TennisSmash.Core
             {   // Tutarlı vuruş (aşağıda "TUTARLI VURUŞ"): zar yok; sapma yalnız koşullardan çıkar.
                 float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip], dx, dy;
                 VurusSapma(a, tip, q, bh, zaman, gelenHiz, b.z, out dx, out dy, out dvz);
-                tx += dx * risk; ty -= yon * dy * risk; dvz *= risk;
+                tx += dx * risk; ty += yon * dy * risk; dvz *= risk;
             }
             else
             {
@@ -487,7 +487,7 @@ namespace TennisSmash.Core
         //    kavisle kurtarır. Yüksek toptan sorun yok.
         // Çarpanlar: türün riski (VurusTablo sapma), kip (Yardımlı .7) ve yetenek; rakip eski zar modelinde kalır (onun hata
         // oranı kişiliğidir). Birimler: dx, dy metre (dy > 0 = daha derine), dvz m/s.
-        public const float ZAMAN_YAN = 11f, ZAMAN_DERIN = 8f, GELEN_HIZ_REF = 20f, KOSU_YAN = .13f, UZAN_KISA = 2.5f, UZAN_YUKSEL = 1.1f, ALCAK_DUZ = 2.4f, RAKIP_SAPMA = 1.12f, ZAMAN_OLU = 1f;
+        public const float ZAMAN_YAN = 16f, ZAMAN_DERIN = 19f, GELEN_HIZ_REF = 20f, KOSU_YAN = .18f, UZAN_KISA = 2.5f, UZAN_YUKSEL = 2.8f, ALCAK_DUZ = 2.4f, KISA_TOP = Court.SERVIS + .8f, KISA_HUCUM = .3f, KISA_HUCUM_STIL = .9f, RAKIP_SAPMA = .92f, ZAMAN_OLU = .7f;
         void VurusSapma(Athlete a, Vurus tip, float q, bool bh, float zaman, float gelenHiz, float z, out float dx, out float dy, out float dvz)
         {
             float zo = 0f;
@@ -517,6 +517,10 @@ namespace TennisSmash.Core
             else if (q < .45f) tip = r < .5f ? Vurus.Slice : Vurus.Guvenli;
             else if (Math.Abs(me.y - Court.NET) < 4.5f && r < .45f) tip = Vurus.Lob;
             else if (me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f + stil.kisa) tip = Vurus.Kisa;
+            // Kısa top cezası (2026-12-12): tutarlı vuruşta oyuncunun hatası çoğunlukla kısa kalan toptur (uzanma, kötü
+            // zamanlama). Benim topum servis çizgisinin önüne (KISA_TOP) sekerse ve rakip iyi temas ederse hücum eder; yoksa kısa
+            // top bedava kalır, ralli uzar (ölçüm: kuralsız sayı başına 8,2 vuruş).
+            else if (Math.Abs(gelen.iy - Court.NET) < KISA_TOP && q > .55f && r < KISA_HUCUM + stil.hucum * KISA_HUCUM_STIL) tip = Vurus.Sert;
             else if (stil.kesme > 0f && Rnd() < stil.kesme) tip = Vurus.Slice;   // yalnız kesme eğilimli rakipte ek zar (öbürlerinde rasgele dizi değişmez)
             else if (r < stil.hucum * .5f && q > .6f) tip = Vurus.Sert;
             else tip = r < .6f + stil.hucum * .3f ? Vurus.Topspin : Vurus.Guvenli;
