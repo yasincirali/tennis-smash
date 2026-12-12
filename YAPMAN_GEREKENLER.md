@@ -16,3 +16,10 @@ Claude'un yapamadığı, senin elinle yapılacak adımlar. Biten satır silinir.
    bundle id listeden `com.tennissmash.app` (3. adımdan sonra görünür), SKU serbest (ör. `tennissmash`).
    Bu adım API anahtarıyla yapılamıyor; kayıt olmadan yükleme reddedilir.
 5. Sonra `main`'e birleşen ilk uygulama değişikliği TestFlight'a gider. TestFlight'ta iç test grubuna kendini ekle.
+
+## Unity MCP (isteğe bağlı, 2026-12-12)
+
+Claude'un açık Unity Editor'ını görmesi için (gerçek kare süresi, konsol, sahne). Yalnız bilgisayarında, repoya girmez:
+Unity'de **Window > Package Manager > + > Add package from git URL** → `https://github.com/CoderGamester/mcp-unity.git`,
+sonra **Tools > MCP Unity > Server Window** → **Configure Claude Code**. Claude'u o bilgisayarda bu projede çalıştırınca bağlanır.
+Kararın gerekçesi `docs/oyun_studyosu_araclari.md`.
