@@ -98,6 +98,7 @@ namespace TennisSmash.Core
         public const float ATIS_V0 = 6.1f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .62f, ATIS_MIN = .40f, ATIS_SON = 1.05f;
         public static readonly float[] SERVIS_MUK = { .10f, .07f, .05f };
         public const float SERVIS_MUK_HIZ = 1.06f, SERVIS_MUK_SAPMA = .8f, SERVIS_ZAMAN_HIZ = .12f, SERVIS_ZAMAN_SAPMA = .9f, SERVIS_ZAMAN_ARALIK = .3f;
+        public const float SERVIS_ZAMAN_DERIN = 6f, SERVIS_ZAMAN_YAN = 1f, SERVIS_GUC_DAR = .8f;
         public const string ATIS_IPUCU = "Top tepedeyken kaydır";
         public float atisT = -1f; bool atisDokunma, atisOlay;
         // Süper vuruş (2026-12-12, yasin: "arcade olacak şekilde vuruş dinamikleri"): temiz vuruşlar güç çubuğunu doldurur (her
@@ -231,7 +232,7 @@ namespace TennisSmash.Core
             bool muk = false; float zHiz = 1f, zSap = 1f;
             if (!float.IsNaN(zaman))
             {
-                float az = Math.Abs(zaman), pen = SERVIS_MUK[(int)o.kip];
+                float az = Math.Abs(zaman), pen = SERVIS_MUK[(int)o.kip] * (1f - SERVIS_GUC_DAR * guc);
                 if (az <= pen) { muk = true; zHiz = SERVIS_MUK_HIZ; zSap = SERVIS_MUK_SAPMA; }
                 else { float c = Math.Min(1f, (az - pen) / SERVIS_ZAMAN_ARALIK); zHiz = 1f - SERVIS_ZAMAN_HIZ * c; zSap = 1f + SERVIS_ZAMAN_SAPMA * c; }
             }
@@ -241,7 +242,14 @@ namespace TennisSmash.Core
             float d = Court.SERVIS * (.80f + .17f * guc), ty = sv == 0 ? Court.NET - d : Court.NET + d;
             float sig = (.48f + 2.0f * guc * guc) * (ikinci ? .9f : 1f) * (sv == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
             if (sv == 0) sig /= Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_SAPMA);
-            sig *= zSap; tx += Gauss() * sig; ty += Gauss() * sig * .9f;
+            if (sv == 0)
+            {   // Tutarlı servis (2026-12-12): zar yok. Pencere içinde top nişana gider; geç kalan servis uzar (top düşerken
+                // raket yüzü açık) ve dışa kaçar, erken servis de uzar (top yükselirken alttan vurulur) ve içe kaçar. Sapma güçle
+                // büyür (sig) ve sert servisin Mükemmel penceresi daralır (SERVIS_GUC_DAR): güç, zamanlama hassasiyetiyle ödenir.
+                float zo = float.IsNaN(zaman) ? 0f : (zaman > 0 ? 1f : -1f) * Math.Min(1f, Math.Max(0f, Math.Abs(zaman) - SERVIS_MUK[(int)o.kip] * (1f - SERVIS_GUC_DAR * guc)) / SERVIS_ZAMAN_ARALIK);
+                ty -= Math.Abs(zo) * sig * SERVIS_ZAMAN_DERIN; tx += zo * sig * SERVIS_ZAMAN_YAN * Sag(0);
+            }
+            else { sig *= zSap; tx += Gauss() * sig; ty += Gauss() * sig * .9f; }
             float v = zHiz * (ikinci ? 30f + 6f * guc : 38f + 17f * guc) * (sv == 0 ? Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_HIZ) : 1f), top = ikinci ? 3600f : 600f, yan = ikinci ? 1400f * Sag(sv) : 0f;
             b.x = s.x + Sag(sv) * .25f; b.y = s.y + (sv == 0 ? -.3f : .3f); b.z = SERVIS_Z;
             float vx, vy, vz; AimInfo info;
@@ -385,14 +393,25 @@ namespace TennisSmash.Core
                 if (tip == Vurus.Vole || tip == Vurus.Smac || havada) sapK /= Ilerleme.Carpan(Yet(Yetenek.File), Ilerleme.FILE_SAPMA);
                 else { int k = Yet(bh ? Yetenek.Backhand : Yetenek.Forehand); sapK /= Ilerleme.Carpan(k, Ilerleme.VURUS_SAPMA); hizK *= Ilerleme.Carpan(k, Ilerleme.VURUS_HIZ); }
             }
-            float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * (taraf == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
-            tx += Gauss() * sig; ty += Gauss() * sig * .5f;
+            float gelenHiz = b.Speed, dvz;
+            if (taraf == 0)
+            {   // Tutarlı vuruş (aşağıda "TUTARLI VURUŞ"): zar yok; sapma yalnız koşullardan çıkar.
+                float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip], dx, dy;
+                VurusSapma(a, tip, q, bh, zaman, gelenHiz, b.z, out dx, out dy, out dvz);
+                tx += dx * risk; ty += yon * dy * risk; dvz *= risk;
+            }
+            else
+            {
+                float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA;
+                tx += Gauss() * sig; ty += Gauss() * sig * .5f;
+                dvz = Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA;
+            }
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
             if (T.aci > 0) Court.AimAci(b.x, b.y, b.z, tx, ty, T.aci, T.top, 0, T.pay, out vx, out vy, out vz, out info);
             else Court.Aim(b.x, b.y, b.z, tx, ty, v, T.top * (.7f + .3f * q), 0, T.pay * (.5f + .5f * q), out vx, out vy, out vz, out info);
             // Yükseliş hatası (2026-12-08): nişan fileyi hep geçirir (Court.Aim), fileye takmak ve uzun atmak kötü vuruşun
             // sonucudur. Raket yüzü açısındaki küçük sapma dikey hıza eklenir; aynı sapma hem file hem uzun hatayı üretir.
-            vz += Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * (taraf == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
+            vz += dvz;
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
             sonVuran = taraf; sonVurus = tip; servis = false; sekme = 0; ralli++; vurusT = t; a.bh = bh; a.prepT = float.NaN; if (!(a.savur && a.klipT < SAVUR_PENCERE[(int)o.kip])) a.klipT = 0; a.savur = false;   // süren boş savurma topu karşıladıysa klip baştan başlamaz (çift savurma olmasın)
             // Klip türü izler (2026-12-10, yasin: backhand slice ile iki el drive ayırt edilsin): slice/drop tek el kesme,
@@ -454,6 +473,41 @@ namespace TennisSmash.Core
             a.toparT = TOPARLAN_GECIKME; a.hx = a.x; a.hy = a.y;
         }
 
+        // TUTARLI VURUŞ (2026-12-12, yasin: "vuruş ... topun geliş açısı, oyuncunun konumu, topun yüksekliği ve swipe'a göre
+        // farklı kombinasyonlarla gitsin ama tutarlı olsun; aynı koşul gerçekleştiğinde aynı şekilde vurabileceğimi bilmeliyim").
+        // Eskiden oyuncunun her vuruşuna zar atılıyordu (hedefe Gauss: kusursuz temasta bile yanal σ 0,7 m, zorlanmışta
+        // 1,3 m; dikey hıza ayrıca σ 0,4-1 m/s): aynı kaydırma aynı topta başka yere gidiyordu. Artık oyuncunun vuruşunda
+        // rastgelelik yok; top nişandan yalnız aşağıdaki, her biri tenisteki karşılığı olan ve ekranda görülen nedenlerle sapar:
+        //  • Zamanlama: geç kalan raket yüzü dışa açıktır, top vuruş elinin tarafına (forehand'de sağa, backhand'de sola) kaçar
+        //    ve uzar; erken vuruş topu çapraza çeker ve kısaltır. Mükemmel penceresinin içinde sapma yok. Gelen top ne kadar
+        //    hızlıysa aynı gecikme o kadar çok saptırır (GELEN_HIZ_REF'e göre).
+        //  • Koşarken vurmak: gövdenin yanal hızı topa biner (koştuğun yöne kaçar).
+        //  • Uzanarak / kötü yükseklikte vurmak (kalite q): top kısalır (hız zaten q ile düşer) ve raket yüzü açılır (yükselir).
+        //  • Alçak toptan düz vuruş (Sert, Smaç): file payı erir (bel altından düz vuran fileye takar); topspin ve slice
+        //    kavisle kurtarır. Yüksek toptan sorun yok.
+        // Çarpanlar: türün riski (VurusTablo sapma), kip (Yardımlı .7) ve yetenek; rakip eski zar modelinde kalır (onun hata
+        // oranı kişiliğidir). Birimler: dx, dy metre (dy > 0 = daha derine), dvz m/s.
+        public const float ZAMAN_YAN = 16f, ZAMAN_DERIN = 19f, GELEN_HIZ_REF = 20f, KOSU_YAN = .18f, UZAN_KISA = 2.5f, UZAN_YUKSEL = 2.8f, ALCAK_DUZ = 2.4f, KISA_TOP = Court.SERVIS + .8f, KISA_HUCUM = .3f, KISA_HUCUM_STIL = .9f, RAKIP_SAPMA = .92f, ZAMAN_OLU = .7f;
+        void VurusSapma(Athlete a, Vurus tip, float q, bool bh, float zaman, float gelenHiz, float z, out float dx, out float dy, out float dvz)
+        {
+            float zo = 0f;
+            if (!float.IsNaN(zaman)) { float pen = MUKEMMEL_PENCERE[(int)o.kip] * ZAMAN_OLU, az = Math.Abs(zaman); if (az > pen) zo = (zaman > 0 ? 1f : -1f) * (az - pen); }
+            zo *= Clamp(gelenHiz / GELEN_HIZ_REF, .7f, 1.4f);
+            dx = (bh ? -1f : 1f) * Sag(0) * zo * ZAMAN_YAN + a.vx * KOSU_YAN;
+            dy = zo * ZAMAN_DERIN - (1f - q) * UZAN_KISA;
+            dvz = (1f - q) * UZAN_YUKSEL;
+            if (tip == Vurus.Sert || tip == Vurus.Smac) dvz -= Math.Max(0f, Z_IDEAL - z) * ALCAK_DUZ;
+        }
+
+        // Deneme topu (BotMac tutarlılık ölçümü, ileride öğretici): rakip vurmuş gibi hazır bir top verir.
+        public void Besle(float x, float y, float z, float vx, float vy, float vz, float topRpm, float benX, float benY)
+        {
+            me.x = me.hx = benX; me.y = me.hy = benY; me.vx = me.vy = 0; me.toparT = 0; me.manualT = 0; me.file = false;
+            b.x = x; b.y = y; b.z = z; b.vx = vx; b.vy = vy; b.vz = vz; b.SpinVer(topRpm, 0f);
+            faz = Faz.Ralli; topCanli = true; servis = false; sekme = 0; sonVuran = 1; sonVurus = Vurus.Topspin; vurusT = t; tamponT = -9f; letAday = false;
+            GelenHesapla(0);
+        }
+
         // Rakibin vuruş seçimi: yükseklik ve konuma göre tür, benden uzağa hedef; hata stil.hata ve kaliteyle büyür.
         void RakipVur(float uzak, bool bh)
         {
@@ -463,6 +517,10 @@ namespace TennisSmash.Core
             else if (q < .45f) tip = r < .5f ? Vurus.Slice : Vurus.Guvenli;
             else if (Math.Abs(me.y - Court.NET) < 4.5f && r < .45f) tip = Vurus.Lob;
             else if (me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f + stil.kisa) tip = Vurus.Kisa;
+            // Kısa top cezası (2026-12-12): tutarlı vuruşta oyuncunun hatası çoğunlukla kısa kalan toptur (uzanma, kötü
+            // zamanlama). Benim topum servis çizgisinin önüne (KISA_TOP) sekerse ve rakip iyi temas ederse hücum eder; yoksa kısa
+            // top bedava kalır, ralli uzar (ölçüm: kuralsız sayı başına 8,2 vuruş).
+            else if (Math.Abs(gelen.iy - Court.NET) < KISA_TOP && q > .55f && r < KISA_HUCUM + stil.hucum * KISA_HUCUM_STIL) tip = Vurus.Sert;
             else if (stil.kesme > 0f && Rnd() < stil.kesme) tip = Vurus.Slice;   // yalnız kesme eğilimli rakipte ek zar (öbürlerinde rasgele dizi değişmez)
             else if (r < stil.hucum * .5f && q > .6f) tip = Vurus.Sert;
             else tip = r < .6f + stil.hucum * .3f ? Vurus.Topspin : Vurus.Guvenli;
