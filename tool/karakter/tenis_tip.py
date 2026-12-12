@@ -1,0 +1,91 @@
+# Tenis oyuncusu tipi (2026-12-12): Birdie oyuncak.py'nin tip tablosuna eklenen gerçek oranlı atlet. Alanların anlamı Birdie
+# oyuncak.py TIPLER notunda. Oyuncak tiplerinden farkı: gövde, kol ve bacak eksenleri bükülmez (1,0 = gerçek insan oranı);
+# baş, el ve ayak yalnız telefonda okunacak kadar büyür (yaklaşık 7 baş boyu). Konsept: /mnt/project-files/tennis-smash/
+# karakter-konsept/konsept_sade.png (atletik, geniş omuz, ince bel, belirgin ön kol ve baldır).
+TIPLER = {
+    'tenisci': dict(cins=1., kas=.82, kilo=.38, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=1.04, kalca=.98, sac='anime', sacRenk='#5B341F',
+                    boy=1.0, bas=1.16, el=1.10, ayak=1.06, govde=(1., 1.04, 1.02), kalcaR=1., boyun=(1., 1.06), klav=1.08, kol=(1., 1.12), bacak=(1., 1.10),
+                    raket=1.0, hacim=1.3),
+}
+# oyuncak.py ortam ayarları (yalnız verilmemişse): göz bölgesi büyütmesi gerçek oranlı başta daha küçük
+ORTAM = {'BS_OY_GOZ': '1.22'}
+
+
+SRGB = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) / 255 > .04045 else int(h[i:i + 2], 16) / 255 / 12.92 for i in (1, 3, 5))
+# Konsept renkleri (FBX'in taşıdığı varsayılanlar; oyun forma, şort ve ayakkabıyı yine kendi boyar)
+RENK = {'oy_sort': '#14213D', 'oy_ayakkabi': '#F6F1E7', 'oy_orta_taban': '#F6F1E7', 'oy_taban': '#D7F23C', 'oy_ten': '#D9996B', 'oy_corap': '#F6F1E7',
+        'ayk_ust': '#F6F1E7', 'ayk_klasik_orta': '#F6F1E7', 'ayk_klasik_dis': '#D7F23C', 'ayk_klasik_vurgu': '#D7F23C', 'ayk_klasik_plaka': '#D7F23C'}
+
+
+def renk(ad, c):
+    """oyuncak._mat buraya sorar: konseptte rengi olan malzeme o rengi alır (doğrusal), olmayan Birdie'ninkini korur."""
+    return SRGB(RENK[ad]) if ad in RENK else c
+
+
+def sonra(s):
+    """Oyuncak kurulduktan sonra: yalnız seçili saç ve ayakkabı kalır (Birdie 16 saç ve 5 ayakkabıyı FBX'e koyar; teniste
+    çeşit yok, dosya küçük kalsın). Ayakkabı sayası (ayk_ust) ve tabanı konsept rengini alır."""
+    import bpy
+    for ad, sec in (('saclar', s.sac_sec), ('ayakkabilar', s.ayk_sec)):
+        d = getattr(s, ad)
+        for k in [k for k in d if k != sec]:
+            o = d.pop(k)
+            if o in s.kalici: s.kalici.remove(o)
+            bpy.data.objects.remove(o)
+    if hasattr(s, 'sac_bant'): s.sac_bant = {k: v for k, v in s.sac_bant.items() if k == s.sac_sec}
+    if hasattr(s, 'meta_ek'): s.meta_ek['sac'] = [x for x in s.meta_ek['sac'] if x['id'] == s.sac_sec]; s.meta_ek['ayakkabi'] = [x for x in s.meta_ek['ayakkabi'] if x['id'] == s.ayk_sec]
+    for o in s.ayakkabilar.values():
+        for m in o.data.materials:
+            if m and m.name == 'ayk_ust': m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*SRGB(RENK['oy_ayakkabi']), 1); m.diffuse_color = (*SRGB(RENK['oy_ayakkabi']), 1)
+    print('tenis_tip: parçalar', [(o.name, o.get('tag'), len(o.data.polygons), [m.name for m in o.data.materials]) for o in s.kalici])
+
+
+# El ve raket (2026-12-12, yasin: "Ama reketi de katı cisim gibi algılamalı, eli içinden geçmemeli"). Birdie çözücüsü raketi
+# gövdeden ve sol koldan döndürerek uzaklaştırır ama badmintonda boş el rakete hiç yaklaşmaz; teniste sol el hazır duruşta
+# boynu tutar, iki elli backhand'de sapı kavrar. Çözücüden sonra sol elin ve ön kolun yüzey noktaları raketin örnek
+# noktalarına ölçülür: raket borusunun içine giren nokta varsa sol bilek, el merkezinden dışa doğru itilir (dirsek IK ile
+# izler). El raketin yüzeyine yaslanır, içinden geçmez. Toplam itme 9 cm ile sınırlı (poz bozulmasın); kalan girme
+# s.el_raket'te tutulur ve klip başına basılır (TS_EL_RAKET=0 kapatır, ölçüm sürer).
+EL_R, EL_PAY, EL_MAX = .013, .003, .09   # raket borusu yarıçapı + pay (model birimi; 1 birim ≈ 1,75 m)
+
+
+def el_raket_olc(s, T):
+    from mathutils import Vector
+    C = s.C; mw = s.ao.matrix_world; C.degerlendir()
+    palm = T['_C'] if '_C' in T else mw @ s._avuc('r')
+    # kordaj: Birdie örnekleri yalnız çerçeve, şaft ve sap (teller çerçevenin içinde, gövdeye karşı gerekmiyordu). El kafanın
+    # ortasından geçebilir; kafa noktaları merkeze doğru doldurulur (yerel çerçevede bir kez), raket_dunya ikisini de taşır.
+    if not hasattr(C, 'ts_dolu'):
+        yer = list(C.rk_yerel); ym = max(q.y for q in yer); kafa = [q for q in yer if q.y > .45 * ym]
+        mk = sum(kafa, Vector()) / len(kafa); C.ts_dolu = yer + [mk] + [mk + (q - mk) * t for q in kafa for t in (.2, .4, .6, .8)]
+    asil = C.rk_yerel; C.rk_yerel = C.ts_dolu
+    try: tum = C.raket_dunya(T['_el'], T['_rk'], T['_fn']) if '_el' in T else C.raket_dunya(palm, T['rk'], T['rkFace'])
+    finally: C.rk_yerel = asil
+    el = C.noktalar('elL'); pts = el + C.noktalar('onkolL')
+    if not pts or not tum: return 0., None, None
+    mer = sum(el, Vector()) / len(el) if el else sum(pts, Vector()) / len(pts)
+    en = (0., None, None)
+    for p_ in pts:
+        q = min(tum, key=lambda v: (v - p_).length_squared); g = EL_R - (p_ - q).length
+        if g > en[0]: en = (g, q, mer)
+    return en
+
+
+def el_raket_kur(sinif, insan):
+    import os
+    coz0 = sinif.coz
+    def coz(s, T, tur=20):
+        T = coz0(s, T, tur); I = s.I; wr0 = T['wrL'].copy(); g = 0.; g0 = None
+        for _ in range(14):
+            I.uygula(T); g, q, mer = el_raket_olc(s, T)
+            if g0 is None: g0 = g
+            if g <= 0 or os.environ.get('TS_EL_RAKET') == '0': break
+            d = mer - q
+            if d.length < 1e-5: d = T['wrL'] - q
+            wr = T['wrL'] + d.normalized() * (g + EL_PAY); f = wr - wr0
+            if f.length > EL_MAX: wr = wr0 + f * (EL_MAX / f.length)
+            sh = T['shL']; el, wr = insan._ik(sh, wr, I.UA, I.FA, T['elL'] - (sh + wr) / 2); T['elL'] = el; T['wrL'] = wr
+        if os.environ.get('TS_EL_IZ'): print('EL-RAKET önce %.1f cm, sonra %.1f cm, bilek itme %.1f cm' % (max(g0 or 0, 0) * 175, max(g, 0) * 175, (T['wrL'] - wr0).length * 175))
+        s.el_raket = max(g, 0.); s.el_raket_en = max(getattr(s, 'el_raket_en', 0.), s.el_raket)
+        return T
+    sinif.coz = coz

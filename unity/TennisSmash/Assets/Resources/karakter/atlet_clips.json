@@ -37,7 +37,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.5932
+   "adim": 0.5728
   },
   {
    "name": "shuffle_l",
@@ -47,7 +47,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.5932
+   "adim": 0.5728
   },
   {
    "name": "sprint_fwd",
@@ -57,7 +57,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 1.321
+   "adim": 1.2989
   },
   {
    "name": "backpedal",
@@ -67,7 +67,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.5932
+   "adim": 0.5808
   },
   {
    "name": "fh_open",
@@ -194,7 +194,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.9284
+   "adim": 0.9091
   },
   {
    "name": "kros_l",
@@ -204,7 +204,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.9284
+   "adim": 0.9091
   },
   {
    "name": "step_fwd",
@@ -214,36 +214,51 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.8159
+   "adim": 0.8015
   }
  ],
  "model": "atlet",
  "parts": [
+  "ayk_klasik__ayakkabi",
+  "oy_bant__bant",
+  "oy_bilek__bilek",
+  "oy_forma__forma",
+  "oy_govde__govde",
+  "oy_sort__sort",
   "raket_kafa__cerceve",
   "raket_koyu__koyu",
   "raket_sap__grip",
   "raket_tel2__tel2",
   "raket_tel__tel",
-  "sade_bant__bant",
-  "sade_beyaz__beyaz",
-  "sade_bilek__bilek",
-  "sade_forma__forma",
-  "sade_sac__sac",
-  "sade_sort__sort",
-  "sade_taban__taban",
-  "sade_tabanalt__tabanalt",
-  "sade_ten__ten",
-  "sade_yuz__yuz"
+  "sac_anime__sac"
  ],
  "raket": {
   "kemik": "hand_r",
   "pivot": "raket_pivot"
  },
+ "tip": {
+  "id": "tenisci",
+  "boy": 1.0,
+  "sac": "anime",
+  "ayakkabi": "klasik",
+  "sacRenk": "#5B341F"
+ },
+ "sac": [
+  {
+   "id": "anime",
+   "bant": true
+  }
+ ],
+ "ayakkabi": [
+  {
+   "id": "klasik"
+  }
+ ],
  "hit": {},
  "bant": {
-  "dz": 0.1074,
-  "df": -0.0098,
-  "r": 0.0777
+  "dz": 0.0117,
+  "df": -0.0032,
+  "r": 0.0558
  },
- "boy": 0.9142
+ "boy": 0.8723
 }
