@@ -351,7 +351,7 @@ public static class BotMac
                 {
                     if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 });
                     float k = M.BenKalan;
-                    if (!atildi && M.faz == Faz.Ralli && M.sonVuran == 1 && M.gelenTaraf == 0 && M.gelen.gecerli && M.gelen.yetisir && !M.HitWindow() && k > .2f && k < .26f)
+                    if (!atildi && M.faz == Faz.Ralli && M.sonVuran == 1 && M.gelenTaraf == 0 && M.gelen.gecerli && M.gelen.yetisir && !M.HitWindow() && k > .24f && k < .29f)
                     { M.SwipeShot(new SwipeInput { dx = 20, dy = -146, speed = 1.4f, dist = 200, ms = 160 }); atildi = true; atT = M.t; if (M.me.savur) savurEv |= 2; }
                     else if (!atildi && M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow()) M.SwipeShot(new SwipeInput { dx = 20, dy = -146, speed = 1.4f, dist = 200, ms = 160 });
                     M.Update(1f / 60f);
@@ -423,6 +423,32 @@ public static class BotMac
             superHiz /= Math.Max(1, superAdet); sertHiz /= Math.Max(1, sertAdet);
             Kontrol("Süper vuruş: güç dolunca Sert vuruş süper olur, çubuk boşalır, normal sertten hızlıdır", superAdet >= 2 && bosalmadi == 0 && superHiz > sertHiz * 1.06f && superMac >= 3,
                 superAdet + " süper (" + superHiz.ToString("0.0") + " m/s), sert " + sertHiz.ToString("0.0") + " m/s, " + superMac + "/6 maçta görüldü");
+        }
+
+        // 3c) Tutarlı vuruş (2026-12-12, yasin: "her aynı koşul gerçekleştiğinde aynı şekilde vurabileceğimi bilmem gerekir").
+        //     Aynı top, aynı kaydırma, aynı an: farklı maç tohumlarında top aynı yere iner (oyuncunun vuruşunda zar yok).
+        //     Koşul değişince (geç vuruş) sonuç değişir ve yine her seferinde aynıdır.
+        {
+            Func<int, float, float, float[]> dene = (sd, gec, dx) =>
+            {
+                var M = new Match(sd, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ilkServis = 1, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                M.Besle(Court.MID - 1f, 1f, 1.1f, .6f, 24f, 5f, 2400f, Court.MID + .6f, Court.L + .8f);
+                bool atti = false;
+                for (int k = 0; k < 60 * 6; k++)
+                {
+                    float kal = M.BenKalan;
+                    if (!atti && !float.IsNaN(kal) && kal <= -gec) { M.SwipeShot(new SwipeInput { dx = dx, dy = -146, speed = 1.4f, dist = 200, ms = 160 }); atti = true; }
+                    M.Update(1f / 60f);
+                    for (int i = 0; i < M.evN; i++) if (M.ev[i].tip == Ev.Vurus && M.ev[i].taraf == 0) { var r = Court.Simulate(M.b, Surface.Sert, false); return new[] { r.x, r.y, (float)M.ev[i].vurus }; }
+                }
+                return new[] { float.NaN, float.NaN, -1f };
+            };
+            float enFark = 0f; var tAna = dene(11, 0f, 40f); int tur = 0;
+            for (int sd = 12; sd < 18; sd++) { var r = dene(sd, 0f, 40f); enFark = Math.Max(enFark, Math.Abs(r[0] - tAna[0]) + Math.Abs(r[1] - tAna[1])); if (r[2] == tAna[2]) tur++; }
+            var g1 = dene(21, .1f, 40f); var g2 = dene(22, .1f, 40f); var sol = dene(23, 0f, -60f);
+            float gecFark = Math.Abs(g1[0] - tAna[0]) + Math.Abs(g1[1] - tAna[1]), gecTekrar = Math.Abs(g1[0] - g2[0]) + Math.Abs(g1[1] - g2[1]);
+            Kontrol("Tutarlı vuruş: aynı top + aynı kaydırma 7 maçta aynı yere iner", !float.IsNaN(tAna[0]) && enFark < .01f && tur == 6, "en büyük fark " + (enFark * 100).ToString("0.0") + " cm, iniş (" + tAna[0].ToString("0.00") + ", " + tAna[1].ToString("0.00") + ")");
+            Kontrol("Koşul değişince sonuç değişir, yine tekrarlanır (geç vuruş, sola nişan)", gecFark > .3f && gecTekrar < .01f && sol[0] < tAna[0] - 1f, "geç vuruş " + gecFark.ToString("0.00") + " m kaydı (tekrar farkı " + (gecTekrar * 100).ToString("0.0") + " cm), sola nişan x " + sol[0].ToString("0.00") + " / " + tAna[0].ToString("0.00"));
         }
 
         // 4) Belirlenim: aynı tohum aynı maç

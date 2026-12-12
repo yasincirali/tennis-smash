@@ -14,6 +14,8 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Vuruşlar artık tutarlı. Oyunda şans yok: aynı topa aynı anda aynı kaydırmayı yaparsan top her seferinde aynı yere gider. Top nişandan yalnız görebileceğin nedenlerle kaçar: geç vurursan top dışa ve uzağa, erken vurursan çapraza ve kısaya gider. Koşarken vurursan koştuğun yöne kayar, uzanarak vurursan kısa ve yüksek kalır, dizden alçak topa sert vurursan fileye takılabilir. Tam zamanında vurduğunda top tam nişan aldığın yere gitmeli. Aynı vuruşu birkaç kez dene, sonuç tahmin edilebilir mi bak.
+- Servis de tutarlı. Top tepedeyken kaydırırsan servis nişan aldığın yere gider. Erken ya da geç kaydırırsan servis uzar. Ne kadar sert servis atarsan zamanlama o kadar hassas olur.
 - File oyunu geldi. Kortun içinden (arka çizginin önünden) topa kaydırarak vurursan oyuncu fileye çıkar ve ekranda Fileye çıkış yazar. Sadece dokunursan geride kalır. File önünde top sekmeden vole vurursun, yüksek gelen topa hızlı kaydırınca smaç çıkar. Rakip seni lobla geri itmeye çalışır, o da zaman zaman fileye gelir. Fileye çıkmak sayı kazandırıyor mu, yoksa hep geçiliyor musun, bunu yaz.
 - Oyuncu ters yöne koşarken arkasına düşen topa artık boşuna uzanmıyor, yetişebileceği noktaya gidiyor. Topa geç kalma ya da yanlış yere koşma görüyor musun.
 - Maç sırasında sağ üstte duraklat düğmesi var. Basınca maç durur: Devam et, Maçı yeniden başlat ve Maçtan çık seçenekleri gelir. Üçü de çalışıyor mu, devam edince maç kaldığı yerden sürüyor mu bak. Uygulamayı arka plana atıp dönünce de maç duraklamış olmalı.
