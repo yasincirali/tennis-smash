@@ -37,19 +37,26 @@ public static class BotMac
     // düşer, ~%2'si 0,1 sn'den geç kalıp topu kaçırır (yaklaşık; cihaz testinde ölçülecek).
     const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
     static int[] botYetenek;   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
+    const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt)
     {
         var rng = new Random(seed * 7919 + 13);
         var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
-        bool karar = false, vuracak = false; float zHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
+        bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         for (int kare = 0; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
         {
             float mx = M.me.x, my = M.me.y, ox = M.op.x, oy = M.op.y, zk = M.zamanK;
             float gx0 = M.gbx, gy0 = M.gby, gz0 = M.gbz, hx0 = M.b.x, hy0 = M.b.y, hz0 = M.b.z; bool ucus0 = M.faz == Faz.Ralli && M.topCanli && M.b.z > .4f && M.Donma <= 0f;
+            // Servis (2026-12-12): bot da insan gibi topu atar (OnTouchDown) ve tepe anının çevresinde kaydırır (sigma SERVIS_SIGMA).
+            // Eskiden hazır olur olmaz kaydırıyordu: karşılayan yerine varmadan atılan servis ace oranını iki katına çıkarıyor
+            // (%11'e karşı %5,5), dengeyi olduğundan kolay gösteriyordu.
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
-                M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 213 - 106), dy = -160, speed = .95f + (float)rng.NextDouble() * 1.75f, dist = 186 });
+            {
+                if (M.atisT < 0f) { M.OnTouchDown(); sHedef = (float)(Gauss(rng) * SERVIS_SIGMA); }
+                else if (M.AtisKalan <= sHedef) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 213 - 106), dy = -160, speed = .95f + (float)rng.NextDouble() * 1.75f, dist = 186 });
+            }
             if (M.faz == Faz.Ralli && M.sonVuran == 1)
             {
                 if (kip == Kip.Pro && M.gelenTaraf == 0 && M.gelen.gecerli) M.RunTo(M.gelen.sx, M.gelen.sy, .2f);
@@ -316,7 +323,7 @@ public static class BotMac
             Console.WriteLine("     " + iz + "galibiyet " + kazanilan + "/60");
             Kontrol("İlerleme hızı: 5. seviye 5–12 maçta, 10. seviye 18–40 maçta", s5 >= 5 && s5 <= 12 && s10 >= 18 && s10 <= 40, "sv5 " + s5 + ". maç, sv10 " + s10 + ". maç, tüm yetenekler " + (hepsiTam < 0 ? "60+" : hepsiTam + ".") + " maç");
             // Güç: hepsiTam yetenek orta rakibe karşı kazanma oranını artırır ama maçı garanti etmez.
-            int w1 = 0, w5 = 0; const int GN = 24;
+            int w1 = 0, w5 = 0; const int GN = 48;   // 2026-12-12: 24 maçta ölçüm gürültüsü eşik aralığı kadardı (aynı kod 5 ile 13 arası veriyordu)
             for (int i = 0; i < GN; i++) { if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w1++; botYetenek = new[] { 5, 5, 5, 5, 5 }; if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w5++; botYetenek = null; }
             Kontrol("Tüm yetenekler güçlendirir ama garanti etmez (+%10 ile +%40)", w5 - w1 >= GN * .10 && w5 - w1 <= GN * .40 && w5 < GN, "kademe 1: " + w1 + "/" + GN + ", kademe 5: " + w5 + "/" + GN);
         }
@@ -349,6 +356,62 @@ public static class BotMac
             Kontrol("Erken kaydırma o an boş savurma başlatır (olay + durum)", y[0] == 1 && y[1] == 3 && pr[0] == 1 && pr[1] == 3, "yardımlı " + y[1] + ", pro " + pr[1]);
             Kontrol("Yardımlı: boş savurma 0,3 sn içinde gelen topu karşılar, klip baştan başlamaz", y[2] == 1 && y[3] == 1, "vurdu " + y[2] + ", klip sürdü " + y[3]);
             Kontrol("Pro: 0,2 sn erken savurma boşa gider ve savurma durumu kapanır", pr[2] == 0 && pr[4] == 1, "vurdu " + pr[2] + ", kapandı " + pr[4]);
+        }
+
+        // 8) Servis atışı ve süper vuruş (2026-12-12, yasin: "oyun servis kullanımı tenisin kurallarına göre olmalı ve arcade olacak
+        //    şekilde vuruş dinamikleri"): atılan top vurulmazsa tutulur ve hak yanmaz; tepe anında vurulan servis geç vurulandan
+        //    hızlıdır ve Mükemmel sayılır; top elden çıkmadan (ATIS_MIN) servis atılmaz; güç dolunca Sert vuruş süperdir ve çubuk boşalır.
+        {
+            Func<float, float[]> servis = gecikme =>
+            {   // döner: {servis hızı, mükemmel mi, atıştan vuruşa süre}
+                var M = new Match(77, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ilkServis = 0, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                float atT = -1f; float[] r = { 0f, 0f, 0f };
+                for (int kare = 0; kare < 600; kare++)
+                {
+                    if (M.faz == Faz.Servis && M.ServisHazir && M.atisT < 0f && atT < 0f) { M.OnTouchDown(); atT = M.t; }
+                    if (atT >= 0f && M.faz == Faz.Servis && M.t - atT >= gecikme) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 2f, dist = 186 });
+                    M.Update(1f / 240f);
+                    for (int i = 0; i < M.evN; i++) { if (M.ev[i].tip == Ev.Servis) { r[0] = M.ev[i].hiz; r[2] = M.t - atT; } if (M.ev[i].tip == Ev.Mukemmel) r[1] = 1f; }
+                    if (r[0] > 0f) break;
+                }
+                return r;
+            };
+            float[] sTam = servis(Match.ATIS_IDEAL), gec = servis(Match.ATIS_IDEAL + .3f), erken = servis(.05f);
+            Kontrol("Servis: tepe anında vuruş Mükemmel ve geç vuruştan hızlı", sTam[1] == 1f && gec[1] == 0f && sTam[0] > gec[0] * 1.1f, "tam " + sTam[0].ToString("0.0") + " m/s, geç " + gec[0].ToString("0.0") + " m/s");
+            Kontrol("Servis: top elden çıkmadan vurulmaz (erken kaydırma ATIS_MIN'i bekler)", erken[0] > 0f && erken[2] >= Match.ATIS_MIN - .01f && erken[1] == 0f, "atıştan " + erken[2].ToString("0.00") + " sn sonra");
+            var T = new Match(78, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ilkServis = 0, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            bool atildi = false, tutuldu = false, hataOlay = false;
+            for (int kare = 0; kare < 240 * 4; kare++)
+            {
+                if (!atildi && T.faz == Faz.Servis && T.ServisHazir) { T.OnTouchDown(); atildi = true; }
+                T.Update(1f / 240f);
+                for (int i = 0; i < T.evN; i++) if (T.ev[i].tip == Ev.Hata || T.ev[i].tip == Ev.CiftHata) hataOlay = true;
+                if (atildi && T.atisT < 0f) { tutuldu = true; break; }
+            }
+            Kontrol("Servis: atılan top vurulmazsa tutulur, hak yanmaz", tutuldu && !hataOlay && T.faz == Faz.Servis && !T.IkinciServis, "tutuldu " + tutuldu + ", hata " + hataOlay);
+            int superAdet = 0, bosalmadi = 0, superMac = 0; float superHiz = 0f, sertHiz = 0f; int sertAdet = 0;
+            for (int sd = 0; sd < 6; sd++)
+            {
+                var S = Oyna(6000 + sd, orta, zeminler[sd % 3], Kip.Yardimli, .03f); if (S.M.superBen > 0) superMac++;
+            }
+            var G = new Match(79, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            var rg = new Random(5);
+            for (int kare = 0; kare < 60 * 60 * 20 && G.faz != Faz.Bitti; kare++)
+            {
+                if (G.faz == Faz.Servis && G.Servisci == 0 && G.ServisHazir) G.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 });
+                if (G.faz == Faz.Ralli && G.sonVuran == 1 && G.HitWindow() && (float.IsNaN(G.BenKalan) || G.BenKalan <= .02f))
+                    G.SwipeShot(new SwipeInput { dx = (float)(rg.NextDouble() * 200 - 100), dy = -146, speed = 2.6f, dist = 200, ms = 160 });   // hep sert
+                bool hazirdi = G.GucHazir;
+                G.Update(1f / 60f);
+                for (int i = 0; i < G.evN; i++)
+                {
+                    var e = G.ev[i]; if (e.tip != Ev.Vurus || e.taraf != 0 || e.vurus != Vurus.Sert) continue;
+                    if (e.super) { superAdet++; superHiz += e.hiz; if (!hazirdi || G.guc01 > .01f) bosalmadi++; } else { sertAdet++; sertHiz += e.hiz; }
+                }
+            }
+            superHiz /= Math.Max(1, superAdet); sertHiz /= Math.Max(1, sertAdet);
+            Kontrol("Süper vuruş: güç dolunca Sert vuruş süper olur, çubuk boşalır, normal sertten hızlıdır", superAdet >= 2 && bosalmadi == 0 && superHiz > sertHiz * 1.06f && superMac >= 3,
+                superAdet + " süper (" + superHiz.ToString("0.0") + " m/s), sert " + sertHiz.ToString("0.0") + " m/s, " + superMac + "/6 maçta görüldü");
         }
 
         // 4) Belirlenim: aynı tohum aynı maç

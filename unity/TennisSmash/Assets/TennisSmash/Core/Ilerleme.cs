@@ -46,7 +46,7 @@ namespace TennisSmash.Core
         public static int Kapi(int kademe) { return kademe >= 1 && kademe < KADEME_MAX ? KAPI[kademe - 1] : int.MaxValue; }
 
         // Etkiler (kademe 1 = taban, her kademe aynı adım). Match bu çarpanları okur.
-        public const float SERVIS_HIZ = .03f, SERVIS_SAPMA = .05f, VURUS_SAPMA = .05f, VURUS_HIZ = .015f, AYAK_HIZ = .025f, FILE_SAPMA = .07f;
+        public const float SERVIS_HIZ = .03f, SERVIS_SAPMA = .04f, VURUS_SAPMA = .045f, VURUS_HIZ = .015f, AYAK_HIZ = .025f, FILE_SAPMA = .07f;
         public static float Carpan(int kademe, float adim) { return 1f + adim * (Math.Max(1, Math.Min(KADEME_MAX, kademe)) - 1); }
         // Oyuncuya görünen etki cümlesi için yüzde (kademe 1'de 0).
         public static int EtkiYuzde(Yetenek y, int kademe)

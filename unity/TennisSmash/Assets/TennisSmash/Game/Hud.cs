@@ -24,6 +24,14 @@ namespace TennisSmash.Game
 
         UIDocument doc; VisualElement kok, tablo, bitis; bool kuruldu;
         readonly VisualElement[] nokta = new VisualElement[2]; readonly Label[] oyun = new Label[2], puan = new Label[2];
+        VisualElement dur, gucKutu, gucDolu; Label gucYazi; int cGuc = -1; static bool servisIpucu;
+        // Duraklat düğmesinin dokunma alanı (ekran pikseli, y yukarı): düğme + 6 pt pay. GameRoot basışı bununla sınar.
+        public bool DuraklatIcinde(Vector2 ekran)
+        {
+            if (!kuruldu || kok == null || kok.style.display == DisplayStyle.None) return false;
+            var s = Screen.safeArea; float k = Pt(44), pay = Pt(6), sag = s.xMax - Pt(12), ust = s.yMax - Pt(12);
+            return ekran.x >= sag - k - pay && ekran.x <= sag + pay && ekran.y >= ust - k - pay && ekran.y <= ust + pay;
+        }
         Label servisYazi, neden, bitisBaslik, bitisSkor, bitisIpucu, ralliYazi; int cRalli = -1;
         Rect sonGuvenli; int sonW, sonH;
         // Değişim anahtarı (önbellek)
@@ -84,7 +92,24 @@ namespace TennisSmash.Game
 
             // Ralli sayacı (2026-12-10, yasin: "arcade olabilmeli"): RALLI_ESIK vuruştan sonra sağ üstte görünür, seri uzadıkça
             // gerilim okunur; RALLI_UZUN'da top sarısına döner (renk tek işaret değil: sayı da büyür). Yalnız sayı değişince yazılır.
-            ralliYazi = Yazi(17, FontStyle.Bold); ralliYazi.style.position = Position.Absolute; ralliYazi.style.right = Pt(12); ralliYazi.style.top = Pt(12);
+            // Duraklat düğmesi (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz"): sağ üst, 44×44 pt (HIG). Dokunuşu
+            // GameRoot ham girdiden okur (DuraklatIcinde): düğmeye basış maça vuruş ya da servis olarak gitmez. İki çubuk şekli
+            // evrensel duraklat işaretidir; ekran okuyucu etiketi yok (UI Toolkit çalışma zamanında erişilebilirlik ağacı vermiyor).
+            dur = new VisualElement(); dur.pickingMode = PickingMode.Ignore; dur.style.position = Position.Absolute; dur.style.right = Pt(12); dur.style.top = Pt(12);
+            dur.style.width = dur.style.height = Pt(44); dur.style.backgroundColor = Zemin; Kose(dur, Pt(12)); dur.style.flexDirection = FlexDirection.Row; dur.style.justifyContent = Justify.Center; dur.style.alignItems = Align.Center;
+            for (int i = 0; i < 2; i++) { var c = new VisualElement(); c.pickingMode = PickingMode.Ignore; c.style.width = Pt(5); c.style.height = Pt(18); c.style.backgroundColor = Color.white; Kose(c, Pt(1.5f)); c.style.marginLeft = c.style.marginRight = Pt(3); dur.Add(c); }
+            kok.Add(dur);
+            // Güç çubuğu (2026-12-12, süper vuruş): ekranın altında ortada (kadrajın boş alt bandı; üstte uzak oyuncuyu örtmesin). Dolunca yazı "Süper hazır: sert vur" olur ve çubuk
+            // turuncuya döner (renk tek işaret değil: yazı da değişir). Genişlik yalnız değer %2 değişince yazılır.
+            gucKutu = new VisualElement(); gucKutu.pickingMode = PickingMode.Ignore; 
+            gucKutu.style.backgroundColor = Zemin; Kose(gucKutu, Pt(10)); Dolgu(gucKutu, Pt(6), Pt(12)); gucKutu.style.width = Pt(200);
+            gucYazi = Yazi(13, FontStyle.Bold); gucYazi.text = "Güç"; gucYazi.style.unityTextAlign = TextAnchor.MiddleCenter; gucKutu.Add(gucYazi);
+            var giz = new VisualElement(); giz.pickingMode = PickingMode.Ignore; giz.style.height = Pt(6); giz.style.marginTop = Pt(4); giz.style.backgroundColor = new Color(1, 1, 1, .18f); Kose(giz, Pt(3)); giz.style.overflow = Overflow.Hidden;
+            gucDolu = new VisualElement(); gucDolu.pickingMode = PickingMode.Ignore; gucDolu.style.height = Pt(6); gucDolu.style.width = Length.Percent(0); gucDolu.style.backgroundColor = Kit.Hex("#d9f03a"); Kose(gucDolu, Pt(3)); giz.Add(gucDolu);
+            gucKutu.Add(giz);
+            var altSar = new VisualElement(); altSar.pickingMode = PickingMode.Ignore; altSar.style.position = Position.Absolute; altSar.style.left = 0f; altSar.style.right = 0f; altSar.style.bottom = Pt(20); altSar.style.alignItems = Align.Center;
+            altSar.Add(gucKutu); kok.Add(altSar);
+            ralliYazi = Yazi(17, FontStyle.Bold); ralliYazi.style.position = Position.Absolute; ralliYazi.style.right = Pt(12); ralliYazi.style.top = Pt(64);
             ralliYazi.style.backgroundColor = Zemin; Kose(ralliYazi, Pt(10)); Dolgu(ralliYazi, Pt(6), Pt(12)); ralliYazi.style.display = DisplayStyle.None; kok.Add(ralliYazi);
 
             bitis = new VisualElement(); bitis.pickingMode = PickingMode.Ignore; bitis.style.position = Position.Absolute;
@@ -139,6 +164,14 @@ namespace TennisSmash.Game
                 bitis.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
                 if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = kazandim ? "Maçı kazandın" : "Maçı kaybettin"; bitisSkor.text = S(g0) + " – " + S(g1); }
             }
+            int gc = M.GucHazir ? 100 : (int)(M.guc01 * 50f);
+            if (gc != cGuc)
+            {
+                cGuc = gc; bool hazir = gc == 100; gucDolu.style.width = Length.Percent(hazir ? 100f : gc * 2f);
+                gucDolu.style.backgroundColor = hazir ? Kit.Hex("#E2703A") : Kit.Hex("#d9f03a"); gucYazi.text = hazir ? "Süper hazır: sert vur" : "Güç";
+            }
+            // Servis ipucu: oturumda ilk kendi servisimde bir kez (atış yeni bir hareket; sonra tekrar etmez).
+            if (!servisIpucu && M.faz == Faz.Servis && sv == 0 && M.ServisHazir && !bitti) { servisIpucu = true; duyuru = "Parmağını bas: top havalanır. Top tepedeyken kaydır."; }
             int rl = (M.faz == Faz.Ralli || M.faz == Faz.Ara) && M.ralli >= RALLI_ESIK && !bitti ? M.ralli : 0;
             if (rl != cRalli)
             {
