@@ -14,6 +14,7 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Oyuncum ekranında yeni Bant bölümü var: saç bandı ve bileklikler birlikte renk değiştirir. Bazıları top ile alınır, bazıları seviyeyle açılır.
 - Dünya turu geldi. Dört turnuva var: Kulüp turnuvası (toprak), Şehir açık (sert), Çim kupası ve Dünya finali. Her turnuva çeyrek final, yarı final ve final olarak üç maç. Kaybedersen turnuvadan elenirsin ve turnuva baştan başlar. Finali kazanınca kupa ve kupa ödülü alırsın, sıradaki turnuva açılır. Rakipler ileri turnuvalarda daha az hata yapar ve daha hızlıdır. Ana ekrandaki kartta hangi turnuvada ve hangi turda olduğun yazar, Turnuvalar düğmesiyle açık bir turnuvayı seçebilirsin. Zorluk artışı adil mi, yetenekleri geliştirince ileri turnuvalar kazanılabiliyor mu, bunu yaz.
 - Yeni Dükkan sekmesi. Her gün bir kez ücretsiz günlük hediye alırsın (yedi günlük liste sırayla döner, bir gün kaçırırsan sıra sıfırlanmaz). Altında günün üç fırsatı var: indirimli parçalar her gün değişir. Bir fırsata dokununca parça oyuncunun üstünde denenir, Satın al ile alınır ve giyilir. En altta Top'u nereden kazandığın yazıyor.
 - Üstteki Seviye kutusuna dokun: Gelişim yolu açılır. Her seviyede kaç top kazanacağın, hangi parçanın ve hangi yetenek kademesinin açılacağı yazar. Üstteki top sayısına dokununca Dükkan açılır.

@@ -105,7 +105,7 @@ namespace TennisSmash.Game
             y = bh ? 60f : -70f; p = -55f;   // üst dönüş: raket karşı omuzun üstüne
         }
 
-        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve) { if (sporcu != null) sporcu.Giy(forma, sort, ayakkabi, cerceve); }
+        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve, Color bant) { if (sporcu != null) sporcu.Giy(forma, sort, ayakkabi, cerceve, bant); }
 
         public void Sync(Match M, float dtGercek)
         {

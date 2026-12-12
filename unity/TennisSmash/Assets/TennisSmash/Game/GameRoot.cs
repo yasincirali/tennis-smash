@@ -26,7 +26,7 @@ namespace TennisSmash.Game
         public void Giydir(int[] parca)
         {
             if (ben == null) return;
-            ben.Giy(Kit.Hex(Kayit.P[parca[(int)Kategori.Forma]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Sort]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Raket]].renk));
+            ben.Giy(Kit.Hex(Kayit.P[parca[(int)Kategori.Forma]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Sort]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Raket]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Bant]].renk));
         }
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim

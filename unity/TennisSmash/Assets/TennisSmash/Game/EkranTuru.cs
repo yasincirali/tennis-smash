@@ -69,6 +69,7 @@ namespace TennisSmash.Game
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
             root.Men.TurAc(false, 2, 12); yield return Bekle(.5f); yield return Cek("42b_oyuncum_raket");
+            root.Men.TurAc(false, 4, 19); yield return Bekle(.5f); yield return Cek("42d_oyuncum_bant");
             root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43_oyuncum_yetenek");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.TurAc(true, 0, -1); yield return Bekle(.4f); yield return Cek("43b_yetenek_320");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.4f); yield return Cek("42c_onizleme_320");

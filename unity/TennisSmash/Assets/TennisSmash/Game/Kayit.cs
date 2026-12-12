@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public enum Kategori { Forma, Sort, Raket, Ayakkabi }
+    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant }
 
     public struct Parca
     {
@@ -20,8 +20,8 @@ namespace TennisSmash.Game
     public static class Kayit
     {
         const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer";
-        public const int KATEGORI_N = 4;
-        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı" };
+        public const int KATEGORI_N = 5;
+        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant" };
         // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
         public static readonly Parca[] P = {
             new Parca(Kategori.Forma, "Klasik beyaz", "#F6F1E7", 0, 0, true),
@@ -42,6 +42,14 @@ namespace TennisSmash.Game
             new Parca(Kategori.Ayakkabi, "Kırmızı", "#D0342C", 300, 0),
             new Parca(Kategori.Ayakkabi, "Neon", "#D7F23C", 300, 0),
             new Parca(Kategori.Ayakkabi, "Lacivert", "#14213D", 0, 3),
+            // 2026-12-13 (yasin: "customize ekranlarını da geliştir"): saç bandı ve bileklikler tek parça (modelde zaten ayrı ağ:
+            // "__bant", "__bilek"; yeni model işi gerekmez). Beyaz baştan sende (önceki görünüm), ikisi satılır, ikisi seviyeyle.
+            new Parca(Kategori.Bant, "Beyaz", "#F6F1E7", 0, 0, true),
+            new Parca(Kategori.Bant, "Limon", "#D7F23C", 200, 0),
+            new Parca(Kategori.Bant, "Toprak", "#E2703A", 200, 0),
+            new Parca(Kategori.Bant, "Lacivert", "#14213D", 0, 5),
+            new Parca(Kategori.Bant, "Kırmızı", "#D0342C", 350, 0),
+            new Parca(Kategori.Bant, "Siyah", "#22252B", 0, 10),
         };
 
         public static readonly Ilerleme I = new Ilerleme();
