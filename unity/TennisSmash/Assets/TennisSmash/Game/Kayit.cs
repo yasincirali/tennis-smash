@@ -19,7 +19,7 @@ namespace TennisSmash.Game
 
     public static class Kayit
     {
-        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap";
+        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer";
         public const int KATEGORI_N = 4;
         public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı" };
         // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
@@ -45,6 +45,7 @@ namespace TennisSmash.Game
         };
 
         public static readonly Ilerleme I = new Ilerleme();
+        public static readonly Kariyer K = new Kariyer();
         public static readonly bool[] sahip = new bool[P.Length];
         public static readonly int[] giyili = new int[KATEGORI_N];
         public static bool gecici;   // ekran turu: değerler yalnız bellekte, PlayerPrefs'e yazılmaz
@@ -56,7 +57,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < P.Length; i++) sahip[i] = P[i].bastan;
             for (int k = 0; k < KATEGORI_N; k++) giyili[k] = Ilk(k);
             if (gecici) return;
-            I.Yukle(PlayerPrefs.GetString(K_ILERLEME, ""));
+            I.Yukle(PlayerPrefs.GetString(K_ILERLEME, "")); K.Yukle(PlayerPrefs.GetString(K_KARIYER, ""));
             // Dolap: "sahip kimlikleri virgülle;giyili kimlikleri virgülle". Tanınmayan kimlik atlanır.
             string[] b = PlayerPrefs.GetString(K_DOLAP, "").Split(';');
             if (b.Length >= 2)
@@ -73,7 +74,7 @@ namespace TennisSmash.Game
             var sb = new System.Text.StringBuilder(64);
             for (int i = 0; i < P.Length; i++) if (sahip[i]) { if (sb.Length > 0) sb.Append(','); sb.Append(i); }
             sb.Append(';'); for (int k = 0; k < KATEGORI_N; k++) { if (k > 0) sb.Append(','); sb.Append(giyili[k]); }
-            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString());
+            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString()); PlayerPrefs.SetString(K_KARIYER, K.Kaydet());
             bekliyor = true; bekleT = Time.unscaledTime;
         }
 

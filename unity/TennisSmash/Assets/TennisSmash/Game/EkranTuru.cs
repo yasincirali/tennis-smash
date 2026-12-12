@@ -83,6 +83,8 @@ namespace TennisSmash.Game
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.Men.Ac(Menu.Ekran.Yol); yield return Bekle(.6f); yield return Cek("48_gelisim_yolu");
+            Kayit.K.acik = 1; Kayit.K.kupa = 1; Kayit.K.turnuva = 1; Kayit.K.tur = 1; root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
+            Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
             root.Duraklat(); yield return Bekle(.5f); yield return Cek("46_duraklat");
