@@ -564,6 +564,19 @@ namespace TennisSmash.Game
             bas.Add(Baslik("Dünya turu", 24, BEJ));
             var kp = YaziDugme("Kapat", 44, KART, BEJ, () => Ac(Ekran.Ana), 14); kp.style.minWidth = Pt(84); bas.Add(kp); gv.Add(bas);
             gv.Add(Yazi(K.kupa + " kupa · Finali kazanınca sıradaki turnuva açılır", 13, SOLUK));
+            // Kupa rafı (2026-12-13): her turnuvanın kupası, kazanıldıysa limon ve sayısıyla, kazanılmadıysa soluk ve "Henüz yok".
+            // Anlam yalnız renkte değil: altında sayı ya da "Henüz yok" yazar.
+            var raf = Kutu(true); raf.style.marginTop = Pt(8); raf.style.alignItems = Align.Stretch;
+            for (int t = 0; t < Kariyer.T.Length; t++)
+            {
+                int n = K.kupaT[t]; var h = Kutu(); h.style.flexGrow = 1; h.style.flexBasis = 0; h.style.alignItems = Align.Center; h.style.backgroundColor = KART; Kose(h, 12); Dolgu(h, 8, 4);
+                if (t > 0) h.style.marginLeft = Pt(6);
+                h.Add(Simge("simge_kupa", 30, n > 0 ? SARI : CUBUK));
+                var ka = Yazi(Kariyer.T[t].kisa, 12, n > 0 ? BEJ : SOLUK, true); ka.style.marginTop = Pt(4); ka.style.unityTextAlign = TextAnchor.MiddleCenter; ka.style.whiteSpace = WhiteSpace.NoWrap; h.Add(ka);
+                var sy = Yazi(n > 0 ? "×" + n : "Henüz yok", 11, n > 0 ? SARI : SOLUK, n > 0); sy.style.unityTextAlign = TextAnchor.MiddleCenter; sy.style.whiteSpace = WhiteSpace.NoWrap; h.Add(sy);
+                raf.Add(h);
+            }
+            gv.Add(raf);
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.style.marginTop = Pt(8); sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             string[] zad = { "Toprak", "Sert", "Çim" };
             for (int t = 0; t < Kariyer.T.Length; t++)

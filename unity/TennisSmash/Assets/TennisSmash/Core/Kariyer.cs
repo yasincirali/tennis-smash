@@ -35,6 +35,8 @@ namespace TennisSmash.Core
 
         public int turnuva, tur, kupa;     // açık en ileri turnuva içinde şu anki turnuva ve tur; toplam kupa
         public int acik;                   // açılmış en ileri turnuva
+        // Turnuva başına kupa (2026-12-13, kupa vitrini). Toplam `kupa` ile her zaman eşit tutulur.
+        public readonly int[] kupaT = new int[T.Length];
 
         public Turnuva Simdi { get { return T[turnuva]; } }
         public static Style Rakip(int t, int tur)
@@ -52,14 +54,14 @@ namespace TennisSmash.Core
             if (!kazandi) { r.elendi = true; tur = 0; return r; }
             r.ekTop = TurTop(turnuva);
             if (tur < TUR_N - 1) { tur++; return r; }
-            r.kupaAldi = true; kupa++; r.ekTop += T[turnuva].kupaTop; tur = 0;
+            r.kupaAldi = true; kupa++; kupaT[turnuva]++; r.ekTop += T[turnuva].kupaTop; tur = 0;
             if (turnuva < T.Length - 1) { if (acik <= turnuva) { acik = turnuva + 1; r.sonrakiAcildi = true; } turnuva++; }
             return r;
         }
         // Açık bir turnuvayı seç (tur baştan). Açık değilse false.
         public bool Sec(int t) { if (t < 0 || t > acik || t >= T.Length) return false; if (t != turnuva) { turnuva = t; tur = 0; } return true; }
 
-        public string Kaydet() { return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik; }
+        public string Kaydet() { return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT); }
         public bool Yukle(string s)
         {
             if (string.IsNullOrEmpty(s)) return false; var p = s.Split(';'); if (p.Length < 5 || p[0] != "1") return false; int v;
@@ -67,6 +69,16 @@ namespace TennisSmash.Core
             if (int.TryParse(p[1], out v)) turnuva = Math.Max(0, Math.Min(acik, v));
             if (int.TryParse(p[2], out v)) tur = Math.Max(0, Math.Min(TUR_N - 1, v));
             if (int.TryParse(p[3], out v)) kupa = Math.Max(0, v);
+            Array.Clear(kupaT, 0, kupaT.Length); int top = 0;
+            if (p.Length > 5) { var q = p[5].Split(','); for (int i = 0; i < kupaT.Length && i < q.Length; i++) if (int.TryParse(q[i], out v)) { kupaT[i] = Math.Max(0, v); top += kupaT[i]; } }
+            if (top != kupa)
+            {
+                // Eski kayıt (vitrin öncesi) yalnız toplamı tutuyordu: açılan her turnuvanın önceki finali kazanılmıştır (en az bir kupa),
+                // artan kupalar en son kazanılabilecek turnuvaya yazılır. Toplam hiç değişmez.
+                Array.Clear(kupaT, 0, kupaT.Length); int kalan = kupa;
+                for (int i = 0; i < acik && kalan > 0; i++) { kupaT[i] = 1; kalan--; }
+                if (kalan > 0) kupaT[acik == T.Length - 1 ? acik : Math.Max(0, acik - 1)] += kalan;
+            }
             return true;
         }
     }
