@@ -18,6 +18,14 @@ namespace TennisSmash.EditorTools
                 u.alphaSource = TextureImporterAlphaSource.FromInput; u.alphaIsTransparency = true; u.wrapMode = UnityEngine.TextureWrapMode.Clamp;
                 u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ; return;
             }
+            // Karakter renk atlası (2026-12-12): 8×8 düz renk hücresi, yüzler hücre ortasından okur. Mip açık (hücre 64 px, uzak
+            // kamerada komşu renge taşmaz), sıkıştırma düz renkte kayıpsız sayılır.
+            if (assetPath.StartsWith("Assets/Resources/karakter/") && assetPath.EndsWith(".png"))
+            {
+                var k = (TextureImporter)assetImporter; k.npotScale = TextureImporterNPOTScale.None; k.mipmapEnabled = true; k.sRGBTexture = true;
+                k.alphaSource = TextureImporterAlphaSource.None; k.wrapMode = UnityEngine.TextureWrapMode.Clamp; k.maxTextureSize = 512;
+                k.textureCompression = TextureImporterCompression.CompressedHQ; return;
+            }
             if (!simge && !acilis) return;
             var t = (TextureImporter)assetImporter;
             t.npotScale = TextureImporterNPOTScale.None; t.mipmapEnabled = false; t.sRGBTexture = true;

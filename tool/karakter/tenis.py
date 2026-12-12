@@ -14,8 +14,36 @@ os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, KAR)   # insan.py, sade.py
 # Görünüm (2026-12-11, konsept karakter): Birdie'nin sade.py'si gövdeyi kurar, tenis_model.py hemen ardından yüzü, saçı,
 # bandı, bileklikleri ve oranları ekler. İskelet ve boyanabilir etiketler aynı kalır. TS_MODEL=0 eski yalın mankeni verir.
+# Gerçek insan gövdesi (2026-12-12, yasin: "fizyonomi olarak bir garip ... gerçek bir tenis oyuncusu gibi durmuyor ... anatomi
+# olarak benzemiyor"): BS_MODEL=oyuncak Birdie'nin MakeHuman (CC0) hattını kullanır: gerçek anatomi, MakeHuman'ın kendi deri
+# ağırlıkları, yüz, saç, dikişli kıyafet, ayakkabı; kemik adları ve etiket sözleşmesi aynı. Birdie o gövdeyi sonradan oyuncak
+# oranına (3,4 baş boyu) büker; burada tip tablosuna gerçek oranlı "tenisci" eklenir (tenis_tip.py) ve o seçilir. Birdie
+# dosyası değişmez: kaynağı okunur, tablo satırı eklenir, modül "oyuncak" adıyla kaydedilir (karakter.py onu içe aktarır).
+if os.environ.get('BS_MODEL') == 'oyuncak':
+    import types
+    sys.path.insert(0, BURASI)
+    import tenis_tip
+    os.environ.setdefault('BS_OY_TIP', 'tenisci')
+    for k_, v_ in tenis_tip.ORTAM.items(): os.environ.setdefault(k_, v_)
+    _src = open(os.path.join(KAR, 'oyuncak.py'), encoding='utf-8').read()
+    assert "TIP_ID=os.environ.get('BS_OY_TIP','atlet')" in _src, 'Birdie oyuncak.py: tip satırı bulunamadı'
+    _src = _src.replace("TIP_ID=os.environ.get('BS_OY_TIP','atlet')", "TIPLER.update(__import__('tenis_tip').TIPLER); TIP_ID=os.environ.get('BS_OY_TIP','atlet')", 1)
+    # Renkler atlas pişmeden önce konsepte çekilir (malzeme kurucusu tenis_tip.renk'e sorar). Şort atlasa girmez, ayrı parça
+    # kalır ("oy_sort__sort"): Birdie'de şort hep lacivertti, teniste Oyuncum ekranı şortu boyuyor (özelleştirilebilir alan).
+    for _e, _y in (("def _mat(n,c,r=.6):\n", "def _mat(n,c,r=.6):\n    c=__import__('tenis_tip').renk(n,c)\n"),
+                   ("AYRI=('forma','bant','bilek')", "AYRI=('forma','bant','bilek','sort')")):
+        assert _e in _src, 'Birdie oyuncak.py: beklenen satır yok: ' + _e
+        _src = _src.replace(_e, _y, 1)
+    _m = types.ModuleType('oyuncak'); _m.__file__ = os.path.join(KAR, 'oyuncak.py'); sys.modules['oyuncak'] = _m
+    exec(compile(_src, _m.__file__, 'exec'), _m.__dict__)
+    _oy_kur = _m.Oyuncak.__init__
+    def _oy(s, M, stil=None):
+        _oy_kur(s, M) if stil is None else _oy_kur(s, M, stil)
+        tenis_tip.sonra(s)
+    _m.Oyuncak.__init__ = _oy
+    tenis_tip.el_raket_kur(_m.Oyuncak, _m.insan)
 os.environ.setdefault('BS_SADE_CORAP', '.27')   # çorap bileğin üstünde (konsept)
-if os.environ.get('TS_MODEL', '1') != '0':
+if os.environ.get('TS_MODEL', '1') != '0' and os.environ.get('BS_MODEL') == 'sade':
     sys.path.insert(0, BURASI)
     import sade, tenis_model
     _sade_kur = sade.Sade.__init__

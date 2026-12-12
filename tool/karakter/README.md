@@ -36,3 +36,26 @@ Günlükteki "adım yayı: … komşu karelerde" satırı = ayak tek karede yer 
 
 Unity içe aktarımı `Editor/KarakterImport.cs` (Legacy animasyon, klip bölme). Boy (1,85 m) ve ileri yönü çalışma anında
 iskeletten ölçülür; badminton raketi gizlenir, tenis raketi `raket_pivot` altında kodla kurulur.
+
+## Gerçek insan gövdesi (2026-12-12)
+
+yasin manken tabanlı modeli beğenmedi ("gerçek bir tenis oyuncusu gibi durmuyor ... anatomi olarak benzemiyor"). Oyundaki
+`atlet.fbx` artık Birdie'nin MakeHuman (CC0) hattından gelir: `BS_MODEL=oyuncak`, tip `tenisci` (`tenis_tip.py`, gerçek
+oranlar, yaklaşık 7 baş boyu). Kemik adları ve klip sözlüğü aynı.
+
+```
+export BIRDIE=<birdie-smash yolu> BS_MODEL=oyuncak
+python3 -I tool/karakter/tenis.py -- /tmp/cikti onizle hazir,fh,bh,sv     # önizleme (RX RY OS KZ BAKIS)
+python3 -I tool/karakter/tenis.py -- /tmp/cikti fbx                       # ~10 dk; atlet.fbx, atlet_clips.json, oyuncak_govde.png
+```
+Çıktıdan `atlet.fbx`, `atlet_clips.json` ve `oyuncak_govde.png` (adı `atlet_govde.png` yapılır) `Assets/Resources/karakter/` altına kopyalanır.
+
+- **Parçalar:** `oy_govde__govde` (ten, yüz, çorap; tek malzeme `oy_body` + 8×8 renk atlası, boyanmaz), `oy_forma__forma`,
+  `oy_sort__sort` (Birdie'de atlastaydı, burada ayrı: şort boyanır), `ayk_klasik__ayakkabi` (yuva 0 saya boyanır, yuva 1
+  atlas), `oy_bant__bant`, `oy_bilek__bilek`, `sac_anime__sac`. Birdie'nin 16 saçı ve 5 ayakkabısından yalnız seçili olan kalır.
+- **Renk:** `tenis_tip.RENK` atlas pişmeden önce uygulanır (malzeme kurucusuna yama).
+- **El ve raket (yasin: "reketi de katı cisim gibi algılamalı, eli içinden geçmemeli"):** `tenis_tip.el_raket_kur` Birdie
+  çözücüsünden sonra sol eli ve ön kolu raketin sapına, boynuna, çerçevesine ve kordajına ölçer, giren eli dışa iter.
+  `TS_EL_IZ=1` kare başına önce/sonra basar (ilk üretim: 658 karenin 38'i giriyordu, en çok 2,1 cm; sonra hepsi 0).
+- Eski manken hattı (`BS_MODEL=sade` + `tenis_model.py`) depoda durur, oyunda kullanılmaz.
+

@@ -126,18 +126,35 @@ namespace TennisSmash.Game
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
-                if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort; else if (et == "taban") r.material.color = ayakkabi;
+                if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort; else if (et == "taban" || et == "ayakkabi") r.material.color = ayakkabi;   // ayakkabı: yuva 0 = saya
                 else if (ad == "cerceve") r.material.color = cerceve;
             }
         }
 
         // Parça adı "<ad>__<etiket>": forma/şort/bant takım rengine boyanır, ten ve saç FBX'in kendi rengini korur.
+        // Gerçek insan gövdesi (2026-12-12, MakeHuman tabanlı atlet): ten, yüz, çorap ve ayakkabı tabanı TEK ağda, tek malzemede
+        // ("oy_body") ve renkleri 8×8 hücreli bir atlastan okunur (Birdie'nin performans kararı: figür başına az çizim çağrısı).
+        // Atlas FBX'e gömülü gelse de Unity onu her içe aktarımda bağlamıyor; Resources/karakter/atlet_govde açıkça bağlanır.
+        // Malzeme iki oyuncuda ortaktır (statik), boyanmaz. Boyananlar ayrı parçalar: forma, şort, ayakkabı sayası, bant, bileklik.
+        static Material govdeM;
+        static Material GovdeMalzeme()
+        {
+            if (govdeM != null) return govdeM;
+            var tx = Resources.Load<Texture2D>("karakter/atlet_govde"); if (tx == null) return null;
+            govdeM = Kit.Lit(Color.white, .22f); govdeM.name = "atlet_govde"; govdeM.mainTexture = tx; return govdeM;
+        }
+
         void Boya(Color forma, Color sort, Color vurgu)
         {
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
                 if (ad.StartsWith("raket_", System.StringComparison.Ordinal)) { r.enabled = false; continue; }
+                var ms = r.sharedMaterials; bool degisti = false;
+                for (int i = 0; i < ms.Length; i++)
+                    if (ms[i] != null && ms[i].name.IndexOf("body", System.StringComparison.OrdinalIgnoreCase) >= 0) { var g = GovdeMalzeme(); if (g != null) { ms[i] = g; degisti = true; } }
+                if (degisti) r.sharedMaterials = ms;
+                if (et == "ayakkabi") { r.material.color = Kit.Hex("#F6F1E7"); continue; }   // yuva 0 = saya (boyanır), yuva 1 = atlas (taban)
                 if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort;
                 else if (et == "bant" || et == "bilek") r.material.color = vurgu; else if (et == "beyaz" || et == "taban") r.material.color = Kit.Hex("#F6F1E7");
                 else if (et == "isaret" || et == "tuy" || et == "mantar") r.enabled = false;   // yön işaretleri ve Birdie servis klibinin tüy topu
