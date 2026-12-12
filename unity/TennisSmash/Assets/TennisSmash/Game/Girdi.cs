@@ -70,7 +70,7 @@ namespace TennisSmash.Game
                 Ekle(q, now);
                 if (!atildi)
                 {
-                    float far = Vector2.Distance(q, p0), dx, dy, sp; Vektor(out dx, out dy, out sp); if (sp > tepe) tepe = sp;
+                    float far = Vector2.Distance(q, p0), dx, dy, sp; Vektor(out dx, out dy, out sp); if (sp > tepe) tepe = sp; Yon(ref dx, ref dy, q);
                     if ((far >= ERKEN_YOL && sp >= ERKEN_HIZ && sp < tepe * ERKEN_DUSUS) || far >= ERKEN_UZUN)
                     {
                         float sure = Mathf.Max(1f, now - t0);
@@ -85,11 +85,24 @@ namespace TennisSmash.Game
                 basili = false; Ekle(q, now);
                 float far = Vector2.Distance(q, p0), sure = Mathf.Max(1f, now - t0), dx, dy, sp; Vektor(out dx, out dy, out sp);
                 if (Mathf.Sqrt(dx * dx + dy * dy) < DURMA_YOL && far >= TAP_YOL) { dx = q.x - p0.x; dy = q.y - p0.y; }   // durup bırakılan kaydırma
+                else Yon(ref dx, ref dy, q);
                 sp = Mathf.Max(sp, ORT_HIZ_K * far / Mathf.Max(16f, sure));
                 bool tap = far < TAP_YOL || (sure <= TAP_MS && far < TAP_YOL_HIZLI);
                 Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, ms = sure, tap = tap };
                 Birakti = true;
             }
+        }
+
+        // Kaydırma yönü iki vektörün yarı yarıya karışımı (2026-12-12, vuruş taraması bulgu 8, yasin: "aynı koşulda aynı şekilde
+        // vurabileceğimi bilmem gerekir"): son 90 ms penceresi tek başına başparmağın bitişteki yayını taşıyordu, aynı jest ±5° oynayıp
+        // topu ~0,5 m başka yere atıyordu. Basış → şimdiki nokta doğrusu jestin niyetini taşır. Boy pencereden kalır (eşikler pt cinsinden).
+        void Yon(ref float dx, ref float dy, Vector2 q)
+        {
+            float pl = Mathf.Sqrt(dx * dx + dy * dy); var t = q - p0; float tl = t.magnitude;
+            if (pl < 1e-3f || tl < 1e-3f) return;
+            float ux = .5f * dx / pl + .5f * t.x / tl, uy = .5f * dy / pl + .5f * t.y / tl, ul = Mathf.Sqrt(ux * ux + uy * uy);
+            if (ul < 1e-3f) return;
+            dx = ux / ul * pl; dy = uy / ul * pl;
         }
 
         void Ekle(Vector2 q, float ms)

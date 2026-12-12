@@ -101,6 +101,19 @@ namespace TennisSmash.Game
             var g = Kit.MeshObj("direk", p, cyl, mt, true); g.transform.localPosition = Kit.W(x, Court.NET, 0); g.transform.localScale = new Vector3(r, Court.NETP, r);
         }
 
+        // Kort her maçta yeniden kurulur (GameRoot.KortKur); GameObject silinince koddan üretilen Mesh/Material/Texture
+        // bellekte kalıyordu (2026-12-12, performans taraması bulgu 1: her maç ~40 mesh + malzeme + doku birikiyordu).
+        // Hepsi Kit'te maç başına yeni üretilir, önbellek yok; o yüzden kortun altındaki her şey burada silinir.
+        // Yalnız kort değişirken (maç sonu perdesinin arkasında) çalışır, rallide iş yok.
+        void OnDestroy()
+        {
+            var silinen = new HashSet<Object>();
+            foreach (var mf in GetComponentsInChildren<MeshFilter>(true)) Sil(silinen, mf.sharedMesh);
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+                foreach (var m in r.sharedMaterials) { if (m == null) continue; Sil(silinen, m.mainTexture); Sil(silinen, m); }
+        }
+        static void Sil(HashSet<Object> s, Object o) { if (o != null && s.Add(o)) Destroy(o); }
+
         void IzKur(Transform parent, Color ic)
         {
             var duz = Kit.FlatQuad(); var radial = Kit.RadialTex();

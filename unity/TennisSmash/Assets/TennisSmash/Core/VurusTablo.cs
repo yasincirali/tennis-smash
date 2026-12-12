@@ -62,7 +62,8 @@ namespace TennisSmash.Core
         // Sıra önemlidir, ilk tutan kazanır:
         //   1. dokunma (Girdi: yol < 20 pt)                         → Güvenli
         //   2. kısa ve yavaş (yol < KISA_YOL, hız < KISA_HIZ)        → Drop (her yöne; yön yine nişan)
-        //   3. aşağı baskın (dy > SLICE_DY, dy > |dx|·0,7)           → Slice
+        //   3. aşağı baskın (dy > SLICE_DY, dy > |dx|)               → Slice  (2026-12-12 tarama bulgu 7: 35° → 45°, 30 → 40 pt;
+        //      tek elde yatay topspin savurması kalkışta aşağı kıvrılıp slice oluyordu)
         //   4. yukarı uzun ve yavaş (−dy > LOB_DY, hız < LOB_HIZ)    → Lob
         //   5. çok hızlı (hız > SERT_HIZ)                            → Sert (düz)
         //   6. geri kalan her kaydırma                               → Topspin
@@ -71,7 +72,7 @@ namespace TennisSmash.Core
         // Kademeye göre bağışlayıcılık (2026-12-10): Yardımlı'da riskli Sert daha zor tetiklenir, drop penceresi geniş;
         // Pro'da tersine (ince ayar ödüllendirilir). Sıra: Yardımlı, Yarı, Pro.
         public static readonly float[] KISA_YOL = { 80f, 70f, 60f }, KISA_HIZ = { .70f, .60f, .50f }, SERT_HIZ = { 2.4f, 2.1f, 1.9f };
-        public const float SLICE_DY = 30f, SLICE_ORAN = .7f, LOB_DY = 70f, LOB_HIZ = .75f;
+        public const float SLICE_DY = 40f, SLICE_ORAN = 1f, LOB_DY = 70f, LOB_HIZ = .75f;
         public const float SMAC_Z = 1.9f, SMAC_Z_SEKME = 2.25f, SMAC_HIZ = 1.0f;
 
         public static Vurus Hareket(SwipeInput s, Kip kip)

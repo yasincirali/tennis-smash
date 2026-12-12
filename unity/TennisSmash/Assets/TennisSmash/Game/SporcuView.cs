@@ -1,4 +1,4 @@
-// Rig'li sporcu görünümü (2026-12-08, yasin: "neden kutularla geliştirdik, free modellerden bir oyuncu modeli bulalım" → adaylardan
+﻿// Rig'li sporcu görünümü (2026-12-08, yasin: "neden kutularla geliştirdik, free modellerden bir oyuncu modeli bulalım" → adaylardan
 // "A ile ilerleyelim"). Model A · Atlet: Mesh2Motion mankeni (CC0) + UE adlı iskelet, Birdie'nin karakter hattından FBX
 // (Resources/karakter/atlet.fbx, klip aralıkları atlet_clips.json; üretim tool/karakter/README.md).
 // KLİPLER TENİSE ÖZGÜ (2026-12-09, yasin: "animasyonlar o sporun doğasına uygun olmalı"): FBX artık tool/karakter/tenis_pozlar.py
@@ -33,7 +33,7 @@ namespace TennisSmash.Game
         [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; public float adim; }
         [System.Serializable] class Meta { public int fps; public float scale; public float boy; public Klip[] clips; }
 
-        const float BOY = 1.85f, POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .9f, BITIR = .55f;
+        const float BOY = 1.85f, POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .75f, BITIR = .55f, BITIR_KOSU = .30f, SPLIT_HIZ = 1.2f;
         // Ayak işi eşikleri (2026-12-10, m/s, Core hızı 5,2 m/s'ye kadar). Yan: 2,4–3,4 arasında yana kayma (döngü 1,2 m) → çapraz
         // koşu (1,88 m): 3,4 m/s'de kayma 2,8 döngü/sn, 5,2'de çapraz 2,8 döngü/sn. İleri: 1,8–3,0 arasında kısa adım (1,65 m) →
         // koşu (2,67 m). M0–M1: ayak işi ağırlığı (m) 0 → 1; altında hazır duruş. TUR_MAX: Birdie'nin ölçtüğü üst sınır (3,6 döngü/sn,
@@ -355,7 +355,10 @@ namespace TennisSmash.Game
                     t = Mathf.Clamp(taraf == 0 ? bekle : Mathf.Max(bekle, temas - a.prepT), 0f, temas);
                 }
             }
-            else if (k.Length > 0 && k != "serve_setup" && a.klipT < BITIR)
+            // Bitiriş süresi hıza bağlı (2026-12-12, klip taraması bulgu 3, ATP videosu kare 7-9): oyuncu temastan 0,3-0,5 sn sonra
+            // ittirip koşuya geçer. Sabit .55 sn'de ayaklar basık takip pozundayken gövde 5 m/s ile kayıyordu. Durağanken takip tam görünür.
+            // Geri dönüş .9 → .75 sn (video kare 13-18: dönüş temastan .3-.5 sn önce tamam, uzun donuk bekleme yok).
+            else if (k.Length > 0 && k != "serve_setup" && a.klipT < Mathf.Lerp(BITIR, BITIR_KOSU, Mathf.InverseLerp(1f, 4f, sur)))
             {   // temas sonrası bitiriş
                 string ad = k == "idle_ready" || k == "ready_return" ? null : Yedek(k, a.bh);
                 if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0) t = klip[ad].hitK * POZ_SN + a.klipT; else st = null;
@@ -365,17 +368,23 @@ namespace TennisSmash.Game
             else
             {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
                 string ad = M.faz == Faz.Servis && k == "ready_return" ? "ready_return" : "idle_ready";
-                if (!durum.TryGetValue(ad, out st)) st = durum["idle_ready"];
-                Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
+                // Split step (2026-12-12, klip taraması + yasin'in ATP videosu): rakip vururken (Core a.split 1 → 0, 1/3 sn) oyuncu
+                // yerindeyse split klibi oynar: küçük sıçrama, geniş iniş. Eskiden klip hiç oynamıyor, yalnız gövde 10 cm zıplıyordu.
+                if (a.split > 0f && sur < SPLIT_HIZ && durum.TryGetValue("split", out st)) Kaynak(false, st, (1f - Mathf.Clamp01(a.split)) * st.length);
+                else
+                {
+                    if (!durum.TryGetValue(ad, out st)) st = durum["idle_ready"];
+                    Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
+                }
             }
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             Ornekle();
 
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.
-            float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * .1f : 0f;
+            float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * (sur < SPLIT_HIZ ? .03f : .1f) : 0f;   // klip oynarken sıçramayı klip yapar
             hop += (hedefHop - hop) * (1f - Mathf.Exp(-30f * dt));
-            var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(8f, sur * 1.6f) : Vector3.zero;
-            egim += (hedefEgim - egim) * (1f - Mathf.Exp(-7f * dt));
+            var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(14f, sur * 2.4f) : Vector3.zero;   // koşu eğimi videoda ~15° (eskiden 8°)
+            egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;

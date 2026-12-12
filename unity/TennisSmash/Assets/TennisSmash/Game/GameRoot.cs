@@ -50,7 +50,8 @@ namespace TennisSmash.Game
         void Surdur() { menu.Kapat(); }
         void Yeniden() { MacKur(); menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu); }
         void Cik() { MacKur(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
-        void OnApplicationPause(bool durdu) { if (durdu) Duraklat(); }
+        void OnApplicationPause(bool durdu) { if (durdu) { Duraklat(); Kayit.DiskeYaz(); } }
+        void OnApplicationQuit() { Kayit.DiskeYaz(); }
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         public Kamera Kam { get { return kamera; } }
         readonly Girdi girdi = new Girdi();
@@ -176,6 +177,7 @@ namespace TennisSmash.Game
 
         void Update()
         {
+            if (Kayit.YazmaZamani && !MacSuruyor) Kayit.DiskeYaz();   // ertelenmiş kayıt, rallide değil
             float dt = Time.unscaledDeltaTime;
             Kadrajla();
             girdi.Oku();

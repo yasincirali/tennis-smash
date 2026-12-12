@@ -73,8 +73,17 @@ namespace TennisSmash.Game
             var sb = new System.Text.StringBuilder(64);
             for (int i = 0; i < P.Length; i++) if (sahip[i]) { if (sb.Length > 0) sb.Append(','); sb.Append(i); }
             sb.Append(';'); for (int k = 0; k < KATEGORI_N; k++) { if (k > 0) sb.Append(','); sb.Append(giyili[k]); }
-            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString()); PlayerPrefs.Save();
+            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString());
+            bekliyor = true; bekleT = Time.unscaledTime;
         }
+
+        // Disk yazımı ertelenir (2026-12-12, performans taraması bulgu 3): Kaydet maç sonu ödül karesinde ve menü dokunuşunda
+        // çağrılıyordu, PlayerPrefs.Save iOS'ta eşzamanlı plist yazımıdır (Birdie'de zafer karesi takılması, 2026-12-05).
+        // Değerler bellekte hemen güncellenir; diske GameRoot ERTELE sn sonra maç dışındayken ya da uygulama arka plana geçerken yazar.
+        public const float ERTELE = 1.5f;
+        static bool bekliyor; static float bekleT;
+        public static bool YazmaZamani { get { return bekliyor && Time.unscaledTime - bekleT >= ERTELE; } }
+        public static void DiskeYaz() { if (!bekliyor) return; bekliyor = false; PlayerPrefs.Save(); }
 
         static int Ilk(int kat) { for (int i = 0; i < P.Length; i++) if ((int)P[i].kat == kat && P[i].bastan) return i; return 0; }
         // Parça kullanılabilir mi: satın alınmış, baştan verilmiş ya da seviyesi gelmiş.

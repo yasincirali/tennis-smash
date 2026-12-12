@@ -19,7 +19,14 @@ def _iki_el(keys, uzak=.055):
 TR = _sol_el(D(READY, root=(0, 0, 0.42), lean=(0, 0.10, 0), twist=0, wrR=(0.08, 0.27, 0.55), elR=(1, -0.3, -0.6), rk=(-0.22, 0.72, 0.66),
                rkFace=(1, 0.3, 0), elL=(-1, -0.3, -0.6), anR=(0.16, -0.01, 0.05), anL=(-0.16, 0.03, 0.05), knR=(0.2, 1, 0), knL=(-0.2, 1, 0),
                ftR=(0.15, 1, 0), ftL=(-0.15, 1, 0)), .17)
-idle_ready = sample([(0, TR), (0.5, _sol_el(D(TR, root=(0, 0, 0.428), wrR=(0.08, 0.27, 0.57)), .17)), (1, TR)], 8, loop=True)
+# Bekleme duruşu (2026-12-12, yasin'in ATP ralli videosu: "vuruş öncesi duruş ve vücut pozisyonları"): profesyonel ralli
+# arasında ayaklar omuz genişliğinin ~1,7 katı açık, dizler dışa ve kırık, kalça alçak, gövde öne eğik; raket göğüs
+# önünde, sol el boğazda. TR (vuruşların tabanı) değişmez ki vuruş pozları kaymasın; yalnız bekleme döngüsü genişler,
+# ağırlık iki ayak arasında hafifçe salınır (ayaklar yerinde: kayma yok).
+_BK = lambda sx, z: _sol_el(D(TR, root=(sx, 0.01, z), lean=(sx * .3, 0.14, 0), wrR=(0.08 + sx * .5, 0.30, z + .11), anR=(0.21, -0.01, 0.05), anL=(-0.21, 0.03, 0.05),
+                             rk=(-0.28, 0.84, 0.46), knR=(0.35, 1, 0), knL=(-0.35, 1, 0), ftR=(0.25, 1, 0), ftL=(-0.25, 1, 0), look=(0, 1, 0.03)), .17)
+TR_BEKLE = _BK(0, .395)
+idle_ready = sample([(0, _BK(.012, .395)), (0.5, _BK(-.012, .402)), (1, _BK(.012, .395))], 8, loop=True)
 # karşılama: daha alçak ve geniş, ağırlık bir ayaktan ötekine kayar (servisi bekleyen oyuncunun salınımı)
 _RR = lambda sx: _sol_el(D(TR, root=(sx, 0.01, 0.385), lean=(sx * .4, 0.13, 0), wrR=(0.08 + sx, 0.29, 0.50), anR=(0.20, -0.01, 0.05), anL=(-0.20, 0.03, 0.05),
                            knR=(0.3, 1, 0), knL=(-0.3, 1, 0), look=(0, 1, 0.05)), .17)
@@ -27,10 +34,11 @@ ready_return = sample([(0, _RR(.025)), (0.5, _RR(-.025)), (1, _RR(.025))], 8, lo
 
 # ---- split step: Birdie'nin ölçülmüş küçük sıçraması (ayaklar ~4 cm, iniş 1,4 × omuz), eller tenis hazır duruşunda ----
 _SPU = dict(wrR=TR['wrR'], rk=TR['rk'], rkFace=TR['rkFace'], wrL=TR['wrL'], twist=0)
-split = sample([(0, TR), (1 / 6, D(SP_HAVA, root=(0, 0, 0.44), anR=(0.15, -0.01, ZEMIN + .02), anL=(-0.15, 0.03, ZEMIN + .02), **_SPU)),
+# 2026-12-12 (klip taraması): split artık oyunda oynanıyor (SporcuView); inişi bekleme duruşuna (TR_BEKLE, ayaklar ±0,21) biter.
+split = sample([(0, TR_BEKLE), (1 / 6, D(SP_HAVA, root=(0, 0, 0.44), anR=(0.15, -0.01, ZEMIN + .02), anL=(-0.15, 0.03, ZEMIN + .02), **_SPU)),
                 (2 / 6, D(SP_HAVA, anR=(0.17, -0.01, ZEMIN + .03), anL=(-0.17, 0.03, ZEMIN + .03), **_SPU)),
                 (3 / 6, D(SP_INIS, anR=(0.20, -0.01, ZEMIN), anL=(-0.20, 0.03, ZEMIN), **_SPU)),
-                (4 / 6, D(SP_INIS, root=(0, 0.01, 0.40), anR=(0.18, -0.01, ZEMIN), anL=(-0.18, 0.03, ZEMIN), **_SPU)), (1, TR)], 7)
+                (4 / 6, D(SP_INIS, root=(0, 0.01, 0.395), anR=(0.21, -0.01, ZEMIN), anL=(-0.21, 0.03, ZEMIN), **_SPU)), (1, TR_BEKLE)], 7)
 
 # ---- ayak işi (dongu: basan ayak sabit hızla geri gider, oyunda kayma olmaz) ----
 def _kayma(sgn):   # yan kayma: omuz fileye açık, ayaklar çaprazlanmaz, kalça alçak ve sabit
@@ -51,9 +59,9 @@ backpedal = dongu(8, (0, -1), .46, .55, .5, .045, {'R': (0.13, -0.02), 'L': (-0.
 # komşu karelerdir, arada adım yayı kurulamaz; sağ ayağın dışa açılışı birim dönüşteyken iki ayak 14–16 cm kayıyordu
 # (tenis.py KAYMA ölçümü). Yükleme adımı (_F_AYAK) geri çekişe (kare 3) taşındı: 1→3 arasında ara kare var, ayak yerden kalkar.
 _F_AYAK = dict(anR=(0.20, -0.04, 0.05), ftR=(0.65, 0.75, 0), knR=(0.6, 0.8, 0), anL=(-0.13, 0.05, 0.05))
-F_UNIT = D(TR, root=(0.03, 0, 0.41), lean=(0.02, 0.07, 0), twist=50, pelvis=28, wrR=(0.27, 0.06, 0.68), elR=(1, -0.4, -0.5), rk=(0.15, -0.15, 0.97),
+F_UNIT = D(TR, root=(0.03, 0, 0.41), lean=(0.02, 0.07, 0), twist=64, pelvis=28, wrR=(0.27, 0.06, 0.68), elR=(1, -0.4, -0.5), rk=(0.15, -0.15, 0.97),
            rkFace=(1, 0.2, 0), wrL=(0.17, 0.12, 0.70), elL=(-0.6, 0.4, -0.7), look=(0.25, 1, 0))
-F_BACK = D(F_UNIT, root=(0.05, -0.01, 0.38), lean=(0.03, 0.04, 0), twist=85, pelvis=45, wrR=(0.27, -0.22, 0.70), elR=(1, -0.7, 0.1), rk=(0.30, -0.45, 0.84),
+F_BACK = D(F_UNIT, root=(0.05, -0.01, 0.38), lean=(0.03, 0.04, 0), twist=85, pelvis=48, wrR=(0.27, -0.22, 0.70), elR=(1, -0.7, 0.1), rk=(0.30, -0.45, 0.84),
            rkFace=(1, 0.5, 0), wrL=(0.20, 0.20, 0.68), elL=(-0.3, 0.6, -0.7), fpL=-10, look=(0.4, 1, -0.05), **_F_AYAK)
 F_DROP = D(F_BACK, root=(0.05, 0.0, 0.375), twist=58, pelvis=15, wrR=(0.31, -0.10, 0.44), elR=(1, -0.8, 0.2), rk=(0.35, -0.85, -0.38), rkFace=(0.1, 0.4, -0.9),
            burgu=1., wrL=(0.02, 0.24, 0.62), elL=(-0.8, 0.2, -0.6), fpL=-12, look=(0.45, 1, -0.15))
@@ -75,7 +83,9 @@ fh_topspin = sample([(0, TR), (FH(1), F_UNIT), (FH(3), FT_BACK), (FH(5), FT_DROP
 FX_BACK = D(F_BACK, root=(0.10, -0.01, 0.37), anR=(0.30, -0.02, 0.05), wrR=(0.33, -0.16, 0.62))
 FX_HIT = bukuk(D(F_HIT, root=(0.17, 0.02, 0.33), lean=(0.07, 0.05, -0.02), twist=18, pelvis=5, wrR=(0.50, 0.20, 0.46), rk=(0.90, 0.38, 0.05), rkFace=(-0.38, 0.92, 0),
                  anR=(0.42, 0.02, 0.05), ftR=(0.8, 0.6, 0), knR=(0.8, 0.6, 0), fpR=0, anL=(-0.14, 0.02, 0.05), fpL=-18, wrL=(-0.22, -0.10, 0.52), look=(0.8, 0.6, -0.25)), 168)
-FX_FOL = D(FX_HIT, root=(0.15, 0.03, 0.35), twist=-5, wrR=(0.40, 0.34, 0.60), rk=(0.45, 0.80, 0.40))
+# Koşarak/uzanarak forehand bitişi (2026-12-12, ATP videosu tekrar kare 25): arka (sol) ayak arkada ve havada kalır;
+# durağan vuruşlarda (fh_open, FT_FOL) iki ayak yerde kalır. Omuz birim dönüşü 50 → 64: omuz kalçanın önünde gider (video kare 13-16).
+FX_FOL = D(FX_HIT, root=(0.15, 0.03, 0.35), twist=-5, wrR=(0.40, 0.34, 0.60), rk=(0.45, 0.80, 0.40), anL=(-0.18, -0.10, 0.15), fpL=-35)
 fh_stretch = sample([(0, TR), (2 / 7, FX_BACK), (4 / 7, FX_HIT), (5 / 7, FX_FOL), (1, TR)], 8, hit=2, hold=1)
 # forehand slice: raket yukarıdan aşağı-ileri iner, yüz açık (20–30°), takip uzun ve ileri
 FS_BACK = D(F_UNIT, **_F_AYAK, twist=62, pelvis=30, wrR=(0.27, -0.08, 0.82), elR=(1, -0.6, -0.1), rk=(0.25, -0.35, 0.90), wrL=(0.10, 0.20, 0.66))
@@ -199,7 +209,7 @@ TENIS_LOOP = {'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fw
 # Adım boyu ölçülen ayak işi döngüleri (tenis.py → atlet_clips.json "adim"; SporcuView evreyi yol / adim ile sürer).
 TENIS_ADIM = ('shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'kros_r', 'kros_l', 'step_fwd')
 # Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
-TENIS_KEYS = dict(hazir=[TR, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
+TENIS_KEYS = dict(hazir=[TR, TR_BEKLE, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
                   bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
                   vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL], sk=[SK_KUPA, SK_DUS, SK_HIT, SK_INIS],
                   kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]])

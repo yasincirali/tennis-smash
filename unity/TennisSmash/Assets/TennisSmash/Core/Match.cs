@@ -60,9 +60,10 @@ namespace TennisSmash.Core
         //  Duvar: hızlı ve hatasız ama saldırmaz; ralli uzar, sayıyı senin açman gerekir.
         //  Topçu: servis ve sert vuruş (vuruşlarının ~%20'si sert); ralli kısa, ayağı ağır.
         //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
+        //  (2026-12-12: erişim cezası oyuncunun kip erişimine bölününce uzanılan alçak toplar iyileşti, Kesici 10 → 16/18 yenildi; hata .95 → .9, 12/18.)
         public static readonly Style Duvar = new Style { ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
         public static readonly Style Topcu = new Style { ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
-        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .95f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
+        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
         public static readonly Style[] Rakipler = { Duvar, Topcu, Kesici };
     }
 
@@ -363,7 +364,7 @@ namespace TennisSmash.Core
         float Kalite(int taraf, float uzak)
         {
             Athlete a = A(taraf);
-            float q = 1f - Clamp(uzak / ERISIM, 0, 1) * .55f - Clamp(Math.Abs(b.z - Z_IDEAL) / 2.2f, 0, .3f) - Clamp((a.Surat - 2.5f) / 6f, 0, .25f);
+            float q = 1f - Clamp(uzak / (taraf == 0 ? ERISIM_BEN[(int)o.kip] : ERISIM), 0, 1) * .55f - Clamp(Math.Abs(b.z - Z_IDEAL) / 2.2f, 0, .3f) - Clamp((a.Surat - 2.5f) / 6f, 0, .25f);
             // Baskı (2026-12-08): rakibi koşturmak hata getirir. Bot ölçümü: bu terim yokken iki taraf da her topa rahat yetişip
             // hatasız vuruyordu (sayı başına 25 vuruş); tenisin sayıları zorlanmış hatadan gelir.
             if (gelenTaraf == taraf && gelen.gecerli) q -= Clamp((gelen.baski - BASKI_ESIK) / BASKI_OLCEK, 0, .45f);
