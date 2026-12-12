@@ -6,7 +6,7 @@
 // paket ana manifest'e alınır ve IPA boyutu ölçülür (docs/ml_agents.md).
 //
 // Ortam görüntüsüz: Core/Match saf C#, BotMac ile aynı döngü. Her ortam bir Match, ajan "ben" tarafını oynar,
-// koşuyu Yardımlı kip yapar (Birdie hissinde oyuncunun işi kaydırma). Ajan her gelen topta ve her servisimde bir karar verir:
+// koşuyu kip yardımı yapar (Pro'da BotMac gibi temas noktasına koşar; ajanın işi kaydırma). Ajan her gelen topta ve her servisimde bir karar verir:
 // yön (dx), hız, yukarı/aşağı (vuruş türü tablosu: Core/VurusTablo) ve parmağın kalkış anı. Rakip Style.Rakipler'den.
 #if TS_ML
 using System.Collections.Generic;
@@ -28,7 +28,7 @@ namespace TennisSmash.ML
         static readonly Surface[] ZEMIN = { Surface.Toprak, Surface.Sert, Surface.Cim };
         const float ODUL_SAYI = 1f, ODUL_DONUS = .05f;   // dönüş ödülü küçük: sayıyı kazanmak hep baskın kalsın
 
-        public int tohum;
+        public int tohum; public static Kip kip = Kip.YariYardimli;   // -tskip 0/1/2; Yarı yardımlı varsayılan: Yardımlı'da sabit orta kaydırma bile ~%67 kazanıyor
         Match M; System.Random rng;
         enum Bekle { Yok, Karar }
         Bekle bekle; bool karar, vuracak, servisBekle; float zHedef, sHedef; SwipeInput sw;
@@ -40,7 +40,7 @@ namespace TennisSmash.ML
             rng ??= new System.Random(tohum * 7919 + 1);
             rakip = rng.Next(Style.Rakipler.Length); var stil = Style.Rakipler[rakip];
             var zemin = ZEMIN[rng.Next(ZEMIN.Length)];
-            M = new Match(rng.Next(), new MatchOptions { kip = Kip.Yardimli, zemin = zemin, stil = stil, skor = new SkorAyar { kazanilacakSet = 1 } });
+            M = new Match(rng.Next(), new MatchOptions { kip = kip, zemin = zemin, stil = stil, skor = new SkorAyar { kazanilacakSet = 1 } });
             bekle = Bekle.Yok; karar = vuracak = servisBekle = false; sayi = kazanilan = 0;
         }
 
@@ -94,6 +94,7 @@ namespace TennisSmash.ML
                 if (M.faz == Faz.Ralli && M.sonVuran == 1)
                 {
                     if (!karar && M.gelenTaraf == 0) { karar = true; bekle = Bekle.Karar; RequestDecision(); return true; }
+                    if (kip == Kip.Pro && M.gelenTaraf == 0 && M.gelen.gecerli) M.RunTo(M.gelen.sx, M.gelen.sy, .2f);
                     float k = M.BenKalan;
                     if (vuracak && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= zHedef)) { M.SwipeShot(sw); vuracak = false; }
                 }
@@ -126,6 +127,7 @@ namespace TennisSmash.ML
             var a = System.Environment.GetCommandLineArgs(); int n = 0;
             for (int i = 0; i < a.Length; i++) if (a[i] == "-tsegitim") n = i + 1 < a.Length && int.TryParse(a[i + 1], out int v) ? v : 8;
             if (n <= 0) return;
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskip" && int.TryParse(a[i + 1], out int k) && k >= 0 && k <= 2) TenisAjan.kip = (Kip)k;
             var g = new GameObject("ml_egitim"); g.AddComponent<Egitim>().Kur(n); DontDestroyOnLoad(g);
         }
 
@@ -144,7 +146,7 @@ namespace TennisSmash.ML
                 var ag = go.AddComponent<TenisAjan>(); ag.tohum = i; ag.MaxStep = 0;
                 ajan.Add(ag);
             }
-            Debug.Log("ML eğitim ortamı: " + n + " ajan, iletişimci " + Academy.Instance.IsCommunicatorOn);
+            Debug.Log("ML eğitim ortamı: " + n + " ajan, kip " + TenisAjan.kip + ", iletişimci " + Academy.Instance.IsCommunicatorOn);
         }
 
         void Update()

@@ -17,6 +17,9 @@ on:
       ortam:
         description: "aynı oyuncuda paralel maç sayısı"
         default: "16"
+      kip:
+        description: "0 Yardımlı, 1 Yarı yardımlı, 2 Pro"
+        default: "1"
 
 concurrency:
   group: ml-egitim
@@ -74,16 +77,17 @@ jobs:
           path: unity/TennisSmash/Library
           key: unity-library-linux-ml-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.10.12"
-
+      # Python 3.10.12 (mlagents üst sınırı) runner imajında yok (2026-12-13, Ubuntu 26.04: setup-python "not found");
+      # uv bağımsız Python derlemesini indirir.
       - name: mlagents (Python eğitici, aynı commit)
         run: |
-          pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q uv
+          uv venv -q -p 3.10.12 /tmp/v && . /tmp/v/bin/activate
+          uv pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
           git clone -q https://github.com/Unity-Technologies/ml-agents.git /tmp/mla && git -C /tmp/mla checkout -q "$MLA_SHA"
-          pip install -q /tmp/mla/ml-agents-envs /tmp/mla/ml-agents
+          uv pip install -q /tmp/mla/ml-agents-envs /tmp/mla/ml-agents
           mlagents-learn --help > /dev/null && echo "mlagents hazır"
+          echo "/tmp/v/bin" >> "$GITHUB_PATH"
 
       - name: Eğit
         run: |
@@ -91,7 +95,7 @@ jobs:
           EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
           sed -i "s/max_steps: .*/max_steps: ${{ inputs.adim || '300000' }}/" ml/tenis_ppo.yaml
           timeout 290m mlagents-learn ml/tenis_ppo.yaml --env="$EXE" --no-graphics --run-id=tenis --results-dir=results --force \
-            --env-args -tsegitim ${{ inputs.ortam || '16' }} || echo "mlagents çıkış kodu $?"
+            --env-args -tsegitim ${{ inputs.ortam || '16' }} -tskip ${{ inputs.kip || '1' }} || echo "mlagents çıkış kodu $?"
           ls -R results | head -50
           grep -h "ML bölüm\|ML eğitim\|Exception" results/tenis/run_logs/Player-0.log | tail -40 || true
 
