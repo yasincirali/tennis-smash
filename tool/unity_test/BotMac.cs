@@ -1,4 +1,4 @@
-// Unity'siz doğrulama: Core'u mono ile derleyip bot maçları koşar (Birdie tool/unity_test/BotMac.cs ile aynı yöntem).
+﻿// Unity'siz doğrulama: Core'u mono ile derleyip bot maçları koşar (Birdie tool/unity_test/BotMac.cs ile aynı yöntem).
 //   mcs -out:/tmp/botmac.exe tool/unity_test/BotMac.cs unity/TennisSmash/Assets/TennisSmash/Core/*.cs && mono /tmp/botmac.exe
 // Kontroller (2026-12-08, ilk dilim): maçlar biter ve skor kurala uyar; NaN yok; aynı tohum aynı maçı verir; ralli
 // uzunluğu, ilk servis yüzdesi, çift hata ve ace oranı gerçek tenisin kaba bantlarında (ATP ortalamaları: ilk servis
@@ -157,6 +157,7 @@ public static class BotMac
         // 1) Genel sağlık: 3 zemin × 12 maç, orta rakip
         int bitti = 0, gecerli = 0, nan = 0, ust = 0, isin = 0, pb = 0, N = 0, vurus = 0, tam = 0;
         long ralliT = 0, sayi = 0, ilkA = 0, ilkI = 0, cift = 0, ace = 0, servisSayi = 0; int[] kaz = new int[2]; float[] ralliZ = new float[3];
+        int[] fCik = new int[2], fBit = new int[2], fKaz = new int[2];
         var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
         int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
         for (int z = 0; z < 3; z++)
@@ -169,6 +170,7 @@ public static class BotMac
                 if (r.nan) nan++; if (r.ustUste) ust++; if (r.isinlanma) isin++; if (r.pencereBozuk) pb++;
                 var M = r.M; rt += M.ralliToplam; sn += M.sayiAdet; ilkA += M.ilkServisAtilan; ilkI += M.ilkServisIceri; cift += M.ciftHata[0] + M.ciftHata[1]; ace += M.ace[0] + M.ace[1];
                 vurus += r.parmak; tam += r.pencereTam;
+                for (int i = 0; i < 2; i++) { fCik[i] += M.fileCikis[i]; fBit[i] += M.fileBitti[i]; fKaz[i] += M.fileKazandi[i]; }
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
             }
@@ -189,6 +191,15 @@ public static class BotMac
         Kontrol("Vuruşlarımın ≥ %85'inde ağır çekim tabanda", pt >= 85, pt.ToString("0.0") + "%");
         Kontrol("Orta rakip: iki taraf da maç kazanır", kaz[0] >= 6 && kaz[1] >= 4, "ben " + kaz[0] + " rakip " + kaz[1]);
 
+        Console.WriteLine("     file oyunu: ben " + fCik[0] + " çıkış, " + fKaz[0] + "/" + fBit[0] + " sayı; rakip " + fCik[1] + " çıkış, " + fKaz[1] + "/" + fBit[1] + " sayı (toplam " + sayi + " sayı)");
+        // 1a) File oyunu (2026-12-12, yasin: "fileye vuruşlar ... sürekli gelişmeli"). Kort içinden baskılı vuruş yapan fileye
+        // çıkar; çıkan sayıların yarısına yakınını kazanmalı (gerçek teniste ~%65; altı = çıkmak ceza), vole ve smaç görünür olmalı.
+        {
+            int vs = turT[(int)Vurus.Vole] + turT[(int)Vurus.Smac], tv = 0; for (int t = 0; t < 9; t++) tv += turT[t];
+            Kontrol("File oyunu: maç başına ≥ 1,5 çıkış, rakip de çıkar", fCik[0] >= N * 1.5 && fCik[1] >= N / 2, "ben " + fCik[0] + ", rakip " + fCik[1] + " / " + N + " maç");
+            Kontrol("Filede biten sayıların %45–75'i fileye çıkanın (ben)", fBit[0] > 40 && fKaz[0] >= fBit[0] * .45 && fKaz[0] <= fBit[0] * .75, fKaz[0] + "/" + fBit[0]);
+            Kontrol("Vole + smaç vuruşlarımın ≥ %3'ü", vs >= tv * .03, vs + "/" + tv);
+        }
         // 1b) Vuruş türleri (2026-12-10, yasin: türler ayırt edilebilmeli). Ortalamalar benim kortta kalan vuruşlarımdan.
         Console.WriteLine("     tür       adet   hız   tepe  fileye  sekme sonrası yatay  iki sekme arası   (sert / toprak / çim ortalaması)");
         for (int t = 0; t < 8; t++)
