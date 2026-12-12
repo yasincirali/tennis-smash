@@ -36,6 +36,7 @@ namespace TennisSmash.Game
         public bool Basti { get; private set; }
         public bool Birakti { get; private set; }
         public SwipeInput Son;   // Birakti true iken geçerli
+        public Vector2 BasisEkran { get; private set; }   // son basışın ekran pikseli (y yukarı): HUD düğmesi sınaması
 
         // Piksel → pt (Hud.Pt'nin tersi).
         static float PtK { get { float d = Screen.dpi; return d > 1f ? 163f / d : 852f / Mathf.Max(1, Screen.height); } }
@@ -63,7 +64,7 @@ namespace TennisSmash.Game
                 else { pos = Input.mousePosition; down = Input.GetMouseButtonDown(0); up = Input.GetMouseButtonUp(0); held = Input.GetMouseButton(0) && !down; }
             }
             float now = Time.unscaledTime * 1000f; var q = PtPos(pos);
-            if (down) { basili = true; atildi = false; tepe = 0f; p0 = q; t0 = now; say = 0; Ekle(q, now); Basti = true; }
+            if (down) { BasisEkran = pos; basili = true; atildi = false; tepe = 0f; p0 = q; t0 = now; say = 0; Ekle(q, now); Basti = true; }
             else if (held && basili)
             {
                 Ekle(q, now);

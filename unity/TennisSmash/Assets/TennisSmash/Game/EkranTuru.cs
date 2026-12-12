@@ -77,6 +77,11 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
+            root.Duraklat(); yield return Bekle(.5f); yield return Cek("46_duraklat");
+            root.Men.Kapat(); yield return Bekle(.2f);
+            yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10);
+            root.Mac.OnTouchDown(); yield return Kadar(() => root.Mac.AtisKalan < .12f, 3); yield return Cek("02a_servis_atisi");
+            yield return Kadar(() => root.Mac.atisT < 0f, 3);
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10); yield return Bekle(1.6f);
             yield return KamCek("01b_kamera_servis"); servisBekle = false;
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVurus == Vurus.Servis, 20); yield return Cek("02_servis");

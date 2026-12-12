@@ -114,12 +114,14 @@ namespace TennisSmash.Game
             vardi = ucuyor; sonPos = p;
 
             // Zamanlama halkası: top bana geliyor, ben henüz vurmadım, temasa ZH_SURE'den az kaldı.
-            float kalan = M.BenKalan;
-            bool zhGoster = M.faz == Faz.Ralli && M.topCanli && M.sonVuran == 1 && !float.IsNaN(kalan) && kalan < ZH_SURE && kalan > -ZH_GEC;
+            // Servis atışı (2026-12-12): aynı halka atılan topun tepe anına kapanır (Core AtisKalan), pencere SERVIS_MUK.
+            float atis = M.AtisKalan; bool atista = !float.IsNaN(atis);
+            float kalan = atista ? atis : M.BenKalan;
+            bool zhGoster = atista ? atis > -ZH_GEC : M.faz == Faz.Ralli && M.topCanli && M.sonVuran == 1 && !float.IsNaN(kalan) && kalan < ZH_SURE && kalan > -ZH_GEC;
             zhR.enabled = zhGoster; zhHedefR.enabled = zhGoster;
             if (zhGoster)
             {
-                bool tam = Mathf.Abs(kalan) <= Match.MUKEMMEL_PENCERE[(int)M.o.kip];
+                bool tam = Mathf.Abs(kalan) <= (atista ? Match.SERVIS_MUK[(int)M.o.kip] : Match.MUKEMMEL_PENCERE[(int)M.o.kip]);
                 float u = Mathf.Clamp01(kalan / ZH_SURE), boy = Mathf.Lerp(ZH_SON, ZH_BAS, u);
                 zhR.sharedMaterial = tam ? zhKalin : zhInce;
                 if (!tam) { var c = ZH_UZAK; c.a = kalan < 0f ? ZH_UZAK.a * Mathf.Clamp01(1f + kalan / ZH_GEC) : ZH_UZAK.a * Mathf.Clamp01((1f - u) * 4f); zhInce.color = c; }

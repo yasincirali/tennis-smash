@@ -23,10 +23,12 @@ namespace TennisSmash.Game
 {
     public class Menu : MonoBehaviour
     {
-        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul }
+        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat }
         public Ekran Durum { get; private set; }
         public bool Acik { get { return Durum != Ekran.Kapali; } }
-        public System.Action OynaIstendi, DevamIstendi;
+        public System.Action OynaIstendi, DevamIstendi, SurdurIstendi, YenidenIstendi, CikIstendi;
+        public bool Katman { get { return Durum == Ekran.Odul || Durum == Ekran.Duraklat; } }   // maçın üstüne açılan panel: kamera maçta kalır, sekme yok
+        public string duraklatSkor = "";
         public string siradaki = "";   // "Duvar · Toprak kort" (GameRoot yazar)
 
         static readonly Color LAC = Kit.Hex("#14213D"), KOYU = Kit.Hex("#0f1930"), KART = Kit.Hex("#1a2747"), KART_SEC = Kit.Hex("#22315a"), TOPRAK = Kit.Hex("#E2703A"),
@@ -159,7 +161,7 @@ namespace TennisSmash.Game
         const float KAM_BOY = 2.3f;
         void LateUpdate()
         {
-            if (!Acik || Durum == Ekran.Odul || root == null || root.Cam == null) return;
+            if (!Acik || Katman || root == null || root.Cam == null) return;
             // Kadraj (ekran turu r16: sabit 4,7 m uzaklıkta oyuncunun başı ekran dışında kalıyor, yalnız bacaklar görünüyordu).
             // Uzaklık ölçüden hesaplanır: oyuncu (raketle KAM_BOY m) ekran yüksekliğinin f kadarını kaplar ve ortası ekranın
             // üstünden c oranında durur. Oyuncum'da alt panel ekranın ~%62'sini kapladığı için oyuncu üst %8–%36'ya sığar.
@@ -189,6 +191,7 @@ namespace TennisSmash.Game
             kok.style.paddingLeft = s.xMin; kok.style.paddingRight = Screen.width - s.xMax; kok.style.paddingTop = Screen.height - s.yMax;
             r.Add(kok); kuruldu = true; govde = null;
             if (Durum == Ekran.Odul) { OdulKur(); GovdeBasla(); return; }
+            if (Durum == Ekran.Duraklat) { DuraklatKur(); GovdeBasla(); return; }
             kok.Add(UstBar());
             if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else AyarlarKur();
             kok.Add(SekmeCubugu(s.yMin)); GovdeBasla();
@@ -416,6 +419,25 @@ namespace TennisSmash.Game
             gv.Add(sat);
             var I = Kayit.I; var ist = Yazi(I.mac + " maç, " + I.galibiyet + " galibiyet", 14, SOLUK); ist.style.marginTop = Pt(16); gv.Add(ist);
             kok.Add(gv);
+        }
+
+        // ---------- duraklat (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz") ----------
+        // Tek birincil eylem Devam et. Maçtan çıkış ikincil ve sonucu yazıyla söylenir (ödül yok); yıkıcı bir işlem olmadığı
+        // (kayıt silinmez) için ayrı onay sorulmaz, yanlış basış yalnız o maçı kaybettirir. Hareketi azalt buradan da değişir.
+        void DuraklatKur()
+        {
+            kok.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .72f); kok.style.justifyContent = Justify.Center;
+            var kt = Kutu(); Cam(kt, .97f); Kose(kt, 22); Dolgu(kt, 20, 18); kt.style.marginLeft = kt.style.marginRight = Pt(16); govde = kt;
+            var b = Baslik("Duraklatıldı", 30, BEJ); b.style.unityTextAlign = TextAnchor.MiddleCenter; kt.Add(b);
+            var sk = Yazi(duraklatSkor, 16, SOLUK); sk.style.unityTextAlign = TextAnchor.MiddleCenter; sk.style.marginBottom = Pt(14); sk.style.whiteSpace = WhiteSpace.Normal; kt.Add(sk);
+            kt.Add(YaziDugme("Devam et", 56, TOPRAK, LAC, () => { if (SurdurIstendi != null) SurdurIstendi(); }, 19));
+            var yn = YaziDugme("Maçı yeniden başlat", 48, KART, BEJ, () => { if (YenidenIstendi != null) YenidenIstendi(); }); yn.style.marginTop = Pt(10); kt.Add(yn);
+            var ck = YaziDugme("Maçtan çık", 48, KART, BEJ, () => { if (CikIstendi != null) CikIstendi(); }); ck.style.marginTop = Pt(10); kt.Add(ck);
+            var not = Yazi("Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.", 13, SOLUK); not.style.marginTop = Pt(8); not.style.whiteSpace = WhiteSpace.Normal; not.style.unityTextAlign = TextAnchor.MiddleCenter; kt.Add(not);
+            bool az = Kamera.HareketAzalt; var sat = Kutu(true); sat.style.marginTop = Pt(16); sat.style.alignItems = Align.Center;
+            var yz = Yazi("Hareketi azalt", 16, BEJ, true); yz.style.flexGrow = 1; sat.Add(yz);
+            var dg = YaziDugme(az ? "Açık" : "Kapalı", 44, az ? SARI : KART, az ? LAC : BEJ, () => { Kamera.HareketAzaltAyarla(!Kamera.HareketAzalt); Kur(); }); dg.style.minWidth = Pt(96); sat.Add(dg);
+            kt.Add(sat); kok.Add(kt);
         }
 
         // ---------- maç sonu ödül ----------

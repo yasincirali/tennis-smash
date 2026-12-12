@@ -16,7 +16,7 @@ namespace TennisSmash.Core
     public enum Faz { Servis, Ralli, Ara, Bitti }
     public enum Kip { Yardimli, YariYardimli, Pro }
     public enum Vurus { Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis }
-    public enum Ev { Vurus, Sekme, File, Bant, Servis, Hata, CiftHata, Let, Sayi, Oyun, Set, MacSonu, Split, Mukemmel, Ace, Yetisemedi, Disari, Savur }
+    public enum Ev { Vurus, Sekme, File, Bant, Servis, Hata, CiftHata, Let, Sayi, Oyun, Set, MacSonu, Split, Mukemmel, Ace, Yetisemedi, Disari, Savur, Atis, Super }
 
     // Görünüme giden olay (değer tipi, sabit tampon: Update içinde tahsis yok).
     // Ek alanlar (2026-12-10, vuruş hissi): görünüm, kamera ve animasyon türü tahmin etmesin, Core söylesin.
@@ -27,7 +27,7 @@ namespace TennisSmash.Core
     public struct GameEvent
     {
         public Ev tip; public int taraf; public float x, y, z, guc; public Vurus vurus;
-        public float hiz, donus, aci, vx, vy, zamanlama; public bool mukemmel; public Surface zemin;
+        public float hiz, donus, aci, vx, vy, zamanlama; public bool mukemmel, super; public Surface zemin;
     }
 
     // Birim (2026-12-10): pt ve pt/ms (iOS noktası; Game/Girdi.cs). ekranda yukarı = dy < 0. ms: basıştan kalkışa süre.
@@ -87,6 +87,23 @@ namespace TennisSmash.Core
         public const float TEMAS_YAN = .75f, TEMAS_YAN_BH = .6f, ERISIM = 1.15f, UZAN = .7f, Z_MIN = .15f, Z_MAX = 2.9f, Z_IDEAL = .95f;
         public const float BASKI_ESIK = 1.5f, BASKI_OLCEK = 2.6f, SAPMA_TABAN = 1.0f, SAPMA_KALITE = 1.8f;
         public const float YUKSELIS_TABAN = .55f, YUKSELIS_KALITE = 1.3f, RAKIP_ERISIM = .8f, IVME = 11f;
+        // Servis atışı (2026-12-12, yasin: "oyun servis kullanımı tenisin kurallarına göre olmalı ve arcade olacak"): gerçek teniste
+        // servis top havaya atılıp düşmeden vurulur (ITF Kural 16); atılan topu tutup yeniden atmak hata değildir. Parmak ekrana
+        // değince top atılır (ATIS_V0 ile ~1,9 m yükselir, tepe ATIS_IDEAL sn), kaydırma vuruştur. Tepeye ne kadar yakın vurulursa
+        // servis o kadar hızlı ve isabetli (SERVIS_MUK penceresi: Mükemmel, +%6 hız, sapma ×0,8); erken ya da geç vuruşta hız en
+        // çok %12 düşer, sapma en çok ×1,9 olur. ATIS_MIN'den önce gelen kaydırma o ana kadar bekler (top elden çıkmadan vurulmaz).
+        // Top ATIS_SON'a kadar vurulmazsa tutulur, hak yanmaz. Dokunma (kaydırmasız) güvenli servistir ve tepe anında kendiliğinden
+        // vurulur. Bot ve testler OnTouchDown çağırmadan kaydırır: atış o an başlar, tepe anında nötr zamanlamayla vurulur.
+        public const float ATIS_V0 = 6.1f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .62f, ATIS_MIN = .40f, ATIS_SON = 1.05f;
+        public static readonly float[] SERVIS_MUK = { .10f, .07f, .05f };
+        public const float SERVIS_MUK_HIZ = 1.06f, SERVIS_MUK_SAPMA = .8f, SERVIS_ZAMAN_HIZ = .12f, SERVIS_ZAMAN_SAPMA = .9f, SERVIS_ZAMAN_ARALIK = .3f;
+        public const string ATIS_IPUCU = "Top tepedeyken kaydır";
+        public float atisT = -1f; bool atisDokunma, atisOlay;
+        // Süper vuruş (2026-12-12, yasin: "arcade olacak şekilde vuruş dinamikleri"): temiz vuruşlar güç çubuğunu doldurur (her
+        // vuruşum GUC_VURUS, mükemmel zamanlama GUC_MUKEMMEL). Çubuk dolunca ilk Sert vuruş ya da smaç süper vuruştur: SUPER_HIZ
+        // kat hızlı, sapması SUPER_SAPMA kat, kısa donma. Güç yalnız oynayarak dolar (satılmaz), sayı kaybedince boşalmaz.
+        public const float GUC_VURUS = .07f, GUC_MUKEMMEL = .27f, SUPER_HIZ = 1.14f, SUPER_SAPMA = .55f, SUPER_DONMA = .09f;
+        public float guc01; public bool GucHazir { get { return guc01 >= 1f; } } public int superBen;
         public const float SERVIS_Z = 2.7f, ARA_SURE = 1.15f, HATA_SURE = .8f, TAMPON = .3f;
         // Boş savurmanın topu hâlâ karşılayabildiği süre (maç sn). Yardımlı eski tamponla aynı (denge değişmesin); Yarı ve Pro'da
         // savurma gerçekten "o an"dır.
@@ -186,7 +203,7 @@ namespace TennisSmash.Core
             r.hx = KareX(sv, sag) + (KareX(sv, sag) - Court.MID) * .35f; r.hy = al == 0 ? Court.L + 1.5f : -1.5f;
             s.manualT = r.manualT = 0; s.toparT = r.toparT = 0; s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
-            servisT = 1.3f + Rnd() * .5f; tamponT = -9f;
+            servisT = 1.3f + Rnd() * .5f; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
         }
 
@@ -202,20 +219,29 @@ namespace TennisSmash.Core
         {
             // pt birimi (2026-12-10): eski referans piksel eşikleri × 1,33 (hız .4 → .55, aralık 1,8 → 2,4; nişan payı 40 → 53).
             float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : Clamp(sw.dx / Math.Max(53f, Math.Abs(sw.dy)), -1f, 1f);
-            tamponT = -9f; ServisAt(0, guc, nisan);
+            float zaman = atisDokunma && !sw.tap ? atisT - ATIS_IDEAL : float.NaN;
+            tamponT = -9f; ServisAt(0, guc, nisan, zaman);
         }
 
         // İki servis hakkı (ITF Kural 15–16): ilk servis düz ve hızlı (38–55 m/s), ikinci kick (30–36 m/s, yoğun üst + yan dönüş):
         // FizikOlc'ta kick fileyi ~0,5 m üstten geçip karede kalıyor, bu yüzden ikinci servis kendiliğinden güvenli.
-        void ServisAt(int sv, float guc, float nisan)
+        void ServisAt(int sv, float guc, float nisan, float zaman = float.NaN)
         {
+            bool muk = false; float zHiz = 1f, zSap = 1f;
+            if (!float.IsNaN(zaman))
+            {
+                float az = Math.Abs(zaman), pen = SERVIS_MUK[(int)o.kip];
+                if (az <= pen) { muk = true; zHiz = SERVIS_MUK_HIZ; zSap = SERVIS_MUK_SAPMA; }
+                else { float c = Math.Min(1f, (az - pen) / SERVIS_ZAMAN_ARALIK); zHiz = 1f - SERVIS_ZAMAN_HIZ * c; zSap = 1f + SERVIS_ZAMAN_SAPMA * c; }
+            }
+            atisT = -1f; atisDokunma = false;
             Athlete s = A(sv); bool ikinci = IkinciServis, sag = skor.ServisSagdan;
             float cx = KareX(sv, sag), tx = cx + nisan * (Court.MID * .5f - .3f);
             float d = Court.SERVIS * (.80f + .17f * guc), ty = sv == 0 ? Court.NET - d : Court.NET + d;
             float sig = (.48f + 2.0f * guc * guc) * (ikinci ? .9f : 1f) * (sv == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
             if (sv == 0) sig /= Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_SAPMA);
-            tx += Gauss() * sig; ty += Gauss() * sig * .9f;
-            float v = (ikinci ? 30f + 6f * guc : 38f + 17f * guc) * (sv == 0 ? Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_HIZ) : 1f), top = ikinci ? 3600f : 600f, yan = ikinci ? 1400f * Sag(sv) : 0f;
+            sig *= zSap; tx += Gauss() * sig; ty += Gauss() * sig * .9f;
+            float v = zHiz * (ikinci ? 30f + 6f * guc : 38f + 17f * guc) * (sv == 0 ? Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_HIZ) : 1f), top = ikinci ? 3600f : 600f, yan = ikinci ? 1400f * Sag(sv) : 0f;
             b.x = s.x + Sag(sv) * .25f; b.y = s.y + (sv == 0 ? -.3f : .3f); b.z = SERVIS_Z;
             float vx, vy, vz; AimInfo info;
             Court.Aim(b.x, b.y, b.z, tx, ty, v, top, yan, ikinci ? .25f : .06f, out vx, out vy, out vz, out info);
@@ -224,8 +250,9 @@ namespace TennisSmash.Core
             if (!ikinci) ilkServisAtilan++;
             s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0; Toparlan(sv, tx);
             GelenHesapla(1 - sv);
-            var g = new GameEvent { tip = Ev.Servis, taraf = sv, x = b.x, y = b.y, z = b.z, guc = v / 55f, vurus = Vurus.Servis, hiz = v, donus = top, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = float.NaN };
+            var g = new GameEvent { tip = Ev.Servis, taraf = sv, x = b.x, y = b.y, z = b.z, guc = v / 55f, vurus = Vurus.Servis, hiz = v, donus = top, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = zaman, mukemmel = muk };
             Emit(g); sonVurusEv = g;
+            if (muk && sv == 0) { g.tip = Ev.Mukemmel; g.guc = 1f; Emit(g); mukemmelBen++; guc01 = Math.Min(1f, guc01 + GUC_MUKEMMEL); }
             // Benim sert ilk servisim kısa "tok temas" alır (Sert vuruşla aynı 30 ms); ikinci servis ve rakip servisi donmaz.
             if (sv == 0 && !ikinci && guc > .6f && !hitStopKapali) donma = Math.Max(donma, VurusTablo.P[(int)Vurus.Sert].donma);
         }
@@ -271,12 +298,18 @@ namespace TennisSmash.Core
         }
         public bool HitWindow() { float u; bool bh; return ErisimBilgi(0, out u, out bh); }
         public float BenKalan { get { return gelenTaraf == 0 && gelen.gecerli ? gelen.t - t : float.NaN; } }
+        // Servis atışında ideal vuruş anına kalan süre (yalnız parmakla atılan topta; görünüm zamanlama halkasını bununla çizer).
+        public float AtisKalan { get { return faz == Faz.Servis && Servisci == 0 && atisT >= 0f && atisDokunma ? ATIS_IDEAL - atisT : float.NaN; } }
 
         // Hareket → tür: kurallar ve eşikler Core/VurusTablo.cs (Hareket, Sec). Bu imza geriye uyum için (orta kademe eşikleri).
         public static Vurus SwipeTur(SwipeInput s) { return VurusTablo.Hareket(s, Kip.YariYardimli); }
         public static Vurus SwipeTur(SwipeInput s, Kip kip) { return VurusTablo.Hareket(s, kip); }
 
-        public void OnTouchDown() { dokundu = true; }
+        public void OnTouchDown()
+        {
+            dokundu = true;
+            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
+        }
 
         // Kaydırma: top erişimdeyse hemen vurur; biraz erken geldiyse TAMPON süresince bekler (Birdie "bekle" tamponu).
         public bool SwipeShot(SwipeInput sw)
@@ -336,6 +369,9 @@ namespace TennisSmash.Core
             else if (taraf == 1 && q > .92f) muk = true;   // rakibin kusursuz teması (görünüm: halka); ödül yok, q zaten yüksek
             float yon = taraf == 0 ? -1f : 1f, ty = Court.NET + yon * Math.Min(Math.Max(T.derin, VurusTablo.DERIN_MAX), T.derin + VurusTablo.GUC_DERIN * guc) * (Court.NET - .6f);
             sapK *= 1f + VurusTablo.GUC_SAPMA * Math.Max(0f, guc); hizK *= 1f + VurusTablo.GUC_HIZ * guc;
+            bool super = taraf == 0 && GucHazir && (tip == Vurus.Sert || tip == Vurus.Smac);
+            if (super) { hizK *= SUPER_HIZ; sapK *= SUPER_SAPMA; guc01 = 0f; superBen++; }
+            else if (taraf == 0) guc01 = Math.Min(1f, guc01 + (muk ? GUC_MUKEMMEL : GUC_VURUS));
             if (taraf == 0)
             {   // yetenek: file vuruşları File'dan, yer vuruşları elin tarafına göre Forehand / Backhand'den
                 if (tip == Vurus.Vole || tip == Vurus.Smac || havada) sapK /= Ilerleme.Carpan(Yet(Yetenek.File), Ilerleme.FILE_SAPMA);
@@ -356,13 +392,15 @@ namespace TennisSmash.Core
             // set (docs/hareket_sartnamesi.md); yeni ad eklenmez.
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
             Toparlan(taraf, tx);
-            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, zemin = zemin };
+            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin };
             Emit(g); sonVurusEv = g;
+            if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
             if (muk) { g.tip = Ev.Mukemmel; g.guc = q; Emit(g); if (taraf == 0) mukemmelBen++; }
             // Donma ve ek ağır çekim (sabitler yukarıda).
             float dn = taraf == 0 ? T.donma : tip == Vurus.Smac ? RAKIP_SMAC_DONMA : 0f;
             if (taraf == 0 && muk) { dn = Math.Max(dn, tip == Vurus.Smac ? SMAC_MUKEMMEL_DONMA : MUKEMMEL_DONMA); yavasT = MUKEMMEL_YAVAS; }
             else if (taraf == 0 && tip == Vurus.Smac) yavasT = MUKEMMEL_YAVAS;
+            if (super) dn = Math.Max(dn, SUPER_DONMA);
             if (hitStopKapali) { dn = 0f; yavasT = 0f; }
             donma = Math.Min(DONMA_MAX, Math.Max(donma, dn));
             GelenHesapla(1 - taraf);
@@ -506,8 +544,22 @@ namespace TennisSmash.Core
             if (faz == Faz.Servis)
             {
                 Athlete s = A(Servisci); b.x = s.x + Sag(Servisci) * .3f; b.y = s.y; b.z = 1f;
-                if (Servisci == 0 && tamponT > -1f && ServisHazir) { BenServis(tampon); return; }
-                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (servisT <= 0) ServisAt(1, IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), Rnd() * 1.8f - .9f); }
+                if (atisOlay) { atisOlay = false; Emit(Ev.Atis, Servisci, b.x, b.y, ATIS_Z0); }
+                if (atisT >= 0f)
+                {   // atış: top elden çıkar, yükselir ve düşer; gövdenin biraz önüne (fileye doğru) gider
+                    atisT += dt; b.z = ATIS_Z0 + ATIS_V0 * atisT - 4.905f * atisT * atisT;
+                    b.y = s.y + (Servisci == 0 ? -.3f : .3f) * Math.Min(1f, atisT / ATIS_IDEAL);
+                }
+                if (Servisci == 0)
+                {
+                    if (tamponT > -1f && ServisHazir)
+                    {
+                        if (atisT < 0f) { atisT = 0f; atisDokunma = false; atisOlay = true; }
+                        if (atisT >= (atisDokunma && !tampon.tap ? ATIS_MIN : ATIS_IDEAL)) { BenServis(tampon); return; }
+                    }
+                    else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; }   // top tutuldu: hak yanmaz
+                }
+                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) ServisAt(1, IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), Rnd() * 1.8f - .9f); }
                 return;
             }
             if (topCanli) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }

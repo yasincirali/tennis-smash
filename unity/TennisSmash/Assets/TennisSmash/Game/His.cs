@@ -104,6 +104,9 @@ namespace TennisSmash.Game
                         if (ben) { Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL); Etiket(e.vurus, true); }
                         else Halka(p, Kit.Hex("#ffd84a"), .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
+                    case Ev.Atis: Cal(cSavur, ben ? .22f : .1f, 1.35f); if (ben) titresim.Titret(Tit.Hafif); break;   // top atışı: kısa hava sesi + hafif darbe (görsel: top yükselir, halka)
+                    // Süper vuruş (2026-12-12): güç çubuğu dolunca gelen sert vuruş. Üç kanal: kalın ses, güçlü titreşim, flaş + sarsıntı + etiket.
+                    case Ev.Super: Cal(cMukemmel, .8f, .7f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#E2703A"), 1.5f, .4f); Sars(.1f); Flas(FLAS_SMAC); Etiket(e.vurus, false, "Süper vuruş"); break;
                     case Ev.Savur: Cal(cSavur, .35f, 1f); titresim.Titret(Tit.Hafif); break;   // boş savurma: hava sesi + hafif darbe (görsel: SporcuView savurması)
                     case Ev.Split: Cal(cSplit, ben ? .25f : .12f, ben ? 1f : .9f); if (ben) titresim.Titret(Tit.Hafif); break;   // görsel: PlayerView sıçraması
                     case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); break;
@@ -122,7 +125,7 @@ namespace TennisSmash.Game
             bool smac = e.vurus == Core.Vurus.Smac, sert = smac || e.vurus == Core.Vurus.Sert;
             Halka(p, turRenk[t], (sert ? .75f : .5f) + .3f * g, sert ? .26f : .22f);
             if (ben && smac) { Flas(FLAS_SMAC); Sars(.08f); }
-            if (ben && !e.mukemmel) Etiket(e.vurus, false);   // mükemmelde etiket Mukemmel olayıyla gelir (aynı karede)
+            if (ben && !e.mukemmel && !e.super) Etiket(e.vurus, false);   // mükemmelde etiket Mukemmel olayıyla gelir (aynı karede)
         }
 
         // Sekme: zemin sesi, iz ve toz. Düzey çarpma hızından (30 m/s ≈ tam).
