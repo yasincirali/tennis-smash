@@ -127,6 +127,7 @@ else:
     sc, cam = ns['sc'], ns['cam']; E = os.environ.get   # önizleme ayarları: RX, RY (piksel), SMP (örnek), OS (kadraj genişliği), KZ (bakış yüksekliği), BAKIS (ad,ad), SAYDAM=1
     sc.cycles.samples = int(E('SMP', '8')); sc.render.resolution_x = int(E('RX', '300')); sc.render.resolution_y = int(E('RY', '400')); cam.data.ortho_scale = float(E('OS', '2.9'))
     sc.render.film_transparent = E('SAYDAM') == '1'; KZ = float(E('KZ', '.62'))
+    import json as _json; _BT = _json.loads(E('BOYA_TAG', '{}'))
     # dört bakış: arkadan (oyuncu kamerası), önden (rakip), sağ yandan, üstten çapraz
     BAKIS = {'arka': (0, -1, 0.35), 'on': (0, 1, 0.35), 'yan': (1, 0.05, 0.15), 'sol': (-1, 0.05, 0.15), 'duz': (0, 1, 0.02), 'capraz': (0.45, 1, 0.22), 'tepe': (0, -1, 1.1)}
     if E('BAKIS'): BAKIS = {k: BAKIS[k] for k in E('BAKIS').split(',')}
@@ -180,6 +181,15 @@ else:
         if SEC and ad not in SEC: continue
         for j, p in enumerate(ps):
             ns['build'](p); ns['hide_bands'](False); tenis_raketi(p)
+            # BOYA_TAG (2026-12-13, dükkan küçük resimleri): {"forma": [r,g,b,a], ...} parça etiketine göre renk (oyundaki
+            # SporcuView.Giy ile aynı etiketler; ayakkabıda yalnız yuva 0 = saya). Raket çerçevesi için "cerceve".
+            for o in bpy.data.objects:
+                _t = o.get('tag') or (o.name.split('__')[-1] if '__' in o.name else '')
+                _r = _BT.get('cerceve') if o.name.startswith('raket_kafa') or (o.type == 'MESH' and any(m and m.name == 'tr_cerceve' for m in o.data.materials)) else _BT.get(_t)
+                if o.type != 'MESH' or o.hide_render or _r is None: continue
+                for k_, m_ in enumerate(o.data.materials):
+                    if m_ is None or (_t == 'ayakkabi' and k_ > 0): continue
+                    m2 = m_.copy(); m2.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = _r; o.data.materials[k_] = m2
             for v in BAKIS: bak(v); ns['render'](f'{OUT}/{ad}{j}_{v}.png')
             n += 1
     print('TENIS ONIZLE', n, 'poz')
