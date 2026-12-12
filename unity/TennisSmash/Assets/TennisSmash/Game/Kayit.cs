@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public enum Kategori { Forma, Sort, Raket, Ayakkabi }
+    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant }
 
     public struct Parca
     {
@@ -19,9 +19,9 @@ namespace TennisSmash.Game
 
     public static class Kayit
     {
-        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap";
-        public const int KATEGORI_N = 4;
-        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı" };
+        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer";
+        public const int KATEGORI_N = 5;
+        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant" };
         // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
         public static readonly Parca[] P = {
             new Parca(Kategori.Forma, "Klasik beyaz", "#F6F1E7", 0, 0, true),
@@ -42,9 +42,18 @@ namespace TennisSmash.Game
             new Parca(Kategori.Ayakkabi, "Kırmızı", "#D0342C", 300, 0),
             new Parca(Kategori.Ayakkabi, "Neon", "#D7F23C", 300, 0),
             new Parca(Kategori.Ayakkabi, "Lacivert", "#14213D", 0, 3),
+            // 2026-12-13 (yasin: "customize ekranlarını da geliştir"): saç bandı ve bileklikler tek parça (modelde zaten ayrı ağ:
+            // "__bant", "__bilek"; yeni model işi gerekmez). Beyaz baştan sende (önceki görünüm), ikisi satılır, ikisi seviyeyle.
+            new Parca(Kategori.Bant, "Beyaz", "#F6F1E7", 0, 0, true),
+            new Parca(Kategori.Bant, "Limon", "#D7F23C", 200, 0),
+            new Parca(Kategori.Bant, "Toprak", "#E2703A", 200, 0),
+            new Parca(Kategori.Bant, "Lacivert", "#14213D", 0, 5),
+            new Parca(Kategori.Bant, "Kırmızı", "#D0342C", 350, 0),
+            new Parca(Kategori.Bant, "Siyah", "#22252B", 0, 10),
         };
 
         public static readonly Ilerleme I = new Ilerleme();
+        public static readonly Kariyer K = new Kariyer();
         public static readonly bool[] sahip = new bool[P.Length];
         public static readonly int[] giyili = new int[KATEGORI_N];
         public static bool gecici;   // ekran turu: değerler yalnız bellekte, PlayerPrefs'e yazılmaz
@@ -56,7 +65,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < P.Length; i++) sahip[i] = P[i].bastan;
             for (int k = 0; k < KATEGORI_N; k++) giyili[k] = Ilk(k);
             if (gecici) return;
-            I.Yukle(PlayerPrefs.GetString(K_ILERLEME, ""));
+            I.Yukle(PlayerPrefs.GetString(K_ILERLEME, "")); K.Yukle(PlayerPrefs.GetString(K_KARIYER, ""));
             // Dolap: "sahip kimlikleri virgülle;giyili kimlikleri virgülle". Tanınmayan kimlik atlanır.
             string[] b = PlayerPrefs.GetString(K_DOLAP, "").Split(';');
             if (b.Length >= 2)
@@ -73,7 +82,7 @@ namespace TennisSmash.Game
             var sb = new System.Text.StringBuilder(64);
             for (int i = 0; i < P.Length; i++) if (sahip[i]) { if (sb.Length > 0) sb.Append(','); sb.Append(i); }
             sb.Append(';'); for (int k = 0; k < KATEGORI_N; k++) { if (k > 0) sb.Append(','); sb.Append(giyili[k]); }
-            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString());
+            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString()); PlayerPrefs.SetString(K_KARIYER, K.Kaydet());
             bekliyor = true; bekleT = Time.unscaledTime;
         }
 
@@ -94,6 +103,32 @@ namespace TennisSmash.Game
             if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(P[i].fiyat)) return false;
             sahip[i] = true; Kaydet(); return true;
         }
+        // Günün fırsatları (2026-12-12, Dükkan): satılan ve henüz sende olmayan parçalardan güne bağlı en çok üç tanesi, %25
+        // indirimle. Aynı gün hep aynı üçlü (gün tohumlu, kayıt gerekmez); alınan parça listeden düşer, yerine yenisi gelmez
+        // (gün içinde "yenile" baskısı yok). Seviyeyle açılan parça satılmaz, fırsata da girmez (Birdie kuralı).
+        public const int FIRSAT_N = 3; public const float FIRSAT_INDIRIM = .25f;
+        static readonly int[] firsatTmp = new int[32];
+        public static int Firsatlar(int gun, int[] cikti)
+        {
+            int n = 0;
+            for (int i = 0; i < P.Length && n < firsatTmp.Length; i++) if (P[i].fiyat > 0 && P[i].seviye == 0 && !P[i].bastan) firsatTmp[n++] = i;
+            // Gün tohumlu karıştırma (xorshift): her gün başka sıra, aynı gün aynı sıra.
+            uint x = (uint)gun * 2654435761u + 1u;
+            for (int i = n - 1; i > 0; i--) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; int j = (int)(x % (uint)(i + 1)); int t = firsatTmp[i]; firsatTmp[i] = firsatTmp[j]; firsatTmp[j] = t; }
+            int m = 0; for (int i = 0; i < n && m < FIRSAT_N; i++) if (!sahip[firsatTmp[i]]) cikti[m++] = firsatTmp[i];
+            return m;
+        }
+        public static int FirsatFiyat(int i) { return Mathf.Max(10, Mathf.RoundToInt(P[i].fiyat * (1f - FIRSAT_INDIRIM) / 10f) * 10); }
+        // Fırsat seçimi her gün yeniden hesaplanır; burada yalnız fiyatı doğrularız: parça bugünün listesinde değilse tam fiyat.
+        public static bool FirsatAl(int i, int gun)
+        {
+            var f = new int[FIRSAT_N]; int n = Firsatlar(gun, f); bool var_ = false; for (int k = 0; k < n; k++) if (f[k] == i) var_ = true;
+            int fiyat = var_ ? FirsatFiyat(i) : P[i].fiyat;
+            if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(fiyat)) return false;
+            sahip[i] = true; Kaydet(); return true;
+        }
+        public static int HediyeAl() { int t = I.HediyeAl(Gun()); if (t > 0) Kaydet(); return t; }
+
         public static bool Giy(int i) { if (!Acik(i)) return false; giyili[(int)P[i].kat] = i; Kaydet(); return true; }
     }
 }

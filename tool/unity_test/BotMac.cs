@@ -318,9 +318,33 @@ public static class BotMac
             var J = new Ilerleme { xp = 777, top = 321, mac = 9, galibiyet = 4, sonGun = 20261210 }; J.kademe[2] = 4; var J2 = new Ilerleme();
             bool kay = J2.Yukle(J.Kaydet()) && J2.xp == 777 && J2.top == 321 && J2.kademe[2] == 4 && J2.sonGun == 20261210 && J2.Seviye == J.Seviye && !new Ilerleme().Yukle("bozuk") && !new Ilerleme().Yukle("9;1;1;1;1;1;1,1,1,1,1");
             Kontrol("İlerleme kaydı gidip gelir, bozuk metin durumu bozmaz", kay, J.Kaydet());
+            // Günlük hediye (2026-12-12): günde bir kez, sıra döner, kayıtta kalır; eski kayıt (hediye alanı yok) okunur.
+            var H = new Ilerleme(); int h1 = H.HediyeAl(20261212), h2 = H.HediyeAl(20261212), h3 = H.HediyeAl(20261220); var H2 = new Ilerleme();
+            bool hKay = H2.Yukle(H.Kaydet()) && H2.hediyeGun == 20261220 && H2.hediyeSira == 2 && !H2.HediyeHazir(20261220) && H2.HediyeHazir(20261221);
+            var H3 = new Ilerleme(); bool eski = H3.Yukle("1;10;20;1;1;0;1,1,1,1,1") && H3.top == 20 && H3.HediyeHazir(20261212) && H3.HediyeTutar == Ilerleme.HEDIYE[0];
+            Kontrol("Günlük hediye günde bir kez, sırayla, kayıtta kalır", h1 == Ilerleme.HEDIYE[0] && h2 == 0 && h3 == Ilerleme.HEDIYE[1] && H.top == h1 + h3 && hKay && eski, h1 + " / " + h2 + " / " + h3 + ", kayıt " + hKay + ", eski kayıt " + eski);
             var G = new Ilerleme(); var o1 = G.Hesapla(true, 30, 2, 12, 9, 20261210); G.Uygula(ref o1, 20261210); var o2 = G.Hesapla(true, 30, 2, 12, 9, 20261210); var o3 = G.Hesapla(false, 10, 0, 3, 4, 20261211);
             Kontrol("Günün ilk galibiyeti günde bir kez; kaybeden de kazanır", o1.topGun == Ilerleme.TOP_GUN && o2.topGun == 0 && o3.topGun == 0 && o3.top >= 20 && o3.xp >= 40 && o1.top > o3.top && o1.seviyeSonra > o1.seviyeOnce && o1.topSeviye > 0, "galibiyet " + o1.xp + " XP " + o1.top + " Top (+" + o1.topSeviye + " seviye), mağlubiyet " + o3.xp + " XP " + o3.top + " Top");
             // Hız: bot 40 maç oynar (üç rakip sırayla, üç zemin), her maçtan sonra alabildiği en ucuz yeteneği alır. Günde 4 maç.
+            // Kariyer (2026-12-13): turnuva güçlendikçe aynı oyuncu daha az kazanır; yetenek gelişince ileri turnuvalar da kazanılır.
+            {
+                Surface[] kzm = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int KN = 36; var w = new int[Kariyer.T.Length, 3]; string kiz = "";
+                int[][] yet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
+                for (int t = 0; t < Kariyer.T.Length; t++)
+                    for (int y = 0; y < 3; y++)
+                    {
+                        botYetenek = yet[y];
+                        for (int i = 0; i < KN; i++) if (Oyna(5000 + t * 100 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f).kazanan == 0) w[t, y]++;
+                        botYetenek = null;
+                    }
+                for (int t = 0; t < Kariyer.T.Length; t++) kiz += Kariyer.T[t].kisa + " " + w[t, 0] + "/" + w[t, 1] + "/" + w[t, 2] + "  ";
+                Console.WriteLine("     kariyer (kademe 1/3/5, " + KN + " maç): " + kiz);
+                bool azalir = w[0, 0] > w[3, 0] && w[0, 2] >= w[3, 2], ilkKazanilir = w[0, 0] >= KN / 2, sonZor = w[3, 0] <= KN / 2, sonUlasilir = w[3, 2] >= KN / 3;
+                Kontrol("Kariyer: turnuva güçlenir, yetenekle son turnuva da kazanılır", azalir && ilkKazanilir && sonZor && sonUlasilir, kiz);
+                var K = new Kariyer(); var r1 = K.MacBitti(true); K.MacBitti(true); var r3 = K.MacBitti(true); var r4 = K.MacBitti(false); var K2 = new Kariyer();
+                bool akis = r1.ekTop == Kariyer.TurTop(0) && r3.kupaAldi && r3.sonrakiAcildi && K.turnuva == 1 && K.kupa == 1 && r4.elendi && K.tur == 0 && K2.Yukle(K.Kaydet()) && K2.acik == 1 && K2.turnuva == 1 && !K2.Sec(2) && K2.Sec(0) && K2.turnuva == 0;
+                Kontrol("Kariyer: final kupa ve sonraki turnuva, yenilgi turnuvayı baştan başlatır, kayıt", akis, "kupa " + K.kupa + ", açık " + K.acik);
+            }
             var P = new Ilerleme(); int s5 = -1, s10 = -1, hepsiTam = -1, kazanilan = 0; string iz = "";
             for (int m = 0; m < 60; m++)
             {

@@ -69,12 +69,23 @@ namespace TennisSmash.Game
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
             root.Men.TurAc(false, 2, 12); yield return Bekle(.5f); yield return Cek("42b_oyuncum_raket");
+            root.Men.TurAc(false, 4, 19); yield return Bekle(.5f); yield return Cek("42d_oyuncum_bant");
             root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43_oyuncum_yetenek");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.TurAc(true, 0, -1); yield return Bekle(.4f); yield return Cek("43b_yetenek_320");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.4f); yield return Cek("42c_onizleme_320");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            Kayit.I.xp = 1500;   // 2026-12-12: ödül karesinde seviye atlansın (5 → 6), "Yeni açılanlar" görünsün
             { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); Kayit.I.Uygula(ref od, 20261210); root.Men.OdulGoster(od, "6 – 4"); yield return Bekle(.5f); yield return Cek("44_mac_sonu_odul"); }
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
+            // Dükkan ve Gelişim yolu (2026-12-12): hediye hazır, fırsat önizlemesi, hediye alındı, dar ekran, seviye yolu.
+            root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.6f); yield return Cek("47_dukkan");
+            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(fr[0]); yield return Bekle(.5f); yield return Cek("47b_dukkan_firsat"); } }
+            Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            root.Men.Ac(Menu.Ekran.Yol); yield return Bekle(.6f); yield return Cek("48_gelisim_yolu");
+            Kayit.K.acik = 1; Kayit.K.kupa = 1; Kayit.K.turnuva = 1; Kayit.K.tur = 1; root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
+            Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
             root.Duraklat(); yield return Bekle(.5f); yield return Cek("46_duraklat");

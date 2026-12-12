@@ -121,13 +121,14 @@ namespace TennisSmash.Game
 
         // Görünüm parçaları (2026-12-10, Oyuncum ekranı): forma, şort, ayakkabı ve raket çerçevesi rengi. Yalnız menüde ve maç
         // başında çağrılır (malzeme rengi yazar; karede değil). Raket koddan kurulduğu için çerçeve adından bulunur.
-        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve)
+        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve, Color bant)
         {
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
                 if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort; else if (et == "taban" || et == "ayakkabi") r.material.color = ayakkabi;   // ayakkabı: yuva 0 = saya
                 else if (ad == "cerceve") r.material.color = cerceve;
+                else if (et == "bant" || et == "bilek") r.material.color = bant;
             }
         }
 

@@ -55,6 +55,19 @@ namespace TennisSmash.Core
             return (int)Math.Round(100f * a * (Math.Max(1, Math.Min(KADEME_MAX, kademe)) - 1));
         }
 
+        // Günlük hediye (2026-12-12, yasin: "menü, level gelişimi, coin kazanımı, market ... geliştir"; Birdie'deki günlük hediye):
+        // günde bir kez, maç oynamadan alınan küçük Top. Sabit yedili liste sırayla döner; gün kaçırmak sırayı sıfırlamaz, ceza ve
+        // süre baskısı yok (yalnız "yarın yine gel" nedeni). Tutar bir maçın yarısını geçmez: ilerlemenin ana kaynağı oynamak kalır.
+        public static readonly int[] HEDIYE = { 30, 40, 50, 60, 80, 100, 150 };
+        public int hediyeGun, hediyeSira;                  // son alınan gün (yyyymmdd) ve listede sıradaki adım
+        public bool HediyeHazir(int gun) { return gun != hediyeGun; }
+        public int HediyeTutar { get { return HEDIYE[hediyeSira % HEDIYE.Length]; } }
+        public int HediyeAl(int gun)
+        {
+            if (!HediyeHazir(gun)) return 0;
+            int t = HediyeTutar; top += t; hediyeGun = gun; hediyeSira = (hediyeSira + 1) % HEDIYE.Length; return t;
+        }
+
         public int xp, top, mac, galibiyet, sonGun;        // xp = toplam; sonGun = günün ilk galibiyeti verilen gün (yyyymmdd)
         public readonly int[] kademe = { 1, 1, 1, 1, 1 };
 
@@ -107,9 +120,10 @@ namespace TennisSmash.Core
         // Yeteneklerin maça etkisi: MatchOptions.yetenek olarak verilir (null = hepsi 1).
         public int[] KademeKopya() { return (int[])kademe.Clone(); }
 
-        // Kalıcılık: "1;xp;top;mac;galibiyet;sonGun;k0,k1,k2,k3,k4". Bozuk ya da eski metin sıfırdan başlatmaz, okunabilen alanı
+        // Kalıcılık: "1;xp;top;mac;galibiyet;sonGun;k0,k1,k2,k3,k4;hediyeGun;hediyeSira" (son iki alan 2026-12-12'de eklendi;
+        // eski kayıtta yoksa 0 kalır, sürüm aynı "1" ki eski build yeni kaydı da okuyabilsin: fazla alanı yok sayar). Bozuk ya da eski metin sıfırdan başlatmaz, okunabilen alanı
         // alır (oyuncu ilerlemesi silinmez); bilinmeyen sürüm false döner ve durum değişmez.
-        public string Kaydet() { return "1;" + xp + ";" + top + ";" + mac + ";" + galibiyet + ";" + sonGun + ";" + string.Join(",", Array.ConvertAll(kademe, k => k.ToString())); }
+        public string Kaydet() { return "1;" + xp + ";" + top + ";" + mac + ";" + galibiyet + ";" + sonGun + ";" + string.Join(",", Array.ConvertAll(kademe, k => k.ToString())) + ";" + hediyeGun + ";" + hediyeSira; }
         public bool Yukle(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
@@ -122,6 +136,7 @@ namespace TennisSmash.Core
             if (int.TryParse(p[5], out v)) sonGun = v;
             string[] k = p[6].Split(',');
             for (int i = 0; i < YETENEK_N && i < k.Length; i++) if (int.TryParse(k[i], out v)) kademe[i] = Math.Max(1, Math.Min(KADEME_MAX, v));
+            if (p.Length >= 9) { if (int.TryParse(p[7], out v)) hediyeGun = v; if (int.TryParse(p[8], out v)) hediyeSira = Math.Max(0, v) % HEDIYE.Length; }
             return true;
         }
     }
