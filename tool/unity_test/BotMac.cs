@@ -318,6 +318,11 @@ public static class BotMac
             var J = new Ilerleme { xp = 777, top = 321, mac = 9, galibiyet = 4, sonGun = 20261210 }; J.kademe[2] = 4; var J2 = new Ilerleme();
             bool kay = J2.Yukle(J.Kaydet()) && J2.xp == 777 && J2.top == 321 && J2.kademe[2] == 4 && J2.sonGun == 20261210 && J2.Seviye == J.Seviye && !new Ilerleme().Yukle("bozuk") && !new Ilerleme().Yukle("9;1;1;1;1;1;1,1,1,1,1");
             Kontrol("İlerleme kaydı gidip gelir, bozuk metin durumu bozmaz", kay, J.Kaydet());
+            // Günlük hediye (2026-12-12): günde bir kez, sıra döner, kayıtta kalır; eski kayıt (hediye alanı yok) okunur.
+            var H = new Ilerleme(); int h1 = H.HediyeAl(20261212), h2 = H.HediyeAl(20261212), h3 = H.HediyeAl(20261220); var H2 = new Ilerleme();
+            bool hKay = H2.Yukle(H.Kaydet()) && H2.hediyeGun == 20261220 && H2.hediyeSira == 2 && !H2.HediyeHazir(20261220) && H2.HediyeHazir(20261221);
+            var H3 = new Ilerleme(); bool eski = H3.Yukle("1;10;20;1;1;0;1,1,1,1,1") && H3.top == 20 && H3.HediyeHazir(20261212) && H3.HediyeTutar == Ilerleme.HEDIYE[0];
+            Kontrol("Günlük hediye günde bir kez, sırayla, kayıtta kalır", h1 == Ilerleme.HEDIYE[0] && h2 == 0 && h3 == Ilerleme.HEDIYE[1] && H.top == h1 + h3 && hKay && eski, h1 + " / " + h2 + " / " + h3 + ", kayıt " + hKay + ", eski kayıt " + eski);
             var G = new Ilerleme(); var o1 = G.Hesapla(true, 30, 2, 12, 9, 20261210); G.Uygula(ref o1, 20261210); var o2 = G.Hesapla(true, 30, 2, 12, 9, 20261210); var o3 = G.Hesapla(false, 10, 0, 3, 4, 20261211);
             Kontrol("Günün ilk galibiyeti günde bir kez; kaybeden de kazanır", o1.topGun == Ilerleme.TOP_GUN && o2.topGun == 0 && o3.topGun == 0 && o3.top >= 20 && o3.xp >= 40 && o1.top > o3.top && o1.seviyeSonra > o1.seviyeOnce && o1.topSeviye > 0, "galibiyet " + o1.xp + " XP " + o1.top + " Top (+" + o1.topSeviye + " seviye), mağlubiyet " + o3.xp + " XP " + o3.top + " Top");
             // Hız: bot 40 maç oynar (üç rakip sırayla, üç zemin), her maçtan sonra alabildiği en ucuz yeteneği alır. Günde 4 maç.

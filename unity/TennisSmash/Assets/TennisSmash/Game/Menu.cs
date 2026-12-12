@@ -23,7 +23,7 @@ namespace TennisSmash.Game
 {
     public class Menu : MonoBehaviour
     {
-        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat }
+        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol }
         public Ekran Durum { get; private set; }
         public bool Acik { get { return Durum != Ekran.Kapali; } }
         public System.Action OynaIstendi, DevamIstendi, SurdurIstendi, YenidenIstendi, CikIstendi;
@@ -138,6 +138,7 @@ namespace TennisSmash.Game
         // Ekran turu: belirli bir alt durumu doğrudan aç.
         public void TurAc(bool yetenek, int kat, int sec) { yetenekSekme = yetenek; kategori = kat; Durum = Ekran.Oyuncum; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); }
 
+        public void TurDukkan(int sec) { Durum = Ekran.Dukkan; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); }
         void OnizleSifirla() { for (int k = 0; k < onizle.Length; k++) onizle[k] = Kayit.giyili[k]; }
 
         void Update()
@@ -193,7 +194,7 @@ namespace TennisSmash.Game
             if (Durum == Ekran.Odul) { OdulKur(); GovdeBasla(); return; }
             if (Durum == Ekran.Duraklat) { DuraklatKur(); GovdeBasla(); return; }
             kok.Add(UstBar());
-            if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else AyarlarKur();
+            if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else AyarlarKur();
             kok.Add(SekmeCubugu(s.yMin)); GovdeBasla();
         }
         void GovdeBasla() { if (govde != null && belir < 1f) { govde.style.opacity = 0f; govde.style.translate = new Translate(0f, Pt(10)); } }
@@ -204,25 +205,35 @@ namespace TennisSmash.Game
         VisualElement UstBar()
         {
             var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(16); ust.style.marginTop = Pt(10);
-            var sv = Hap(); sv.Add(Yazi("Seviye " + I.Seviye, 15, BEJ, true));
+            // 2026-12-12: seviye hapı Gelişim yoluna, Top hapı Dükkan'a götürür (dokunma alanı 44 pt; Birdie üst barıyla aynı).
+            var sv = Hap(); Dokunur(sv, () => Ac(Ekran.Yol)); sv.Add(Yazi("Seviye " + I.Seviye, 15, BEJ, true));
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
             var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, SARI); c.style.width = Pt(64); c.style.marginLeft = Pt(8); sv.Add(c);
-            var tp = Hap(); tp.Add(TopSimge(14)); tp.Add(Yazi(Bin(I.top), 15, BEJ, true));
+            var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(14)); tp.Add(Yazi(Bin(I.top), 15, BEJ, true));
             ust.Add(sv); ust.Add(tp); return ust;
+        }
+        void Dokunur(VisualElement e, System.Action tik)
+        {
+            e.pickingMode = PickingMode.Position; e.style.minHeight = Pt(44);
+            e.RegisterCallback<ClickEvent>(ev => { ev.StopPropagation(); if (TikSes != null) TikSes(); tik(); });
         }
         static string Bin(int n) { return n >= 1000 ? (n / 1000) + "." + (n % 1000).ToString("000") : n.ToString(); }
 
         VisualElement SekmeCubugu(float altBosluk)
         {
             var cb = Kutu(true); cb.style.backgroundColor = SEKME; cb.style.paddingBottom = altBosluk; cb.style.borderTopWidth = Pt(1); cb.style.borderTopColor = new Color(1, 1, 1, .1f);
-            string[] ad = { "Oyna", "Oyuncum", "Ayarlar" }, sm = { "simge_oyna", "simge_oyuncum", "simge_ayarlar" }; Ekran[] ek = { Ekran.Ana, Ekran.Oyuncum, Ekran.Ayarlar };
-            for (int i = 0; i < 3; i++)
+            // 2026-12-12: dördüncü sekme Dükkan (günlük hediye + günün fırsatları). Hediye hazırsa simgenin yanında sarı nokta;
+            // aynı bilgi Dükkan'da yazıyla durur (yalnız renkle anlam yok).
+            string[] ad = { "Oyna", "Oyuncum", "Dükkan", "Ayarlar" }, sm = { "simge_oyna", "simge_oyuncum", "simge_dukkan", "simge_ayarlar" }; Ekran[] ek = { Ekran.Ana, Ekran.Oyuncum, Ekran.Dukkan, Ekran.Ayarlar };
+            bool hediye = Kayit.I.HediyeHazir(Kayit.Gun());
+            for (int i = 0; i < 4; i++)
             {
                 Ekran hedef = ek[i]; bool sec = Durum == hedef;
                 var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.height = Pt(60); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.FlexStart;
                 // Seçili sekme: üstte sarı çizgi + sarı simge + kalın yazı (yalnız renk değil: çizgi ve kalınlık da değişir).
                 var cz = Kutu(); cz.style.height = Pt(3); cz.style.width = Pt(32); Kose(cz, 2); cz.style.backgroundColor = sec ? SARI : new Color(0, 0, 0, 0); cz.style.marginBottom = Pt(5); d.Add(cz);
-                d.Add(Simge(sm[i], 24, sec ? SARI : SOLUK));
+                var sm_ = Simge(sm[i], 24, sec ? SARI : SOLUK); d.Add(sm_);
+                if (hedef == Ekran.Dukkan && hediye) { var nk = Kutu(); nk.style.position = Position.Absolute; nk.style.right = Pt(-5); nk.style.top = Pt(-3); nk.style.width = nk.style.height = Pt(10); Kose(nk, 5); nk.style.backgroundColor = SARI; Cerceve(nk, 2, SEKME); sm_.Add(nk); }
                 var yz = Yazi(ad[i], 12, sec ? SARI : SOLUK, sec); yz.style.marginTop = Pt(2); d.Add(yz);
                 d.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (Durum != hedef) { if (TikSes != null) TikSes(); Ac(hedef); } });
                 cb.Add(d);
@@ -404,6 +415,175 @@ namespace TennisSmash.Game
             return son ? ne + " +%" + a : a == 0 ? ne + ": ilk yükseltmede +%" + b : ne + " +%" + a + ", sonra +%" + b;
         }
 
+        // ---------- dükkan (2026-12-12, yasin: "menü, level gelişimi, coin kazanımı, market, customize ekranlarını geliştir") ----------
+        // Birdie'deki Dükkan'ın Top'la çalışan kısmı: günlük hediye, günün fırsatları ve Top'un nereden geldiği. Gerçek parayla
+        // Top paketi YOK: mağaza ürünleri (IAP) açılmadan satılmayan bir şey gösterilmez. Fırsat kartına dokununca parça oyuncunun
+        // üstünde önizlenir; tek eylem alttaki çubukta (Satın al / neden alınamadığı).
+        readonly int[] firsat = new int[Kayit.FIRSAT_N];
+        void DukkanKur()
+        {
+            var I = Kayit.I; int gun = Kayit.Gun();
+            var sahne = Kutu(); sahne.style.flexGrow = 1; sahne.style.minHeight = Pt(120); Dolgu(sahne, 8, 16);
+            sahne.Add(Baslik("Dükkan", 24, BEJ));
+            sahne.Add(Yazi(secili >= 0 && !Kayit.Acik(secili) ? "Önizleme, henüz senin değil" : "Top ile görünüm al", 13, BEJ));
+            kok.Add(sahne);
+            var gv = Panel(60f);
+            var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+
+            // Günlük hediye: hazırsa tek sarı düğme; değilse yarının tutarı yazılı, düğme pasif.
+            bool hazir = I.HediyeHazir(gun);
+            var hk = Kutu(); hk.style.backgroundColor = KART; Kose(hk, 16); Dolgu(hk, 12, 12); if (hazir) Cerceve(hk, 1.5f, new Color(SARI.r, SARI.g, SARI.b, .55f));
+            var hs = Kutu(true);
+            var hsim = Simge("simge_hediye", 30, hazir ? SARI : SOLUK); hsim.style.marginRight = Pt(10); hs.Add(hsim);
+            var hb = Kutu(); hb.style.flexGrow = 1; hb.style.flexShrink = 1; hb.style.flexBasis = 0; hb.style.marginRight = Pt(10);
+            hb.Add(Yazi("Günlük hediye", 16, BEJ, true));
+            hb.Add(Yazi(hazir ? "Bugünün hediyesi hazır" : "Bugün aldın. Yarın: " + I.HediyeTutar + " top", 13, SOLUK));
+            hs.Add(hb);
+            VisualElement hd;
+            if (hazir)
+            {
+                hd = Dugme(48, SARI, () => { if (Kayit.HediyeAl() > 0) { root.His_Satin(); Kur(); } });
+                hd.Add(TopSimge(14)); var hl = Yazi("+" + I.HediyeTutar + " · Al", 15, LAC, true); hl.style.whiteSpace = WhiteSpace.NoWrap; hd.Add(hl);
+            }
+            else hd = YaziDugme("Alındı", 48, new Color(0, 0, 0, 0), SOLUK, null, 14);
+            hd.style.minWidth = Pt(108); hd.style.flexShrink = 0; hs.Add(hd); hk.Add(hs);
+            // Yedili liste: alınanlar onaylı ve soluk, sıradaki çerçeveli. Gün kaçırmak sırayı bozmaz (cezası yok).
+            var hl7 = Kutu(true); hl7.style.marginTop = Pt(10);
+            for (int k = 0; k < Ilerleme.HEDIYE.Length; k++)
+            {
+                bool alindi = k < I.hediyeSira, sira = k == I.hediyeSira;
+                var g = Kutu(); g.style.flexGrow = 1; g.style.flexBasis = 0; g.style.height = Pt(40); g.style.marginRight = k < Ilerleme.HEDIYE.Length - 1 ? Pt(4) : 0; Kose(g, 8);
+                g.style.alignItems = Align.Center; g.style.justifyContent = Justify.Center; g.style.backgroundColor = sira ? KART_SEC : new Color(1, 1, 1, .05f);
+                if (sira) Cerceve(g, 1.5f, hazir ? SARI : BEJ);
+                if (alindi) g.Add(Simge("simge_onay", 14, SOLUK));
+                else { var t = Yazi(Ilerleme.HEDIYE[k].ToString(), 13, sira ? BEJ : SOLUK, sira); t.style.whiteSpace = WhiteSpace.NoWrap; g.Add(t); }
+                hl7.Add(g);
+            }
+            hk.Add(hl7); sv.Add(hk);
+
+            // Günün fırsatları
+            int n = Kayit.Firsatlar(gun, firsat);
+            var fb = Kutu(true); fb.style.justifyContent = Justify.SpaceBetween; fb.style.marginTop = Pt(16);
+            fb.Add(Yazi("Günün fırsatları", 16, BEJ, true)); fb.Add(Yazi("%" + Mathf.RoundToInt(Kayit.FIRSAT_INDIRIM * 100) + " indirim, her gün yenilenir", 12, SOLUK));
+            sv.Add(fb);
+            if (n == 0) { var tm = Yazi("Satılan tüm parçalar sende. Seviye atladıkça yenileri açılır.", 13, SOLUK); tm.style.marginTop = Pt(6); tm.style.whiteSpace = WhiteSpace.Normal; sv.Add(tm); }
+            else
+            {
+                var iz = Kutu(true); iz.style.marginTop = Pt(6); iz.style.marginLeft = iz.style.marginRight = Pt(-4); iz.style.alignItems = Align.FlexStart;
+                for (int k = 0; k < n; k++) iz.Add(FirsatKart(firsat[k]));
+                sv.Add(iz);
+            }
+
+            // Top nereden gelir: rakamlar Core'dan (uydurma sayı yok). Oyuncu parayı oynayarak kazandığını burada görür.
+            var nb = Yazi("Top kazanmanın yolları", 16, BEJ, true); nb.style.marginTop = Pt(16); sv.Add(nb);
+            YolSatir(sv, "Maç kazan", "+" + (Ilerleme.TOP_OYNA + Ilerleme.TOP_KAZAN) + ", kaybetsen de +" + Ilerleme.TOP_OYNA);
+            YolSatir(sv, "Günün ilk galibiyeti", "+" + Ilerleme.TOP_GUN);
+            YolSatir(sv, "Sayı, ace, mükemmel vuruş", "her biri +" + Ilerleme.TOP_SAYI + " ile +" + Ilerleme.TOP_ACE);
+            YolSatir(sv, "Seviye atla", "+" + Ilerleme.SeviyeOdulu(I.Seviye + 1) + " (seviye " + (I.Seviye + 1) + ")");
+            gv.Add(sv);
+            if (secili >= 0) gv.Add(FirsatCubugu(secili, gun));
+            kok.Add(gv);
+        }
+        VisualElement Panel(float yuzde)
+        {
+            var gv = Kutu(); gv.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .96f); gv.style.borderTopLeftRadius = gv.style.borderTopRightRadius = Pt(22); gv.style.paddingTop = Pt(14); gv.style.paddingLeft = gv.style.paddingRight = Pt(14);
+            gv.style.borderTopWidth = Pt(1); gv.style.borderTopColor = new Color(1, 1, 1, .22f); gv.style.height = Length.Percent(yuzde); govde = gv; return gv;
+        }
+        static void YolSatir(VisualElement sv, string ad, string deger)
+        {
+            var s = Kutu(true); s.style.justifyContent = Justify.SpaceBetween; s.style.paddingTop = s.style.paddingBottom = Pt(7); s.style.borderBottomWidth = Pt(1); s.style.borderBottomColor = new Color(1, 1, 1, .07f);
+            var a = Yazi(ad, 14, BEJ); a.style.flexShrink = 1; a.style.marginRight = Pt(8); s.Add(a);
+            var r = Kutu(true); r.style.flexShrink = 0; r.Add(TopSimge(10)); r.Add(Yazi(deger, 13, SARI, true)); s.Add(r); sv.Add(s);
+        }
+        VisualElement FirsatKart(int i)
+        {
+            var p = Kayit.P[i]; bool bak = secili == i;
+            var dis = Kutu(); dis.style.width = Length.Percent(33.333f); Dolgu(dis, 0, 4);
+            var k = new VisualElement(); k.pickingMode = PickingMode.Position; k.style.backgroundColor = bak ? KART_SEC : KART; Kose(k, 14); Dolgu(k, 8, 8);
+            Cerceve(k, 2, bak ? BEJ : new Color(0, 0, 0, 0));
+            var gr = Doku("esya_" + i); var or = Kutu(); or.style.height = Pt(gr != null ? 72 : 40); Kose(or, 10); or.style.overflow = Overflow.Hidden; Cerceve(or, 1, new Color(1, 1, 1, .16f));
+            if (gr != null) { or.style.backgroundImage = new StyleBackground(gr); or.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else or.style.backgroundColor = Kit.Hex(p.renk);
+            var iet = Yazi("-%" + Mathf.RoundToInt(Kayit.FIRSAT_INDIRIM * 100), 11, LAC, true); iet.style.position = Position.Absolute; iet.style.left = Pt(4); iet.style.top = Pt(4); iet.style.backgroundColor = SARI; Kose(iet, 6); Dolgu(iet, 2, 5); or.Add(iet);
+            k.Add(or);
+            var ad = Yazi(p.ad, 14, BEJ, true); ad.style.marginTop = Pt(6); k.Add(ad);
+            k.Add(Yazi(Kayit.KAT_AD[(int)p.kat], 12, SOLUK));
+            var fr = Kutu(true); fr.style.marginTop = Pt(2); fr.style.flexWrap = Wrap.Wrap;
+            fr.Add(TopSimge(10)); fr.Add(Yazi(Bin(Kayit.FirsatFiyat(i)), 13, SARI, true));
+            var es = Yazi(Bin(p.fiyat), 12, SOLUK); es.style.marginLeft = Pt(5); fr.Add(es);   // eski fiyat (soluk; "indirim" etiketi üstte yazılı)
+            k.Add(fr);
+            k.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (TikSes != null && secili != i) TikSes(); secili = i; OnizleSifirla(); onizle[(int)p.kat] = i; root.Giydir(onizle); Kur(); });
+            dis.Add(k); return dis;
+        }
+        VisualElement FirsatCubugu(int i, int gun)
+        {
+            var p = Kayit.P[i]; var I = Kayit.I; int fiyat = Kayit.FirsatFiyat(i);
+            var cb = Kutu(true); cb.style.paddingTop = Pt(8); cb.style.paddingBottom = Pt(10); cb.style.borderTopWidth = Pt(1); cb.style.borderTopColor = new Color(1, 1, 1, .08f);
+            var bil = Kutu(); bil.style.flexGrow = 1; bil.style.flexShrink = 1; bil.style.flexBasis = 0; bil.style.marginRight = Pt(10);
+            bil.Add(Yazi(p.ad + " " + Kayit.KAT_AD[(int)p.kat].ToLowerInvariant(), 15, BEJ, true));
+            string alt; VisualElement dg;
+            if (Kayit.Acik(i)) { alt = "Sende var"; dg = YaziDugme("Sende", 48, KART, SOLUK, null); }
+            else if (I.top < fiyat) { alt = "Maç oynayarak top kazan"; dg = YaziDugme((fiyat - I.top) + " top eksik", 48, KART, SOLUK, null, 14); }
+            else
+            {
+                alt = "Alınca giyersin, " + Bin(I.top - fiyat) + " topun kalır";
+                dg = Dugme(48, TOPRAK, () => { if (Kayit.FirsatAl(i, gun)) { Kayit.Giy(i); secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.His_Satin(); Kur(); } });
+                dg.Add(TopSimge(14)); var l = Yazi(Bin(fiyat) + " · Satın al", 15, LAC, true); l.style.whiteSpace = WhiteSpace.NoWrap; dg.Add(l);
+            }
+            bil.Add(Yazi(alt, 13, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; cb.Add(dg);
+            return cb;
+        }
+
+        // ---------- gelişim yolu (2026-12-12) ----------
+        // Seviye hapına dokununca açılır: her seviyenin Top ödülü, o seviyede açılan parçalar ve yetenek kademeleri. Geçilen
+        // seviyeler onaylı, şimdiki seviye çerçeveli ve kalan XP yazılı, gelecekler soluk. Satın alınmaz, yalnız oynayarak ilerler.
+        void YolKur()
+        {
+            var I = Kayit.I; int sev = I.Seviye, var_, gerek; I.SeviyeIci(out var_, out gerek);
+            var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
+            var gv = Panel(76f);
+            var bas = Kutu(true); bas.style.justifyContent = Justify.SpaceBetween;
+            bas.Add(Baslik("Gelişim yolu", 24, BEJ));
+            var kp = YaziDugme("Kapat", 44, KART, BEJ, () => Ac(Ekran.Ana), 14); kp.style.minWidth = Pt(84); bas.Add(kp);
+            gv.Add(bas);
+            gv.Add(Yazi(sev >= Ilerleme.SEVIYE_MAX ? "En üst seviyedesin" : "Seviye " + sev + " · sonraki seviyeye " + (gerek - var_) + " XP", 13, SOLUK));
+            var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 8, SARI); c.style.marginTop = Pt(6); c.style.marginBottom = Pt(8); gv.Add(c);
+            var not = Yazi("XP yalnız maç oynayarak gelir. Seviye parayla atlanmaz.", 12, SOLUK); not.style.marginBottom = Pt(6); gv.Add(not);
+            var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            VisualElement simdi = null;
+            for (int n = 2; n <= Ilerleme.SEVIYE_MAX; n++)
+            {
+                bool gecti = n <= sev, sira = n == sev + 1;
+                var sat = Kutu(true); sat.style.alignItems = Align.FlexStart; sat.style.paddingTop = sat.style.paddingBottom = Pt(8); sat.style.borderBottomWidth = Pt(1); sat.style.borderBottomColor = new Color(1, 1, 1, .07f);
+                if (sira) { sat.style.backgroundColor = new Color(1, 1, 1, .05f); Kose(sat, 12); Dolgu(sat, 8, 8); simdi = sat; }
+                var dz = Kutu(); dz.style.width = dz.style.height = Pt(36); Kose(dz, 18); dz.style.alignItems = Align.Center; dz.style.justifyContent = Justify.Center; dz.style.flexShrink = 0; dz.style.marginRight = Pt(10);
+                dz.style.backgroundColor = gecti ? SARI : sira ? KART_SEC : CUBUK; if (sira) Cerceve(dz, 2, SARI);
+                var dn = Yazi(n.ToString(), 15, gecti ? LAC : sira ? BEJ : SOLUK, true); dn.style.unityTextAlign = TextAnchor.MiddleCenter; dz.Add(dn); sat.Add(dz);
+                var sag = Kutu(); sag.style.flexGrow = 1; sag.style.flexShrink = 1; sag.style.flexBasis = 0;
+                var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween;
+                ust.Add(Yazi("Seviye " + n, 15, gecti || sira ? BEJ : SOLUK, true));
+                ust.Add(Yazi(gecti ? "Açıldı" : sira ? (gerek - var_) + " XP kaldı" : "", 12, gecti ? SARI : SOLUK, gecti)); sag.Add(ust);
+                var ac = Kutu(true); ac.style.flexWrap = Wrap.Wrap; ac.style.marginTop = Pt(4);
+                var tr = Kutu(true); tr.style.backgroundColor = new Color(1, 1, 1, .07f); Kose(tr, 8); Dolgu(tr, 3, 7); tr.style.marginRight = Pt(5); tr.style.marginBottom = Pt(4);
+                tr.Add(TopSimge(10)); tr.Add(Yazi("+" + Ilerleme.SeviyeOdulu(n), 12, gecti ? SOLUK : SARI, true)); ac.Add(tr);
+                AcilanlarEkle(ac, n, !gecti);
+                sag.Add(ac); sat.Add(sag); sv.Add(sat);
+            }
+            // Şimdiki seviyeye kaydır (yerleşim bittikten sonra bir kez).
+            if (simdi != null) { var hedef = simdi; EventCallback<GeometryChangedEvent> f = null; f = e => { sv.UnregisterCallback(f); sv.ScrollTo(hedef); }; sv.RegisterCallback(f); }
+            gv.Add(sv); kok.Add(gv);
+        }
+        // Bir seviyede açılanlar: o seviyenin parçaları ve kapısı o seviye olan yetenek kademesi. Yazılı hap, simgesiz.
+        static void AcilanlarEkle(VisualElement ac, int n, bool parlak)
+        {
+            for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].seviye == n) ac.Add(AcHap(Kayit.P[i].ad + " " + Kayit.KAT_AD[(int)Kayit.P[i].kat].ToLowerInvariant(), parlak));
+            for (int k = 1; k < Ilerleme.KADEME_MAX; k++) if (Ilerleme.Kapi(k) == n) ac.Add(AcHap("Yetenek " + (k + 1) + ". kademe", parlak));
+        }
+        static VisualElement AcHap(string s, bool parlak)
+        {
+            var h = Kutu(true); h.style.backgroundColor = parlak ? new Color(BEJ.r, BEJ.g, BEJ.b, .12f) : new Color(1, 1, 1, .05f); Kose(h, 8); Dolgu(h, 3, 7); h.style.marginRight = Pt(5); h.style.marginBottom = Pt(4);
+            var l = Yazi(s, 12, parlak ? BEJ : SOLUK, parlak); l.style.whiteSpace = WhiteSpace.NoWrap; h.Add(l); return h;
+        }
+
         // ---------- ayarlar ----------
         void AyarlarKur()
         {
@@ -463,6 +643,13 @@ namespace TennisSmash.Game
             sv.Add(Yazi(o.seviyeSonra > o.seviyeOnce ? "Seviye atladın: Seviye " + o.seviyeSonra : "Seviye " + o.seviyeSonra, 15, o.seviyeSonra > o.seviyeOnce ? SARI : BEJ, true));
             sv.Add(Yazi(var_ + " / " + gerek + " XP", 13, SOLUK)); kt.Add(sv);
             var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 8, SARI); c.style.marginTop = Pt(6); kt.Add(c);
+            // Seviye atlandıysa o seviyelerde açılanlar (2026-12-12): parça ve yetenek kapısı, adıyla. Oyuncu ne kazandığını görür.
+            if (o.seviyeSonra > o.seviyeOnce)
+            {
+                var ac = Kutu(true); ac.style.flexWrap = Wrap.Wrap; ac.style.marginTop = Pt(10);
+                for (int sv_ = o.seviyeOnce + 1; sv_ <= o.seviyeSonra; sv_++) AcilanlarEkle(ac, sv_, true);
+                if (ac.childCount > 0) { var ab = Yazi("Yeni açılanlar", 13, SOLUK, true); ab.style.marginTop = Pt(10); kt.Add(ab); kt.Add(ac); }
+            }
             var dv = YaziDugme("Devam", 56, TOPRAK, LAC, () => { if (DevamIstendi != null) DevamIstendi(); }, 19); dv.style.marginTop = Pt(18); kt.Add(dv);
             kok.Add(kt);
         }

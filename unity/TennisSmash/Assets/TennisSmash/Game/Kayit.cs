@@ -94,6 +94,32 @@ namespace TennisSmash.Game
             if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(P[i].fiyat)) return false;
             sahip[i] = true; Kaydet(); return true;
         }
+        // Günün fırsatları (2026-12-12, Dükkan): satılan ve henüz sende olmayan parçalardan güne bağlı en çok üç tanesi, %25
+        // indirimle. Aynı gün hep aynı üçlü (gün tohumlu, kayıt gerekmez); alınan parça listeden düşer, yerine yenisi gelmez
+        // (gün içinde "yenile" baskısı yok). Seviyeyle açılan parça satılmaz, fırsata da girmez (Birdie kuralı).
+        public const int FIRSAT_N = 3; public const float FIRSAT_INDIRIM = .25f;
+        static readonly int[] firsatTmp = new int[32];
+        public static int Firsatlar(int gun, int[] cikti)
+        {
+            int n = 0;
+            for (int i = 0; i < P.Length && n < firsatTmp.Length; i++) if (P[i].fiyat > 0 && P[i].seviye == 0 && !P[i].bastan) firsatTmp[n++] = i;
+            // Gün tohumlu karıştırma (xorshift): her gün başka sıra, aynı gün aynı sıra.
+            uint x = (uint)gun * 2654435761u + 1u;
+            for (int i = n - 1; i > 0; i--) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; int j = (int)(x % (uint)(i + 1)); int t = firsatTmp[i]; firsatTmp[i] = firsatTmp[j]; firsatTmp[j] = t; }
+            int m = 0; for (int i = 0; i < n && m < FIRSAT_N; i++) if (!sahip[firsatTmp[i]]) cikti[m++] = firsatTmp[i];
+            return m;
+        }
+        public static int FirsatFiyat(int i) { return Mathf.Max(10, Mathf.RoundToInt(P[i].fiyat * (1f - FIRSAT_INDIRIM) / 10f) * 10); }
+        // Fırsat seçimi her gün yeniden hesaplanır; burada yalnız fiyatı doğrularız: parça bugünün listesinde değilse tam fiyat.
+        public static bool FirsatAl(int i, int gun)
+        {
+            var f = new int[FIRSAT_N]; int n = Firsatlar(gun, f); bool var_ = false; for (int k = 0; k < n; k++) if (f[k] == i) var_ = true;
+            int fiyat = var_ ? FirsatFiyat(i) : P[i].fiyat;
+            if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(fiyat)) return false;
+            sahip[i] = true; Kaydet(); return true;
+        }
+        public static int HediyeAl() { int t = I.HediyeAl(Gun()); if (t > 0) Kaydet(); return t; }
+
         public static bool Giy(int i) { if (!Acik(i)) return false; giyili[(int)P[i].kat] = i; Kaydet(); return true; }
     }
 }
