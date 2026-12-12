@@ -17,7 +17,6 @@ Neye bakılır:
 - Oyuncu rakip vururken artık geniş ve alçak bekliyor, rakip topa vurduğu an küçük bir sıçrayışla (split step) iki ayağına iner. Gerçek tenisçi gibi duruyor mu bak.
 - Koşarak vurduktan sonra oyuncu ayaklarını yerde sürümeden hemen koşuya geçer ve koştuğu yöne daha çok eğilir. Uzanarak vurulan forehand'de arka ayak havada kalır. Omuzlar topa daha erken döner, raket geride uzun süre donup beklemez.
 - Kaydırmanın yönü daha kararlı: parmağın kalkarken kıvrılsa da top kaydırdığın yöne gider. Yatay, hafif aşağı kayan bir kaydırma artık topspin kalır; slice için belirgin aşağı kaydır.
-- Yardımlı ve Yarı yardımlı oyunda uzanarak vurulan toplar daha az zayıf gider. Kesici rakip biraz daha az hata yapar.
 - Maçlar arasında kort değişirken telefon belleği artık dolmuyor ve kayıt maç bitiminden kısa süre sonra yapılır. Uzun oturumda takılma ya da yavaşlama görürsen yaz.
 - Vuruşlar artık tutarlı. Oyunda şans yok: aynı topa aynı anda aynı kaydırmayı yaparsan top her seferinde aynı yere gider. Top nişandan yalnız görebileceğin nedenlerle kaçar: geç vurursan top dışa ve uzağa, erken vurursan çapraza ve kısaya gider. Koşarken vurursan koştuğun yöne kayar, uzanarak vurursan kısa ve yüksek kalır, dizden alçak topa sert vurursan fileye takılabilir. Tam zamanında vurduğunda top tam nişan aldığın yere gitmeli. Aynı vuruşu birkaç kez dene, sonuç tahmin edilebilir mi bak.
 - Servis de tutarlı. Top tepedeyken kaydırırsan servis nişan aldığın yere gider. Erken ya da geç kaydırırsan servis uzar. Ne kadar sert servis atarsan zamanlama o kadar hassas olur.
