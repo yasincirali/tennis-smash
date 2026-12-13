@@ -1,0 +1,210 @@
+The selected window backend is x11 
+Mono path[0] = '/home/runner/work/tennis-smash/tennis-smash/build/StandaloneLinux64/TennisSmash_Data/Managed'
+Mono config path = '/home/runner/work/tennis-smash/tennis-smash/build/StandaloneLinux64/TennisSmash_Data/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+Display 0 'screen': 320x240 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 320 x 240 @ 0 Hz
+Initialize engine version: 6000.0.58f2 (92dee566b325)
+[Subsystems] Discovering subsystems at path /home/runner/work/tennis-smash/tennis-smash/build/StandaloneLinux64/TennisSmash_Data/UnitySubsystems
+Forcing GfxDevice: OpenGL Core
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_locations GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_t
+exture_buffer_range GL_ARB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_de
+pth_stencil GL_ATI_blend_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_depth_bounds_test GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_mesh_shader GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_te
+xture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_sample_locations GL_NV_shader_atomic_float GL_NV_texture_barrier GL_
+OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.6 graphics device ; Context level  <OpenGL 4.5> ; Context handle 610722080
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+Forced to initialize FMOD to to the device driver's system output rate 48000, this may impact performance and/or give inconsistent experiences compared to selected sample rate 48000
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize any audio devices, running on emulated software output with no sound. Please check your audio drivers and/or hardware for malfunction.
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.082 seconds
+- Finished resetting the current domain, in  0.003 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<b>[App UI]</b> Unable to find an AppUISettings instance, creating a default one...
+Default vsync count 1
+requesting resize 320 x 240
+resizing window to 320 x 240
+Desktop is 320 x 240 @ 0 Hz
+UnloadTime: 0.459051 ms
+Registered Communicator in Academy.
+ML eğitim ortamı: 16 ajan, kip Pro, iletişimci True
+Tennis Smash: atlet ölçü h=0.811 ölçek=2.282
+Tennis Smash: adım boyu m/döngü shuffle_r=1.30 shuffle_l=1.30 kros_r=2.07 kros_l=2.07 step_fwd=1.82 sprint_fwd=2.95 backpedal=1.32
+Tennis Smash: atlet ölçü h=0.811 ölçek=2.282
+Tennis Smash: adım boyu m/döngü shuffle_r=1.30 shuffle_l=1.30 kros_r=2.07 kros_l=2.07 step_fwd=1.82 sprint_fwd=2.95 backpedal=1.32
+requesting resize 84 x 84
+resizing window to 84 x 84
+Desktop is 320 x 240 @ 0 Hz
+ML bölüm 200 ortalama sayı kazanma %37
+ML bölüm 400 ortalama sayı kazanma %38
+ML bölüm 600 ortalama sayı kazanma %37
+ML bölüm 800 ortalama sayı kazanma %38
+ML bölüm 1000 ortalama sayı kazanma %40
+ML vuruş tüm: Topspin=12242 Sert=4418 Slice=1233 Kisa=39 Lob=20 Vole=695 Smac=17
+ML vuruş kazandıran: Topspin=1125 Sert=715 Slice=115 Kisa=14 Lob=2 Vole=49 Smac=7
+ML olay ajan: File=5 Hata=1056 CiftHata=33 Yetisemedi=564 Disari=1772 | rakip: File=609 Hata=801 CiftHata=137 Yetisemedi=502 Disari=4303
+ML bölüm 1200 ortalama sayı kazanma %38
+ML bölüm 1400 ortalama sayı kazanma %42
+ML bölüm 1600 ortalama sayı kazanma %42
+ML bölüm 1800 ortalama sayı kazanma %40
+ML bölüm 2000 ortalama sayı kazanma %41
+ML vuruş tüm: Topspin=14484 Sert=3583 Slice=1322 Kisa=84 Lob=39 Vole=710 Smac=7
+ML vuruş kazandıran: Topspin=1378 Sert=627 Slice=120 Kisa=39 Vole=60 Smac=3
+ML olay ajan: File=5 Hata=905 CiftHata=35 Yetisemedi=521 Disari=1964 | rakip: File=665 Hata=675 CiftHata=90 Yetisemedi=568 Disari=4043
+ML bölüm 2200 ortalama sayı kazanma %44
+ML bölüm 2400 ortalama sayı kazanma %43
+ML bölüm 2600 ortalama sayı kazanma %44
+ML bölüm 2800 ortalama sayı kazanma %44
+ML bölüm 3000 ortalama sayı kazanma %47
+ML vuruş tüm: Topspin=16743 Sert=2827 Slice=1173 Kisa=118 Lob=86 Vole=782 Smac=15
+ML vuruş kazandıran: Topspin=1701 Sert=548 Slice=101 Kisa=48 Lob=9 Vole=66 Smac=4
+ML olay ajan: File=5 Hata=787 CiftHata=38 Yetisemedi=535 Disari=2122 | rakip: File=736 Hata=763 CiftHata=67 Yetisemedi=688 Disari=3667
+ML bölüm 3200 ortalama sayı kazanma %46
+ML bölüm 3400 ortalama sayı kazanma %47
+ML bölüm 3600 ortalama sayı kazanma %47
+ML bölüm 3800 ortalama sayı kazanma %49
+ML bölüm 4000 ortalama sayı kazanma %48
+ML vuruş tüm: Topspin=19327 Sert=2078 Slice=1083 Kisa=276 Lob=195 Vole=776 Smac=15
+ML vuruş kazandıran: Topspin=2022 Sert=460 Slice=101 Kisa=116 Lob=14 Vole=82 Smac=6
+ML olay ajan: File=3 Hata=790 CiftHata=41 Yetisemedi=558 Disari=2252 | rakip: File=856 Hata=759 CiftHata=58 Yetisemedi=847 Disari=3251
+ML bölüm 4200 ortalama sayı kazanma %50
+ML bölüm 4400 ortalama sayı kazanma %51
+ML bölüm 4600 ortalama sayı kazanma %50
+ML bölüm 4800 ortalama sayı kazanma %51
+ML bölüm 5000 ortalama sayı kazanma %49
+ML vuruş tüm: Topspin=21524 Sert=1598 Slice=800 Kisa=392 Lob=464 Vole=988 Smac=23
+ML vuruş kazandıran: Topspin=2189 Sert=395 Slice=84 Kisa=162 Lob=40 Vole=98 Smac=5
+ML olay ajan: File=2 Hata=766 CiftHata=31 Yetisemedi=528 Disari=2447 | rakip: File=906 Hata=751 CiftHata=49 Yetisemedi=1009 Disari=2883
+ML bölüm 5200 ortalama sayı kazanma %52
+ML bölüm 5400 ortalama sayı kazanma %53
+ML bölüm 5600 ortalama sayı kazanma %53
+ML bölüm 5800 ortalama sayı kazanma %55
+ML bölüm 6000 ortalama sayı kazanma %55
+ML vuruş tüm: Topspin=22615 Sert=1436 Slice=692 Kisa=530 Lob=729 Vole=1113 Smac=25
+ML vuruş kazandıran: Topspin=2386 Sert=363 Slice=71 Kisa=252 Lob=64 Vole=120 Smac=13
+ML olay ajan: File=2 Hata=819 CiftHata=42 Yetisemedi=533 Disari=2565 | rakip: File=1011 Hata=788 CiftHata=56 Yetisemedi=1057 Disari=2588
+ML bölüm 6200 ortalama sayı kazanma %54
+ML bölüm 6400 ortalama sayı kazanma %56
+ML bölüm 6600 ortalama sayı kazanma %55
+ML bölüm 6800 ortalama sayı kazanma %59
+ML bölüm 7000 ortalama sayı kazanma %55
+ML vuruş tüm: Topspin=21774 Sert=1030 Slice=587 Kisa=740 Lob=989 Vole=1083 Smac=22
+ML vuruş kazandıran: Topspin=2490 Sert=307 Slice=52 Kisa=316 Lob=77 Vole=96 Smac=14
+ML olay ajan: File=7 Hata=889 CiftHata=29 Yetisemedi=598 Disari=2676 | rakip: File=962 Hata=772 CiftHata=44 Yetisemedi=1208 Disari=2258
+ML bölüm 7200 ortalama sayı kazanma %58
+ML bölüm 7400 ortalama sayı kazanma %58
+ML bölüm 7600 ortalama sayı kazanma %57
+ML bölüm 7800 ortalama sayı kazanma %58
+ML bölüm 8000 ortalama sayı kazanma %58
+ML vuruş tüm: Topspin=22012 Sert=933 Slice=569 Kisa=790 Lob=1280 Vole=1145 Smac=25
+ML vuruş kazandıran: Topspin=2579 Sert=347 Slice=47 Kisa=315 Lob=83 Vole=103 Smac=8
+ML olay ajan: File=13 Hata=841 CiftHata=40 Yetisemedi=688 Disari=2700 | rakip: File=988 Hata=811 CiftHata=35 Yetisemedi=1210 Disari=2113
+ML bölüm 8200 ortalama sayı kazanma %57
+ML bölüm 8400 ortalama sayı kazanma %59
+ML bölüm 8600 ortalama sayı kazanma %58
+ML bölüm 8800 ortalama sayı kazanma %60
+ML bölüm 9000 ortalama sayı kazanma %60
+ML vuruş tüm: Topspin=21974 Sert=954 Slice=607 Kisa=782 Lob=1491 Vole=1035 Smac=29
+ML vuruş kazandıran: Topspin=2574 Sert=332 Slice=58 Kisa=331 Lob=135 Vole=110 Smac=11
+ML olay ajan: File=13 Hata=879 CiftHata=32 Yetisemedi=716 Disari=2758 | rakip: File=954 Hata=835 CiftHata=34 Yetisemedi=1242 Disari=2009
+ML bölüm 9200 ortalama sayı kazanma %60
+ML bölüm 9400 ortalama sayı kazanma %61
+ML bölüm 9600 ortalama sayı kazanma %60
+ML bölüm 9800 ortalama sayı kazanma %60
+ML bölüm 10000 ortalama sayı kazanma %61
+ML vuruş tüm: Topspin=21747 Sert=948 Slice=579 Kisa=890 Lob=1571 Vole=1039 Smac=30
+ML vuruş kazandıran: Topspin=2586 Sert=382 Slice=60 Kisa=417 Lob=117 Vole=96 Smac=9
+ML olay ajan: File=11 Hata=810 CiftHata=36 Yetisemedi=825 Disari=2676 | rakip: File=1006 Hata=861 CiftHata=24 Yetisemedi=1199 Disari=1922
+ML bölüm 10200 ortalama sayı kazanma %60
+ML bölüm 10400 ortalama sayı kazanma %63
+ML bölüm 10600 ortalama sayı kazanma %62
+ML bölüm 10800 ortalama sayı kazanma %61
+ML bölüm 11000 ortalama sayı kazanma %61
+ML vuruş tüm: Topspin=20731 Sert=1038 Slice=605 Kisa=941 Lob=1567 Vole=848 Smac=22
+ML vuruş kazandıran: Topspin=2567 Sert=457 Slice=73 Kisa=421 Lob=134 Vole=88 Smac=7
+ML olay ajan: File=12 Hata=755 CiftHata=29 Yetisemedi=951 Disari=2639 | rakip: File=994 Hata=866 CiftHata=21 Yetisemedi=1150 Disari=1907
+ML bölüm 11200 ortalama sayı kazanma %61
+ML bölüm 11400 ortalama sayı kazanma %62
+ML bölüm 11600 ortalama sayı kazanma %62
+ML bölüm 11800 ortalama sayı kazanma %61
+ML bölüm 12000 ortalama sayı kazanma %60
+ML vuruş tüm: Topspin=20282 Sert=1057 Slice=508 Kisa=965 Lob=1656 Vole=886 Smac=26
+ML vuruş kazandıran: Topspin=2540 Sert=461 Slice=47 Kisa=422 Lob=115 Vole=93 Smac=14
+ML olay ajan: File=10 Hata=751 CiftHata=41 Yetisemedi=950 Disari=2632 | rakip: File=989 Hata=846 CiftHata=25 Yetisemedi=1239 Disari=1809
+ML bölüm 12200 ortalama sayı kazanma %62
+ML bölüm 12400 ortalama sayı kazanma %62
+ML bölüm 12600 ortalama sayı kazanma %62
+ML bölüm 12800 ortalama sayı kazanma %63
+ML bölüm 13000 ortalama sayı kazanma %61
+ML vuruş tüm: Topspin=19780 Sert=1073 Slice=449 Kisa=986 Lob=1838 Vole=931 Smac=19
+ML vuruş kazandıran: Topspin=2536 Sert=475 Slice=72 Kisa=429 Lob=160 Vole=97 Smac=7
+ML olay ajan: File=18 Hata=789 CiftHata=40 Yetisemedi=978 Disari=2681 | rakip: File=940 Hata=848 CiftHata=17 Yetisemedi=1229 Disari=1775
+ML bölüm 13200 ortalama sayı kazanma %64
+ML bölüm 13400 ortalama sayı kazanma %63
+ML bölüm 13600 ortalama sayı kazanma %65
+ML bölüm 13800 ortalama sayı kazanma %63
+ML bölüm 14000 ortalama sayı kazanma %64
+ML vuruş tüm: Topspin=19308 Sert=996 Slice=461 Kisa=971 Lob=2142 Vole=864 Smac=19
+ML vuruş kazandıran: Topspin=2613 Sert=495 Slice=55 Kisa=455 Lob=169 Vole=106 Smac=8
+ML olay ajan: File=9 Hata=719 CiftHata=44 Yetisemedi=1028 Disari=2676 | rakip: File=1042 Hata=957 CiftHata=16 Yetisemedi=1222 Disari=1641
+ML bölüm 14200 ortalama sayı kazanma %62
+ML bölüm 14400 ortalama sayı kazanma %63
+ML bölüm 14600 ortalama sayı kazanma %63
+ML bölüm 14800 ortalama sayı kazanma %64
+ML bölüm 15000 ortalama sayı kazanma %62
+ML vuruş tüm: Topspin=19424 Sert=1112 Slice=472 Kisa=1044 Lob=2309 Vole=795 Smac=35
+ML vuruş kazandıran: Topspin=2509 Sert=533 Slice=51 Kisa=461 Lob=156 Vole=90 Smac=16
+ML olay ajan: File=17 Hata=647 CiftHata=42 Yetisemedi=1085 Disari=2651 | rakip: File=906 Hata=863 CiftHata=12 Yetisemedi=1254 Disari=1673
+ML bölüm 15200 ortalama sayı kazanma %65
+ML bölüm 15400 ortalama sayı kazanma %63
+ML bölüm 15600 ortalama sayı kazanma %62
+ML bölüm 15800 ortalama sayı kazanma %62
+ML bölüm 16000 ortalama sayı kazanma %64
+ML vuruş tüm: Topspin=18985 Sert=1142 Slice=529 Kisa=1045 Lob=2203 Vole=757 Smac=16
+ML vuruş kazandıran: Topspin=2515 Sert=548 Slice=77 Kisa=484 Lob=188 Vole=80 Smac=6
+ML olay ajan: File=17 Hata=654 CiftHata=31 Yetisemedi=1106 Disari=2631 | rakip: File=988 Hata=906 CiftHata=10 Yetisemedi=1206 Disari=1682
+ML bölüm 16200 ortalama sayı kazanma %64
+ML bölüm 16400 ortalama sayı kazanma %62
+Unable to save timers to file /home/runner/work/tennis-smash/tennis-smash/build/StandaloneLinux64/TennisSmash_Data/ML-Agents/Timers/Demo_timers.json
+Material 'Unlit/Color' with Shader 'Unlit/Color' doesn't have a texture property '_MainTex'
+Material 'Unlit/Color' with Shader 'Unlit/Color' doesn't have a texture property '_MainTex'
+Material 'Unlit/Color' with Shader 'Unlit/Color' doesn't have a texture property '_MainTex'
+Material 'Unlit/Color' with Shader 'Unlit/Color' doesn't have a texture property '_MainTex'
+Material 'Unlit/Color' with Shader 'Unlit/Color' doesn't have a texture property '_MainTex'
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
