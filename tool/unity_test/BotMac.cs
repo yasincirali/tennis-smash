@@ -36,7 +36,8 @@ public static class BotMac
     // biraz erken kaldırmaya eğilimli (ortalama +0,02); σ 0,06 ile Yardımlı mükemmel penceresine (±0,07) vuruşların ~%70'i
     // düşer, ~%2'si 0,1 sn'den geç kalıp topu kaçırır (yaklaşık; cihaz testinde ölçülecek).
     const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
-    static int[] botYetenek;   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
+    static int[] botYetenek;
+    static bool botTekduze;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt)
@@ -66,7 +67,8 @@ public static class BotMac
                 if (vuracak && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= zHedef))
                 {
                     double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 266 - 133), dy = -146, speed = 1.05f + (float)rng.NextDouble(), dist = 200, ms = 180 };   // 2026-12-10: tür içi güç sürekli; bot hızı drop ve sert eşikleri arasında gezer (ortalama güç ~0)
-                    if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; }
+                    if (botTekduze) sw = new SwipeInput { dx = 0f, dy = -146, speed = 1.4f, dist = 200, ms = 180 };
+                    else if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; }
                     if (M.zamanK <= taban + .02f) S.pencereTam++;
                     M.SwipeShot(sw); vuracak = false; S.parmak++;
                 }
@@ -362,6 +364,24 @@ public static class BotMac
                 // Kupa vitrini (2026-12-13): turnuva başına kupa kaydedilir; eski kayıt (yalnız toplam) toplamı bozmadan dağıtılır.
                 var K3 = new Kariyer(); bool vitrin = K3.Yukle("1;3;0;5;3") && K3.kupaT[0] == 1 && K3.kupaT[1] == 1 && K3.kupaT[2] == 1 && K3.kupaT[3] == 2
                     && K2.kupaT[0] == 1 && new Kariyer().Yukle(K.Kaydet()) && K.kupaT[0] == 1 && K.kupaT[1] == 0;
+                // Tekdüze sömürü (2026-12-13, ML r5): ML ajanı Yarı yardımlıda yalnız ortaya topspin oynayıp sayıların %79'unu
+                // alıyordu, kazandığı sayıların ~%77'si rakip autuyla. Rakip hatası artık gelen topun zorluğuna bağlı: hep aynı rahat
+                // topu atan oyuncu çeşitli oynayandan fazla kazanmamalı.
+                {
+                    int[] tek = new int[2], cesit = new int[2]; int tekHata = 0, tekKaz = 0; var zs = new[] { Surface.Toprak, Surface.Sert, Surface.Cim };
+                    for (int i = 0; i < 18; i++)
+                    {
+                        var st = Style.Rakipler[i % 3]; var zz = zs[i % 3];
+                        botTekduze = true; var s1 = Oyna(9100 + i, st, zz, Kip.YariYardimli, .03f); var t1 = s1.M; botTekduze = false; tekHata += t1.hataSayi[1]; tekKaz += t1.kazanan[0];
+                        var t2 = Oyna(9100 + i, st, zz, Kip.YariYardimli, .03f).M;
+                        tek[0] += t1.kazanan[0]; tek[1] += t1.kazanan[1]; cesit[0] += t2.kazanan[0]; cesit[1] += t2.kazanan[1];
+                    }
+                    float ptk = 100f * tek[0] / Math.Max(1, tek[0] + tek[1]), pc = 100f * cesit[0] / Math.Max(1, cesit[0] + cesit[1]);
+                    float hp = 100f * tekHata / Math.Max(1, tekKaz);
+                    Console.WriteLine("     tekdüze topspin %" + ptk.ToString("0") + " sayı (kazandıklarının %" + hp.ToString("0") + "'i rakip hatası), çeşitli %" + pc.ToString("0"));
+                    // Yalnız ölçüm (kontrol değil): 2026-12-13'te rakip taban hatası, zor top hatası ve rahat topa hücum denendi; hiçbiri
+                    // oranı düşürmedi çünkü sayılar neredeyse hep hatayla bitiyor (rakip her topa yetişiyor). Kök neden tasarım işi.
+                }
                 Kontrol("Kariyer: kupa vitrini turnuva başına sayar, eski kayıt taşınır", vitrin, string.Join(",", K3.kupaT));
                 Kontrol("Kariyer: final kupa ve sonraki turnuva, yenilgi turnuvayı baştan başlatır, kayıt", akis, "kupa " + K.kupa + ", açık " + K.acik);
             }
