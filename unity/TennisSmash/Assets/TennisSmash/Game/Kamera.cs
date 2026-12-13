@@ -218,7 +218,7 @@ namespace TennisSmash.Game
             float fov = taban.fov + tFov - (darbe + yumusak), tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad), tanX = tanY * cam.aspect;
             gerekYan = 0f; gerekTan = 0f;
             Nokta(Kit.W(M.gbx, M.gby, M.gbz), kp, ters, tanY, tanX, TOP_PAY_Y);
-            if (M.faz == Faz.Ralli) Nokta(Kit.W(M.gbx + M.b.vx * ONGORU, M.gby + M.b.vy * ONGORU, Mathf.Max(0f, M.gbz + M.b.vz * ONGORU)), kp, ters, tanY, tanX, 0f);   // yay gecikmesini önden karşıla (yalnız yatay)
+            if (M.faz == Faz.Ralli) Nokta(Kit.W(M.gbx + M.b.vx * ONGORU, M.gby + M.b.vy * ONGORU, Mathf.Max(0f, M.gbz + M.b.vz * ONGORU)), kp, ters, tanY, tanX, 1f);   // yay gecikmesini önden karşıla; dikeyde ekran kenarı payı (2026-12-14, r48: payY 0'da lob tepede geç yakalanıyordu, %1,25 ekran dışı kare)
             Nokta(Kit.W(M.me.gx, M.me.gy, 0f), kp, ters, tanY, tanX); Nokta(Kit.W(M.me.gx, M.me.gy, BAS), kp, ters, tanY, tanX);
             Nokta(Kit.W(M.op.gx, M.op.gy, 0f), kp, ters, tanY, tanX); Nokta(Kit.W(M.op.gx, M.op.gy, BAS), kp, ters, tanY, tanX);
             // Yanal hedef: şimdiki kayma + taşma (iki yana birden taşıyorsa kayma değil FOV çözer). Dikey: gereken FOV − şimdiki taban.
