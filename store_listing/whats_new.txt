@@ -4,7 +4,8 @@ Neye bakılır:
 - Kort ekranda daha büyük. Rakibin başı artık skor tablosunun altına sıkışmıyor, yakın arka çizginin altında boş kort kalmıyor. Arka çizginin gerisine kaçınca oyuncun Güç çubuğunun üstünde kalıyor mu, bak.
 - Skor tablosu iki satıra indi. Servis bilgisi, baskı puanı ve ralli sayacı sağda küçük haplar olarak görünür. Sayının nedeni (Aut, Çizgide, Ace) ekranın altında altyazı gibi çıkar, kimsenin üstünü örtmüyor mu.
 - "2. servis" yalnız ikinci serviste görünür.
-- Sayı bitince kamera sayıyı kazanana hafifçe yaklaşır. Ace, yetişilemeyen top, oyun ve set gibi büyük sayılarda biraz daha fazla.
+- Kamera artık sakin: vuruşlarda yakınlaşıp uzaklaşmıyor, sallanmıyor, topu kovalamıyor. Yalnız top ya da bir oyuncu ekrandan çıkacaksa yavaşça kayıyor. Sarsıntı ve küçük bir yakınlaşma yalnız senin smaçında var. Kamera şimdi rahatsız ediyor mu, yoksa fazla mı durgun, yaz.
+- Sayı bitince kamera sayıyı kazanana yavaşça ve az miktarda yaklaşır.
 - Büyük bir sayıyı kazanan oyuncu yumruğunu sıkar, kaybeden başını eğer. Doğal görünüyor mu.
 - Oyuncular sayı arasında artık geri geri yürümüyor: dönüp yürüyerek servis yerine gidiyor, daha sakin bir hızla.
 - Menüde oyuncu artık kartların arkasına girmiyor, başlığın üstüne binmiyor. Ana ekranda ortada, Oyuncum, Dükkan ve Dünya turu ekranlarında sağda duruyor. Arka plan alta doğru koyulaşan bir geçişle kortun çizgilerini saklıyor.
