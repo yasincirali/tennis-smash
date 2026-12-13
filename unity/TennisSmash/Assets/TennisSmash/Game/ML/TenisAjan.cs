@@ -36,6 +36,8 @@ namespace TennisSmash.ML
         public bool Hazir { get { return M != null; } }
         public float Oran { get { return sayi > 0 ? (float)kazanilan / sayi : 0f; } }
 
+        int sonVurus = -1;   // sayıyı kazandıran son vuruşum (2026-12-13: ajan sömürü mü, genel üstünlük mü)
+
         public override void OnEpisodeBegin()
         {
             rng ??= new System.Random(tohum * 7919 + 1);
@@ -108,8 +110,10 @@ namespace TennisSmash.ML
                 for (int e = 0; e < M.evN; e++)
                 {
                     var ev = M.ev[e];
+                    if (ev.tip == Ev.Vurus && ev.taraf == 0) { sonVurus = (int)ev.vurus; Egitim.Say(Egitim.tumVurus, sonVurus); }
                     if (ev.tip == Ev.Vurus && ev.taraf == 0 && !servisBekle) AddReward(ODUL_DONUS);
-                    if (ev.tip == Ev.Sayi) { sayi++; if (ev.taraf == 0) { kazanilan++; AddReward(ODUL_SAYI); } else AddReward(-ODUL_SAYI); }
+                    if ((ev.tip == Ev.Disari || ev.tip == Ev.Yetisemedi || ev.tip == Ev.Hata || ev.tip == Ev.File || ev.tip == Ev.CiftHata) && ev.taraf >= 0 && ev.taraf <= 1) Egitim.Say(ev.taraf == 0 ? Egitim.benimOlay : Egitim.rakipOlay, (int)ev.tip);
+                    if (ev.tip == Ev.Sayi) { sayi++; if (ev.taraf == 0) { kazanilan++; AddReward(ODUL_SAYI); if (sonVurus >= 0) Egitim.Say(Egitim.kazananVurus, sonVurus); } else AddReward(-ODUL_SAYI); sonVurus = -1; }
                 }
                 if (sayi >= SAYI_BOLUM || M.faz == Faz.Bitti) { Egitim.Kaydet(this); EndEpisode(); return false; }
             }
@@ -123,6 +127,15 @@ namespace TennisSmash.ML
         public const string DAVRANIS = "Tenis";
         readonly List<TenisAjan> ajan = new List<TenisAjan>();
         static int bolum; static float oranToplam;
+        // Vuruş/olay sayaçları her 1.000 bölümde günlüğe yazılır ve sıfırlanır (ml-sonuc oyuncu_ozet.txt "ML vuruş" satırları).
+        public static readonly int[] tumVurus = new int[16], kazananVurus = new int[16], benimOlay = new int[32], rakipOlay = new int[32];
+        public static void Say(int[] d, int i) { if (i >= 0 && i < d.Length) d[i]++; }
+        static string Yaz<T>(int[] d) where T : System.Enum
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < d.Length; i++) if (d[i] > 0) { sb.Append(' ').Append(System.Enum.GetName(typeof(T), i) ?? i.ToString()).Append('=').Append(d[i]); d[i] = 0; }
+            return sb.ToString();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -165,6 +178,12 @@ namespace TennisSmash.ML
         {
             bolum++; oranToplam += a.Oran;
             if (bolum % 200 == 0) { Debug.Log("ML bölüm " + bolum + " ortalama sayı kazanma %" + Mathf.RoundToInt(100f * oranToplam / 200f)); oranToplam = 0f; }
+            if (bolum % 1000 == 0)
+            {
+                Debug.Log("ML vuruş tüm:" + Yaz<Vurus>(tumVurus));
+                Debug.Log("ML vuruş kazandıran:" + Yaz<Vurus>(kazananVurus));
+                Debug.Log("ML olay ajan:" + Yaz<Ev>(benimOlay) + " | rakip:" + Yaz<Ev>(rakipOlay));
+            }
         }
     }
 }
