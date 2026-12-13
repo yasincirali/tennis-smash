@@ -1,0 +1,51 @@
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+ML eğitim ortamı: 16 ajan, kip YariYardimli, iletişimci True
+ML bölüm 200 ortalama sayı kazanma %56
+ML bölüm 400 ortalama sayı kazanma %56
+ML bölüm 600 ortalama sayı kazanma %57
+ML bölüm 800 ortalama sayı kazanma %59
+ML bölüm 1000 ortalama sayı kazanma %62
+ML vuruş tüm: Topspin=23830 Sert=3328 Slice=2031 Kisa=182 Lob=41 Vole=1572 Smac=188
+ML vuruş kazandıran: Topspin=2400 Sert=793 Slice=192 Kisa=76 Lob=3 Vole=141 Smac=97
+ML olay ajan: File=5 Hata=595 CiftHata=33 Yetisemedi=869 Disari=2894 | rakip: File=768 Hata=808 CiftHata=41 Yetisemedi=131 Disari=3136
+ML bölüm 1200 ortalama sayı kazanma %62
+ML bölüm 1400 ortalama sayı kazanma %63
+ML bölüm 1600 ortalama sayı kazanma %67
+ML bölüm 1800 ortalama sayı kazanma %67
+ML bölüm 2000 ortalama sayı kazanma %68
+ML vuruş tüm: Topspin=28651 Sert=2217 Slice=1737 Kisa=355 Lob=106 Vole=1993 Smac=232
+ML vuruş kazandıran: Topspin=3047 Sert=582 Slice=148 Kisa=144 Lob=6 Vole=193 Smac=118
+ML olay ajan: File=4 Hata=394 CiftHata=34 Yetisemedi=902 Disari=3291 | rakip: File=897 Hata=905 CiftHata=36 Yetisemedi=146 Disari=2521
+ML bölüm 2200 ortalama sayı kazanma %69
+ML bölüm 2400 ortalama sayı kazanma %70
+ML bölüm 2600 ortalama sayı kazanma %71
+ML bölüm 2800 ortalama sayı kazanma %70
+ML bölüm 3000 ortalama sayı kazanma %71
+ML vuruş tüm: Topspin=31239 Sert=1640 Slice=1474 Kisa=572 Lob=206 Vole=2276 Smac=304
+ML vuruş kazandıran: Topspin=3435 Sert=490 Slice=132 Kisa=240 Lob=20 Vole=224 Smac=151
+ML olay ajan: File=2 Hata=274 CiftHata=58 Yetisemedi=926 Disari=3520 | rakip: File=1008 Hata=1048 CiftHata=10 Yetisemedi=189 Disari=2138
+ML bölüm 3200 ortalama sayı kazanma %73
+ML bölüm 3400 ortalama sayı kazanma %74
+ML bölüm 3600 ortalama sayı kazanma %75
+ML bölüm 3800 ortalama sayı kazanma %75
+ML bölüm 4000 ortalama sayı kazanma %76
+ML vuruş tüm: Topspin=33318 Sert=1101 Slice=1140 Kisa=732 Lob=436 Vole=2547 Smac=319
+ML vuruş kazandıran: Topspin=3739 Sert=346 Slice=139 Kisa=297 Lob=37 Vole=272 Smac=158
+ML olay ajan: File=5 Hata=234 CiftHata=58 Yetisemedi=885 Disari=3825 | rakip: File=1079 Hata=1137 CiftHata=6 Yetisemedi=164 Disari=1830
+ML bölüm 4200 ortalama sayı kazanma %76
+ML bölüm 4400 ortalama sayı kazanma %77
+ML bölüm 4600 ortalama sayı kazanma %77
+ML bölüm 4800 ortalama sayı kazanma %78
+ML bölüm 5000 ortalama sayı kazanma %78
+ML vuruş tüm: Topspin=35106 Sert=841 Slice=1049 Kisa=1007 Lob=744 Vole=2734 Smac=430
+ML vuruş kazandıran: Topspin=3965 Sert=268 Slice=100 Kisa=384 Lob=48 Vole=302 Smac=204
+ML olay ajan: File=13 Hata=250 CiftHata=48 Yetisemedi=921 Disari=3940 | rakip: File=1142 Hata=1121 CiftHata=7 Yetisemedi=189 Disari=1582
+ML bölüm 5200 ortalama sayı kazanma %78
+ML bölüm 5400 ortalama sayı kazanma %80
+ML bölüm 5600 ortalama sayı kazanma %79
+ML bölüm 5800 ortalama sayı kazanma %80
+ML bölüm 6000 ortalama sayı kazanma %79
+ML vuruş tüm: Topspin=35896 Sert=624 Slice=858 Kisa=1066 Lob=1130 Vole=2718 Smac=385
+ML vuruş kazandıran: Topspin=4112 Sert=217 Slice=103 Kisa=429 Lob=78 Vole=281 Smac=181
+ML olay ajan: File=9 Hata=233 CiftHata=58 Yetisemedi=885 Disari=4098 | rakip: File=1166 Hata=1170 CiftHata=4 Yetisemedi=225 Disari=1417
