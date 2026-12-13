@@ -23,7 +23,7 @@ public static class BotMac
     class Sonuc
     {
         public bool bitti, nan, ustUste, isinlanma, pencereBozuk, donmaUzun, alanBozuk; public int kazanan, vurusBen, pencereTam, mukemmel, vurusOlay, parmak; public Match M; public string skor;
-        public int[] tur = new int[9], rakipTur = new int[9]; public int rakipVurus;
+        public int[] tur = new int[9], rakipTur = new int[9]; public int rakipVurus, nedenN, nedenYanlis;
         // Tür başına uçuş (benim vuruşlarım, vuruştan hemen sonra Court.Simulate): sekme tepesi, ilk sekmenin fileye uzaklığı,
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
@@ -84,7 +84,7 @@ public static class BotMac
                 if (e.tip == Ev.Vurus && e.taraf == 1) { S.rakipTur[(int)e.vurus]++; S.rakipVurus++; }
                 if (e.tip == Ev.Vurus && e.taraf == 0)
                 {
-                    int ti = (int)e.vurus; S.vurusBen++; S.tur[ti]++;
+                    int ti = (int)e.vurus; S.vurusBen++; S.tur[ti]++; if (e.neden != null) { S.nedenN++; if (e.mukemmel) S.nedenYanlis++; }
                     if ((e.vurus == Vurus.Topspin || e.vurus == Vurus.Lob || e.vurus == Vurus.Sert) && e.donus <= 0f) S.donusTers++;
                     if ((e.vurus == Vurus.Slice || e.vurus == Vurus.Kisa || e.vurus == Vurus.Vole) && e.donus >= 0f) S.donusTers++;
                     if (!KlipUyar(e.vurus, M.me.klip, M.me.bh)) S.klipYanlis++;
@@ -245,6 +245,22 @@ public static class BotMac
         }
         Kontrol("Hareket tablosu (13 hareket × 3 kademe)", hy == 0, (hn - hy) + "/" + hn + hk);
         Kontrol("Yardımlı'da Sert daha zor, drop penceresi daha geniş", VurusTablo.Hareket(new SwipeInput { dy = -200, speed = 2.2f, dist = 200 }, Kip.Yardimli) == Vurus.Topspin && VurusTablo.Hareket(new SwipeInput { dy = -200, speed = 2.2f, dist = 200 }, Kip.Pro) == Vurus.Sert && VurusTablo.Hareket(new SwipeInput { dy = -70, speed = .65f, dist = 75 }, Kip.Yardimli) == Vurus.Kisa && VurusTablo.Hareket(new SwipeInput { dy = -70, speed = .65f, dist = 75 }, Kip.Pro) == Vurus.Topspin, "2,2 pt/ms; 75 pt .65 pt/ms");
+        // Neden etiketi (2026-12-13, tarama bulgu 6): zayıf vuruşların bir kısmı nedenini söyler (uzanma, koşu, baskı, yükseklik),
+        // iyi vuruşlar susar; mükemmel vuruşta neden olmaz. Pay %5-%60 bandında (hepsi ya da hiçbiri değil).
+        {
+            int nN = 0, vN = 0, yanlis = 0;
+            for (int sd = 0; sd < 4; sd++) { var r = Oyna(900 + sd, orta, Surface.Sert, Kip.Yardimli, .03f); nN += r.nedenN; vN += r.vurusBen; yanlis += r.nedenYanlis; }
+            double pay = 100.0 * nN / Math.Max(1, vN);
+            Kontrol("Zayıf vuruş nedenini söyler (pay %5-%60, mükemmelde yok)", pay >= 5 && pay <= 60 && yanlis == 0, "%" + pay.ToString("0") + " (" + nN + "/" + vN + ")");
+        }
+        // Tür sınırı (2026-12-13, tarama bulgu 5): yukarı 120 pt, hız .55/.65/.75/.85 → Lob, Topspin, Topspin, Topspin; 90 pt .6 →
+        // Topspin (orta yukarı kaydırma lob olmaz); 26 pt yavaş → dokunma (Güvenli), 36 pt yavaş → Drop.
+        {
+            Func<float, float, float, Vurus> h = (dy, sp, ds) => VurusTablo.Hareket(new SwipeInput { dy = dy, speed = sp, dist = ds }, Kip.YariYardimli);
+            bool sinir = h(-120, .55f, 120) == Vurus.Lob && h(-120, .65f, 120) == Vurus.Topspin && h(-120, .75f, 120) == Vurus.Topspin && h(-120, .85f, 120) == Vurus.Topspin
+                && h(-90, .6f, 90) == Vurus.Topspin && h(-20, .3f, 26) == Vurus.Guvenli && h(-30, .3f, 36) == Vurus.Kisa;
+            Kontrol("Tür sınırı: orta yukarı kaydırma topspin, titrek dokunma drop olmaz", sinir, h(-120, .55f, 120) + " " + h(-90, .6f, 90) + " " + h(-20, .3f, 26) + " " + h(-30, .3f, 36));
+        }
 
         // 1d) Zamanlama ödülü: dakik bot (σ 0,02) dağınık bottan (σ 0,2) daha çok sayı alır; Hareketi Azalt'ta donma yok.
         long pd = 0, pdn = 0, pg = 0, pgn = 0; int az = 0;

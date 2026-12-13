@@ -28,6 +28,7 @@ namespace TennisSmash.Core
     {
         public Ev tip; public int taraf; public float x, y, z, guc; public Vurus vurus;
         public float hiz, donus, aci, vx, vy, zamanlama; public bool mukemmel, super; public Surface zemin;
+        public string neden;   // benim zayıf vuruşumun baskın nedeni (Match.NEDEN_*); iyi vuruşta null
     }
 
     // Birim (2026-12-10): pt ve pt/ms (iOS noktası; Game/Girdi.cs). ekranda yukarı = dy < 0. ms: basıştan kalkışa süre.
@@ -360,13 +361,21 @@ namespace TennisSmash.Core
         }
 
         // Vuruş kalitesi 0..1: temas noktasına uzaklık, yükseklik ve koşarken vurma. Hata ve hız buna bağlanır.
+        // Neden etiketi (2026-12-13, tarama tur-1 vuruş bulgu 6: "neden kötü gitti" ekranda yoktu): kalitenin en büyük ceza terimi.
+        // Sabit dizgeler (ayırma yok); görünüm (His) q < NEDEN_Q ise vuruş adının altında yazar. Erken/Geç önceliklidir.
+        public const string NEDEN_UZAN = "Uzandın", NEDEN_ALCAK = "Alçak top", NEDEN_YUKSEK = "Yüksek top", NEDEN_KOSU = "Koşarken", NEDEN_BASKI = "Zorlandın";
+        public const float NEDEN_Q = .5f;   // .6 botta vuruşların yarısını etiketliyordu (gürültü); .5 yalnız belirgin zayıfları
+        string kaliteNeden;
         float Kalite(int taraf, float uzak)
         {
             Athlete a = A(taraf);
-            float q = 1f - Clamp(uzak / ERISIM, 0, 1) * .55f - Clamp(Math.Abs(b.z - Z_IDEAL) / 2.2f, 0, .3f) - Clamp((a.Surat - 2.5f) / 6f, 0, .25f);
+            float cU = Clamp(uzak / ERISIM, 0, 1) * .55f, cY = Clamp(Math.Abs(b.z - Z_IDEAL) / 2.2f, 0, .3f), cK = Clamp((a.Surat - 2.5f) / 6f, 0, .25f), cB = 0f;
             // Baskı (2026-12-08): rakibi koşturmak hata getirir. Bot ölçümü: bu terim yokken iki taraf da her topa rahat yetişip
             // hatasız vuruyordu (sayı başına 25 vuruş); tenisin sayıları zorlanmış hatadan gelir.
-            if (gelenTaraf == taraf && gelen.gecerli) q -= Clamp((gelen.baski - BASKI_ESIK) / BASKI_OLCEK, 0, .45f);
+            if (gelenTaraf == taraf && gelen.gecerli) cB = Clamp((gelen.baski - BASKI_ESIK) / BASKI_OLCEK, 0, .45f);
+            float q = 1f - cU - cY - cK - cB;
+            float m = Math.Max(Math.Max(cU, cY), Math.Max(cK, cB));
+            kaliteNeden = m == cU ? NEDEN_UZAN : m == cB ? NEDEN_BASKI : m == cK ? NEDEN_KOSU : b.z < Z_IDEAL ? NEDEN_ALCAK : NEDEN_YUKSEK;
             return Clamp(q, .1f, 1f);
         }
 
@@ -420,7 +429,7 @@ namespace TennisSmash.Core
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
-            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin };
+            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null };
             Emit(g); sonVurusEv = g;
             if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
             if (cikti) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Vurus; }

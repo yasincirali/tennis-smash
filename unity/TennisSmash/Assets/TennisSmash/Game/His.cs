@@ -89,6 +89,8 @@ namespace TennisSmash.Game
                         // Erken / Geç (2026-12-10, yasin: "tam ne zaman vurmalıyım oyuncu bunu anlayabilmeli"): zamanlama cezası
                         // başladığında (|fark| > ZAMAN_KOTU) yön yazıyla söylenir; oyuncu bir sonraki vuruşta neyi düzelteceğini bilir.
                         if (ben && !e.mukemmel && !float.IsNaN(e.zamanlama) && Mathf.Abs(e.zamanlama) > Match.ZAMAN_KOTU) Etiket(e.vurus, false, e.zamanlama < 0f ? "Erken" : "Geç");
+                        // Zayıf vuruşun nedeni (2026-12-13): zamanlama iyiyse kalitenin baskın cezası (Uzandın, Koşarken, Zorlandın...).
+                        else if (ben && e.neden != null) Etiket(e.vurus, false, e.neden);
                         break;
                     case Ev.Servis: Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
                     case Ev.Sekme: Sekme(e); break;
