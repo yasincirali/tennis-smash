@@ -218,6 +218,7 @@ namespace TennisSmash.Core
             int sv = Servisci, al = 1 - sv; Athlete s = A(sv), r = A(al);
             ServisYeri(); s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
+            benBaski = rakipBaski = 0f;   // baskı sayı içindir; okuma sayılar arası sürer (rakip maç boyunca kalıbını okur)
             servisT = 1.3f + Rnd() * .5f; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
         }
@@ -280,6 +281,20 @@ namespace TennisSmash.Core
         }
 
         // ---------- karşılama tahmini ----------
+        // Okuma ve toparlanma (2026-12-13, yasin kartta "Kazanan vuruş + rakip koştursun"). ML ajanı (ml-sonuc r5/r6) yalnız
+        // ortaya topspin oynayıp kazanıyordu: sayıların neredeyse tamamı rakip hatasıydı, kazanan vuruş yoktu. Ölçülen kök neden:
+        //  • Rakip tekrarı cezalandırmıyordu. Artık art arda aynı türde ve aynı bölgeye (OKUMA_ESIK m) gelen topu "okur": her
+        //    tekrarda kalitesi OKUMA_Q artar (en çok OKUMA_MAX tekrar); hatası azalır, hücumu artar. Tekdüze bot %52 → %38.
+        //  • Zorlanan oyuncu hemen merkeze dönüyordu, açık kort hiç oluşmuyordu. Artık vuruştaki baskı (Kalite cB, 0..1) kadar
+        //    geç toparlanır (rakip TOPAR_BASKI_R, ben TOPAR_BASKI_B sn): rakibi köşeye koşturup açık tarafa vurmak kazanan vuruş
+        //    olur (açık köşe botu: kazanan vuruş sayıların %3ü → %19u). Ben de aynı kurala tabiyim (oyuncu zorlanırsa açık kalır). Tahmin değil BotMac tanı ölçümü; cihazda hissi bak.
+        //    Taban hatası, yan çizgi sınırı, derin karşılama sınırı ve koşarken isabet cezası da denendi; ya etkisizdi ya
+        //    çeşitli oynayanı da aynı ölçüde cezalandırdı (tool/unity_test/BotMac.cs "Tekdüze sömürü" bloğu).
+        public const float OKUMA_Q = .2f, OKUMA_ESIK = 1.6f, TOPAR_BASKI_R = 1.2f, TOPAR_BASKI_B = 1.2f;
+        public const int OKUMA_MAX = 4;
+        int okuma; float okumaX = -99f; Vurus okumaTip;
+        float benBaski, rakipBaski;
+        public int Okuma => okuma;
         void GelenHesapla(int al)
         {
             Athlete a = A(al); gelenTaraf = al; gelen = new Gelen();
@@ -288,6 +303,7 @@ namespace TennisSmash.Core
             if (!sim.net.var || !sim.net.ok || !sim.sekti || sim.disari || Taraf(sim.y) != al) return;   // dışarı / file: karşılayan bırakır
             if (servis && !Court.InServiceBox(sim.x, sim.y, sonVuran == 0, skor.ServisSagdan)) return;
             gelen.ix = sim.x; gelen.iy = sim.y;
+            if (al == 1 && !servis) { okuma = Math.Abs(sim.x - okumaX) < OKUMA_ESIK && sonVurus == okumaTip ? okuma + 1 : 0; okumaX = sim.x; okumaTip = sonVurus; }
             bool filede = !servis && (a.file || Math.Abs(a.y - Court.NET) < 5f);
             float sag = Sag(al), enIyi = -1e9f, pz = 0; int n = sim.path.Count;
             for (int i = 0; i < n; i++)
@@ -385,6 +401,7 @@ namespace TennisSmash.Core
             // Baskı (2026-12-08): rakibi koşturmak hata getirir. Bot ölçümü: bu terim yokken iki taraf da her topa rahat yetişip
             // hatasız vuruyordu (sayı başına 25 vuruş); tenisin sayıları zorlanmış hatadan gelir.
             if (gelenTaraf == taraf && gelen.gecerli) cB = Clamp((gelen.baski - BASKI_ESIK) / BASKI_OLCEK, 0, .45f);
+            if (taraf == 0) benBaski = cB / .45f; else rakipBaski = cB / .45f;
             float q = 1f - cU - cY - cK - cB;
             float m = Math.Max(Math.Max(cU, cY), Math.Max(cK, cB));
             kaliteNeden = m == cU ? NEDEN_UZAN : m == cB ? NEDEN_BASKI : m == cK ? NEDEN_KOSU : b.z < Z_IDEAL ? NEDEN_ALCAK : NEDEN_YUKSEK;
@@ -491,7 +508,7 @@ namespace TennisSmash.Core
             // File oyunu: file önünde beklenir ve topun gittiği yana kayılır (çizgi boyu geçişi kapatmak için; arka çizgide tersine
             // ortaya dönülür). Hedef x kendi konumundan en çok FILE_YAN_MAX uzaklaşır: fileye çıkış çapraz koşuya dönmesin.
             if (a.file) { a.thx = Clamp(Court.MID + (tx - Court.MID) * FILE_YAN, a.x - FILE_YAN_MAX, a.x + FILE_YAN_MAX); a.thy = Court.NET + (taraf == 0 ? FILE_Y : -FILE_Y); }
-            a.toparT = TOPARLAN_GECIKME; a.hx = a.x; a.hy = a.y;
+            a.toparT = TOPARLAN_GECIKME + (taraf == 1 ? rakipBaski * TOPAR_BASKI_R : benBaski * TOPAR_BASKI_B); a.hx = a.x; a.hy = a.y;
         }
 
         // TUTARLI VURUŞ (2026-12-12, yasin: "vuruş ... topun geliş açısı, oyuncunun konumu, topun yüksekliği ve swipe'a göre
@@ -532,7 +549,7 @@ namespace TennisSmash.Core
         // Rakibin vuruş seçimi: yükseklik ve konuma göre tür, benden uzağa hedef; hata stil.hata ve kaliteyle büyür.
         void RakipVur(float uzak, bool bh)
         {
-            float q = Kalite(1, uzak); Vurus tip; float r = Rnd();
+            float q = Math.Min(1f, Kalite(1, uzak) + OKUMA_Q * Math.Min(okuma, OKUMA_MAX)); Vurus tip; float r = Rnd();
             if (sekme == 0) tip = b.z > VurusTablo.SMAC_Z ? Vurus.Smac : Vurus.Vole;
             else if (b.z > VurusTablo.SMAC_Z_SEKME && q > .5f) tip = Vurus.Smac;   // yüksek sekmeye smaç (2026-12-10)
             else if (q < .45f) tip = r < .5f ? Vurus.Slice : Vurus.Guvenli;
