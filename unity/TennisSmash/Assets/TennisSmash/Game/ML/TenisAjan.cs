@@ -33,6 +33,7 @@ namespace TennisSmash.ML
         enum Bekle { Yok, Karar }
         Bekle bekle; bool karar, vuracak, servisBekle; float zHedef, sHedef; SwipeInput sw;
         int sayi, kazanilan, rakip;
+        public bool Hazir { get { return M != null; } }
         public float Oran { get { return sayi > 0 ? (float)kazanilan / sayi : 0f; } }
 
         public override void OnEpisodeBegin()
@@ -82,6 +83,8 @@ namespace TennisSmash.ML
         // Ortamı bir sonraki karara (ya da en çok bir dakikalık oyun zamanına) kadar ilerletir. Karar gerekirse true.
         public bool Ilerle()
         {
+            // Academy ilk adımından önce OnEpisodeBegin çağrılmamış olur (2026-12-13 r3: her karede NullReference); ilk adımı bekle.
+            if (M == null) return false;
             if (bekle == Bekle.Karar) return true;
             for (int i = 0; i < 3600; i++)
             {
@@ -153,7 +156,7 @@ namespace TennisSmash.ML
         {
             for (int tur = 0; tur < 64; tur++)
             {
-                for (int i = 0; i < ajan.Count; i++) { int guvenlik = 0; while (!ajan[i].Ilerle() && ++guvenlik < 4) { } }
+                for (int i = 0; i < ajan.Count; i++) { int guvenlik = 0; while (!ajan[i].Hazir ? false : !ajan[i].Ilerle() && ++guvenlik < 4) { } }
                 Academy.Instance.EnvironmentStep();
             }
         }
