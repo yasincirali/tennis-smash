@@ -1,0 +1,42 @@
+{
+    "name": "root",
+    "metadata": {
+        "timer_format_version": "0.1.0",
+        "start_time_seconds": "1797120401",
+        "python_version": "3.10.12 (main, Jul 26 2023, 13:20:36) [Clang 16.0.3 ]",
+        "command_line_arguments": "/tmp/v/bin/mlagents-learn ml/tenis_ppo.yaml --env=build/StandaloneLinux64/TennisSmash --run-id=tenis --results-dir=results --force --env-args -screen-width 320 -screen-height 240 -screen-fullscreen 0 -force-glcore -tsegitim 16 -tskip 1",
+        "mlagents_version": "1.2.0.dev0",
+        "mlagents_envs_version": "1.2.0.dev0",
+        "communication_protocol_version": "1.5.0",
+        "pytorch_version": "2.8.0+cpu",
+        "numpy_version": "1.23.5",
+        "end_time_seconds": "1797120475"
+    },
+    "total": 73.780804391,
+    "count": 1,
+    "self": 10.007746479000048,
+    "children": {
+        "run_training.setup": {
+            "total": 0.018655656999953862,
+            "count": 1,
+            "self": 0.018655656999953862
+        },
+        "TrainerController.start_learning": {
+            "total": 63.754402255,
+            "count": 1,
+            "self": 0.0001429239999879428,
+            "children": {
+                "TrainerController._reset_env": {
+                    "total": 63.75420817600002,
+                    "count": 1,
+                    "self": 63.75420817600002
+                },
+                "TrainerController._save_models": {
+                    "total": 5.115499999419626e-05,
+                    "count": 1,
+                    "self": 5.115499999419626e-05
+                }
+            }
+        }
+    }
+}
