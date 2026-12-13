@@ -68,6 +68,7 @@ namespace TennisSmash.Game
             servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
+            { float ms = root.Men.TurKartSec(2); rap.AppendLine("menu_kart_sec ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("42a_kart_sec_hizli"); }
             root.Men.TurAc(false, 2, 12); yield return Bekle(.5f); yield return Cek("42b_oyuncum_raket");
             root.Men.TurAc(false, 4, 19); yield return Bekle(.5f); yield return Cek("42d_oyuncum_bant");
             root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43_oyuncum_yetenek");
@@ -79,7 +80,7 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             // Dükkan ve Gelişim yolu (2026-12-12): hediye hazır, fırsat önizlemesi, hediye alındı, dar ekran, seviye yolu.
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.6f); yield return Cek("47_dukkan");
-            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(fr[0]); yield return Bekle(.5f); yield return Cek("47b_dukkan_firsat"); } }
+            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
             Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
@@ -157,6 +158,7 @@ namespace TennisSmash.Game
             }
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
+            rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
             rap.AppendLine("ekran " + Screen.width + "x" + Screen.height + " dpi " + Screen.dpi + " guvenli " + Screen.safeArea);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             Debug.Log("EkranTuru bitti: " + kare + " kare");
@@ -164,8 +166,17 @@ namespace TennisSmash.Game
         }
 
         int yakin = -1; Camera kam; Quaternion rot0; float fov0;
+        // Ekranda tutma ölçümü (2026-12-13): ralli karelerinde top ya da bir oyuncu (ayak/baş) görüş alanı dışında mı.
+        int ralliKare, disKare; float takipYanMax, takipFovMax;
+        bool Disari(Camera c, Vector3 p) { var v = c.WorldToViewportPoint(root.transform.TransformPoint(p)); return v.z > 0f && (v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f); }
         void LateUpdate()
         {
+            if (root != null && yakin < 0 && root.Cam != null && root.Mac != null && root.Mac.faz == Faz.Ralli && root.Kam != null)
+            {
+                var M = root.Mac; var c = root.Cam; ralliKare++;
+                if (Disari(c, Kit.W(M.gbx, M.gby, M.gbz)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 0f)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 1.85f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 0f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 1.85f))) disKare++;
+                takipYanMax = Mathf.Max(takipYanMax, Mathf.Abs(root.Kam.TakipYan)); takipFovMax = Mathf.Max(takipFovMax, root.Kam.TakipFov);
+            }
             if (yakin < 0 || root == null) return;
             if (kam == null) { kam = FindFirstObjectByType<Camera>(); if (kam == null) return; rot0 = kam.transform.localRotation; fov0 = kam.fieldOfView; }
             var a = yakin == 0 ? root.Mac.me : root.Mac.op; Vector3 p = Kit.W(a.x, a.y, 0f); float yon = yakin == 0 ? 1f : -1f;

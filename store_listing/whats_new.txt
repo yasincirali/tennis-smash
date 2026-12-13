@@ -14,6 +14,11 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Menüler oyun diline geçti: renkli düğmeler artık kalın ve basınca içeri çöküyor; alt sekme çubuğu yüzen bir hap, seçili sekme sarı dairede. Ana ekranda Sen ve rakip karşı karşıya, aradaki tur yolu (çeyrek, yarı, final kupası) daireler halinde, altta büyük OYNA. Maç sonunda büyük GALİBİYET ya da MAĞLUBİYET yazısı, skor iki oyuncunun arasında; BİR MAÇ DAHA sıradaki maçı hemen başlatır, Ana menü seni menüye götürür. Menüler oyun gibi hissettiriyor mu, yazılar okunuyor mu, bir şey üst üste biniyor mu.
+- Bir sayı bitince oyuncular artık koşarak değil yürüyerek servis yerlerine geçiyor; servis duruşu oyuncu yerine varınca başlıyor. Rakip, sen yerine varmadan servis atmıyor. Sayı araları doğal görünüyor mu, çok uzun ya da yavaş geliyor mu.
+- Kamera artık topu ve iki oyuncuyu ekranda tutuyor: biri kenardan çıkacak gibi olursa kamera o yana kayıyor, çok yüksek lobda biraz geri açılıyor. Geniş açılı vuruşlarda ve uzun koşularda top ya da oyuncu ekrandan çıkıyor mu, kamera hareketi rahatsız ediyor mu.
+- Dünya turu zorluk dengesi yeniden ayarlandı: rakipler önceden, yerine varmamış oyuncuya servis atarak kolay sayı alıyordu. Bu kaldırıldı, onun yerine ileri turnuvalardaki rakipler daha hızlı ve daha az hata yapıyor.
+- Oyuncum ve Dükkan ekranlarında bir parçaya dokununca artık bütün menü yeniden çizilmiyor, yalnız seçtiğin kart ve alttaki düğme değişiyor. Parçalar arasında hızlıca gezerken menü takılıyor ya da titriyor mu, önizleme hemen oyuncunun üstüne geliyor mu.
 - Zayıf bir vuruşta vuruşun adının altında nedeni yazar: Uzandın, Koşarken, Zorlandın, Alçak top ya da Yüksek top. Erken ve Geç yazıları önceki gibi. Yazılar doğru mu, kötü giden vuruşun nedenini anlamana yardım ediyor mu.
 - Yukarı orta hızda kaydırma artık hep topspin; lob için yukarı uzun ve belirgin yavaş kaydır. Kısa ve kararsız bir dokunuş artık istemeden drop olmuyor, güvenli vuruş sayılıyor. İstediğin vuruş çıkıyor mu.
 - Dünya turu ekranının üstünde kupa rafı var: her turnuvanın kupası kazandıysan sarı ve kaç kez kazandığınla, kazanmadıysan soluk ve Henüz yok yazısıyla görünür.

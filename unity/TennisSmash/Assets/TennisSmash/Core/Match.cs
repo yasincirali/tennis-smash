@@ -198,19 +198,31 @@ namespace TennisSmash.Core
         // Servis karesinin orta x'i: sağdan (deuce) atan ben isem kare x < MID, rakipse x > MID (Court.InServiceBox ile aynı).
         float KareX(int sv, bool sagdan) { bool buyuk = sv == 0 ? !sagdan : sagdan; return buyuk ? Court.MID * 1.5f : Court.MID * .5f; }
 
-        void ServisKur()
+        // Sayı arası yürüyüş (2026-12-13, yasin: "Sayı alınınca servis pozisyonuna yine doğal şekilde geçilmeli, servis animasyonu da
+        // o doğal konumdan başlamalı"): sayı bittikten ARA_YURU sn sonra iki oyuncu da bir sonraki servisin yerine YURU_HIZ ile
+        // yürür (eskiden ara bitince tam hızla koşup varmadan servis duruşuna geçiyordu). Servis, servisçi VE karşılayan yerine
+        // varınca başlar (ServisHazir); servis duruşu ancak orada oynar (SporcuView).
+        public const float ARA_YURU = .35f, YURU_HIZ = 3.2f, KARSILAYAN_PAY = .5f;
+        float araGecen = -1f; bool araYuru;
+        void ServisYeri()
         {
             int sv = Servisci, al = 1 - sv; bool sag = skor.ServisSagdan; Athlete s = A(sv), r = A(al);
             float yan = sag ? 1f : -1f;
             s.hx = Court.MID + Sag(sv) * yan * 1.0f; s.hy = sv == 0 ? Court.L + .35f : -.35f;
             r.hx = KareX(sv, sag) + (KareX(sv, sag) - Court.MID) * .35f; r.hy = al == 0 ? Court.L + 1.5f : -1.5f;
-            s.manualT = r.manualT = 0; s.toparT = r.toparT = 0; s.file = r.file = false; s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
+            s.manualT = r.manualT = 0; s.toparT = r.toparT = 0; s.file = r.file = false;
+        }
+
+        void ServisKur()
+        {
+            int sv = Servisci, al = 1 - sv; Athlete s = A(sv), r = A(al);
+            ServisYeri(); s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             servisT = 1.3f + Rnd() * .5f; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
         }
 
-        public bool ServisHazir { get { Athlete s = A(Servisci); return faz == Faz.Servis && Hyp(s.x - s.hx, s.y - s.hy) < .25f; } }
+        public bool ServisHazir { get { Athlete s = A(Servisci), r = A(1 - Servisci); return faz == Faz.Servis && Hyp(s.x - s.hx, s.y - s.hy) < .25f && Hyp(r.x - r.hx, r.y - r.hy) < KARSILAYAN_PAY; } }
 
         // Benim servisim: kaydırma hızı = güç, yatay yön = nişan (Birdie SwipeServe ile aynı fikir). Dokunma = güvenli servis.
         public bool SwipeServe(SwipeInput sw)
@@ -548,6 +560,7 @@ namespace TennisSmash.Core
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
             a.prepT = faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && sonVuran != taraf ? gelen.t - t : float.NaN;
             float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * (taraf == 0 && o.kip == Kip.YariYardimli && a.manualT <= 0 ? .9f : 1f);
+            if (faz == Faz.Ara || faz == Faz.Servis) hiz = Math.Min(hiz, YURU_HIZ);   // sayı arası: yürüyüş, koşu değil
             // Hedef hız mesafeyle yumuşar (son 0,12 sn'de fren), ivme sınırlı: ışınlanma ve titreme olmaz.
             float ist = a.tepkiT > 0 && faz == Faz.Ralli && gelenTaraf == taraf ? 0f : Math.Min(hiz, d / .12f), ivme = IVME * dt;
             float ivx = d > 1e-4f ? dx / d * ist : 0f, ivy = d > 1e-4f ? dy / d * ist : 0f, ex = ivx - a.vx, ey = ivy - a.vy, e = Hyp(ex, ey);
@@ -645,7 +658,7 @@ namespace TennisSmash.Core
 
         void Tik(float dt)
         {
-            t += dt; Kos(me, 0, dt); Kos(op, 1, dt);
+            t += dt; if (faz != Faz.Ara) araGecen = -1f; Kos(me, 0, dt); Kos(op, 1, dt);
             if (faz == Faz.Servis)
             {
                 Athlete s = A(Servisci); b.x = s.x + Sag(Servisci) * .3f; b.y = s.y; b.z = 1f;
@@ -670,6 +683,8 @@ namespace TennisSmash.Core
             if (topCanli) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }
             if (faz == Faz.Ara)
             {
+                if (araGecen < 0f) { araGecen = 0f; araYuru = false; }
+                araGecen += dt; if (!araYuru && araGecen >= ARA_YURU && !skor.MacBitti) { araYuru = true; ServisYeri(); }
                 araT -= dt; if (araT > 0) return;
                 if (skor.MacBitti) { faz = Faz.Bitti; return; }
                 ServisKur(); return;
