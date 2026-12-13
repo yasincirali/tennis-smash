@@ -67,7 +67,7 @@ namespace TennisSmash.Game
         // eğim ve dönüş aynı (düz perspektif), kazanan ekranda aynı yerde kalıp büyür. Pay: yolun ARA_K'si (yakın oyuncuya ~5 m,
         // uzağa ~%35 daha çok, ekranda benzer büyüme), büyük sayıda (ace, kazanan vuruş, oyun / set / maç) ARA_K_BUYUK. Servis fazı
         // başlayınca W_ARA_DON ile tabana döner (~1 sn'de %90; servis sayacı ve atış bundan uzun). Hareketi azalt açıkken yok.
-        public const float ARA_K = .2f, ARA_K_BUYUK = .3f, ARA_UZAK = 1.35f, W_ARA = 2.2f, W_ARA_DON = 3.5f, ARA_GOGUS = 1.2f;
+        public const float ARA_K = .2f, ARA_K_BUYUK = .3f, ARA_UZAK = 1.35f, W_ARA = 2.2f, W_ARA_DON = 3.5f, ARA_GOGUS = 1.2f, ARA_BAK = 2f;
         float aK, aKV; bool aBuyuk; Vector3 aHedef;
         public float AraK { get { return aK; } }
 
@@ -235,9 +235,15 @@ namespace TennisSmash.Game
             float sx = 0f, sy = 0f;
             if (sr > 0f) { float t = Time.unscaledTime; sx = Mathf.Sin(t * 53f) * sr; sy = Mathf.Sin(t * 41f + 1.3f) * sr; }   // rastgele değil sinüs (ayırma yok)
             var cp = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
-            if (aK > 1e-4f) cp += (aHedef - cp) * aK;   // yakın plan: kazanana doğru, yön aynı (kazanan ekranda yerinde büyür)
+            var rot = Quaternion.Euler(taban.egim, 0f, 0f);
+            if (aK > 1e-4f)
+            {   // yakın plan: kazanana doğru. 2026-12-13 ekran turu r43: yalnız konum kayınca uzak kazanan ekranın tepesinde kalıp
+                // büyüyor, sahnenin ortası boş görünüyordu. Bakış da kazanana ARA_BAK × aK oranında döner (aK .2'de yolun %40'ı).
+                cp += (aHedef - cp) * aK; var bak = aHedef - cp;
+                if (bak.sqrMagnitude > 1f) rot = Quaternion.Slerp(rot, Quaternion.LookRotation(bak), Mathf.Min(1f, aK * ARA_BAK));
+            }
             cam.transform.localPosition = cp;
-            cam.transform.localRotation = Quaternion.Euler(taban.egim, 0f, 0f);
+            cam.transform.localRotation = rot;
             cam.fieldOfView = fov;
         }
     }
