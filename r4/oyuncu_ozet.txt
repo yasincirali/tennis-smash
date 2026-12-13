@@ -1,0 +1,34 @@
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+FMOD failed to initialize the output device.: "Error initializing output device. " (60)
+ML eğitim ortamı: 16 ajan, kip YariYardimli, iletişimci True
+ML bölüm 200 ortalama sayı kazanma %57
+ML bölüm 400 ortalama sayı kazanma %57
+ML bölüm 600 ortalama sayı kazanma %56
+ML bölüm 800 ortalama sayı kazanma %59
+ML bölüm 1000 ortalama sayı kazanma %57
+ML bölüm 1200 ortalama sayı kazanma %60
+ML bölüm 1400 ortalama sayı kazanma %63
+ML bölüm 1600 ortalama sayı kazanma %63
+ML bölüm 1800 ortalama sayı kazanma %66
+ML bölüm 2000 ortalama sayı kazanma %67
+ML bölüm 2200 ortalama sayı kazanma %70
+ML bölüm 2400 ortalama sayı kazanma %69
+ML bölüm 2600 ortalama sayı kazanma %69
+ML bölüm 2800 ortalama sayı kazanma %70
+ML bölüm 3000 ortalama sayı kazanma %73
+ML bölüm 3200 ortalama sayı kazanma %71
+ML bölüm 3400 ortalama sayı kazanma %73
+ML bölüm 3600 ortalama sayı kazanma %74
+ML bölüm 3800 ortalama sayı kazanma %74
+ML bölüm 4000 ortalama sayı kazanma %73
+ML bölüm 4200 ortalama sayı kazanma %73
+ML bölüm 4400 ortalama sayı kazanma %75
+ML bölüm 4600 ortalama sayı kazanma %75
+ML bölüm 4800 ortalama sayı kazanma %74
+ML bölüm 5000 ortalama sayı kazanma %75
+ML bölüm 5200 ortalama sayı kazanma %77
+ML bölüm 5400 ortalama sayı kazanma %78
+ML bölüm 5600 ortalama sayı kazanma %79
+ML bölüm 5800 ortalama sayı kazanma %77
+ML bölüm 6000 ortalama sayı kazanma %79
+ML bölüm 6200 ortalama sayı kazanma %78
