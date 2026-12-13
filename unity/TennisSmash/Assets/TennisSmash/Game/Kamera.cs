@@ -72,8 +72,10 @@ namespace TennisSmash.Game
         // (yanlarda %8, üst/altta %6 pay) dışına taşacaksa kamera o yana kayar (TAKIP_YAN_MAX m'ye kadar) ve gerekirse FOV açılır
         // (TAKIP_FOV_MAX dereceye kadar). Taşma bitince yay geri bırakır. Bu işlevsel bir takip: hareketi azalt açıkken de çalışır,
         // yalnız daha yavaş yayla.
-        public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 3.5f, TAKIP_FOV_MAX = 8f, W_TAKIP = 4f, W_TAKIP_AZALT = 2.5f, BAS = 1.85f, ONGORU = .25f;
+        public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 5f, TAKIP_FOV_MAX = 8f, W_TAKIP = 4f, W_TAKIP_AZALT = 2.5f, BAS = 1.85f, ONGORU = .25f;
         // 2026-12-14: top için dikey pay 1 (lob ekranın tepesine kadar çıkar, FOV açılmaz); taşma bitince TUT_SURE bekle.
+        // TAKIP_YAN_MAX 3,5 → 5 (2026-12-14, r50: ekran dışı karelerin çoğu tavana dayanmış yanal kaymada kenara açılan top; eski
+        // kamera bunu 11° FOV açarak saklıyordu). Kayma yalnız taşma varken büyür, kort ortadayken kamera kıpırdamaz.
         public const float TOP_PAY_Y = .95f, TUT_SURE = .9f, DONUS_K = .3f;
         float tYan, tYanV, tFov, tFovV, tutYan, tutFov;
 
