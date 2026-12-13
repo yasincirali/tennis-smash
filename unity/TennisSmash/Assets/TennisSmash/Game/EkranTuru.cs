@@ -68,6 +68,7 @@ namespace TennisSmash.Game
             servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
+            { float ms = root.Men.TurKartSec(2); rap.AppendLine("menu_kart_sec ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("42a_kart_sec_hizli"); }
             root.Men.TurAc(false, 2, 12); yield return Bekle(.5f); yield return Cek("42b_oyuncum_raket");
             root.Men.TurAc(false, 4, 19); yield return Bekle(.5f); yield return Cek("42d_oyuncum_bant");
             root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43_oyuncum_yetenek");
@@ -79,7 +80,7 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             // Dükkan ve Gelişim yolu (2026-12-12): hediye hazır, fırsat önizlemesi, hediye alındı, dar ekran, seviye yolu.
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.6f); yield return Cek("47_dukkan");
-            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(fr[0]); yield return Bekle(.5f); yield return Cek("47b_dukkan_firsat"); } }
+            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
             Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);

@@ -14,6 +14,7 @@ Ne denenir:
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Oyuncum ve Dükkan ekranlarında bir parçaya dokununca artık bütün menü yeniden çizilmiyor, yalnız seçtiğin kart ve alttaki düğme değişiyor. Parçalar arasında hızlıca gezerken menü takılıyor ya da titriyor mu, önizleme hemen oyuncunun üstüne geliyor mu.
 - Zayıf bir vuruşta vuruşun adının altında nedeni yazar: Uzandın, Koşarken, Zorlandın, Alçak top ya da Yüksek top. Erken ve Geç yazıları önceki gibi. Yazılar doğru mu, kötü giden vuruşun nedenini anlamana yardım ediyor mu.
 - Yukarı orta hızda kaydırma artık hep topspin; lob için yukarı uzun ve belirgin yavaş kaydır. Kısa ve kararsız bir dokunuş artık istemeden drop olmuyor, güvenli vuruş sayılıyor. İstediğin vuruş çıkıyor mu.
 - Dünya turu ekranının üstünde kupa rafı var: her turnuvanın kupası kazandıysan sarı ve kaç kez kazandığınla, kazanmadıysan soluk ve Henüz yok yazısıyla görünür.
