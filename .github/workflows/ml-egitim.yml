@@ -94,8 +94,12 @@ jobs:
           sudo chmod -R a+rwX build
           EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
           sed -i "s/max_steps: .*/max_steps: ${{ inputs.adim || '300000' }}/" ml/tenis_ppo.yaml
-          timeout 290m mlagents-learn ml/tenis_ppo.yaml --env="$EXE" --no-graphics --run-id=tenis --results-dir=results --force \
-            --env-args -tsegitim ${{ inputs.ortam || '16' }} -tskip ${{ inputs.kip || '1' }} || echo "mlagents çıkış kodu $?"
+          # 2026-12-13 r2: --no-graphics (-batchmode -nographics) ile oyuncu iletişim kurduktan hemen sonra SIGSEGV verdi (sahnedeki
+          # kamera/UI Toolkit grafik aygıtı ister). Ekran turundaki gibi xvfb + yazılım GL altında, pencere küçük, -batchmode yok.
+          sudo apt-get update -qq || true; sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 290m xvfb-run -a -s "-screen 0 320x240x24" mlagents-learn ml/tenis_ppo.yaml --env="$EXE" --run-id=tenis --results-dir=results --force \
+            --env-args -screen-width 320 -screen-height 240 -screen-fullscreen 0 -force-glcore -tsegitim ${{ inputs.ortam || '16' }} -tskip ${{ inputs.kip || '1' }} || echo "mlagents çıkış kodu $?"
           ls -R results | head -50
           grep -h "ML bölüm\|ML eğitim\|Exception" results/tenis/run_logs/Player-0.log | tail -40 || true
 
@@ -118,6 +122,7 @@ jobs:
           cp results/tenis/*.onnx "$W/$D/" 2>/dev/null || true
           cp results/tenis/run_logs/timers.json results/tenis/run_logs/training_status.json "$W/$D/" 2>/dev/null || true
           grep -h "ML bölüm\|ML eğitim\|Exception\|Error" results/tenis/run_logs/Player-0.log > "$W/$D/oyuncu_ozet.txt" 2>/dev/null || true
+          tail -300 results/tenis/run_logs/Player-0.log > "$W/$D/oyuncu_son.txt" 2>/dev/null || true
           echo "${{ github.sha }} adim=${{ inputs.adim || '300000' }} ortam=${{ inputs.ortam || '16' }}" > "$W/$D/sha.txt"
           cd "$W" && git add "$D" && git commit -qm "ml $D (${{ github.sha }})"
           for i in 1 2 3 4 5; do git push -q origin ml-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ml-sonuc || true; done
