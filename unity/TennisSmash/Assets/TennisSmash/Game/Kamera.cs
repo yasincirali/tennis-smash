@@ -61,6 +61,16 @@ namespace TennisSmash.Game
         public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 3.5f, TAKIP_FOV_MAX = 16f, W_TAKIP = 6f, W_TAKIP_AZALT = 3f, BAS = 1.85f, ONGORU = .25f;
         float tYan, tYanV, tFov, tFovV;
 
+        // Sayı arası yakın plan (2026-12-13, yasin: "sayılar arası animasyonlar ... kamera açılarında bir sorun var"; ekran turu
+        // r42: "kamera sayı sonu" karesi sayı içi kareden ayırt edilemiyordu, itiş kutu × ölçekle ~0,6 m'de kalıyordu). Sayı bitince
+        // top oyunda değildir, kortun tamamı ekranda olmak zorunda değil: kamera sayıyı kazanana doğru (göğüs hizası) yol alır,
+        // eğim ve dönüş aynı (düz perspektif), kazanan ekranda aynı yerde kalıp büyür. Pay: yolun ARA_K'si (yakın oyuncuya ~5 m,
+        // uzağa ~%35 daha çok, ekranda benzer büyüme), büyük sayıda (ace, kazanan vuruş, oyun / set / maç) ARA_K_BUYUK. Servis fazı
+        // başlayınca W_ARA_DON ile tabana döner (~1 sn'de %90; servis sayacı ve atış bundan uzun). Hareketi azalt açıkken yok.
+        public const float ARA_K = .2f, ARA_K_BUYUK = .3f, ARA_UZAK = 1.35f, W_ARA = 2.2f, W_ARA_DON = 3.5f, ARA_GOGUS = 1.2f;
+        float aK, aKV; bool aBuyuk; Vector3 aHedef;
+        public float AraK { get { return aK; } }
+
         const string ANAHTAR = "ts_hareket_azalt";
         static int azalt = -1;   // -1: henüz okunmadı
 
@@ -101,7 +111,7 @@ namespace TennisSmash.Game
             if (!tabanVar) return;
             if (HareketAzalt || olcek <= 0f)
             {   // taban poz, tüm durum sıfır (bayrak açılınca kamera bir karede tabana oturur: hareket yok, sıçrama tek sefer)
-                yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f;
+                yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f; aK = aKV = 0f;
                 Durum = M.faz == Faz.Ralli ? KameraDurum.Ralli : KameraDurum.Servis;
                 Takip(M, dt * M.zamanK, W_TAKIP_AZALT); Uygula(0f); return;
             }
@@ -110,7 +120,7 @@ namespace TennisSmash.Game
 
             // Durum ve hedefler
             float hYan, hIleri, hAlcal, w;
-            if (M.faz == Faz.Servis) sayiOldu = false;
+            if (M.faz == Faz.Servis) { sayiOldu = false; aBuyuk = false; }
             if (M.faz == Faz.Servis)
             {
                 Durum = KameraDurum.Servis; w = W_SERVIS;
@@ -142,6 +152,11 @@ namespace TennisSmash.Game
             darbe = Yay(darbe, ref darbeV, 0f, W_DARBE, dt); yumusak = Yay(yumusak, ref yumusakV, 0f, W_YUMUSAK, dt);
             sars *= Mathf.Exp(-SARS_SONUM * dt);
             Takip(M, dtO, W_TAKIP);
+            // Sayı arası yakın plan: hedef kazananın göğsü (yürürken onu izler); oyun saatiyle (ağır çekimde de yavaş).
+            bool araYakin = Durum == KameraDurum.SayiSonu && kazanan >= 0 && M.faz == Faz.Ara;
+            if (araYakin) { var w0 = kazanan == 0 ? M.me : M.op; aHedef = Kit.W(w0.gx, w0.gy, ARA_GOGUS); }
+            float hK = araYakin ? (aBuyuk ? ARA_K_BUYUK : ARA_K) * (kazanan == 1 ? ARA_UZAK : 1f) : 0f;
+            aK = Yay(aK, ref aKV, hK, araYakin ? W_ARA : W_ARA_DON, dtO); if (aK < 0f) { aK = 0f; aKV = 0f; }
             Uygula(Mathf.Min(KUTU_SARS * olcek, sars + hisSarsinti));
         }
 
@@ -164,9 +179,10 @@ namespace TennisSmash.Game
                         SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Time.unscaledTime;
                         break;
                     }
-                    case Ev.Ace: if (ben) sars = Mathf.Max(sars, SARS_ACE); break;
+                    case Ev.Ace: if (ben) sars = Mathf.Max(sars, SARS_ACE); aBuyuk = true; break;
                     case Ev.Sekme: sonSekmeX = e.x; sonSekmeY = e.y; break;
                     case Ev.Sayi: kazanan = e.taraf; sayiOldu = true; break;
+                    case Ev.Yetisemedi: case Ev.Oyun: case Ev.Set: case Ev.MacSonu: aBuyuk = true; break;
                 }
             }
         }
@@ -218,7 +234,9 @@ namespace TennisSmash.Game
             float fov = taban.fov + tFov - Mathf.Clamp(darbe + yumusak, 0f, KUTU_FOV * olcek);
             float sx = 0f, sy = 0f;
             if (sr > 0f) { float t = Time.unscaledTime; sx = Mathf.Sin(t * 53f) * sr; sy = Mathf.Sin(t * 41f + 1.3f) * sr; }   // rastgele değil sinüs (ayırma yok)
-            cam.transform.localPosition = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
+            var cp = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
+            if (aK > 1e-4f) cp += (aHedef - cp) * aK;   // yakın plan: kazanana doğru, yön aynı (kazanan ekranda yerinde büyür)
+            cam.transform.localPosition = cp;
             cam.transform.localRotation = Quaternion.Euler(taban.egim, 0f, 0f);
             cam.fieldOfView = fov;
         }

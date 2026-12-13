@@ -207,7 +207,10 @@ namespace TennisSmash.Core
         // o doğal konumdan başlamalı"): sayı bittikten ARA_YURU sn sonra iki oyuncu da bir sonraki servisin yerine YURU_HIZ ile
         // yürür (eskiden ara bitince tam hızla koşup varmadan servis duruşuna geçiyordu). Servis, servisçi VE karşılayan yerine
         // varınca başlar (ServisHazir); servis duruşu ancak orada oynar (SporcuView).
-        public const float ARA_YURU = .35f, YURU_HIZ = 3.2f, KARSILAYAN_PAY = .5f;
+        // YURU_HIZ 3,2 → 2,2 m/s (2026-12-13, yasin: "adımlamalar, sayılar arası animasyonlar"): 3,2 m/s koşu temposudur (kısa adım
+        // klibinin üst bandı); oyuncu sayı arasında tempolu yürür. Ölçüm (BotMac, 36 maç): sayı sonundan servis hazıra ortalama
+        // 1,62 → ~2 sn. Bekleyiş kısa kalsın diye yürüyüş yine ARA_YURU sonra başlar.
+        public const float ARA_YURU = .35f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f;
         float araGecen = -1f; bool araYuru;
         void ServisYeri()
         {

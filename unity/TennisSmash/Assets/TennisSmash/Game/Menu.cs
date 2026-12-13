@@ -165,6 +165,9 @@ namespace TennisSmash.Game
                 belir = Mathf.Min(1f, belir + Time.unscaledDeltaTime / .16f); float u = 1f - (1f - belir) * (1f - belir);
                 govde.style.opacity = u; govde.style.translate = new Translate(0f, Pt(10) * (1f - u));
             }
+            // OYNA nefesi (2026-12-13, "menüler ilgi çekici ve modern olmalı"): tek birincil düğme 1,1 sn'de bir %3 büyüyüp küçülür,
+            // göz nereye basacağını bilir. Hareketi azalt açıkken durur. Yalnız ölçek yazılır (değer tipi, ayırma yok).
+            if (oynaEl != null) oynaEl.style.scale = new Scale(Vector3.one * (Kamera.HareketAzalt ? 1f : 1f + .03f * (.5f - .5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / 1.1f))));
             var s = Screen.safeArea;
             if (s != sonGuvenli || Screen.width != sonW || Screen.height != sonH) { Kur(); }   // döndürme / boyut: baştan kur (Pt değişir)
         }
@@ -172,8 +175,14 @@ namespace TennisSmash.Game
         // Menü kamerası: oyuncumun önünde, hafif yandan. Oyuncum ekranında bakış noktası aşağı iner ki oyuncu ekranın üst
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
-        float belir = 1f; VisualElement govde;
-        const float KAM_BOY = 2.3f;
+        float belir = 1f; VisualElement govde, oynaEl;
+        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f;
+        float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
+        void BandOlc(VisualElement ust, VisualElement alt)
+        {
+            if (ust != null) ust.RegisterCallback<GeometryChangedEvent>(e => { bandUst = ust.worldBound.yMax; });
+            if (alt != null) alt.RegisterCallback<GeometryChangedEvent>(e => { bandAlt = alt.worldBound.yMin; });
+        }
         void LateUpdate()
         {
             if (!Acik || Katman || root == null || root.Cam == null) return;
@@ -181,10 +190,22 @@ namespace TennisSmash.Game
             // Uzaklık ölçüden hesaplanır: oyuncu (raketle KAM_BOY m) ekran yüksekliğinin f kadarını kaplar ve ortası ekranın
             // üstünden c oranında durur. Oyuncum'da alt panel ekranın ~%62'sini kapladığı için oyuncu üst %8–%36'ya sığar.
             var a = root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); bool dar = Durum != Ekran.Ana;
-            float fov = dar ? 50f : 40f, f = dar ? .27f : .52f, c = dar ? .22f : .40f, tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad);
+            float fov = dar ? 50f : 40f, f = dar ? .27f : .52f, c = dar ? .22f : .40f, x = .5f, tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad);
+            // Ölçülen sahne bandı (2026-12-13, yasin: "menu tasarımında bir sorun var"; ekran turu r42): sabit oranlarla oyuncu ana
+            // ekranda maç kartının arkasına (bacaklar kartın altında), Oyuncum'da set adının üstüne, Dünya turu'nda panelin üstünden
+            // yarım kafa olarak taşıyordu. Şimdi oyuncu üst barın altı ile gövde panelinin üstü arasındaki banda sığar (yerleşimden
+            // ölçülür, cihaz ve ekran ne olursa olsun); ana ekranda ortada, başlıklı ekranlarda sağda (başlık solda kalır).
+            float H = doc != null && doc.rootVisualElement != null ? doc.rootVisualElement.worldBound.height : 0f;   // bant panel biriminde ölçülür
+            if (bandAlt > bandUst + 24f && H > 1f)
+            {
+                float yuk = (bandAlt - bandUst) / H; f = Mathf.Min(yuk * BAND_DOLU, dar ? .30f : .46f); c = (bandUst + bandAlt) * .5f / H + f * .02f;
+                x = dar ? BAND_SAG : .5f;
+            }
+            float tanX = tanY * Mathf.Max(.3f, root.Cam.aspect);
             float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
             Vector3 hedef = p + new Vector3(.12f * uz, 1.5f, uz);
-            Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.Euler(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, 0f, 0f);
+            Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.AngleAxis(-Mathf.Atan((x - .5f) * 2f * tanX) * Mathf.Rad2Deg, Vector3.up)
+                * Quaternion.AngleAxis(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, Vector3.right);
             var t = root.Cam.transform;
             if (kamGecis <= 0f) { kamP = t.position; kamR = t.rotation; }
             kamGecis = Mathf.Min(1f, kamGecis + Time.unscaledDeltaTime / .35f); float u = 1f - (1f - kamGecis) * (1f - kamGecis);
@@ -208,9 +229,34 @@ namespace TennisSmash.Game
             if (Durum == Ekran.Odul) { OdulKur(); GovdeBasla(); return; }
             if (Durum == Ekran.Duraklat) { DuraklatKur(); GovdeBasla(); return; }
             if (Durum == Ekran.Rehber) { kok.style.paddingBottom = s.yMin; RehberKur(); GovdeBasla(); return; }
-            kok.Add(UstBar());
+            r.Insert(0, Fon());
+            var ustEl = UstBar(); kok.Add(ustEl); oynaEl = null; bandUst = bandAlt = -1f;
             if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else AyarlarKur();
-            kok.Add(SekmeCubugu(s.yMin)); GovdeBasla();
+            kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(ustEl, govde);
+        }
+        // Fon (2026-12-13, ekran turu r42): menüde kortun beyaz çizgileri kartın iki yanından ekran kenarına uzanıyor, düz lacivert
+        // üst ve turuncu kort bandı yarım kalmış bir sahne gibi görünüyordu. Tam ekran dikey geçiş: üstte hafif koyu (üst bar
+        // okunur), ortada açık (oyuncu sahnede), alt yarıda lacivert yoğunlaşır (kartlar sahneden ayrılır, çizgiler kaybolur).
+        // Doku bir kez üretilir (1×128), kare başına iş yok. Ödül / duraklat / rehber maçın üstünde açılır: onlarda fon yok.
+        static Texture2D fonDoku;
+        static VisualElement Fon()
+        {
+            if (fonDoku == null)
+            {
+                const int N = 128; fonDoku = new Texture2D(1, N, TextureFormat.RGBA32, false); fonDoku.wrapMode = TextureWrapMode.Clamp; fonDoku.filterMode = FilterMode.Bilinear;
+                for (int i = 0; i < N; i++)
+                {   // i = 0 ekranın altı (doku v ekseni yukarı)
+                    float y = 1f - (float)i / (N - 1);   // 0 üst, 1 alt
+                    float a = y < .16f ? Mathf.Lerp(.55f, 0f, y / .16f) : y < .42f ? 0f : y < .78f ? Mathf.SmoothStep(0f, .9f, (y - .42f) / .36f) : Mathf.Lerp(.9f, 1f, (y - .78f) / .22f);
+                    fonDoku.SetPixel(0, i, new Color(KOYU.r, KOYU.g, KOYU.b, a));
+                }
+                fonDoku.Apply(false, true);
+            }
+            var f = new VisualElement(); f.pickingMode = PickingMode.Ignore; f.style.position = Position.Absolute; f.style.left = f.style.top = f.style.right = f.style.bottom = 0f;
+#pragma warning disable 618   // Unity 6'da backgroundSize önerilir; derleme kapısının 2021 başvuru DLL'lerinde yok (Acilis ile aynı)
+            f.style.backgroundImage = new StyleBackground(fonDoku); f.style.unityBackgroundScaleMode = ScaleMode.StretchToFill;
+#pragma warning restore 618
+            return f;
         }
         void GovdeBasla() { if (govde != null && belir < 1f) { govde.style.opacity = 0f; govde.style.translate = new Translate(0f, Pt(10)); } }
 
@@ -321,10 +367,11 @@ namespace TennisSmash.Game
             alt.Add(kz);
             var sat2 = Kutu(true); sat2.style.marginTop = Pt(12); sat2.style.alignItems = Align.FlexEnd;
             var tb = Dugme(60, KART, () => Ac(Ekran.Kariyer)); tb.style.marginRight = Pt(10); tb.style.flexShrink = 0; tb.style.flexDirection = FlexDirection.Column; Dolgu(tb, 0, 10);
+            tb.style.minWidth = Pt(92);   // 2026-12-13: "Turnuvalar" yazısı düğmenin kenarına yapışıktı (r42)
             tb.Add(Simge("simge_kupa", 22, BEJ)); var tbl = Yazi("Turnuvalar", 12, BEJ, true); tbl.style.whiteSpace = WhiteSpace.NoWrap; tbl.style.marginTop = Pt(1); tb.Add(tbl); sat2.Add(tb);
             var oy = Dugme(60, TOPRAK, () => { if (OynaIstendi != null) OynaIstendi(); }); oy.style.flexGrow = 1;
             var os = Simge("simge_oyna", 24, LAC); os.style.marginRight = Pt(10); oy.Add(os);
-            var ol = Baslik("OYNA", 26, LAC); ol.style.whiteSpace = WhiteSpace.NoWrap; oy.Add(ol); sat2.Add(oy); alt.Add(sat2);
+            var ol = Baslik("OYNA", 26, LAC); ol.style.whiteSpace = WhiteSpace.NoWrap; oy.Add(ol); sat2.Add(oy); alt.Add(sat2); oynaEl = oy;
             kok.Add(alt); govde = alt;
         }
         // Küçük ödül rozeti: ad + top simgesi + miktar. Vurgulu olan sarı çerçevelidir (ve adı farklıdır; yalnız renk değil).

@@ -35,7 +35,8 @@ public static class BotMac
             if ((e.tip == Ev.Hata || e.tip == Ev.Disari) && !float.IsNaN(sonCizgi) && sonCizgi >= 0f) cizgiYanlis++;   // içeri sayılan top hata olamaz
             if (e.tip == Ev.Vurus || e.tip == Ev.Servis || e.tip == Ev.Sayi) sonCizgi = float.NaN;
         }
-        public double akisG, akisHam; public int akisN;   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
+        public double akisG, akisHam; public int akisN;
+        public double yuruTop, yuruMax, servisHiz; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
     // Bot: Yardımlı kipte koşuyu yardım yapar; bot yalnız kaydırır. pIska: vuruşu kaçırma olasılığı (insan hatası).
@@ -125,6 +126,10 @@ public static class BotMac
             if (float.IsNaN(M.b.x + M.b.y + M.b.z + M.b.vx + M.b.wx + M.me.x + M.me.y + M.op.x + M.op.y + M.zamanK)) { S.nan = true; break; }
             float lim = (dt + 1f / 240f) * 1.01f;   // biriktirici bir karede 5 Tik koşabilir
             if (Math.Sqrt((M.me.x - mx) * (M.me.x - mx) + (M.me.y - my) * (M.me.y - my)) > M.me.hiz * lim || Math.Sqrt((M.op.x - ox) * (M.op.x - ox) + (M.op.y - oy) * (M.op.y - oy)) > M.op.hiz * lim) S.isinlanma = true;
+            // Sayı arası yürüyüş (2026-12-13): servis fazında yürüme hızı YURU_HIZ'ı aşmaz; sayının bitişinden servis hazır olana kadar süre.
+            if (M.faz == Faz.Servis) { double v = Math.Max(Math.Sqrt(M.me.vx * M.me.vx + M.me.vy * M.me.vy), Math.Sqrt(M.op.vx * M.op.vx + M.op.vy * M.op.vy)); if (v > S.servisHiz) S.servisHiz = v; }
+            if (M.faz == Faz.Ara && S.araBas < 0f) S.araBas = M.t;
+            if (M.faz == Faz.Servis && M.ServisHazir && S.araBas >= 0f) { double y = M.t - S.araBas; S.yuruTop += y; S.yuruN++; if (y > S.yuruMax) S.yuruMax = y; S.araBas = -1f; }
             if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / Match.PENCERE_IN * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.bitti = M.faz == Faz.Bitti && M.skor.MacBitti; S.kazanan = M.skor.MacKazanan;
@@ -172,6 +177,7 @@ public static class BotMac
         int[] fCik = new int[2], fBit = new int[2], fKaz = new int[2];
         var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
         int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
+        double yuruT = 0, yuruM = 0, svHiz = 0; int yuruN = 0;
         for (int z = 0; z < 3; z++)
         {
             long rt = 0, sn = 0;
@@ -184,6 +190,7 @@ public static class BotMac
                 vurus += r.parmak; tam += r.pencereTam;
                 for (int i = 0; i < 2; i++) { fCik[i] += M.fileCikis[i]; fBit[i] += M.fileBitti[i]; fKaz[i] += M.fileKazandi[i]; }
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
+                yuruT += r.yuruTop; yuruN += r.yuruN; yuruM = Math.Max(yuruM, r.yuruMax); svHiz = Math.Max(svHiz, r.servisHiz);
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
             }
             ralliT += rt; sayi += sn; ralliZ[z] = (float)rt / Math.Max(1, sn);
@@ -195,6 +202,10 @@ public static class BotMac
         Kontrol("Aynı taraf üst üste vurmaz", ust == 0, ust.ToString());
         Kontrol("Oyuncu ışınlanmaz (kare yolu ≤ hız × dt)", isin == 0, isin.ToString());
         Kontrol("Ağır çekim: taban altı yok, tek karede sıçrama yok", pb == 0, pb.ToString());
+        // 2026-12-13 (yasin: "adımlamalar, sayılar arası animasyonlar"): sayı arası yürüyüştür, koşu değil; servis bekleyişi de uzamasın.
+        Kontrol("Sayı arası: servis fazında hız ≤ YURU_HIZ", svHiz <= Match.YURU_HIZ * 1.01, svHiz.ToString("0.00") + " m/s (sınır " + Match.YURU_HIZ.ToString("0.0") + ")");
+        double yo = yuruT / Math.Max(1, yuruN);
+        Kontrol("Sayı arası: sayı sonundan servis hazıra ort. ≤ 4 sn, en çok ≤ 8", yo <= 4.0 && yuruM <= 8.0, "ort " + yo.ToString("0.00") + " sn, en çok " + yuruM.ToString("0.00") + " (" + yuruN + " sayı)");
         float ro = (float)ralliT / sayi, ilk = 100f * ilkI / Math.Max(1, ilkA), cf = 100f * cift / servisSayi, ac = 100f * ace / servisSayi, pt = 100f * tam / Math.Max(1, vurus);
         Kontrol("Sayı başına vuruş (servis hariç) 2–8", ro >= 2f && ro <= 8f, ro.ToString("0.00") + "  (sert " + ralliZ[0].ToString("0.0") + ", toprak " + ralliZ[1].ToString("0.0") + ", çim " + ralliZ[2].ToString("0.0") + ")");
         Kontrol("İlk servis içeri %50–75", ilk >= 50 && ilk <= 75, ilk.ToString("0.0") + "%");

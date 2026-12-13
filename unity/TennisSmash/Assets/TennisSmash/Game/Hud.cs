@@ -3,8 +3,8 @@
 // Neden UI Toolkit (2026-12-08): kalıcı arayüz de UI Toolkit olacak (Birdie ile aynı); IMGUI geçici bile olsa sonra atılacak iş.
 // Okunurluk (HIG): yazı ≥ 17 pt; pt iOS noktası = 1/163 inç (UIKit), piksel = pt · Screen.dpi / 163. dpi okunamazsa (masaüstü,
 // bazı Android) ekran yüksekliği 852 pt sayılır (iPhone 15). Kontrast: beyaz yazı, %72 opak koyu zemin üstünde; en parlak
-// kort pikselinin (beyaz) üstünde bile zemin ≈ #525458 → ~7,5:1 (≥ 4,5:1). Servis işareti şekil (top noktası) + yazı ("Servis: Sen"),
-// renk tek başına anlam taşımaz. Her şey Screen.safeArea içinde.
+// kort pikselinin (beyaz) üstünde bile zemin ≈ #525458 → ~7,5:1 (≥ 4,5:1). Servis işareti şekil (top noktası; 2026-12-13'ten beri "Servis: Sen"
+// satırı yok, ikinci serviste "2. servis" hapı), renk tek başına anlam taşımaz. Her şey Screen.safeArea içinde.
 // Ayırma: metinler yalnız skor/faz değişince yeniden kurulur; sayılar önceden üretilmiş tablodan.
 using TennisSmash.Core;
 using UnityEngine;
@@ -18,6 +18,9 @@ namespace TennisSmash.Game
         static readonly string[] SAYI = new string[100];
         static Hud() { for (int i = 0; i < SAYI.Length; i++) SAYI[i] = i.ToString(); }
         public const int RALLI_ESIK = 4, RALLI_UZUN = 8; const float DUYURU_SURE = 3.5f;   // iki kısa cümle rahat okunur
+        // Kadraj bantları (2026-12-13, kamera düzeltmesi; GameRoot.Kadrajla okur). Üst: iki satırlık skor tablosu (12 + 2 × ~27 +
+        // 2 × 8 pt dolgu ≈ 82) + pay. Alt: Güç çubuğu (20 + ~46 pt) + pay. Tablo büyürse bu sayı da büyümeli, yoksa kort altında kalır.
+        public const float UST_PT = 88f, ALT_PT = 76f;
         static readonly string[] RALLI_AD = RalliAdlar();
         static string[] RalliAdlar() { var a = new string[100]; for (int i = 0; i < 100; i++) a[i] = "Ralli " + i; return a; }
         static string S(int n) { return SAYI[n < 0 ? 0 : n > 99 ? 99 : n]; }
@@ -83,12 +86,20 @@ namespace TennisSmash.Game
                 puan[t] = Yazi(22, FontStyle.Bold); puan[t].style.width = Pt(48); puan[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(puan[t]);
                 tablo.Add(sat);
             }
-            servisYazi = Yazi(17); servisYazi.style.marginTop = Pt(4); tablo.Add(servisYazi);
-            baskiYazi = Yazi(17, FontStyle.Bold); baskiYazi.style.marginTop = Pt(4); baskiYazi.style.display = DisplayStyle.None; tablo.Add(baskiYazi);
             kok.Add(tablo);
+            // Sağ sütun (2026-12-13, kamera düzeltmesi): tablonun altındaki "Servis: Sen" satırı ve baskı rozeti uzak arka çizginin
+            // üstüne iniyordu (ekran turu r42). Tablo iki satıra indi: servisçiyi adın önündeki top noktası (şekil) söyler; ikinci
+            // servis ve baskı rozeti duraklat düğmesinin altında, sağda haptır. Uzak oyuncu ekranın ortasında, haplar yanda kalır.
+            var sagSut = new VisualElement(); sagSut.pickingMode = PickingMode.Ignore; sagSut.style.position = Position.Absolute; sagSut.style.right = Pt(12); sagSut.style.top = Pt(64); sagSut.style.alignItems = Align.FlexEnd;
+            servisYazi = Yazi(17, FontStyle.Bold); Hap(servisYazi); sagSut.Add(servisYazi);
+            baskiYazi = Yazi(17, FontStyle.Bold); Hap(baskiYazi); baskiYazi.style.display = DisplayStyle.None; sagSut.Add(baskiYazi);
+            kok.Add(sagSut);
 
-            neden = Yazi(22, FontStyle.Bold); neden.style.alignSelf = Align.Center; neden.style.marginTop = Pt(24);
-            neden.style.backgroundColor = Zemin; Kose(neden, Pt(10)); Dolgu(neden, Pt(6), Pt(14)); neden.style.display = DisplayStyle.None; kok.Add(neden);
+            // Sayı nedeni ve duyurular (2026-12-13): eskiden tablonun hemen altında, uzak oyuncunun üstündeydi ("Aut" onu örtüyordu).
+            // Şimdi Güç çubuğunun üstünde alt yazı gibi: vuruş etiketi (His, üst üçte bir) ile çakışmaz, rakibi örtmez.
+            var nedenSar = new VisualElement(); nedenSar.pickingMode = PickingMode.Ignore; nedenSar.style.position = Position.Absolute; nedenSar.style.left = 0f; nedenSar.style.right = 0f; nedenSar.style.bottom = Pt(ALT_PT + 4f); nedenSar.style.alignItems = Align.Center;
+            neden = Yazi(22, FontStyle.Bold);
+            neden.style.backgroundColor = Zemin; Kose(neden, Pt(10)); Dolgu(neden, Pt(6), Pt(14)); neden.style.display = DisplayStyle.None; nedenSar.Add(neden); kok.Add(nedenSar);
             // Duyuru iki cümle olabilir: dar telefonda taşmasın diye sarar (2026-12-10); kısa sayı nedenleri tek satır kalır.
             neden.style.whiteSpace = WhiteSpace.Normal; neden.style.maxWidth = Pt(330); neden.style.unityTextAlign = TextAnchor.MiddleCenter;
 
@@ -111,8 +122,7 @@ namespace TennisSmash.Game
             gucKutu.Add(giz);
             var altSar = new VisualElement(); altSar.pickingMode = PickingMode.Ignore; altSar.style.position = Position.Absolute; altSar.style.left = 0f; altSar.style.right = 0f; altSar.style.bottom = Pt(20); altSar.style.alignItems = Align.Center;
             altSar.Add(gucKutu); kok.Add(altSar);
-            ralliYazi = Yazi(17, FontStyle.Bold); ralliYazi.style.position = Position.Absolute; ralliYazi.style.right = Pt(12); ralliYazi.style.top = Pt(64);
-            ralliYazi.style.backgroundColor = Zemin; Kose(ralliYazi, Pt(10)); Dolgu(ralliYazi, Pt(6), Pt(12)); ralliYazi.style.display = DisplayStyle.None; kok.Add(ralliYazi);
+            ralliYazi = Yazi(17, FontStyle.Bold); Hap(ralliYazi); ralliYazi.style.display = DisplayStyle.None; sagSut.Add(ralliYazi);
 
             bitis = new VisualElement(); bitis.pickingMode = PickingMode.Ignore; bitis.style.position = Position.Absolute;
             bitis.style.left = 0f; bitis.style.right = 0f; bitis.style.top = 0f; bitis.style.bottom = 0f; bitis.style.justifyContent = Justify.Center; bitis.style.alignItems = Align.Center;
@@ -122,6 +132,7 @@ namespace TennisSmash.Game
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
             kuruldu = true; cDurum = -1; sonW = 0;
         }
+        static void Hap(Label l) { l.style.backgroundColor = Zemin; Kose(l, Pt(10)); Dolgu(l, Pt(5), Pt(10)); l.style.marginBottom = Pt(6); }
         static void Kose(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
         static void Dolgu(VisualElement e, float v, float h) { e.style.paddingTop = e.style.paddingBottom = v; e.style.paddingLeft = e.style.paddingRight = h; }
 
@@ -136,10 +147,10 @@ namespace TennisSmash.Game
         string ipucu = "Yeniden oynamak için dokun";
         public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = s; }
         // Rakip adı ve maç başı duyurusu (2026-12-10, kişilikli rakipler): dizgeler rakip değişince bir kez kurulur (karede ayırma yok).
-        string rakipAd = "Rakip", servisRakip = "Servis: Rakip", servisRakip2 = "Servis: Rakip · 2. servis", duyuru; Label rakipYazi;
+        string rakipAd = "Rakip", duyuru; Label rakipYazi;
         public void Rakip(string ad)
         {
-            rakipAd = ad; servisRakip = "Servis: " + ad; servisRakip2 = servisRakip + " · 2. servis"; cDurum = -1; BaskiDizgeleri(); cBaski = -1;
+            rakipAd = ad; cDurum = -1; BaskiDizgeleri(); cBaski = -1;
             if (rakipYazi != null) rakipYazi.text = ad;
         }
         public void Duyuru(string s) { duyuru = s; }
@@ -201,7 +212,9 @@ namespace TennisSmash.Game
                 oyun[0].text = S(g0); oyun[1].text = S(g1);
                 puan[0].text = sk.MacBitti ? "" : tb ? S(p0 - 100) : PUAN[p0]; puan[1].text = sk.MacBitti ? "" : tb ? S(p1 - 100) : PUAN[p1];
                 for (int t = 0; t < 2; t++) nokta[t].style.visibility = !sk.MacBitti && sv == t ? Visibility.Visible : Visibility.Hidden;
-                servisYazi.text = sk.MacBitti ? "" : M.IkinciServis ? (sv == 0 ? "Servis: Sen · 2. servis" : servisRakip2) : (sv == 0 ? "Servis: Sen" : servisRakip);
+                // Yalnız ikinci serviste görünür (ilk servis normal durum; servisçiyi top noktası söyler).
+                servisYazi.text = sk.MacBitti || !M.IkinciServis ? "" : "2. servis";
+                servisYazi.style.display = sk.MacBitti || !M.IkinciServis ? DisplayStyle.None : DisplayStyle.Flex;
                 bitis.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
                 if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = kazandim ? "Maçı kazandın" : "Maçı kaybettin"; bitisSkor.text = S(g0) + " – " + S(g1); }
             }

@@ -1,5 +1,16 @@
-Bu sürümde ilk menüler, seviye ve oyun parası, yetenekler ve vuruş zamanını gösteren halka var.
+Bu sürümde kamera, maç ekranı, sayı araları ve menüler düzeldi.
 
+Neye bakılır:
+- Kort ekranda daha büyük. Rakibin başı artık skor tablosunun altına sıkışmıyor, yakın arka çizginin altında boş kort kalmıyor. Arka çizginin gerisine kaçınca oyuncun Güç çubuğunun üstünde kalıyor mu, bak.
+- Skor tablosu iki satıra indi. Servis bilgisi, baskı puanı ve ralli sayacı sağda küçük haplar olarak görünür. Sayının nedeni (Aut, Çizgide, Ace) ekranın altında altyazı gibi çıkar, kimsenin üstünü örtmüyor mu.
+- "2. servis" yalnız ikinci serviste görünür.
+- Sayı bitince kamera sayıyı kazanana hafifçe yaklaşır. Ace, yetişilemeyen top, oyun ve set gibi büyük sayılarda biraz daha fazla.
+- Büyük bir sayıyı kazanan oyuncu yumruğunu sıkar, kaybeden başını eğer. Doğal görünüyor mu.
+- Oyuncular sayı arasında artık geri geri yürümüyor: dönüp yürüyerek servis yerine gidiyor, daha sakin bir hızla.
+- Menüde oyuncu artık kartların arkasına girmiyor, başlığın üstüne binmiyor. Ana ekranda ortada, Oyuncum, Dükkan ve Dünya turu ekranlarında sağda duruyor. Arka plan alta doğru koyulaşan bir geçişle kortun çizgilerini saklıyor.
+- OYNA düğmesi hafifçe nefes alır (Hareketi azalt açıkken durur). Turnuvalar düğmesindeki yazı kenara yapışık değil.
+
+Önceki sürümlerden:
 Ne denenir:
 1. Uygulamayı aç, ekrana dokun, maç başlar. Servis için atmak istediğin yöne kaydır.
 2. Vuruş türlerini tek parmakla dene:
