@@ -141,6 +141,7 @@ namespace TennisSmash.Game
             if (rakipYazi != null) rakipYazi.text = ad;
         }
         public void Duyuru(string s) { duyuru = s; }
+        const int OKUMA_UYAR = 3; const string OKUMA_YAZI = "Rakip oyununu okudu. Yönü ya da vuruşu değiştir."; int sonOkuma;
         // Menü açıkken HUD gizlenir (2026-12-10): belge kapatılmaz (kök yeniden kurulurdu), yalnız görünürlük.
         public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
         public void Vurgu() { vurguT = .25f; }
@@ -181,6 +182,9 @@ namespace TennisSmash.Game
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))
             { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { neden.text = cNeden; nedenT = 1.2f; } }
+            // Okuma uyarısı (2026-12-13, Match okuma): rakip aynı vuruşu aynı yere üçüncü kez okuyunca oyuncu nedenini görsün;
+            // yoksa rakip "birden hatasız" olur ve kural gizli kalır. Sabit dizge, eşik geçişinde bir kez.
+            int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
             if (duyuru != null) { neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Time.unscaledDeltaTime;
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti ? DisplayStyle.Flex : DisplayStyle.None; }
