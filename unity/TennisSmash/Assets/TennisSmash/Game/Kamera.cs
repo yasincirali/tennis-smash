@@ -25,8 +25,10 @@
 //  · FOV darbesi yalnız benim smaçımda ve küçük (en çok ~1,5°); rakibin vuruşu, düz / sert / kesme vuruşlar kamerayı oynatmaz.
 //  · Sarsıntı yalnız benim smaçımda (.03 m); His'in sarsıntısı (mükemmel vuruş, oyun, maç) yarıya iner.
 //  · Rallide ileri-geri nefes yok; yanal kayma ω 1,4 ile yavaş (yayın kameracısının çevirmesi).
-//  · Ekranda tutma: ω 2,5 (6 yerine), öngörü yalnız yatayda, top yukarıda ekran kenarına kadar çıkabilir (lob için FOV açmaz),
-//    FOV en çok 8°; taşma bitince kamera TUT_SURE kadar bekler, sonra yavaşça döner (vuruştan vuruşa pompalamaz).
+//  · Ekranda tutma: öngörü yalnız yatayda, top yukarıda ekran kenarına yakın çıkabilir (lob için FOV az açar), FOV en çok 8°;
+//    taşma bitince kamera TUT_SURE kadar bekler, sonra ω × DONUS_K ile yavaşça döner (vuruştan vuruşa pompalamaz). Taşarken
+//    ω 4 (6 yerine): ilk denemede ω 2,5 ile ekran turu r46'da ralli karelerinin %2,2'sinde top ya da oyuncu ekran dışındaydı
+//    (r45 eski kamera: 0); kamera yalnız gerektiğinde ama zamanında kayar.
 //  · Servis ve sayı sonu yayları yavaş (ω 1,5), sayı sonu itişi ve kazanana yakın plan yarıya yakın inik.
 //  · Karede ayırma yok: yaylar float alan, olaylar Core'un sabit tamponundan okunur. Ek kamera / render texture yok.
 using TennisSmash.Core;
@@ -70,9 +72,9 @@ namespace TennisSmash.Game
         // (yanlarda %8, üst/altta %6 pay) dışına taşacaksa kamera o yana kayar (TAKIP_YAN_MAX m'ye kadar) ve gerekirse FOV açılır
         // (TAKIP_FOV_MAX dereceye kadar). Taşma bitince yay geri bırakır. Bu işlevsel bir takip: hareketi azalt açıkken de çalışır,
         // yalnız daha yavaş yayla.
-        public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 3.5f, TAKIP_FOV_MAX = 8f, W_TAKIP = 2.5f, W_TAKIP_AZALT = 2f, BAS = 1.85f, ONGORU = .25f;
+        public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 3.5f, TAKIP_FOV_MAX = 8f, W_TAKIP = 4f, W_TAKIP_AZALT = 2.5f, BAS = 1.85f, ONGORU = .25f;
         // 2026-12-14: top için dikey pay 1 (lob ekranın tepesine kadar çıkar, FOV açılmaz); taşma bitince TUT_SURE bekle.
-        public const float TOP_PAY_Y = 1f, TUT_SURE = .9f;
+        public const float TOP_PAY_Y = .95f, TUT_SURE = .9f, DONUS_K = .3f;
         float tYan, tYanV, tFov, tFovV, tutYan, tutFov;
 
         // Sayı arası yakın plan (2026-12-13, yasin: "sayılar arası animasyonlar ... kamera açılarında bir sorun var"; ekran turu
@@ -228,7 +230,7 @@ namespace TennisSmash.Game
             float tabanFov = taban.fov - (darbe + yumusak), tabanTan = Mathf.Tan(tabanFov * .5f * Mathf.Deg2Rad);
             float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, TAKIP_FOV_MAX) : 0f;
             if (hFov >= tFov - .05f) tutFov = TUT_SURE; else { tutFov -= dt; if (tutFov > 0f) hFov = tFov; }
-            float wy = tasma ? w : w * .4f, wf = hFov > tFov ? w : w * .4f;
+            float wy = tasma ? w : w * DONUS_K, wf = hFov > tFov ? w : w * DONUS_K;
             tYan = Yay(tYan, ref tYanV, hYan, wy, dt); tFov = Yay(tFov, ref tFovV, hFov, wf, dt);
         }
         public float TakipYan { get { return tYan; } }
