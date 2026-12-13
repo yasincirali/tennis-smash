@@ -158,7 +158,7 @@ namespace TennisSmash.Game
             }
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
-            rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
+            rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " (top " + disTop + ", ben " + disBen + ", rakip " + disRak + ") takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
             float sure = Mathf.Max(.01f, hSure);
             rap.AppendLine("kamera_hareket ralli_sn " + sure.ToString("0.0") + " fov_hiz_ort " + (hFovTop / sure).ToString("0.00") + " deg/sn konum_hiz_ort " + (hKonTop / sure).ToString("0.000")
                 + " m/sn yan_yon_degisimi " + (hYon / sure).ToString("0.00") + " /sn fov_aralik " + (hFovMax - hFovMin).ToString("0.0"));
@@ -170,7 +170,7 @@ namespace TennisSmash.Game
 
         int yakin = -1; Camera kam; Quaternion rot0; float fov0;
         // Ekranda tutma ölçümü (2026-12-13): ralli karelerinde top ya da bir oyuncu (ayak/baş) görüş alanı dışında mı.
-        int ralliKare, disKare; float takipYanMax, takipFovMax;
+        int ralliKare, disKare, disTop, disBen, disRak; float takipYanMax, takipFovMax;
         // Kamera hareketi ölçümü (2026-12-14, yasin: kameranın hareketlerini beğenmedi): ralli boyunca kameranın FOV ve konum
         // değişim hızı (gerçek saatle) ve yanal hareketin yön değiştirme sayısı (kıpırdama). Önceki / sonraki tur karşılaştırılır.
         float hSure, hFovTop, hKonTop, hYon, hFovMin = 999f, hFovMax = -999f, hSonFov, hSonX, hSonVx; Vector3 hSonP; bool hVar;
@@ -180,7 +180,8 @@ namespace TennisSmash.Game
             if (root != null && yakin < 0 && root.Cam != null && root.Mac != null && root.Mac.faz == Faz.Ralli && root.Kam != null)
             {
                 var M = root.Mac; var c = root.Cam; ralliKare++;
-                if (Disari(c, Kit.W(M.gbx, M.gby, M.gbz)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 0f)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 1.85f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 0f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 1.85f))) disKare++;
+                bool dTop = Disari(c, Kit.W(M.gbx, M.gby, M.gbz)), dBen = Disari(c, Kit.W(M.me.gx, M.me.gy, 0f)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 1.85f)), dRak = Disari(c, Kit.W(M.op.gx, M.op.gy, 0f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 1.85f));
+                if (dTop || dBen || dRak) disKare++; if (dTop) disTop++; if (dBen) disBen++; if (dRak) disRak++;   // kim çıktı (2026-12-14)
                 takipYanMax = Mathf.Max(takipYanMax, Mathf.Abs(root.Kam.TakipYan)); takipFovMax = Mathf.Max(takipFovMax, root.Kam.TakipFov);
                 float dt = Time.unscaledDeltaTime; var cp = c.transform.localPosition; float f = c.fieldOfView;
                 if (hVar && dt > 0f)
