@@ -59,7 +59,10 @@ namespace TennisSmash.Game
 
         void Awake()
         {
-            Application.targetFrameRate = 60; Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            // 120 Hz (2026-12-13, fikir turu 6. madde: dokunuş gecikmesi yarıya iner). iOS hedefi cihazın en yükseğine kırpar: 60 Hz
+            // ekranda 60, ProMotion'da 120. iPhone'da 120'ye izin için Info.plist'e CADisableMinimumFrameDurationOnPhone gerekir
+            // (CiBuild.PlistSifreleme + Fastfile yazar). Core sabit 1/240 adımla ilerlediği için fizik kare hızından bağımsızdır.
+            Application.targetFrameRate = 120; Screen.sleepTimeout = SleepTimeout.NeverSleep;
             // Sahnede başka kamera/ışık varsa kapat (boş Demo sahnesi beklenir; elle eklenen nesne kadrajı bozmasın).
             foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c.transform.root != transform) c.gameObject.SetActive(false);
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.transform.root != transform) l.gameObject.SetActive(false);
