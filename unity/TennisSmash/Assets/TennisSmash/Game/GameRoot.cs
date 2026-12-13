@@ -15,7 +15,7 @@ namespace TennisSmash.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
-        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis;
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; IzView iz; Acilis acilis;
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
@@ -83,7 +83,7 @@ namespace TennisSmash.Game
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform); top.cam = cam;
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
-            hud = Hud.Build(transform);
+            hud = Hud.Build(transform); iz = IzView.Build(transform);   // parmak izi: kaydırma yolu ve tanınan vuruşun rengi
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
@@ -213,6 +213,7 @@ namespace TennisSmash.Game
                 hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }
             if (men && durYut) durYut = false;
+            iz.Sync(girdi, match, !perde && !men && !durYut && !AcilisAcik && match.faz != Faz.Bitti);
             perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));

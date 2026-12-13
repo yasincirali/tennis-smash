@@ -15,6 +15,15 @@ Ne denenir:
 
 Neye bakılır:
 - Oyun 120 kareye çıktı (yalnız 120 Hz ekranlı iPhone'larda, diğerlerinde 60 kalır). Kaydırırken ve topu takip ederken akıcılık fark ediliyor mu, telefon çok ısınıyor ya da pil hızlı mı bitiyor, yaz.
+- Yeni Vuruş rehberi: ana ekranda üstteki Vuruşlar düğmesinden, Ayarlar'dan ya da duraklat ekranından açılır. Her vuruşun tek başparmakla nasıl yapıldığı küçük bir çizimle gösterilir, servis, file oyunu ve mükemmel vuruşun nasıl geldiği yazar. Anlaşılır mı, eksik vuruş var mı, yaz.
+- Kaydırırken parmağının yolu ekranda noktalarla görünür. Oyun hareketi tanıdığı an iz vuruşun rengine döner: topspin turuncu, sert kırmızı, slice camgöbeği, drop lila, lob sarı, dokunma beyaz. Hangi hareketin hangi vuruşu verdiğini görmek, aynı vuruşu tekrar etmeye yardım ediyor mu.
+- Slice servis geldi: ilk serviste belirgin yana kaydırırsan top biraz yavaş ama yana kıvrılarak gider ve sekince rakibi kortun dışına çeker. İkinci servis önceki gibi kick. Kesici adlı rakip de bazen slice servis atar.
+- Her servisten sonra türü ve hızı yazar (Düz servis, Kick servis ya da Slice servis ve km/sa). Rakibin servisinde altında Rakip yazar.
+- Çizgiye yakın düşen toplarda karar yazılır: dışarıda kalan topta Aut ve kaç santim dışarıda olduğu, çizgiyi sıyıran topta Çizgide. Kaçan topu ne kadar düzeltmen gerektiğini anlıyor musun.
+- Üst üste mükemmel vuruşta Mükemmel ×2, ×3 diye seri sayılır. Mükemmel olmayan bir vuruşta seri sıfırlanır.
+- Skor tablosunun altında kritik puan yazar: Break puanı, Set puanı, Maç puanı (kimin olduğuyla), Beraberlik, Altın puan, Tie-break. Doğru anlarda çıkıyor mu.
+- Maçta yeri gelince bir kez koç ipucu çıkar: ilk erken ya da geç vuruşta mükemmel zamanlama, rakip lob atınca smaç, rakip fileye çıkınca lob, uzun rallide drop, servisini birkaç kez düz atınca slice servis. Ayarlar'daki Koç ipuçları satırından yeniden gösterebilirsin.
+- Oyuncular artık başlarıyla topu izliyor: servis atışında yukarı, rallide topa bakıyor. Doğal görünüyor mu, baş garip dönüyor mu, bak.
 - Rakip artık oyununu okuyor: hep aynı vuruşu aynı yere atarsan birkaç topta alışır, daha az hata yapar ve ekranda Rakip oyununu okudu yazar. Yönü ve vuruş türünü değiştirdikçe yeniden zorlanır.
 - Kazanan vuruş artık mümkün: rakibi bir köşeye koşturursan yerine geç döner, boş kalan tarafa vurduğun top çoğu zaman sayı olur. Aynı kural sana da geçerli: köşeye koşturulursan merkeze geç dönersin. Rakibi koşturup boş tarafa oynamak işe yarıyor mu, sayılar daha az rakip hatasıyla mı bitiyor, yaz.
 - Menüler oyun diline geçti: renkli düğmeler artık kalın ve basınca içeri çöküyor; alt sekme çubuğu yüzen bir hap, seçili sekme sarı dairede. Ana ekranda Sen ve rakip karşı karşıya, aradaki tur yolu (çeyrek, yarı, final kupası) daireler halinde, altta büyük OYNA. Maç sonunda büyük GALİBİYET ya da MAĞLUBİYET yazısı, skor iki oyuncunun arasında; BİR MAÇ DAHA sıradaki maçı hemen başlatır, Ana menü seni menüye götürür. Menüler oyun gibi hissettiriyor mu, yazılar okunuyor mu, bir şey üst üste biniyor mu.

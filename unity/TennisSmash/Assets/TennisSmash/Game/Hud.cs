@@ -32,6 +32,7 @@ namespace TennisSmash.Game
             var s = Screen.safeArea; float k = Pt(44), pay = Pt(6), sag = s.xMax - Pt(12), ust = s.yMax - Pt(12);
             return ekran.x >= sag - k - pay && ekran.x <= sag + pay && ekran.y >= ust - k - pay && ekran.y <= ust + pay;
         }
+        Label baskiYazi; int cBaski = -1;
         Label servisYazi, neden, bitisBaslik, bitisSkor, bitisIpucu, ralliYazi; int cRalli = -1;
         Rect sonGuvenli; int sonW, sonH;
         // Değişim anahtarı (önbellek)
@@ -83,6 +84,7 @@ namespace TennisSmash.Game
                 tablo.Add(sat);
             }
             servisYazi = Yazi(17); servisYazi.style.marginTop = Pt(4); tablo.Add(servisYazi);
+            baskiYazi = Yazi(17, FontStyle.Bold); baskiYazi.style.marginTop = Pt(4); baskiYazi.style.display = DisplayStyle.None; tablo.Add(baskiYazi);
             kok.Add(tablo);
 
             neden = Yazi(22, FontStyle.Bold); neden.style.alignSelf = Align.Center; neden.style.marginTop = Pt(24);
@@ -137,10 +139,48 @@ namespace TennisSmash.Game
         string rakipAd = "Rakip", servisRakip = "Servis: Rakip", servisRakip2 = "Servis: Rakip · 2. servis", duyuru; Label rakipYazi;
         public void Rakip(string ad)
         {
-            rakipAd = ad; servisRakip = "Servis: " + ad; servisRakip2 = servisRakip + " · 2. servis"; cDurum = -1;
+            rakipAd = ad; servisRakip = "Servis: " + ad; servisRakip2 = servisRakip + " · 2. servis"; cDurum = -1; BaskiDizgeleri(); cBaski = -1;
             if (rakipYazi != null) rakipYazi.text = ad;
         }
         public void Duyuru(string s) { duyuru = s; }
+
+        // Baskı rozeti (2026-12-13): skor tablosunun altında o puanın anlamı: Break / Set / Maç puanı (kimin), Altın puan,
+        // Beraberlik, Tie-break. Oyuncu kritik puanı skoru çözmeden görür. Bayraklar Skor.*NoktaMaske'den (Core), Hud hesaplamaz;
+        // dizgeler rakip değişince bir kez kurulur. Renk tek işaret değil: kimin puanı yazıyla da söylenir.
+        static readonly string[] BASKI_TUR = { "", "Beraberlik", "Tie-break", "Altın puan", "Break puanı", "Set puanı", "Maç puanı" };
+        string[] baskiAd;
+        void BaskiDizgeleri()
+        {
+            baskiAd = new string[BASKI_TUR.Length * 3];
+            for (int k = 0; k < BASKI_TUR.Length; k++) { baskiAd[k * 3] = BASKI_TUR[k]; baskiAd[k * 3 + 1] = BASKI_TUR[k] + " · Sen"; baskiAd[k * 3 + 2] = BASKI_TUR[k] + " · " + rakipAd; }
+        }
+        // kod = tür·3 + (0 ortak, 1 ben, 2 rakip); 0 = rozet yok.
+        static int BaskiKod(Skor sk, int sv)
+        {
+            if (sk.MacBitti) return 0;
+            int m = sk.MacNoktaMaske, se = sk.SetNoktaMaske, o = sk.OyunNoktaMaske, r = 1 - sv;
+            if (m != 0) return 6 * 3 + Kim(m);
+            if (se != 0) return 5 * 3 + Kim(se);
+            if (!sk.TieBreakMi && (o & (1 << r)) != 0 && (o & (1 << sv)) == 0) return 4 * 3 + 1 + r;
+            if (!sk.TieBreakMi && o == 3) return 3 * 3;   // 40-40 altın puan: oyunu ikisi de bu puanla alır
+            if (sk.TieBreakMi) return 2 * 3;
+            if (sk.PuanHam(0) >= 3 && sk.PuanHam(0) == sk.PuanHam(1)) return 1 * 3;
+            return 0;
+        }
+        static int Kim(int maske) { return maske == 1 ? 1 : maske == 2 ? 2 : 0; }
+
+        // Koç ipuçları (2026-12-13, yasin: "muhteşem vuruşu nasıl yapacağını bilebilmeli oyuncu"): her ipucu oyunda yeri gelince
+        // (His tetikler: ilk Erken/Geç, rakibin ilk lobu, fileye çıkışı ...) yalnız bir kez, kalıcı bayrakla (PlayerPrefs ts_koc).
+        // Başka duyuru açıkken gösterilmez ve false döner: koşul tekrar oluşunca yeniden denenir. Dizgeler çağıranın sabitleri.
+        const string K_KOC = "ts_koc"; static int kocBayrak = -1;
+        public bool Koc(int bit, string yazi)
+        {
+            if (kocBayrak < 0) kocBayrak = PlayerPrefs.GetInt(K_KOC, 0);
+            if ((kocBayrak & (1 << bit)) != 0) return true;
+            if (!kuruldu || duyuru != null || nedenT > 0f) return false;
+            kocBayrak |= 1 << bit; PlayerPrefs.SetInt(K_KOC, kocBayrak); PlayerPrefs.Save(); duyuru = yazi; return true;
+        }
+        public static void KocSifirla() { kocBayrak = 0; PlayerPrefs.SetInt(K_KOC, 0); PlayerPrefs.Save(); }
         const int OKUMA_UYAR = 3; const string OKUMA_YAZI = "Rakip oyununu okudu. Yönü ya da vuruşu değiştir."; int sonOkuma;
         // Menü açıkken HUD gizlenir (2026-12-10): belge kapatılmaz (kök yeniden kurulurdu), yalnız görünürlük.
         public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
@@ -164,6 +204,13 @@ namespace TennisSmash.Game
                 servisYazi.text = sk.MacBitti ? "" : M.IkinciServis ? (sv == 0 ? "Servis: Sen · 2. servis" : servisRakip2) : (sv == 0 ? "Servis: Sen" : servisRakip);
                 bitis.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
                 if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = kazandim ? "Maçı kazandın" : "Maçı kaybettin"; bitisSkor.text = S(g0) + " – " + S(g1); }
+            }
+            int bk = bitti ? 0 : BaskiKod(sk, sv);
+            if (bk != cBaski)
+            {
+                cBaski = bk; if (baskiAd == null) BaskiDizgeleri();
+                baskiYazi.style.display = bk > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                if (bk > 0) { baskiYazi.text = baskiAd[bk]; int kim = bk % 3; baskiYazi.style.color = kim == 1 ? Kit.Hex("#d9f03a") : kim == 2 ? Kit.Hex("#ff9a8a") : Color.white; }
             }
             int gc = M.GucHazir ? 100 : (int)(M.guc01 * 50f);
             if (gc != cGuc)

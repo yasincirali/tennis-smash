@@ -79,12 +79,15 @@ namespace TennisSmash.Game
         public void Isle(Match M)
         {
             M.hitStopKapali = hareketAzalt;   // donma ve ek ağır çekim Core'da; Hareketi Azalt'ta kapalı
+            if (hud != null && M.faz == Faz.Ralli && M.ralli >= KOC_RALLI) hud.Koc(4, KOC_DROP);
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i]; bool ben = e.taraf == 0; var p = Kit.W(e.x, e.y, e.z);
+                if (hud != null) Koc(e, ben);
                 switch (e.tip)
                 {
                     case Ev.Vurus:
+                        if (ben && !e.mukemmel) muSeri = 0;   // seri yalnız mükemmel olmayan kendi vuruşumda biter (sayı arası sürer)
                         VurusCal(e, ben, p);
                         // Erken / Geç (2026-12-10, yasin: "tam ne zaman vurmalıyım oyuncu bunu anlayabilmeli"): zamanlama cezası
                         // başladığında (|fark| > ZAMAN_KOTU) yön yazıyla söylenir; oyuncu bir sonraki vuruşta neyi düzelteceğini bilir.
@@ -92,7 +95,7 @@ namespace TennisSmash.Game
                         // Zayıf vuruşun nedeni (2026-12-13): zamanlama iyiyse kalitenin baskın cezası (Uzandın, Koşarken, Zorlandın...).
                         else if (ben && e.neden != null) Etiket(e.vurus, false, e.neden);
                         break;
-                    case Ev.Servis: Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
+                    case Ev.Servis: ServisRadar(e, ben); Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
                     case Ev.Sekme: Sekme(e); break;
                     case Ev.File: Cal(cFile, .9f, 1f); titresim.Titret(Tit.Orta); if (kort != null) kort.Salla(hareketAzalt ? .25f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
                     case Ev.Bant: Cal(cBant, .8f, 1f); titresim.Titret(Tit.Hafif); if (kort != null) kort.Salla(hareketAzalt ? .1f : .4f); Halka(p, Kit.Hex("#fff2a0"), .5f, .25f); break;
@@ -103,7 +106,13 @@ namespace TennisSmash.Game
                     case Ev.Yetisemedi: Cal(cKacti, .6f, 1f); titresim.Titret(Tit.Hafif); Halka(p, new Color(.8f, .8f, .8f), .8f, .4f); break;
                     case Ev.Ace: Cal(cAce, .9f, 1f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ffd84a"), 1.4f, .5f); Sars(.12f); break;
                     case Ev.Mukemmel:
-                        if (ben) { Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL); Etiket(e.vurus, true); }
+                        if (ben)
+                        {
+                            Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL);
+                            muSeri = Mathf.Min(muSeri + 1, MUK_SERI.Length - 1);
+                            // Mükemmel servis: radar yazısı (tür + hız) kalır, altına yalnız "Mükemmel" gelir.
+                            if (e.vurus == Core.Vurus.Servis) EtiketNot(MUK_SERI[muSeri], MUK_RENK); else Etiket(e.vurus, true);
+                        }
                         else Halka(p, Kit.Hex("#ffd84a"), .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
                     case Ev.Atis: Cal(cSavur, ben ? .22f : .1f, 1.35f); if (ben) titresim.Titret(Tit.Hafif); break;   // top atışı: kısa hava sesi + hafif darbe (görsel: top yükselir, halka)
@@ -140,18 +149,81 @@ namespace TennisSmash.Game
             Cal(c, .3f + .6f * g, .92f + .16f * g);
             titresim.Titret(Tit.Hafif);
             if (kort != null) kort.Sekme(e.x, e.y, e.vx, e.vy, e.hiz);
+            // Çizgi kararı (2026-12-13, yasin: "muhteşem vuruşu nasıl yapacağını bilebilmeli oyuncu"): ilk sekme çizgiye
+            // CIZGI_YAKIN'dan yakınsa ne kadar içeride / dışarıda olduğu söylenir. Kaçan topu oyuncu "biraz kısalt" diye okur.
+            // Değer Core'dan (GameEvent.cizgi, Court.SahaPayi/KarePayi), His hesaplamaz. Dizgeler önceden üretilmiş: ayırma yok.
+            if (!float.IsNaN(e.cizgi) && e.cizgi > -CIZGI_YAKIN && e.cizgi < CIZGI_ICERI)
+            {
+                int cm = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(e.cizgi) * 100f), 1, CIZGI_CM.Length - 1);
+                if (e.cizgi < 0f) EtiketYaz("Aut", CIZGI_CM[cm], CIZGI_RENK); else EtiketYaz("Çizgide", "İçeride", MUK_RENK);
+            }
+        }
+
+        // Koç ipuçları (2026-12-13): yeri geldiği ilk anda, her biri bir kez (Hud.Koc kalıcı bayrakla tutar). Metin vuruşun
+        // gerçek kuralından (VurusTablo.Hareket / Sec, Match zamanlama ve kalite), oyuncu ne yapacağını tek cümlede okur.
+        const int KOC_RALLI = 6, KOC_SERVIS = 3; int benServis;
+        const string KOC_ZAMAN = "Mükemmel vuruş: halka topa kapandığı an parmağını kaldır. Erken yazarsa bekle, Geç yazarsa daha önce kaydır.";
+        const string KOC_SMAC = "Yüksek top geliyor: düşmeden hızlı kaydır, smaç vurursun.";
+        const string KOC_LOB = "Rakip filede: yukarı uzun ve yavaş kaydır, lob başının üstünden geçer.";
+        const string KOC_SLICE = "Servisi yana kaydırırsan slice servis olur: top sekince kortun dışına kaçar.";
+        const string KOC_DROP = "Kısa ve yavaş kaydır: drop filenin dibine düşer, arkadaki rakip yetişemez.";
+        const string KOC_KALITE = "Topun yanına erken git: koşarken ya da uzanarak vurulan top zayıf gider ve mükemmel olmaz.";
+        void Koc(GameEvent e, bool ben)
+        {
+            switch (e.tip)
+            {
+                case Ev.Vurus:
+                    if (ben && !e.mukemmel && !float.IsNaN(e.zamanlama) && Mathf.Abs(e.zamanlama) > Match.ZAMAN_KOTU) hud.Koc(0, KOC_ZAMAN);
+                    else if (ben && e.neden != null) hud.Koc(5, KOC_KALITE);
+                    else if (!ben && e.vurus == Core.Vurus.Lob) hud.Koc(1, KOC_SMAC);
+                    break;
+                case Ev.FileCikis: if (!ben) hud.Koc(2, KOC_LOB); break;
+                case Ev.Servis: if (ben && e.servisK == 0 && ++benServis >= KOC_SERVIS) hud.Koc(3, KOC_SLICE); break;
+            }
+        }
+
+        // Servis radarı (2026-12-13): servis türü ve hızı ("Slice servis · 178 km/sa"). Oyuncu kick / slice / düz servisi
+        // ayırdığını ve hızını görür. Tür GameEvent.servisK'den (Core), hız e.hiz (m/s) × 3,6. Dizgeler ilk kullanımda bir kez
+        // kurulur ve saklanır (aynı tür ve hız yeniden yazılmaz; kare başına ayırma yok).
+        void ServisRadar(GameEvent e, bool ben)
+        {
+            int k = Mathf.Clamp(e.servisK, 0, 2), kmh = Mathf.Clamp(Mathf.RoundToInt(e.hiz * 3.6f), 0, RADAR_MAX);
+            var s = radar[k, kmh]; if (s == null) { s = SERVIS_AD[k] + " · " + kmh + " km/sa"; radar[k, kmh] = s; }
+            EtiketYaz(s, ben ? null : "Rakip", NOT_RENK);
         }
 
         void Flas(float guc) { flasGuc = Mathf.Max(flasGuc * (flasT / FLAS_SURE), hareketAzalt ? Mathf.Min(guc, FLAS_AZALT) : guc); flasT = FLAS_SURE; }
 
         // Tür etiketi (yalnız benim vuruşum, güvenli hariç). Metinler sabit dizgeler (VurusTablo.Ad): ayırma yok.
-        static readonly Color MUK_RENK = new Color(1f, .847f, .29f), NOT_RENK = new Color(.96f, .945f, .906f);
+        static readonly Color MUK_RENK = new Color(1f, .847f, .29f), NOT_RENK = new Color(.96f, .945f, .906f), CIZGI_RENK = new Color(1f, .55f, .48f);
+        public const float CIZGI_YAKIN = .30f, CIZGI_ICERI = .04f; const int RADAR_MAX = 260;
+        static readonly string[] CIZGI_CM = CizgiDizge(), MUK_SERI = SeriDizge(), SERVIS_AD = { "Düz servis", "Kick servis", "Slice servis" };
+        static string[] CizgiDizge() { var a = new string[31]; for (int i = 1; i < a.Length; i++) a[i] = i + " cm dışarıda"; return a; }
+        // Mükemmel serisi (2026-12-13): üst üste mükemmel vuruşlar "Mükemmel ×3" olur; oyuncu tutarlılığını sayıyla görür.
+        static string[] SeriDizge() { var a = new string[21]; a[0] = a[1] = "Mükemmel"; for (int i = 2; i < a.Length; i++) a[i] = "Mükemmel ×" + i; return a; }
+        readonly string[,] radar = new string[3, RADAR_MAX + 1]; int muSeri;
+        public int MukemmelSeri { get { return muSeri; } }
         void Etiket(Core.Vurus v, bool muk, string not = null)
         {
             if (v == Core.Vurus.Guvenli && !muk && not == null) return;
             if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
-            etiketAd.text = VurusTablo.Ad(v); etiketMuk.text = muk ? "Mükemmel" : not; etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
+            etiketAd.text = VurusTablo.Ad(v); etiketMuk.text = muk ? MUK_SERI[muSeri] : not; etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
             etiketMuk.style.display = muk || not != null ? DisplayStyle.Flex : DisplayStyle.None;
+            etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
+        }
+        // Serbest etiket: üst satır ve alt not doğrudan (çizgi kararı, servis radarı). Dizgeler çağıranın sabitlerinden.
+        void EtiketYaz(string ad, string not, Color notRenk)
+        {
+            if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
+            etiketAd.text = ad; etiketMuk.text = not; etiketMuk.style.color = notRenk;
+            etiketMuk.style.display = not != null ? DisplayStyle.Flex : DisplayStyle.None;
+            etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
+        }
+        // Yalnız alt notu değiştirir (üst satır aynı karede yazılmış olanda kalır).
+        void EtiketNot(string not, Color renk)
+        {
+            if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
+            etiketMuk.text = not; etiketMuk.style.color = renk; etiketMuk.style.display = DisplayStyle.Flex;
             etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
         }
         void EtiketKur()

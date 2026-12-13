@@ -38,6 +38,11 @@ namespace TennisSmash.Game
         public SwipeInput Son;   // Birakti true iken geçerli
         public Vector2 BasisEkran { get; private set; }   // son basışın ekran pikseli (y yukarı): HUD düğmesi sınaması
 
+        // Parmak izi okuma (2026-12-13, IzView): basıştan beri örnekler (en çok N), pt ve y aşağı. Ayırma yok.
+        public int IzSayisi { get { return say; } }
+        public Vector2 IzNokta(int k) { var p = iz[(bas + Mathf.Clamp(k, 0, Mathf.Max(0, say - 1))) % N]; return new Vector2(p.x, p.y); }
+        public bool Basili { get { return basili; } }
+
         // Piksel → pt (Hud.Pt'nin tersi).
         static float PtK { get { float d = Screen.dpi; return d > 1f ? 163f / d : 852f / Mathf.Max(1, Screen.height); } }
         static Vector2 PtPos(Vector2 s) { float k = PtK; return new Vector2(s.x * k, (Screen.height - s.y) * k); }
