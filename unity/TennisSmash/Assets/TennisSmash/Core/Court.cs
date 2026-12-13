@@ -1,4 +1,4 @@
-// Tenis kortu, zemin türleri, canlı adım (Adim), tahmin (Simulate) ve nişan (Aim).
+﻿// Tenis kortu, zemin türleri, canlı adım (Adim), tahmin (Simulate) ve nişan (Aim).
 // Neden saf C# (UnityEngine yok, 2026-12-08): Birdie Smash Core ile aynı karar; kural ve fizik Unity'siz mono ile
 // derlenip tool/unity_test/FizikOlc.cs ile gerçek tenis sayılarına karşı ölçülür. Koordinatlar Birdie ile aynı:
 // x kort eni (0..CW), y kort boyu (0 = rakibin arka çizgisi, L = benim arka çizgim, NET = L/2), z yukarı.
@@ -54,6 +54,23 @@ namespace TennisSmash.Core
             if (serverNear) { if (y < NET - SERVIS - CIZGI || y > NET) return false; }
             else { if (y < NET || y > NET + SERVIS + CIZGI) return false; }
             return sagYari ? (x >= MID - CIZGI && x <= CW + CIZGI) : (x >= -CIZGI && x <= MID + CIZGI);
+        }
+
+        // Çizgi payı (2026-12-13, çizgi kararı): sekme noktasının en yakın geçerli çizgiye işaretli uzaklığı (m). + içeride, − dışarıda.
+        // Out/InServiceBox ile aynı kural (çizgiye değen top içeri: CIZGI payı dahil), böylece işaret karar ile hep aynıdır.
+        // Fileye bakan kenar sayılmaz (orada top karşılayanın sahasına düşmüştür, çizgi kararı değil). Görünüm (His) yakın
+        // kararı yazar: "Aut · 4 cm", "Çizgide". Karar değil yalnız bilgi; kurallar Out ve InServiceBox'ta kalır.
+        public static float SahaPayi(float x, float y, bool vuranYakin)
+        {
+            float yan = Math.Min(x + CIZGI, CW + CIZGI - x), dip = vuranYakin ? y + CIZGI : L + CIZGI - y;
+            return Math.Min(yan, dip);
+        }
+        public static float KarePayi(float x, float y, bool serverNear, bool deuce)
+        {
+            bool sagYari = serverNear ? !deuce : deuce;
+            float a = sagYari ? x - (MID - CIZGI) : x + CIZGI, c = sagYari ? CW + CIZGI - x : MID + CIZGI - x;
+            float d = serverNear ? y - (NET - SERVIS - CIZGI) : NET + SERVIS + CIZGI - y;
+            return Math.Min(Math.Min(a, c), d);
         }
 
         // File teması (2026-12-08). pay = top ALT yüzeyinin bant üstünden yüksekliği (merkez − NetLimit − R); pay ≥ 0
