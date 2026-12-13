@@ -327,7 +327,9 @@ namespace TennisSmash.Game
             var a = taraf == 0 ? M.me : M.op; float dt = dtGercek * M.zamanK;
             var vW = new Vector3(a.vx, 0, -a.vy); float sur = vW.magnitude;
             string k = a.klip ?? "";
-            bool bekliyor = M.faz == Faz.Servis && M.Servisci == taraf;
+            // Servis yerine yürürken servis duruşu oynamaz (2026-12-13, yasin: servis animasyonu doğal konumdan başlamalı): yürüyüş
+            // ayak işiyle akar, servis duruşu oyuncu yerine varıp durunca başlar.
+            bool bekliyor = M.faz == Faz.Servis && M.Servisci == taraf && (M.ServisHazir || sur < .35f);
             AyakIsi(a, dt);
             if (dt > 0f) { zaman += dt; if (zaman > 1000f) zaman -= 1000f; }
             AnimationState st = null; float t = 0f; bool hazirlik = false;

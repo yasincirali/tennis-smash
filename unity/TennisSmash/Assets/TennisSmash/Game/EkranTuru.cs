@@ -158,6 +158,7 @@ namespace TennisSmash.Game
             }
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
+            rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
             rap.AppendLine("ekran " + Screen.width + "x" + Screen.height + " dpi " + Screen.dpi + " guvenli " + Screen.safeArea);
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             Debug.Log("EkranTuru bitti: " + kare + " kare");
@@ -165,8 +166,17 @@ namespace TennisSmash.Game
         }
 
         int yakin = -1; Camera kam; Quaternion rot0; float fov0;
+        // Ekranda tutma ölçümü (2026-12-13): ralli karelerinde top ya da bir oyuncu (ayak/baş) görüş alanı dışında mı.
+        int ralliKare, disKare; float takipYanMax, takipFovMax;
+        bool Disari(Camera c, Vector3 p) { var v = c.WorldToViewportPoint(root.transform.TransformPoint(p)); return v.z > 0f && (v.x < 0f || v.x > 1f || v.y < 0f || v.y > 1f); }
         void LateUpdate()
         {
+            if (root != null && yakin < 0 && root.Cam != null && root.Mac != null && root.Mac.faz == Faz.Ralli && root.Kam != null)
+            {
+                var M = root.Mac; var c = root.Cam; ralliKare++;
+                if (Disari(c, Kit.W(M.gbx, M.gby, M.gbz)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 0f)) || Disari(c, Kit.W(M.me.gx, M.me.gy, 1.85f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 0f)) || Disari(c, Kit.W(M.op.gx, M.op.gy, 1.85f))) disKare++;
+                takipYanMax = Mathf.Max(takipYanMax, Mathf.Abs(root.Kam.TakipYan)); takipFovMax = Mathf.Max(takipFovMax, root.Kam.TakipFov);
+            }
             if (yakin < 0 || root == null) return;
             if (kam == null) { kam = FindFirstObjectByType<Camera>(); if (kam == null) return; rot0 = kam.transform.localRotation; fov0 = kam.fieldOfView; }
             var a = yakin == 0 ? root.Mac.me : root.Mac.op; Vector3 p = Kit.W(a.x, a.y, 0f); float yon = yakin == 0 ? 1f : -1f;

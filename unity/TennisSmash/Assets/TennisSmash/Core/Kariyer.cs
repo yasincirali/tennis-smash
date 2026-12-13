@@ -29,7 +29,7 @@ namespace TennisSmash.Core
         public const int TUR_N = 3;
         public static readonly string[] TUR_AD = { "Çeyrek final", "Yarı final", "Final" };
         // Güç adımı başına: hata çarpanı (küçük = daha az hata), ayak hızı, tepki. BotMac "Kariyer" bölümü ölçer.
-        public const float GUC_HATA = .03f, GUC_HIZ = .12f, GUC_TEPKI = .008f;
+        public const float GUC_HATA = .07f, GUC_HIZ = .18f, GUC_TEPKI = .01f;
         // Tur galibiyeti ek Top'u (maç ödülünün üstüne): turnuva güçlendikçe artar.
         public static int TurTop(int t) { return 15 + 10 * t; }
 
