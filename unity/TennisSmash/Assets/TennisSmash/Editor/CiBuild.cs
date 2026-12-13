@@ -72,6 +72,33 @@ namespace TennisSmash.EditorTools
             }
         }
 
+        // ML-Agents eğitim oyuncusu (2026-12-13): yalnız .github/workflows/ml-egitim.yml çağırır; o iş paketi manifest'e ekler.
+        // TS_ML yalnız bu derlemede tanımlı (extraScriptingDefines): Game/ML/TenisAjan.cs mağaza derlemesine girmez.
+        public static void LinuxEgitim()
+        {
+            try
+            {
+                string path = Arg("-customBuildPath") ?? "build/StandaloneLinux64/TennisSmash";
+                DemoKurulum.Kur();
+                PlayerSettings.productName = UrunAdi; PlayerSettings.companyName = Sirket;
+#pragma warning disable 618
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Standalone, ScriptingImplementation.Mono2x);
+#pragma warning restore 618
+                PlayerSettings.runInBackground = true;
+                var opt = new BuildPlayerOptions
+                {
+                    scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                    locationPathName = path, target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone,
+                    options = BuildOptions.None, extraScriptingDefines = new[] { "TS_ML" }
+                };
+                var rep = BuildPipeline.BuildPlayer(opt);
+                if (rep.summary.result != BuildResult.Succeeded) throw new Exception("BuildPlayer: " + rep.summary.result + ", hata " + rep.summary.totalErrors);
+                Debug.Log(UrunAdi + " ML eğitim oyuncusu: " + path);
+                EditorApplication.Exit(0);
+            }
+            catch (Exception e) { Debug.LogError(UrunAdi + " ML eğitim build kırıldı: " + e); EditorApplication.Exit(1); }
+        }
+
         // Ekran görüntüsü / duman testi oyuncusu (Birdie unity-ekran.yml yolu): Mono, pencereli, arka planda koşar. Mağazaya gitmez.
         public static void Linux()
         {

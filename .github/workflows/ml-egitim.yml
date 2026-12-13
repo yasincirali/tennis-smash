@@ -1,0 +1,128 @@
+name: ML-Agents — tenis eğitimi
+
+# Unity ML-Agents ile rakip/oyun testi ajanı eğitimi (2026-12-13, yasin: "ml-agents'ı ekleyelim ve rapor çıkarttıralım").
+# Elle (workflow_dispatch) ya da ml/** dalına push ile tetiklenir; mağazaya ve TestFlight'a dokunmaz. Paket ana manifest'te DEĞİL: bu iş com.unity.ml-agents'ı
+# (Python eğiticisiyle aynı commit'e sabit) geçici olarak ekler, CiBuild.LinuxEgitim TS_ML ile derler, oyuncuyu görüntüsüz
+# (-batchmode -nographics -tsegitim N) mlagents-learn'e bağlar. Sonuç (onnx model + özet) ml-sonuc dalına r<run>/ olarak yazılır.
+# Neden sabit commit: paket 4.1.0 ile Python mlagents 1.2.0.dev0 aynı depoda birlikte sürümlenir; iletişim protokolü eşleşmeli.
+
+on:
+  push:
+    branches: ['ml/**']      # dal adıyla başlatma: workflow_dispatch dosyanın main'de olmasını ister
+  workflow_dispatch:
+    inputs:
+      adim:
+        description: "max_steps (karar sayısı)"
+        default: "300000"
+      ortam:
+        description: "aynı oyuncuda paralel maç sayısı"
+        default: "16"
+      kip:
+        description: "0 Yardımlı, 1 Yarı yardımlı, 2 Pro"
+        default: "1"
+
+concurrency:
+  group: ml-egitim
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  MLA_SHA: 4649106d09088a6135397e0f8ed7015ec600834a
+
+jobs:
+  egit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk aç
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+
+      - name: ML-Agents paketini geçici ekle
+        run: |
+          M=unity/TennisSmash/Packages/manifest.json
+          jq --arg u "https://github.com/Unity-Technologies/ml-agents.git?path=com.unity.ml-agents#${MLA_SHA}" '.dependencies["com.unity.ml-agents"]=$u' "$M" > /tmp/m.json && mv /tmp/m.json "$M"
+          cat "$M"
+
+      - name: Unity Library önbelleği (geri yükle)
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-ml-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+          restore-keys: |
+            unity-library-linux-ml-v1-
+            unity-library-linux-v1-
+
+      - name: Unity Linux eğitim oyuncusu
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.LinuxEgitim
+          buildName: TennisSmash
+          versioning: None
+
+      - name: Unity Library önbelleği (kaydet)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-ml-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+
+      # Python 3.10.12 (mlagents üst sınırı) runner imajında yok (2026-12-13, Ubuntu 26.04: setup-python "not found");
+      # uv bağımsız Python derlemesini indirir.
+      - name: mlagents (Python eğitici, aynı commit)
+        run: |
+          pip install -q uv
+          uv venv -q -p 3.10.12 /tmp/v && . /tmp/v/bin/activate
+          uv pip install -q torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          git clone -q https://github.com/Unity-Technologies/ml-agents.git /tmp/mla && git -C /tmp/mla checkout -q "$MLA_SHA"
+          uv pip install -q /tmp/mla/ml-agents-envs /tmp/mla/ml-agents
+          mlagents-learn --help > /dev/null && echo "mlagents hazır"
+          echo "/tmp/v/bin" >> "$GITHUB_PATH"
+
+      - name: Eğit
+        run: |
+          sudo chmod -R a+rwX build
+          EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
+          sed -i "s/max_steps: .*/max_steps: ${{ inputs.adim || '300000' }}/" ml/tenis_ppo.yaml
+          # 2026-12-13 r2: --no-graphics (-batchmode -nographics) ile oyuncu iletişim kurduktan hemen sonra SIGSEGV verdi (sahnedeki
+          # kamera/UI Toolkit grafik aygıtı ister). Ekran turundaki gibi xvfb + yazılım GL altında, pencere küçük, -batchmode yok.
+          sudo apt-get update -qq || true; sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 290m xvfb-run -a -s "-screen 0 320x240x24" mlagents-learn ml/tenis_ppo.yaml --env="$EXE" --run-id=tenis --results-dir=results --force \
+            --env-args -screen-width 320 -screen-height 240 -screen-fullscreen 0 -force-glcore -tsegitim ${{ inputs.ortam || '16' }} -tskip ${{ inputs.kip || '1' }} || echo "mlagents çıkış kodu $?"
+          ls -R results | head -50
+          grep -h "ML bölüm\|ML eğitim\|Exception" results/tenis/run_logs/Player-0.log | tail -40 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ml-tenis
+          path: results
+          retention-days: 14
+
+      # Bulut oturumu artifact indiremiyor, dalı okuyabiliyor: ml-sonuc/r<run>/
+      - name: ml-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "tennis-ml"; git config user.email "ml@users.noreply.github.com"
+          W="$RUNNER_TEMP/sonuc"
+          if git fetch origin ml-sonuc; then git worktree add -B ml-sonuc "$W" origin/ml-sonuc
+          else git worktree add --detach "$W" && (cd "$W" && git checkout --orphan ml-sonuc && git rm -rfq . ); fi
+          D="r${{ github.run_number }}"; mkdir -p "$W/$D"
+          cp results/tenis/*.onnx "$W/$D/" 2>/dev/null || true
+          cp results/tenis/run_logs/timers.json results/tenis/run_logs/training_status.json "$W/$D/" 2>/dev/null || true
+          grep -h "ML bölüm\|ML eğitim\|Exception\|Error" results/tenis/run_logs/Player-0.log > "$W/$D/oyuncu_ozet.txt" 2>/dev/null || true
+          tail -300 results/tenis/run_logs/Player-0.log > "$W/$D/oyuncu_son.txt" 2>/dev/null || true
+          echo "${{ github.sha }} adim=${{ inputs.adim || '300000' }} ortam=${{ inputs.ortam || '16' }}" > "$W/$D/sha.txt"
+          cd "$W" && git add "$D" && git commit -qm "ml $D (${{ github.sha }})"
+          for i in 1 2 3 4 5; do git push -q origin ml-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ml-sonuc || true; done
