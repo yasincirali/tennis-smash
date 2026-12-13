@@ -154,6 +154,15 @@ namespace TennisSmash.Game
             if (rakipYazi != null) rakipYazi.text = ad;
         }
         public void Duyuru(string s) { duyuru = s; }
+        // Alt yazı boyu (2026-12-14, ekran turu r46): koç ipucu gibi uzun duyurular 22 pt kalın ve 330 pt genişlikte altı satıra
+        // çıkıp yakın kortu ve oyuncumu örtüyordu. Duyuru 17 pt (HIG alt sınırı), normal kalınlık, 360 pt genişlik: ~3-4 satır.
+        // Kısa sayı nedeni (Aut, Çizgide, Ace) 22 pt kalın kalır. Yalnız yazı değişince çağrılır (karede değil).
+        bool nedenUzun;
+        void NedenBoy(bool uzun)
+        {
+            if (uzun == nedenUzun) return; nedenUzun = uzun;
+            neden.style.fontSize = Pt(uzun ? 17f : 22f); neden.style.unityFontStyleAndWeight = uzun ? FontStyle.Normal : FontStyle.Bold; neden.style.maxWidth = Pt(uzun ? 360f : 330f);
+        }
 
         // Baskı rozeti (2026-12-13): skor tablosunun altında o puanın anlamı: Break / Set / Maç puanı (kimin), Altın puan,
         // Beraberlik, Tie-break. Oyuncu kritik puanı skoru çözmeden görür. Bayraklar Skor.*NoktaMaske'den (Core), Hud hesaplamaz;
@@ -241,11 +250,11 @@ namespace TennisSmash.Game
             }
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))
-            { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { neden.text = cNeden; nedenT = 1.2f; } }
+            { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { NedenBoy(false); neden.text = cNeden; nedenT = 1.2f; } }
             // Okuma uyarısı (2026-12-13, Match okuma): rakip aynı vuruşu aynı yere üçüncü kez okuyunca oyuncu nedenini görsün;
             // yoksa rakip "birden hatasız" olur ve kural gizli kalır. Sabit dizge, eşik geçişinde bir kez.
             int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
-            if (duyuru != null) { neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
+            if (duyuru != null) { NedenBoy(true); neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Time.unscaledDeltaTime;
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti ? DisplayStyle.Flex : DisplayStyle.None; }
             if (vurguT > 0f)
