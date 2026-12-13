@@ -181,10 +181,14 @@ namespace TennisSmash.EditorTools
         {
             if (!File.Exists(plist)) { Debug.LogWarning("Info.plist yok: " + plist); return; }
             var t = File.ReadAllText(plist);
-            if (t.Contains("ITSAppUsesNonExemptEncryption")) return;
             int i = t.LastIndexOf("</dict>", StringComparison.Ordinal);
             if (i < 0) return;
-            File.WriteAllText(plist, t.Substring(0, i) + "\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>\n" + t.Substring(i));
+            var ek = "";
+            if (!t.Contains("ITSAppUsesNonExemptEncryption")) ek += "\t<key>ITSAppUsesNonExemptEncryption</key>\n\t<false/>\n";
+            // iPhone'da 60 Hz üstü için gerekli (ProMotion); yoksa Unity'nin 120 hedefi iPhone'da 60'ta kalır.
+            if (!t.Contains("CADisableMinimumFrameDurationOnPhone")) ek += "\t<key>CADisableMinimumFrameDurationOnPhone</key>\n\t<true/>\n";
+            if (ek.Length == 0) return;
+            File.WriteAllText(plist, t.Substring(0, i) + ek + t.Substring(i));
         }
 
         static string Arg(string name)
