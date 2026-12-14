@@ -15,7 +15,7 @@ namespace TennisSmash.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
-        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; IzView iz; Acilis acilis;
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle;
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
@@ -83,7 +83,7 @@ namespace TennisSmash.Game
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform); top.cam = cam;
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
-            hud = Hud.Build(transform); iz = IzView.Build(transform);   // parmak izi: kaydırma yolu ve tanınan vuruşun rengi
+            hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
@@ -135,6 +135,33 @@ namespace TennisSmash.Game
             Destroy(kort.gameObject);
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             his.kort = kort; hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); hud.Duyuru(match.stil.ipucu); Hava();
+            MenuSahneUygula();   // menü açıkken kort yenilendiyse (kariyer seçimi, maç sonu) kulüp sahnesi yerinde kalsın
+        }
+
+        // Menü sahnesi (2026-12-14, yasin: menü Kort Kulübü diline geçince "Arka sahneyi de değiştir"): menü ekranları açıkken
+        // (ana ekran, Oyuncum, Dükkan, Ayarlar, Gelişim yolu, Dünya turu) oyuncu sıradaki maçın kortunda değil, çim kulüp
+        // kortunda durur; gök koyu orman yeşili (menü paletinin ORMAN rengi), ışık ikindi güneşi. Maç sahnesi değişmez: OYNA'ya
+        // basınca, duraklatma ve maç sonu panelinde (maçın üstüne açılan katman) maçın kendi kortu ve havası görünür.
+        // Neden ayrı kort ve SetActive: çim kort bir kez kurulur ve saklanır; menüye girip çıkarken yalnız iki nesne açılıp
+        // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten çimdeyse onun kortu kullanılır.
+        CourtView menuKort; bool menuSahne;
+        public void MenuSahnesi(bool acik) { if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
+        void MenuSahneUygula()
+        {
+            if (kort == null) return;
+            bool ayri = menuSahne && match.zemin.id != "grass";
+            if (ayri && menuKort == null) { Color a; menuKort = CourtView.Build(transform, Surface.Cim, out a); }
+            if (menuKort != null) menuKort.gameObject.SetActive(ayri);
+            kort.gameObject.SetActive(!ayri);
+            if (menuSahne) Kulup(); else Hava();
+        }
+        // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif
+        // yeşil (gölgeler çimle aynı tonda kalır). Zemin parlaklığı diğer kortların bandında: N·L ≈ .62 × 1,0 ≈ toprak .70, çim .64.
+        void Kulup()
+        {
+            gunes.color = new Color(1f, .88f, .70f); gunes.intensity = 1.0f; gunes.shadowStrength = .45f;
+            gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.70f, -.62f, -.36f));
+            RenderSettings.ambientLight = new Color(.26f, .31f, .28f); cam.backgroundColor = Kit.Hex("#0F3B29");
         }
 
         // Korta göre ışık (2026-12-10, yasin: "var olan tüm kortlar"; üçü de aynı gün batımında aynı yer gibi duruyordu).
@@ -204,7 +231,8 @@ namespace TennisSmash.Game
             else if (girdi.Basti && hud.DuraklatIcinde(girdi.BasisEkran)) durYut = true;   // duraklat düğmesi: bu dokunuş maça gitmez
             else if (girdi.Basti && match.faz != Faz.Bitti) match.OnTouchDown();
             if (durYut) { if (girdi.Birakti) { durYut = false; Duraklat(); men = menu.Acik; } }
-            else if (!perde && !men && girdi.Birakti && match.faz != Faz.Bitti) match.SwipeShot(girdi.Son);   // servis de buradan (Match.SwipeShot → SwipeServe)
+            onizle.Oku(match, girdi, !perde && !men && !durYut && match.faz != Faz.Bitti);   // vuruş işlenmeden önce (Match.Onizle planlı teması okur)
+            if (!durYut && !perde && !men && girdi.Birakti && match.faz != Faz.Bitti) match.SwipeShot(girdi.Son);   // servis de buradan (Match.SwipeShot → SwipeServe)
             // Maç bitti: ödül bir kez hesaplanır, yazılır ve panel açılır (disk işi burada; rallide değil).
             if (!perde && !men && match.faz == Faz.Bitti && !odulVerildi)
             {
@@ -216,13 +244,12 @@ namespace TennisSmash.Game
                 hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }
             if (men && durYut) durYut = false;
-            iz.Sync(girdi, match, !perde && !men && !durYut && !AcilisAcik && match.faz != Faz.Bitti);
             perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt);
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
-            hud.Sync(match);
+            hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
             // maç saati durur, olay işlenmez: kamera dt 0 ile taban/servis pozunda bekler.
             if (!(men && !menu.Katman)) kamera.Sync(match, perde ? 0f : dt, his.Sarsinti);

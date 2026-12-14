@@ -71,6 +71,7 @@ namespace TennisSmash.ML
             float dy = Mathf.Lerp(130f, -200f, (dik + 1f) * .5f);
             sw = new SwipeInput { dx = yon * 133f, dy = dy, speed = .35f + (hiz + 1f) * 1.3f, ms = 150 };
             sw.dist = Mathf.Max(40f, Mathf.Sqrt(sw.dx * sw.dx + dy * dy));
+            if (dik > .6f && hiz < -.3f) sw.bekle = 150f;   // 2026-12-15 vuruş standardı: lob = güçlü yukarı, yavaş, bırakmadan önce durak
             if (M.faz == Faz.Servis) { M.OnTouchDown(); sHedef = zam * SERVIS_YAYILIM; servisBekle = true; }
             else { zHedef = ZAMAN_ORTA + zam * ZAMAN_YAYILIM; vuracak = true; }
             bekle = Bekle.Yok;
