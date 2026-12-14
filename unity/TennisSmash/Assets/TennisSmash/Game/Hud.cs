@@ -24,7 +24,7 @@ namespace TennisSmash.Game
 
         UIDocument doc; VisualElement kok, tablo, bitis; bool kuruldu;
         readonly VisualElement[] nokta = new VisualElement[2]; readonly Label[] oyun = new Label[2], puan = new Label[2];
-        VisualElement dur, gucKutu, gucDolu; Label gucYazi; int cGuc = -1; static bool servisIpucu;
+        VisualElement dur, gucKutu, gucDolu; Label gucYazi; int cGuc = -1; static bool servisIpucu, ralliIpucu;
         // Duraklat düğmesinin dokunma alanı (ekran pikseli, y yukarı): düğme + 6 pt pay. GameRoot basışı bununla sınar.
         public bool DuraklatIcinde(Vector2 ekran)
         {
@@ -173,6 +173,8 @@ namespace TennisSmash.Game
             }
             // Servis ipucu: oturumda ilk kendi servisimde bir kez (atış yeni bir hareket; sonra tekrar etmez).
             if (!servisIpucu && M.faz == Faz.Servis && sv == 0 && M.ServisHazir && !bitti) { servisIpucu = true; duyuru = "Parmağını bas: top havalanır. Top tepedeyken kaydır."; }
+            // 2026-12-15 vuruş standardı: ilk kez top bana gelirken şekiller bir kez söylenir (önizleme parmak ekrandayken gösterir).
+            else if (!ralliIpucu && M.faz == Faz.Ralli && M.gelenTaraf == 0 && !bitti && duyuru == null) { ralliIpucu = true; duyuru = "Yukarı kaydır: topspin, hızlı: sert, aşağı: slice, kısa: drop. Yukarı itip durursan lob."; }
             int rl = (M.faz == Faz.Ralli || M.faz == Faz.Ara) && M.ralli >= RALLI_ESIK && !bitti ? M.ralli : 0;
             if (rl != cRalli)
             {

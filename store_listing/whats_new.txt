@@ -8,9 +8,10 @@ Ne denenir:
    - Yukarı çok hızlı kaydır: sert vuruş.
    - Aşağı kaydır: slice (kesme). Top alçak kalır ve kayar.
    - Kısa ve yavaş kaydır: drop. Top filenin hemen arkasına düşer ve söner.
-   - Yukarı uzun ve yavaş kaydır: lob.
+   - Yukarı it, bırakmadan önce bir an dur: lob.
    - Top yüksekteyken hızlı kaydır: smaç.
-   Kaydırmanın yönü her zaman topun gideceği yeri belirler.
+   Kaydırmanın yönü topun gideceği yeri belirler: beş sabit şerit var (sol çizgi, sol, orta, sağ, sağ çizgi).
+   Parmağın ekrandayken renkli bir iz, vuruşun adı ve kortta hedef halkası görünür. Şekiller her zorlukta aynıdır.
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:

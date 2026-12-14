@@ -55,36 +55,48 @@ namespace TennisSmash.Core
         static readonly string[] AD = { "Güvenli", "Topspin", "Sert", "Slice", "Drop", "Lob", "Vole", "Smaç", "Servis" };
         public static string Ad(Vurus v) { int i = (int)v; return i >= 0 && i < AD.Length ? AD[i] : ""; }
 
-        // ---------- hareket → tür ----------
-        // Birim (2026-12-10): iOS noktası (pt, 1/163 inç) ve pt/ms. Önceki "referans piksel" (ekran yüksekliği 640) cihaz
-        // boyuna bağlıydı: iPad'de aynı parmak hareketi daha kısa sayılıyordu. Nokta parmağın gerçek yoluna yakındır
-        // (iPhone 15: 852 pt, eski 1 birim ≈ 1,33 pt; eşikler bu oranla taşındı). Game/Girdi.cs pt üretir.
-        // Sıra önemlidir, ilk tutan kazanır:
-        //   1. dokunma (Girdi: yol < 20 pt)                         → Güvenli
-        //   2. kısa ve yavaş (yol < KISA_YOL, hız < KISA_HIZ)        → Drop (her yöne; yön yine nişan). Yol < KISA_MIN ise
-        //      dokunma sayılır (2026-12-13 bulgu 5: 20-32 pt titreyen başparmak istemeden drop atıyordu; dokunma güvenli kalmalı)
-        //   3. aşağı baskın (dy > SLICE_DY, dy > |dx|)               → Slice  (2026-12-12 tarama bulgu 7: 35° → 45°, 30 → 40 pt;
-        //      tek elde yatay topspin savurması kalkışta aşağı kıvrılıp slice oluyordu)
-        //   4. yukarı uzun ve yavaş (−dy > LOB_DY, hız < LOB_HIZ)    → Lob  (2026-12-13 tarama bulgu 5: 70 → 110 pt, .75 → .65:
-        //      en yavaş topspin ile lob tek bir hız titremesiyle ayrılıyordu; 70-110 pt'lik orta yukarı kaydırma artık topspin)
-        //   5. çok hızlı (hız > SERT_HIZ)                            → Sert (düz)
-        //   6. geri kalan her kaydırma                               → Topspin
-        // Bağlam (Sec): top havadaysa (sekmeden) vole; yüksekse (z > SMAC_Z) smaç. Sekmiş ama çok yüksek top (z > SMAC_Z_SEKME)
-        // hızlı kaydırmayla smaç (yüksek sekmeye smaç). Fileye yakın drop ve lob bilinçli seçimdir: drop vole / lob vole kalır.
-        // Kademeye göre bağışlayıcılık (2026-12-10): Yardımlı'da riskli Sert daha zor tetiklenir, drop penceresi geniş;
-        // Pro'da tersine (ince ayar ödüllendirilir). Sıra: Yardımlı, Yarı, Pro.
-        public static readonly float[] KISA_YOL = { 80f, 70f, 60f }, KISA_HIZ = { .70f, .60f, .50f }, SERT_HIZ = { 2.4f, 2.1f, 1.9f };
-        public const float SLICE_DY = 40f, SLICE_ORAN = 1f, LOB_DY = 110f, LOB_HIZ = .65f, KISA_MIN = 32f;
+        // ---------- hareket → tür: VURUŞ STANDARDI (2026-12-15) ----------
+        // Neden (yasin 14 Ara: "vuruşlarda yönlendirme ve vuruş tipini ayırt etme çok zor oluyor, orada bir standart getirmeliyiz";
+        // üç seçenekten "1, net şekiller"): eski tablo beş türü parmağın hissedilmeyen hız eşikleriyle ayırıyordu (lob ile topspin
+        // yalnız hızla, drop kısa VE yavaş), eşikler zorluk kademesiyle kayıyordu, hangi vuruşun çıkacağı ancak vuruştan sonra
+        // görünüyordu. Standart: her tür görünür bir ŞEKİL; tek hız sınırı "hızlı fırlat = sert" ve o da canlı önizlemede görünür.
+        //   1. dokunma (Girdi: yol < 20 pt)                          → Güvenli (karşı tarafa iç şerit, çapraz)
+        //   2. kısa fiske (yol < KISA_YOL, her yöne, hız ne olursa)    → Drop. Yol < KISA_MIN ise dokunma sayılır (titrek başparmak
+        //      istemeden drop atmasın, 2026-12-13 bulgu 5). Erken tanıma (Girdi) KISA_YOL'dan önce vurmaz: kısa = drop kesin.
+        //   3. aşağı çek (dy > SLICE_DY, dy > |dx|)                   → Slice
+        //   4. yukarı it, dur, bırak (−dy > LOB_DY, −dy > |dx|, parmak bırakmadan ≥ LOB_BEKLE ms yerinde)  → Lob. Sakin itiş:
+        //      hızlı savurma (tepe ≥ Girdi.ERKEN_HIZ) erken tanınıp topspin olur, durmayı beklemez (gecikmesiz savurma kalır).
+        //   5. hızlı fırlat (hız > SERT_HIZ)                          → Sert (düz)
+        //   6. geri kalan her kaydırma (yukarı, çapraz)               → Topspin
+        // Bağlam (Sec) aynı: top sekmeden geliyorsa vole, yüksekse smaç; sekmiş çok yüksek topa hızlı kaydırma smaç. Önizleme
+        // (Match.Onizle) aynı Sec'i planlı temasla çağırır: oyuncu parmağı ekrandayken "Vole", "Smaç" yazısını görür.
+        // Kademeler (Yardımlı/Yarı/Pro) artık şekli DEĞİŞTİRMEZ: aynı jest her kademede aynı vuruştur; kademe yalnız hata payını
+        // (Match.KIP_SAPMA, erişim, zamanlama penceresi) değiştirir. kip parametresi imza uyumu için kalır.
+        public const float KISA_YOL = 60f, KISA_MIN = 32f, SLICE_DY = 40f, SLICE_ORAN = 1f, LOB_DY = 60f, LOB_BEKLE = 100f, SERT_HIZ = 2.1f;
+        public const float YAVAS_HIZ = .6f;   // güç ölçeğinin alt ucu (topspin güç −1); tür seçmez
         public const float SMAC_Z = 1.9f, SMAC_Z_SEKME = 2.25f, SMAC_HIZ = 1.0f;
 
         public static Vurus Hareket(SwipeInput s, Kip kip)
         {
-            int k = (int)kip;
             if (s.tap) return Vurus.Guvenli;
-            if (s.dist < KISA_YOL[k] && s.speed < KISA_HIZ[k]) return s.dist < KISA_MIN ? Vurus.Guvenli : Vurus.Kisa;
+            if (s.dist < KISA_YOL) return s.dist < KISA_MIN ? Vurus.Guvenli : Vurus.Kisa;
             if (s.dy > SLICE_DY && s.dy > Math.Abs(s.dx) * SLICE_ORAN) return Vurus.Slice;
-            if (-s.dy > LOB_DY && s.speed < LOB_HIZ) return Vurus.Lob;
-            return s.speed > SERT_HIZ[k] ? Vurus.Sert : Vurus.Topspin;
+            if (s.bekle >= LOB_BEKLE && -s.dy > LOB_DY && -s.dy > Math.Abs(s.dx)) return Vurus.Lob;
+            return s.speed > SERT_HIZ ? Vurus.Sert : Vurus.Topspin;
+        }
+
+        // ---------- yön: 5 sabit şerit (2026-12-15) ----------
+        // Kaydırmanın dikeyden açısı (dx / max(53 pt, |dy|); 53 pt payı kısa fiskenin tam yana gitmesini önler) üç banda düşer:
+        // |açı| < SERIT_ORTA° orta, < SERIT_CIZGI° iç şerit (SERIT_IC: ortadan ~1,6 m), üstü çizgi şeridi (SERIT_DIS: yan çizgiye
+        // ~1,2 m). Böylece başparmağın birkaç derecelik titremesi hedefi oynatmaz: aynı jest = aynı şerit. Rallide ve serviste aynı.
+        // Değerler (2026-12-15, BotMac 4 varyant): .5/1 (çizgiye 0,5 m) açık köşe oyununu %63'ten %44'e düşürdü (dışarı kaçan top),
+        // kariyerin ilk turnuvası kazanılamaz oldu; .45/.8 main'in dengesini veriyor (orta rakip 30/6, açık köşe %61, tekdüze %36).
+        public const float SERIT_ORTA = 12f, SERIT_CIZGI = 32f, SERIT_IC = .45f, SERIT_DIS = .8f;
+        public static float Serit(SwipeInput s)
+        {
+            float r = s.dx / Math.Max(53f, Math.Abs(s.dy)), a = (float)(Math.Atan(Math.Abs(r)) * 57.29578);
+            float n = a < SERIT_ORTA ? 0f : a < SERIT_CIZGI ? SERIT_IC : SERIT_DIS;
+            return r < 0f ? -n : n;
         }
 
         // Hareket + topun durumu (havada mı, yükseklik) → vurulacak tür. sekme 0 = top sekmeden karşılanıyor (vole bölgesi).
@@ -103,7 +115,7 @@ namespace TennisSmash.Core
         // Sürekli güç (2026-12-10 akşam, yasin TestFlight 2: "vuruş hızına göre aksiyonları sorunlu"): tür ayrık kalıyor ama
         // aynı türün içinde parmak hızı topa yansımıyordu; yavaş ve hızlı topspin kaydırması aynı topu atıyordu. Birdie'de
         // kaydırma hızı derinliği sürekli değiştirir (Match.cs clear: (sp − .75)·1.4). Burada −1..+1 arası güç:
-        //  • Topspin: drop eşiği (KISA_HIZ) ile sert eşiği (SERT_HIZ) arası doğrusal; ortası 0.
+        //  • Topspin: YAVAS_HIZ ile sert eşiği (SERT_HIZ) arası doğrusal; ortası 0 (2026-12-15: kademeden bağımsız).
         //  • Slice: .5–2.0 pt/ms aynı biçimde. Sert: eşiğin üstü 0..+1 (1,2 pt/ms'de tavan). Vole ve smaç: topspin ölçeği.
         //  • Dokunma, drop, lob: 0 (drop ve lob açıyla çözülür; hızı hedef belirler).
         // Etki Match.Vur'da: hız ×(1 + GUC_HIZ·g), derinlik + GUC_DERIN·g, isabet hatası ×(1 + GUC_SAPMA·max(g,0)).
@@ -113,10 +125,10 @@ namespace TennisSmash.Core
         public static float Guc(SwipeInput s, Kip kip, Vurus tip)
         {
             if (s.tap || tip == Vurus.Guvenli || tip == Vurus.Kisa || tip == Vurus.Lob || tip == Vurus.Servis) return 0f;
-            int k = (int)kip; float g;
-            if (tip == Vurus.Sert) g = (s.speed - SERT_HIZ[k]) / 1.2f;
+            float g;
+            if (tip == Vurus.Sert) g = (s.speed - SERT_HIZ) / 1.2f;
             else if (tip == Vurus.Slice) g = (s.speed - 1.25f) / .75f;
-            else { float a = KISA_HIZ[k], c = SERT_HIZ[k]; g = (s.speed - (a + c) * .5f) / ((c - a) * .5f); }
+            else { float a = YAVAS_HIZ, c = SERT_HIZ; g = (s.speed - (a + c) * .5f) / ((c - a) * .5f); }
             if (tip == Vurus.Sert && g < 0f) g = 0f;
             return g < -1f ? -1f : g > 1f ? 1f : g;
         }
