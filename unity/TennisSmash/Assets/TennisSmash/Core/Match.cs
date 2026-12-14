@@ -69,7 +69,9 @@ namespace TennisSmash.Core
         //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
         public static readonly Style Duvar = new Style { ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
         public static readonly Style Topcu = new Style { ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
-        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .95f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
+        // 2026-12-15 (yasin: "Kesici'yi ayarla"): #26 + #27 + #31 birleşince Yardımlı bot Kesici'yi 16/18 yeniyordu (bant 4–15);
+        // hata .95 → .90 (daha az hata): 12/18, öteki bot denetimleri değişmedi.
+        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
         public static readonly Style[] Rakipler = { Duvar, Topcu, Kesici };
     }
 
