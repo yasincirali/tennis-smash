@@ -289,7 +289,7 @@ namespace TennisSmash.Game
             if (dt <= 0f) return;
             if (ilk) { px = a.gx; py = a.gy; ilk = false; }
             float dx = a.gx - px, dy = a.gy - py; px = a.gx; py = a.gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
-            var dL3 = Quaternion.Euler(0, -yaw0, 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = fileye
+            var dL3 = Quaternion.Euler(0, -(yaw0 + yuruYaw), 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = gövdenin baktığı yön (yürürken döner)
             var d = new Vector2(dL3.x, dL3.z);
             if (d.magnitude > ISINLA * dt) { d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
             float vAn = d.magnitude / dt;
@@ -330,7 +330,17 @@ namespace TennisSmash.Game
             // Servis yerine yürürken servis duruşu oynamaz (2026-12-13, yasin: servis animasyonu doğal konumdan başlamalı): yürüyüş
             // ayak işiyle akar, servis duruşu oyuncu yerine varıp durunca başlar.
             bool bekliyor = M.faz == Faz.Servis && M.Servisci == taraf && (M.ServisHazir || sur < .35f);
+            // Sayı arası yürüyüş yönü (2026-12-13, yasin: "Oyun işi adımlamalar, sayılar arası animasyonlar"): ekran turu r42'de
+            // oyuncu sayı bitince fileye dönük kalıp 3,2 m/s ile geri geri ya da yan yan servis yerine gidiyordu (geri adım ve yan
+            // kayma klipleri yürüyüşte koşu gibi görünür). Gerçek oyuncu sırtını döner ve yürür. Sayı arasında ve servis yerine
+            // giderken gövde gidiş yönüne döner (yuruYaw; adım evresi de bu yönde ölçülür, böylece ileri grup kısa adım klibi
+            // oynar, ayak yerde kaymaz), yerine varınca fileye geri döner. Ralli içinde hiç dönmez (kayma ve geri adım tenis ayak işidir).
+            bool yuru = (M.faz == Faz.Ara || (M.faz == Faz.Servis && !bekliyor)) && !M.topCanli;
+            float hYaw = 0f;
+            if (yuru && sur > YURU_DON) { hYaw = Mathf.DeltaAngle(yaw0, Mathf.Atan2(vW.x, vW.z) * Mathf.Rad2Deg); if (Mathf.Abs(hYaw) < YURU_ESIK) hYaw = 0f; }
+            if (dt > 0f) yuruYaw = Mathf.MoveTowardsAngle(yuruYaw, hYaw, YURU_DON_HIZ * dt * Mathf.Clamp01(.35f + Mathf.Abs(Mathf.DeltaAngle(yuruYaw, hYaw)) / 90f));
             AyakIsi(a, dt);
+            Tepki(M, a, dt);
             if (dt > 0f) { zaman += dt; if (zaman > 1000f) zaman -= 1000f; }
             AnimationState st = null; float t = 0f; bool hazirlik = false;
 
@@ -386,11 +396,12 @@ namespace TennisSmash.Game
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.
             float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * (sur < SPLIT_HIZ ? .03f : .1f) : 0f;   // klip oynarken sıçramayı klip yapar
             hop += (hedefHop - hop) * (1f - Mathf.Exp(-30f * dt));
-            var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(14f, sur * 2.4f) : Vector3.zero;   // koşu eğimi videoda ~15° (eskiden 8°)
+            var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(14f, sur * 2.4f) * (yuru ? .4f : 1f) : Vector3.zero;   // koşu eğimi videoda ~15° (eskiden 8°); yürürken dik
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
-            float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0, 0);
+            float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
+            Yumruk();
             BasTakip(M, a, dtGercek);
         }
 
@@ -401,6 +412,49 @@ namespace TennisSmash.Game
         // dikey −BAS_ASAGI..+BAS_YUKARI, BAS_W ağırlıkla (klibin kendi baş hareketi kalır). Top arkadaysa (|fark| > BAS_ARKA) ya da
         // ölüyse bakış rakibe döner. Baş kemiğinin "ileri" ekseni ilk karede (hazır duruş, fileye dönük) gövdenin ileri yönünden
         // okunur. Üstel süzgeç (BAS_SUZ): titremez.
+        // Sayı sonu tepkisi (2026-12-13, yasin: "sayılar arası animasyonlar"): kliplerde sevinç yok (yeni klip için Blender hattı
+        // kurulmalı). O gelene kadar prosedürel, iki parça: büyük sayıyı (ace, kazanan vuruş, oyun / set / maç ya da Hud.RALLI_UZUN
+        // vuruşu geçen ralli) kazanan sol koluyla yumruk sıkar: üst kol dışa-öne, dirsek bükük, ön kol dik, göğüs hafif geride, baş
+        // yukarıda (tek uzuv kalas pozu değil: kol, göğüs ve baş birlikte). Raket sağ elde kalır, sağ kol klipten. Sayıyı kaybeden
+        // başını öne eğer. Süre ve ağırlık eğrisi: .2 sn çıkış, YUMRUK_SURE'ye kadar tutuş (bir kez aşağı pompalar), .4 sn iniş.
+        // Kemik ara sonuçları dünya yönüyle (FromToRotation): FBX ekseni ne gelirse gelsin aynı poz. Kemik yoksa sessizce atlanır.
+        // Yürüyüş: YURU_DON m/s üstü gidişte dönülür; yön farkı YURU_ESIK'in altındaysa (fileye doğru kısa adım) dönülmez.
+        const float YURU_DON = .7f, YURU_ESIK = 35f, YURU_DON_HIZ = 300f, YUMRUK_SURE = 1.25f, UZGUN_SURE = 1.3f;
+        float yuruYaw, yumrukT, uzgunT; bool kolArandi; Transform ustKol, onKol, el, gogus;
+        void Tepki(Match M, Athlete a, float dt)
+        {
+            if (yumrukT > 0f) yumrukT -= dt; if (uzgunT > 0f) uzgunT -= dt;
+            if (M.faz == Faz.Servis && M.ServisHazir) { yumrukT = Mathf.Min(yumrukT, .4f); uzgunT = 0f; }   // servis başlıyor: iniş
+            bool sayi = false, buyuk = false; int kim = -1;
+            for (int i = 0; i < M.evN; i++)
+            {
+                var e = M.ev[i];
+                if (e.tip == Ev.Sayi) { sayi = true; kim = e.taraf; }
+                else if (e.tip == Ev.Ace || e.tip == Ev.Yetisemedi || e.tip == Ev.Oyun || e.tip == Ev.Set || e.tip == Ev.MacSonu) buyuk = true;
+            }
+            if (!sayi) return;
+            if (kim == taraf) { if (buyuk || M.ralli >= Hud.RALLI_UZUN) yumrukT = YUMRUK_SURE; }
+            else uzgunT = UZGUN_SURE;
+        }
+        void Yumruk()
+        {
+            if (yumrukT <= 0f) return;
+            if (!kolArandi) { kolArandi = true; ustKol = Bul("upperarm_l"); onKol = Bul("lowerarm_l"); el = Bul("hand_l"); gogus = Bul("spine_03"); if (gogus == null) gogus = Bul("spine_02"); }
+            if (ustKol == null || onKol == null || el == null) return;
+            float t = YUMRUK_SURE - yumrukT, w = Mathf.Min(Duz(0f, .2f, t), 1f - Duz(YUMRUK_SURE - .4f, YUMRUK_SURE, t));
+            float pompa = Mathf.Sin(Mathf.Clamp01((t - .3f) / .35f) * Mathf.PI) * 18f;   // bir kez aşağı-yukarı (derece)
+            Vector3 f = transform.forward, r = transform.right, u = Vector3.up;
+            if (gogus != null) gogus.rotation = Quaternion.AngleAxis(-7f * w, r) * gogus.rotation;   // göğüs hafif geride
+            Vector3 ust = Quaternion.AngleAxis(pompa, r) * (-r * .55f + u * .3f + f * .4f).normalized;
+            KemikYon(ustKol, onKol, ust, w);
+            KemikYon(onKol, el, (u * .92f + f * .25f - r * .12f).normalized, w);
+        }
+        static void KemikYon(Transform b, Transform cocuk, Vector3 hedef, float w)
+        {
+            Vector3 d = cocuk.position - b.position; if (d.sqrMagnitude < 1e-8f) return;
+            b.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(d.normalized, hedef), w) * b.rotation;
+        }
+
         const float BAS_YAW = 55f, BAS_YUKARI = 45f, BAS_ASAGI = 30f, BAS_ARKA = 120f, BAS_W = .7f, BAS_SUZ = 10f;
         Transform bas; bool basArandi; float basYaw, basPitch; Vector3 basEksen;
         void BasTakip(Match M, Athlete a, float dt)
@@ -415,6 +469,7 @@ namespace TennisSmash.Game
             float yaw = Vector3.SignedAngle(fy, dy, up);
             float pitch = Mathf.Atan2(Vector3.Dot(d, up), dy.magnitude) * Mathf.Rad2Deg - Mathf.Atan2(Vector3.Dot(f, up), fy.magnitude) * Mathf.Rad2Deg;
             if (Mathf.Abs(yaw) > BAS_ARKA) { yaw = 0f; pitch = 0f; }
+            if (uzgunT > 0f) { yaw = 0f; pitch = -BAS_ASAGI; }   // sayıyı kaybeden: başı öne eğik, kortta bakar (Tepki)
             yaw = Mathf.Clamp(yaw, -BAS_YAW, BAS_YAW); pitch = Mathf.Clamp(pitch, -BAS_ASAGI, BAS_YUKARI);
             float k = dt > 0f ? 1f - Mathf.Exp(-BAS_SUZ * dt) : 0f;
             basYaw += (yaw - basYaw) * k; basPitch += (pitch - basPitch) * k;

@@ -16,6 +16,20 @@
 //  · Saat: kadraj yayları (yanal, ileri, alçalma) oyun saatiyle (dt × zamanK) akar, ağır çekim penceresinde kamera da dünyayla
 //    birlikte yavaşlar (PlayerView ile tutarlı). Darbe ve sarsıntı gerçek saatle akar: vuruş ağır çekimin dibinde olur, darbe
 //    yavaşlarsa "vuruş hissi" yerine sünen bir zoom görünür.
+// Sakin yayın kamerası (2026-12-14, yasin PR #27 TestFlight'ından sonra: "Tennis kamera olayını beğenmedim", sorunun
+// "kameranın hareketleri" olduğunu seçti). Önceki yönetmen her vuruşta (iki tarafın da) FOV darbesi, sert vuruşta sarsıntı,
+// topun yarı sahasına göre ileri-geri "nefes", ω 6 ile topun 0,25 sn sonraki yerini kovalayan takip ve taşma bitince hemen
+// geri dönüş yapıyordu; ekran turu r43'te takip FOV'u bir rallide 10,9°'ye açılıp kapanıyordu. Sonuç: kamera her vuruşta
+// kıpırdıyor, oyuncu kortu sabit bir yerden göremiyordu. Yeni kural, TV yayın kamerası gibi: kort sabit durur, kamera yalnız
+// gerektiğinde ve yavaş kayar.
+//  · FOV darbesi yalnız benim smaçımda ve küçük (en çok ~1,5°); rakibin vuruşu, düz / sert / kesme vuruşlar kamerayı oynatmaz.
+//  · Sarsıntı yalnız benim smaçımda (.03 m); His'in sarsıntısı (mükemmel vuruş, oyun, maç) yarıya iner.
+//  · Rallide ileri-geri nefes yok; yanal kayma ω 1,4 ile yavaş (yayın kameracısının çevirmesi).
+//  · Ekranda tutma: öngörü yalnız yatayda, top yukarıda ekran kenarına yakın çıkabilir (lob için FOV az açar), FOV en çok 8°;
+//    taşma bitince kamera TUT_SURE kadar bekler, sonra ω × DONUS_K ile yavaşça döner (vuruştan vuruşa pompalamaz). Taşarken
+//    ω 4 (6 yerine): ilk denemede ω 2,5 ile ekran turu r46'da ralli karelerinin %2,2'sinde top ya da oyuncu ekran dışındaydı
+//    (r45 eski kamera: 0); kamera yalnız gerektiğinde ama zamanında kayar.
+//  · Servis ve sayı sonu yayları yavaş (ω 1,5), sayı sonu itişi ve kazanana yakın plan yarıya yakın inik.
 //  · Karede ayırma yok: yaylar float alan, olaylar Core'un sabit tamponundan okunur. Ek kamera / render texture yok.
 using TennisSmash.Core;
 using UnityEngine;
@@ -39,18 +53,18 @@ namespace TennisSmash.Game
         public const float SERVIS_ILERI = 1f, SERVIS_ALCAL = 1f, SERVIS_YAN_K = .5f, RAKIP_SERVIS_ILERI = .4f, RAKIP_SERVIS_ALCAL = .3f, RAKIP_SERVIS_YAN_K = .25f;
         // Ralli: yanal hedef = (0,6·oyuncu + 0,4·top) sapmasının %12'si (kort kenarında ~0,45 m → kutuya kırpılır). Top bana
         // yaklaştıkça ileri itiş kutunun %55'ine kadar (gerilim), top karşıdayken taban.
-        public const float RALLI_OYUNCU = .6f, RALLI_TOP = .4f, RALLI_YAN_K = .12f, RALLI_ILERI = .55f;
+        public const float RALLI_OYUNCU = .6f, RALLI_TOP = .4f, RALLI_YAN_K = .12f, RALLI_ILERI = 0f;   // nefes kapalı (2026-12-14)
         // Yay açısal frekansları (rad/sn, kritik sönüm; 1/ω ≈ tepki süresi): servis 2,2 (yavaş süzülme), ralli yanal 3 (topu
         // kovalamaz, izler), ileri 2, sayı sonu 2,5 (ARA_SURE 1,15 sn içinde ~%75'e varır).
-        public const float W_SERVIS = 2.2f, W_YAN = 3f, W_ILERI = 2f, W_SAYI = 2.5f;
+        public const float W_SERVIS = 1.5f, W_YAN = 1.4f, W_ILERI = 1.5f, W_SAYI = 1.5f;   // 2026-12-14: hepsi yavaşladı (2,2 / 3 / 2 / 2,5)
         // Darbe: tepe FOV daralması = DARBE_FOV × güç × tür çarpanı; ω 16 → tepe ~60 ms'de, ~0,3 sn'de söner. Kısa top / slice ayrı,
         // yavaş yay (ω 5, tepe ~0,2 sn): yumuşak oturma. Rakibin vuruşu ×0,45 (bilgi verir, dikkat çalmaz).
-        public const float DARBE_FOV = 2.2f, W_DARBE = 16f, W_YUMUSAK = 5f, SMAC_K = 1.8f, SERT_K = 1.3f, YUMUSAK_FOV = .9f, RAKIP_K = .45f;
+        public const float DARBE_FOV = .85f, W_DARBE = 9f, W_YUMUSAK = 5f, SMAC_K = 1.8f, SERT_K = 1.3f, YUMUSAK_FOV = .9f, RAKIP_K = .45f;   // 2026-12-14: darbe yalnız benim smaçımda (Olaylar), tepe ~1,5°, ω 9 (yumuşak)
         // Sarsıntı (m, gerçek saatle e^(−12t) söner): smaç .06, sert vuruş .03, ace .05 (yalnız benim vuruşlarım). His.Sarsinti
         // (mükemmel vuruş, oyun, maç) üstüne eklenir; toplam kutu × ölçekle kırpılır.
-        public const float SARS_SMAC = .06f, SARS_SERT = .03f, SARS_ACE = .05f, SARS_SONUM = 12f;
+        public const float SARS_SMAC = .03f, SARS_SERT = 0f, SARS_ACE = 0f, SARS_SONUM = 12f, HIS_SARS_K = .5f;   // 2026-12-14: yalnız smaç, yarı genlik
         // Sayı sonu: hedefe doğru yanal (sapmanın %15'i) + tam ileri itiş.
-        public const float SAYI_YAN_K = .15f, SAYI_ILERI = 1f;
+        public const float SAYI_YAN_K = .15f, SAYI_ILERI = .4f;   // 2026-12-14: itiş 1 → ,4
 
         // Ekranda tutma (2026-12-13, yasin: "Kamerada bazı vuruşlar için karakter ve top ekran dışına çıkıyor. Ekrandan çıkacak olursa
         // kamera oraya kayabilmeli"): koruma kutusu yalnız kortu sayıyordu; kort dışına koşan oyuncu, uzak lob ve kenara açılan top
@@ -58,8 +72,22 @@ namespace TennisSmash.Game
         // (yanlarda %8, üst/altta %6 pay) dışına taşacaksa kamera o yana kayar (TAKIP_YAN_MAX m'ye kadar) ve gerekirse FOV açılır
         // (TAKIP_FOV_MAX dereceye kadar). Taşma bitince yay geri bırakır. Bu işlevsel bir takip: hareketi azalt açıkken de çalışır,
         // yalnız daha yavaş yayla.
-        public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 3.5f, TAKIP_FOV_MAX = 16f, W_TAKIP = 6f, W_TAKIP_AZALT = 3f, BAS = 1.85f, ONGORU = .25f;
-        float tYan, tYanV, tFov, tFovV;
+        public const float TAKIP_PAY_X = .84f, TAKIP_PAY_Y = .88f, TAKIP_YAN_MAX = 5f, TAKIP_FOV_MAX = 8f, W_TAKIP = 4f, W_TAKIP_AZALT = 2.5f, BAS = 1.85f, ONGORU = .25f;
+        // 2026-12-14: top için dikey pay 1 (lob ekranın tepesine kadar çıkar, FOV açılmaz); taşma bitince TUT_SURE bekle.
+        // TAKIP_YAN_MAX 3,5 → 5 (2026-12-14, r50: ekran dışı karelerin çoğu tavana dayanmış yanal kaymada kenara açılan top; eski
+        // kamera bunu 11° FOV açarak saklıyordu). Kayma yalnız taşma varken büyür, kort ortadayken kamera kıpırdamaz.
+        public const float TOP_PAY_Y = .95f, TUT_SURE = .9f, DONUS_K = .3f;
+        float tYan, tYanV, tFov, tFovV, tutYan, tutFov;
+
+        // Sayı arası yakın plan (2026-12-13, yasin: "sayılar arası animasyonlar ... kamera açılarında bir sorun var"; ekran turu
+        // r42: "kamera sayı sonu" karesi sayı içi kareden ayırt edilemiyordu, itiş kutu × ölçekle ~0,6 m'de kalıyordu). Sayı bitince
+        // top oyunda değildir, kortun tamamı ekranda olmak zorunda değil: kamera sayıyı kazanana doğru (göğüs hizası) yol alır,
+        // eğim ve dönüş aynı (düz perspektif), kazanan ekranda aynı yerde kalıp büyür. Pay: yolun ARA_K'si (yakın oyuncuya ~5 m,
+        // uzağa ~%35 daha çok, ekranda benzer büyüme), büyük sayıda (ace, kazanan vuruş, oyun / set / maç) ARA_K_BUYUK. Servis fazı
+        // başlayınca W_ARA_DON ile tabana döner (~1 sn'de %90; servis sayacı ve atış bundan uzun). Hareketi azalt açıkken yok.
+        public const float ARA_K = .12f, ARA_K_BUYUK = .18f, ARA_UZAK = 1.35f, W_ARA = 1.5f, W_ARA_DON = 2.5f, ARA_GOGUS = 1.2f, ARA_BAK = 1.2f;   // 2026-12-14: daha az ve yavaş (,2 / ,3 / ω 2,2)
+        float aK, aKV; bool aBuyuk; Vector3 aHedef;
+        public float AraK { get { return aK; } }
 
         const string ANAHTAR = "ts_hareket_azalt";
         static int azalt = -1;   // -1: henüz okunmadı
@@ -101,7 +129,7 @@ namespace TennisSmash.Game
             if (!tabanVar) return;
             if (HareketAzalt || olcek <= 0f)
             {   // taban poz, tüm durum sıfır (bayrak açılınca kamera bir karede tabana oturur: hareket yok, sıçrama tek sefer)
-                yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f;
+                yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f; aK = aKV = 0f;
                 Durum = M.faz == Faz.Ralli ? KameraDurum.Ralli : KameraDurum.Servis;
                 Takip(M, dt * M.zamanK, W_TAKIP_AZALT); Uygula(0f); return;
             }
@@ -110,7 +138,7 @@ namespace TennisSmash.Game
 
             // Durum ve hedefler
             float hYan, hIleri, hAlcal, w;
-            if (M.faz == Faz.Servis) sayiOldu = false;
+            if (M.faz == Faz.Servis) { sayiOldu = false; aBuyuk = false; }
             if (M.faz == Faz.Servis)
             {
                 Durum = KameraDurum.Servis; w = W_SERVIS;
@@ -142,7 +170,12 @@ namespace TennisSmash.Game
             darbe = Yay(darbe, ref darbeV, 0f, W_DARBE, dt); yumusak = Yay(yumusak, ref yumusakV, 0f, W_YUMUSAK, dt);
             sars *= Mathf.Exp(-SARS_SONUM * dt);
             Takip(M, dtO, W_TAKIP);
-            Uygula(Mathf.Min(KUTU_SARS * olcek, sars + hisSarsinti));
+            // Sayı arası yakın plan: hedef kazananın göğsü (yürürken onu izler); oyun saatiyle (ağır çekimde de yavaş).
+            bool araYakin = Durum == KameraDurum.SayiSonu && kazanan >= 0 && M.faz == Faz.Ara;
+            if (araYakin) { var w0 = kazanan == 0 ? M.me : M.op; aHedef = Kit.W(w0.gx, w0.gy, ARA_GOGUS); }
+            float hK = araYakin ? (aBuyuk ? ARA_K_BUYUK : ARA_K) * (kazanan == 1 ? ARA_UZAK : 1f) : 0f;
+            aK = Yay(aK, ref aKV, hK, araYakin ? W_ARA : W_ARA_DON, dtO); if (aK < 0f) { aK = 0f; aKV = 0f; }
+            Uygula(Mathf.Min(KUTU_SARS * olcek, sars + hisSarsinti * HIS_SARS_K));
         }
 
         void Olaylar(Match M)
@@ -154,31 +187,29 @@ namespace TennisSmash.Game
                 {
                     case Ev.Vurus: case Ev.Servis:
                     {
-                        bool yumusakTur = e.vurus == Vurus.Kisa || e.vurus == Vurus.Slice;
                         float k = (ben ? 1f : RAKIP_K) * Mathf.Clamp(e.guc, 0f, 1.2f);
                         // Tepe = genlik: kritik sönümlü yay durgundan v0 ile itilirse tepesi v0/(ω·e)'de, 1/ω anında.
-                        if (yumusakTur) yumusakV += YUMUSAK_FOV * (ben ? 1f : RAKIP_K) * W_YUMUSAK * 2.71828f;
-                        else darbeV += DARBE_FOV * k * (e.vurus == Vurus.Smac ? SMAC_K : e.vurus == Vurus.Sert ? SERT_K : 1f) * W_DARBE * 2.71828f;
-                        if (ben && e.vurus == Vurus.Smac) sars = Mathf.Max(sars, SARS_SMAC);
-                        else if (ben && e.vurus == Vurus.Sert) sars = Mathf.Max(sars, SARS_SERT);
+                        // 2026-12-14 (sakin yayın kamerası): yalnız benim smaçım kamerayı oynatır (kısa top / slice oturması da kapalı).
+                        if (ben && e.vurus == Vurus.Smac) { darbeV += DARBE_FOV * k * SMAC_K * W_DARBE * 2.71828f; sars = Mathf.Max(sars, SARS_SMAC); }
                         SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Time.unscaledTime;
                         break;
                     }
-                    case Ev.Ace: if (ben) sars = Mathf.Max(sars, SARS_ACE); break;
+                    case Ev.Ace: aBuyuk = true; break;
                     case Ev.Sekme: sonSekmeX = e.x; sonSekmeY = e.y; break;
                     case Ev.Sayi: kazanan = e.taraf; sayiOldu = true; break;
+                    case Ev.Yetisemedi: case Ev.Oyun: case Ev.Set: case Ev.MacSonu: aBuyuk = true; break;
                 }
             }
         }
 
         // Taşma ölçümü: noktayı şimdiki pozla (takip payı dahil) kamera uzayına çevir, gereken yanal kayma ve yarım FOV tanjantını bul.
         float gerekYan, gerekTan;
-        void Nokta(Vector3 p, Vector3 kp, Quaternion ters, float tanY, float tanX)
-        {
+        void Nokta(Vector3 p, Vector3 kp, Quaternion ters, float tanY, float tanX, float payY = TAKIP_PAY_Y)
+        {   // payY 0: yalnız yatay (öngörü noktası)
             var c = ters * (p - kp); if (c.z < .5f) return;
             float x = c.x / c.z, limX = tanX * TAKIP_PAY_X;
             if (x > limX) gerekYan = Mathf.Max(gerekYan, (x - limX) * c.z); else if (x < -limX) gerekYan = Mathf.Min(gerekYan, (x + limX) * c.z);
-            gerekTan = Mathf.Max(gerekTan, Mathf.Abs(c.y / c.z) / TAKIP_PAY_Y);
+            if (payY > 0f) gerekTan = Mathf.Max(gerekTan, Mathf.Abs(c.y / c.z) / payY);
         }
         void Takip(Match M, float dt, float w)
         {
@@ -188,16 +219,20 @@ namespace TennisSmash.Game
             var ters = Quaternion.Inverse(Quaternion.Euler(taban.egim, 0f, 0f));
             float fov = taban.fov + tFov - (darbe + yumusak), tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad), tanX = tanY * cam.aspect;
             gerekYan = 0f; gerekTan = 0f;
-            Nokta(Kit.W(M.gbx, M.gby, M.gbz), kp, ters, tanY, tanX);
-            if (M.faz == Faz.Ralli) Nokta(Kit.W(M.gbx + M.b.vx * ONGORU, M.gby + M.b.vy * ONGORU, Mathf.Max(0f, M.gbz + M.b.vz * ONGORU)), kp, ters, tanY, tanX);   // yay gecikmesini önden karşıla
+            Nokta(Kit.W(M.gbx, M.gby, M.gbz), kp, ters, tanY, tanX, TOP_PAY_Y);
+            if (M.faz == Faz.Ralli) Nokta(Kit.W(M.gbx + M.b.vx * ONGORU, M.gby + M.b.vy * ONGORU, Mathf.Max(0f, M.gbz + M.b.vz * ONGORU)), kp, ters, tanY, tanX, 1f);   // yay gecikmesini önden karşıla; dikeyde ekran kenarı payı (2026-12-14, r48: payY 0'da lob tepede geç yakalanıyordu, %1,25 ekran dışı kare)
             Nokta(Kit.W(M.me.gx, M.me.gy, 0f), kp, ters, tanY, tanX); Nokta(Kit.W(M.me.gx, M.me.gy, BAS), kp, ters, tanY, tanX);
             Nokta(Kit.W(M.op.gx, M.op.gy, 0f), kp, ters, tanY, tanX); Nokta(Kit.W(M.op.gx, M.op.gy, BAS), kp, ters, tanY, tanX);
             // Yanal hedef: şimdiki kayma + taşma (iki yana birden taşıyorsa kayma değil FOV çözer). Dikey: gereken FOV − şimdiki taban.
             bool tasma = Mathf.Abs(gerekYan) > 1e-4f;
-            float hYan = tasma ? Mathf.Clamp(tYan + gerekYan, -TAKIP_YAN_MAX, TAKIP_YAN_MAX) : 0f;   // taşma yoksa yavaşça merkeze döner
+            // Bekleme (2026-12-14): taşma bitince TUT_SURE boyunca kayma ve FOV yerinde kalır; top bir sonraki vuruşta aynı yana
+            // dönerse kamera gidip gelmez. Sonra yavaşça merkeze döner.
+            if (tasma) tutYan = TUT_SURE; else tutYan -= dt;
+            float hYan = tasma ? Mathf.Clamp(tYan + gerekYan, -TAKIP_YAN_MAX, TAKIP_YAN_MAX) : tutYan > 0f ? tYan : 0f;
             float tabanFov = taban.fov - (darbe + yumusak), tabanTan = Mathf.Tan(tabanFov * .5f * Mathf.Deg2Rad);
             float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, TAKIP_FOV_MAX) : 0f;
-            float wy = tasma ? w : w * .4f, wf = hFov > tFov ? w : w * .4f;
+            if (hFov >= tFov - .05f) tutFov = TUT_SURE; else { tutFov -= dt; if (tutFov > 0f) hFov = tFov; }
+            float wy = tasma ? w : w * DONUS_K, wf = hFov > tFov ? w : w * DONUS_K;
             tYan = Yay(tYan, ref tYanV, hYan, wy, dt); tFov = Yay(tFov, ref tFovV, hFov, wf, dt);
         }
         public float TakipYan { get { return tYan; } }
@@ -218,8 +253,16 @@ namespace TennisSmash.Game
             float fov = taban.fov + tFov - Mathf.Clamp(darbe + yumusak, 0f, KUTU_FOV * olcek);
             float sx = 0f, sy = 0f;
             if (sr > 0f) { float t = Time.unscaledTime; sx = Mathf.Sin(t * 53f) * sr; sy = Mathf.Sin(t * 41f + 1.3f) * sr; }   // rastgele değil sinüs (ayırma yok)
-            cam.transform.localPosition = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
-            cam.transform.localRotation = Quaternion.Euler(taban.egim, 0f, 0f);
+            var cp = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
+            var rot = Quaternion.Euler(taban.egim, 0f, 0f);
+            if (aK > 1e-4f)
+            {   // yakın plan: kazanana doğru. 2026-12-13 ekran turu r43: yalnız konum kayınca uzak kazanan ekranın tepesinde kalıp
+                // büyüyor, sahnenin ortası boş görünüyordu. Bakış da kazanana ARA_BAK × aK oranında döner (aK .2'de yolun %40'ı).
+                cp += (aHedef - cp) * aK; var bak = aHedef - cp;
+                if (bak.sqrMagnitude > 1f) rot = Quaternion.Slerp(rot, Quaternion.LookRotation(bak), Mathf.Min(1f, aK * ARA_BAK));
+            }
+            cam.transform.localPosition = cp;
+            cam.transform.localRotation = rot;
             cam.fieldOfView = fov;
         }
     }

@@ -204,11 +204,14 @@ namespace TennisSmash.Game
             if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH && az == sonAzalt) return;
             sonGuvenli = s; sonW = Screen.width; sonH = Screen.height; sonAzalt = az;
             float W = Mathf.Max(1, Screen.width), H = Mathf.Max(1, Screen.height);
-            // Üst bant: skor tablosu (~2 satır + servis satırı + dolgu ≈ 118 pt) uzak arka çizginin üstüne binmesin.
-            float pt = Screen.dpi > 1f ? Screen.dpi / 163f : H / 852f, ustBos = 2f * Mathf.Min(118f * pt, H * .2f) / H;
+            // Üst bant: skor tablosu uzak arka çizginin üstüne binmesin. 2026-12-13: tablo iki satıra indi (servis satırı ve rozetler
+            // sağ sütuna, Hud.UST_PT), bant 118 → 88 pt; kort o kadar yukarı uzanır. Alt bant (Hud.ALT_PT): Güç çubuğu; arka çizginin
+            // 3 m gerisindeki oyuncum onun üstünde kalır (Kadraj.GERI_ALT).
+            float pt = Screen.dpi > 1f ? Screen.dpi / 163f : H / 852f, ustBos = 2f * Mathf.Min(Hud.UST_PT * pt, H * .2f) / H, altBos = 2f * Mathf.Min(Hud.ALT_PT * pt, H * .15f) / H;
             float sl = 2f * s.xMin / W - 1f, sg = 2f * s.xMax / W - 1f, al = 2f * s.yMin / H - 1f, us = 2f * s.yMax / H - 1f;
-            var k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, az ? 0f : Kamera.EK_PAY);
-            if (!k.ok && !az) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos);   // ek pay sığmadı: yönetmensiz taban (ölçek aşağıda 0'a iner)
+            var k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, az ? 0f : Kamera.EK_PAY, altBos);
+            if (!k.ok && !az) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, 0f, altBos);   // ek pay sığmadı: yönetmensiz taban (ölçek aşağıda 0'a iner)
+            if (!k.ok) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos);   // alt bant da sığmadı (çok basık ekran): eski kural
             if (!k.ok) { k = Kadraj.Hesapla(W / H, -1f, 1f, -1f, 1f, 0f); sl = al = -1f; sg = us = 1f; ustBos = 0f; }   // aşırı güvenli alan: tam ekranla dene
             var g = Kadraj.KameraKorumasi(k, W / H, sl, sg, al, us, ustBos,
                 new KameraKutu { yan = Kamera.KUTU_YAN, ileri = Kamera.KUTU_ILERI, alcal = Kamera.KUTU_ALCAL, fov = Kamera.KUTU_FOV, sars = Kamera.KUTU_SARS });

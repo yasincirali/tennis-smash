@@ -69,7 +69,9 @@ namespace TennisSmash.Core
         //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
         public static readonly Style Duvar = new Style { ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
         public static readonly Style Topcu = new Style { ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
-        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .95f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
+        // 2026-12-15 (yasin: "Kesici'yi ayarla"): #26 + #27 + #31 birleşince Yardımlı bot Kesici'yi 16/18 yeniyordu (bant 4–15);
+        // hata .95 → .90 (daha az hata): 12/18, öteki bot denetimleri değişmedi.
+        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
         public static readonly Style[] Rakipler = { Duvar, Topcu, Kesici };
     }
 
@@ -208,7 +210,10 @@ namespace TennisSmash.Core
         // o doğal konumdan başlamalı"): sayı bittikten ARA_YURU sn sonra iki oyuncu da bir sonraki servisin yerine YURU_HIZ ile
         // yürür (eskiden ara bitince tam hızla koşup varmadan servis duruşuna geçiyordu). Servis, servisçi VE karşılayan yerine
         // varınca başlar (ServisHazir); servis duruşu ancak orada oynar (SporcuView).
-        public const float ARA_YURU = .35f, YURU_HIZ = 3.2f, KARSILAYAN_PAY = .5f;
+        // YURU_HIZ 3,2 → 2,2 m/s (2026-12-13, yasin: "adımlamalar, sayılar arası animasyonlar"): 3,2 m/s koşu temposudur (kısa adım
+        // klibinin üst bandı); oyuncu sayı arasında tempolu yürür. Ölçüm (BotMac, 36 maç): sayı sonundan servis hazıra ortalama
+        // 1,62 → ~2 sn. Bekleyiş kısa kalsın diye yürüyüş yine ARA_YURU sonra başlar.
+        public const float ARA_YURU = .35f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f;
         float araGecen = -1f; bool araYuru;
         void ServisYeri()
         {
