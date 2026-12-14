@@ -135,6 +135,33 @@ namespace TennisSmash.Game
             Destroy(kort.gameObject);
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             his.kort = kort; hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); hud.Duyuru(match.stil.ipucu); Hava();
+            MenuSahneUygula();   // menü açıkken kort yenilendiyse (kariyer seçimi, maç sonu) kulüp sahnesi yerinde kalsın
+        }
+
+        // Menü sahnesi (2026-12-14, yasin: menü Kort Kulübü diline geçince "Arka sahneyi de değiştir"): menü ekranları açıkken
+        // (ana ekran, Oyuncum, Dükkan, Ayarlar, Gelişim yolu, Dünya turu) oyuncu sıradaki maçın kortunda değil, çim kulüp
+        // kortunda durur; gök koyu orman yeşili (menü paletinin ORMAN rengi), ışık ikindi güneşi. Maç sahnesi değişmez: OYNA'ya
+        // basınca, duraklatma ve maç sonu panelinde (maçın üstüne açılan katman) maçın kendi kortu ve havası görünür.
+        // Neden ayrı kort ve SetActive: çim kort bir kez kurulur ve saklanır; menüye girip çıkarken yalnız iki nesne açılıp
+        // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten çimdeyse onun kortu kullanılır.
+        CourtView menuKort; bool menuSahne;
+        public void MenuSahnesi(bool acik) { if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
+        void MenuSahneUygula()
+        {
+            if (kort == null) return;
+            bool ayri = menuSahne && match.zemin.id != "grass";
+            if (ayri && menuKort == null) { Color a; menuKort = CourtView.Build(transform, Surface.Cim, out a); }
+            if (menuKort != null) menuKort.gameObject.SetActive(ayri);
+            kort.gameObject.SetActive(!ayri);
+            if (menuSahne) Kulup(); else Hava();
+        }
+        // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif
+        // yeşil (gölgeler çimle aynı tonda kalır). Zemin parlaklığı diğer kortların bandında: N·L ≈ .62 × 1,0 ≈ toprak .70, çim .64.
+        void Kulup()
+        {
+            gunes.color = new Color(1f, .88f, .70f); gunes.intensity = 1.0f; gunes.shadowStrength = .45f;
+            gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.70f, -.62f, -.36f));
+            RenderSettings.ambientLight = new Color(.26f, .31f, .28f); cam.backgroundColor = Kit.Hex("#0F3B29");
         }
 
         // Korta göre ışık (2026-12-10, yasin: "var olan tüm kortlar"; üçü de aynı gün batımında aynı yer gibi duruyordu).
