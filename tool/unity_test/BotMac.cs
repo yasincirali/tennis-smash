@@ -28,6 +28,13 @@ public static class BotMac
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
         public int donusTers, klipYanlis, donmaKare, toparYok;
+        public int cizgiN, cizgiYanlis; float sonCizgi = float.NaN;   // 2026-12-13 çizgi payı: ilk sekmede dolu, işareti kararla aynı
+        public void Cizgi(GameEvent e)
+        {
+            if (e.tip == Ev.Sekme) { sonCizgi = e.cizgi; if (!float.IsNaN(e.cizgi)) cizgiN++; return; }
+            if ((e.tip == Ev.Hata || e.tip == Ev.Disari) && !float.IsNaN(sonCizgi) && sonCizgi >= 0f) cizgiYanlis++;   // içeri sayılan top hata olamaz
+            if (e.tip == Ev.Vurus || e.tip == Ev.Servis || e.tip == Ev.Sayi) sonCizgi = float.NaN;
+        }
         public double akisG, akisHam; public int akisN;   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
@@ -100,6 +107,7 @@ public static class BotMac
                         S.ara[ti] += r.sekti2 ? Math.Sqrt((r.x2 - r.x) * (r.x2 - r.x) + (r.y2 - r.y) * (r.y2 - r.y)) : 12.0;
                     }
                 }
+                S.Cizgi(e);
                 if (e.tip == Ev.Mukemmel && e.taraf == 0) S.mukemmel++;
                 if (e.tip == Ev.Vurus) { S.vurusOlay++; if (float.IsNaN(e.hiz) || e.hiz <= 0f || e.zemin != zemin || (e.taraf == 1 && !float.IsNaN(e.zamanlama))) S.alanBozuk = true; }
                 if (e.tip == Ev.Sekme && (e.zemin != zemin || e.hiz <= 0f)) S.alanBozuk = true;
@@ -545,6 +553,49 @@ public static class BotMac
             float gecFark = Math.Abs(g1[0] - tAna[0]) + Math.Abs(g1[1] - tAna[1]), gecTekrar = Math.Abs(g1[0] - g2[0]) + Math.Abs(g1[1] - g2[1]);
             Kontrol("Tutarlı vuruş: aynı top + aynı kaydırma 7 maçta aynı yere iner", !float.IsNaN(tAna[0]) && enFark < .01f && tur == 6, "en büyük fark " + (enFark * 100).ToString("0.0") + " cm, iniş (" + tAna[0].ToString("0.00") + ", " + tAna[1].ToString("0.00") + ")");
             Kontrol("Koşul değişince sonuç değişir, yine tekrarlanır (geç vuruş uzar, sola nişan sola)", gecFark > .3f && g1[1] < tAna[1] - .2f && gecTekrar < .01f && sol[0] < tAna[0] - 1f, "geç vuruş (derine, y " + g1[1].ToString("0.00") + " / " + tAna[1].ToString("0.00") + ") " + gecFark.ToString("0.00") + " m kaydı (tekrar farkı " + (gecTekrar * 100).ToString("0.0") + " cm), sola nişan x " + sol[0].ToString("0.00") + " / " + tAna[0].ToString("0.00"));
+        }
+
+        // 3c) Slice servis ve çizgi payı (2026-12-13). Yana baskın kaydırma ilk serviste slice servistir: düz servisten yavaş,
+        // yan dönüşle sekmeden sonra servis atanın soluna kaçar, çoğu karede kalır. İkinci serviste aynı kaydırma kick kalır.
+        // Sağ elli slice hep servis atanın soluna (benim için −x) kıvrılır: sağdan atınca kare dışına. Çizgi payı: maçlarda her ilk sekmede dolu, içeri sayılan topun ardından hata gelmez (işaret kararla aynı).
+        {
+            Func<int, float, float, bool, float[]> servis = (sd, dx, dy, ikinci) =>
+            {
+                var M = new Match(sd, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ilkServis = 0, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                if (ikinci) M.servisHata = 1;
+                byte k = 255; float hiz = 0f;
+                for (int f = 0; f < 60 * 8; f++)
+                {
+                    if (k == 255 && M.faz == Faz.Servis && M.ServisHazir)
+                    {
+                        if (M.atisT < 0f) M.OnTouchDown();
+                        else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = dx, dy = dy, speed = 2.2f, dist = (float)Math.Sqrt(dx * dx + dy * dy) });
+                    }
+                    M.Update(1f / 60f);
+                    for (int i = 0; i < M.evN; i++)
+                    {
+                        var e = M.ev[i];
+                        if (e.tip == Ev.Servis && e.taraf == 0) { k = e.servisK; hiz = e.hiz; }
+                        if (e.tip == Ev.Sekme && k != 255) return new[] { k, hiz, e.cizgi, e.vx, e.x };
+                        if (e.tip == Ev.File && k != 255) return new[] { k, hiz, -1f, 0f, 0f };
+                    }
+                }
+                return new[] { -1f, 0f, float.NaN, 0f, 0f };
+            };
+            int sN = 0, sIc = 0, sDis = 0, sTur = 0; double sHiz = 0, dHiz = 0, sVx = 0, dVx = 0; int dN = 0, kick = 0;
+            for (int sd = 0; sd < 24; sd++)
+            {
+                float yon = sd % 2 == 0 ? 1f : -1f;
+                var a = servis(3000 + sd, 220f * yon, -70f, false); var d = servis(3000 + sd, 200f * yon, -215f, false); var c = servis(3000 + sd, 220f * yon, -70f, true);
+                if (a[0] == 2f) sTur++; if (c[0] == 1f) kick++;
+                if (a[0] == 2f && !float.IsNaN(a[2])) { sN++; sHiz += a[1]; if (a[2] >= 0f) { sIc++; sVx -= a[3]; if (a[3] < 0f) sDis++; } }
+                if (d[0] == 0f && !float.IsNaN(d[2]) && d[2] >= 0f) { dN++; dHiz += d[1]; dVx -= d[3]; }
+            }
+            sHiz /= Math.Max(1, sN); dHiz /= Math.Max(1, dN); sVx /= Math.Max(1, sIc); dVx /= Math.Max(1, dN);
+            Kontrol("Slice servis: yana kaydırma ilk serviste slice, ikincide kick", sTur == 24 && kick == 24, "slice " + sTur + "/24, kick " + kick + "/24");
+            Kontrol("Slice servis karede kalır (≥ %60), düzden yavaş, sekince sola kaçar", sIc >= sN * .6 && sHiz < dHiz && sVx > dVx + .4 && sDis >= sIc * .8, "karede " + sIc + "/" + sN + ", sola " + sDis + ", hız " + sHiz.ToString("0.0") + " / " + dHiz.ToString("0.0") + " m/s, dışa yatay " + sVx.ToString("0.0") + " / " + dVx.ToString("0.0") + " m/s");
+            int cN = 0, cY = 0; for (int sd = 0; sd < 6; sd++) { var r = Oyna(3100 + sd, orta, zeminler[sd % 3], Kip.Yardimli, .03f); cN += r.cizgiN; cY += r.cizgiYanlis; }
+            Kontrol("Çizgi payı: her ilk sekmede dolu, işareti kararla aynı", cN > 100 && cY == 0, cN + " sekme, " + cY + " çelişki");
         }
 
         // 4) Belirlenim: aynı tohum aynı maç

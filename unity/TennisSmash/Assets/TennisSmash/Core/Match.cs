@@ -29,6 +29,11 @@ namespace TennisSmash.Core
         public Ev tip; public int taraf; public float x, y, z, guc; public Vurus vurus;
         public float hiz, donus, aci, vx, vy, zamanlama; public bool mukemmel, super; public Surface zemin;
         public string neden;   // benim zayıf vuruşumun baskın nedeni (Match.NEDEN_*); iyi vuruşta null
+        // Servis türü (2026-12-13): Servis olayında 0 düz, 1 kick (ikinci servis), 2 slice. Görünüm radar yazısını buna göre kurar.
+        public byte servisK;
+        // Çizgi payı (2026-12-13, çizgi kararı): ilk sekmede topun en yakın geçerli çizgiye uzaklığı (m). + içeride, − dışarıda;
+        // top çizgiye değiyorsa 0..CIZGI arası (çizgi içeri sayılır, ITF Kural 12). Fileye bakan kenar sayılmaz. Öteki olaylarda NaN.
+        public float cizgi;
     }
 
     // Birim (2026-12-10): pt ve pt/ms (iOS noktası; Game/Girdi.cs). ekranda yukarı = dy < 0. ms: basıştan kalkışa süre.
@@ -190,7 +195,7 @@ namespace TennisSmash.Core
         static float Clamp(float v, float a, float c) { return v < a ? a : v > c ? c : v; }
         static float Hyp(float a, float c) { return (float)Math.Sqrt(a * a + c * c); }
         void Emit(Ev tip, int taraf, float x, float y, float z, float guc = 0, Vurus v = Vurus.Guvenli)
-        { if (evN < ev.Length) ev[evN++] = new GameEvent { tip = tip, taraf = taraf, x = x, y = y, z = z, guc = guc, vurus = v, zemin = zemin, zamanlama = float.NaN }; }
+        { if (evN < ev.Length) ev[evN++] = new GameEvent { tip = tip, taraf = taraf, x = x, y = y, z = z, guc = guc, vurus = v, zemin = zemin, zamanlama = float.NaN, cizgi = float.NaN }; }
         void Emit(GameEvent g) { if (evN < ev.Length) ev[evN++] = g; }
 
         // ---------- servis ----------
@@ -238,12 +243,24 @@ namespace TennisSmash.Core
             // Yön standardı (2026-12-15): servis de rallideki 5 sabit şeridi kullanır (VurusTablo.Serit); aynı jest kareye hep aynı yere.
             float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : VurusTablo.Serit(sw);
             float zaman = atisDokunma && !sw.tap ? atisT - ATIS_IDEAL : float.NaN;
-            tamponT = -9f; ServisAt(0, guc, nisan, zaman);
+            bool slice = !sw.tap && Math.Abs(sw.dx) >= SLICE_SERVIS_YAN * Math.Max(1f, Math.Abs(sw.dy)) && Math.Abs(sw.dx) >= SLICE_SERVIS_MIN;
+            tamponT = -9f; ServisAt(0, guc, nisan, zaman, slice);
         }
 
         // İki servis hakkı (ITF Kural 15–16): ilk servis düz ve hızlı (38–55 m/s), ikinci kick (30–36 m/s, yoğun üst + yan dönüş):
         // FizikOlc'ta kick fileyi ~0,5 m üstten geçip karede kalıyor, bu yüzden ikinci servis kendiliğinden güvenli.
-        void ServisAt(int sv, float guc, float nisan, float zaman = float.NaN)
+        // Slice servis (2026-12-13, yasin: "vuruşlar tenise uygun olmalı"): gerçek teniste ilk servisin üçüncü türü. Topun yanına
+        // vurulur, yan dönüş (~2.800 rpm; profesyonel slice servis 2.000–3.000) topu nişan yönünde dışa kıvırır; düz servisten ~%8 yavaştır ama sekmeden sonra da kaçar
+        // ve sağdan atılınca karşılayanı kortun dışına çeker. Hareket: hangi yöne olursa olsun yana baskın kaydırma (yön nişandır) (|dx| ≥ SLICE_SERVIS_YAN·|dy|, en az SLICE_SERVIS_MIN pt);
+        // aşağı-yukarı kaydırma eskisi gibi düz servistir. Klip serve_flat (slice servis klibi henüz çizilmedi). İkinci serviste
+        // yana kaydırma kick'i değiştirmez (güvenli ikinci servis kuralı korunur). Kesen rakip (Style.kesme > 0, ör. Kesici)
+        // geniş nişanlı ilk servislerinin kesme × RAKIP_SLICE kadarını slice atar; öteki rakipler eskisi gibi (denge bantları,
+        // BotMac Kariyer satırı: her rakibe slice verince ilk turnuva 18/36 → 17/36 düştü). Bot (BotMac) dikey kaydırır.
+        public const float SLICE_SERVIS_YAN = 1f, SLICE_SERVIS_MIN = 90f, SLICE_SERVIS_HIZ = .92f, SLICE_SERVIS_RPM = 2800f, SLICE_SERVIS_UST = 400f, RAKIP_SLICE = 1f;
+        // Yan dönüşün işareti (Ball: ω × v Magnus): +1 topu +x'e kıvırır. Ölçüm tool/unity_test/BotMac.cs "Slice servis" satırı.
+        static float YanIsaret(float dis) { return dis * YAN_X; }
+        const float YAN_X = 1f;
+        void ServisAt(int sv, float guc, float nisan, float zaman = float.NaN, bool slice = false)
         {
             bool muk = false; float zHiz = 1f, zSap = 1f;
             if (!float.IsNaN(zaman))
@@ -253,7 +270,7 @@ namespace TennisSmash.Core
                 else { float c = Math.Min(1f, (az - pen) / SERVIS_ZAMAN_ARALIK); zHiz = 1f - SERVIS_ZAMAN_HIZ * c; zSap = 1f + SERVIS_ZAMAN_SAPMA * c; }
             }
             atisT = -1f; atisDokunma = false;
-            Athlete s = A(sv); bool ikinci = IkinciServis, sag = skor.ServisSagdan;
+            Athlete s = A(sv); bool ikinci = IkinciServis, sag = skor.ServisSagdan; slice = slice && !ikinci;
             float cx = KareX(sv, sag), tx = cx + nisan * (Court.MID * .5f - .3f);
             float d = Court.SERVIS * (.80f + .17f * guc), ty = sv == 0 ? Court.NET - d : Court.NET + d;
             float sig = (.48f + 2.0f * guc * guc) * (ikinci ? .9f : 1f) * (sv == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
@@ -267,6 +284,11 @@ namespace TennisSmash.Core
             }
             else { sig *= zSap; tx += Gauss() * sig; ty += Gauss() * sig * .9f; }
             float v = zHiz * (ikinci ? 30f + 6f * guc : 38f + 17f * guc) * (sv == 0 ? Ilerleme.Carpan(Yet(Yetenek.Servis), Ilerleme.SERVIS_HIZ) : 1f), top = ikinci ? 3600f : 600f, yan = ikinci ? 1400f * Sag(sv) : 0f;
+            if (slice)
+            {   // Sağ elli oyuncunun slice'ı hep servis atanın soluna kıvrılır: sağdan (deuce) atınca karenin dışına, soldan
+                // (avantaj) atınca T'ye ve karşılayanın gövdesine. Raket hep sağ elde (CLAUDE.md), yani yön Sag(sv)'den gelir.
+                v *= SLICE_SERVIS_HIZ; top = SLICE_SERVIS_UST; yan = SLICE_SERVIS_RPM * YanIsaret(-Sag(sv));
+            }
             b.x = s.x + Sag(sv) * .25f; b.y = s.y + (sv == 0 ? -.3f : .3f); b.z = SERVIS_Z;
             float vx, vy, vz; AimInfo info;
             Court.Aim(b.x, b.y, b.z, tx, ty, v, top, yan, ikinci ? .25f : .06f, out vx, out vy, out vz, out info);
@@ -275,7 +297,7 @@ namespace TennisSmash.Core
             if (!ikinci) ilkServisAtilan++;
             s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0; Toparlan(sv, tx);
             GelenHesapla(1 - sv);
-            var g = new GameEvent { tip = Ev.Servis, taraf = sv, x = b.x, y = b.y, z = b.z, guc = v / 55f, vurus = Vurus.Servis, hiz = v, donus = top, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = zaman, mukemmel = muk };
+            var g = new GameEvent { tip = Ev.Servis, taraf = sv, x = b.x, y = b.y, z = b.z, guc = v / 55f, vurus = Vurus.Servis, hiz = v, donus = top, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = zaman, mukemmel = muk, servisK = (byte)(ikinci ? 1 : slice ? 2 : 0), cizgi = float.NaN };
             Emit(g); sonVurusEv = g;
             if (muk && sv == 0) { g.tip = Ev.Mukemmel; g.guc = 1f; Emit(g); mukemmelBen++; guc01 = Math.Min(1f, guc01 + GUC_MUKEMMEL); }
             // Benim sert ilk servisim kısa "tok temas" alır (Sert vuruşla aynı 30 ms); ikinci servis ve rakip servisi donmaz.
@@ -484,7 +506,7 @@ namespace TennisSmash.Core
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
-            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null };
+            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN };
             Emit(g); sonVurusEv = g;
             if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
             if (cikti) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Vurus; }
@@ -642,7 +664,9 @@ namespace TennisSmash.Core
             if (e.Has(TopOlay.FileyeTakildi)) { Emit(Ev.File, v, e.fx, Court.NET, e.fz); if (servis) ServisHatasi("File"); else { hataSayi[v]++; Sayi(1 - v, "File", Ev.Sayi); } return; }
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
-            var g = new GameEvent { tip = Ev.Sekme, taraf = v, x = e.sx, y = e.sy, z = 0f, guc = e.vIn / 40f, vurus = sonVurus, hiz = e.vIn, aci = e.aciIn, donus = oncekiRpm, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = float.NaN };
+            float cz = float.NaN;
+            if (sekme == 1 && Taraf(e.sy) != v) cz = servis ? Court.KarePayi(e.sx, e.sy, v == 0, skor.ServisSagdan) : Court.SahaPayi(e.sx, e.sy, v == 0);
+            var g = new GameEvent { tip = Ev.Sekme, taraf = v, x = e.sx, y = e.sy, z = 0f, guc = e.vIn / 40f, vurus = sonVurus, hiz = e.vIn, aci = e.aciIn, donus = oncekiRpm, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = float.NaN, cizgi = cz };
             Emit(g); sonSekmeEv = g;
             if (sekme == 1)
             {
@@ -720,7 +744,7 @@ namespace TennisSmash.Core
                     }
                     else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; }   // top tutuldu: hak yanmaz
                 }
-                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) ServisAt(1, IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), Rnd() * 1.8f - .9f); }
+                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) { float gs = IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), rn = Rnd() * 1.8f - .9f; ServisAt(1, gs, rn, float.NaN, !IkinciServis && stil.kesme > 0f && Math.Abs(rn) > .6f && Rnd() < stil.kesme * RAKIP_SLICE); } }
                 return;
             }
             if (topCanli) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }

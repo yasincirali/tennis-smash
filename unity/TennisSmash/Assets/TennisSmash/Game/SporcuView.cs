@@ -391,6 +391,35 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
+            BasTakip(M, a, dtGercek);
+        }
+
+        // Baş topu izler (2026-12-13, yasin: "oynanış hareketler vuruşlar animasyonlar tenis ... uygun olmalı"): klipler başı
+        // gövdeyle birlikte ileri bakar bırakıyordu; gerçek oyuncu topu gözüyle temasa kadar izler, servis atışında yukarı bakar.
+        // Klip örneklendikten sonra (Ornekle → anim.Sample, durumlar kapalı: Animation sonradan ezmez) baş kemiğine ek dönüş
+        // uygulanır. Fark klibin o anki baş yönünden ölçülür (gövde vuruşta 90° dönmüşken bile baş aşırı dönmez): yatay ±BAS_YAW,
+        // dikey −BAS_ASAGI..+BAS_YUKARI, BAS_W ağırlıkla (klibin kendi baş hareketi kalır). Top arkadaysa (|fark| > BAS_ARKA) ya da
+        // ölüyse bakış rakibe döner. Baş kemiğinin "ileri" ekseni ilk karede (hazır duruş, fileye dönük) gövdenin ileri yönünden
+        // okunur. Üstel süzgeç (BAS_SUZ): titremez.
+        const float BAS_YAW = 55f, BAS_YUKARI = 45f, BAS_ASAGI = 30f, BAS_ARKA = 120f, BAS_W = .7f, BAS_SUZ = 10f;
+        Transform bas; bool basArandi; float basYaw, basPitch; Vector3 basEksen;
+        void BasTakip(Match M, Athlete a, float dt)
+        {
+            if (!basArandi) { basArandi = true; bas = Bul("head"); if (bas != null) basEksen = Quaternion.Inverse(bas.rotation) * transform.forward; }
+            if (bas == null) return;
+            var o = taraf == 0 ? M.op : M.me;
+            Vector3 hedef = M.topCanli || M.faz == Faz.Servis ? Kit.W(M.b.x, M.b.y, M.b.z) : Kit.W(o.gx, o.gy, 1.6f);
+            Vector3 up = transform.up, f = bas.rotation * basEksen, d = hedef - bas.position;
+            Vector3 fy = Vector3.ProjectOnPlane(f, up), dy = Vector3.ProjectOnPlane(d, up);
+            if (fy.sqrMagnitude < 1e-6f || dy.sqrMagnitude < 1e-6f) return;
+            float yaw = Vector3.SignedAngle(fy, dy, up);
+            float pitch = Mathf.Atan2(Vector3.Dot(d, up), dy.magnitude) * Mathf.Rad2Deg - Mathf.Atan2(Vector3.Dot(f, up), fy.magnitude) * Mathf.Rad2Deg;
+            if (Mathf.Abs(yaw) > BAS_ARKA) { yaw = 0f; pitch = 0f; }
+            yaw = Mathf.Clamp(yaw, -BAS_YAW, BAS_YAW); pitch = Mathf.Clamp(pitch, -BAS_ASAGI, BAS_YUKARI);
+            float k = dt > 0f ? 1f - Mathf.Exp(-BAS_SUZ * dt) : 0f;
+            basYaw += (yaw - basYaw) * k; basPitch += (pitch - basPitch) * k;
+            Vector3 sag = Vector3.Cross(up, fy.normalized);
+            bas.rotation = Quaternion.AngleAxis(basYaw * BAS_W, up) * Quaternion.AngleAxis(-basPitch * BAS_W, sag) * bas.rotation;
         }
     }
 }

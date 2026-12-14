@@ -1,7 +1,7 @@
 // Vuruş önizlemesi (2026-12-15, vuruş standardı; yasin: "vuruşlarda yönlendirme ve vuruş tipini ayırt etme çok zor",
 // seçim "1, net şekiller"): eskiden hangi vuruşun çıkacağı ancak vuruştan sonra (His etiketi) görünüyordu. Parmak ekrandayken
 // üç şey söylenir, hepsi Core'un vuruşta kullanacağı aynı hesaptan (Girdi.Canli → Match.Onizle → VurusTablo.Sec / Serit):
-//  • Parmak izi: son İZ_N noktası küçük yuvarlaklar; renk vuruş türünden (His.TUR_RENK, halka rengiyle aynı), boy türün
+//  • Parmak izi: son İZ_N noktası küçük yuvarlaklar; renk vuruş türünden (RENK; #26 izinin tablosu), boy türün
 //    sınıfından: sert/smaç iri, slice/drop/lob ince (renk tek başına anlam taşımaz: Birdie arayüz kuralı; ad da yazılır).
 //  • Tür adı: parmağın 64 pt üstünde ("Topspin", "Sert", "Slice", "Drop", "Lob", "Vole", "Smaç"; dokunmada yazı yok),
 //    koyu zemin üstünde beyaz, ≥ 17 pt (Hud ile aynı kontrast). Başparmak altında kalmasın diye yukarıda.
@@ -17,6 +17,9 @@ namespace TennisSmash.Game
 {
     public class VurusOnizle : MonoBehaviour
     {
+        // İz renkleri (2026-12-15, #26 parmak izinden): halkadaki His.TUR_RENK'te sert beyaz, drop ve slice birbirine yakındı;
+        // izde her tür ayrı renk. Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis.
+        static readonly Color[] RENK = { new Color(.96f, .95f, .91f), Kit.Hex("#ffb347"), Kit.Hex("#ff5a3c"), Kit.Hex("#7fe6ff"), Kit.Hex("#c7b2ff"), Kit.Hex("#ffe066"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), new Color(.96f, .95f, .91f) };
         const int IZ_N = 18; const float IZ_ARA = 7f, IZ_SON = .3f, HEDEF_KALIS = .7f, HEDEF_BOY = 1.1f, YAZI_UST = 64f;
         UIDocument doc; VisualElement kok; readonly VisualElement[] nokta = new VisualElement[IZ_N]; Label ad; bool kuruldu;
         Transform halka; Material halkaM;
@@ -77,7 +80,7 @@ namespace TennisSmash.Game
                 turVar = !g.Canli.tap && M.Onizle(g.Canli, out v, out x, out y);
                 if (turVar) { tur = v; hx = x; hy = y; } canliHedef = turVar;
             }
-            sonRenk = turVar ? His.TUR_RENK[(int)tur] : Color.white; sinif = turVar ? Sinif(tur) : 0;
+            sonRenk = turVar ? RENK[(int)tur] : Color.white; sinif = turVar ? Sinif(tur) : 0;
         }
 
         // Maç güncellendikten sonra çizim.
@@ -99,7 +102,7 @@ namespace TennisSmash.Game
             }
 
             // Tür adı: parmağın üstünde, izle birlikte söner.
-            if (turVar && tur != cTur) { cTur = tur; ad.text = VurusTablo.Ad(tur); ad.style.borderBottomColor = His.TUR_RENK[(int)tur]; }
+            if (turVar && tur != cTur) { cTur = tur; ad.text = VurusTablo.Ad(tur); ad.style.borderBottomColor = RENK[(int)tur]; }
             if (a > 0f && turVar && yolN > 0)
             {
                 var uc = yol[yolN - 1]; ad.style.display = DisplayStyle.Flex; ad.style.opacity = a;

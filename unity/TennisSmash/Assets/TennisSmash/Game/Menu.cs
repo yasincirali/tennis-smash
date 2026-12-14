@@ -24,11 +24,11 @@ namespace TennisSmash.Game
 {
     public class Menu : MonoBehaviour
     {
-        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer }
+        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber }
         public Ekran Durum { get; private set; }
         public bool Acik { get { return Durum != Ekran.Kapali; } }
         public System.Action OynaIstendi, DevamIstendi, SurdurIstendi, YenidenIstendi, CikIstendi;
-        public bool Katman { get { return Durum == Ekran.Odul || Durum == Ekran.Duraklat; } }   // maçın üstüne açılan panel: kamera maçta kalır, sekme yok
+        public bool Katman { get { return Durum == Ekran.Odul || Durum == Ekran.Duraklat || (Durum == Ekran.Rehber && rehberGeri == Ekran.Duraklat); } }   // maçın üstüne açılan panel: kamera maçta kalır, sekme yok
         public string duraklatSkor = "";
         public string siradaki = "";   // "Duvar · Toprak kort" (GameRoot yazar)
 
@@ -243,6 +243,7 @@ namespace TennisSmash.Game
             r.Add(kok); kuruldu = true; govde = null; kartlar.Clear(); sahneEl = eylemEl = null; dukkanAlt = null;
             if (Durum == Ekran.Odul) { OdulKur(); GovdeBasla(); return; }
             if (Durum == Ekran.Duraklat) { DuraklatKur(); GovdeBasla(); return; }
+            if (Durum == Ekran.Rehber) { kok.style.paddingBottom = s.yMin; RehberKur(); GovdeBasla(); return; }
             kok.Add(UstBar());
             if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else AyarlarKur();
             kok.Add(SekmeCubugu(s.yMin)); GovdeBasla();
@@ -260,7 +261,9 @@ namespace TennisSmash.Game
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
             var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, ALTIN); c.style.width = Pt(64); c.style.marginLeft = Pt(8); sv.Add(c);
             var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(16)); tp.Add(Yazi(Bin(I.top), Y_GOVDE, KREM, true));
-            ust.Add(sv); ust.Add(tp); return ust;
+            // 2026-12-13: Vuruşlar hapı, vuruş rehberine götürür (tek elle her vuruş nasıl yapılır). Üç hap yan yana sığsın diye yazısı Y_YARDIM.
+            var rh = Hap(); Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true));
+            ust.Add(sv); ust.Add(rh); ust.Add(tp); return ust;
         }
         void Dokunur(VisualElement e, System.Action tik)
         {
@@ -824,6 +827,14 @@ namespace TennisSmash.Game
             sat.Add(bil);
             var dg = YaziDugme(az ? "Açık" : "Kapalı", D_ORTA, az ? ALTIN : KART, az ? ORMAN : KREM, () => { Kamera.HareketAzaltAyarla(!Kamera.HareketAzalt); Kur(); }); dg.style.minWidth = Pt(96); dg.style.flexShrink = 0; sat.Add(dg);
             gv.Add(sat);
+            var rs = Kutu(true); rs.style.marginTop = Pt(12);
+            var rbil = Kutu(); rbil.style.flexGrow = 1; rbil.style.flexShrink = 1; rbil.style.flexBasis = 0; rbil.style.marginRight = Pt(10);
+            rbil.Add(Yazi("Vuruş rehberi", Y_GOVDE, KREM, true)); rbil.Add(Yazi("Her vuruş tek başparmakla nasıl yapılır, mükemmel vuruş nasıl gelir.", Y_YARDIM, SOLUK)); rs.Add(rbil);
+            var rd = YaziDugme("Aç", D_ORTA, KART, KREM, () => RehberAc(Ekran.Ayarlar)); rd.style.minWidth = Pt(96); rd.style.flexShrink = 0; rs.Add(rd); gv.Add(rs);
+            var ks = Kutu(true); ks.style.marginTop = Pt(12);
+            var kbil = Kutu(); kbil.style.flexGrow = 1; kbil.style.flexShrink = 1; kbil.style.flexBasis = 0; kbil.style.marginRight = Pt(10);
+            kbil.Add(Yazi("Koç ipuçları", Y_GOVDE, KREM, true)); kbil.Add(Yazi("Maçta yeri gelince bir kez çıkan ipuçlarını yeniden göster.", Y_YARDIM, SOLUK)); ks.Add(kbil);
+            var kd = YaziDugme("Sıfırla", D_ORTA, KART, KREM, () => { Hud.KocSifirla(); Kur(); }); kd.style.minWidth = Pt(96); kd.style.flexShrink = 0; ks.Add(kd); gv.Add(ks);
             var I = Kayit.I; var ist = Yazi(I.mac + " maç, " + I.galibiyet + " galibiyet", Y_YARDIM, SOLUK); ist.style.marginTop = Pt(16); gv.Add(ist);
             kok.Add(gv);
         }
@@ -840,11 +851,98 @@ namespace TennisSmash.Game
             kt.Add(YaziDugme("Devam et", D_BUYUK, ALTIN, ORMAN, () => { if (SurdurIstendi != null) SurdurIstendi(); }, Y_BASLIK3));
             var yn = YaziDugme("Maçı yeniden başlat", D_ORTA, KART, KREM, () => { if (YenidenIstendi != null) YenidenIstendi(); }); yn.style.marginTop = Pt(10); kt.Add(yn);
             var ck = YaziDugme("Maçtan çık", D_ORTA, KART, KREM, () => { if (CikIstendi != null) CikIstendi(); }); ck.style.marginTop = Pt(10); kt.Add(ck);
+            var rb = YaziDugme("Vuruş rehberi", D_ORTA, KART, KREM, () => RehberAc(Ekran.Duraklat)); rb.style.marginTop = Pt(10); kt.Add(rb);
             var not = Yazi("Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.", Y_YARDIM, SOLUK); not.style.marginTop = Pt(8); not.style.whiteSpace = WhiteSpace.Normal; not.style.unityTextAlign = TextAnchor.MiddleCenter; kt.Add(not);
             bool az = Kamera.HareketAzalt; var sat = Kutu(true); sat.style.marginTop = Pt(16); sat.style.alignItems = Align.Center;
             var yz = Yazi("Hareketi azalt", Y_GOVDE, KREM, true); yz.style.flexGrow = 1; sat.Add(yz);
             var dg = YaziDugme(az ? "Açık" : "Kapalı", D_KUCUK, az ? ALTIN : KART, az ? ORMAN : KREM, () => { Kamera.HareketAzaltAyarla(!Kamera.HareketAzalt); Kur(); }); dg.style.minWidth = Pt(96); sat.Add(dg);
             kt.Add(sat); kok.Add(kt);
+        }
+
+        // ---------- vuruş rehberi (2026-12-13) ----------
+        // yasin: "İki oyunda da temel olay şu tek elle oynanabilirlik, tüm vuruş tiplerini bir şekilde yapabilmek ve bunu tutarlı
+        // şekilde yapmak, muhteşem vuruşu nasıl yapacağını bilebilmeli oyuncu". Oyun her vuruşu tek başparmakla verir
+        // (VurusTablo.Hareket) ama kural yalnız ilk maç ipuçlarında ve etiketlerde görünüyordu. Rehber hepsini bir yerde gösterir:
+        // her tür için çizilmiş küçük bir kaydırma şeması (başlangıç noktası = parmağın bastığı yer, çizgi = yol, uzunluk ve
+        // yazı = hız), servis, file oyunu ve mükemmel vuruşun koşulu. Metinler Core kuralının aynısıdır; eşik değişirse burası da.
+        // Duraklat'tan açılınca maçın üstünde katman kalır (kamera maçta), Geri duraklat ekranına döner.
+        Ekran rehberGeri = Ekran.Ana;
+        static readonly Color KIL = Kit.Hex("#E2703A");   // rehberde hızlı kaydırma çizgisi (kil turuncusu), yavaşlar altın
+        public void RehberAc(Ekran geri) { rehberGeri = geri == Ekran.Rehber ? Ekran.Ana : geri; Ac(Ekran.Rehber); }
+        // Kaydırma şeması: kare içinde parmak noktası ve yol çizgisi. (dx, dy) birim yön (y aşağı), boy 0..1 kare oranı.
+        // boy 0 = dokunma (yalnız nokta, çevresinde halka).
+        static VisualElement Jest(float dx, float dy, float boy, bool hizli)
+        {
+            const float K = 64f; var kare = Kutu(); kare.style.width = kare.style.height = Pt(K); kare.style.flexShrink = 0; Kose(kare, 14);
+            kare.style.backgroundColor = new Color(1, 1, 1, .06f); Cerceve(kare, 1, new Color(1, 1, 1, .1f));
+            float l = Mathf.Sqrt(dx * dx + dy * dy); if (l < 1e-3f) { dx = 0f; dy = -1f; l = 1f; } dx /= l; dy /= l;
+            float yol = boy * (K - 20f), bx = K * .5f - dx * yol * .5f, by = K * .5f - dy * yol * .5f;
+            if (boy > 0f)
+            {
+                float kal = hizli ? 6f : 4f;
+                var c = Kutu(); c.style.position = Position.Absolute; c.style.left = Pt(bx); c.style.top = Pt(by - kal * .5f); c.style.width = Pt(yol); c.style.height = Pt(kal);
+                c.style.backgroundColor = hizli ? KIL : ALTIN; Kose(c, kal * .5f);
+                c.style.transformOrigin = new TransformOrigin(Length.Percent(0), Length.Percent(50), 0f);
+                c.style.rotate = new Rotate(new Angle(Mathf.Atan2(dy, dx) * Mathf.Rad2Deg, AngleUnit.Degree)); kare.Add(c);
+                // Uç: yolun bittiği yerde küçük açık nokta (parmağın kalktığı yer).
+                float ex = bx + dx * yol, ey = by + dy * yol; var u = Kutu(); u.style.position = Position.Absolute; u.style.width = u.style.height = Pt(10);
+                u.style.left = Pt(ex - 5f); u.style.top = Pt(ey - 5f); Kose(u, 5); u.style.backgroundColor = hizli ? KIL : ALTIN; kare.Add(u);
+            }
+            else { var h = Kutu(); h.style.position = Position.Absolute; h.style.width = h.style.height = Pt(30); h.style.left = h.style.top = Pt(K * .5f - 15f); Kose(h, 15); Cerceve(h, 2, new Color(KREM.r, KREM.g, KREM.b, .5f)); kare.Add(h); }
+            var p = Kutu(); p.style.position = Position.Absolute; p.style.width = p.style.height = Pt(16); p.style.left = Pt(bx - 8f); p.style.top = Pt(by - 8f);
+            Kose(p, 8); p.style.backgroundColor = KREM; kare.Add(p);
+            return kare;
+        }
+        static void RehberSatir(VisualElement kap, VisualElement sema, string ad, string ne, string sonuc)
+        {
+            var s = Kutu(true); s.style.marginTop = Pt(10); s.style.alignItems = Align.FlexStart;
+            s.Add(sema); var b = Kutu(); b.style.marginLeft = Pt(12); b.style.flexGrow = 1; b.style.flexShrink = 1; b.style.flexBasis = 0;
+            b.Add(Yazi(ad, Y_GOVDE, KREM, true)); var n = Yazi(ne, Y_YARDIM, KREM); n.style.marginTop = Pt(2); b.Add(n);
+            if (sonuc != null) { var r = Yazi(sonuc, Y_DIP, SOLUK); r.style.marginTop = Pt(2); b.Add(r); }
+            s.Add(b); kap.Add(s);
+        }
+        static void RehberBolum(VisualElement kap, string baslik)
+        { var b = Yazi(baslik, Y_DIP, ALTIN, true); b.style.marginTop = Pt(18); kap.Add(b); }
+        static void RehberMetin(VisualElement kap, string s)
+        { var l = Yazi(s, Y_YARDIM, KREM); l.style.marginTop = Pt(6); kap.Add(l); }
+        void RehberKur()
+        {
+            kok.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .82f);
+            var kt = Kutu(); Cam(kt, .97f); Kose(kt, 22); Dolgu(kt, 16, 16); kt.style.marginLeft = kt.style.marginRight = Pt(12); kt.style.marginTop = Pt(10); kt.style.marginBottom = Pt(10);
+            kt.style.flexGrow = 1; kt.style.flexShrink = 1; govde = kt;
+            var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween;
+            ust.Add(Serif("Vuruş rehberi", Y_BASLIK2, KREM));
+            var geri = YaziDugme("Geri", D_KUCUK, KART, KREM, () => Ac(rehberGeri)); geri.style.minWidth = Pt(88); ust.Add(geri); kt.Add(ust);
+            var alt = Yazi("Her vuruş tek başparmakla, ekranın her yerinden. Aynı hareket her zorlukta aynı vuruşu verir. Kaydırırken iz, vuruşun adı ve kortta hedef görünür.", Y_YARDIM, SOLUK); alt.style.marginTop = Pt(4); kt.Add(alt);
+            var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.style.flexShrink = 1; sv.style.marginTop = Pt(6);
+            sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden; kt.Add(sv);
+            var c = sv.contentContainer;
+
+            RehberBolum(c, "VURUŞLAR");
+            RehberSatir(c, Jest(0f, 0f, 0f, false), "Güvenli", "Ekrana dokun.", "Orta hızda, fileyi rahat geçen top. Zor topta ilk dostun.");
+            RehberSatir(c, Jest(.25f, -1f, .75f, false), "Topspin", "Yukarı, rakibe doğru kaydır.", "Yüksek kavisli, derine düşen ve sekince öne fırlayan top.");
+            RehberSatir(c, Jest(.15f, -1f, 1f, true), "Sert", "Yukarı çok hızlı kaydır.", "En hızlı düz top. Filenin hemen üstünden geçer, ıskalama payı az.");
+            RehberSatir(c, Jest(.2f, 1f, .7f, false), "Slice", "Aşağı doğru kaydır.", "Alçak süzülen kesik top. Rakibi eğilmeye zorlar, zamanı kazandırır.");
+            RehberSatir(c, Jest(0f, -1f, .3f, false), "Drop", "Kısa kaydır (bir başparmak boyu).", "Top filenin dibine düşer ve ölür. Arkadaki rakibe karşı.");
+            RehberSatir(c, Jest(0f, -1f, .8f, false), "Lob", "Yukarı it, bırakmadan önce bir an dur.", "Top yükselir, filedeki rakibin başının üstünden derine iner.");
+            RehberSatir(c, Jest(-.7f, -1f, .75f, false), "Yön", "Kaydırmanın eğimi beş şeritten birini seçer.", "Düz kaydırma ortaya, biraz eğik iç şeride, çok eğik çizgiye. Küçük titreme hedefi kaydırmaz.");
+
+            RehberBolum(c, "FİLEDE");
+            RehberSatir(c, Jest(.25f, -1f, .75f, false), "Vole", "Top sekmeden önce aynı kaydırmalardan birini yap.", "Fileye yakın, sekmeden vurulan kısa ve hızlı top. Drop ve lob filede de olur.");
+            RehberSatir(c, Jest(0f, -1f, 1f, true), "Smaç", "Başının üstündeki yüksek topa hızlı kaydır.", "En sert vuruş. Rakip lob atınca top düşmeden ya da yüksek sekince vur.");
+
+            RehberBolum(c, "SERVİS");
+            RehberSatir(c, Jest(0f, 0f, 0f, false), "1. Bas", "Parmağını ekrana bas: top havalanır.", "Kaydırmadan bırakırsan güvenli servis olur.");
+            RehberSatir(c, Jest(.2f, -1f, .8f, false), "2. Tepede kaydır", "Top en yükseğe çıktığı an rakibe doğru kaydır.", "Tepede vurulan servis mükemmel olur: daha hızlı ve isabetli.");
+            RehberSatir(c, Jest(1f, -.3f, .8f, false), "Slice servis", "İlk serviste yana kaydır.", "Top sekince yana kaçar ve rakibi kortun dışına çeker. İkinci servis kendiliğinden kick olur.");
+
+            RehberBolum(c, "MÜKEMMEL VURUŞ");
+            RehberMetin(c, "Top sana gelirken etrafında bir halka daralır. Halka topa kapandığı an parmağını kaldır: vuruş Mükemmel olur, daha hızlı ve daha isabetli gider.");
+            RehberMetin(c, "Erken yazarsa biraz bekle, Geç yazarsa daha önce kaydır. Uzandın ya da Koşarken yazarsa topun yanına daha erken git: dengesiz vuruş mükemmel olmaz.");
+            RehberMetin(c, "Her vuruş alttaki güç çubuğunu doldurur, mükemmel vuruş çok daha fazla. Çubuk dolunca ilk sert vuruşun ya da smaçın Süper vuruş olur.");
+            RehberMetin(c, "Aynı vuruşu hep aynı yere atarsan rakip okumaya başlar. Yönü ya da vuruşu değiştir.");
+            var son = Kutu(); son.style.height = Pt(8); c.Add(son);
+            kok.Add(kt);
         }
 
         // ---------- maç sonu ödül ----------
