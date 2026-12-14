@@ -25,7 +25,7 @@ namespace TennisSmash.Game
             if (p < .15) return new SwipeInput { dx = dx, dy = -150, speed = 2.6f, dist = 200, ms = 80 };          // sert
             if (p < .30) return new SwipeInput { dx = dx * .4f, dy = 130, speed = 1.2f, dist = 140, ms = 120 };    // slice
             if (p < .38) return new SwipeInput { dx = dx * .2f, dy = -40, speed = .35f, dist = 45, ms = 130 };     // drop
-            if (p < .45) return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320 };   // lob
+            if (p < .45) return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320, bekle = 150 };   // lob (2026-12-15 standart: yukarı it, dur, bırak)
             return new SwipeInput { dx = dx, dy = -146, speed = 1.33f, dist = 200, ms = 150 };                     // topspin
         }
         bool benVurdu, servisBekle;
@@ -66,6 +66,13 @@ namespace TennisSmash.Game
             // Menü (2026-12-10): tur kalıcı kaydı bozmasın diye geçici durumla koşar; önce ana ekran karesi, sonra maça girilir.
             Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.kademe[0] = 3; Kayit.I.kademe[1] = 2; Kayit.I.kademe[3] = 2; Kayit.sahip[2] = true;
             servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
+            // 2026-12-15: menü ölçüleri gerçek telefon nokta boylarında (1 pt = 1 piksel): küçük iPhone SE ve büyük Pro Max.
+            Hud.PtZorla = 1f;
+            Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40b_ana_se");
+            root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47e_dukkan_se");
+            root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.5f); yield return Cek("45b_ayarlar_se");
+            Screen.SetResolution(440, 956, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40c_ana_promax");
+            Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f);
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
             { float ms = root.Men.TurKartSec(2); rap.AppendLine("menu_kart_sec ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("42a_kart_sec_hizli"); }

@@ -19,6 +19,11 @@
 //    parmak ekrandayken Birakti olur ve o dokunuşun kalkışı yok sayılır. Kazanç tipik bir kaydırmada 60–150 ms.
 //    Yavaş hareketler (drop, lob) ve dokunma bilerek kalkışı bekler: türleri yolun tamamından okunur. Tepe hız beklendiği için
 //    sert vuruş (hız eşiği) erken kesilip topspin sanılmaz.
+//  • Vuruş standardı (2026-12-15, yasin: "vuruş tipini ayırt etme çok zor"): (a) erken tanıma VurusTablo.KISA_YOL'dan önce
+//    vurmaz (kısa fiske hep drop; eskiden 48 pt'de kesilen hızlı kaydırma tür sınırının iki yanına düşebiliyordu); (b) ERKEN_UZUN
+//    yalnız hızlı savurmada (tepe ≥ ERKEN_HIZ): sakin itiş kalkışı bekler, "yukarı it, dur, bırak" lob olabilsin; (c) bekle =
+//    parmağın bırakmadan önce DURMA_YOL içinde kaldığı süre (SwipeInput.bekle, lob); (d) Canli: parmak ekrandayken "şimdi
+//    bırakılsa" kaydırma (VurusOnizle: renkli iz, tür adı, kortta hedef). Canli, erken tanınan vuruşla aynı formülden çıkar.
 // Karede ayırma yok: örnekler sabit halka tamponda.
 using TennisSmash.Core;
 using UnityEngine;
@@ -28,7 +33,7 @@ namespace TennisSmash.Game
     public class Girdi
     {
         public const float PENCERE_MS = 90f, TAP_YOL = 20f, TAP_YOL_HIZLI = 28f, TAP_MS = 120f, DURMA_YOL = 8f, ORT_HIZ_K = .8f;
-        public const float ERKEN_YOL = 48f, ERKEN_HIZ = .9f, ERKEN_DUSUS = .85f, ERKEN_UZUN = 130f;
+        public const float ERKEN_YOL = VurusTablo.KISA_YOL, ERKEN_HIZ = .9f, ERKEN_DUSUS = .85f, ERKEN_UZUN = 130f;
         const int N = 64;
         readonly Vector3[] iz = new Vector3[N]; int bas, say;   // (x pt, y pt, ms)
         Vector2 p0; float t0, tepe; bool basili, atildi; int parmak = -1;
@@ -37,11 +42,12 @@ namespace TennisSmash.Game
         public bool Birakti { get; private set; }
         public SwipeInput Son;   // Birakti true iken geçerli
         public Vector2 BasisEkran { get; private set; }   // son basışın ekran pikseli (y yukarı): HUD düğmesi sınaması
-
-        // Parmak izi okuma (2026-12-13, IzView): basıştan beri örnekler (en çok N), pt ve y aşağı. Ayırma yok.
-        public int IzSayisi { get { return say; } }
-        public Vector2 IzNokta(int k) { var p = iz[(bas + Mathf.Clamp(k, 0, Mathf.Max(0, say - 1))) % N]; return new Vector2(p.x, p.y); }
         public bool Basili { get { return basili; } }
+        public bool CanliVar { get; private set; }   // parmak ekranda ve vuruş henüz tanınmadı: Canli geçerli
+        public SwipeInput Canli;
+        // Parmak izi (pt, y aşağı), en eskiden en yeniye; bir sonraki basışa kadar kalır.
+        public int IzSay { get { return say; } }
+        public Vector2 IzNokta(int i) { var p = iz[(bas + i) % N]; return new Vector2(p.x, p.y); }
 
         // Piksel → pt (Hud.Pt'nin tersi).
         static float PtK { get { float d = Screen.dpi; return d > 1f ? 163f / d : 852f / Mathf.Max(1, Screen.height); } }
@@ -49,7 +55,7 @@ namespace TennisSmash.Game
 
         public void Oku()
         {
-            Basti = Birakti = false;
+            Basti = Birakti = CanliVar = false;
             bool down = false, held = false, up = false; Vector2 pos = Vector2.zero;
             if (Input.touchCount > 0)
             {
@@ -76,11 +82,18 @@ namespace TennisSmash.Game
                 if (!atildi)
                 {
                     float far = Vector2.Distance(q, p0), dx, dy, sp; Vektor(out dx, out dy, out sp); if (sp > tepe) tepe = sp; Yon(ref dx, ref dy, q);
-                    if ((far >= ERKEN_YOL && sp >= ERKEN_HIZ && sp < tepe * ERKEN_DUSUS) || far >= ERKEN_UZUN)
+                    float sure = Mathf.Max(1f, now - t0);
+                    if ((far >= ERKEN_YOL && sp >= ERKEN_HIZ && sp < tepe * ERKEN_DUSUS) || (far >= ERKEN_UZUN && tepe >= ERKEN_HIZ))
                     {
-                        float sure = Mathf.Max(1f, now - t0);
                         Son = new SwipeInput { dx = dx, dy = dy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, tap = false };
                         Birakti = true; atildi = true;
+                    }
+                    else
+                    {   // önizleme: kalkış şimdi olsa (durup bırakma yönü ve hız kalkıştaki gibi)
+                        float cx = dx, cy = dy; if (Mathf.Sqrt(cx * cx + cy * cy) < DURMA_YOL && far >= TAP_YOL) { cx = q.x - p0.x; cy = q.y - p0.y; }
+                        bool tap = far < TAP_YOL || (sure <= TAP_MS && far < TAP_YOL_HIZLI);
+                        Canli = new SwipeInput { dx = cx, dy = cy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, bekle = Bekle(q, now), tap = tap };
+                        CanliVar = true;
                     }
                 }
             }
@@ -93,9 +106,20 @@ namespace TennisSmash.Game
                 else Yon(ref dx, ref dy, q);
                 sp = Mathf.Max(sp, ORT_HIZ_K * far / Mathf.Max(16f, sure));
                 bool tap = far < TAP_YOL || (sure <= TAP_MS && far < TAP_YOL_HIZLI);
-                Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, ms = sure, tap = tap };
+                Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, ms = sure, bekle = Bekle(q, now), tap = tap };
                 Birakti = true;
             }
+        }
+
+        // Parmağın şimdiki noktanın DURMA_YOL çevresinde kaldığı süre (ms): en yeni "uzak" örnekten bu yana.
+        float Bekle(Vector2 q, float now)
+        {
+            for (int k = say - 1; k >= 0; k--)
+            {
+                var p = iz[(bas + k) % N]; float ex = p.x - q.x, ey = p.y - q.y;
+                if (ex * ex + ey * ey > DURMA_YOL * DURMA_YOL) return now - p.z;
+            }
+            return now - t0;
         }
 
         // Kaydırma yönü iki vektörün yarı yarıya karışımı (2026-12-12, vuruş taraması bulgu 8, yasin: "aynı koşulda aynı şekilde

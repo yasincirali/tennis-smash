@@ -37,7 +37,8 @@ namespace TennisSmash.Core
     }
 
     // Birim (2026-12-10): pt ve pt/ms (iOS noktası; Game/Girdi.cs). ekranda yukarı = dy < 0. ms: basıştan kalkışa süre.
-    public struct SwipeInput { public float dx, dy, speed, dist, ms; public bool tap; }
+    // bekle (2026-12-15, vuruş standardı): parmağın bırakmadan önce yerinde durduğu süre (ms). Lob "yukarı it, dur, bırak" ile seçilir.
+    public struct SwipeInput { public float dx, dy, speed, dist, ms, bekle; public bool tap; }
 
     public class Athlete
     {
@@ -239,7 +240,8 @@ namespace TennisSmash.Core
         void BenServis(SwipeInput sw)
         {
             // pt birimi (2026-12-10): eski referans piksel eşikleri × 1,33 (hız .4 → .55, aralık 1,8 → 2,4; nişan payı 40 → 53).
-            float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : Clamp(sw.dx / Math.Max(53f, Math.Abs(sw.dy)), -1f, 1f);
+            // Yön standardı (2026-12-15): servis de rallideki 5 sabit şeridi kullanır (VurusTablo.Serit); aynı jest kareye hep aynı yere.
+            float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : VurusTablo.Serit(sw);
             float zaman = atisDokunma && !sw.tap ? atisT - ATIS_IDEAL : float.NaN;
             bool slice = !sw.tap && Math.Abs(sw.dx) >= SLICE_SERVIS_YAN * Math.Max(1f, Math.Abs(sw.dy)) && Math.Abs(sw.dx) >= SLICE_SERVIS_MIN;
             tamponT = -9f; ServisAt(0, guc, nisan, zaman, slice);
@@ -402,12 +404,36 @@ namespace TennisSmash.Core
         void BenVur(SwipeInput sw, float uzak, bool bh)
         {
             Vurus tip = VurusTablo.Sec(sw, o.kip, sekme, b.z); float g = VurusTablo.Guc(sw, o.kip, tip);
-            // Nişan payı 53 pt (2026-12-10; eski 40 referans piksel × 1,33): kısa drop/aşağı slice da yön versin ama tam yana
-            // gitmesin. Dokunma: karşı köşeye yarım açı (güvenli çapraz).
-            float nisan = sw.tap ? (me.x < Court.MID ? .35f : -.35f) : Clamp(sw.dx / Math.Max(53f, Math.Abs(sw.dy)), -1.2f, 1.2f);
-            float tx = Clamp(Court.MID + nisan * (Court.MID - .5f), .35f, Court.CW - .35f);
+            // Yön standardı (2026-12-15, yasin: "yönlendirme ... çok zor, bir standart getirmeliyiz"): kaydırma açısı 5 sabit
+            // şeritten birini seçer (VurusTablo.Serit); eskiden açı sürekliydi ve 5° titreme topu ~0,3 m kaydırıyordu.
+            // Dokunma: karşı tarafa iç şerit (güvenli çapraz; eskiden .35).
+            float tx = SeritX(BenNisan(sw));
             float zaman = gelenTaraf == 0 && gelen.gecerli ? tamponT - gelen.t : float.NaN;
+            benHedefX = tx; benHedefY = HedefY(0, tip, g); benHedefNo++;   // görünüm: korttaki hedef işareti (sapma öncesi nişan)
             tamponT = -9f; Vur(0, tip, tx, Kalite(0, uzak), bh, zaman, g);
+        }
+
+        // ---------- yön ve hedef (vuruşta ve önizlemede aynı hesap) ----------
+        float BenNisan(SwipeInput sw) { return sw.tap ? (me.x < Court.MID ? VurusTablo.SERIT_IC : -VurusTablo.SERIT_IC) : VurusTablo.Serit(sw); }
+        public static float SeritX(float nisan) { return Clamp(Court.MID + nisan * (Court.MID - .5f), .35f, Court.CW - .35f); }
+        // Türün derinliği (fileden uzaklık) ve güç payı: Vur ile aynı formül.
+        public static float HedefY(int taraf, Vurus tip, float guc)
+        {
+            VurusParam T = VurusTablo.P[(int)tip]; float yon = taraf == 0 ? -1f : 1f;
+            return Court.NET + yon * Math.Min(Math.Max(T.derin, VurusTablo.DERIN_MAX), T.derin + VurusTablo.GUC_DERIN * guc) * (Court.NET - .6f);
+        }
+        // Son vuruşumun nişanı (sapma öncesi); benHedefNo her vuruşta artar (görünüm yeni vuruşu bununla anlar).
+        public float benHedefX, benHedefY; public int benHedefNo;
+
+        // Canlı önizleme (2026-12-15, vuruş standardı): parmak ekrandayken "bu kaydırma şimdi bırakılsa hangi vuruş, nereye".
+        // Tür bağlamı topun planlı temasından (gelen: sekmeden mi, hangi yükseklikte), yani vuruşta Sec'in göreceği değerlerle.
+        // Top bana gelmiyorsa false (görünüm yalnız izi çizer).
+        public bool Onizle(SwipeInput sw, out Vurus tip, out float x, out float y)
+        {
+            tip = Vurus.Guvenli; x = y = 0f;
+            if (faz != Faz.Ralli || sonVuran != 1 || gelenTaraf != 0 || !gelen.gecerli) return false;
+            tip = VurusTablo.Sec(sw, o.kip, gelen.vole ? 0 : 1, gelen.z);
+            x = SeritX(BenNisan(sw)); y = HedefY(0, tip, VurusTablo.Guc(sw, o.kip, tip)); return true;
         }
 
         // Vuruş kalitesi 0..1: temas noktasına uzaklık, yükseklik ve koşarken vurma. Hata ve hız buna bağlanır.
@@ -443,7 +469,7 @@ namespace TennisSmash.Core
                 else if (az > ZAMAN_KOTU) q = Math.Max(.1f, q - Math.Min(ZAMAN_CEZA_MAX, (az - ZAMAN_KOTU) * ZAMAN_CEZA));
             }
             else if (taraf == 1 && q > .92f) muk = true;   // rakibin kusursuz teması (görünüm: halka); ödül yok, q zaten yüksek
-            float yon = taraf == 0 ? -1f : 1f, ty = Court.NET + yon * Math.Min(Math.Max(T.derin, VurusTablo.DERIN_MAX), T.derin + VurusTablo.GUC_DERIN * guc) * (Court.NET - .6f);
+            float yon = taraf == 0 ? -1f : 1f, ty = HedefY(taraf, tip, guc);
             sapK *= 1f + VurusTablo.GUC_SAPMA * Math.Max(0f, guc); hizK *= 1f + VurusTablo.GUC_HIZ * guc;
             bool super = taraf == 0 && GucHazir && (tip == Vurus.Sert || tip == Vurus.Smac);
             if (super) { hizK *= SUPER_HIZ; sapK *= SUPER_SAPMA; guc01 = 0f; superBen++; }

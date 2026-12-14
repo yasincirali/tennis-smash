@@ -8,15 +8,18 @@ Ne denenir:
    - Yukarı çok hızlı kaydır: sert vuruş.
    - Aşağı kaydır: slice (kesme). Top alçak kalır ve kayar.
    - Kısa ve yavaş kaydır: drop. Top filenin hemen arkasına düşer ve söner.
-   - Yukarı uzun ve yavaş kaydır: lob.
+   - Yukarı it, bırakmadan önce bir an dur: lob.
    - Top yüksekteyken hızlı kaydır: smaç.
-   Kaydırmanın yönü her zaman topun gideceği yeri belirler.
+   Kaydırmanın yönü topun gideceği yeri belirler: beş sabit şerit var (sol çizgi, sol, orta, sağ, sağ çizgi).
+   Parmağın ekrandayken renkli bir iz, vuruşun adı ve kortta hedef halkası görünür. Şekiller her zorlukta aynıdır.
 3. Topa tam zamanında vurmayı dene. Tam oturunca ekranda Mükemmel yazar ve oyun bir an durur.
 
 Neye bakılır:
+- Menülerde yazılar ve düğmeler büyüdü ve tek bir ölçüye bağlandı: gövde yazısı 17, ikincil yazı 15, en küçük yazı 13 punto. Düğmeler en az 48 nokta yüksekliğinde, ana ekrandaki OYNA ve Turnuvalar aynı boyda. Yazılar telefonda rahat okunuyor mu, düğmelere rahat basılıyor mu, bir yazı kesiliyor ya da taşıyor mu bak.
 - Oyun 120 kareye çıktı (yalnız 120 Hz ekranlı iPhone'larda, diğerlerinde 60 kalır). Kaydırırken ve topu takip ederken akıcılık fark ediliyor mu, telefon çok ısınıyor ya da pil hızlı mı bitiyor, yaz.
+- Menüler kulüp görünümüne geçti: koyu çim yeşili, krem, altın ve mor. Ana ekranın üstünde oyunun adı yazıyor, maç kartı artık krem bir kulüp kartı, başlıklar tırnaklı (klasik) yazıyla. OYNA düğmesi koyu yeşil, içinde ince altın çizgi var. Alt sekme çubuğunda seçili sekme altın simge ve altında kısa altın çizgiyle belli olur. Oyuncum, Dükkan, Ayarlar ve maç sonu da aynı renklere geçti. Ana ekranda oyuncu biraz daha aşağıda duruyor ki oyunun adı başını örtmesin. Menüdeyken arkada artık çim bir kulüp kortu, koyu yeşil bir arka plan ve sıcak ikindi ışığı var; Oyna'ya basınca maç yine sıradaki turnuvanın kortunda oynanır. Menü asil ve sakin görünüyor mu, yazılar okunuyor mu, bir şey üst üste biniyor mu bak.
 - Yeni Vuruş rehberi: ana ekranda üstteki Vuruşlar düğmesinden, Ayarlar'dan ya da duraklat ekranından açılır. Her vuruşun tek başparmakla nasıl yapıldığı küçük bir çizimle gösterilir, servis, file oyunu ve mükemmel vuruşun nasıl geldiği yazar. Anlaşılır mı, eksik vuruş var mı, yaz.
-- Kaydırırken parmağının yolu ekranda noktalarla görünür. Oyun hareketi tanıdığı an iz vuruşun rengine döner: topspin turuncu, sert kırmızı, slice camgöbeği, drop lila, lob sarı, dokunma beyaz. Hangi hareketin hangi vuruşu verdiğini görmek, aynı vuruşu tekrar etmeye yardım ediyor mu.
+- Kaydırırken parmağının yolu ekranda noktalarla görünür, üstünde vuruşun adı yazar ve kortta hedef halkası çıkar. Renk vuruş türünü söyler: topspin turuncu, sert kırmızı, slice camgöbeği, drop lila, lob sarı, dokunma beyaz. Hangi hareketin hangi vuruşu verdiğini görmek, aynı vuruşu tekrar etmeye yardım ediyor mu.
 - Slice servis geldi: ilk serviste belirgin yana kaydırırsan top biraz yavaş ama yana kıvrılarak gider ve sekince rakibi kortun dışına çeker. İkinci servis önceki gibi kick. Kesici adlı rakip de bazen slice servis atar.
 - Her servisten sonra türü ve hızı yazar (Düz servis, Kick servis ya da Slice servis ve km/sa). Rakibin servisinde altında Rakip yazar.
 - Çizgiye yakın düşen toplarda karar yazılır: dışarıda kalan topta Aut ve kaç santim dışarıda olduğu, çizgiyi sıyıran topta Çizgide. Kaçan topu ne kadar düzeltmen gerektiğini anlıyor musun.

@@ -36,6 +36,8 @@ namespace TennisSmash.Game
 
     public class His : MonoBehaviour
     {
+        // Tür rengi (Vurus sırası): vuruş halkası, parmak izi ve korttaki hedef (VurusOnizle) aynı tabloyu okur.
+        public static readonly Color[] TUR_RENK = { Color.white, Kit.Hex("#ffb347"), Color.white, Kit.Hex("#7fe6ff"), Kit.Hex("#bff3ff"), Kit.Hex("#ffd59a"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), Color.white };
         public static bool hareketAzalt;
         public ITitresim titresim = new TitresimYok();
         public CourtView kort; public Hud hud; public Camera cam;
@@ -69,7 +71,7 @@ namespace TennisSmash.Game
             // Tür tabloları (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis).
             h.turSes = new[] { h.cVurus, h.cTopspin, h.cSert, h.cSlice, h.cDrop, h.cLob, h.cVole, h.cSmac, h.cServis };
             h.turTit = new[] { Tit.Hafif, Tit.Orta, Tit.Guclu, Tit.Hafif, Tit.Hafif, Tit.Hafif, Tit.Orta, Tit.Guclu, Tit.Orta };
-            h.turRenk = new[] { Color.white, Kit.Hex("#ffb347"), Color.white, Kit.Hex("#7fe6ff"), Kit.Hex("#bff3ff"), Kit.Hex("#ffd59a"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), Color.white };
+            h.turRenk = TUR_RENK;
             var eg = new GameObject("vurus_etiketi"); eg.SetActive(false); eg.transform.SetParent(g.transform, false);
             h.etiketDoc = eg.AddComponent<UIDocument>(); h.etiketDoc.panelSettings = Hud.Panel(); h.etiketDoc.sortingOrder = 1; eg.SetActive(true);
             return h;
@@ -164,9 +166,9 @@ namespace TennisSmash.Game
         const int KOC_RALLI = 6, KOC_SERVIS = 3; int benServis;
         const string KOC_ZAMAN = "Mükemmel vuruş: halka topa kapandığı an parmağını kaldır. Erken yazarsa bekle, Geç yazarsa daha önce kaydır.";
         const string KOC_SMAC = "Yüksek top geliyor: düşmeden hızlı kaydır, smaç vurursun.";
-        const string KOC_LOB = "Rakip filede: yukarı uzun ve yavaş kaydır, lob başının üstünden geçer.";
+        const string KOC_LOB = "Rakip filede: yukarı it, bırakmadan önce bir an dur; lob başının üstünden geçer.";
         const string KOC_SLICE = "Servisi yana kaydırırsan slice servis olur: top sekince kortun dışına kaçar.";
-        const string KOC_DROP = "Kısa ve yavaş kaydır: drop filenin dibine düşer, arkadaki rakip yetişemez.";
+        const string KOC_DROP = "Kısa kaydır: drop filenin dibine düşer, arkadaki rakip yetişemez.";
         const string KOC_KALITE = "Topun yanına erken git: koşarken ya da uzanarak vurulan top zayıf gider ve mükemmel olmaz.";
         void Koc(GameEvent e, bool ben)
         {
