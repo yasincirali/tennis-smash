@@ -162,16 +162,16 @@ namespace TennisSmash.Game
             bool ilk = !Acik; Durum = e; secili = -1; OnizleSifirla();
             if (ilk) { kamGecis = Kamera.HareketAzalt ? 1f : 0f; }
             belir = Kamera.HareketAzalt ? 1f : 0f;
-            Kur(); root.Giydir(Kayit.giyili);
+            Kur(); root.Giydir(Kayit.giyili); root.MenuSahnesi(!Katman);   // 2026-12-14: menü ekranlarında arkada çim kulüp kortu
         }
-        public void Kapat() { Durum = Ekran.Kapali; secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); if (kok != null) kok.style.display = DisplayStyle.None; }
+        public void Kapat() { Durum = Ekran.Kapali; secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.MenuSahnesi(false); if (kok != null) kok.style.display = DisplayStyle.None; }
         public void OdulGoster(MacOdul o, string skor) { odul = o; odulSkor = skor; Ac(Ekran.Odul); }
         // Ekran turu: belirli bir alt durumu doğrudan aç.
-        public void TurAc(bool yetenek, int kat, int sec) { yetenekSekme = yetenek; kategori = kat; Durum = Ekran.Oyuncum; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); }
+        public void TurAc(bool yetenek, int kat, int sec) { yetenekSekme = yetenek; kategori = kat; Durum = Ekran.Oyuncum; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
 
         // Ekran turu: kart dokunuşunun yeni yolunu (KartSec) sürer ve süresini döndürür (ms).
         public float TurKartSec(int i) { var sw = System.Diagnostics.Stopwatch.StartNew(); KartSec(i); return (float)sw.Elapsed.TotalMilliseconds; }
-        public void TurDukkan(int sec) { Durum = Ekran.Dukkan; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); }
+        public void TurDukkan(int sec) { Durum = Ekran.Dukkan; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
         void OnizleSifirla() { for (int k = 0; k < onizle.Length; k++) onizle[k] = Kayit.giyili[k]; }
 
         void Update()
