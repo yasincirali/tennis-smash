@@ -53,7 +53,11 @@ namespace TennisSmash.Game
             return p;
         }
 
-        internal static float Pt(float pt) { float d = Screen.dpi; return d > 1f ? pt * d / 163f : pt * Screen.height / 852f; }
+        // PtZorla (2026-12-15): yalnız ekran turu kullanır. Bulut oyuncusunda dpi yok, Pt ekran yüksekliğinden ölçeklenir; küçük
+        // pencerede her şey küçülür ve gerçek telefona benzemez. Tur 1 verince 1 pt = 1 piksel olur, pencere boyu da telefonun
+        // nokta boyu (iPhone SE 375x667, Pro Max 440x956) seçilir. Oyunda hep 0.
+        internal static float PtZorla;
+        internal static float Pt(float pt) { if (PtZorla > 0f) return pt * PtZorla; float d = Screen.dpi; return d > 1f ? pt * d / 163f : pt * Screen.height / 852f; }
 
         static Label Yazi(float pt, FontStyle fs = FontStyle.Normal)
         {
