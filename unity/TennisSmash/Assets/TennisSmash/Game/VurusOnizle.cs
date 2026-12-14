@@ -66,7 +66,7 @@ namespace TennisSmash.Game
             if (g.Basti) { kilit = false; turVar = false; }
             if (g.Basili || g.Birakti) IzTopla(g);
             if (kilit) { canliHedef = false; return; }
-            float x, y; Vurus v;
+            float x = 0f, y = 0f; Vurus v = Vurus.Guvenli;   // kısa devre (&&) out atamasını atlayabilir
             if (g.Birakti)
             {
                 kilit = true; sonT = Time.unscaledTime; canliHedef = false;
