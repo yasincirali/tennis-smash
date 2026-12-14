@@ -1,0 +1,20 @@
+menu_kart_sec ms=1.94
+menu_kart_sec dukkan ms=1.36
+kamera 01b_kamera_servis: durum Servis yan 0.277 ileri 0.636 fov_darbe 0.00 olcek 0.795 azalt False ekran 390x845
+kamera 04b_kamera_darbe: durum Ralli yan 0.042 ileri 0.297 fov_darbe 0.11 olcek 0.795 azalt False ekran 390x845
+kamera 06b_kamera_sayi_sonu: durum SayiSonu yan -0.278 ileri 0.489 fov_darbe 0.00 olcek 0.795 azalt False ekran 390x845
+bos_savurma savur=False klip=bh_stretch klipT=0.200
+kamera 07b_kamera_ralli_yanal: durum Ralli yan -0.275 ileri 0.193 fov_darbe 0.03 olcek 0.795 azalt False ekran 390x845
+kamera 07c_kamera_sert_darbe: durum Ralli yan 0.101 ileri 0.249 fov_darbe 1.81 olcek 0.795 azalt False ekran 390x845
+kamera 09_hareket_azalt: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt True ekran 390x845
+kare_hizi 21.4 fps, en uzun kare 99 ms (yazılım GL)
+kamera 10_ipad_3x4: durum Ralli yan -0.221 ileri 0.200 fov_darbe 0.00 olcek 0.658 azalt False ekran 768x1024
+kamera 11_telefon_9x16: durum Ralli yan -0.262 ileri 0.293 fov_darbe 0.01 olcek 0.759 azalt False ekran 450x800
+kamera 14_kort_sert: durum Ralli yan -0.138 ileri 0.058 fov_darbe 0.00 olcek 0.795 azalt False ekran 390x845
+kamera 15_egim_40: durum Ralli yan -0.004 ileri 0.203 fov_darbe 0.00 olcek 0.785 azalt False ekran 390x845
+kamera 15_egim_27: durum Ralli yan -0.247 ileri 0.132 fov_darbe 0.00 olcek 0.804 azalt False ekran 390x845
+kamera 14_kort_cim: durum Ralli yan -0.026 ileri 0.049 fov_darbe 0.00 olcek 0.795 azalt False ekran 390x845
+kamera 14_kort_toprak: durum Ralli yan 0.088 ileri 0.081 fov_darbe 0.00 olcek 0.795 azalt False ekran 390x845
+vurus ben 33 rakip 35 sayi 14 oyun 1-0 mac_saati 31.2
+ekranda_tutma ralli_kare 2831 disarida 12 takip_yan_max 2.57 takip_fov_max 15.2
+ekran 390x845 dpi 0 guvenli (x:0.00, y:0.00, width:390.00, height:845.00)
