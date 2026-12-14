@@ -70,7 +70,7 @@ public static class BotMac
                     double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 266 - 133), dy = -146, speed = 1.05f + (float)rng.NextDouble(), dist = 200, ms = 180 };   // 2026-12-10: tür içi güç sürekli; bot hızı drop ve sert eşikleri arasında gezer (ortalama güç ~0)
                     if (botTekduze) sw = new SwipeInput { dx = 0f, dy = -146, speed = 1.4f, dist = 200, ms = 180 };
                     else if (botAkilli) sw = new SwipeInput { dx = (M.op.x < Court.MID ? 110f : -110f), dy = -146, speed = 1.4f, dist = 200, ms = 180 };
-                    else if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; }
+                    else if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; sw.bekle = 150f; }
                     if (M.zamanK <= taban + .02f) S.pencereTam++;
                     M.SwipeShot(sw); vuracak = false; S.parmak++;
                 }
@@ -239,7 +239,7 @@ public static class BotMac
             H(new SwipeInput { dx = 30, dy = 120, speed = 1.2f, dist = 125 }, 1, 1f, Vurus.Slice);
             H(new SwipeInput { dx = 10, dy = -40, speed = .35f, dist = 42 }, 1, 1f, Vurus.Kisa);
             H(new SwipeInput { dx = 0, dy = 35, speed = .3f, dist = 36 }, 1, 1f, Vurus.Kisa);          // kısa yavaş aşağı = drop
-            H(new SwipeInput { dx = 15, dy = -170, speed = .5f, dist = 170 }, 1, 1f, Vurus.Lob);
+            H(new SwipeInput { dx = 15, dy = -170, speed = .5f, dist = 170, bekle = 150 }, 1, 1f, Vurus.Lob);   // yukarı it, dur, bırak
             H(new SwipeInput { dx = 20, dy = -180, speed = 1.3f, dist = 180 }, 0, 1.1f, Vurus.Vole);   // filede bel hizası
             H(new SwipeInput { dx = 20, dy = -180, speed = 1.3f, dist = 180 }, 0, 2.3f, Vurus.Smac);   // filede yüksek
             H(new SwipeInput { tap = true, dist = 5 }, 0, 2.3f, Vurus.Vole);                            // yüksekte dokunma: güvenli vole
@@ -248,7 +248,31 @@ public static class BotMac
             H(new SwipeInput { dx = 30, dy = 120, speed = 1.2f, dist = 125 }, 1, 2.5f, Vurus.Slice);   // yüksek sekmede slice isteği kalır
         }
         Kontrol("Hareket tablosu (13 hareket × 3 kademe)", hy == 0, (hn - hy) + "/" + hn + hk);
-        Kontrol("Yardımlı'da Sert daha zor, drop penceresi daha geniş", VurusTablo.Hareket(new SwipeInput { dy = -200, speed = 2.2f, dist = 200 }, Kip.Yardimli) == Vurus.Topspin && VurusTablo.Hareket(new SwipeInput { dy = -200, speed = 2.2f, dist = 200 }, Kip.Pro) == Vurus.Sert && VurusTablo.Hareket(new SwipeInput { dy = -70, speed = .65f, dist = 75 }, Kip.Yardimli) == Vurus.Kisa && VurusTablo.Hareket(new SwipeInput { dy = -70, speed = .65f, dist = 75 }, Kip.Pro) == Vurus.Topspin, "2,2 pt/ms; 75 pt .65 pt/ms");
+        // Vuruş standardı (2026-12-15, yasin: "vuruş tipini ayırt etme çok zor ... bir standart"; seçim "1, net şekiller"):
+        // aynı jest her kademede aynı tür (kademe yalnız hata payı); şekiller hızdan bağımsız; yön 5 sabit şerit.
+        {
+            var jest = new[] {
+                new SwipeInput { dx = 10, dy = -150, speed = 2.2f, dist = 150 },               // hızlı yukarı → Sert
+                new SwipeInput { dx = 10, dy = -150, speed = 1.9f, dist = 150 },               // yukarı → Topspin
+                new SwipeInput { dx = 0, dy = -50, speed = 1.8f, dist = 52 },                  // kısa hızlı fiske → Drop
+                new SwipeInput { dx = 0, dy = -50, speed = .3f, dist = 52 },                   // kısa yavaş → Drop
+                new SwipeInput { dx = 0, dy = -120, speed = .45f, dist = 120 },                // sakin yukarı, durmadan → Topspin
+                new SwipeInput { dx = 0, dy = -120, speed = .45f, dist = 120, bekle = 140 },   // sakin yukarı, dur → Lob
+                new SwipeInput { dx = 0, dy = -120, speed = .45f, dist = 120, bekle = 60 },    // kısa duraklama lob değil → Topspin
+                new SwipeInput { dx = 20, dy = 80, speed = .5f, dist = 82, bekle = 200 },      // aşağı çek (dursa da) → Slice
+            };
+            var bek = new[] { Vurus.Sert, Vurus.Topspin, Vurus.Kisa, Vurus.Kisa, Vurus.Topspin, Vurus.Lob, Vurus.Topspin, Vurus.Slice };
+            int yan = 0; string yk = "";
+            for (int i = 0; i < jest.Length; i++) foreach (Kip k in new[] { Kip.Yardimli, Kip.YariYardimli, Kip.Pro })
+                { var g = VurusTablo.Hareket(jest[i], k); if (g != bek[i]) { yan++; yk += " " + i + ":" + k + ":" + g; } }
+            Kontrol("Standart şekiller: aynı jest her kademede aynı tür", yan == 0, (jest.Length * 3 - yan) + "/" + (jest.Length * 3) + yk);
+            // Yön şeritleri: dikey ±11° orta, 15–30° iç şerit, 33–60° çizgi; işaret simetrik; tek bir şeridin içindeki ±5° titreme şeridi değiştirmez.
+            Func<float, float> S = d => VurusTablo.Serit(new SwipeInput { dx = (float)Math.Tan(d / 57.29578) * 150f, dy = -150, dist = 150 });
+            bool serit = S(0) == 0 && S(11) == 0 && S(-11) == 0 && S(15) == VurusTablo.SERIT_IC && S(-15) == -VurusTablo.SERIT_IC && S(30) == VurusTablo.SERIT_IC && S(33) == VurusTablo.SERIT_DIS && S(-60) == -VurusTablo.SERIT_DIS
+                && S(20) == S(25) && S(20) == S(15) && S(45) == S(40) && S(45) == S(50);
+            float yatay = VurusTablo.Serit(new SwipeInput { dx = 40, dy = 0, dist = 40 });
+            Kontrol("Yön: 5 sabit şerit, şerit içi titreme hedefi oynatmaz", serit && yatay == VurusTablo.SERIT_DIS, "0°→" + S(0) + " 15°→" + S(15) + " 33°→" + S(33) + " yatay kısa→" + yatay);
+        }
         // Neden etiketi (2026-12-13, tarama bulgu 6): zayıf vuruşların bir kısmı nedenini söyler (uzanma, koşu, baskı, yükseklik),
         // iyi vuruşlar susar; mükemmel vuruşta neden olmaz. Pay %5-%60 bandında (hepsi ya da hiçbiri değil).
         {
@@ -257,13 +281,13 @@ public static class BotMac
             double pay = 100.0 * nN / Math.Max(1, vN);
             Kontrol("Zayıf vuruş nedenini söyler (pay %5-%60, mükemmelde yok)", pay >= 5 && pay <= 60 && yanlis == 0, "%" + pay.ToString("0") + " (" + nN + "/" + vN + ")");
         }
-        // Tür sınırı (2026-12-13, tarama bulgu 5): yukarı 120 pt, hız .55/.65/.75/.85 → Lob, Topspin, Topspin, Topspin; 90 pt .6 →
-        // Topspin (orta yukarı kaydırma lob olmaz); 26 pt yavaş → dokunma (Güvenli), 36 pt yavaş → Drop.
+        // Tür sınırı (2026-12-13, tarama bulgu 5; 2026-12-15 standart): yukarı 120 pt hangi hızda olursa olsun durmadan Topspin
+        // (lob ancak durup bırakınca); 26 pt yavaş → dokunma (Güvenli), 36 pt → Drop.
         {
             Func<float, float, float, Vurus> h = (dy, sp, ds) => VurusTablo.Hareket(new SwipeInput { dy = dy, speed = sp, dist = ds }, Kip.YariYardimli);
-            bool sinir = h(-120, .55f, 120) == Vurus.Lob && h(-120, .65f, 120) == Vurus.Topspin && h(-120, .75f, 120) == Vurus.Topspin && h(-120, .85f, 120) == Vurus.Topspin
+            bool sinir = h(-120, .35f, 120) == Vurus.Topspin && h(-120, .55f, 120) == Vurus.Topspin && h(-120, .85f, 120) == Vurus.Topspin
                 && h(-90, .6f, 90) == Vurus.Topspin && h(-20, .3f, 26) == Vurus.Guvenli && h(-30, .3f, 36) == Vurus.Kisa;
-            Kontrol("Tür sınırı: orta yukarı kaydırma topspin, titrek dokunma drop olmaz", sinir, h(-120, .55f, 120) + " " + h(-90, .6f, 90) + " " + h(-20, .3f, 26) + " " + h(-30, .3f, 36));
+            Kontrol("Tür sınırı: yavaş yukarı kaydırma topspin, titrek dokunma drop olmaz", sinir, h(-120, .35f, 120) + " " + h(-90, .6f, 90) + " " + h(-20, .3f, 26) + " " + h(-30, .3f, 36));
         }
 
         // 1d) Zamanlama ödülü: dakik bot (σ 0,02) dağınık bottan (σ 0,2) daha çok sayı alır; Hareketi Azalt'ta donma yok.
@@ -319,7 +343,7 @@ public static class BotMac
             var ak = Oyna(77, orta, Surface.Sert, Kip.Yardimli, .03f); double ag = 100 * ak.akisG / Math.Max(1, ak.akisN), ah = 100 * ak.akisHam / Math.Max(1, ak.akisN);
             Kontrol("Ağır çekimde top akışı düzgün (kare adımı sapması ≤ %4)", ak.akisN > 200 && ag <= 4.0, "görünüm %" + ag.ToString("0.0") + ", ham %" + ah.ToString("0.0") + " (" + ak.akisN + " kare)");
             // Tür içi güç: yavaş kaydırma −, hızlı +, dokunma 0; tür değişmeden.
-            var yavas = new SwipeInput { dy = -150, speed = .9f, dist = 200 }; var hizli = new SwipeInput { dy = -150, speed = 2.2f, dist = 200 };
+            var yavas = new SwipeInput { dy = -150, speed = .9f, dist = 200 }; var hizli = new SwipeInput { dy = -150, speed = 2.0f, dist = 200 };   // 2026-12-15: sert sınırı her kademede 2,1
             float g1 = VurusTablo.Guc(yavas, Kip.Yardimli, Vurus.Topspin), g2 = VurusTablo.Guc(hizli, Kip.Yardimli, Vurus.Topspin), g0 = VurusTablo.Guc(new SwipeInput { tap = true }, Kip.Yardimli, Vurus.Guvenli);
             Kontrol("Kaydırma hızı tür içinde gücü sürekli değiştirir", VurusTablo.Hareket(yavas, Kip.Yardimli) == Vurus.Topspin && VurusTablo.Hareket(hizli, Kip.Yardimli) == Vurus.Topspin && g1 < -.5f && g2 > .5f && g0 == 0f, g1.ToString("0.00") + " / " + g2.ToString("0.00"));
             // Çizgi (Kural 12): çizgiyi sıyıran top içeride, bir top çapı dışarıdaki aut.

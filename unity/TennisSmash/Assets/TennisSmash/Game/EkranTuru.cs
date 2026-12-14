@@ -25,7 +25,7 @@ namespace TennisSmash.Game
             if (p < .15) return new SwipeInput { dx = dx, dy = -150, speed = 2.6f, dist = 200, ms = 80 };          // sert
             if (p < .30) return new SwipeInput { dx = dx * .4f, dy = 130, speed = 1.2f, dist = 140, ms = 120 };    // slice
             if (p < .38) return new SwipeInput { dx = dx * .2f, dy = -40, speed = .35f, dist = 45, ms = 130 };     // drop
-            if (p < .45) return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320 };   // lob
+            if (p < .45) return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320, bekle = 150 };   // lob (2026-12-15 standart: yukarı it, dur, bırak)
             return new SwipeInput { dx = dx, dy = -146, speed = 1.33f, dist = 200, ms = 150 };                     // topspin
         }
         bool benVurdu, servisBekle;
