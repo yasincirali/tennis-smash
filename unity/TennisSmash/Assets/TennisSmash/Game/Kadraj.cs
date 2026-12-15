@@ -44,7 +44,11 @@ namespace TennisSmash.Game
         // ayrılan NDC payı (güvenli alanın içinden düşülür).
         // ekPay (2026-12-10): kamera yönetmenine ayrılan ek kenar payı (NDC). Yönetmen açıkken taban poz bu kadar geri durur ki
         // yanal takip, vuruş yakınlaşması ve sayı sonu itişi koruma sınırına çarpmadan görünsün; hareketi azalt açıkken 0 (kort en büyük).
-        public static KadrajSonuc Hesapla(float aspect, float ndcSol, float ndcSag, float ndcAlt, float ndcUst, float ustBos, float ekPay = 0f, float altBos = 0f)
+        // yanPay (2026-12-15, sabit geniş kamera; yasin: "Dinamik kamera sağa sola çok yalpalıyor. Belki biraz daha geniş bir
+        // açıdan oynamayan bir kamerayı tercih edebilirsin"): kortun iki yanına metre cinsinden pay. Yan çizgilerin yanPay
+        // dışı (yakın ve uzak arka çizgi hizasında) ve oyuncuların yana açılmış ayakları kadraja tam girer; köşe taşması
+        // (KOSE_TABAN) bu kipte yok. Kamera yana kaymadan, kort kenarına koşan oyuncuyu ve kenara açılan topu görür.
+        public static KadrajSonuc Hesapla(float aspect, float ndcSol, float ndcSag, float ndcAlt, float ndcUst, float ustBos, float ekPay = 0f, float altBos = 0f, float yanPay = 0f)
         {
             const float L = 23.77f, CW = 8.23f; float hz = L * .5f, hx = CW * .5f, zp = -hz - OYUNCU_GERI;
             float th = (float)Math.Tan(FOV * .5 * Math.PI / 180.0), tw = th * aspect, e = Egim * (float)Math.PI / 180f;
@@ -52,7 +56,7 @@ namespace TennisSmash.Game
             float p = PAY + ekPay, x0 = ndcSol + p, x1 = ndcSag - p, y0 = ndcAlt + p, y1 = ndcUst - p - ustBos;
             var r = new KadrajSonuc { egim = Egim, fov = FOV };
             if (x1 <= x0 || y1 <= y0 + altBos) return r;
-            var g = new Sinir { sn = sn, cs = cs, tw = tw, th = th, x0 = x0, x1 = x1, y0 = y0, y1 = y1, ab = altBos, hx = hx, hz = hz, zp = zp };
+            var g = new Sinir { sn = sn, cs = cs, tw = tw, th = th, x0 = x0, x1 = x1, y0 = y0, y1 = y1, ab = altBos, hx = hx, hz = hz, zp = zp, yp = yanPay };
             float enIyiD = float.MaxValue, enIyiZ = 0;
             for (float hzT = -hz; hzT <= hz; hzT += .25f)
             {
@@ -71,14 +75,15 @@ namespace TennisSmash.Game
             r.y = cy; r.z = cz; r.ok = true; return r;
         }
 
-        struct Sinir { public float sn, cs, tw, th, x0, x1, y0, y1, ab, hx, hz, zp; }
+        struct Sinir { public float sn, cs, tw, th, x0, x1, y0, y1, ab, hx, hz, zp, yp; }
 
         static bool Sigar(float cy, float cz, ref Sinir g)
         {
-            float sn = g.sn, cs = g.cs, tw = g.tw, th = g.th, x0 = g.x0, x1 = g.x1, y0 = g.y0, y1 = g.y1, hx = g.hx, hz = g.hz, zp = g.zp;
+            float sn = g.sn, cs = g.cs, tw = g.tw, th = g.th, x0 = g.x0, x1 = g.x1, y0 = g.y0, y1 = g.y1, hz = g.hz, zp = g.zp;
+            float hx = g.hx + g.yp, kt = g.yp > 0f ? 0f : KOSE_TABAN, oy = OYUNCU_YAN + g.yp;   // sabit kamerada köşeler pay dahil tam içeride
             return Nokta(-hx, 0, hz, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(hx, 0, hz, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
-                && Nokta(-hx, 0, -hz, cy, cz, sn, cs, tw, th, x0 - KOSE_TABAN, x1 + KOSE_TABAN, y0, y1) && Nokta(hx, 0, -hz, cy, cz, sn, cs, tw, th, x0 - KOSE_TABAN, x1 + KOSE_TABAN, y0, y1)
-                && Nokta(-OYUNCU_YAN, 0, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(OYUNCU_YAN, 0, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
+                && Nokta(-hx, 0, -hz, cy, cz, sn, cs, tw, th, x0 - kt, x1 + kt, y0, y1) && Nokta(hx, 0, -hz, cy, cz, sn, cs, tw, th, x0 - kt, x1 + kt, y0, y1)
+                && Nokta(-oy, 0, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1) && Nokta(oy, 0, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
                 && Nokta(0, OYUNCU_BOY, zp, cy, cz, sn, cs, tw, th, x0, x1, y0, y1)
                 && Nokta(0, 0, -hz - GERI_ALT, cy, cz, sn, cs, tw, th, x0, x1, y0 + g.ab, y1)
                 // Rakip (2026-12-08, ilk ekran turu r2): yalnız kort köşeleri sığdırılınca uzak arka çizginin gerisinde duran rakip

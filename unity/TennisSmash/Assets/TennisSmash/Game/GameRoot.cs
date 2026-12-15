@@ -209,7 +209,10 @@ namespace TennisSmash.Game
             // 3 m gerisindeki oyuncum onun üstünde kalır (Kadraj.GERI_ALT).
             float pt = Screen.dpi > 1f ? Screen.dpi / 163f : H / 852f, ustBos = 2f * Mathf.Min(Hud.UST_PT * pt, H * .2f) / H, altBos = 2f * Mathf.Min(Hud.ALT_PT * pt, H * .15f) / H;
             float sl = 2f * s.xMin / W - 1f, sg = 2f * s.xMax / W - 1f, al = 2f * s.yMin / H - 1f, us = 2f * s.yMax / H - 1f;
-            var k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, az ? 0f : Kamera.EK_PAY, altBos);
+            // 2026-12-15: sabit geniş kamera (Kamera.Sabit) yönetmen payı almaz, kortun yanlarına Kamera.SABIT_YAN m pay alır.
+            bool sb = Kamera.Sabit; float yp = sb ? Kamera.SABIT_YAN : 0f;
+            var k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, az || sb ? 0f : Kamera.EK_PAY, altBos, yp);
+            if (!k.ok && sb) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, 0f, altBos);   // yan pay sığmadı: eski taban
             if (!k.ok && !az) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, 0f, altBos);   // ek pay sığmadı: yönetmensiz taban (ölçek aşağıda 0'a iner)
             if (!k.ok) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos);   // alt bant da sığmadı (çok basık ekran): eski kural
             if (!k.ok) { k = Kadraj.Hesapla(W / H, -1f, 1f, -1f, 1f, 0f); sl = al = -1f; sg = us = 1f; ustBos = 0f; }   // aşırı güvenli alan: tam ekranla dene

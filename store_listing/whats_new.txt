@@ -1,3 +1,10 @@
+Bu sürümde menüler büyüdü, maç ekranı aydınlandı ve kamera sabitlendi.
+
+Neye bakılır:
+- Menüdeki düğmeler ve yazılar daha büyük ve kalın. Telefonunda rahat okunuyor ve basılıyor mu, bir şey kenardan taşıyor mu, bak.
+- Menüden maça geçince ekranın altında kalan koyu geçiş artık yok. Maç ekranı baştan sona aydınlık mı, bak.
+- Maç kamerası artık hiç kaymıyor: kort biraz daha geniş açıdan, yerinde duruyor. Kenara açılan top ve koşan oyuncu yine ekranda mı, kamera rahat mı, yaz.
+
 Bu sürümde kamera, maç ekranı, sayı araları ve menüler düzeldi.
 
 Neye bakılır:

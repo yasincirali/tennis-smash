@@ -9,7 +9,7 @@ using TennisSmash.Game;
 
 public static class KadrajTest
 {
-    const float UST_PT = 88f, ALT_PT = 76f, EK_PAY = .04f;   // Hud.UST_PT, Hud.ALT_PT, Kamera.EK_PAY (Unity'li dosyalar; elle eşlendi)
+    const float UST_PT = 88f, ALT_PT = 76f, EK_PAY = .04f, SABIT_YAN = 1.1f;   // Hud.UST_PT, Hud.ALT_PT, Kamera.EK_PAY, Kamera.SABIT_YAN (Unity'li dosyalar; elle eşlendi)
     static int hata;
     static void Kontrol(bool ok, string ad) { Console.WriteLine((ok ? "  ok   " : "  FAIL ") + ad); if (!ok) hata++; }
 
@@ -36,8 +36,31 @@ public static class KadrajTest
         if (W == 390f) Kontrol(boy >= 64f, ad + " yakın oyuncu ≥ 64 pt (r42 boyu)");
     }
 
+    // Sabit geniş kamera (2026-12-15): yan çizgilerin SABIT_YAN m dışı iki arka çizgi hizasında da ekranda (taşma yok), uzak
+    // çizgi ve rakibin başı skor bandının altında, 3 m geri Güç bandının üstünde. Kort dinamik tabandan küçük ama okunur kalmalı.
+    static void OlcSabit(string ad, float W, float H, float ustG, float altG)
+    {
+        float sl = -1f, sg = 1f, al = 2f * altG / H - 1f, us = 1f - 2f * ustG / H;
+        float ustBos = 2f * Math.Min(UST_PT, H * .2f) / H, altBos = 2f * Math.Min(ALT_PT, H * .15f) / H, a = W / H;
+        var k = Kadraj.Hesapla(a, sl, sg, al, us, ustBos, 0f, altBos, SABIT_YAN);
+        Kontrol(k.ok, ad + " sabit: çözüm var");
+        if (!k.ok) return;
+        float hz = 23.77f * .5f, hx = 8.23f * .5f + SABIT_YAN, zp = -hz - Kadraj.OYUNCU_GERI, nx, ny, y1 = us - ustBos, y0 = al;
+        Kadraj.Izdus(k, a, -hx, 0, -hz, out nx, out ny); Kontrol(nx >= -1f + Kadraj.PAY - 1e-3f, ad + " sabit: yakın köşe + yan pay ekranda");
+        Kadraj.Izdus(k, a, hx, 0, hz, out nx, out ny); Kontrol(nx <= 1f && ny <= y1 + 1e-3f, ad + " sabit: uzak köşe + yan pay skor bandının altında");
+        Kadraj.Izdus(k, a, 0, Kadraj.OYUNCU_BOY, -zp, out nx, out ny); Kontrol(ny <= y1 + 1e-3f, ad + " sabit: rakibin başı skor bandının altında");
+        Kadraj.Izdus(k, a, 0, 0, -hz - Kadraj.GERI_ALT, out nx, out ny); Kontrol(ny >= y0 + altBos - 1e-3f, ad + " sabit: 3 m geri Güç bandının üstünde");
+        float bas, ayak; Kadraj.Izdus(k, a, 0, Kadraj.OYUNCU_BOY, zp, out nx, out bas); Kadraj.Izdus(k, a, 0, 0, zp, out nx, out ayak);
+        float boy = (bas - ayak) * H * .5f; Console.WriteLine("    sabit yakın oyuncu " + boy.ToString("0") + " pt");
+        if (W == 390f) Kontrol(boy >= 48f, ad + " sabit: yakın oyuncu ≥ 48 pt");
+    }
+
     public static int Main()
     {
+        OlcSabit("iPhone 390x845", 390f, 845f, 47f, 34f);
+        OlcSabit("9:16", 360f, 640f, 20f, 0f);
+        OlcSabit("9:21", 360f, 840f, 44f, 34f);
+        OlcSabit("iPad 3:4", 768f, 1024f, 24f, 20f);
         Olc("iPhone 390x845", 390f, 845f, 47f, 34f);
         Olc("9:16", 360f, 640f, 20f, 0f);
         Olc("9:21", 360f, 840f, 44f, 34f);

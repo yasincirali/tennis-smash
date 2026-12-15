@@ -31,6 +31,16 @@
 //    (r45 eski kamera: 0); kamera yalnız gerektiğinde ama zamanında kayar.
 //  · Servis ve sayı sonu yayları yavaş (ω 1,5), sayı sonu itişi ve kazanana yakın plan yarıya yakın inik.
 //  · Karede ayırma yok: yaylar float alan, olaylar Core'un sabit tamponundan okunur. Ek kamera / render texture yok.
+// Sabit geniş kamera (2026-12-15, yasin TestFlight'tan sonra: "Dinamik kamera sağa sola çok yalpalıyor. Belki biraz daha
+// geniş bir açıdan oynamayan bir kamerayı tercih edebilirsin"). Ekran turu r60 ölçümü: sakin yayın kamerasında bile yanal
+// ekranda tutma kayması rallide 2,87 m'ye çıkıyor, kamera saniyede 0,6 kez yön değiştiriyor, konum ortalama 0,49 m/sn
+// kayıyordu (topu ve kenara koşan oyuncuyu ekranda tutmak için). Yeni varsayılan (Sabit = true):
+//  · Taban poz daha geniş: kortun iki yanında SABIT_YAN m pay (Kadraj.Hesapla yanPay), yakın köşeler taşmaz. Kenara açılan
+//    top ve koşan oyuncu kamera kıpırdamadan ekranda kalır. Bedeli kortun ekranda biraz küçülmesi.
+//  · Yönetmen kapalı (ölçek 0): servis kayması, sayı arası yakın plan, smaç darbesi ve sarsıntı yok. His'in sarsıntısı da yok.
+//  · Yanal takip yok. Bir nokta yine de ekran kenarına taşarsa kamera kaymaz, FOV yavaşça biraz açılır (merkezden, yalpalamaz),
+//    taşma bitince TUT_SABIT bekler ve yavaşça kapanır.
+// Eski dinamik yönetmen kodda duruyor (Sabit = false); yasin isterse ayar olarak geri gelebilir.
 using TennisSmash.Core;
 using UnityEngine;
 
@@ -89,6 +99,9 @@ namespace TennisSmash.Game
         float aK, aKV; bool aBuyuk; Vector3 aHedef;
         public float AraK { get { return aK; } }
 
+        public static bool Sabit = true;
+        public const float SABIT_YAN = 1.1f, W_TAKIP_SABIT = 2f, TUT_SABIT = 2f, SABIT_FOV_MAX = 6f;
+
         const string ANAHTAR = "ts_hareket_azalt";
         static int azalt = -1;   // -1: henüz okunmadı
 
@@ -120,7 +133,7 @@ namespace TennisSmash.Game
         // Kadrajla'dan (ekran değişince): yeni taban ve koruma ölçeği. Yaylar sıfırlanmaz, yeni ölçeğe kırpılır.
         public void Taban(KadrajSonuc k, float korumaOlcek)
         {
-            taban = k; olcek = HareketAzalt ? 0f : Mathf.Clamp01(korumaOlcek); tabanVar = true;
+            taban = k; olcek = HareketAzalt || Sabit ? 0f : Mathf.Clamp01(korumaOlcek); tabanVar = true;
             Uygula(0f);
         }
 
@@ -131,7 +144,7 @@ namespace TennisSmash.Game
             {   // taban poz, tüm durum sıfır (bayrak açılınca kamera bir karede tabana oturur: hareket yok, sıçrama tek sefer)
                 yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f; aK = aKV = 0f;
                 Durum = M.faz == Faz.Ralli ? KameraDurum.Ralli : KameraDurum.Servis;
-                Takip(M, dt * M.zamanK, W_TAKIP_AZALT); Uygula(0f); return;
+                if (Sabit) Takip(M, dt * M.zamanK, W_TAKIP_SABIT, false); else Takip(M, dt * M.zamanK, W_TAKIP_AZALT); Uygula(0f); return;
             }
             Olaylar(M);
             float dtO = dt * M.zamanK;   // oyun saati (kadraj yayları)
@@ -203,17 +216,19 @@ namespace TennisSmash.Game
         }
 
         // Taşma ölçümü: noktayı şimdiki pozla (takip payı dahil) kamera uzayına çevir, gereken yanal kayma ve yarım FOV tanjantını bul.
-        float gerekYan, gerekTan;
+        float gerekYan, gerekTan; bool yanalTakip = true;
         void Nokta(Vector3 p, Vector3 kp, Quaternion ters, float tanY, float tanX, float payY = TAKIP_PAY_Y)
         {   // payY 0: yalnız yatay (öngörü noktası)
             var c = ters * (p - kp); if (c.z < .5f) return;
             float x = c.x / c.z, limX = tanX * TAKIP_PAY_X;
-            if (x > limX) gerekYan = Mathf.Max(gerekYan, (x - limX) * c.z); else if (x < -limX) gerekYan = Mathf.Min(gerekYan, (x + limX) * c.z);
+            if (!yanalTakip) { if (Mathf.Abs(x) > limX) gerekTan = Mathf.Max(gerekTan, Mathf.Abs(x) / (TAKIP_PAY_X * Mathf.Max(.1f, tanX / Mathf.Max(1e-4f, tanY)))); }   // sabit: yana taşma da FOV ile çözülür (kayma yok)
+            else if (x > limX) gerekYan = Mathf.Max(gerekYan, (x - limX) * c.z); else if (x < -limX) gerekYan = Mathf.Min(gerekYan, (x + limX) * c.z);
             if (payY > 0f) gerekTan = Mathf.Max(gerekTan, Mathf.Abs(c.y / c.z) / payY);
         }
-        void Takip(Match M, float dt, float w)
+        void Takip(Match M, float dt, float w, bool yanal = true)
         {
             if (cam == null) return;
+            yanalTakip = yanal;
             float eg = taban.egim * Mathf.Deg2Rad;
             var kp = new Vector3(yan + tYan, taban.y - ileri * Mathf.Sin(eg) - alcal, taban.z + ileri * Mathf.Cos(eg));
             var ters = Quaternion.Inverse(Quaternion.Euler(taban.egim, 0f, 0f));
@@ -227,11 +242,12 @@ namespace TennisSmash.Game
             bool tasma = Mathf.Abs(gerekYan) > 1e-4f;
             // Bekleme (2026-12-14): taşma bitince TUT_SURE boyunca kayma ve FOV yerinde kalır; top bir sonraki vuruşta aynı yana
             // dönerse kamera gidip gelmez. Sonra yavaşça merkeze döner.
-            if (tasma) tutYan = TUT_SURE; else tutYan -= dt;
-            float hYan = tasma ? Mathf.Clamp(tYan + gerekYan, -TAKIP_YAN_MAX, TAKIP_YAN_MAX) : tutYan > 0f ? tYan : 0f;
+            float tut = yanal ? TUT_SURE : TUT_SABIT;
+            if (tasma) tutYan = tut; else tutYan -= dt;
+            float hYan = !yanal ? 0f : tasma ? Mathf.Clamp(tYan + gerekYan, -TAKIP_YAN_MAX, TAKIP_YAN_MAX) : tutYan > 0f ? tYan : 0f;
             float tabanFov = taban.fov - (darbe + yumusak), tabanTan = Mathf.Tan(tabanFov * .5f * Mathf.Deg2Rad);
-            float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, TAKIP_FOV_MAX) : 0f;
-            if (hFov >= tFov - .05f) tutFov = TUT_SURE; else { tutFov -= dt; if (tutFov > 0f) hFov = tFov; }
+            float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, yanal ? TAKIP_FOV_MAX : SABIT_FOV_MAX) : 0f;
+            if (hFov >= tFov - .05f) tutFov = tut; else { tutFov -= dt; if (tutFov > 0f) hFov = tFov; }
             float wy = tasma ? w : w * DONUS_K, wf = hFov > tFov ? w : w * DONUS_K;
             tYan = Yay(tYan, ref tYanV, hYan, wy, dt); tFov = Yay(tFov, ref tFovV, hFov, wf, dt);
         }

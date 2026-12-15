@@ -71,7 +71,14 @@ namespace TennisSmash.Game
             Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40b_ana_se");
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47e_dukkan_se");
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.5f); yield return Cek("45b_ayarlar_se");
+            // 2026-12-15 akşam (menü büyüdü): SE'de Oyuncum, Yetenek ve Kariyer de çekilir; taşma en çok dar ekranda olur.
+            rap.AppendLine("menu_olcek se " + Menu.Olcek.ToString("0.000"));
+            root.Men.TurAc(false, 0, -1); yield return Bekle(.6f); yield return Cek("41b_oyuncum_se");
+            root.Men.TurAc(true, 0, -1); yield return Bekle(.5f); yield return Cek("43c_yetenek_se");
+            root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.5f); yield return Cek("49c_kariyer_se");
             Screen.SetResolution(440, 956, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40c_ana_promax");
+            rap.AppendLine("menu_olcek promax " + Menu.Olcek.ToString("0.000"));
+            root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47f_dukkan_promax");
             Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f);
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");
             root.Men.TurAc(false, 0, 1); yield return Bekle(.5f); yield return Cek("42_oyuncum_onizleme");
@@ -95,7 +102,9 @@ namespace TennisSmash.Game
             Kayit.K.Yukle("1;1;1;3;1;2,1,0,0"); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer"); Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320"); Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
-            root.MacaGir(); yield return Bekle(.8f); yield return Cek("01_acilis");
+            root.MacaGir(); yield return Bekle(.8f);
+            rap.AppendLine("menu_kalinti_mac " + root.Men.KapaliKalinti + " (0 olmalı: menüden maça geçince panelde fon / gölge kalmaz, 2026-12-15)");
+            yield return Cek("01_acilis");
             root.Duraklat(); yield return Bekle(.5f); yield return Cek("46_duraklat");
             root.Men.Kapat(); yield return Bekle(.2f);
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10);
@@ -119,7 +128,7 @@ namespace TennisSmash.Game
             root.Mac.SwipeShot(new SwipeInput { dx = 20, dy = -146, speed = 1.4f, dist = 200, ms = 160 }); yakin = 0; yield return null; yield return null; yield return null; yield return null;
             rap.AppendLine("bos_savurma savur=" + root.Mac.me.savur + " klip=" + root.Mac.me.klip + " klipT=" + root.Mac.me.klipT.ToString("0.000"));
             yield return Cek("07d_bos_savurma"); yakin = -1;
-            yield return Kadar(() => root.Mac.faz == Faz.Ralli && Mathf.Abs(root.Kam.Yan) > Kamera.KUTU_YAN * root.Kam.Olcek * .6f, 60); yield return KamCek("07b_kamera_ralli_yanal");
+            yield return Kadar(() => root.Mac.faz == Faz.Ralli && (root.Kam.Olcek <= 0f || Mathf.Abs(root.Kam.Yan) > Kamera.KUTU_YAN * root.Kam.Olcek * .6f), 60); yield return KamCek("07b_kamera_ralli_yanal");   // sabit kamerada yanal sapma yok: ralli ortası
             // Sert vuruş ya da smaç: bot %25 hızlı kaydırır (Sert); smaç bot için nadir. Darbe tepesi ~3–4 kare sonra.
             float d0 = root.Kam.SonDarbeT;
             yield return Kadar(() => root.Kam.SonDarbeT > d0 && root.Kam.SonDarbeTaraf == 0 && (root.Kam.SonDarbeTur == Vurus.Sert || root.Kam.SonDarbeTur == Vurus.Smac), 90);
@@ -210,7 +219,7 @@ namespace TennisSmash.Game
         {
             var k = root.Kam;
             rap.AppendLine("kamera " + ad + ": durum " + k.Durum + " yan " + k.Yan.ToString("0.000") + " ileri " + k.Ileri.ToString("0.000")
-                + " fov_darbe " + k.FovDarbe.ToString("0.00") + " olcek " + k.Olcek.ToString("0.000") + " azalt " + Kamera.HareketAzalt + " ekran " + Screen.width + "x" + Screen.height);
+                + " fov_darbe " + k.FovDarbe.ToString("0.00") + " olcek " + k.Olcek.ToString("0.000") + " azalt " + Kamera.HareketAzalt + " sabit " + Kamera.Sabit + " takip_fov " + k.TakipFov.ToString("0.0") + " ekran " + Screen.width + "x" + Screen.height);
             yield return Cek(ad);
         }
 
