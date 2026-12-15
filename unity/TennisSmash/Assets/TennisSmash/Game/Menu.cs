@@ -331,14 +331,16 @@ namespace TennisSmash.Game
 
         VisualElement UstBar()
         {
-            var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(16); ust.style.marginTop = Pt(10);
+            var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(12); ust.style.marginTop = Pt(10);
             // 2026-12-12: seviye hapı Gelişim yoluna, Top hapı Dükkan'a götürür (dokunma alanı 44 pt; Birdie üst barıyla aynı).
             var sv = Hap(); Dokunur(sv, () => Ac(Ekran.Yol)); sv.Add(Yazi("Seviye " + I.Seviye, Y_GOVDE, KREM, true));
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
-            var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, ALTIN); c.style.width = Pt(64); c.style.marginLeft = Pt(8); sv.Add(c);
+            var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, ALTIN); c.style.width = Pt(40); c.style.marginLeft = Pt(8); sv.Add(c);
             var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(16)); tp.Add(Yazi(Bin(I.top), Y_GOVDE, KREM, true));
             // 2026-12-13: Vuruşlar hapı, vuruş rehberine götürür (tek elle her vuruş nasıl yapılır). Üç hap yan yana sığsın diye yazısı Y_YARDIM.
             var rh = Hap(); Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true));
+            // 2026-12-15 (r61): büyük ölçekte 390 ve SE'de "Vuruşlar" iki satıra bölünüyordu. Çubuk 64→40, kenar 16→12, yazılar tek satır.
+            foreach (var h in new[] { sv, rh, tp }) { h.style.flexShrink = 0f; foreach (var y in h.Children()) y.style.whiteSpace = WhiteSpace.NoWrap; }
             ust.Add(sv); ust.Add(rh); ust.Add(tp); return ust;
         }
         void Dokunur(VisualElement e, System.Action tik)

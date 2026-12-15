@@ -144,6 +144,7 @@ namespace TennisSmash.Game
             {   // taban poz, tüm durum sıfır (bayrak açılınca kamera bir karede tabana oturur: hareket yok, sıçrama tek sefer)
                 yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f; aK = aKV = 0f;
                 Durum = M.faz == Faz.Ralli ? KameraDurum.Ralli : KameraDurum.Servis;
+                DarbeKaydi(M);   // 2026-12-15: sabit/azalt kamerada darbe yok ama son vuruş kaydı sürer (tur 07c bunu bekliyor, r61'de 90 sn zaman aşımı)
                 if (Sabit) Takip(M, dt * M.zamanK, W_TAKIP_SABIT, false); else Takip(M, dt * M.zamanK, W_TAKIP_AZALT); Uygula(0f); return;
             }
             Olaylar(M);
@@ -189,6 +190,15 @@ namespace TennisSmash.Game
             float hK = araYakin ? (aBuyuk ? ARA_K_BUYUK : ARA_K) * (kazanan == 1 ? ARA_UZAK : 1f) : 0f;
             aK = Yay(aK, ref aKV, hK, araYakin ? W_ARA : W_ARA_DON, dtO); if (aK < 0f) { aK = 0f; aKV = 0f; }
             Uygula(Mathf.Min(KUTU_SARS * olcek, sars + hisSarsinti * HIS_SARS_K));
+        }
+
+        void DarbeKaydi(Match M)
+        {
+            for (int i = 0; i < M.evN; i++)
+            {
+                var e = M.ev[i];
+                if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Time.unscaledTime; }
+            }
         }
 
         void Olaylar(Match M)
