@@ -199,6 +199,7 @@ namespace TennisSmash.Core
         void Emit(Ev tip, int taraf, float x, float y, float z, float guc = 0, Vurus v = Vurus.Guvenli)
         { if (evN < ev.Length) ev[evN++] = new GameEvent { tip = tip, taraf = taraf, x = x, y = y, z = z, guc = guc, vurus = v, zemin = zemin, zamanlama = float.NaN, cizgi = float.NaN }; }
         void Emit(GameEvent g) { if (evN < ev.Length) ev[evN++] = g; }
+        void FileAlan(int n, BallEv e) { if (evN > n) { ev[n].hiz = e.fv; ev[n].vy = e.fvy; } }
 
         // ---------- servis ----------
         public int Servisci { get { return skor.ServisciTaraf; } }
@@ -665,8 +666,10 @@ namespace TennisSmash.Core
         void TopOlayi(BallEv e)
         {
             int v = sonVuran;
-            if (e.Has(TopOlay.FileSiyirdi)) { Emit(Ev.Bant, v, e.fx, Court.NET, e.fz); if (servis) letAday = true; }
-            if (e.Has(TopOlay.FileyeTakildi)) { Emit(Ev.File, v, e.fx, Court.NET, e.fz); if (servis) ServisHatasi("File"); else { hataSayi[v]++; Sayi(1 - v, "File", Ev.Sayi); } return; }
+            // File olayları (2026-12-17): hiz = file düzlemine geliş hızı, vy = boyuna bileşeni (görünüm cebin yönünü ve derinliğini
+            // buradan alır), guc = 1 top bandın kablosundan geri döndü, 0 ağa gömüldü / bant sıyırması.
+            if (e.Has(TopOlay.FileSiyirdi)) { int n0 = evN; Emit(Ev.Bant, v, e.fx, Court.NET, e.fz); FileAlan(n0, e); if (servis) letAday = true; }
+            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; Sayi(1 - v, "File", Ev.Sayi); } return; }
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
             float cz = float.NaN;
