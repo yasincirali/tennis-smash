@@ -106,6 +106,11 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             Kayit.K.Yukle("1;1;1;3;1;2,1,0,0"); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer"); Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320"); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320"); Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
+            // 2026-12-17: antrenman ekranı (390 ve 320 pt) ve drill sahnesi (makine + hedef halkası).
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.5f); yield return Cek("52_antrenman");
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.4f); yield return Cek("52b_antrenman_320");
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f);
             rap.AppendLine("menu_kalinti_mac " + root.Men.KapaliKalinti + " (0 olmalı: menüden maça geçince panelde fon / gölge kalmaz, 2026-12-15)");

@@ -609,6 +609,108 @@ public static class BotMac
             Kontrol("Çizgi payı: her ilk sekmede dolu, işareti kararla aynı", cN > 100 && cY == 0, cN + " sekme, " + cY + " çelişki");
         }
 
+        // 3d) Antrenman modu (2026-12-17, yasin: "Antrenman modu da olmalı", "Serbest de olmalı drill de"). Top makinesi her vuruş
+        //     türüne uygun top atar ve bot o türü vurabilir; skor değişmez, maç bitmez (ödül yok); servis çalışmasında kare her
+        //     serviste değişir; drill 10 topluk seti sayar; serbest rallide sayı bitince rakip hemen yeni top atar.
+        {
+            Func<Vurus, SwipeInput> jest = v =>
+                v == Vurus.Sert ? new SwipeInput { dx = 20f, dy = -146, speed = 2.6f, dist = 200, ms = 120 }
+                : v == Vurus.Slice ? new SwipeInput { dx = 10f, dy = 120, speed = 1.3f, dist = 160, ms = 160 }
+                : v == Vurus.Kisa ? new SwipeInput { dx = 10f, dy = -50, speed = .4f, dist = 50, ms = 130 }
+                : v == Vurus.Lob ? new SwipeInput { dx = 10f, dy = -146, speed = 1.0f, dist = 160, ms = 260, bekle = 150 }
+                : v == Vurus.Guvenli ? new SwipeInput { tap = true }
+                : new SwipeInput { dx = 20f, dy = -146, speed = 1.4f, dist = 200, ms = 160 };
+            // Bot: makinenin topuna ideal temastan .02 sn önce kaydırır (vuracak = false ise hiç vurmaz).
+            Func<AntAyar, int, float, bool, Vurus, Match> kos = (ayar, sd, sure, vuracak, j) =>
+            {
+                var M = new Match(sd, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ant = ayar, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                bool atti = false;
+                for (int f = 0; f < 60 * sure && M.faz != Faz.Bitti; f++)
+                {
+                    if (vuracak && M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
+                    {
+                        if (M.atisT < 0f) M.OnTouchDown();
+                        else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = 30f, dy = -160, speed = 1.3f, dist = 186 });
+                    }
+                    if (M.faz == Faz.Ralli && M.sonVuran == 1)
+                    {
+                        float k = M.BenKalan;
+                        if (vuracak && !atti && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= .02f)) { M.SwipeShot(jest(j)); atti = true; }
+                    }
+                    else atti = false;
+                    M.Update(1f / 60f);
+                }
+                return M;
+            };
+            Func<Match, bool> skorTemiz = M => M.faz != Faz.Bitti && M.sayiAdet == 0 && M.skor.PuanHam(0) == 0 && M.skor.PuanHam(1) == 0 && M.skor.SetOyunu(0) == 0 && M.skor.SetOyunu(1) == 0;
+            Vurus[] turler = { Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Kisa, Vurus.Lob, Vurus.Guvenli, Vurus.Vole, Vurus.Smac };
+            string olc = ""; bool hepsi = true, temiz = true;
+            foreach (var v in turler)
+            {
+                var M = kos(new AntAyar { kip = AntKip.Makine, karisik = false, tip = v }, 4000 + (int)v, 60f, true, v);
+                var a = M.ant; bool ok = a.top >= 8 && a.vurdu >= a.top * .8f && a.dogru >= a.vurdu * .7f && a.iceri >= a.top * .5f;
+                hepsi &= ok; temiz &= skorTemiz(M);
+                olc += VurusTablo.Ad(v) + " " + a.dogru + "/" + a.iceri + "/" + a.top + (ok ? "" : "!") + ", ";
+            }
+            Kontrol("Antrenman makinesi: her tür için top atar, bot o türü vurur, top içeri düşer", hepsi, "doğru tür/içeri/top: " + olc.TrimEnd(',', ' '));
+            var kar = kos(new AntAyar { kip = AntKip.Makine, karisik = true }, 4100, 300f, true, Vurus.Topspin);
+            temiz &= skorTemiz(kar);
+            Kontrol("Antrenman: 5 dakikada skor değişmez, maç bitmez (ödül yok)", temiz && kar.ant.top >= 60, "karışık " + kar.ant.top + " top, " + kar.ant.iceri + " içeri, faz " + kar.faz);
+            var kac = kos(new AntAyar { kip = AntKip.Makine, karisik = true }, 4101, 40f, false, Vurus.Topspin);
+            Kontrol("Antrenman: vurulmayan top da sayılır, makine durmaz", kac.ant.top >= 10 && kac.ant.vurdu == 0 && kac.ant.iceri == 0 && skorTemiz(kac), kac.ant.top + " top kaçtı");
+
+            // Servis çalışması: kare her serviste değişir (servis atanın x'i ortanın iki yanı sırayla)
+            {
+                var M = new Match(4200, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ant = new AntAyar { kip = AntKip.Makine, karisik = false, tip = Vurus.Servis }, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                int servisN = 0, degisti = 0; float sonX = float.NaN;
+                for (int f = 0; f < 60 * 60; f++)
+                {
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
+                    {
+                        if (M.atisT < 0f) M.OnTouchDown();
+                        else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = 30f, dy = -160, speed = 1.3f, dist = 186 });
+                    }
+                    M.Update(1f / 60f);
+                    for (int i = 0; i < M.evN; i++) if (M.ev[i].tip == Ev.Servis && M.ev[i].taraf == 0)
+                    { servisN++; float x = M.ev[i].x - Court.MID; if (!float.IsNaN(sonX) && Math.Sign(x) != Math.Sign(sonX)) degisti++; sonX = x; }
+                }
+                var a = M.ant;
+                Kontrol("Antrenman servis: her serviste kare değişir, servisler sayılır", servisN >= 12 && degisti == servisN - 1 && a.top >= servisN - 1 && a.iceri >= a.top * .5f && skorTemiz(M),
+                    servisN + " servis, " + degisti + " kare değişimi, " + a.iceri + "/" + a.top + " içeri");
+            }
+
+            // Drill: 10 topluk set biter, puan sayılır, hedef var
+            {
+                var M = kos(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }, 4300, 135f, true, Vurus.Topspin);
+                var a = M.ant;
+                Kontrol("Drill: 10 topluk set biter, puan ve hedef sayılır", a.setNo >= 2 && a.sonSetPuan >= 0 && a.sonSetPuan <= 40 && a.enIyiSet >= a.sonSetPuan && a.puan >= a.iceri && M.hedefNo >= a.top && skorTemiz(M),
+                    a.setNo + " set, son set " + a.sonSetPuan + " puan, en iyi " + a.enIyiSet + ", " + a.hedef + " hedef / " + a.top + " top");
+            }
+
+            // Serbest ralli: rakip var, skor yok, sayı bitince rakip hemen yeni top atar (servis beklenmez)
+            {
+                var M = new Match(4400, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, ant = new AntAyar { kip = AntKip.Serbest }, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                bool atti = false; int servisKare = 0; float araBas = -1f, enUzunAra = 0f; int rakipVurus = 0;
+                for (int f = 0; f < 60 * 180; f++)
+                {
+                    if (M.faz == Faz.Servis) servisKare++;
+                    if (M.faz == Faz.Ralli && M.sonVuran == 1)
+                    {
+                        float k = M.BenKalan;
+                        if (!atti && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= .02f)) { M.SwipeShot(jest(Vurus.Topspin)); atti = true; }
+                    }
+                    else atti = false;
+                    var faz0 = M.faz; M.Update(1f / 60f);
+                    if (faz0 != Faz.Ara && M.faz == Faz.Ara) araBas = M.t;
+                    if (faz0 == Faz.Ara && M.faz == Faz.Ralli && araBas >= 0f) enUzunAra = Math.Max(enUzunAra, M.t - araBas);
+                    for (int i = 0; i < M.evN; i++) if (M.ev[i].tip == Ev.Vurus && M.ev[i].taraf == 1) rakipVurus++;
+                }
+                var a = M.ant;
+                Kontrol("Serbest ralli: rakip vurur, skor yok, sayı sonrası servissiz hızlı yeni top", a.top >= 3 && rakipVurus > a.top * 2 && servisKare == 0 && enUzunAra <= Match.ANT_SERBEST_ARA + .1f && a.enUzun >= 3 && skorTemiz(M),
+                    a.top + " sayı, en uzun ralli " + a.enUzun + " vuruşum, rakip " + rakipVurus + " vuruş, en uzun ara " + enUzunAra.ToString("0.00") + " sn");
+            }
+        }
+
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);
         Kontrol("Aynı tohum aynı maç", a1.skor == a2.skor && a1.M.sayiAdet == a2.M.sayiAdet && a1.M.t == a2.M.t, a1.skor + " / " + a2.skor + ", " + a1.M.sayiAdet + " sayı");
