@@ -15,6 +15,7 @@ Neye bakılır:
 - Oyuncum, Dükkan, Dünya turu, Gelişim yolu, Ayarlar, Duraklat, Vuruş rehberi ve maç sonu aynı dilde: simgeli başlıklar, altın çerçeveli kartlar, alta yapışık sekme çubuğu.
 - Maç sonunda büyük GALİBİYET ya da kırmızı şeritte MAĞLUBİYET yazar, seviye çubuğu dolar. Hareketi azalt açıksa çubuk doğrudan dolu gelir.
 - Küçük telefonda bir şey taşıyor ya da kesiliyor mu, yaz.
+- File gerçekçi oldu: ince örgü ağ, beyaz bant, koyu yeşil direkler. Top ağa çarpınca ağ içeri göçer ve top filenin dibine düşer, banda çarpınca kablo titrer ve top geri seker. Bant üstünden sıyıran top yavaşlayarak geçer. Gerçekçi görünüyor mu, akıcılık düşüyor mu, bak.
 
 Bu sürümde menüler büyüdü, maç ekranı aydınlandı ve kamera sabitlendi.
 

@@ -154,6 +154,16 @@ namespace TennisSmash.Game
             Kamera.HareketAzaltAyarla(true);
             yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 0, 60); yield return Bekle(.3f); yield return KamCek("09_hareket_azalt");
             Kamera.HareketAzaltAyarla(false); yield return null;
+            // File yakın planı (2026-12-17, yasin: "file gerçekçi değil"): kamera filenin önüne, kayışın soluna alınır; duruş,
+            // ağa gömülen sert topun cebi (en derin anı) ve banda çarpan topun kablo titreşimi. Darbe doğrudan verilir (maç beklenmez).
+            var kv = FindFirstObjectByType<CourtView>();
+            if (kv != null)
+            {
+                yakin = 2; yield return Bekle(.4f); yield return Cek("16_file_yakin");
+                kv.Darbele(Court.MID - 1.2f, .45f, 30f, -30f, false, 1f); yield return Bekle(.05f); yield return Cek("16b_file_cep");
+                yield return Bekle(1.6f); kv.Darbele(Court.MID - 2.2f, Court.NetLimit(Court.MID - 2.2f) - .02f, 26f, -26f, true, 1f); yield return Bekle(.03f); yield return Cek("16c_file_bant");
+                yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return Bekle(1.5f);
+            }
             // Kare hızı: 5 sn (yazılım GL; cihaz hızı değildir, yalnız kaba sağlık ve takılma göstergesi)
             int k0 = Time.frameCount; float t0 = Time.realtimeSinceStartup, enUzun = 0;
             while (Time.realtimeSinceStartup - t0 < 5f) { enUzun = Mathf.Max(enUzun, Time.unscaledDeltaTime); yield return null; }
@@ -220,6 +230,7 @@ namespace TennisSmash.Game
             else hVar = false;
             if (yakin < 0 || root == null) return;
             if (kam == null) { kam = FindFirstObjectByType<Camera>(); if (kam == null) return; rot0 = kam.transform.localRotation; fov0 = kam.fieldOfView; }
+            if (yakin == 2) { kam.transform.position = Kit.W(Court.MID - 3.2f, Court.NET + 3.6f, 1.25f); kam.transform.LookAt(Kit.W(Court.MID - .6f, Court.NET, .55f)); kam.fieldOfView = 50f; return; }
             var a = yakin == 0 ? root.Mac.me : root.Mac.op; Vector3 p = Kit.W(a.x, a.y, 0f); float yon = yakin == 0 ? 1f : -1f;
             kam.transform.position = p + new Vector3(1.6f * yon, 1.5f, 3.4f * yon); kam.transform.LookAt(p + new Vector3(0f, 1f, 0f)); kam.fieldOfView = 40f;
         }

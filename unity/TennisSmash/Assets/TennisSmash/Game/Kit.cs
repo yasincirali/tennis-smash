@@ -72,6 +72,41 @@ namespace TennisSmash.Game
             t.SetPixels32(px); t.Apply(true, true); return t;
         }
 
+        // Kort filesi dokusu (2026-12-17, yasin: "file gerçekçi değil"): bir hücre = bir file gözü (4,5 cm, ITF Kural 3: top
+        // geçemeyecek kadar sık). Örgü ipi ~4 mm (32 piksellik hücrede 3 px), kenarı yumuşak; düğüm noktası biraz kalın, ipin
+        // ortası kenarından açık (yuvarlak ipin parlaklığı; renk malzemeden, burada yalnız ton ve saydamlık). Mip zinciri elle:
+        // uzakta göz hücresi pikselden küçülünce ortalama saydamlık ipi neredeyse siler (gerçek filede ip gölgesi ve kalınlığı
+        // uzaktan koyu bir tül gibi görünür), bu yüzden alt mip'lerde saydamlık biraz güçlendirilir. Kurulumda bir kez.
+        public static Texture2D FileTex()
+        {
+            const int n = 32; var t = new Texture2D(n, n, TextureFormat.RGBA32, true); t.wrapMode = TextureWrapMode.Repeat;
+            t.filterMode = FilterMode.Trilinear; t.anisoLevel = 8;
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                // ipin eksenine (hücre kenarına) uzaklık, piksel merkezinden
+                float dx = Mathf.Min(x + .5f, n - x - .5f), dy = Mathf.Min(y + .5f, n - y - .5f);
+                float ip = 1.5f, dugum = (dx < 3f && dy < 3f) ? .9f : 0f;   // ip yarı kalınlığı (px), düğümde ek
+                float ax = Mathf.Clamp01(ip + dugum + .5f - dx), ay = Mathf.Clamp01(ip + dugum + .5f - dy), a = Mathf.Max(ax, ay);
+                float ton = 1f - .35f * Mathf.Clamp01(Mathf.Min(dx, dy) / (ip + dugum));   // ipin ortası açık, kenarı koyu
+                byte c = (byte)(255 * ton); px[y * n + x] = new Color32(c, c, c, (byte)(a * 255));
+            }
+            t.SetPixels32(px, 0);
+            int w = n;
+            for (int m = 1; m < t.mipmapCount; m++)
+            {   // ham ortalama zinciri px'te sürer; çıktı mip'i saydamlığı güçlendirilmiş kopyadır
+                int w2 = Mathf.Max(1, w / 2); var ham = new Color32[w2 * w2]; var cik = new Color32[w2 * w2]; float guclen = Mathf.Min(1.7f, 1f + .18f * (m - 1));
+                for (int y = 0; y < w2; y++) for (int x = 0; x < w2; x++)
+                {
+                    float r = 0, a = 0;
+                    for (int k = 0; k < 4; k++) { var c = px[Mathf.Min(w - 1, y * 2 + k / 2) * w + Mathf.Min(w - 1, x * 2 + k % 2)]; r += c.r; a += c.a; }
+                    byte rb = (byte)(r / 4f); ham[y * w2 + x] = new Color32(rb, rb, rb, (byte)(a / 4f)); cik[y * w2 + x] = new Color32(rb, rb, rb, (byte)Mathf.Min(255f, a / 4f * guclen));
+                }
+                t.SetPixels32(cik, m); px = ham; w = w2;
+            }
+            t.Apply(false, true); return t;
+        }
+
         // ---------- mesh'ler ----------
         static Mesh Bitir(string ad, List<Vector3> v, List<int> i, List<Vector2> uv = null)
         {

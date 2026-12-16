@@ -2,7 +2,7 @@
 // Ses (2026-12-08): kodla bir kez sentezlenen AudioClip'ler, dosya yok (graybox; gerçek kayıtlar gelince yalnız Sentez değişir).
 // Titreşim: ITitresim arayüzü; iOS'ta Game/Yerel.cs → Plugins/iOS/TenisYerel.mm (UIKit darbeleri, 2026-12-09), başka yerde boş.
 // + C# tarafında [DllImport("__Internal")]; TODO: tenis için aynı köprü (ad/bundle kararı sonrası).
-// Görsel: vuruş halkası (topta, kameraya dönük), sekme izi ve toz (CourtView.Sekme, 2026-12-10), file sallanması, HUD vurgusu, kamera sarsıntısı.
+// Görsel: vuruş halkası (topta, kameraya dönük), sekme izi ve toz (CourtView.Sekme, 2026-12-10), file cebi ve kablo titreşimi (CourtView.Darbele, 2026-12-17), HUD vurgusu, kamera sarsıntısı.
 // hareketAzalt (Apple HIG "Reduce Motion"): sarsıntı ve ölçek patlaması kapanır, ses ve titreşim kalır. TODO: iOS'tan
 // UIAccessibilityIsReduceMotionEnabled okuyan yerel köprü; şimdilik bayrak elle.
 // Bilinçli istisna (2026-12-08): RAKİBİN split step'i titreşim vermez (her vuruşta iki kez titreşim yorucu); ses ve sıçrama kalır.
@@ -99,8 +99,8 @@ namespace TennisSmash.Game
                         break;
                     case Ev.Servis: ServisRadar(e, ben); Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
                     case Ev.Sekme: Sekme(e); break;
-                    case Ev.File: Cal(cFile, .9f, 1f); titresim.Titret(Tit.Orta); if (kort != null) kort.Salla(hareketAzalt ? .25f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
-                    case Ev.Bant: Cal(cBant, .8f, 1f); titresim.Titret(Tit.Hafif); if (kort != null) kort.Salla(hareketAzalt ? .1f : .4f); Halka(p, Kit.Hex("#fff2a0"), .5f, .25f); break;
+                    case Ev.File: Cal(cFile, .9f, 1f); titresim.Titret(Tit.Orta); if (kort != null) kort.Darbele(e.x, e.z, e.hiz, e.vy, e.guc > .5f, hareketAzalt ? .3f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
+                    case Ev.Bant: Cal(cBant, .8f, 1f); titresim.Titret(Tit.Hafif); if (kort != null) kort.Darbele(e.x, e.z, e.hiz, e.vy, true, hareketAzalt ? .3f : 1f); Halka(p, Kit.Hex("#fff2a0"), .5f, .25f); break;
                     case Ev.Hata: Cal(cHata, .8f, 1f); titresim.Titret(Tit.Orta); Halka(p, Kit.Hex("#ff6a5a"), .9f, .4f); if (hud != null) hud.Vurgu(); break;
                     case Ev.CiftHata: Cal(cHata, .9f, .8f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ff6a5a"), 1.2f, .45f); if (hud != null) hud.Vurgu(); break;
                     case Ev.Let: Cal(cLet, .7f, 1f); titresim.Titret(Tit.Hafif); Halka(p, Kit.Hex("#fff2a0"), .9f, .4f); if (hud != null) hud.Vurgu(); break;
