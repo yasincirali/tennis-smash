@@ -80,6 +80,7 @@ namespace TennisSmash.Core
         public Kip kip = Kip.Yardimli; public Surface zemin = Surface.Sert; public SkorAyar skor; public Style stil = new Style();
         public int ilkServis = 0;
         public int[] yetenek;   // benim yetenek kademelerim (Core/Ilerleme.Yetenek sırası, 1..5); null = hepsi 1
+        public AntAyar ant;     // antrenman (Core/Antrenman.cs); null = maç
     }
 
     // Karşılayanın topu nerede karşılayacağı: vuruş anında bir kez hesaplanır (tahmin = canlı uçuş).
@@ -91,7 +92,7 @@ namespace TennisSmash.Core
         public float baski;                        // bu topa yetişmek için gereken ortalama hız (m/s): koşturulan oyuncu kötü vurur
     }
 
-    public class Match
+    public partial class Match
     {
         // Vuruş tablosu Core/VurusTablo.cs'te (2026-12-10: Match, FizikOlc ve görünüm aynı tabloyu okusun).
         public const float TEMAS_YAN = .75f, TEMAS_YAN_BH = .6f, ERISIM = 1.15f, UZAN = .7f, Z_MIN = .15f, Z_MAX = 2.9f, Z_IDEAL = .95f;
@@ -185,6 +186,7 @@ namespace TennisSmash.Core
             op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
             me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
             ServisKur();
+            if (Antrenman) AntBaslat();
         }
 
         // Yetenek kademesi (2026-12-10, Core/Ilerleme.cs): yalnız benim tarafım; rakibin gücü Style'dan gelir.
@@ -202,7 +204,7 @@ namespace TennisSmash.Core
         void FileAlan(int n, BallEv e) { if (evN > n) { ev[n].hiz = e.fv; ev[n].vy = e.fvy; } }
 
         // ---------- servis ----------
-        public int Servisci { get { return skor.ServisciTaraf; } }
+        public int Servisci { get { return AntServis ? 0 : skor.ServisciTaraf; } }
         public bool IkinciServis { get { return servisHata >= 1; } }
         // Servis karesinin orta x'i: sağdan (deuce) atan ben isem kare x < MID, rakipse x > MID (Court.InServiceBox ile aynı).
         float KareX(int sv, bool sagdan) { bool buyuk = sv == 0 ? !sagdan : sagdan; return buyuk ? Court.MID * 1.5f : Court.MID * .5f; }
@@ -218,7 +220,7 @@ namespace TennisSmash.Core
         float araGecen = -1f; bool araYuru;
         void ServisYeri()
         {
-            int sv = Servisci, al = 1 - sv; bool sag = skor.ServisSagdan; Athlete s = A(sv), r = A(al);
+            int sv = Servisci, al = 1 - sv; bool sag = Sagdan; Athlete s = A(sv), r = A(al);
             float yan = sag ? 1f : -1f;
             s.hx = Court.MID + Sag(sv) * yan * 1.0f; s.hy = sv == 0 ? Court.L + .35f : -.35f;
             r.hx = KareX(sv, sag) + (KareX(sv, sag) - Court.MID) * .35f; r.hy = al == 0 ? Court.L + 1.5f : -1.5f;
@@ -276,7 +278,7 @@ namespace TennisSmash.Core
                 else { float c = Math.Min(1f, (az - pen) / SERVIS_ZAMAN_ARALIK); zHiz = 1f - SERVIS_ZAMAN_HIZ * c; zSap = 1f + SERVIS_ZAMAN_SAPMA * c; }
             }
             atisT = -1f; atisDokunma = false;
-            Athlete s = A(sv); bool ikinci = IkinciServis, sag = skor.ServisSagdan; slice = slice && !ikinci;
+            Athlete s = A(sv); bool ikinci = IkinciServis, sag = Sagdan; slice = slice && !ikinci;
             float cx = KareX(sv, sag), tx = cx + nisan * (Court.MID * .5f - .3f);
             float d = Court.SERVIS * (.80f + .17f * guc), ty = sv == 0 ? Court.NET - d : Court.NET + d;
             float sig = (.48f + 2.0f * guc * guc) * (ikinci ? .9f : 1f) * (sv == 0 ? KIP_SAPMA[(int)o.kip] : stil.hata);
@@ -308,6 +310,7 @@ namespace TennisSmash.Core
             if (muk && sv == 0) { g.tip = Ev.Mukemmel; g.guc = 1f; Emit(g); mukemmelBen++; guc01 = Math.Min(1f, guc01 + GUC_MUKEMMEL); }
             // Benim sert ilk servisim kısa "tok temas" alır (Sert vuruşla aynı 30 ms); ikinci servis ve rakip servisi donmaz.
             if (sv == 0 && !ikinci && guc > .6f && !hitStopKapali) donma = Math.Max(donma, VurusTablo.P[(int)Vurus.Sert].donma);
+            if (sv == 0 && Antrenman) AntVurdu(Vurus.Servis, muk);
         }
 
         // ---------- karşılama tahmini ----------
@@ -327,11 +330,12 @@ namespace TennisSmash.Core
         public int Okuma => okuma;
         void GelenHesapla(int al)
         {
+            if (al == 1 && Makineli) { gelenTaraf = -1; gelen = new Gelen(); return; }   // antrenman makinesi topu geri vurmaz
             Athlete a = A(al); gelenTaraf = al; gelen = new Gelen();
             var sim = Court.Simulate(b, zemin, true);
             a.tepkiT = al == 0 ? (o.kip == Kip.YariYardimli ? .15f : .08f) : stil.tepki; a.split = 1f; Emit(Ev.Split, al, a.x, a.y, 0);
             if (!sim.net.var || !sim.net.ok || !sim.sekti || sim.disari || Taraf(sim.y) != al) return;   // dışarı / file: karşılayan bırakır
-            if (servis && !Court.InServiceBox(sim.x, sim.y, sonVuran == 0, skor.ServisSagdan)) return;
+            if (servis && !Court.InServiceBox(sim.x, sim.y, sonVuran == 0, Sagdan)) return;
             gelen.ix = sim.x; gelen.iy = sim.y;
             if (al == 1 && !servis) { okuma = Math.Abs(sim.x - okumaX) < OKUMA_ESIK && sonVurus == okumaTip ? okuma + 1 : 0; okumaX = sim.x; okumaTip = sonVurus; }
             bool filede = !servis && (a.file || Math.Abs(a.y - Court.NET) < 5f);
@@ -354,6 +358,7 @@ namespace TennisSmash.Core
                 // Filedeki oyuncu topu erken alır: yükseklik ikinci planda, yetişebildiği en erken nokta öne geçer (yoksa ideal
                 // yükseklik arkasına düşen noktada kalıyor, top başının üstünden geçip gidiyordu; voleye çıkışların %35'i).
                 if (once && a.file) puan = -Math.Abs(p.z - Z_IDEAL) * VOLE_Z_AGIRLIK - p.t * VOLE_ERKEN + (pay < 0 ? pay * 6f : VOLE_ONCELIK);
+                if (al == 0 && AntFile) puan = AntPuan(once, p.z, p.t, pay);
                 if (puan > enIyi) { enIyi = puan; gelen.gecerli = true; gelen.x = p.x; gelen.y = p.y; gelen.z = p.z; gelen.t = t + p.t; gelen.sx = sx; gelen.sy = p.y; gelen.bh = bh; gelen.vole = once; gelen.yetisir = pay > -.2f; gelen.baski = Hyp(sx - a.x, p.y - a.y) / Math.Max(.2f, p.t - a.tepkiT); }
             }
         }
@@ -524,6 +529,7 @@ namespace TennisSmash.Core
             if (super) dn = Math.Max(dn, SUPER_DONMA);
             if (hitStopKapali) { dn = 0f; yavasT = 0f; }
             donma = Math.Min(DONMA_MAX, Math.Max(donma, dn));
+            if (taraf == 0 && Antrenman) AntVurdu(tip, muk);
             GelenHesapla(1 - taraf);
         }
 
@@ -644,6 +650,7 @@ namespace TennisSmash.Core
         // ---------- sayı ----------
         void Sayi(int kim, string neden, Ev ek)
         {
+            if (Antrenman) { AntSayi(kim, neden, ek); return; }
             if (faz != Faz.Ralli) return;
             for (int i = 0; i < 2; i++) if (A(i).file) { fileBitti[i]++; if (kim == i) fileKazandi[i]++; }
             sonNeden = neden; kazanan[kim]++; sayiAdet++; ralliToplam += ralli; if (ralli > enUzunRalli) enUzunRalli = ralli;
@@ -658,6 +665,7 @@ namespace TennisSmash.Core
 
         void ServisHatasi(string neden)
         {
+            if (Antrenman) { AntServisHatasi(neden); return; }
             int sv = sonVuran; servisHata++; Emit(Ev.Hata, sv, b.x, b.y, b.z);
             if (servisHata >= 2) { ciftHata[sv]++; Sayi(1 - sv, "Çift hata", Ev.CiftHata); return; }
             sonNeden = neden; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1;
@@ -673,15 +681,16 @@ namespace TennisSmash.Core
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
             float cz = float.NaN;
-            if (sekme == 1 && Taraf(e.sy) != v) cz = servis ? Court.KarePayi(e.sx, e.sy, v == 0, skor.ServisSagdan) : Court.SahaPayi(e.sx, e.sy, v == 0);
+            if (sekme == 1 && Taraf(e.sy) != v) cz = servis ? Court.KarePayi(e.sx, e.sy, v == 0, Sagdan) : Court.SahaPayi(e.sx, e.sy, v == 0);
             var g = new GameEvent { tip = Ev.Sekme, taraf = v, x = e.sx, y = e.sy, z = 0f, guc = e.vIn / 40f, vurus = sonVurus, hiz = e.vIn, aci = e.aciIn, donus = oncekiRpm, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = float.NaN, cizgi = cz };
             Emit(g); sonSekmeEv = g;
+            if (AntSekme(e)) return;
             if (sekme == 1)
             {
                 bool yanlis = e.disari || Taraf(e.sy) == v;
                 if (servis)
                 {
-                    bool kare = !yanlis && Court.InServiceBox(e.sx, e.sy, v == 0, skor.ServisSagdan);
+                    bool kare = !yanlis && Court.InServiceBox(e.sx, e.sy, v == 0, Sagdan);
                     if (!kare) { ServisHatasi(e.disari ? "Aut" : "Kare dışı"); return; }
                     if (letAday) { Emit(Ev.Let, v, e.sx, e.sy, 0); sonNeden = "Let"; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; return; }   // Kural 22: tekrar, hak yanmaz
                     if (servisHata == 0) ilkServisIceri++;
@@ -759,8 +768,9 @@ namespace TennisSmash.Core
             if (faz == Faz.Ara)
             {
                 if (araGecen < 0f) { araGecen = 0f; araYuru = false; }
-                araGecen += dt; if (!araYuru && araGecen >= ARA_YURU && !skor.MacBitti) { araYuru = true; ServisYeri(); }
+                araGecen += dt; if (!araYuru && araGecen >= ARA_YURU && !skor.MacBitti) { araYuru = true; if (Antrenman) AntHazirYer(); else ServisYeri(); }
                 araT -= dt; if (araT > 0) return;
+                if (Antrenman) { AntSonraki(); return; }
                 if (skor.MacBitti) { faz = Faz.Bitti; return; }
                 ServisKur(); return;
             }

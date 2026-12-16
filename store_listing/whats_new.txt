@@ -1,3 +1,13 @@
+Bu sürümde antrenman modu geldi.
+
+Neye bakılır:
+- Ana ekranda OYNA'nın üstünde Antrenman düğmesi var. Antrenmanda skor yok, Top ve XP kazanılmaz, maç sonu ekranı açılmaz.
+- Top makinesi: karşı arka çizginin gerisinde bir makine sana top atar. Karışık seçersen derin, kısa ve yüksek toplar gelir. Bir vuruş seçersen (topspin, sert, slice, drop, lob, vole, smaç, servis) makine o vuruşa uygun top atar ve sol üstte kaç topun içeri gittiği, kaçında doğru vuruşu yaptığın yazar. Vole ve smaçta oyuncun filede başlar. Serviste servisi sen atarsın, sağ ve sol kare sırayla değişir.
+- Hedefli drill: karşı kortta altın bir halka çıkar. 10 topluk sette halkaya düşen top 3 puan, içeri giden 1 puan, mükemmel zamanlama 1 puan daha. Set bitince puanın yazar, en iyi puanın her vuruş türü için ayrı rekor olarak saklanır.
+- Serbest ralli: rakiple sayı saymadan oynarsın. Servis yok, top kaçınca rakip hemen yenisini atar. Sol üstte ralli sayısı ve en uzun ralli yazar.
+- Duraklat ekranında Baştan başla ve Antrenmandan çık var. Çıkınca Antrenman ekranına dönersin.
+- Makinenin attığı toplar rahat vurulabiliyor mu, hedef halkası kortta rahat görünüyor mu, sayaçlar doğru mu, yaz.
+
 Bu sürümde menüler baştan çizildi: yeni renkler, simgeler ve oyun başlıkları.
 
 Neye bakılır:

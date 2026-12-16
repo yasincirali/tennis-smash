@@ -91,6 +91,12 @@ namespace TennisSmash.Game
                 tablo.Add(sat);
             }
             kok.Add(tablo);
+            // Antrenman kutusu (2026-12-17): antrenmanda skor yok; tablonun yerinde kip adı ve sayaçlar (iki satır, 17 pt).
+            antKutu = new VisualElement(); antKutu.pickingMode = PickingMode.Ignore; antKutu.style.alignSelf = Align.FlexStart; antKutu.style.position = Position.Absolute;
+            antKutu.style.left = antKutu.style.top = Pt(12); antKutu.style.backgroundColor = Zemin; Kose(antKutu, Pt(10)); Dolgu(antKutu, Pt(8), Pt(12)); antKutu.style.maxWidth = Pt(250);
+            antBaslik = Yazi(17, FontStyle.Bold); antBaslik.style.color = Kit.Hex("#d9f03a"); antKutu.Add(antBaslik);
+            antSatir = Yazi(17); antSatir.style.whiteSpace = WhiteSpace.Normal; antKutu.Add(antSatir);
+            antKutu.style.display = DisplayStyle.None; kok.Add(antKutu);
             // Sağ sütun (2026-12-13, kamera düzeltmesi): tablonun altındaki "Servis: Sen" satırı ve baskı rozeti uzak arka çizginin
             // üstüne iniyordu (ekran turu r42). Tablo iki satıra indi: servisçiyi adın önündeki top noktası (şekil) söyler; ikinci
             // servis ve baskı rozeti duraklat düğmesinin altında, sağda haptır. Uzak oyuncu ekranın ortasında, haplar yanda kalır.
@@ -158,6 +164,10 @@ namespace TennisSmash.Game
             if (rakipYazi != null) rakipYazi.text = ad;
         }
         public void Duyuru(string s) { duyuru = s; }
+        // Antrenman: başlık (kip ve vuruş) ve drill rekoru GameRoot'tan; sayaç satırı yalnız sayılar değişince yazılır.
+        VisualElement antKutu; Label antBaslik, antSatir; string antAd = ""; int cAnt = -1, cAntSonuc = -1; bool cAntAcik;
+        public int antRekor = -1;
+        public void Antrenman(string ad) { antAd = ad; cAnt = -1; if (antBaslik != null) antBaslik.text = ad; }
         // Alt yazı boyu (2026-12-14, ekran turu r46): koç ipucu gibi uzun duyurular 22 pt kalın ve 330 pt genişlikte altı satıra
         // çıkıp yakın kortu ve oyuncumu örtüyordu. Duyuru 17 pt (HIG alt sınırı), normal kalınlık, 360 pt genişlik: ~3-4 satır.
         // Kısa sayı nedeni (Aut, Çizgide, Ace) 22 pt kalın kalır. Yalnız yazı değişince çağrılır (karede değil).
@@ -248,11 +258,30 @@ namespace TennisSmash.Game
             if (!servisIpucu && M.faz == Faz.Servis && sv == 0 && M.ServisHazir && !bitti) { servisIpucu = true; duyuru = "Parmağını bas: top havalanır. Top tepedeyken kaydır."; }
             // 2026-12-15 vuruş standardı: ilk kez top bana gelirken şekiller bir kez söylenir (önizleme parmak ekrandayken gösterir).
             else if (!ralliIpucu && M.faz == Faz.Ralli && M.gelenTaraf == 0 && !bitti && duyuru == null) { ralliIpucu = true; duyuru = "Yukarı kaydır: topspin, hızlı: sert, aşağı: slice, kısa: drop. Yukarı itip durursan lob."; }
-            int rl = (M.faz == Faz.Ralli || M.faz == Faz.Ara) && M.ralli >= RALLI_ESIK && !bitti ? M.ralli : 0;
+            int rl = (M.faz == Faz.Ralli || M.faz == Faz.Ara) && M.ralli >= RALLI_ESIK && !bitti && !M.Makineli ? M.ralli : 0;   // makinede ralli yok (her top ayrı)
             if (rl != cRalli)
             {
                 cRalli = rl; ralliYazi.style.display = rl > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 if (rl > 0) { ralliYazi.text = RALLI_AD[rl > 99 ? 99 : rl]; bool uzun = rl >= RALLI_UZUN; ralliYazi.style.color = uzun ? Kit.Hex("#d9f03a") : Color.white; ralliYazi.style.fontSize = Pt(uzun ? 22 : 17); }
+            }
+            bool antAcik = M.Antrenman;
+            if (antAcik != cAntAcik)
+            {
+                cAntAcik = antAcik; tablo.style.display = antAcik ? DisplayStyle.None : DisplayStyle.Flex; antKutu.style.display = antAcik ? DisplayStyle.Flex : DisplayStyle.None;
+                antBaslik.text = antAd; cAnt = -1;
+            }
+            if (antAcik)
+            {
+                var a = M.ant; int imza = a.top * 7919 + a.iceri * 131 + a.dogru * 17 + a.puan * 3 + a.setNo * 104729 + a.setTop * 1009 + a.ralli * 37 + a.enUzun * 7 + antRekor * 13;
+                if (imza != cAnt)
+                {
+                    cAnt = imza;
+                    if (M.AntMod == AntKip.Drill) antSatir.text = "Set " + (a.setNo + 1) + " · Top " + a.setTop + "/" + Match.DRILL_TOP + " · Puan " + a.setPuan + (antRekor >= 0 ? "\nRekor " + antRekor : "");
+                    else if (M.AntMod == AntKip.Serbest) antSatir.text = "Ralli " + a.ralli + " · En uzun " + a.enUzun;
+                    else antSatir.text = "İçeride " + a.iceri + " / " + a.top + (M.Karisik ? "" : "\nDoğru vuruş " + a.dogru);
+                }
+                // Aynı sonuç yazısı art arda gelebilir ("İçeride"): sonuç sayacı değişince de gösterilir.
+                if (a.sonucNo != cAntSonuc) { cAntSonuc = a.sonucNo; if (!string.IsNullOrEmpty(M.sonNeden)) { cNeden = M.sonNeden; NedenBoy(false); neden.text = cNeden; nedenT = 1.2f; } }
             }
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))

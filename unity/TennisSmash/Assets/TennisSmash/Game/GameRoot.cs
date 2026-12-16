@@ -15,7 +15,7 @@ namespace TennisSmash.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
-        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle;
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle; AntrenmanView antV;
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
@@ -33,7 +33,7 @@ namespace TennisSmash.Game
         string Siradaki() { menu.rakip = match.stil.ad; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return match.stil.ad + " · " + match.zemin.ad + " kort"; }
         void Oyna()
         {   // Yetenek menüde değişmiş olabilir: maç aynı kort ve rakiple, güncel kademelerle yeniden kurulur (kort yeniden kurulmaz).
-            MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
+            antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
         }
         void Devam() { YeniMac(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
         // Duraklat (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz"): maç saati durur (menü açıkken Update maçı
@@ -44,12 +44,14 @@ namespace TennisSmash.Game
         public void Duraklat()
         {
             if (!MacSuruyor) return;
-            var sk = match.skor; menu.duraklatSkor = "Sen " + sk.SetOyunu(0) + " – " + sk.SetOyunu(1) + " " + match.stil.ad + " · " + match.zemin.ad + " kort";
+            menu.duraklatAnt = match.Antrenman;
+            if (match.Antrenman) menu.duraklatSkor = AntKayit.Baslik(antAyar) + " · " + match.zemin.ad + " kort";
+            else { var sk = match.skor; menu.duraklatSkor = "Sen " + sk.SetOyunu(0) + " – " + sk.SetOyunu(1) + " " + match.stil.ad + " · " + match.zemin.ad + " kort"; }
             menu.Ac(Menu.Ekran.Duraklat); his.Tik();
         }
         void Surdur() { menu.Kapat(); }
-        void Yeniden() { MacKur(); menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu); }
-        void Cik() { MacKur(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
+        void Yeniden() { MacKur(); menu.Kapat(); hud.Goster(true); hud.Duyuru(antAyar != null ? AntDuyuru(antAyar) : match.stil.ipucu); }
+        void Cik() { bool ant = antAyar != null; antAyar = null; MacKur(); if (ant) { menu.Ac(Menu.Ekran.Antrenman); hud.Goster(false); return; } menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
         void OnApplicationPause(bool durdu) { if (durdu) { Duraklat(); Kayit.DiskeYaz(); } }
         void OnApplicationQuit() { Kayit.DiskeYaz(); }
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
@@ -83,11 +85,11 @@ namespace TennisSmash.Game
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform); top.cam = cam;
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
-            hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform);
+            hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
-            Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
+            Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Kadrajla();
         }
 
@@ -126,7 +128,27 @@ namespace TennisSmash.Game
         void MacKur()
         {
             odulVerildi = false;
-            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 }, ant = antAyar });
+            antSet = 0;
+            if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
+        }
+
+        // Antrenman (2026-12-17, yasin: "Antrenman modu da olmalı"; seçim top makinesi + hedefli drill + serbest ralli): aynı kort
+        // ve rakiple, skorsuz ve ödülsüz (Core/Antrenman.cs maçı bitirmez, ödül bloğu Bitti'ye bağlı). Duraklat'taki Çık
+        // Antrenman ekranına döner. Drill seti bitince en iyi puan cihaza yazılır; yeni rekor duyurulur.
+        AntAyar antAyar; int antSet;
+        public void AntrenmanBasla(AntAyar a)
+        {
+            antAyar = a; MacKur(); menu.Kapat(); hud.Goster(true);
+            hud.Antrenman(AntKayit.Baslik(a)); hud.antRekor = a.kip == AntKip.Drill ? AntKayit.Rekor(a.karisik, a.tip) : -1;
+            hud.Duyuru(AntDuyuru(a));
+        }
+        static string AntDuyuru(AntAyar a) { return a.kip == AntKip.Serbest ? "Serbest ralli: skor yok. Top kaçınca rakip yenisini atar." : AntKayit.Ipucu(a.karisik, a.tip); }
+        void AntrenmanIzle()
+        {
+            if (antAyar == null || match.AntMod != AntKip.Drill || match.ant.setNo == antSet) return;
+            antSet = match.ant.setNo;
+            if (AntKayit.Kaydet(antAyar.karisik, antAyar.tip, match.ant.sonSetPuan)) { hud.antRekor = match.ant.sonSetPuan; hud.Duyuru("Yeni rekor: " + match.ant.sonSetPuan + " puan"); his.titresim.Titret(Tit.Basari); }
         }
 
         // Kort ve çevresi yalnız maç değişirken yeniden kurulur (maç sonu ekranının arkasında; rallide iş yok).
@@ -237,7 +259,7 @@ namespace TennisSmash.Game
             onizle.Oku(match, girdi, !perde && !men && !durYut && match.faz != Faz.Bitti);   // vuruş işlenmeden önce (Match.Onizle planlı teması okur)
             if (!durYut && !perde && !men && girdi.Birakti && match.faz != Faz.Bitti) match.SwipeShot(girdi.Son);   // servis de buradan (Match.SwipeShot → SwipeServe)
             // Maç bitti: ödül bir kez hesaplanır, yazılır ve panel açılır (disk işi burada; rallide değil).
-            if (!perde && !men && match.faz == Faz.Bitti && !odulVerildi)
+            if (!perde && !men && match.faz == Faz.Bitti && !odulVerildi && !match.Antrenman)
             {
                 odulVerildi = true; int gun = Kayit.Gun(); var od = Kayit.I.Hesapla(match, gun); Kayit.I.Uygula(ref od, gun);
                 // Kariyer: tur galibiyeti/kupa ek Top'u, elenme. Ödül paneli turnuva satırını gösterir (önceki turnuva/tur adıyla).
@@ -250,7 +272,7 @@ namespace TennisSmash.Game
             perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));
-            top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt);
+            top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
