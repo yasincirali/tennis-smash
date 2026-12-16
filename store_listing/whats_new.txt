@@ -1,3 +1,11 @@
+Bu sürümde menüler baştan çizildi: yeni renkler, simgeler ve oyun başlıkları.
+
+Neye bakılır:
+- Ana ekran: büyük TENNIS SMASH yazısı, altta koyu yeşil maç kartı, tur şeridi, kazanç kutuları ve limon yeşili OYNA. Arkada yine 3B oyuncun. Kart oyuncunu örtüyor mu, yazılar okunuyor mu, bak.
+- Oyuncum, Dükkan, Dünya turu, Gelişim yolu, Ayarlar, Duraklat, Vuruş rehberi ve maç sonu aynı dilde: simgeli başlıklar, altın çerçeveli kartlar, alta yapışık sekme çubuğu.
+- Maç sonunda büyük GALİBİYET ya da kırmızı şeritte MAĞLUBİYET yazar, seviye çubuğu dolar. Hareketi azalt açıksa çubuk doğrudan dolu gelir.
+- Küçük telefonda bir şey taşıyor ya da kesiliyor mu, yaz.
+
 Bu sürümde menüler büyüdü, maç ekranı aydınlandı ve kamera sabitlendi.
 
 Neye bakılır:
