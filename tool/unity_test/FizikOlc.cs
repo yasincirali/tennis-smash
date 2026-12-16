@@ -342,6 +342,40 @@ static class FizikOlc
             Bant("Lob: sertte sekme tepesi", tepe[LB, SER], 3f, 6f, "m", "lob");
         }
 
+        // 12. File teması (2026-12-17, yasin: "file gerçekçi değil, gerçekçi doku ve fizikte olmalı"). Topu file kayışının
+        //     (x = MID, bant üstü 0,914 m) 20 cm önünden 25 m/s düz yolla. Bandın sıyrılması karşıya geçer ve yavaşlar; bant
+        //     (kablo) vurana geri seker; ağ topu yutar, top fileye dibine düşer. Hiçbir temas enerji üretmez, takılan top karşıya geçmez.
+        {
+            Func<float, Ball> Gonder = zMerkez => new Ball { x = MID, y = N + .2f, z = zMerkez, vy = -25f };
+            Func<Ball, int, BallEv> Yuru = (b, n) => { var top = new BallEv(); for (int i = 0; i < n; i++) { var e = Court.Adim(b, Surface.Sert, Ball.DT); if (e.olay != TopOlay.Yok && (e.olay & (TopOlay.FileGecti | TopOlay.FileyeTakildi)) != 0) top = e; } return top; };
+            var bs = Gonder(Court.NETH + Ball.R - .01f); var es = Yuru(bs, 24);
+            Dogru("File: bant sıyırması karşıya geçer, yavaşlar", es.Has(TopOlay.FileSiyirdi) && bs.y < N && bs.Speed < 25f, "v " + bs.Speed.ToString("0.0") + " m/s, y " + (bs.y - N).ToString("0.00"), "let cord");
+            var bb = Gonder(Court.NETH - .02f); var eb = Yuru(bb, 24);
+            Dogru("File: bant (kablo) temasında top vurana geri seker", eb.Has(TopOlay.FileyeTakildi) && eb.Has(TopOlay.BanttanDondu) && bb.y > N && bb.vy > 0f, "vy " + bb.vy.ToString("0.0") + " m/s", "yaklaşık");
+            Bant("File: banttan geri dönüş, yatay (25 m/s gelen)", Yatay(bb.vx, bb.vy), 1.5f, Court.BANT_GERI_MAX, "m/s", "yaklaşık, video gözlemi");
+            var ba = Gonder(.45f); var ea = Yuru(ba, 24);
+            Dogru("File: ağ temasında bant olayı yok, top vuranda", ea.Has(TopOlay.FileyeTakildi) && !ea.Has(TopOlay.BanttanDondu) && ba.y > N, "", "");
+            Bant("File: ağdan geri yaylanma (yatay)", Yatay(ba.vx, ba.vy), 0f, Court.AG_GERI_MAX, "m/s", "cep enerjiyi yutar");
+            float ilk = float.NaN; for (int i = 0; i < 960 && float.IsNaN(ilk); i++) { var e = Court.Adim(ba, Surface.Sert, Ball.DT); if (e.Has(TopOlay.Sekti)) ilk = e.sy - N; }
+            Bant("File: ağa takılan top fileye dibine düşer (ilk sekme)", ilk, 0f, .6f, "m", "");
+            // Rastgele 20 bin temas (hız 5–45 m/s, açı ±25°, dönüş ±4000 rpm, yükseklik ağın dibinden bant üstüne): Adim'in enerjisi
+            // aynı adımı filesiz yürüyen topunkinden büyük olmaz; takılan top 2 sn sonra hâlâ vuranın yarısında.
+            var rnd = new Random(17); int temas = 0, artti = 0, gecti = 0; float enKotu = 0f;
+            for (int k = 0; k < 20000; k++)
+            {
+                float v = 5f + 40f * (float)rnd.NextDouble(), a = (float)(rnd.NextDouble() - .5) * .87f, yon = (float)(rnd.NextDouble() - .5) * .6f;
+                bool ben = rnd.NextDouble() < .5; float s = ben ? -1f : 1f, x = .5f + (Court.CW - 1f) * (float)rnd.NextDouble();
+                float zc = .05f + (Court.NetLimit(x) + Ball.R - .05f) * (float)rnd.NextDouble();
+                var b = Yeni(x, N - s * .02f, zc, v * (float)Math.Sin(yon), s * v * (float)Math.Cos(yon) * (float)Math.Cos(a), v * (float)Math.Sin(a), (float)(rnd.NextDouble() - .5) * 8000f, (float)(rnd.NextDouble() - .5) * 4000f);
+                var c = b.Clone(); c.Step(Ball.DT); var e = Court.Adim(b, Surface.Sert, Ball.DT);
+                if (!e.Has(TopOlay.FileyeTakildi) && !e.Has(TopOlay.FileSiyirdi)) continue;
+                temas++; float fark = b.Enerji - c.Enerji; if (fark > 1e-6f) artti++; if (fark > enKotu) enKotu = fark;
+                if (e.Has(TopOlay.FileyeTakildi)) { for (int i = 0; i < 480; i++) Court.Adim(b, Surface.Sert, Ball.DT); if ((b.y > N) != (s < 0f)) gecti++; }
+            }
+            Dogru("File: temas enerji üretmez (n " + temas + ")", artti == 0 && temas > 5000, artti + " artış, en kötü " + enKotu.ToString("0.0000") + " J", "enerji korunumu");
+            Dogru("File: takılan top karşıya geçmez (2 sn)", gecti == 0, gecti + " geçti", "");
+        }
+
         Console.WriteLine();
         Console.WriteLine((toplam - fail) + "/" + toplam + " geçti" + (fail > 0 ? ", " + fail + " KALDI" : ""));
         return fail > 0 ? 1 : 0;

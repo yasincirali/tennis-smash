@@ -19,7 +19,6 @@ namespace TennisSmash.Game
     public class CourtView : MonoBehaviour
     {
         public const float ARKA = 6.5f, YAN = 4f, CIZGI = .05f, ARKA_CIZGI = .10f;
-        Transform file; float salla;   // file sallanması (His: File olayı görsel kanalı)
         public const int IZ_N = 14, TOZ_N = 8;
         public const float IZ_TOPRAK_MAX = 20f, IZ_SOL = .8f, IZ_SERT = 1.0f, IZ_CIM = 1.6f, TOZ_SURE = .55f;
         string zeminId = "hard";
@@ -59,46 +58,96 @@ namespace TennisSmash.Game
             Kit.Rect(v, ix, m - CIZGI * .5f, m + CIZGI * .5f, Court.L - ARKA_CIZGI - .10f, Court.L - ARKA_CIZGI, h);
             Kit.MeshObj("cizgiler", g.transform, Kit.FromLists("cizgiler", v, ix), Kit.Unlit(new Color(.95f, .96f, .97f)));
 
-            cv.file = FileKur(g.transform);
+            cv.FileKur(g.transform);
             cv.zeminId = zemin != null ? zemin.id : "hard"; cv.IzKur(g.transform, ic);
             Cevre.Kur(g.transform);   // oyun alanı dışı süs (çit, tribün, hakem kulesi); Core bilmez
             return cv;
         }
 
-        // File: direkten direğe şerit, üst kenarı Court.NetLimit(x) (kayışta 0,914, tekler çubuğunda ve dışında 1,07).
-        // NetLimit parça parça doğrusal; kırık noktaları (direk, çubuk, orta) köşe olarak yeter.
-        static Transform FileKur(Transform parent)
+        // File (2026-12-17, yasin: "file gerçekçi değil, bunu da gerçekçi doku ve fizikte olmalı"). Eskiden tek parça düz şerit
+        // ve 16 px'lik ızgaraydı; çarpmada bütün file bir kalas gibi öne arkaya dönüyordu. Şimdi:
+        //  • Ağ ızgara mesh'tir (KOL_ADIM aralıklı sütun × SAT_N satır, ~550 köşe). Üst kenar Court.NetLimit(x) (kayışta 0,914,
+        //    tekler çubuğunda ve dışında 1,07); kırık noktaları (direk, çubuk, orta) sütun olarak kesin yerinde. Doku
+        //    Kit.FileTex: 4,5 cm göz, ~4 mm ip, düğüm.
+        //  • Duruşta hafif sarkma: ağ kayış ile direkler arasında iki küçük göbek yapar (alt kenarda en çok SARKMA); kayış ve
+        //    direkler ağı tutar, orada göbek sıfır. Çarpmayı değiştirmez (Core düzlemi düz kabul eder; 3 cm görünüm farkı).
+        //  • Çarpma (Darbe): ağa gömülen top cep açar (topun gidiş yönüne, geliş hızıyla derinleşir, en çok CEP_MAX), cep
+        //    yanlara yayılarak söner; banda çarpan ya da bandı sıyıran top kabloyu titretir (kayış ile direk arası yarım dalga,
+        //    yüksek frekans, hızlı söner). Kayış, direkler ve kablo üstü ağı tutar: cep oralarda sıfıra iner.
+        //  • Bant (5 cm beyaz, kablonun iki yanına katlanır) ağın üst satırıyla birlikte oynar. Orta kayış (5 cm) sabit.
+        //  • Direk ITF Kural 1/2: çiftler direği 1,07 m, en çok 15 cm çap (burada 9 cm, koyu yeşil, kapaklı, birinde vinç);
+        //    tekler çubuğu en çok 7,5 cm (4 cm). Ağın iki ucunda koyu kenar şeridi. Fileye zeminde hafif gölge.
+        //  Performans: köşeler yalnız bir darbe sürerken (≤ DARBE_OMUR) her karede yeniden yazılır; duruşta karede iş yok.
+        public const float KOL_ADIM = .2f, SARKMA = .03f, CEP_MAX = .32f, DARBE_OMUR = 1.4f;
+        public const int SAT_N = 8, DARBE_N = 3;
+        Mesh agMesh, bantMesh; Vector3[] agTaban, agDin, bantTaban, bantDin; float[] kolX, kolLim, kolPin; int kolN; bool oynuyor;
+        struct Darbe { public float x, z, a, t; public bool kablo; }
+        readonly Darbe[] darbe = new Darbe[DARBE_N]; int darbeSira;
+
+        static List<float> Sutunlar()
+        {
+            float[] kir = { -Court.DIREK, -Court.CUBUK, Court.MID, Court.CW + Court.CUBUK, Court.CW + Court.DIREK };
+            var l = new List<float> { kir[0] };
+            for (int i = 0; i < kir.Length - 1; i++) { int n = Mathf.CeilToInt((kir[i + 1] - kir[i]) / KOL_ADIM); for (int k = 1; k <= n; k++) l.Add(kir[i] + (kir[i + 1] - kir[i]) * k / n); }
+            return l;
+        }
+        static float Lim(float x) { float lim = Court.NetLimit(x); return lim <= 0 ? Court.NETP : lim; }   // direğin tam üstü: NetLimit sınırda 0 dönebilir
+        // Ağın tutulduğu yerler (direk, kayış): 0 tutulu, 1 serbest (30 cm'de açılır).
+        static float Pin(float x) { float d = Mathf.Min(Mathf.Min(Mathf.Abs(x + Court.DIREK), Mathf.Abs(x - Court.CW - Court.DIREK)), Mathf.Abs(x - Court.MID)); return Mathf.Clamp01(d / .3f); }
+        // Yarım açıklık içindeki yer (0 direkte, 1 kayışta): sarkma ve kablo dalgası bu yarım dalgayla çizilir.
+        static float Yarim(float x) { return x < Court.MID ? (x + Court.DIREK) / (Court.MID + Court.DIREK) : (Court.CW + Court.DIREK - x) / (Court.CW + Court.DIREK - Court.MID); }
+
+        void FileKur(Transform parent)
         {
             var root = new GameObject("file").transform; root.SetParent(parent, false);
-            float m = Court.MID;   // kök dünya orijininde = file hattının ortası, zeminde: sallanma buradan döner
-            float[] xs = { -Court.DIREK, -Court.CUBUK, m, Court.CW + Court.CUBUK, Court.CW + Court.DIREK };
+            var xs = Sutunlar(); kolN = xs.Count; kolX = xs.ToArray(); kolLim = new float[kolN]; kolPin = new float[kolN];
+            for (int i = 0; i < kolN; i++) { kolLim[i] = Lim(kolX[i]); kolPin[i] = Pin(kolX[i]); }
+            // Ağ: sütun i, satır j (0 zemin, SAT_N kablo altı = üst kenar).
             var v = new List<Vector3>(); var ix = new List<int>(); var uv = new List<Vector2>();
-            for (int i = 0; i < xs.Length; i++)
+            for (int i = 0; i < kolN; i++) for (int j = 0; j <= SAT_N; j++)
             {
-                float lim = Court.NetLimit(xs[i]); if (lim <= 0) lim = Court.NETP;   // direğin tam üstü: NetLimit sınırda 0 dönebilir
-                v.Add(Kit.W(xs[i], Court.NET, 0)); v.Add(Kit.W(xs[i], Court.NET, lim));
-                uv.Add(new Vector2(xs[i] / .045f, 0)); uv.Add(new Vector2(xs[i] / .045f, lim / .045f));   // 4,5 cm göz
+                float zf = (float)j / SAT_N, z = kolLim[i] * zf, gobek = SARKMA * (1f - zf) * (1f - zf) * Mathf.Sin(Mathf.PI * Yarim(kolX[i]));
+                v.Add(Kit.W(kolX[i], Court.NET - gobek, z)); uv.Add(new Vector2(kolX[i] / .045f, z / .045f));   // 4,5 cm göz
             }
-            for (int i = 0; i < xs.Length - 1; i++) { int k = i * 2; ix.Add(k); ix.Add(k + 1); ix.Add(k + 2); ix.Add(k + 1); ix.Add(k + 3); ix.Add(k + 2); }
-            Kit.MeshObj("ag", root, Kit.FromLists("ag", v, ix, uv), Kit.Clear(new Color(.08f, .08f, .1f, .8f), Kit.NetTex()));
-            // Bant (5 cm beyaz) ve orta kayış: iki yüzlü üçgenler (Unlit/Color arka yüzü çizmez).
+            int S = SAT_N + 1;
+            for (int i = 0; i < kolN - 1; i++) for (int j = 0; j < SAT_N; j++) { int k = i * S + j; ix.Add(k); ix.Add(k + 1); ix.Add(k + S); ix.Add(k + 1); ix.Add(k + S + 1); ix.Add(k + S); }
+            agMesh = Kit.FromLists("ag", v, ix, uv); agMesh.MarkDynamic(); agTaban = v.ToArray(); agDin = (Vector3[])agTaban.Clone();
+            agMesh.bounds = new Bounds(agMesh.bounds.center, agMesh.bounds.size + new Vector3(0f, .2f, CEP_MAX * 2.5f));
+            Kit.MeshObj("ag", root, agMesh, Kit.Clear(new Color(.07f, .075f, .085f, .95f), Kit.FileTex()));
+            // Bant: her sütunda iki köşe (kablonun 5 cm altı, kablo üstü), iki yüzlü (Unlit/Color arka yüzü çizmez).
             v.Clear(); ix.Clear();
-            for (int i = 0; i < xs.Length; i++) { float lim = Court.NetLimit(xs[i]); if (lim <= 0) lim = Court.NETP; v.Add(Kit.W(xs[i], Court.NET, lim - .05f)); v.Add(Kit.W(xs[i], Court.NET, lim + .005f)); }
-            for (int i = 0; i < xs.Length - 1; i++) IkiYuz(ix, i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 3);
-            int c = v.Count; v.Add(Kit.W(m - .025f, Court.NET, 0)); v.Add(Kit.W(m - .025f, Court.NET, Court.NETH)); v.Add(Kit.W(m + .025f, Court.NET, 0)); v.Add(Kit.W(m + .025f, Court.NET, Court.NETH));
-            IkiYuz(ix, c, c + 1, c + 2, c + 3);
+            for (int i = 0; i < kolN; i++) { v.Add(Kit.W(kolX[i], Court.NET, kolLim[i] - .05f)); v.Add(Kit.W(kolX[i], Court.NET, kolLim[i] + .006f)); }
+            for (int i = 0; i < kolN - 1; i++) IkiYuz(ix, i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 3);
+            bantMesh = Kit.FromLists("bant", v, ix); bantMesh.MarkDynamic(); bantTaban = v.ToArray(); bantDin = (Vector3[])bantTaban.Clone();
+            bantMesh.bounds = new Bounds(bantMesh.bounds.center, bantMesh.bounds.size + new Vector3(0f, .2f, .3f));
             var beyaz = Kit.Unlit(new Color(.96f, .96f, .96f));
-            Kit.MeshObj("bant", root, Kit.FromLists("bant", v, ix), beyaz);
-            // Direkler (çiftler direği, 1,07 m) ve tekler çubukları.
-            var cyl = Kit.Cylinder(10); var koyu = Kit.Lit(Kit.Hex("#2b3138"), .4f);
-            Direk(root, cyl, koyu, -Court.DIREK, .04f); Direk(root, cyl, koyu, Court.CW + Court.DIREK, .04f);
-            Direk(root, cyl, beyaz, -Court.CUBUK, .012f); Direk(root, cyl, beyaz, Court.CW + Court.CUBUK, .012f);
-            return root;
+            Kit.MeshObj("bant", root, bantMesh, beyaz);
+            // Orta kayış ve ağın iki ucundaki koyu kenar şeridi (sabit).
+            float m = Court.MID; v.Clear(); ix.Clear();
+            v.Add(Kit.W(m - .025f, Court.NET, 0)); v.Add(Kit.W(m - .025f, Court.NET, Court.NETH - .045f)); v.Add(Kit.W(m + .025f, Court.NET, 0)); v.Add(Kit.W(m + .025f, Court.NET, Court.NETH - .045f));
+            IkiYuz(ix, 0, 1, 2, 3);
+            Kit.MeshObj("kayis", root, Kit.FromLists("kayis", v, ix), beyaz);
+            v.Clear(); ix.Clear();
+            foreach (float x0 in new[] { -Court.DIREK + .045f, Court.CW + Court.DIREK - .105f })
+            { int c = v.Count; v.Add(Kit.W(x0, Court.NET, 0)); v.Add(Kit.W(x0, Court.NET, Court.NETP - .05f)); v.Add(Kit.W(x0 + .06f, Court.NET, 0)); v.Add(Kit.W(x0 + .06f, Court.NET, Court.NETP - .05f)); IkiYuz(ix, c, c + 1, c + 2, c + 3); }
+            var kenarRenk = Kit.Unlit(Kit.Hex("#1c2024"));
+            Kit.MeshObj("kenar", root, Kit.FromLists("kenar", v, ix), kenarRenk);
+            // Direkler (çiftler, 1,07 m; kapak), tekler çubukları, vinç kolu (sağ direkte, yan tarafta küçük kutu).
+            var cyl = Kit.Cylinder(14); var yesil = Kit.Lit(Kit.Hex("#1e3b2f"), .45f);
+            Direk(root, cyl, yesil, -Court.DIREK, .045f, 0f, Court.NETP); Direk(root, cyl, yesil, Court.CW + Court.DIREK, .045f, 0f, Court.NETP);
+            Direk(root, cyl, yesil, -Court.DIREK, .052f, Court.NETP - .01f, .035f); Direk(root, cyl, yesil, Court.CW + Court.DIREK, .052f, Court.NETP - .01f, .035f);
+            Direk(root, cyl, beyaz, -Court.CUBUK, .02f, 0f, Court.NETP); Direk(root, cyl, beyaz, Court.CW + Court.CUBUK, .02f, 0f, Court.NETP);
+            var kutu = Kit.Cylinder(4); var vinc = Kit.MeshObj("vinc", root, kutu, yesil, true);
+            vinc.transform.localPosition = Kit.W(Court.CW + Court.DIREK + .07f, Court.NET, .55f); vinc.transform.localScale = new Vector3(.045f, .1f, .045f);
+            vinc.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+            // Zeminde file gölgesi (ortam kapanması): file hattı boyunca yumuşak koyu leke.
+            var golge = Kit.MeshObj("file_golge", root, Kit.FlatQuad(), Kit.Clear(new Color(0f, 0f, 0f, .22f), Kit.RadialTex()));
+            golge.transform.localPosition = Kit.W(m, Court.NET, .004f); golge.transform.localScale = new Vector3(Court.CW + 2f * Court.DIREK + .6f, 1f, .7f);
         }
         static void IkiYuz(List<int> ix, int a, int b, int c, int d) { ix.Add(a); ix.Add(b); ix.Add(c); ix.Add(b); ix.Add(d); ix.Add(c); ix.Add(a); ix.Add(c); ix.Add(b); ix.Add(b); ix.Add(c); ix.Add(d); }
-        static void Direk(Transform p, Mesh cyl, Material mt, float x, float r)
+        static void Direk(Transform p, Mesh cyl, Material mt, float x, float r, float z0, float boy)
         {
-            var g = Kit.MeshObj("direk", p, cyl, mt, true); g.transform.localPosition = Kit.W(x, Court.NET, 0); g.transform.localScale = new Vector3(r, Court.NETP, r);
+            var g = Kit.MeshObj("direk", p, cyl, mt, true); g.transform.localPosition = Kit.W(x, Court.NET, z0); g.transform.localScale = new Vector3(r, boy, r);
         }
 
         // Kort her maçta yeniden kurulur (GameRoot.KortKur); GameObject silinince koddan üretilen Mesh/Material/Texture
@@ -170,14 +219,57 @@ namespace TennisSmash.Game
             }
         }
 
-        // File olayında kısa sönümlü sallanma (görsel kanal). hareketAzalt açıksa çağıran genliği küçültür.
-        public void Salla(float guc) { salla = Mathf.Max(salla, Mathf.Clamp01(guc)); }
+        // File darbesi (görsel kanal; His çağırır, Match File / Bant olayı). x, z: Core temas noktası; hiz: geliş hızı (m/s);
+        // vy: geliş hızının boyuna bileşeni (işareti cebin yönü); kablo: banda çarptı ya da bandı sıyırdı; olcek: Hareketi
+        // Azalt'ta çağıran küçültür. Ağa gömülen top cep açar; banda çarpan kabloyu titretir, ağda da küçük bir cep bırakır.
+        public void Darbele(float x, float z, float hiz, float vy, bool kablo, float olcek)
+        {
+            if (agMesh == null) return;
+            float yon = vy < 0f ? -1f : 1f;   // top y'yi azaltarak geliyorsa ağı da o yöne iter
+            Ekle(x, z, yon * olcek * (kablo ? Mathf.Clamp(hiz * .0025f, .015f, .08f) : Mathf.Clamp(hiz * .011f, .05f, CEP_MAX)), kablo);
+            if (kablo && z < Lim(x)) Ekle(x, z, yon * olcek * Mathf.Clamp(hiz * .004f, .02f, .1f), false);   // banda gömülen top altındaki ağı da iter
+        }
+        void Ekle(float x, float z, float a, bool kablo)
+        {
+            darbe[darbeSira] = new Darbe { x = x, z = z, a = a, t = 0f, kablo = kablo }; darbeSira = (darbeSira + 1) % DARBE_N; oynuyor = true;
+        }
+        // Eski çağrı (File olayı konumsuz): kayışın önüne orta bir darbe.
+        public void Salla(float guc) { Darbele(Court.MID, .5f, 20f * Mathf.Clamp01(guc), -1f, false, 1f); }
+
         void Update()
         {
-            if (salla <= 0f) return;
-            salla = Mathf.Max(0f, salla - Time.unscaledDeltaTime * 2.5f);
-            file.localRotation = Quaternion.Euler(Mathf.Sin(Time.unscaledTime * 38f) * salla * 4f, 0, 0);
-            if (salla <= 0f) file.localRotation = Quaternion.identity;
+            if (!oynuyor) return;
+            float dt = Time.unscaledDeltaTime; bool canli = false;
+            for (int k = 0; k < DARBE_N; k++) if (darbe[k].a != 0f) { darbe[k].t += dt; if (darbe[k].t >= DARBE_OMUR) darbe[k].a = 0f; else canli = true; }
+            int S = SAT_N + 1;
+            for (int i = 0; i < kolN; i++)
+            {
+                float x = kolX[i], lim = kolLim[i], pin = kolPin[i], yarim = Mathf.Sin(Mathf.PI * Yarim(x)), kablo = 0f;
+                for (int k = 0; k < DARBE_N; k++)
+                {
+                    if (darbe[k].a == 0f || !darbe[k].kablo) continue;
+                    var d = darbe[k]; bool ayniYan = (x < Court.MID) == (d.x < Court.MID);   // kayış kabloyu ikiye böler
+                    float dx = x - d.x; float yerel = Mathf.Exp(-dx * dx / .5f) * pin;
+                    kablo += d.a * (ayniYan ? .6f * yarim + .4f * yerel : .15f * yarim) * Mathf.Exp(-d.t / .28f) * Mathf.Sin(2f * Mathf.PI * 7f * d.t + 1.2f);
+                }
+                for (int j = 0; j <= SAT_N; j++)
+                {
+                    float zf = (float)j / SAT_N, z = lim * zf, ust = Mathf.Clamp01((lim - z) / .18f), y = kablo * zf * Mathf.Sqrt(zf);
+                    for (int k = 0; k < DARBE_N; k++)
+                    {
+                        if (darbe[k].a == 0f || darbe[k].kablo) continue;
+                        var d = darbe[k]; float t = d.t, sx = .35f + 1.6f * t, sz = .3f + .5f * t, dx = x - d.x, dz = z - d.z;
+                        // cep: 50 ms'de en derine iner, sonra ağın yaylanmasıyla söner (3 Hz); yayıldıkça sığlaşır
+                        float zarf = t < .05f ? Mathf.Sin(t / .05f * Mathf.PI * .5f) : Mathf.Exp(-(t - .05f) / .3f) * Mathf.Cos(2f * Mathf.PI * 3f * (t - .05f));
+                        y += d.a * zarf * Mathf.Sqrt(.35f / sx) * Mathf.Exp(-dx * dx / (sx * sx) - dz * dz / (sz * sz)) * ust * pin;
+                    }
+                    var b0 = agTaban[i * S + j]; agDin[i * S + j] = new Vector3(b0.x, b0.y, b0.z - y);   // Kit.W: dünya z = NET − y
+                }
+                float yb = kablo; var t0 = bantTaban[i * 2]; var t1 = bantTaban[i * 2 + 1];
+                bantDin[i * 2] = new Vector3(t0.x, t0.y, t0.z - yb); bantDin[i * 2 + 1] = new Vector3(t1.x, t1.y, t1.z - yb);
+            }
+            if (!canli) { System.Array.Copy(agTaban, agDin, agDin.Length); System.Array.Copy(bantTaban, bantDin, bantDin.Length); oynuyor = false; }
+            agMesh.vertices = agDin; bantMesh.vertices = bantDin;
         }
     }
 }

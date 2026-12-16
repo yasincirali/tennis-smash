@@ -76,9 +76,19 @@ namespace TennisSmash.Core
         // File teması (2026-12-08). pay = top ALT yüzeyinin bant üstünden yüksekliği (merkez − NetLimit − R); pay ≥ 0
         // temas yok. −NICK ≤ pay < 0: bant sıyırması (let cord): top bandı sıyırıp karşıya geçer, yatay hızının bir kısmını
         // kaybeder ve biraz yukarı sapar; temas derinleştikçe kayıp artar (yaklaşık; bant sıyırması ölçümü bulamadım,
-        // doğrulanmadı — oyun hissi için seçildi). pay < −NICK: fileye takıldı: top vuranın tarafına geri bırakılır,
-        // yatay hızı ölür, düşer.
+        // doğrulanmadı — oyun hissi için seçildi). pay < −NICK: fileye takıldı, top karşıya geçmez; nereye çarptığına göre
+        // iki tepki (2026-12-17, yasin: "file gerçekçi değil, bunu da gerçekçi doku ve fizikte olmalı"). Eskiden her temasta
+        // top file düzleminde durup dikine düşüyordu; bant da ağ da aynı davranıyordu.
+        //  • Bant (merkez bant üstünün BANT içinde): bandın içinden çelik kablo geçer ve direk vinciyle gerilir, sert yüzeydir.
+        //    Top vuranın tarafına geri seker; bant üstüne yakın çarpan daha çok seker (BANT_E_UST), bandın altına yakın
+        //    çarpan ağın gevşekliğini de duyar (BANT_E_ALT). Kablo topun merkezinin üstüne değdiği için top biraz aşağı da
+        //    itilir. Geri dönüş BANT_GERI_MAX ile sınırlı: bandı ıskalayan sert vuruş bile vurana birkaç metre döner.
+        //  • Ağ (bandın altı): gevşek örgü cep yapar ve enerjinin çoğunu yutar; top fileye dibine düşer, ağ geri yaylanırken
+        //    vuranın tarafına en çok AG_GERI_MAX iter.
+        //  Sayılar yaklaşıktır (file çarpması için ölçüm bulamadım, maç videolarındaki davranışa göre seçildi; doğrulanmadı).
+        //  Temas türü sayıyı değiştirmez (iki durumda da fileye takılan kaybeder), yalnız topun sonraki yolunu: bot dengesi oynamaz.
         public const float NICK = .03f;
+        public const float BANT = .05f, BANT_E_UST = .25f, BANT_E_ALT = .12f, BANT_GERI_MAX = 5f, AG_GERI = .05f, AG_GERI_MAX = 1.2f;
         // Yerde dikey hız bundan küçükse sekme sayılmaz (top yuvarlanıyor): sonsuz minik sekme olayı çıkmasın.
         public const float YUVARLAN = .3f;
         // Simulate en çok 8 s ilerler (1920 adım): en yüksek lob bile iki sekmesini bu sürede yapar.
@@ -96,7 +106,7 @@ namespace TennisSmash.Core
                 float f = (py - NET) / (py - b.y);
                 float xc = px + f * (b.x - px), zc = pz + f * (b.z - pz);
                 float pay = zc - NetLimit(xc) - Ball.R;
-                e.fx = xc; e.fz = zc; e.pay = pay;
+                e.fx = xc; e.fz = zc; e.pay = pay; e.fv = b.Speed; e.fvy = b.vy;
                 if (pay >= 0f) e.olay |= TopOlay.FileGecti;
                 else if (pay >= -NICK)
                 {
@@ -109,10 +119,21 @@ namespace TennisSmash.Core
                 else
                 {
                     e.olay |= TopOlay.FileyeTakildi;
-                    float yan = py > NET ? 1f : -1f;
+                    float yan = py > NET ? 1f : -1f, gelen = Math.Abs(b.vy), d = pay + Ball.R;   // d: merkezin bant üstünden yüksekliği
                     b.x = xc; b.y = NET + yan * (Ball.R + .005f); b.z = zc;
-                    b.vx *= .3f; b.vy *= -.1f; b.vz = Math.Min(b.vz, 0f) * .3f;
-                    b.wx *= .2f; b.wy *= .2f; b.wz *= .2f;
+                    if (d >= -BANT)
+                    {   // bant: kablo geri iter (yön vuranın tarafı = yan), biraz da aşağı
+                        e.olay |= TopOlay.BanttanDondu;
+                        float k = BANT_E_UST + (BANT_E_ALT - BANT_E_UST) * Math.Min(1f, Math.Max(0f, -d / BANT));
+                        float geri = Math.Min(gelen * k, BANT_GERI_MAX);
+                        b.vy = yan * geri; b.vx *= .5f; b.vz = b.vz * .4f - .1f * geri;
+                        b.wx *= .3f; b.wy *= .3f; b.wz *= .3f;
+                    }
+                    else
+                    {   // ağ: cep enerjiyi yutar, geri yaylanma küçük
+                        b.vy = yan * Math.Min(gelen * AG_GERI, AG_GERI_MAX); b.vx *= .2f; b.vz = Math.Min(b.vz, 0f) * .25f;
+                        b.wx *= .2f; b.wy *= .2f; b.wz *= .2f;
+                    }
                     px = b.x; py = b.y; pz = b.z;
                 }
             }
@@ -399,15 +420,17 @@ namespace TennisSmash.Core
         public static readonly Surface Rijit = new Surface("rigid", "Rijit (ITF test)", .77f, .6f);
     }
 
-    [Flags] public enum TopOlay { Yok = 0, Sekti = 1, FileGecti = 2, FileSiyirdi = 4, FileyeTakildi = 8 }
+    // BanttanDondu (2026-12-17) yalnız FileyeTakildi ile gelir: top bandın kablosuna çarpıp geri sekti (yoksa ağa gömüldü).
+    [Flags] public enum TopOlay { Yok = 0, Sekti = 1, FileGecti = 2, FileSiyirdi = 4, FileyeTakildi = 8, BanttanDondu = 16 }
 
     // Adim'in bildirdiği olay (değer tipi, ayırma yok). FileSiyirdi her zaman FileGecti ile birlikte gelir.
     // sx, sy: sekme noktası; kesir: temasın adım içindeki yeri (0..1); vIn, aciIn: gelen hız (m/s) ve yatayla açı (°).
     // fx, fz: file düzlemini geçiş noktası; pay: top alt yüzeyinin bant üstünden yüksekliği (negatif = temas).
+    // fv, fvy: file düzlemine gelişte hız (m/s) ve boyuna bileşeni, temastan önce (görünüm filenin ne kadar oynayacağını buradan alır).
     public struct BallEv
     {
         public TopOlay olay;
-        public float sx, sy, kesir, vIn, aciIn, fx, fz, pay;
+        public float sx, sy, kesir, vIn, aciIn, fx, fz, pay, fv, fvy;
         public bool disari;
         public bool Has(TopOlay o) { return (olay & o) != 0; }
     }

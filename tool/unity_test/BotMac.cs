@@ -28,6 +28,7 @@ public static class BotMac
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
         public int donusTers, klipYanlis, donmaKare, toparYok;
+        public int fileN, bantDonus, fileGecti; public int fileTaraf = -1;   // 2026-12-17 file teması: takılan top sayı arasında vuranın yarısında kalır
         public int cizgiN, cizgiYanlis; float sonCizgi = float.NaN;   // 2026-12-13 çizgi payı: ilk sekmede dolu, işareti kararla aynı
         public void Cizgi(GameEvent e)
         {
@@ -112,6 +113,8 @@ public static class BotMac
                 if (e.tip == Ev.Mukemmel && e.taraf == 0) S.mukemmel++;
                 if (e.tip == Ev.Vurus) { S.vurusOlay++; if (float.IsNaN(e.hiz) || e.hiz <= 0f || e.zemin != zemin || (e.taraf == 1 && !float.IsNaN(e.zamanlama))) S.alanBozuk = true; }
                 if (e.tip == Ev.Sekme && (e.zemin != zemin || e.hiz <= 0f)) S.alanBozuk = true;
+                if ((e.tip == Ev.File || e.tip == Ev.Bant) && (float.IsNaN(e.hiz) || e.hiz <= 0f)) S.alanBozuk = true;
+                if (e.tip == Ev.File) { S.fileN++; if (e.guc > .5f) S.bantDonus++; S.fileTaraf = e.taraf; }
                 if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { if (e.tip == Ev.Vurus && sonVuran == e.taraf) S.ustUste = true; sonVuran = e.taraf; }
                 if (e.tip == Ev.Sayi || e.tip == Ev.Hata || e.tip == Ev.Let) sonVuran = -1;
             }
@@ -128,6 +131,8 @@ public static class BotMac
             if (Math.Sqrt((M.me.x - mx) * (M.me.x - mx) + (M.me.y - my) * (M.me.y - my)) > M.me.hiz * lim || Math.Sqrt((M.op.x - ox) * (M.op.x - ox) + (M.op.y - oy) * (M.op.y - oy)) > M.op.hiz * lim) S.isinlanma = true;
             // Sayı arası yürüyüş (2026-12-13): servis fazında yürüme hızı YURU_HIZ'ı aşmaz; sayının bitişinden servis hazır olana kadar süre.
             if (M.faz == Faz.Servis) { double v = Math.Max(Math.Sqrt(M.me.vx * M.me.vx + M.me.vy * M.me.vy), Math.Sqrt(M.op.vx * M.op.vx + M.op.vy * M.op.vy)); if (v > S.servisHiz) S.servisHiz = v; }
+            if (M.faz == Faz.Ara && S.fileTaraf >= 0 && Taraf(M.b.y) != S.fileTaraf) { S.fileGecti++; S.fileTaraf = -1; }
+            if (M.faz != Faz.Ara) S.fileTaraf = -1;
             if (M.faz == Faz.Ara && S.araBas < 0f) S.araBas = M.t;
             if (M.faz == Faz.Servis && M.ServisHazir && S.araBas >= 0f) { double y = M.t - S.araBas; S.yuruTop += y; S.yuruN++; if (y > S.yuruMax) S.yuruMax = y; S.araBas = -1f; }
             if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / Match.PENCERE_IN * dt + 1e-4f) S.pencereBozuk = true;
@@ -191,6 +196,7 @@ public static class BotMac
                 for (int i = 0; i < 2; i++) { fCik[i] += M.fileCikis[i]; fBit[i] += M.fileBitti[i]; fKaz[i] += M.fileKazandi[i]; }
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
                 yuruT += r.yuruTop; yuruN += r.yuruN; yuruM = Math.Max(yuruM, r.yuruMax); svHiz = Math.Max(svHiz, r.servisHiz);
+                Z[z].fileN += r.fileN; Z[z].bantDonus += r.bantDonus; Z[z].fileGecti += r.fileGecti;
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
             }
             ralliT += rt; sayi += sn; ralliZ[z] = (float)rt / Math.Max(1, sn);
@@ -240,6 +246,9 @@ public static class BotMac
         Kontrol("Hız sırası sert > topspin > slice > drop", Top(Z, se, 'h') > Top(Z, ts, 'h') && Top(Z, ts, 'h') > Top(Z, sl, 'h') && Top(Z, sl, 'h') > Top(Z, ks, 'h'), Top(Z, se, 'h').ToString("0.0") + " > " + Top(Z, ts, 'h').ToString("0.0") + " > " + Top(Z, sl, 'h').ToString("0.0") + " > " + Top(Z, ks, 'h').ToString("0.0") + " m/s");
         Kontrol("Slice toprakta çimden yavaş çıkar (sekme sonrası yatay)", Ort(Z[1], sl, 'v') < Ort(Z[2], sl, 'v'), "toprak " + Ort(Z[1], sl, 'v').ToString("0.0") + " çim " + Ort(Z[2], sl, 'v').ToString("0.0") + " m/s");
         Kontrol("Olay alanları dolu (hız, zemin; rakipte zamanlama yok)", alan == 0, alan + " maç bozuk");
+        // File teması (2026-12-17): takılan top sayı arasında vuranın yarısında kalır (banttan geri seker ya da ağın dibine düşer).
+        { int fn = 0, bd = 0, fg = 0; foreach (var z in Z) { fn += z.fileN; bd += z.bantDonus; fg += z.fileGecti; }
+          Kontrol("Fileye takılan top karşıya geçmez, bant ve ağ ikisi de görülür", fg == 0 && bd > 0 && bd < fn, fn + " file (" + bd + " banttan döndü), " + fg + " geçti"); }
         Kontrol("Dönüş işareti türe uyar (topspin +, slice/drop/vole −)", donusT == 0, donusT.ToString());
         Kontrol("Vuran temastan sonra " + Match.TOPARLAN_GECIKME + " sn yerinde kalır, sonra toparlanır", topar == 0, topar.ToString());
         Kontrol("Klip türü izler (bh slice tek el, drive iki el, smaç, vole)", klipY == 0, klipY.ToString());
