@@ -57,22 +57,38 @@ namespace TennisSmash.Game
             g.SetActive(true); return m;
         }
 
-        static float Pt(float v) { return Hud.Pt(v); }
+        // Menü ölçeği (2026-12-15 akşam, yasin telefonda PR #30'dan sonra: "menülerdeki tuşların, butonların, menülerin
+        // büyüklüklerini değiştir. Oyun gibi değil. Çok küçük kalıyor ekranımda"). #30'un ölçeği uygulama (Apple metin ölçeği)
+        // ölçüsüydü; mobil oyunlarda düğmeler ve yazılar belirgin biçimde iridir. Menüdeki her ölçü (yazı, düğme, dolgu, köşe,
+        // simge) bu çarpanla büyür, yerleşimin oranı bozulmaz. Çarpan ekran genişliğinden: güvenli alan genişliği OLCEK_GEN pt'ye
+        // göre, 1 ile OLCEK_MAX arası (390 pt: 1,12; iPhone SE 375: 1,08; Pro Max 440: 1,14; 320: 1). Dar ekranda taşma olmasın
+        // diye tavan genişlikten gelir. Kur başında bir kez hesaplanır (Pt karede yeniden hesap yapmaz).
+        const float OLCEK_GEN = 348f, OLCEK_MAX = 1.14f;
+        static float olcek = 1f;
+        static void OlcekHesapla()
+        {
+            float px = Hud.Pt(1f); float w = Screen.safeArea.width / Mathf.Max(.01f, px);
+            olcek = Mathf.Clamp(w / OLCEK_GEN, 1f, OLCEK_MAX);
+        }
+        public static float Olcek { get { return olcek; } }   // ekran turu raporu
+        static float Pt(float v) { return Hud.Pt(v * olcek); }
 
         // Ölçüler (2026-12-15, yasin telefonda: "buton boyutları falan çok garip, yazı boyutu çok küçük", "optimal boyutlara
         // getir"). Önce her ekran kendi sayısını seçiyordu (11–16 pt arası yedi ayrı gövde boyu, 44/48/56/60 düğme). Şimdi tek ölçek,
         // Apple'ın metin ölçeğine (body 17, subheadline 15, caption 13) ve dokunma alanı önerisine (en az 44 pt; Android 48 dp)
         // göre. Yeni yazı ve düğme bu adlardan birini kullanır, ara sayı kullanmaz. Pt() iPhone noktasıdır (163 dpi = 1 pt).
-        const float Y_DIP = 13f;      // en küçük: sekme adı, tur adı, küçük etiket. Bundan küçük yazı yok.
-        const float Y_YARDIM = 15f;   // ikincil bilgi: seviye, açıklama, rozet, küçük düğme yazısı
-        const float Y_GOVDE = 17f;    // gövde: ad, düğme yazısı, ipucu alıntısı (serif bu boydan küçük kullanılmaz, ince kalır)
-        const float Y_BASLIK3 = 20f;  // kart ve bölüm başlığı
-        const float Y_BASLIK2 = 24f;  // ekran başlığı, turnuva adı
-        const float Y_BASLIK1 = 28f;  // oyun adı, vs, OYNA
-        const float D_KUCUK = 48f;    // satır içi düğme (sekme seçici, kapat); 44 pt altına inmez
-        const float D_ORTA = 52f;     // standart düğme (Giy, Satın al, Ayarlar)
-        const float D_BUYUK = 56f;    // ekranın ana düğmesi (Devam et)
-        const float D_ANA = 64f;      // ana ekran OYNA ve Turnuvalar, maç sonu Devam
+        const float Y_DIP = 14f;      // en küçük: sekme adı, tur adı, küçük etiket. Bundan küçük yazı yok.
+        const float Y_YARDIM = 16f;   // ikincil bilgi: seviye, açıklama, rozet, küçük düğme yazısı
+        const float Y_GOVDE = 18f;    // gövde: ad, düğme yazısı, ipucu alıntısı (serif bu boydan küçük kullanılmaz, ince kalır)
+        const float Y_BASLIK3 = 22f;  // kart ve bölüm başlığı
+        const float Y_BASLIK2 = 26f;  // ekran başlığı, turnuva adı
+        const float Y_BASLIK1 = 32f;  // oyun adı, vs, OYNA
+        const float D_KUCUK = 50f;    // satır içi düğme (sekme seçici, kapat); 44 pt altına inmez
+        const float D_ORTA = 54f;     // standart düğme (Giy, Satın al, Ayarlar)
+        const float D_BUYUK = 60f;    // ekranın ana düğmesi (Devam et)
+        const float D_ANA = 68f;      // ana ekran OYNA ve Turnuvalar, maç sonu Devam
+        // 2026-12-15 akşam: ölçek bir basamak yukarı (yazı 13/15/17 → 14/16/18, başlık 20/24/28 → 22/26/32, düğme 48–64 → 50–68)
+        // ve üstüne yukarıdaki menü çarpanı. 390 pt telefonda gövde yazısı ~20, OYNA yazısı ~36, OYNA düğmesi ~76 pt olur.
 
         // ---------- yapı taşları ----------
         // Yazı tipi: kalınlık ayrı dosyadan gelir (sahte kalın yok), bu yüzden stil hep Normal. Dosya yoksa sistem yazısına düşer.
@@ -140,7 +156,7 @@ namespace TennisSmash.Game
         // Düğme: VisualElement + ClickEvent (Birdie UiOge ile aynı neden: varsayılan Button teması karışmasın). Basılıyken %97
         // ölçek (Hareketi azalt'ta yok). Pasif düğme dokunmaya kapalıdır ve nedeni yazısında söyler.
         public static System.Action TikSes;
-        const float DUDAK = 4f;
+        const float DUDAK = 5f;   // 2026-12-15: 4 → 5, büyüyen düğmede dudak da kalın kalsın
         static readonly Color RAKIP_RENK = MOR;   // 2026-12-14: rakip kulüp moru (önce buz mavisi); üstündeki harf krem
         static string Ust(string s) { return s.ToUpper(new System.Globalization.CultureInfo("tr-TR")); }   // dokunuş sesi + hafif titreşim (GameRoot bağlar)
         static VisualElement Dugme(float yuk, Color zemin, System.Action tik)
@@ -179,7 +195,19 @@ namespace TennisSmash.Game
             belir = Kamera.HareketAzalt ? 1f : 0f;
             Kur(); root.Giydir(Kayit.giyili); root.MenuSahnesi(!Katman);   // 2026-12-14: menü ekranlarında arkada çim kulüp kortu
         }
-        public void Kapat() { Durum = Ekran.Kapali; secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.MenuSahnesi(false); if (kok != null) kok.style.display = DisplayStyle.None; }
+        // Maç ekranındaki alt karartma (2026-12-15, yasin: "oynama ekranında alttan gradient bir şekilde karanlık var"): Kapat
+        // yalnız kökü (kok) gizliyordu; menü fonu (Fon: alt yarıda koyu yeşile yoğunlaşan geçiş) ve ana ekranın üst gölgesi
+        // (UstGolge) kökün kardeşi olarak panelde kalıyor, menüden maça geçince maçın üstünde çiziliyordu. Ekran turu maçı
+        // menüden açmadığı için görüntülerde çıkmadı. Şimdi kapanınca panel boşaltılır; Ac her açılışta baştan kurar.
+        public void Kapat()
+        {
+            Durum = Ekran.Kapali; secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.MenuSahnesi(false);
+            if (kok != null) kok.style.display = DisplayStyle.None;
+            if (doc != null && doc.rootVisualElement != null) doc.rootVisualElement.Clear();
+            govde = oynaEl = armaEl = null; kartlar.Clear(); sahneEl = eylemEl = null; dukkanAlt = null; bandUst = bandAlt = -1f;
+        }
+        // Ekran turu: menü kapalıyken panelde çizilen öğe sayısı (0 olmalı; maçın üstünde menü kalıntısı yok).
+        public int KapaliKalinti { get { return doc != null && doc.rootVisualElement != null ? doc.rootVisualElement.childCount : 0; } }
         public void OdulGoster(MacOdul o, string skor) { odul = o; odulSkor = skor; Ac(Ekran.Odul); }
         // Ekran turu: belirli bir alt durumu doğrudan aç.
         public void TurAc(bool yetenek, int kat, int sec) { yetenekSekme = yetenek; kategori = kat; Durum = Ekran.Oyuncum; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
@@ -254,6 +282,7 @@ namespace TennisSmash.Game
         void Kur()
         {
             if (doc == null || doc.rootVisualElement == null) return;
+            OlcekHesapla();
             var r = doc.rootVisualElement; r.pickingMode = PickingMode.Ignore; r.Clear();
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.top = 0f; r.style.right = 0f; r.style.bottom = 0f;
             var s = Screen.safeArea; sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
@@ -298,18 +327,20 @@ namespace TennisSmash.Game
         void GovdeBasla() { if (govde != null && belir < 1f) { govde.style.opacity = 0f; govde.style.translate = new Translate(0f, Pt(10)); } }
 
         VisualElement Hap()
-        { var h = Kutu(true); Cam(h, .78f); Kose(h, 22); Dolgu(h, 8, 14); h.style.minHeight = Pt(44); return h; }
+        { var h = Kutu(true); Cam(h, .78f); Kose(h, 24); Dolgu(h, 8, 14); h.style.minHeight = Pt(48); return h; }
 
         VisualElement UstBar()
         {
-            var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(16); ust.style.marginTop = Pt(10);
+            var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(12); ust.style.marginTop = Pt(10);
             // 2026-12-12: seviye hapı Gelişim yoluna, Top hapı Dükkan'a götürür (dokunma alanı 44 pt; Birdie üst barıyla aynı).
             var sv = Hap(); Dokunur(sv, () => Ac(Ekran.Yol)); sv.Add(Yazi("Seviye " + I.Seviye, Y_GOVDE, KREM, true));
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
-            var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, ALTIN); c.style.width = Pt(64); c.style.marginLeft = Pt(8); sv.Add(c);
+            var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, ALTIN); c.style.width = Pt(40); c.style.marginLeft = Pt(8); sv.Add(c);
             var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(16)); tp.Add(Yazi(Bin(I.top), Y_GOVDE, KREM, true));
             // 2026-12-13: Vuruşlar hapı, vuruş rehberine götürür (tek elle her vuruş nasıl yapılır). Üç hap yan yana sığsın diye yazısı Y_YARDIM.
             var rh = Hap(); Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true));
+            // 2026-12-15 (r61): büyük ölçekte 390 ve SE'de "Vuruşlar" iki satıra bölünüyordu. Çubuk 64→40, kenar 16→12, yazılar tek satır.
+            foreach (var h in new[] { sv, rh, tp }) { h.style.flexShrink = 0f; foreach (var y in h.Children()) y.style.whiteSpace = WhiteSpace.NoWrap; }
             ust.Add(sv); ust.Add(rh); ust.Add(tp); return ust;
         }
         void Dokunur(VisualElement e, System.Action tik)
@@ -333,8 +364,8 @@ namespace TennisSmash.Game
             for (int i = 0; i < 4; i++)
             {
                 Ekran hedef = ek[i]; bool sec = Durum == hedef;
-                var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.height = Pt(62); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center;
-                var sm_ = Simge(sm[i], 24, sec ? ALTIN : SOLUK); d.Add(sm_);
+                var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.height = Pt(68); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center;
+                var sm_ = Simge(sm[i], 26, sec ? ALTIN : SOLUK); d.Add(sm_);
                 if (hedef == Ekran.Dukkan && hediye) { var nk = Kutu(); nk.style.position = Position.Absolute; nk.style.right = Pt(-5); nk.style.top = Pt(-3); nk.style.width = nk.style.height = Pt(10); Kose(nk, 5); nk.style.backgroundColor = ALTIN; Cerceve(nk, 2, SEKME); sm_.Add(nk); }
                 var yz = Yazi(ad[i], Y_DIP, sec ? KREM : SOLUK, sec); yz.style.marginTop = Pt(4); d.Add(yz);
                 var cz = Kutu(); cz.style.width = Pt(18); cz.style.height = Pt(2); cz.style.marginTop = Pt(4); cz.style.backgroundColor = sec ? ALTIN : new Color(0, 0, 0, 0); d.Add(cz);
