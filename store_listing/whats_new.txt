@@ -7,6 +7,13 @@ Neye bakılır:
 - Topun gölgesi daha koyu ve top yükseldikçe daha az büyüyor; topun yerden ne kadar yüksekte olduğu daha kolay okunmalı.
 - Falso istemeden çıkıyor mu, yay vermek kolay mı, iz fazla mı uzun, yaz.
 
+Bu sürümde sayı ile servis arası canlandı: seyirci ve skor bandı geldi.
+
+Neye bakılır:
+- Her sayıdan sonra seyirci alkışlar. Uzun rallide ve ace'te alkış daha güçlü, oyun ve sette üstüne coşku gelir; rakibin sayısında daha kısık. Ses seviyesi rahatsız ediyor mu, tekrar gibi duyuluyor mu, yaz.
+- Sayı biter bitmez yeni skor ekranın üst ortasında büyük çıkar, yaklaşık bir saniye sonra küçülerek sol üstteki skor tablosuna kayar. Break, set ya da maç puanı geldiyse bantta o yazar. Bant servisten önce kaybolur; servise bekleme süresi değişmedi.
+- Bant uzak oyuncuyu ya da sevinci rahatsız edecek kadar örtüyor mu, küçük telefonda sığıyor mu, bak.
+
 Bu sürümde sayı arası hızlandı ve sevinç hareketleri geldi.
 
 Neye bakılır:

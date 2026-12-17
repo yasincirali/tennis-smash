@@ -57,7 +57,7 @@ namespace TennisSmash.Game
         const int KAYNAK_N = 10, HALKA_N = 8, SR = 44100;
         public const float FLAS_SURE = .12f, FLAS_SMAC = .45f, FLAS_MUKEMMEL = .3f, FLAS_AZALT = .12f, ETIKET_SURE = .9f, RAKIP_SES = .7f;
         AudioSource[] kaynak; int kaynakSira;
-        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cSplit, cMukemmel, cAce, cKacti, cSavur, cTik;
+        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cAlkis, cCoskun, cSplit, cMukemmel, cAce, cKacti, cSavur, cTik;
         AudioClip cTopspin, cSert, cSlice, cDrop, cLob, cVole, cSmac, cSekmeToprak, cSekmeCim;
         AudioClip[] turSes; Tit[] turTit; Color[] turRenk;
 
@@ -159,9 +159,9 @@ namespace TennisSmash.Game
                     case Ev.Super: Cal(cMukemmel, .8f, .7f); titresim.Titret(Tit.Guclu); HalkaGuclendir(p, SUPER_HALKA, 1.5f, .4f); Sars(.1f); Flas(FLAS_SMAC); Etiket(e.vurus, false, "Süper vuruş"); break;
                     case Ev.Savur: Cal(cSavur, .35f, 1f); titresim.Titret(Tit.Hafif); break;   // boş savurma: hava sesi + hafif darbe (görsel: SporcuView savurması)
                     case Ev.Split: Cal(cSplit, ben ? .25f : .12f, ben ? 1f : .9f); if (ben) titresim.Titret(Tit.Hafif); break;   // görsel: PlayerView sıçraması
-                    case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); break;
-                    case Ev.Oyun: case Ev.Set: Cal(cOyun, .8f, e.tip == Ev.Set ? .85f : 1f); titresim.Titret(ben ? Tit.Basari : Tit.Orta); if (hud != null) hud.Vurgu(); if (ben) Sars(.06f); break;
-                    case Ev.MacSonu: Cal(ben ? cMac : cKaybet, 1f, ben ? 1f : .8f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); if (ben) Sars(.1f); break;
+                    case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) { hud.Vurgu(); hud.SkorBandi(M, e.taraf, 0); } Seyirci(M, ben, 0); break;
+                    case Ev.Oyun: case Ev.Set: Cal(cOyun, .8f, e.tip == Ev.Set ? .85f : 1f); titresim.Titret(ben ? Tit.Basari : Tit.Orta); if (hud != null) { hud.Vurgu(); hud.SkorBandi(M, e.taraf, e.tip == Ev.Set ? 2 : 1); } Seyirci(M, ben, e.tip == Ev.Set ? 2 : 1); if (ben) Sars(.06f); break;
+                    case Ev.MacSonu: Cal(ben ? cMac : cKaybet, 1f, ben ? 1f : .8f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); Seyirci(M, ben, 3); if (ben) Sars(.1f); break;
                 }
             }
         }
@@ -319,6 +319,26 @@ namespace TennisSmash.Game
             var s = kaynak[kaynakSira]; kaynakSira = (kaynakSira + 1) % KAYNAK_N;
             s.pitch = pitch; s.volume = vol; s.clip = c; s.Play();
         }
+        // Seyirci (2026-12-17, yasin: sayı sonrası "çok sessiz oluyor sıkıcı olabilir"; seçim: "Seyirci ve skor bandı"). Her sayıda alkış,
+        // gücü sayının değerinden: ralli uzadıkça artar, ace'te yükselir; rakibin sayısında kibar (daha kısık). Oyun, set, maç ve uzun
+        // rallide alkışın üstüne coşku (kalabalık "yeee") gelir. Sesler sentez (Sentezle: cAlkis, cCoskun); süreleri servisin altında söner.
+        // Perde her sayıda biraz oynar: aynı alkış art arda tekrar gibi duyulmasın. tur: 0 sayı, 1 oyun, 2 set, 3 maç.
+        public const float ALKIS_TABAN = .3f, ALKIS_RALLI = .04f, ALKIS_TAVAN = .75f, ALKIS_RAKIP = .55f;
+        int seyirciKare = -1; float seyirciGuc;
+        void Seyirci(Match M, bool ben, int tur)
+        {
+            if (M.Antrenman) return;   // antrenmanda tribün yok sayılır (top makinesi)
+            float v = Mathf.Clamp(ALKIS_TABAN + ALKIS_RALLI * M.ralli, ALKIS_TABAN, ALKIS_TAVAN);
+            for (int i = 0; i < M.evN; i++) if (M.ev[i].tip == Ev.Ace) v = Mathf.Max(v, .85f);
+            if (tur >= 1) v = Mathf.Max(v, tur == 1 ? .8f : 1f);
+            if (!ben) v *= ALKIS_RAKIP;
+            float perde = .94f + .12f * UnityEngine.Random.value;
+            if (Time.frameCount != seyirciKare) { seyirciKare = Time.frameCount; seyirciGuc = 0f; }
+            if (v > seyirciGuc + .05f) { Cal(cAlkis, v, perde); seyirciGuc = v; }   // aynı karede sayı + oyun: alkış bir kez, güçlüsü
+            float c = tur == 3 ? (ben ? 1f : .35f) : tur == 2 ? .75f : tur == 1 ? .55f : M.ralli >= Hud.RALLI_UZUN ? .45f : 0f;
+            if (!ben) c *= ALKIS_RAKIP;
+            if (c > 0f) Cal(cCoskun, c, perde);
+        }
         void Sars(float g) { if (!hareketAzalt) Sarsinti = Mathf.Max(Sarsinti, g); }
 
         void Halka(Vector3 p, Color c, float boy, float omur)
@@ -411,6 +431,13 @@ namespace TennisSmash.Game
             cKaybet = Klip("kaybet", .36f, (t, r) => Ton(t, 0f, .14f, 392f) + Ton(t, .12f, .22f, 294f));
             cOyun = Klip("oyun", .6f, (t, r) => Ton(t, 0f, .16f, 523f) + Ton(t, .14f, .16f, 659f) + Ton(t, .28f, .3f, 784f));
             cMac = Klip("mac", 1f, (t, r) => Ton(t, 0f, .2f, 523f) + Ton(t, .18f, .2f, 659f) + Ton(t, .36f, .2f, 784f) + Ton(t, .54f, .45f, 1046f));
+            // Alkış (2026-12-17): saniyede ~260 el çırpışı (her biri ~6 ms sönen, yüksek geçirilmiş gürültü patlaması); yoğunluk .09 sn'de
+            // dolar, .5 sn'den sonra söner (~1,8 sn'de sessiz). Coşku: 280 Hz–1,1 kHz bantlı gürültü, yavaş dalgalanan kalabalık sesi.
+            float ae = 0, alp = 0, abp = 0; cAlkis = Klip("alkis", 1.9f, (t, r) => { float zarf = Mathf.Min(1f, t / .09f) * (t < .5f ? 1f : Mathf.Exp(-(t - .5f) * 2.4f));
+                if (r.NextDouble() < 260.0 * zarf / SR) ae += .5f + .5f * (float)r.NextDouble(); ae *= .9962f;
+                float n = Gurultu(r); alp += (n - alp) * .3f; abp += ((n - alp) - abp) * .55f; return abp * ae + n * .05f * zarf; });
+            float c1 = 0, c2 = 0, cm = .5f; cCoskun = Klip("coskun", 1.6f, (t, r) => { float n = Gurultu(r); c1 += (n - c1) * .16f; c2 += (c1 - c2) * .04f;
+                cm += ((float)r.NextDouble() - cm) * .0004f; return (c1 - c2) * Mathf.Min(1f, t / .15f) * Mathf.Exp(-t * 1.6f) * (.6f + .8f * cm); });
             cSplit = Klip("split", .07f, (t, r) => Mathf.Sin(2 * Mathf.PI * (2400 + 6000 * t) * t) * Mathf.Sin(Mathf.PI * t / .07f) * .5f);
             cMukemmel = Klip("mukemmel", .3f, (t, r) => Ton(t, 0f, .3f, 1568f) * .6f + Ton(t, .05f, .25f, 2093f) * .4f);
             cAce = Klip("ace", .5f, (t, r) => Gurultu(r) * Mathf.Exp(-20 * t) * .3f + Ton(t, .05f, .4f, 988f) + Ton(t, .15f, .3f, 1319f));

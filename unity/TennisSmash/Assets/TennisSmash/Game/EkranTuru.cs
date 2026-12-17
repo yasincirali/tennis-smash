@@ -150,6 +150,13 @@ namespace TennisSmash.Game
             float d0 = root.Kam.SonDarbeT;
             yield return Kadar(() => root.Kam.SonDarbeT > d0 && root.Kam.SonDarbeTaraf == 0 && (root.Kam.SonDarbeTur == Vurus.Sert || root.Kam.SonDarbeTur == Vurus.Smac), 90);
             yield return Bekle(.05f); yield return KamCek("07c_kamera_sert_darbe");
+            // Skor bandı (2026-12-17, seyirci ve skor bandı): sayıdan hemen sonra üst ortada büyük skor, sonra tabloya kayışı.
+            var hd = FindFirstObjectByType<Hud>();
+            if (hd != null)
+            {
+                yield return Kadar(() => hd.BantT > .25f && hd.BantT < .7f, 60); rap.AppendLine("skor_bandi t=" + hd.BantT.ToString("0.00") + " faz=" + root.Mac.faz); yield return Cek("08a_skor_bandi");
+                yield return Kadar(() => hd.BantT >= .9f || hd.BantT < 0f, 10); yield return Cek("08b_skor_bandi_kayis");
+            }
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 1, 240); yield return Bekle(.5f); yield return Cek("08_rakip_servis");
             // Yakın plan (2026-12-08, rig'li sporcu): oyun kamerası 30 m uzakta, model ayrıntısı okunmuyor. Tur kamerayı iki kare için
             // sporcunun önüne alır (LateUpdate GameRoot'tan sonra yazar); oyun kadrajına dokunmaz.
