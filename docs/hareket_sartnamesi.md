@@ -24,8 +24,9 @@ Kare sayıları ve süreler başlangıç değeridir, Blender'da ölçülüp ezil
 
 | id | Amaç | Tür | n | Süre | Temas | El | Ö |
 |---|---|---|---|---|---|---|---|
-| idle_ready | Hazır duruş: ayaklar omuzdan geniş, dizler bükük, ağırlık ön ayak, raket önde | döngü | 8 | 1,6 sn | yok | S+L (sol boğazda) | P0 |
-| ready_return | Karşılama duruşu: daha alçak ve geniş, raket gövdeye yakın, hafif ileri eğim | döngü | 8 | 1,4 sn | yok | S+L | P0 |
+| idle_ready | Hazır duruş (atletik, 2026-12-17): ayaklar omuzdan biraz geniş, kalça geride, gövde öne eğik, dizler bükük, raket gövdenin ortasında önde | döngü | 8 | 1,6 sn | yok | S+L (sol boğazda) | P0 |
+| ready_return | Karşılama duruşu (atletik): idle_ready tabanı, ağırlık iki ayak arasında daha belirgin salınır | döngü | 8 | 1,4 sn | yok | S+L | P0 |
+| bekle_<tip>, karsi_<tip> | Rakibin bekleme duruşları (2026-12-17): alcak (geniş, alçak, salınım), dik (dik, rahat, raket ucu yukarı), zipla (parmak ucunda sekme; karşılamada da). Rakip maç başına birini rastgele seçer | döngü | 8 | | yok | S+L | P1 |
 | split | Split step: rakip temasına zamanla küçük sıçrama, yerinde | tek atış | 7 | 0,30 sn (hava ~0,12) | iniş kare 4 (`LAND_KARE`) | S+L | P0 |
 | shuffle_r / shuffle_l | Yan kayma (2 adım/döngü), omuz net'e dönük | döngü | 8 | 0,70 sn | yok | S+L | P0 |
 | kros_r / kros_l | Çapraz koşu (hızlı yan hareket) | döngü | 8 | 0,60 sn | yok | S | P1 |

@@ -19,26 +19,57 @@ def _iki_el(keys, uzak=.055):
 TR = _sol_el(D(READY, root=(0, 0, 0.42), lean=(0, 0.10, 0), twist=0, wrR=(0.08, 0.27, 0.55), elR=(1, -0.3, -0.6), rk=(-0.22, 0.72, 0.66),
                rkFace=(1, 0.3, 0), elL=(-1, -0.3, -0.6), anR=(0.16, -0.01, 0.05), anL=(-0.16, 0.03, 0.05), knR=(0.2, 1, 0), knL=(-0.2, 1, 0),
                ftR=(0.15, 1, 0), ftL=(-0.15, 1, 0)), .17)
-# Bekleme duruşu (2026-12-12, yasin'in ATP ralli videosu: "vuruş öncesi duruş ve vücut pozisyonları"): profesyonel ralli
-# arasında ayaklar omuz genişliğinin ~1,7 katı açık, dizler dışa ve kırık, kalça alçak, gövde öne eğik; raket göğüs
-# önünde, sol el boğazda. TR (vuruşların tabanı) değişmez ki vuruş pozları kaymasın; yalnız bekleme döngüsü genişler,
-# ağırlık iki ayak arasında hafifçe salınır (ayaklar yerinde: kayma yok).
-_BK = lambda sx, z: _sol_el(D(TR, root=(sx, 0.01, z), lean=(sx * .3, 0.14, 0), wrR=(0.08 + sx * .5, 0.30, z + .11), anR=(0.21, -0.01, 0.05), anL=(-0.21, 0.03, 0.05),
-                             rk=(-0.28, 0.84, 0.46), knR=(0.35, 1, 0), knL=(-0.35, 1, 0), ftR=(0.25, 1, 0), ftL=(-0.25, 1, 0), look=(0, 1, 0.03)), .17)
-TR_BEKLE = _BK(0, .395)
-idle_ready = sample([(0, _BK(.012, .395)), (0.5, _BK(-.012, .402)), (1, _BK(.012, .395))], 8, loop=True)
-# karşılama: daha alçak ve geniş, ağırlık bir ayaktan ötekine kayar (servisi bekleyen oyuncunun salınımı)
-_RR = lambda sx: _sol_el(D(TR, root=(sx, 0.01, 0.385), lean=(sx * .4, 0.13, 0), wrR=(0.08 + sx, 0.29, 0.50), anR=(0.20, -0.01, 0.05), anL=(-0.20, 0.03, 0.05),
-                           knR=(0.3, 1, 0), knL=(-0.3, 1, 0), look=(0, 1, 0.05)), .17)
-ready_return = sample([(0, _RR(.025)), (0.5, _RR(-.025)), (1, _RR(.025))], 8, loop=True)
+
+# ---- bekleme duruşları (2026-12-17, yasin: "vuruş bekleme pozisyonu bir garip duruyor"; "serviste veya maç içinde
+# karşılama … bekleme duruşları bul, her rakip random şekilde dursun"). Eski _BK sumo çömelmesiydi: kalça ayakların tam
+# üstünde, gövde dik, raket sağda yukarı (arka kameradan başın üstünde anten). Ders kaynaklarındaki hazır duruş (head.com,
+# NY Tennis Magazine, tacticaltennis): ayaklar omuzdan biraz geniş, ayak bileği/diz/kalça birlikte bükük, kalça GERİDE,
+# gövde öne eğik (omurga düz), ağırlık parmak uçlarında, raket gövdenin ORTASINDA önde, sol el boğazda, uç topa/fileye.
+# Dört tip (oyuncu üslupları): alçak salınım, atletik (kullanıcının oyuncusu), dik-rahat, zıplayan. Rakip maç başına
+# birini rastgele seçer (SporcuView). TR (vuruşların tabanı) değişmez; her duruşun ralli ve karşılama döngüsü ayrı.
+def _DU(sx=0., z=.405, y=-.02, ln=.17, ay=.18, kn=.22, wr=(0.06, 0.25, 0.50), rk=(-0.35, 0.88, 0.30), ft=.12, ayz=0., bas=.03):
+    """Hazır duruş: sx = ağırlığın yana kayması, z = kalça yüksekliği, y = kalçanın geriye çıkışı, ln = gövdenin öne
+    eğimi, ay = ayakların yarı açıklığı, rk = raket ucu öne ve hafif sola (arka maç kamerasından
+    öne dik tutulan raket başın üstünde anten gibi görünüyordu; sola yatık uç başın yanında kalır), kn = dizin dışa bakışı, wr = sağ bilek (gövdenin ortasında önde), ft = ayak
+    ucunun dışa açısı, ayz = topukların kalkışı (zıplama), bas = bakış yüksekliği."""
+    return _sol_el(D(TR, root=(sx, y, z), lean=(sx * .35, ln, 0), twist=0, wrR=(wr[0] + sx * .6, wr[1], wr[2]), elR=(1, -0.5, -0.7),
+                     rk=rk, rkFace=(1, 0.25, 0), elL=(-1, -0.5, -0.7), anR=(ay, -0.01, ZEMIN + ayz), anL=(-ay, 0.02, ZEMIN + ayz),
+                     knR=(kn, 1, 0), knL=(-kn, 1, 0), ftR=(ft, 1, 0), ftL=(-ft, 1, 0), look=(0, 1, bas)), .17)
+_DUR = dict(
+    # alçak salınım: geniş ve alçak, ağırlık bir ayaktan ötekine; raket aşağıda iki elle (Nadal, Djokovic karşılaması)
+    alcak=lambda sx, z=0: _DU(sx, z=.385 + z, y=-.03, ln=.19, ay=.215, kn=.3, wr=(0.04, 0.25, 0.46), rk=(-0.30, 0.92, 0.18), ft=.18),
+    # atletik: dengeli orta yükseklik, raket göğüs önünde öne-yukarı (ders kitabı duruşu, kullanıcının oyuncusu)
+    atletik=lambda sx, z=0: _DU(sx, z=.405 + z),
+    # dik ve rahat: dizler hafif bükük, gövde dik, raket gevşek önde ve uç yukarı (Federer, Medvedev)
+    dik=lambda sx, z=0: _DU(sx, z=.422 + z, y=-.01, ln=.11, ay=.155, kn=.15, wr=(0.06, 0.23, 0.53), rk=(-0.25, 0.78, 0.55), ft=.1, bas=.05),
+    # zıplayan: atletik taban, parmak uçlarında küçük sekme (Alcaraz, Sinner); tepe karesinde topuklar kalkar
+    zipla=lambda sx, z=0: _DU(sx, z=.40 + z, y=-.02, ln=.18, ay=.18, kn=.24, ayz=min(.022, z * 1.1)),
+)
+def _bekle(tip, sal, karsi=False):
+    f = _DUR[tip]
+    if tip == 'zipla':   # sekme: alçak → yukarı (topuk kalkar) → alçak, yarım döngüde iki sekme
+        return sample([(0, f(0, 0)), (.25, f(0, .02)), (.5, f(0, 0)), (.75, f(0, .02)), (1, f(0, 0))], 8, loop=True)
+    a = sal * (1.6 if karsi else 1)   # karşılamada salınım daha belirgin (servisi bekleyen oyuncu ağırlığını oynatır)
+    return sample([(0, f(a, 0)), (.5, f(-a, .006)), (1, f(a, 0))], 8, loop=True)
+_SAL = dict(alcak=.03, atletik=.012, dik=.01, zipla=0)
+BEKLE_TIP = ('alcak', 'atletik', 'dik', 'zipla')
+TR_BEKLE = _DUR['atletik'](0)
+# Kullanıcının oyuncusu ve varsayılan: atletik. idle_ready ilk klip kalır (SporcuView ilk klibi tabana alır); kare sayıları
+# eskisiyle aynı (8), sonraki kliplerin aralıkları kaymaz. Diğer tipler listenin SONUNA eklenir (bekle_<tip>, karsi_<tip>).
+idle_ready = _bekle('atletik', _SAL['atletik']); ready_return = _bekle('atletik', _SAL['atletik'], True)
+BEKLE_KLIP = {}
+for _t in BEKLE_TIP:
+    if _t == 'atletik': continue
+    BEKLE_KLIP['bekle_' + _t] = _bekle(_t, _SAL[_t])
+    if _t != 'zipla': BEKLE_KLIP['karsi_' + _t] = _bekle(_t, _SAL[_t], True)   # zıplayan karşılamada da zıplar (aynı klip)
 
 # ---- split step: Birdie'nin ölçülmüş küçük sıçraması (ayaklar ~4 cm, iniş 1,4 × omuz), eller tenis hazır duruşunda ----
 _SPU = dict(wrR=TR['wrR'], rk=TR['rk'], rkFace=TR['rkFace'], wrL=TR['wrL'], twist=0)
-# 2026-12-12 (klip taraması): split artık oyunda oynanıyor (SporcuView); inişi bekleme duruşuna (TR_BEKLE, ayaklar ±0,21) biter.
+# 2026-12-12 (klip taraması): split artık oyunda oynanıyor (SporcuView); inişi bekleme duruşuna (TR_BEKLE, atletik, ayaklar ±0,18) biter.
 split = sample([(0, TR_BEKLE), (1 / 6, D(SP_HAVA, root=(0, 0, 0.44), anR=(0.15, -0.01, ZEMIN + .02), anL=(-0.15, 0.03, ZEMIN + .02), **_SPU)),
                 (2 / 6, D(SP_HAVA, anR=(0.17, -0.01, ZEMIN + .03), anL=(-0.17, 0.03, ZEMIN + .03), **_SPU)),
                 (3 / 6, D(SP_INIS, anR=(0.20, -0.01, ZEMIN), anL=(-0.20, 0.03, ZEMIN), **_SPU)),
-                (4 / 6, D(SP_INIS, root=(0, 0.01, 0.395), anR=(0.21, -0.01, ZEMIN), anL=(-0.21, 0.03, ZEMIN), **_SPU)), (1, TR_BEKLE)], 7)
+                (4 / 6, D(SP_INIS, root=(0, -0.01, 0.40), anR=(0.185, -0.01, ZEMIN), anL=(-0.185, 0.02, ZEMIN), **_SPU)), (1, TR_BEKLE)], 7)
 
 # ---- ayak işi (dongu: basan ayak sabit hızla geri gider, oyunda kayma olmaz) ----
 def _kayma(sgn):   # yan kayma: omuz fileye açık, ayaklar çaprazlanmaz, kalça alçak ve sabit
@@ -226,12 +257,13 @@ TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split
                    fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat,
                    serve_kick=serve_kick,   # 2026-12-09 ikinci tur
                    kros_r=kros_r, kros_l=kros_l, step_fwd=step_fwd,   # 2026-12-10 ayak işi turu
-                   vitrin=vitrin)   # 2026-12-17 menü duruşu
-TENIS_LOOP = {'vitrin', 'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup', 'kros_r', 'kros_l', 'step_fwd'}
+                   vitrin=vitrin,   # 2026-12-17 menü duruşu
+                   **BEKLE_KLIP)   # 2026-12-17 bekleme duruşları (rakip maç başına birini seçer)
+TENIS_LOOP = {*BEKLE_KLIP, 'vitrin', 'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup', 'kros_r', 'kros_l', 'step_fwd'}
 # Adım boyu ölçülen ayak işi döngüleri (tenis.py → atlet_clips.json "adim"; SporcuView evreyi yol / adim ile sürer).
 TENIS_ADIM = ('shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'kros_r', 'kros_l', 'step_fwd')
 # Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
-TENIS_KEYS = dict(hazir=[TR, TR_BEKLE, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
+TENIS_KEYS = dict(hazir=[TR, TR_BEKLE, ready_return[0]], durus=[_DUR[t](0) for t in BEKLE_TIP], zp=[_DUR['zipla'](0, .02)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
                   bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
                   vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL], sk=[SK_KUPA, SK_DUS, SK_HIT, SK_INIS],
                   kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]], vt=[VT, VT_NEFES], sv0=[SV_SET])

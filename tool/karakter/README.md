@@ -59,3 +59,16 @@ python3 -I tool/karakter/tenis.py -- /tmp/cikti fbx                       # ~10 
   `TS_EL_IZ=1` kare başına önce/sonra basar (ilk üretim: 658 karenin 38'i giriyordu, en çok 2,1 cm; sonra hepsi 0).
 - Eski manken hattı (`BS_MODEL=sade` + `tenis_model.py`) depoda durur, oyunda kullanılmaz.
 
+
+## Bekleme duruşları (2026-12-17)
+
+yasin: "vuruş bekleme pozisyonu bir garip duruyor", "her rakip random şekilde dursun". `tenis_pozlar.py` `_DUR` dört tip
+çizer: `alcak` (geniş, alçak, yana salınım), `atletik` (ders kitabı: kalça geride, gövde öne eğik, raket ortada önde; benim
+oyuncum ve `idle_ready`/`ready_return`), `dik` (dik, rahat, raket ucu yukarı), `zipla` (parmak ucunda sekme). Öbür üçü
+`bekle_<tip>` ve `karsi_<tip>` klipleri olarak listenin sonuna eklenir (`zipla` karşılamada da aynı klip). Rakip maç
+başına birini seçer (`GameRoot.RakipDurus` → `SporcuView.DurusSec`). Raket ucu öne ve hafif sola: Geniş maç kamerası
+(33° arkadan) öne dik tutulan raketi başın üstünde gösteriyordu. Maç kamerası eğiminden önizleme: `BAKIS=oyun,oyunon`.
+```
+python3 -I tool/karakter/tenis.py -- /tmp/cikti onizle durus,zp                                  # dört tip + sekme tepesi
+ICTEN=yalniz ICTEN_KLIP=1 python3 -I tool/karakter/tenis.py -- /tmp/ic onizle idle_ready,bekle_alcak,…   # raket-gövde
+```
