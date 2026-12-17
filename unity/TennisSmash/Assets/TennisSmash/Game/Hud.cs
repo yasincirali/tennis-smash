@@ -152,6 +152,13 @@ namespace TennisSmash.Game
             Kose(kutu, Pt(14)); Dolgu(kutu, Pt(18), Pt(24));
             bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.unityTextAlign = TextAnchor.MiddleCenter; bitisIpucu.style.marginTop = Pt(12);
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
+            // Skor bandı (yukarıdaki SkorBandi notu): üst ortada, kadraj üst bandının hemen altında; dokunma almaz.
+            var bantSar = new VisualElement(); bantSar.pickingMode = PickingMode.Ignore; bantSar.style.position = Position.Absolute; bantSar.style.left = 0f; bantSar.style.right = 0f; bantSar.style.top = Pt(UST_PT + 8f); bantSar.style.alignItems = Align.Center;
+            bant = new VisualElement(); bant.pickingMode = PickingMode.Ignore; bant.style.alignItems = Align.Center; bant.style.backgroundColor = new Color(.06f, .08f, .11f, .82f);
+            Kose(bant, Pt(14)); Dolgu(bant, Pt(8), Pt(22)); bant.style.borderBottomWidth = Pt(3); bant.style.borderBottomColor = Kit.Hex("#d9f03a");
+            bantSkor = Yazi(40, FontStyle.Bold); bantSkor.enableRichText = true; bantSkor.style.unityTextAlign = TextAnchor.MiddleCenter; bant.Add(bantSkor);
+            bantYazi = Yazi(17, FontStyle.Bold); bantYazi.style.unityTextAlign = TextAnchor.MiddleCenter; bantYazi.style.marginTop = Pt(2); bant.Add(bantYazi);
+            bant.style.display = DisplayStyle.None; bantSar.Add(bant); kok.Add(bantSar); bantT = -1f;
             kuruldu = true; cDurum = -1; sonW = 0;
         }
         static void Hap(Label l) { l.style.backgroundColor = Zemin; Kose(l, Pt(10)); Dolgu(l, Pt(5), Pt(10)); l.style.marginBottom = Pt(6); }
@@ -232,6 +239,54 @@ namespace TennisSmash.Game
         public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
         public void Vurgu() { vurguT = .25f; }
 
+        // Skor bandı (2026-12-17, yasin: "sayı sonrası servise sahne geçişi ... çok sessiz oluyor sıkıcı olabilir"; seçim: "Seyirci ve skor bandı").
+        // Yayındaki gibi: sayı biter bitmez yeni skor ekranın üst ortasında büyük çıkar (.12 sn), ~.8 sn kalır, sonra küçülerek sol üstteki
+        // tabloya kayıp söner; varışta tablo bir kez parlar. BANT_SURE (1,1 sn) Match.SEVINC_SURE'den (1,2 sn) kısa: servis başlamadan biter,
+        // Core zamanlamasına dokunmaz. Kimin sayısı yazıyla da söylenir (renk tek işaret değil). Dizgeler sayıda bir kez kurulur (karede değil).
+        // tur: 0 sayı, 1 oyun, 2 set; aynı karede gelen büyük tür küçüğün yerine geçer. Maç sonu ve antrenmanda bant yok.
+        public const float BANT_SURE = 1.1f, BANT_GIRIS = .12f, BANT_KAL = .8f, BANT_KUCUK = .32f;
+        VisualElement bant; Label bantSkor, bantYazi; float bantT = -1f; int bantTur = -1, bantKare = -1; bool bantVardi, bantDHazir; Vector2 bantD;
+        public float BantT => bantT;   // ekran turu ve sınama için: < 0 kapalı
+        public void SkorBandi(Match M, int kazanan, int tur)
+        {
+            if (!kuruldu || M.Antrenman || M.skor.MacBitti) return;
+            if (Time.frameCount == bantKare && tur <= bantTur) return;
+            bantKare = Time.frameCount; bantTur = tur;
+            var sk = M.skor; string kim = kazanan == 0 ? "Sen" : rakipAd, a, b, yazi;
+            if (tur == 2) { int son = sk.TamamlananSet - 1; a = S(son >= 0 ? sk.SetSkoru(0, son) : 0); b = S(son >= 0 ? sk.SetSkoru(1, son) : 0); yazi = "Set · " + kim; }
+            else if (tur == 1) { a = S(sk.SetOyunu(0)); b = S(sk.SetOyunu(1)); yazi = "Oyun · " + kim; }
+            else
+            {
+                if (sk.TieBreakMi) { a = S(sk.TieBreakPuan(0)); b = S(sk.TieBreakPuan(1)); } else { a = PUAN[sk.EkranIndeksi(0)]; b = PUAN[sk.EkranIndeksi(1)]; }
+                int bk = BaskiKod(sk, M.Servisci); if (baskiAd == null) BaskiDizgeleri();
+                yazi = bk > 0 && bk / 3 >= 4 ? baskiAd[bk] : "Sayı · " + kim;   // sıradaki puan kritikse (break/set/maç) onu söyler
+            }
+            // Kazananın sayısı top sarısı; kaybedeninki beyaz.
+            bantSkor.text = (kazanan == 0 ? "<color=#d9f03a>" + a + "</color>" : a) + "  –  " + (kazanan == 1 ? "<color=#d9f03a>" + b + "</color>" : b);
+            bantYazi.text = yazi; bantT = 0f; bantVardi = bantDHazir = false;
+            bant.style.display = DisplayStyle.Flex; bant.style.opacity = 0f; bant.style.translate = new Translate(0f, 0f); bant.style.scale = new Scale(Vector3.one * (His.hareketAzalt ? 1f : .7f));
+        }
+        void BantIlerle(float dt, bool bitti)
+        {
+            if (bantT < 0f) return;
+            bantT += dt;
+            if (bitti || bantT >= BANT_SURE) { bantT = -1f; bant.style.display = DisplayStyle.None; return; }
+            bool az = His.hareketAzalt; float u = bantT;
+            if (u < BANT_GIRIS) { float k = u / BANT_GIRIS; bant.style.opacity = k; if (!az) bant.style.scale = new Scale(Vector3.one * (.7f + .3f * (1f - (1f - k) * (1f - k)) + .06f * Mathf.Sin(k * Mathf.PI))); return; }
+            if (u < BANT_KAL) { bant.style.opacity = 1f; if (!az) bant.style.scale = new Scale(Vector3.one); return; }
+            // Köşeye kayış: bandın merkezinden tablonun merkezine (ikisi de çizilmiş; worldBound panel pikseli).
+            float q = Mathf.Clamp01((u - BANT_KAL) / (BANT_SURE - BANT_KAL)), e = q * q * (3f - 2f * q);
+            bant.style.opacity = 1f - e * e;
+            if (!az)
+            {
+                // Hedef kayışın ilk karesinde bir kez ölçülür: o an bant dönüşümsüz (öteleme 0, ölçek 1); worldBound dönüşümü içerir.
+                if (!bantDHazir) { bantDHazir = true; bantD = tablo.worldBound.center - bant.worldBound.center; }
+                bant.style.translate = new Translate(bantD.x * e, bantD.y * e);
+                bant.style.scale = new Scale(Vector3.one * Mathf.Lerp(1f, BANT_KUCUK, e));
+            }
+            if (!bantVardi && e > .85f) { bantVardi = true; vurguT = .25f; }   // tabloya vardı: tablo bir kez parlar
+        }
+
         public void Sync(Match M)
         {
             if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); if (!kuruldu) return; }
@@ -303,6 +358,7 @@ namespace TennisSmash.Game
             int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
             if (duyuru != null) { NedenBoy(true); neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Time.unscaledDeltaTime;
+            BantIlerle(dt, bitti || M.Antrenman);
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti ? DisplayStyle.Flex : DisplayStyle.None; }
             if (vurguT > 0f)
             {   // HUD vurgusu: skor tablosu kısa süre büyür (hareketAzalt'ta yalnız zemin aydınlanır)
