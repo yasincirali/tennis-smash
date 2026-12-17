@@ -286,8 +286,8 @@ namespace TennisSmash.Game
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));
             // Uzun ralli ödülü sayı biter bitmez bakiyeye (Ilerleme.UzunRalliOdul): maçtan çıkılsa da kalır. Disk yazımı ertelenir.
-            if (!match.Antrenman && match.uzunRalliKazanilan[0] > uzunYazilan)
-            { Kayit.I.UzunRalliOdul(match.uzunRalliKazanilan[0] - uzunYazilan); uzunYazilan = match.uzunRalliKazanilan[0]; Kayit.Kaydet(); }
+            if (!match.Antrenman && Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]) > uzunYazilan)
+            { int hak = Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]); Kayit.I.UzunRalliOdul(hak - uzunYazilan); uzunYazilan = hak; Kayit.Kaydet(); }
             ben.Sevinc(sevincNo, men ? menu.SevincOnizle : -1);   // menüde Sevinç sekmesi / dükkanda seçili sevinç döngüde oynar
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın

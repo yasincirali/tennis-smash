@@ -153,7 +153,7 @@ namespace TennisSmash.Game
             bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.unityTextAlign = TextAnchor.MiddleCenter; bitisIpucu.style.marginTop = Pt(12);
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
             // Skor bandı (yukarıdaki SkorBandi notu): üst ortada, kadraj üst bandının hemen altında; dokunma almaz.
-            var bantSar = new VisualElement(); bantSar.pickingMode = PickingMode.Ignore; bantSar.style.position = Position.Absolute; bantSar.style.left = 0f; bantSar.style.right = 0f; bantSar.style.top = Pt(UST_PT + 8f); bantSar.style.alignItems = Align.Center;
+            bantSar = new VisualElement(); bantSar.pickingMode = PickingMode.Ignore; bantSar.style.position = Position.Absolute; bantSar.style.left = 0f; bantSar.style.right = 0f; bantSar.style.top = Pt(UST_PT + 8f); bantSar.style.alignItems = Align.Center;
             bant = new VisualElement(); bant.pickingMode = PickingMode.Ignore; bant.style.alignItems = Align.Center; bant.style.backgroundColor = new Color(.06f, .08f, .11f, .82f);
             Kose(bant, Pt(14)); Dolgu(bant, Pt(8), Pt(22)); bant.style.borderBottomWidth = Pt(3); bant.style.borderBottomColor = Kit.Hex("#d9f03a");
             bantSkor = Yazi(40, FontStyle.Bold); bantSkor.enableRichText = true; bantSkor.style.unityTextAlign = TextAnchor.MiddleCenter; bant.Add(bantSkor);
@@ -252,8 +252,28 @@ namespace TennisSmash.Game
         // olmasın"): ödül ayrı bir hap ya da açılır pencere değil, aynı skor bandının altına altın renkli tek satır. Yalnız benim
         // kazandığım uzun rallide görünür; Top o anda bakiyeye yazılır (Ilerleme.UzunRalliOdul), satır yalnız haber verir. Rakip kazanırsa yok.
         public static readonly string UZUN_ODUL = "Uzun ralli · +" + Ilerleme.TOP_UZUN_RALLI + " top";
-        VisualElement bant; Label bantSkor, bantYazi, bantOdul; public bool BantOdulAcik { get { return bantOdul != null && bantOdul.style.display == DisplayStyle.Flex && bantT >= 0f; } } float bantT = -1f; int bantTur = -1, bantKare = -1; bool bantVardi, bantDHazir; Vector2 bantD;
+        VisualElement bant, bantSar; Label bantSkor, bantYazi, bantOdul; public bool BantOdulAcik { get { return bantOdul != null && bantOdul.style.display == DisplayStyle.Flex && bantT >= 0f; } } float bantT = -1f; int bantTur = -1, bantKare = -1; bool bantVardi, bantDHazir; Vector2 bantD;
         public float BantT => bantT;   // ekran turu ve sınama için: < 0 kapalı
+        // Bandın yeri (2026-12-17, yasin: "Alta indir"): ekran turu bandın üst kenarını skor tablosuna ve Ralli hapına binerken ölçtü
+        // (sabit UST_PT + 8). Bant artık tablonun ve sağ sütunda görünen hapların (duraklat, servis, baskı, ralli) en altının BANT_BOSLUK
+        // altında açılır; hap sayısı değişirse kayış başlayana kadar yeri güncellenir. Yerleşim yoksa (ilk kare) eski yer.
+        public const float BANT_BOSLUK = 8f;
+        void BantKonum()
+        {
+            if (bantSar == null || kok == null) return;
+            float alt = tablo != null ? tablo.worldBound.yMax : float.NaN;
+            VisualElement[] el = { dur, servisYazi, baskiYazi, ralliYazi };
+            for (int i = 0; i < el.Length; i++)
+            {
+                var e = el[i]; if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < .05f) continue;
+                bool gizli = false; for (var p = e.parent; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None) { gizli = true; break; }
+                if (!gizli && !float.IsNaN(e.worldBound.yMax)) alt = float.IsNaN(alt) ? e.worldBound.yMax : Mathf.Max(alt, e.worldBound.yMax);
+            }
+            float taban = Pt(UST_PT + 8f), ky = kok.worldBound.yMin;
+            float t = float.IsNaN(alt) || float.IsNaN(ky) ? taban : Mathf.Max(taban, alt - ky + Pt(BANT_BOSLUK));
+            bantSar.style.top = t;
+        }
+
         // Ekran turu (2026-12-17, "üst üste binen gösterge olmasın"): açık bant çizili göstergelerden hangisiyle kesişiyor (boş = yok).
         public string BantCakisma()
         {
@@ -285,7 +305,8 @@ namespace TennisSmash.Game
             // Kazananın sayısı top sarısı; kaybedeninki beyaz.
             bantSkor.text = (kazanan == 0 ? "<color=#d9f03a>" + a + "</color>" : a) + "  –  " + (kazanan == 1 ? "<color=#d9f03a>" + b + "</color>" : b);
             bantYazi.text = yazi; bantT = 0f; bantVardi = bantDHazir = false;
-            bantOdul.style.display = kazanan == 0 && M.UzunRalli ? DisplayStyle.Flex : DisplayStyle.None;   // sayı Ara'da, ralli sayacı henüz sıfırlanmadı
+            bantOdul.style.display = kazanan == 0 && M.UzunRalli && M.uzunRalliKazanilan[0] <= Ilerleme.UZUN_RALLI_ODUL_MAX ? DisplayStyle.Flex : DisplayStyle.None;   // sayı Ara'da, ralli sayacı henüz sıfırlanmadı; tavanı aşan sayıda satır yok
+            BantKonum();
             bant.style.display = DisplayStyle.Flex; bant.style.opacity = 0f; bant.style.translate = new Translate(0f, 0f); bant.style.scale = new Scale(Vector3.one * (His.hareketAzalt ? 1f : .7f));
         }
         void BantIlerle(float dt, bool bitti)
@@ -294,6 +315,7 @@ namespace TennisSmash.Game
             bantT += dt;
             if (bitti || bantT >= BANT_SURE) { bantT = -1f; bant.style.display = DisplayStyle.None; return; }
             bool az = His.hareketAzalt; float u = bantT;
+            if (!bantDHazir) BantKonum();
             if (u < BANT_GIRIS) { float k = u / BANT_GIRIS; bant.style.opacity = k; if (!az) bant.style.scale = new Scale(Vector3.one * (.7f + .3f * (1f - (1f - k) * (1f - k)) + .06f * Mathf.Sin(k * Mathf.PI))); return; }
             if (u < BANT_KAL) { bant.style.opacity = 1f; if (!az) bant.style.scale = new Scale(Vector3.one); return; }
             // Köşeye kayış: bandın merkezinden tablonun merkezine (ikisi de çizilmiş; worldBound panel pikseli).

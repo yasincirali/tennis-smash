@@ -283,11 +283,14 @@ namespace TennisSmash.Game
                 yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 1, 40);
                 if (root.Mac.faz != Faz.Ralli) continue;
                 if (root.Mac.ralli < Match.UZUN_RALLI) root.Mac.ralli = Match.UZUN_RALLI;
+                // Tur kısayolu: açı karelerinde kazanılan uzun ralliler tavanı (UZUN_RALLI_ODUL_MAX) doldurmuş olabilir; ödül satırı
+                // görünsün diye sayaç sıfırlanır (GameRoot tavana ulaştığı için bu maçta yeniden Top yazmaz).
+                if (root.Mac.uzunRalliKazanilan[0] >= Ilerleme.UZUN_RALLI_ODUL_MAX) root.Mac.uzunRalliKazanilan[0] = 0;
                 int k0 = root.Mac.uzunRalliKazanilan[0];
                 yield return Kadar(() => root.Mac.faz != Faz.Ralli, 40);
                 if (root.Mac.uzunRalliKazanilan[0] == k0) continue;   // rakip kazandı: bir sonraki ralli
                 yield return Kadar(() => root.HudG.BantT >= .45f || root.HudG.BantT < 0f, 3);
-                rap.AppendLine("uzun_bant: odul_satiri " + root.HudG.BantOdulAcik + " kesisme " + root.HudG.BantCakisma() + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
+                rap.AppendLine("uzun_bant: odul_satiri " + root.HudG.BantOdulAcik + " uzun_kazanilan " + root.Mac.uzunRalliKazanilan[0] + " kesisme " + root.HudG.BantCakisma() + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
                 yield return Cek("16_uzun_bant_odul");
                 yield break;
             }

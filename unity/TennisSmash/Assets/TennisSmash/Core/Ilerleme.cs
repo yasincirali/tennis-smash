@@ -43,6 +43,10 @@ namespace TennisSmash.Core
         // çıkılsa da kalır (maç sonu ödülü çıkışta verilmez; bu ekranda gösterilen ödül kaybolmasın diye ayrı). Yalnız Top, XP yok:
         // seviye eğrisi (BotMac 6. bölüm) değişmesin. Tutar bir sayılık ödülün (1) beş katı, maç başına ödülün (≥20) altında.
         public const int TOP_UZUN_RALLI = 5;
+        // Tavan (2026-12-17, yasin: "+5 en çok 3"): maçta en çok 3 uzun ralli ödüllenir (en çok 15 Top); dördüncüden sonra sayı
+        // yine yazılır, kamera ve uğultu sürer, yalnız Top ve banttaki ödül satırı gelmez.
+        public const int UZUN_RALLI_ODUL_MAX = 3;
+        public static int UzunOdulluAdet(int kazanilan) { return Math.Min(Math.Max(0, kazanilan), UZUN_RALLI_ODUL_MAX); }
         public int UzunRalliOdul(int adet) { if (adet <= 0) return 0; int t = adet * TOP_UZUN_RALLI; top += t; return t; }
         public static int SeviyeOdulu(int yeniSeviye) { return 40 + 10 * yeniSeviye; }
         // Yetenek: kademe k → k+1 bedeli ve gereken oyuncu seviyesi (k = 1..4). Beş yeteneği tam yapmak 5 × 1400 = 7000 Top;
@@ -100,11 +104,11 @@ namespace TennisSmash.Core
         public bool Harca(int tutar) { if (tutar < 0 || top < tutar) return false; top -= tutar; return true; }
 
         // Maç istatistiğinden ödül. gun = yerel takvim günü (yyyymmdd); Core saat okumaz (deterministik kalsın).
-        // uzunKazanilan: kazandığım uzun ralli sayısı; Top'u UzunRalliOdul ile zaten yazıldı, burada yalnız gösterim için dolar.
+        // uzunKazanilan: kazandığım uzun ralli sayısı (tavana kırpılır); Top'u UzunRalliOdul ile zaten yazıldı, burada yalnız gösterim için dolar.
         public MacOdul Hesapla(bool kazandi, int sayi, int ace, int mukemmel, int enUzunRalli, int gun, int uzunKazanilan = 0)
         {
             var o = new MacOdul { kazandi = kazandi, sayi = sayi, ace = ace, mukemmel = mukemmel, uzunRalli = enUzunRalli };
-            o.uzunRalliSayi = Math.Max(0, uzunKazanilan); o.topUzunRalli = o.uzunRalliSayi * TOP_UZUN_RALLI;
+            o.uzunRalliSayi = UzunOdulluAdet(uzunKazanilan); o.topUzunRalli = o.uzunRalliSayi * TOP_UZUN_RALLI;
             bool uzun = enUzunRalli >= RALLI_ESIK;
             o.xpMac = XP_OYNA + (kazandi ? XP_KAZAN : 0); o.xpSayi = sayi * XP_SAYI;
             o.xpBeceri = ace * XP_ACE + Math.Min(XP_MUKEMMEL_MAX, mukemmel * XP_MUKEMMEL) + (uzun ? XP_RALLI : 0);
