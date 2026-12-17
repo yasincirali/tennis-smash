@@ -136,7 +136,7 @@ namespace TennisSmash.Game
         void MacKur()
         {
             odulVerildi = false;
-            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: tur 7'lik, final 10'luk tie-break (Kariyer.Bicim)
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, turda altın puan, finalde avantaj (Kariyer.Bicim)
             antSet = 0;
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
             RakipDurus();

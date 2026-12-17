@@ -53,7 +53,6 @@ public static class BotMac
     const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
     static int[] botYetenek;
     static bool botTaktikKapali;   // 2026-12-17: rakip taktiği kapalı karşılaştırma (yalnız ölçüm)
-    static int botIlk;   // 2026-12-17 mini set ölçümü: > 0 ise N oyunu ilk alan kazanır (fark aranmaz); yalnız süre ölçer, Skor'da yok
     static SkorAyar botSkor;   // 2026-12-17 maç süresi: null = eski varsayılan (tek set, 6 oyun); ölçüm ve kariyer kontrolleri biçimi verir
     static bool botTekduze, botAkilli;   // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
@@ -68,7 +67,7 @@ public static class BotMac
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         int kare = 0;
-        for (; kare < 60 * 60 * 40 && M.faz != Faz.Bitti && !(botIlk > 0 && (M.skor.SetOyunu(0) >= botIlk || M.skor.SetOyunu(1) >= botIlk)); kare++)
+        for (; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
         {
             float mx = M.me.x, my = M.me.y, ox = M.op.x, oy = M.op.y, zk = M.zamanK; int kes0 = M.Kesme;
             float gx0 = M.gbx, gy0 = M.gby, gz0 = M.gbz, hx0 = M.b.x, hy0 = M.b.y, hz0 = M.b.z; bool ucus0 = M.faz == Faz.Ralli && M.topCanli && M.b.z > .4f && M.Donma <= 0f;
@@ -114,7 +113,8 @@ public static class BotMac
                 else
                 {
                     if (sk.PuanHam(0) + sk.PuanHam(1) != 0 || sk.TieBreakMi && sk.TieBreakPuan(0) + sk.TieBreakPuan(1) != 0) S.taktikOrtada++;
-                    if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= 6)))) S.taktikKural++;
+                    int sOy = botSkor != null ? botSkor.setOyun : 6;   // 2026-12-17: setin oyun hedefi biçimden (mini sette 2)
+                    if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= sOy)))) S.taktikKural++;
                 }
             }
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
@@ -172,7 +172,6 @@ public static class BotMac
         }
         S.gercekSn = kare * dt;
         S.bitti = M.faz == Faz.Bitti && M.skor.MacBitti; S.kazanan = M.skor.MacKazanan;
-        if (botIlk > 0 && (M.skor.SetOyunu(0) >= botIlk || M.skor.SetOyunu(1) >= botIlk)) { S.bitti = true; S.kazanan = M.skor.SetOyunu(0) >= botIlk ? 0 : 1; S.gercekSn += Match.MAC_SONU_SURE; }   // maç sonu sevinci eklenir
         if (S.bitti && S.araBas >= 0f) S.macSonuAra = M.t - S.araBas;   // maçı bitiren sayıdan maç sonuna (2026-12-17 maç sonu sevinci)
         S.skor = S.bitti ? M.skor.SetSkoru(0, 0) + "-" + M.skor.SetSkoru(1, 0) : "?";
         return S;
@@ -832,9 +831,9 @@ public static class BotMac
         //    6 oyunluk set 15,3 dk; kısa set 4 oyun 10,9, 3 oyun 6,0, 2 oyun 3,6 dk (altın puan); 7'lik tie-break 3,0; 10'luk 4,1 dk.
         //    Satır 0 eski biçimi (6 oyunluk set) karşılaştırma için ölçer; 1 ve 2 kariyerin kendi biçimi (Kariyer.Bicim).
         {
-            string[] sAd = { "6 oyunluk set (eski biçim)", "kariyer turu (7'lik tie-break maçı)", "kariyer finali (10'luk tie-break maçı)" };
+            string[] sAd = { "6 oyunluk set (eski biçim)", "kariyer turu (mini set, altın puan)", "kariyer finali (mini set, avantajlı)" };
             Surface[] sZem = { Surface.Toprak, Surface.Sert, Surface.Cim }; int[][] sYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
-            var sMed = new double[3]; var s90 = new double[3]; int tbMac = 0, tbPlan = 0, tbKural = 0, tbOrta = 0, tbIki = 0;
+            var sMed = new double[3]; var s90 = new double[3]; int mskN = 0, mskHata = 0, tbMac = 0, tbPlan = 0, tbKural = 0, tbOrta = 0, tbIki = 0;
             for (int sf = 0; sf < sAd.Length; sf++)
             {
                 var sSn = new System.Collections.Generic.List<double>(); long sSayi = 0, sRalli = 0; int sKaz = 0, sBit = 0; var sFaz = new double[5];
@@ -845,45 +844,27 @@ public static class BotMac
                     botSkor = sf == 0 ? new SkorAyar { ciftler = false, kazanilacakSet = 1 } : Kariyer.Bicim(st, bt);
                     botYetenek = sYet[sy]; var sr = Oyna(8000 + sf * 1000 + st * 100 + sTur * 10 + sy, Kariyer.Rakip(st, sTur), sZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
                     if (!sr.bitti) continue; sBit++; sSn.Add(sr.gercekSn); sSayi += sr.M.sayiAdet; sRalli += sr.M.ralliToplam; sFaz[0] += sr.fazSn[0]; sFaz[1] += sr.fazSn[1]; sFaz[2] += sr.fazSn[2]; sFaz[3] += sr.donmaSn; sFaz[4] += sr.yavasEk; if (sr.kazanan == 0) sKaz++;
-                    if (sf > 0) { tbMac++; if (sr.M.TaktikDegisim > 0) tbPlan++; if (sr.M.TaktikDegisim > 1) tbIki++; tbKural += sr.taktikKural; tbOrta += sr.taktikOrtada; }
+                    if (sf > 0) { int mk0 = sr.M.skor.SetSkoru(0, 0), mk1 = sr.M.skor.SetSkoru(1, 0); mskN++; if (!((mk0 == 2 && mk1 <= 1) || (mk1 == 2 && mk0 <= 1)) || sr.M.skor.TamamlananSet != 1) mskHata++; } if (sf > 0) { tbMac++; if (sr.M.TaktikDegisim > 0) tbPlan++; if (sr.M.TaktikDegisim > 1) tbIki++; tbKural += sr.taktikKural; tbOrta += sr.taktikOrtada; }
                 }
                 sSn.Sort(); int sN = sSn.Count; sMed[sf] = sN == 0 ? 99 : sSn[sN / 2] / 60; s90[sf] = sN == 0 ? 99 : sSn[(int)(sN * .9)] / 60;
                 Console.WriteLine("     SÜRE dağılımı (" + sAd[sf] + ", sayı başı sn): servis fazı " + (sFaz[0] / Math.Max(1, sSayi)).ToString("0.00") + ", ralli " + (sFaz[1] / Math.Max(1, sSayi)).ToString("0.00") + ", ara " + (sFaz[2] / Math.Max(1, sSayi)).ToString("0.00") + ", donma " + (sFaz[3] / Math.Max(1, sSayi)).ToString("0.00") + ", ağır çekim payı " + (sFaz[4] / Math.Max(1, sSayi)).ToString("0.00") + "; sayı başı vuruş " + ((double)sRalli / Math.Max(1, sSayi)).ToString("0.0"));
                 Console.WriteLine("     SÜRE " + sAd[sf].PadRight(40) + (sN == 0 ? "-" : "medyan " + sMed[sf].ToString("0.00") + " dk, %90 " + s90[sf].ToString("0.00") + ", en çok " + (sSn[sN - 1] / 60).ToString("0.00") + " dk, en az " + (sSn[0] / 60).ToString("0.00"))
                     + "; sayı " + ((double)sSayi / Math.Max(1, sBit)).ToString("0.0") + ", sayı başı " + (sN == 0 ? 0 : sSn.Sum() / Math.Max(1, sSayi)).ToString("0.0") + " sn, kazanma " + sKaz + "/" + sBit);
             }
-            // Sınırlar bot ölçümüdür (insan servisi daha yavaş olabilir): tur medyanı ≤ 3,5 dk, final medyanı ≤ 4,5 dk ve turdan uzun, ikisi de eskinin ≤ %40'ı.
-            Kontrol("Kariyer maçı kısa: tur medyanı ≤ 3,5 dk, final ≤ 4,5 dk ve turdan uzun (bot)", sMed[1] <= 3.5 && sMed[2] <= 4.5 && sMed[2] > sMed[1] && sMed[2] <= sMed[0] * .4,
+            // Sınırlar bot ölçümüdür (insan servisi daha yavaş olabilir): tur medyanı ≤ 4 dk, final medyanı ≤ 4,5 dk ve turdan uzun, ikisi de eskinin ≤ %40'ı.
+            Kontrol("Kariyer maçı kısa: tur medyanı ≤ 4 dk, final ≤ 4,5 dk ve turdan uzun (bot)", sMed[1] <= 4.0 && sMed[2] <= 4.5 && sMed[2] > sMed[1] && sMed[2] <= sMed[0] * .4,
                 "tur " + sMed[1].ToString("0.00") + " dk (%90 " + s90[1].ToString("0.00") + "), final " + sMed[2].ToString("0.00") + " (%90 " + s90[2].ToString("0.00") + "), eski set " + sMed[0].ToString("0.00"));
-            // Rakip taktiği tie-break maçında da çalışır: oyun sonu yok, karar her 3 sayıda (Core/RakipTaktik.cs TAKTIK_TB_ADIM).
-            Kontrol("Tie-break maçında rakip taktiği: maçların ≥ %50'sinde plan kurar, kurala uyar", tbPlan >= tbMac / 2 && tbKural == 0 && tbOrta == 0,
-                tbPlan + "/" + tbMac + " maç plan, " + tbIki + " maçta plan değişti, kural dışı " + tbKural + ", karar dışı sayıda " + tbOrta);
+            // Rakip taktiği mini sette de çalışır: maçın yarısı ilk oyunun sonu (Core/RakipTaktik.cs MacIlerleme).
+            Kontrol("Mini set skoru kurala uyar (2-0, 2-1; tie-break yok)", mskHata == 0 && mskN > 0, mskN + " maç, " + mskHata + " kural dışı");
+            Kontrol("Mini sette rakip taktiği: maçların ≥ %50'sinde plan kurar, kurala uyar", tbPlan >= tbMac / 2 && tbKural == 0 && tbOrta == 0,
+                tbPlan + "/" + tbMac + " maç plan, " + tbIki + " maçta plan değişti, kural dışı " + tbKural + ", sayı ortasında " + tbOrta);
         }
 
-        // 8b) Mini set adayları (2026-12-17, yasin: "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"). 15-30-40 oyunlu
-        //    kısa setler; her aday 12 kariyer rakibi × kademe 1/3/5 × 2 tohum, Yardımlı bot. Seçim sonrası kaldırılabilir.
-        {
-            // İlk ölçüm (CI 2026-12-17, 72 maç, medyan / %90 dk): 2 oyun altın puan 2-2'de 7'lik TB 4,68 / 8,14; 5'lik TB 4,75 / 7,94;
-            // 2 oyun avantajlı 5,56 / 9,38; 3 oyun altın puan 3-3'te 5'lik TB 6,29 / 10,97; 7'lik 5,98 / 10,64; 3 oyun avantajlı 7,78 / 12,40.
-            // Hiçbiri 3-4 dk'ya sığmadı (iki oyun fark kuralı uzatıyor). İkinci tur: fark aranmayan kısa maçlar.
-            string[] mAd = { "2 oyunu ilk alan, altın puan", "2 oyunu ilk alan, avantajlı", "3 oyunu ilk alan, altın puan", "1-1'de 7'lik TB, altın puan", "1-1'de 7'lik TB, avantajlı", "1-1'de 5'lik TB, altın puan" };
-            int[] mOy = { 6, 6, 6, 1, 1, 1 }, mTb = { 7, 7, 7, 7, 7, 5 }, mIlk = { 2, 2, 3, 0, 0, 0 }; bool[] mAlt = { true, false, true, true, false, true };
-            Surface[] mZem = { Surface.Toprak, Surface.Sert, Surface.Cim }; int[][] mYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
-            for (int mf = 0; mf < mAd.Length; mf++)
-            {
-                var mSn = new System.Collections.Generic.List<double>(); long mSayi = 0, mOyun = 0; int mKaz = 0, mBit = 0, mTbN = 0;
-                for (int st = 0; st < Kariyer.T.Length; st++) for (int sTur = 0; sTur < Kariyer.TUR_N; sTur++) for (int sy = 0; sy < 3; sy++) for (int mt = 0; mt < 2; mt++)
-                {
-                    botSkor = new SkorAyar { ciftler = false, kazanilacakSet = 1, setOyun = mOy[mf], altinPuan = mAlt[mf], tieBreak = mTb[mf] };
-                    botYetenek = mYet[sy]; botIlk = mIlk[mf]; var mr = Oyna(20000 + mf * 1000 + st * 100 + sTur * 10 + sy * 2 + mt, Kariyer.Rakip(st, sTur), mZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null; botIlk = 0;
-                    if (!mr.bitti) continue; mBit++; mSn.Add(mr.gercekSn); mSayi += mr.M.sayiAdet; if (mr.kazanan == 0) mKaz++;
-                    int mG = mIlk[mf] > 0 ? mr.M.skor.SetOyunu(0) + mr.M.skor.SetOyunu(1) : mr.M.skor.SetSkoru(0, 0) + mr.M.skor.SetSkoru(1, 0); mOyun += mG; if (mIlk[mf] == 0 && mG == 2 * mOy[mf] + 1) mTbN++;
-                }
-                mSn.Sort(); int mN = mSn.Count;
-                Console.WriteLine("     SÜRE mini " + mAd[mf].PadRight(36) + (mN == 0 ? "-" : "medyan " + (mSn[mN / 2] / 60).ToString("0.00") + " dk, %75 " + (mSn[(int)(mN * .75)] / 60).ToString("0.00") + ", %90 " + (mSn[(int)(mN * .9)] / 60).ToString("0.00") + ", en çok " + (mSn[mN - 1] / 60).ToString("0.00") + ", en az " + (mSn[0] / 60).ToString("0.00"))
-                    + "; sayı " + ((double)mSayi / Math.Max(1, mBit)).ToString("0.0") + ", oyun " + ((double)mOyun / Math.Max(1, mBit)).ToString("0.0") + ", TB'ye giden " + mTbN + "/" + mBit + ", kazanma " + mKaz + "/" + mBit);
-            }
-        }
+        // 8b) Mini set adayları (2026-12-17, yasin: "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"; ölçüm CI'da,
+        //    12 rakip × 3 kademe × 2 tohum = 72 maç, medyan / %90 dk): 2 oyun 2 fark 2-2'de 7'lik TB altın puan 4,68 / 8,14, 5'lik TB 4,75 / 7,94,
+        //    avantajlı 5,56 / 9,38; 3 oyun 3-3'te TB altın puan 5,98–6,29 / ~10,8, avantajlı 7,78 / 12,40; fark aranmadan 2 oyunu ilk alan
+        //    altın puan 3,48 / 5,69, avantajlı 3,91 / 5,79; 3 oyunu ilk alan altın puan 5,92 / 8,19; 1-1'de 7'lik TB altın puan 3,94 / 6,24,
+        //    avantajlı 4,37 / 6,98, 5'lik TB 3,43 / 5,16. Seçilen: 2 oyunu ilk alan (Kariyer.Bicim), tur altın puan, final avantajlı.
 
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);

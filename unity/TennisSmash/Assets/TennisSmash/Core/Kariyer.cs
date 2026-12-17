@@ -48,14 +48,14 @@ namespace TennisSmash.Core
         public Style SimdiRakip { get { return Rakip(turnuva, tur); } }
 
         // Maç biçimi (2026-12-17, yasin: "Kariyerde normal maçlar kısa (tek set ya da kısa set), finaller daha uzun ama 3-4
-        // dakikayı aşmasın"; seçim: "Tie-break maçları"). Bot ölçümü (tool/unity_test/BotMac.cs "Maç süresi", sayı başı ~15 sn):
-        // 6 oyunluk set medyan 15,3 dk, 2 oyunluk kısa set bile 3,6 dk (%90'ı 9,3 dk); hedefe yalnız tie-break maçı sığar.
-        // Çeyrek ve yarı final 7'lik tie-break (medyan ~3 dk), final 10'luk tie-break (medyan ~4,1 dk). İki fark kuralı geçerli.
-        // Maç baştan süper tie-break olarak başlar (Skor.Sifirla: kazanilacakSet 1 + sonSetSuperTieBreak); taraflar her 6 sayıda değişir.
-        public const int TB_TUR = 7, TB_FINAL = 10;
+        // dakikayı aşmasın"; sonra "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"). Mini set: 2 oyunu ilk alan kazanır
+        // (2-0 ya da 2-1; oyun farkı aranmaz, tie-break yok), sayılar 15-30-40. Turlarda 40-40 altın puan, finalde avantaj (deuce).
+        // Bot ölçümü (tool/unity_test/BotMac.cs "Maç süresi", sayı başı ~14 sn, medyan / %90): tur 3,5 / 5,7 dk, final 3,9 / 5,8 dk.
+        // Elenen adaylar: 2 oyunluk set (2 fark, 2-2'de tie-break) 4,7 dk; 3 oyunu ilk alan 5,9 dk; 6 oyunluk set 15 dk.
+        public const int MINI_OYUN = 2;
         public static bool FinalMi(int tur) { return tur >= TUR_N - 1; }
         public static SkorAyar Bicim(int turnuva, int tur)
-        { return new SkorAyar { ciftler = false, kazanilacakSet = 1, sonSetSuperTieBreak = true, superTieBreak = FinalMi(tur) ? TB_FINAL : TB_TUR }; }
+        { return new SkorAyar { ciftler = false, kazanilacakSet = 1, setOyun = MINI_OYUN, setFark = 1, altinPuan = !FinalMi(tur) }; }
         public SkorAyar SimdiBicim { get { return Bicim(turnuva, tur); } }
 
         public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi; public int ekTop; }
