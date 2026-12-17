@@ -349,6 +349,8 @@ namespace TennisSmash.Game
         // Kendi kaynağı (döngü) var: vuruş sesleri havuzu (KAYNAK_N) bunu kesmez. Duraklatınca (Isle çağrılmaz) ve antrenmanda susar.
         public const float UGULTU_TABAN = .28f, UGULTU_ADIM = .05f, UGULTU_TAVAN = .6f, UGULTU_YUKSEL = .9f, UGULTU_SON = 1.4f, ALKIS_UZUN = .9f, COSKU_UZUN = .8f;
         AudioSource ugultuK; AudioClip cUgultu; float ugultuHedef; int ugultuKare = -1;
+        // Ekran turu: çizgi/tür etiketi kabının üst kenarı (panel pikseli; etiket gizliyken de yeri sabit, ekranın %34'ü).
+        public float EtiketUst { get { return etiketKutu != null && etiketKutu.parent != null ? etiketKutu.parent.worldBound.yMin : float.NaN; } }
         public float Ugultu { get { return ugultuK != null && ugultuK.isPlaying ? ugultuK.volume : 0f; } }   // ekran turu ölçer
         void UgultuHedefle(Match M)
         {

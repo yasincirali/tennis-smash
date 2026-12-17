@@ -258,6 +258,7 @@ namespace TennisSmash.Game
         // (sabit UST_PT + 8). Bant artık tablonun ve sağ sütunda görünen hapların (duraklat, servis, baskı, ralli) en altının BANT_BOSLUK
         // altında açılır; hap sayısı değişirse kayış başlayana kadar yeri güncellenir. Yerleşim yoksa (ilk kare) eski yer.
         public const float BANT_BOSLUK = 8f;
+        public Rect BantAlan { get { return bant != null ? bant.worldBound : Rect.zero; } }   // ekran turu ölçer
         void BantKonum()
         {
             if (bantSar == null || kok == null) return;

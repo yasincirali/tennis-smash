@@ -239,7 +239,11 @@ namespace TennisSmash.Game
                     rap.AppendLine("uzun_ralli zoom_kare " + zKare + " disarida " + zDis + " (top " + zDisTop + ", ben " + zDisBen + ", rakip " + zDisRak + ") net_daralma_ort " + (zKare > 0 ? zNet / zKare : 0f).ToString("0.00") + " deg");
                     // Ödül satırı: benim kazandığım uzun rallide skor bandı (ralli sayacı ve duraklat ile kesişme ölçülür).
                     Kamera.AciAyarla(1); yield return Bekle(.6f);
-                    yield return UzunBantCek();
+                    yield return UzunBantCek("16_uzun_bant_odul");
+                    // Küçük ekran (iPhone SE): bant aşağı indiği için çizgi etiketiyle ("Aut", ekranın %34'ü) mesafesi ölçülür.
+                    Screen.SetResolution(375, 667, false); yield return Bekle(1.2f);
+                    yield return UzunBantCek("16_uzun_bant_odul_se");
+                    Screen.SetResolution(390, 845, false); yield return Bekle(1.2f);
                     Kamera.AciAyarla(a0); yield return Bekle(.6f);
                 }
             }
@@ -276,7 +280,7 @@ namespace TennisSmash.Game
             }
             rap.AppendLine("uzun " + ad + ": kare çekilemedi (6 deneme)");
         }
-        IEnumerator UzunBantCek()
+        IEnumerator UzunBantCek(string kare)
         {
             for (int d = 0; d < 12; d++)
             {
@@ -290,11 +294,13 @@ namespace TennisSmash.Game
                 yield return Kadar(() => root.Mac.faz != Faz.Ralli, 40);
                 if (root.Mac.uzunRalliKazanilan[0] == k0) continue;   // rakip kazandı: bir sonraki ralli
                 yield return Kadar(() => root.HudG.BantT >= .45f || root.HudG.BantT < 0f, 3);
-                rap.AppendLine("uzun_bant: odul_satiri " + root.HudG.BantOdulAcik + " uzun_kazanilan " + root.Mac.uzunRalliKazanilan[0] + " kesisme " + root.HudG.BantCakisma() + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
-                yield return Cek("16_uzun_bant_odul");
+                float bAlt = root.HudG.BantAlan.yMax, eUst = root.HisG.EtiketUst;
+                rap.AppendLine("uzun_bant " + kare + ": odul_satiri " + root.HudG.BantOdulAcik + " uzun_kazanilan " + root.Mac.uzunRalliKazanilan[0] + " kesisme " + root.HudG.BantCakisma()
+                    + " bant_alt " + bAlt.ToString("0") + " cizgi_etiket_ust " + eUst.ToString("0") + " aralik " + (eUst - bAlt).ToString("0") + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
+                yield return Cek(kare);
                 yield break;
             }
-            rap.AppendLine("uzun_bant: kare çekilemedi (12 deneme)");
+            rap.AppendLine("uzun_bant " + kare + ": kare çekilemedi (12 deneme)");
         }
 
         int yakin = -1; Camera kam; Quaternion rot0; float fov0;
