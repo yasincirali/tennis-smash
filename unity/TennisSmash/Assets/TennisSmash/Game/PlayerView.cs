@@ -108,6 +108,8 @@ namespace TennisSmash.Game
         public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve, Color bant) { if (sporcu != null) sporcu.Giy(forma, sort, ayakkabi, cerceve, bant); }
         // Menü duruşu (2026-12-17): menü sahnesi açıkken rig'li sporcu vitrin klibinde durur; kutu sporcuda karşılığı yok.
         public bool Vitrin { set { if (sporcu != null) sporcu.Vitrin = value; } }
+        // Sevinç hareketi (2026-12-17): numara (Kayit.Sira) ve menü önizleme döngüsü (-1 kapalı). Kutu sporcuda sevinç yok.
+        public void Sevinc(int no, int dongu) { if (sporcu != null) { sporcu.sevinc = no; sporcu.sevincDongu = dongu; } }
 
         public void Sync(Match M, float dtGercek)
         {

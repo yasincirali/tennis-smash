@@ -117,7 +117,7 @@ namespace TennisSmash.Core
         // kat hızlı, sapması SUPER_SAPMA kat, kısa donma. Güç yalnız oynayarak dolar (satılmaz), sayı kaybedince boşalmaz.
         public const float GUC_VURUS = .07f, GUC_MUKEMMEL = .27f, SUPER_HIZ = 1.14f, SUPER_SAPMA = .55f, SUPER_DONMA = .09f;
         public float guc01; public bool GucHazir { get { return guc01 >= 1f; } } public int superBen;
-        public const float SERVIS_Z = 2.7f, ARA_SURE = 1.15f, HATA_SURE = .8f, TAMPON = .3f;
+        public const float SERVIS_Z = 2.7f, HATA_SURE = .8f, TAMPON = .3f;
         // Boş savurmanın topu hâlâ karşılayabildiği süre (maç sn). Yardımlı eski tamponla aynı (denge değişmesin); Yarı ve Pro'da
         // savurma gerçekten "o an"dır.
         public static readonly float[] SAVUR_PENCERE = { .3f, .2f, .12f };
@@ -187,7 +187,11 @@ namespace TennisSmash.Core
             op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
             me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
             ServisKur();
-            if (Antrenman) AntBaslat();
+            if (Antrenman)
+            {   // antrenman maçtaki gibi servis yerinden başlamaz (2026-12-17 kesme): oyuncular kurulum yerinde kalır, eskisi gibi
+                me.x = me.px = me.gx = Court.MID; me.y = me.py = me.gy = Court.L + .8f; op.x = op.px = op.gx = Court.MID; op.y = op.py = op.gy = -.8f;
+                AntBaslat();
+            }
         }
 
         // Yetenek kademesi (2026-12-10, Core/Ilerleme.cs): yalnız benim tarafım; rakibin gücü Style'dan gelir.
@@ -210,15 +214,21 @@ namespace TennisSmash.Core
         // Servis karesinin orta x'i: sağdan (deuce) atan ben isem kare x < MID, rakipse x > MID (Court.InServiceBox ile aynı).
         float KareX(int sv, bool sagdan) { bool buyuk = sv == 0 ? !sagdan : sagdan; return buyuk ? Court.MID * 1.5f : Court.MID * .5f; }
 
-        // Sayı arası yürüyüş (2026-12-13, yasin: "Sayı alınınca servis pozisyonuna yine doğal şekilde geçilmeli, servis animasyonu da
-        // o doğal konumdan başlamalı"): sayı bittikten ARA_YURU sn sonra iki oyuncu da bir sonraki servisin yerine YURU_HIZ ile
-        // yürür (eskiden ara bitince tam hızla koşup varmadan servis duruşuna geçiyordu). Servis, servisçi VE karşılayan yerine
-        // varınca başlar (ServisHazir); servis duruşu ancak orada oynar (SporcuView).
-        // YURU_HIZ 3,2 → 2,2 m/s (2026-12-13, yasin: "adımlamalar, sayılar arası animasyonlar"): 3,2 m/s koşu temposudur (kısa adım
-        // klibinin üst bandı); oyuncu sayı arasında tempolu yürür. Ölçüm (BotMac, 36 maç): sayı sonundan servis hazıra ortalama
-        // 1,62 → ~2 sn. Bekleyiş kısa kalsın diye yürüyüş yine ARA_YURU sonra başlar.
-        public const float ARA_YURU = .35f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f;
-        float araGecen = -1f; bool araYuru;
+        // Sayı arası (2026-12-17, yasin: "sayı olduktan sonra sevinç ve servis anına geçiş olsun, yürümesinler normaldeki gibi, bu
+        // nabzı ve heyecanı düşürüyor"): eskiden (2026-12-13) iki oyuncu sayıdan ARA_YURU sn sonra servis yerine YURU_HIZ ile
+        // yürüyordu, sayı sonundan servis hazıra ortalama ~2 sn (BotMac). Şimdi sayı biter, oyuncular olduğu yerde durur, kazanan
+        // SEVINC_SURE boyunca sevinir (görünüm: SporcuView sevinç hareketi; benimki dükkandan alınan), sonra yayındaki gibi kesme:
+        // iki oyuncu servis yerinde belirir (Kesme sayacı artar; görünüm ara değer almaz, kamera yayları oturur) ve servis hemen
+        // hazırdır. Rakibin servisi kesmeden RAKIP_SERVIS_BEKLE (+ rastgele RAKIP_SERVIS_OYNA) sn sonra (eskiden 1,3–1,8 sn; atış
+        // ATIS_IDEAL'den uzun kalmalı ki kupa pozu ve atış görünsün). Servis hatası ve let arası (HATA_SURE) sevinçsiz, aynı kesmeyle.
+        // YURU_HIZ yalnız sayı arası hız sınırı olarak kalır (oyuncu durana kadar koşmaz).
+        // 2026-12-17 (yasin: "sayı aralarında minimal bir sevinç ve maç sonunda da bir sevinç olacak ... daha hızlanması lazım,
+        // odak kaybı olmaması lazım"): sayı arası sevinç kısa kaldı; maçı bitiren sayıdan sonra MAC_SONU_SURE boyunca büyük
+        // sevinç (görünüm: SporcuView), sonra maç sonu ekranı. Rakibin servis beklemesi 0,8–1,1 sn yerine 0,7–0,9 sn (atış
+        // ATIS_IDEAL = 0,62 sn hâlâ sığar, rakip atıştan önce 0,1–0,3 sn durur).
+        public const float SEVINC_SURE = 1.2f, MAC_SONU_SURE = 2.6f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .7f, RAKIP_SERVIS_OYNA = .2f;
+        public int Kesme { get; private set; }
+        const float ANT_YURU = .35f; float antAraGecen = -1f; bool antYurudu;   // yalnız antrenman: arada hazır yere yürüyüş (eski ARA_YURU)
         void ServisYeri()
         {
             int sv = Servisci, al = 1 - sv; bool sag = Sagdan; Athlete s = A(sv), r = A(al);
@@ -232,11 +242,15 @@ namespace TennisSmash.Core
         {
             int sv = Servisci, al = 1 - sv; Athlete s = A(sv), r = A(al);
             ServisYeri(); s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
+            Yerles(s); Yerles(r); Kesme++;
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             benBaski = rakipBaski = 0f;   // baskı sayı içindir; okuma sayılar arası sürer (rakip maç boyunca kalıbını okur)
-            servisT = 1.3f + Rnd() * .5f; tamponT = -9f; atisT = -1f; atisDokunma = false;
+            servisT = RAKIP_SERVIS_BEKLE + Rnd() * RAKIP_SERVIS_OYNA; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
         }
+
+        // Kesme: oyuncu servis yerine konur, hız sıfır; önceki Tik ve görünüm konumu da oraya (Gorunum bir kare ara değer almasın).
+        static void Yerles(Athlete a) { a.x = a.px = a.gx = a.hx; a.y = a.py = a.gy = a.hy; a.vx = a.vy = 0f; }
 
         public bool ServisHazir { get { Athlete s = A(Servisci), r = A(1 - Servisci); return faz == Faz.Servis && Hyp(s.x - s.hx, s.y - s.hy) < .25f && Hyp(r.x - r.hx, r.y - r.hy) < KARSILAYAN_PAY; } }
 
@@ -662,8 +676,13 @@ namespace TennisSmash.Core
             if ((ol & Olay.Oyun) != 0) Emit(Ev.Oyun, skor.OlayTaraf, 0, 0, 0);
             if ((ol & Olay.Set) != 0) Emit(Ev.Set, skor.OlayTaraf, 0, 0, 0);
             if ((ol & Olay.Mac) != 0) Emit(Ev.MacSonu, skor.OlayTaraf, 0, 0, 0);
-            servisHata = 0; faz = Faz.Ara; araT = ARA_SURE; gelenTaraf = -1; me.prepT = op.prepT = float.NaN;
+            servisHata = 0; faz = Faz.Ara; araT = skor.MacBitti ? MAC_SONU_SURE : SEVINC_SURE; gelenTaraf = -1; me.prepT = op.prepT = float.NaN;
+            Dur(me); Dur(op);   // sayı bitti: oyuncu olduğu yerde yavaşlayıp durur (koşu hedefi ralliden kalmasın)
         }
+
+        // Toparlanma süresi (toparT) sürer: vuruşla aynı karede biten sayıda bitiriş adımı yine yerinde kalır; toparlanma hedefi de
+        // durduğu yer olur (sayı arasında ortaya yürümez).
+        static void Dur(Athlete a) { if (a.toparT <= 0f) { a.hx = a.x + a.vx * .12f; a.hy = a.y + a.vy * .12f; } a.thx = a.hx; a.thy = a.hy; a.manualT = 0; }
 
         void ServisHatasi(string neden)
         {
@@ -678,7 +697,11 @@ namespace TennisSmash.Core
             int v = sonVuran;
             // File olayları (2026-12-17): hiz = file düzlemine geliş hızı, vy = boyuna bileşeni (görünüm cebin yönünü ve derinliğini
             // buradan alır), guc = 1 top bandın kablosundan geri döndü, 0 ağa gömüldü / bant sıyırması.
-            if (e.Has(TopOlay.FileSiyirdi)) { int n0 = evN; Emit(Ev.Bant, v, e.fx, Court.NET, e.fz); FileAlan(n0, e); if (servis) letAday = true; }
+            if (e.Has(TopOlay.FileSiyirdi)) { int n0 = evN; Emit(Ev.Bant, v, e.fx, Court.NET, e.fz); FileAlan(n0, e); if (servis && sekme == 0) letAday = true; }
+            // Sekmeden sonra fileye takılan top (2026-12-17): top karşılayanın yarısında geçerli sekmiş, ters dönüş ya da
+            // yükselişle fileye geri gelmiş. Kural 24 (iki sekme) ve 25 (top fileye geri dönerse): top oyunda kalır, vuranın hatası
+            // değil; karşılayanın yarısında ikinci kez sekerse sayı vuranındır. Önceden sayı karşılayana veriliyordu (yanlış).
+            if (e.Has(TopOlay.FileyeTakildi) && sekme >= 1) { int n2 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n2, e); return; }
             if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; Sayi(1 - v, "File", Ev.Sayi); } return; }
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
@@ -744,7 +767,7 @@ namespace TennisSmash.Core
 
         void Tik(float dt)
         {
-            t += dt; if (faz != Faz.Ara) araGecen = -1f; Kos(me, 0, dt); Kos(op, 1, dt);
+            t += dt; if (faz != Faz.Ara) { antAraGecen = -1f; antYurudu = false; } Kos(me, 0, dt); Kos(op, 1, dt);
             if (faz == Faz.Servis)
             {
                 Athlete s = A(Servisci); b.x = s.x + Sag(Servisci) * .3f; b.y = s.y; b.z = 1f;
@@ -769,8 +792,11 @@ namespace TennisSmash.Core
             if (topCanli) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }
             if (faz == Faz.Ara)
             {
-                if (araGecen < 0f) { araGecen = 0f; araYuru = false; }
-                araGecen += dt; if (!araYuru && araGecen >= ARA_YURU && !skor.MacBitti) { araYuru = true; if (Antrenman) AntHazirYer(); else ServisYeri(); }
+                if (Antrenman)
+                {   // antrenman kendi hazır yerine yürür (makine topu oyuncunun hazır yerine göre atılır); maçta yürüyüş yok
+                    if (antAraGecen < 0f) antAraGecen = 0f;
+                    antAraGecen += dt; if (antAraGecen >= ANT_YURU && !antYurudu) { antYurudu = true; AntHazirYer(); }
+                }
                 araT -= dt; if (araT > 0) return;
                 if (Antrenman) { AntSonraki(); return; }
                 if (skor.MacBitti) { faz = Faz.Bitti; return; }

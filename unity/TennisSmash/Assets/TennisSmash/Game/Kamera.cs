@@ -65,7 +65,7 @@ namespace TennisSmash.Game
         // yaklaştıkça ileri itiş kutunun %55'ine kadar (gerilim), top karşıdayken taban.
         public const float RALLI_OYUNCU = .6f, RALLI_TOP = .4f, RALLI_YAN_K = .12f, RALLI_ILERI = 0f;   // nefes kapalı (2026-12-14)
         // Yay açısal frekansları (rad/sn, kritik sönüm; 1/ω ≈ tepki süresi): servis 2,2 (yavaş süzülme), ralli yanal 3 (topu
-        // kovalamaz, izler), ileri 2, sayı sonu 2,5 (ARA_SURE 1,15 sn içinde ~%75'e varır).
+        // kovalamaz, izler), ileri 2, sayı sonu 2,5 (sayı arası şimdi Match.SEVINC_SURE).
         public const float W_SERVIS = 1.5f, W_YAN = 1.4f, W_ILERI = 1.5f, W_SAYI = 1.5f;   // 2026-12-14: hepsi yavaşladı (2,2 / 3 / 2 / 2,5)
         // Darbe: tepe FOV daralması = DARBE_FOV × güç × tür çarpanı; ω 16 → tepe ~60 ms'de, ~0,3 sn'de söner. Kısa top / slice ayrı,
         // yavaş yay (ω 5, tepe ~0,2 sn): yumuşak oturma. Rakibin vuruşu ×0,45 (bilgi verir, dikkat çalmaz).
@@ -153,9 +153,15 @@ namespace TennisSmash.Game
             Uygula(0f);
         }
 
+        // Servis kesmesi (2026-12-17, yasin: sayıdan sonra yürümeden servis anına geçilsin): Core oyuncuları servis yerine koyunca
+        // (Match.Kesme artar) kamera da yayın kurgusu gibi keser: yakın plan, takip ve kadraj yayları o karede hedefe oturur, yavaş
+        // dönüş yok (yoksa ışınlanan oyuncunun ardından kamera süzülür, kesme hissi kaybolur).
+        int sonKesme = -1;
         public void Sync(Match M, float dt, float hisSarsinti)
         {
             if (!tabanVar) return;
+            bool kesme = M.Kesme != sonKesme && sonKesme >= 0; sonKesme = M.Kesme;
+            if (kesme) { tYan = tYanV = tFov = tFovV = tutYan = tutFov = 0f; aK = aKV = 0f; }
             if (HareketAzalt || olcek <= 0f)
             {   // taban poz, tüm durum sıfır (bayrak açılınca kamera bir karede tabana oturur: hareket yok, sıçrama tek sefer)
                 yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f; aK = aKV = 0f;
@@ -191,6 +197,7 @@ namespace TennisSmash.Game
             }
             float mYan = KUTU_YAN * olcek, mIleri = KUTU_ILERI * olcek, mAlcal = KUTU_ALCAL * olcek;
             hYan = Mathf.Clamp(hYan, -mYan, mYan); hIleri = Mathf.Clamp(hIleri, 0f, mIleri); hAlcal = Mathf.Clamp(hAlcal, 0f, mAlcal);
+            if (kesme) { yan = hYan; ileri = hIleri; alcal = hAlcal; yanV = ileriV = alcalV = 0f; }
             yan = Yay(yan, ref yanV, hYan, w, dtO);
             ileri = Yay(ileri, ref ileriV, hIleri, Durum == KameraDurum.Ralli ? W_ILERI : w, dtO);
             alcal = Yay(alcal, ref alcalV, hAlcal, w, dtO);
