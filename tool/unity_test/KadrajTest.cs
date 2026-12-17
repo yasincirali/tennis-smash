@@ -38,14 +38,14 @@ public static class KadrajTest
 
     // Sabit geniş kamera (2026-12-15): yan çizgilerin SABIT_YAN m dışı iki arka çizgi hizasında da ekranda (taşma yok), uzak
     // çizgi ve rakibin başı skor bandının altında, 3 m geri Güç bandının üstünde. Kort dinamik tabandan küçük ama okunur kalmalı.
-    static void OlcSabit(string ad, float W, float H, float ustG, float altG)
+    static void OlcSabit(string ad, float W, float H, float ustG, float altG, float yan = SABIT_YAN)
     {
         float sl = -1f, sg = 1f, al = 2f * altG / H - 1f, us = 1f - 2f * ustG / H;
         float ustBos = 2f * Math.Min(UST_PT, H * .2f) / H, altBos = 2f * Math.Min(ALT_PT, H * .15f) / H, a = W / H;
-        var k = Kadraj.Hesapla(a, sl, sg, al, us, ustBos, 0f, altBos, SABIT_YAN);
+        var k = Kadraj.Hesapla(a, sl, sg, al, us, ustBos, 0f, altBos, yan);
         Kontrol(k.ok, ad + " sabit: çözüm var");
         if (!k.ok) return;
-        float hz = 23.77f * .5f, hx = 8.23f * .5f + SABIT_YAN, zp = -hz - Kadraj.OYUNCU_GERI, nx, ny, y1 = us - ustBos, y0 = al;
+        float hz = 23.77f * .5f, hx = 8.23f * .5f + yan, zp = -hz - Kadraj.OYUNCU_GERI, nx, ny, y1 = us - ustBos, y0 = al;
         Kadraj.Izdus(k, a, -hx, 0, -hz, out nx, out ny); Kontrol(nx >= -1f + Kadraj.PAY - 1e-3f, ad + " sabit: yakın köşe + yan pay ekranda");
         Kadraj.Izdus(k, a, hx, 0, hz, out nx, out ny); Kontrol(nx <= 1f && ny <= y1 + 1e-3f, ad + " sabit: uzak köşe + yan pay skor bandının altında");
         Kadraj.Izdus(k, a, 0, Kadraj.OYUNCU_BOY, -zp, out nx, out ny); Kontrol(ny <= y1 + 1e-3f, ad + " sabit: rakibin başı skor bandının altında");
@@ -55,8 +55,27 @@ public static class KadrajTest
         if (W == 390f) Kontrol(boy >= 48f, ad + " sabit: yakın oyuncu ≥ 48 pt");
     }
 
+    // Kamera açıları (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"): her açı (Kadraj.ACILAR) sabit kamera kurallarını
+    // dört ekran oranında aynen sağlar; yan pay açıdan gelir. Varsayılan açı eski sabit kameranın aynısı (33°, 46°, 1,1 m).
+    static void OlcAcilar()
+    {
+        Kontrol(Kadraj.ACILAR[0].egim == 33f && Kadraj.ACILAR[0].fov == Kadraj.FOV && Kadraj.ACILAR[0].yan == SABIT_YAN, "varsayılan açı = eski sabit kamera");
+        float e0 = Kadraj.Egim, f0 = Kadraj.Fov;
+        for (int i = 0; i < Kadraj.ACILAR.Length; i++)
+        {
+            var c = Kadraj.ACILAR[i]; Kadraj.Egim = c.egim; Kadraj.Fov = c.fov;
+            Console.WriteLine("  açı " + c.ad + " (eğim " + c.egim + ", FOV " + c.fov + ", yan " + c.yan + ")");
+            OlcSabit(c.ad + " iPhone 390x845", 390f, 845f, 47f, 34f, c.yan);
+            OlcSabit(c.ad + " 9:16", 360f, 640f, 20f, 0f, c.yan);
+            OlcSabit(c.ad + " 9:21", 360f, 840f, 44f, 34f, c.yan);
+            OlcSabit(c.ad + " iPad 3:4", 768f, 1024f, 24f, 20f, c.yan);
+        }
+        Kadraj.Egim = e0; Kadraj.Fov = f0;
+    }
+
     public static int Main()
     {
+        OlcAcilar();
         OlcSabit("iPhone 390x845", 390f, 845f, 47f, 34f);
         OlcSabit("9:16", 360f, 640f, 20f, 0f);
         OlcSabit("9:21", 360f, 840f, 44f, 34f);

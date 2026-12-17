@@ -28,6 +28,27 @@ namespace TennisSmash.Game
         // seçilen değer buraya varsayılan yazılır. Daha yatık açı oyuncu gövdesini ve vuruş yayını büyütür, uzak yarıyı inceltir.
         public static float Egim = 33f;   // 40 → 33 (2026-12-10): yakın oyuncu ekranda ~%50 büyür (39 → 58 pt, 390x845), uzak arka alan 69 → 60 pt; yasin'in seçimi bekleniyor
         public const float FOV = 46f, PAY = .04f, OYUNCU_GERI = 1.5f, OYUNCU_BOY = 2.3f, OYUNCU_YAN = .9f;
+        // Dikey FOV alan oldu (2026-12-17, kamera açıları): Hesapla bunu okur, varsayılan FOV. Açı seçimi (Kamera.AciUygula) yazar.
+        public static float Fov = FOV;
+
+        // ---------- kamera açıları (2026-12-17) ----------
+        // yasin: "Çeşitli kamera açılarını da bulundur. Şu anda yok uygulamanın içerisinde." Oyuncu Ayarlar'dan ya da maçta
+        // Duraklat'tan açı seçer. Kural: her açı aynı taban hesabından (Hesapla) çıkar, kamera hep yakın arka çizginin gerisinden
+        // fileye bakar (yaw ve roll yok, düz perspektif). Neden: kaydırma ekran uzayında okunur (Girdi), "yukarı kaydır = rakibe
+        // doğru" ve "sağa eğik = sağ şerit" her açıda aynı yöne düşer; yandan bir yayın açısı kortu 90° çevirir, aynı kaydırma
+        // ekranda başka yöne giden bir topa dönüşürdü. Açılar yalnız yükseklik (eğim), mercek (FOV) ve yan payla ayrılır; skor ve
+        // Güç bantları, rakibin başı, yakın oyuncu ve 3 m geri her açıda Hesapla'nın kurallarıyla ekranda kalır (KadrajTest ölçer).
+        // Kamera her açıda sabit durur (2026-12-15 kararı: yalpalama yok); taşma olursa FOV merceğe oranla biraz açılır.
+        // Ölçüm (390x845, /tmp python kopyası, oyuncu boyu 1,85 m): Geniş yakın oyuncu 53 pt, uzak 36, uzak yarı 125 pt;
+        // Yayın 49 / 43 pt, uzak yarı 195 pt (iki yarı dengeli, TV yayını gibi uzun odak); Yakın (alçak, oyuncu arkası) 74 / 38 pt, uzak yarı
+        // 93 pt (vuruş pozu büyük, uzak yarı basık). Üstten (eğim 58) denendi, alınmadı: yakın oyuncu 18 pt'ye iniyor, vuruş okunmuyor.
+        public struct Aci { public string ad, aciklama; public float egim, fov, yan; }
+        public static readonly Aci[] ACILAR =
+        {
+            new Aci { ad = "Geniş", aciklama = "Kortun tamamı, oyuncunun arkasından. Varsayılan.", egim = 33f, fov = 46f, yan = 1.1f },
+            new Aci { ad = "Yayın", aciklama = "TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür.", egim = 40f, fov = 30f, yan = .8f },
+            new Aci { ad = "Yakın", aciklama = "Alçak ve yakın. Oyuncun büyük görünür, karşı yarı basıklaşır.", egim = 25f, fov = 50f, yan = .2f },
+        };
         // Kadraj düzeltmesi (2026-12-13, yasin: "tennis smash de kamera açılarında ... bir sorun var"). Ekran turu r42'de üç kusur:
         // (1) uzak oyuncunun başı skor tablosunun dibine yapışıktı, sayı nedeni ("Aut") onu örtüyordu; (2) yakın arka çizginin altında
         // ~190 pt boş kort kalıyor, arka çizginin 3 m gerisine kaçan oyuncum Güç çubuğunun üstüne iniyordu; (3) dik telefonda bağlayıcı
@@ -51,10 +72,10 @@ namespace TennisSmash.Game
         public static KadrajSonuc Hesapla(float aspect, float ndcSol, float ndcSag, float ndcAlt, float ndcUst, float ustBos, float ekPay = 0f, float altBos = 0f, float yanPay = 0f)
         {
             const float L = 23.77f, CW = 8.23f; float hz = L * .5f, hx = CW * .5f, zp = -hz - OYUNCU_GERI;
-            float th = (float)Math.Tan(FOV * .5 * Math.PI / 180.0), tw = th * aspect, e = Egim * (float)Math.PI / 180f;
+            float th = (float)Math.Tan(Fov * .5 * Math.PI / 180.0), tw = th * aspect, e = Egim * (float)Math.PI / 180f;
             float sn = (float)Math.Sin(e), cs = (float)Math.Cos(e);
             float p = PAY + ekPay, x0 = ndcSol + p, x1 = ndcSag - p, y0 = ndcAlt + p, y1 = ndcUst - p - ustBos;
-            var r = new KadrajSonuc { egim = Egim, fov = FOV };
+            var r = new KadrajSonuc { egim = Egim, fov = Fov };
             if (x1 <= x0 || y1 <= y0 + altBos) return r;
             var g = new Sinir { sn = sn, cs = cs, tw = tw, th = th, x0 = x0, x1 = x1, y0 = y0, y1 = y1, ab = altBos, hx = hx, hz = hz, zp = zp, yp = yanPay };
             float enIyiD = float.MaxValue, enIyiZ = 0;

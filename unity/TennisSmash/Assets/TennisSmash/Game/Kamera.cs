@@ -102,6 +102,22 @@ namespace TennisSmash.Game
         public static bool Sabit = true;
         public const float SABIT_YAN = 1.1f, W_TAKIP_SABIT = 2f, TUT_SABIT = 2f, SABIT_FOV_MAX = 6f;
 
+        // Kamera açısı (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"). Tanımlar Kadraj.ACILAR'da (saf matematik,
+        // KadrajTest ölçer); seçim PlayerPrefs "ts_kamera_aci". AciUygula Kadraj.Egim ve Kadraj.Fov'u yazar, GameRoot.Kadrajla
+        // açı değişince tabanı yeniden kurar. Sabit kamerada yan pay açıdan gelir (Geniş 1,1 m = eski SABIT_YAN).
+        const string ACI_ANAHTAR = "ts_kamera_aci";
+        static int aci = -1;
+        public static int Aci
+        {
+            get { if (aci < 0) aci = Mathf.Clamp(PlayerPrefs.GetInt(ACI_ANAHTAR, 0), 0, Kadraj.ACILAR.Length - 1); return aci; }
+        }
+        public static void AciAyarla(int i)
+        {
+            aci = Mathf.Clamp(i, 0, Kadraj.ACILAR.Length - 1); PlayerPrefs.SetInt(ACI_ANAHTAR, aci); PlayerPrefs.Save(); AciUygula();
+        }
+        public static void AciUygula() { var a = Kadraj.ACILAR[Aci]; Kadraj.Egim = a.egim; Kadraj.Fov = a.fov; }
+        public static float AciYanPay { get { return Kadraj.ACILAR[Aci].yan; } }
+
         const string ANAHTAR = "ts_hareket_azalt";
         static int azalt = -1;   // -1: henüz okunmadı
 
@@ -256,7 +272,7 @@ namespace TennisSmash.Game
             if (tasma) tutYan = tut; else tutYan -= dt;
             float hYan = !yanal ? 0f : tasma ? Mathf.Clamp(tYan + gerekYan, -TAKIP_YAN_MAX, TAKIP_YAN_MAX) : tutYan > 0f ? tYan : 0f;
             float tabanFov = taban.fov - (darbe + yumusak), tabanTan = Mathf.Tan(tabanFov * .5f * Mathf.Deg2Rad);
-            float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, yanal ? TAKIP_FOV_MAX : SABIT_FOV_MAX) : 0f;
+            float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, yanal ? TAKIP_FOV_MAX : SABIT_FOV_MAX * taban.fov / Kadraj.FOV) : 0f;   // 2026-12-17: tavan merceğe oranlı (Yayın 30°'de 6° açılma %20 zoom olurdu)
             if (hFov >= tFov - .05f) tutFov = tut; else { tutFov -= dt; if (tutFov > 0f) hFov = tFov; }
             float wy = tasma ? w : w * DONUS_K, wf = hFov > tFov ? w : w * DONUS_K;
             tYan = Yay(tYan, ref tYanV, hYan, wy, dt); tFov = Yay(tFov, ref tFovV, hFov, wf, dt);

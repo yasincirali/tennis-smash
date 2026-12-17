@@ -182,14 +182,27 @@ namespace TennisSmash.Game
                 yield return KamCek("14_kort_" + zAd[z % 3]);
                 if (z % 3 == 1)
                 {
-                    float e0 = Kadraj.Egim; float[] eg = { 40f, 27f };
-                    for (int i = 0; i < eg.Length; i++)
+                    // Kamera açıları (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"): her açı 390x845'te ralli ortası
+                    // (rakip vurdu, top bana geliyor), servis anı, SE ve Pro Max'te ralli. Eski 15_egim_40 / 27 adayları bunun yerine.
+                    int a0 = Kamera.Aci; string[] ek = { "genis", "yayin", "yakin" };
+                    for (int i = 0; i < Kadraj.ACILAR.Length; i++)
                     {
-                        Kadraj.Egim = eg[i]; root.KadrajYenile(); yield return Bekle(1.2f);
+                        string ad = i < ek.Length ? ek[i] : i.ToString(); int r0 = ralliKare, d0 = disKare;
+                        Kamera.AciAyarla(i); yield return Bekle(1.2f);
                         yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
-                        yield return KamCek("15_egim_" + eg[i].ToString("0"));
+                        yield return KamCek("15_kamera_" + ad);
+                        yield return Kadar(() => root.Mac.faz == Faz.Servis, 60); yield return Bekle(.4f);
+                        yield return KamCek("15_kamera_" + ad + "_servis");
+                        Screen.SetResolution(375, 667, false); yield return Bekle(1.2f);
+                        yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                        yield return KamCek("15_kamera_" + ad + "_se");
+                        Screen.SetResolution(430, 932, false); yield return Bekle(1.2f);
+                        yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                        yield return KamCek("15_kamera_" + ad + "_promax");
+                        Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+                        rap.AppendLine("kamera_aci " + ad + " ralli_kare " + (ralliKare - r0) + " disarida " + (disKare - d0));
                     }
-                    Kadraj.Egim = e0; root.KadrajYenile(); yield return Bekle(.6f);
+                    Kamera.AciAyarla(a0); yield return Bekle(.6f);
                 }
             }
             var M = root.Mac;
@@ -240,7 +253,8 @@ namespace TennisSmash.Game
         {
             var k = root.Kam;
             rap.AppendLine("kamera " + ad + ": durum " + k.Durum + " yan " + k.Yan.ToString("0.000") + " ileri " + k.Ileri.ToString("0.000")
-                + " fov_darbe " + k.FovDarbe.ToString("0.00") + " olcek " + k.Olcek.ToString("0.000") + " azalt " + Kamera.HareketAzalt + " sabit " + Kamera.Sabit + " takip_fov " + k.TakipFov.ToString("0.0") + " ekran " + Screen.width + "x" + Screen.height);
+                + " fov_darbe " + k.FovDarbe.ToString("0.00") + " olcek " + k.Olcek.ToString("0.000") + " azalt " + Kamera.HareketAzalt + " sabit " + Kamera.Sabit + " takip_fov " + k.TakipFov.ToString("0.0") + " ekran " + Screen.width + "x" + Screen.height
+                + " aci " + Kadraj.ACILAR[Kamera.Aci].ad + " egim " + Kadraj.Egim.ToString("0") + " taban_fov " + Kadraj.Fov.ToString("0"));
             yield return Cek(ad);
         }
 
