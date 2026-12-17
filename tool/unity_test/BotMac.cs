@@ -497,20 +497,25 @@ public static class BotMac
             // Hız: bot 40 maç oynar (üç rakip sırayla, üç zemin), her maçtan sonra alabildiği en ucuz yeteneği alır. Günde 4 maç.
             // Kariyer (2026-12-13): turnuva güçlendikçe aynı oyuncu daha az kazanır; yetenek gelişince ileri turnuvalar da kazanılır.
             {
-                Surface[] kzm = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int KN = 72; var w = new int[Kariyer.T.Length, 3]; string kiz = "";   // 2026-12-17 (yasin: "Testi büyüt, birleştir"): 36 maçta bir maç fark eşiği aşıyordu (aynı kod başka tohumlarla geçti)
+                Surface[] kzm = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int KN = 144; var w = new int[Kariyer.T.Length, 3]; var ps = new double[Kariyer.T.Length, 3]; string kiz = "", kps = "";   // 2026-12-17 tie-break maçı: maç 5 kat kısa, örnek 72 → 144   // 2026-12-17 (yasin: "Testi büyüt, birleştir"): 36 maçta bir maç fark eşiği aşıyordu (aynı kod başka tohumlarla geçti)
                 int[][] yet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
                 for (int t = 0; t < Kariyer.T.Length; t++)
                     for (int y = 0; y < 3; y++)
                     {
                         botYetenek = yet[y];
                         // 2026-12-17: kariyerin kendi biçimiyle (tur 7'lik, final 10'luk tie-break maçı; Kariyer.Bicim)
-                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); if (Oyna(5000 + t * 100 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f).kazanan == 0) w[t, y]++; }
+                        long ka = 0, kt = 0;
+                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + t * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
+                        ps[t, y] = 100.0 * ka / Math.Max(1, kt);
                         botYetenek = null; botSkor = null;
                     }
-                for (int t = 0; t < Kariyer.T.Length; t++) kiz += Kariyer.T[t].kisa + " " + w[t, 0] + "/" + w[t, 1] + "/" + w[t, 2] + "  ";
+                for (int t = 0; t < Kariyer.T.Length; t++) { kiz += Kariyer.T[t].kisa + " " + w[t, 0] + "/" + w[t, 1] + "/" + w[t, 2] + "  "; kps += Kariyer.T[t].kisa + " %" + ps[t, 0].ToString("0.0") + "/" + ps[t, 1].ToString("0.0") + "/" + ps[t, 2].ToString("0.0") + "  "; }
                 Console.WriteLine("     kariyer (kademe 1/3/5, " + KN + " maç): " + kiz);
-                bool azalir = w[0, 0] > w[3, 0] && w[0, 2] >= w[3, 2], ilkKazanilir = w[0, 0] >= KN / 2, sonZor = w[3, 0] <= KN / 2, sonUlasilir = w[3, 2] >= KN / 3;
-                Kontrol("Kariyer: turnuva güçlenir, yetenekle son turnuva da kazanılır", azalir && ilkKazanilir && sonZor && sonUlasilir, kiz);
+                Console.WriteLine("     kariyer sayı payı (kademe 1/3/5): " + kps);
+                // 2026-12-17 tie-break maçı: kısa maçta galibiyet sayısı gürültülü (7'lik tie-break ~12 sayı), rakip gücü sayı payında
+                // ölçülür: her kademede Kulüp'te Dünya'dan çok sayı alınır. Galibiyet eşikleri (ilk turnuva kazanılır, son zor ama ulaşılır) aynı.
+                bool azalir = ps[0, 0] > ps[3, 0] && ps[0, 1] > ps[3, 1] && ps[0, 2] > ps[3, 2], ilkKazanilir = w[0, 0] >= KN / 2, sonZor = w[3, 0] <= KN / 2, sonUlasilir = w[3, 2] >= KN / 3;
+                Kontrol("Kariyer: turnuva güçlenir, yetenekle son turnuva da kazanılır", azalir && ilkKazanilir && sonZor && sonUlasilir, kiz + "| sayı payı " + kps);
                 var K = new Kariyer(); var r1 = K.MacBitti(true); K.MacBitti(true); var r3 = K.MacBitti(true); var r4 = K.MacBitti(false); var K2 = new Kariyer();
                 bool akis = r1.ekTop == Kariyer.TurTop(0) && r3.kupaAldi && r3.sonrakiAcildi && K.turnuva == 1 && K.kupa == 1 && r4.elendi && K.tur == 0 && K2.Yukle(K.Kaydet()) && K2.acik == 1 && K2.turnuva == 1 && !K2.Sec(2) && K2.Sec(0) && K2.turnuva == 0;
                 // Kupa vitrini (2026-12-13): turnuva başına kupa kaydedilir; eski kayıt (yalnız toplam) toplamı bozmadan dağıtılır.
