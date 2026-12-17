@@ -61,6 +61,10 @@ namespace TennisSmash.Game
         // pencerede her şey küçülür ve gerçek telefona benzemez. Tur 1 verince 1 pt = 1 piksel olur, pencere boyu da telefonun
         // nokta boyu (iPhone SE 375x667, Pro Max 440x956) seçilir. Oyunda hep 0.
         internal static float PtZorla;
+        // GuvenliZorla (2026-12-17): yalnız ekran turu kullanır. Bulut oyuncusunda çentik ve ev çubuğu payı yok; tur gerçek iPhone
+        // güvenli alanını (ör. 393×852, üst 59, alt 34) bununla taklit eder. Genişliği 0 ise gerçek Screen.safeArea.
+        internal static Rect GuvenliZorla;
+        internal static Rect Guvenli { get { return GuvenliZorla.width > 0f ? GuvenliZorla : Screen.safeArea; } }
         internal static float Pt(float pt) { if (PtZorla > 0f) return pt * PtZorla; return pt * CihazPt(); }
         // Bir pt kaç piksel (2026-12-17): iOS'ta UIKit'in nokta boyundan (Yerel.PikselPt; Screen.dpi yeni iPhone'larda 326 dönüp
         // arayüzü üçte bir küçültüyordu, TenisYerel.mm notu). Başka yerde dpi; dpi yoksa ekran yüksekliği 852 pt sayılır.
@@ -157,7 +161,7 @@ namespace TennisSmash.Game
         // Güvenli alan: panel pikselde (ConstantPixelSize, ölçek 1) ve y aşağı; safeArea ekran pikselinde, y yukarı.
         void GuvenliAlan()
         {
-            var s = Screen.safeArea; if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH) return;
+            var s = Guvenli; if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH) return;
             sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
             kok.style.left = s.xMin; kok.style.right = Screen.width - s.xMax; kok.style.top = Screen.height - s.yMax; kok.style.bottom = s.yMin;
         }
