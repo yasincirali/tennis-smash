@@ -87,10 +87,10 @@ namespace TennisSmash.Game
         static float olcek = 1f;
         static void OlcekHesapla()
         {
-            float px = Hud.Pt(1f); float w = Screen.safeArea.width / Mathf.Max(.01f, px);
+            float px = Hud.Pt(1f); float w = Hud.Guvenli.width / Mathf.Max(.01f, px);
             olcek = Mathf.Clamp(w / OLCEK_GEN, 1f, OLCEK_MAX);
             // 2026-12-16: kısa ekranda (SE, 320×568) oyun adı tek satır ve küçük, dar ekranda tur adları kısa ("Çeyrek").
-            float h = Screen.safeArea.height / Mathf.Max(.01f, px);
+            float h = Hud.Guvenli.height / Mathf.Max(.01f, px);
             kisa = h / olcek < 720f; dar = w < 360f;
         }
         static bool kisa, dar;
@@ -352,7 +352,7 @@ namespace TennisSmash.Game
             // OYNA nefesi (2026-12-13, "menüler ilgi çekici ve modern olmalı"): tek birincil düğme 1,1 sn'de bir %3 büyüyüp küçülür,
             // göz nereye basacağını bilir. Hareketi azalt açıkken durur. Yalnız ölçek yazılır (değer tipi, ayırma yok).
             if (oynaEl != null) oynaEl.style.scale = new Scale(Vector3.one * (Kamera.HareketAzalt ? 1f : 1f + .03f * (.5f - .5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / 1.1f))));
-            var s = Screen.safeArea;
+            var s = Hud.Guvenli;
             if (s != sonGuvenli || Screen.width != sonW || Screen.height != sonH) { Kur(); }   // döndürme / boyut: baştan kur (Pt değişir)
         }
 
@@ -360,7 +360,7 @@ namespace TennisSmash.Game
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
         float belir = 1f; VisualElement govde, oynaEl;
-        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f;
+        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, ANA_GOZ = 1.05f;
         VisualElement armaEl;
         float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
         void BandOlc(VisualElement ust, VisualElement alt)
@@ -386,10 +386,25 @@ namespace TennisSmash.Game
             {
                 float yuk = (bandAlt - bandUst) / H; f = Mathf.Min(yuk * BAND_DOLU, dar ? .30f : .46f); c = (bandUst + bandAlt) * .5f / H + f * .02f;
                 x = dar ? BAND_SAG : .5f;
+                // Ana ekran (2026-12-17, yasin: "Önce oyuncuyu görünür yap"; ekran turu r71): bütün boy banda sığdırılınca gerçek
+                // telefonda (çentik ve ev çubuğu payıyla bant ~125 pt) oyuncu ya çok küçük kalıyor ya kartın arkasına düşüyordu.
+                // GPT tasarımındaki gibi belden yukarısı görünür: raket ucu bandın üstünde, bel kartın üst kenarında; bacaklar
+                // kartın arkasında kalır. ANA_BEL: raket ucundan belin biraz altına kadar boyun oranı (vitrin duruşu, ekran turu
+                // r71 Pro Max: uçtan şort beline .55). Oyuncu solda: ad sağ üstte.
+                if (!dar)
+                {
+                    // Üst pay .045 (ekran turu r78): raket başı boy ölçüsünün (KAM_BOY) üstüne taşıyor; .012'de Pro Max'te seviye hapının arkasına giriyordu.
+                    // .065 (ekran turu r89): aşağıdan bakışla raket başı daha yukarı düşüyor, .045'te Pro Max'te seviye hapına giriyordu.
+                    float ust = bandUst / H + .065f, alt = bandAlt / H;
+                    // 2026-12-17 (yasin: "Çok da küçük durmasın oranla biraz heybetli dursa"; ekran turu r81 SE ve 320'de oyuncu küçüktü):
+                    // ANA_BEL .62→.48, görünen kısım raket ucundan belin biraz üstüne kadar, oyuncu ~%30 büyük; kamera göz hizası
+                    // 1,5→ANA_GOZ m, hafif aşağıdan bakış oyuncuyu heybetli gösterir. x .36→.32: büyüyen dirsek sağ üstteki ada değmesin.
+                    f = Mathf.Clamp((alt - ust) / ANA_BEL, .12f, .80f); c = ust + f * .5f; x = ANA_X;
+                }
             }
             float tanX = tanY * Mathf.Max(.3f, root.Cam.aspect);
             float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
-            Vector3 hedef = p + new Vector3(.12f * uz, 1.5f, uz);
+            Vector3 hedef = p + new Vector3(.12f * uz, dar ? 1.5f : ANA_GOZ, uz);
             Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.AngleAxis(-Mathf.Atan((x - .5f) * 2f * tanX) * Mathf.Rad2Deg, Vector3.up)
                 * Quaternion.AngleAxis(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, Vector3.right);
             var t = root.Cam.transform;
@@ -407,7 +422,7 @@ namespace TennisSmash.Game
             OlcekHesapla();
             var r = doc.rootVisualElement; r.pickingMode = PickingMode.Ignore; r.Clear();
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.top = 0f; r.style.right = 0f; r.style.bottom = 0f;
-            var s = Screen.safeArea; sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
+            var s = Hud.Guvenli; sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
             // Dış katman dokunuşu yutar (maça gitmesin); güvenli alan dolgusu içeride.
             kok = new VisualElement(); kok.pickingMode = PickingMode.Position; kok.style.position = Position.Absolute;
             kok.style.left = 0f; kok.style.top = 0f; kok.style.right = 0f; kok.style.bottom = 0f;
@@ -420,7 +435,7 @@ namespace TennisSmash.Game
             r.Insert(0, Fon());
             var ustEl = UstBar(); kok.Add(ustEl); oynaEl = null; armaEl = null; bandUst = bandAlt = -1f;
             if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else AyarlarKur();
-            kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(armaEl ?? ustEl, govde);
+            kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(ustEl, govde);   // 2026-12-17: Ana'da da üst bardan (ad köşede, oyuncunun yanında)
         }
         // Fon (2026-12-13, ekran turu r42): menüde kortun beyaz çizgileri kartın iki yanından ekran kenarına uzanıyor, düz lacivert
         // üst ve turuncu kort bandı yarım kalmış bir sahne gibi görünüyordu. Tam ekran dikey geçiş: üstte hafif koyu (üst bar
@@ -487,8 +502,8 @@ namespace TennisSmash.Game
             var dis = Kutu(); dis.style.paddingBottom = Mathf.Max(Pt(6), altBosluk); dis.style.backgroundColor = SEKME_ZEMIN;
             dis.style.borderTopWidth = Pt(1); dis.style.borderTopColor = CERCEVE;
             // Kök güvenli alan dolgusu taşır; çubuk zemini ekran kenarına kadar uzansın (çentikli telefonda alt boşluk da koyu).
-            dis.style.marginLeft = -Screen.safeArea.xMin; dis.style.marginRight = -(Screen.width - Screen.safeArea.xMax);
-            var cb = Kutu(true); cb.style.paddingLeft = cb.style.paddingRight = Mathf.Max(Pt(4), Screen.safeArea.xMin); dis.Add(cb);
+            dis.style.marginLeft = -Hud.Guvenli.xMin; dis.style.marginRight = -(Screen.width - Hud.Guvenli.xMax);
+            var cb = Kutu(true); cb.style.paddingLeft = cb.style.paddingRight = Mathf.Max(Pt(4), Hud.Guvenli.xMin); dis.Add(cb);
             // 2026-12-12: dördüncü sekme Dükkan (günlük hediye + günün fırsatları). Hediye hazırsa simgenin yanında altın nokta;
             // aynı bilgi Dükkan'da yazıyla durur (yalnız renkle anlam yok).
             string[] ad = { "Oyna", "Oyuncum", "Dükkan", "Ayarlar" }, sm = { "simge_oyna", "simge_oyuncum", "simge_dukkan", "simge_ayarlar" }; Ekran[] ek = { Ekran.Ana, Ekran.Oyuncum, Ekran.Dukkan, Ekran.Ayarlar };
@@ -530,20 +545,21 @@ namespace TennisSmash.Game
             g.style.backgroundImage = new StyleBackground(UstGolgeDoku()); g.style.unityBackgroundScaleMode = ScaleMode.StretchToFill; return g;
         }
         // Oyun adı (2026-12-16, GPT tasarımı): "TENNIS / SMASH" iki satır, kalın dar yazı, koyu kontur ve gölge (görsel değil,
-        // yazı; Türkçe ve ölçek bozulmaz). Altında altın çizgi – top – altın çizgi süsü. Kısa ekranda tek satır, sahneye yer kalsın.
+        // yazı; Türkçe ve ölçek bozulmaz). Altında altın çizgi – top – altın çizgi süsü.
+        // 2026-12-17 (yasin: "Önce oyuncuyu görünür yap"; ekran turu r71): ortada duran ad, gerçek pt ölçüsüyle büyüyen maç kartıyla
+        // birlikte oyuncuya yer bırakmıyordu; oyuncu yalnız Pro Max'te kartın üstünde görünüyor, 390 pt'de kartın arkasında
+        // kalıyordu. GPT tasarımındaki gibi ad sahnenin bir köşesine geçti (sağ üst; raket oyuncunun sağ omzunda, ekranda solda
+        // durduğu için sol köşe raketle çakışırdı) ve biraz küçüldü. Oyuncu adın yanında, belden yukarısı kartın üstünde durur.
         VisualElement Arma()
         {
-            var a = Kutu(); a.style.alignItems = Align.Center; a.style.marginTop = Pt(kisa ? 6 : 12);
-            if (kisa) { var ad = Parlak("TENNIS SMASH", 36, KREM, 2.2f); ad.style.letterSpacing = Pt(1.5f); a.Add(ad); }
-            else
-            {
-                var u1 = Parlak("TENNIS", 46, KREM, 2.6f); u1.style.letterSpacing = Pt(2f); a.Add(u1);
-                var u2 = Parlak("SMASH", 54, KREM, 2.8f); u2.style.letterSpacing = Pt(2f); u2.style.marginTop = Pt(-14); a.Add(u2);
-            }
-            var sus = Kutu(true); sus.style.marginTop = Pt(kisa ? 2 : -2);
-            var c1 = Kutu(); c1.style.width = Pt(40); c1.style.height = Pt(2); c1.style.backgroundColor = ALTIN_P; sus.Add(c1);
-            var tp = TopSimge(14); tp.style.marginLeft = tp.style.marginRight = Pt(8); sus.Add(tp);
-            var c2 = Kutu(); c2.style.width = Pt(40); c2.style.height = Pt(2); c2.style.backgroundColor = ALTIN_P; sus.Add(c2);
+            var a = Kutu(); a.style.alignItems = Align.FlexEnd; a.style.alignSelf = Align.FlexEnd;
+            a.style.marginTop = Pt(kisa ? 4 : 10); a.style.marginRight = Pt(18);
+            var u1 = Parlak("TENNIS", kisa ? 30 : 38, KREM, 2.2f); u1.style.letterSpacing = Pt(1.5f); a.Add(u1);
+            var u2 = Parlak("SMASH", kisa ? 35 : 44, KREM, 2.4f); u2.style.letterSpacing = Pt(1.5f); u2.style.marginTop = Pt(kisa ? -10 : -12); a.Add(u2);
+            var sus = Kutu(true); sus.style.marginTop = Pt(-2);
+            var c1 = Kutu(); c1.style.width = Pt(28); c1.style.height = Pt(2); c1.style.backgroundColor = ALTIN_P; sus.Add(c1);
+            var tp = TopSimge(12); tp.style.marginLeft = tp.style.marginRight = Pt(6); sus.Add(tp);
+            var c2 = Kutu(); c2.style.width = Pt(28); c2.style.height = Pt(2); c2.style.backgroundColor = ALTIN_P; sus.Add(c2);
             a.Add(sus); return a;
         }
         VisualElement Madalyon(string yazi, Color zemin, Color yaziRenk, float cap, bool halka)
@@ -563,7 +579,7 @@ namespace TennisSmash.Game
         void AnaKur()
         {
             // Arka gölge kökün altında, güvenli alanın da üstünü örter (Kur'da kökten önce eklenir: bkz. UstGolge çağrısı).
-            var arma = Arma(); kok.Add(arma); armaEl = arma;   // sahne bandı Ana ekranda oyun adının altından başlar (BandOlc)
+            var arma = Arma(); kok.Add(arma); armaEl = arma;   // ad sahnenin sağ üst köşesinde; sahne bandı üst bardan başlar (BandOlc)
             var bos = Kutu(); bos.style.flexGrow = 1; kok.Add(bos);
             // 2026-12-16 (GPT tasarımı): maç kartı krem davetiyeden koyu yeşil panele döndü; üstte ince altın çizgi, alttaki sekme
             // çubuğuyla birleşik. Akış aynı: turnuva ve kort, SEN – VS – rakip, tur yolu, kazançlar, Turnuvalar + OYNA.
@@ -575,8 +591,16 @@ namespace TennisSmash.Game
             var ust = Kutu(true); ust.style.justifyContent = Justify.Center;
             var df = Simge("simge_defne", 24, ALTIN_P); df.style.marginRight = Pt(8); ust.Add(df);
             var tbas = Parlak(turnuva.Length > 0 ? turnuva : "Sıradaki maç", Y_BASLIK3, KREM, 0f); tbas.style.flexShrink = 1; ust.Add(tbas);
+            // Kısa ekranda (2026-12-17, yasin: oyuncu "heybetli dursun"; gerçek iPhone 16 da güvenli alanla kısa sayılır) kort
+            // başlığın yanında küçük yazı: bir satır kazanılır, oyuncunun bandı büyür. Dar (320) ekranda kort yazılmaz.
+            if (kisa && zemin.Length > 0 && !dar)
+            {
+                var ks = Simge("simge_konum", 14, SOLUK); ks.style.marginLeft = Pt(10); ks.style.marginRight = Pt(3); ust.Add(ks);
+                var zy = Yazi(zemin, Y_YARDIM, SOLUK); zy.style.whiteSpace = WhiteSpace.NoWrap; ust.Add(zy);
+            }
+            ust.style.alignItems = Align.Center;
             alt.Add(ust);
-            if (zemin.Length > 0)
+            if (zemin.Length > 0 && !kisa)
             {
                 var zr = Kutu(true); zr.style.justifyContent = Justify.Center; zr.style.marginTop = Pt(2);
                 var ks = Simge("simge_konum", 14, SOLUK); ks.style.marginRight = Pt(4); zr.Add(ks); zr.Add(Yazi(zemin + " kort", Y_YARDIM, SOLUK)); alt.Add(zr);
@@ -633,16 +657,18 @@ namespace TennisSmash.Game
             sat2.Add(oy); alt.Add(sat2); oynaEl = oy;
             kok.Add(alt); govde = alt;
         }
-        // Kazanç kutusu: simge + ad + miktar (top). Anlamı yazı taşır.
+        // Kazanç kutusu: üstte simge + miktar (top), altında ad. Anlamı yazı taşır.
+        // 2026-12-17 (yasin telefonda, ekran turu r69'da da görünüyordu): simge, ad ve miktar yan yanaydı; dar kutuda ad harf
+        // ortasından bölünüyordu ("galibiyet / i"). Ad artık kutunun tüm genişliğini kullanır, yalnız sözcük arasından kırılır.
         VisualElement Kazanc(string simge, string ad, string miktar)
         {
-            var r = KartKutu(12); r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.flexGrow = 1; r.style.flexBasis = 0; Dolgu(r, 6, 7);
+            var r = KartKutu(12); r.style.flexDirection = FlexDirection.Column; r.style.flexGrow = 1; r.style.flexBasis = 0; Dolgu(r, 7, 9);
             r.style.marginLeft = r.style.marginRight = Pt(3);
-            if (simge == "top") r.Add(TopSimge(22)); else { var s = Simge(simge, 22, ALTIN_P); s.style.marginRight = Pt(6); r.Add(s); }
-            var k = Kutu(); k.style.flexShrink = 1; k.style.flexGrow = 1; k.style.flexBasis = 0;
-            var a = Yazi(ad, Y_DIP, SOLUK); k.Add(a);
-            var m = Yazi(miktar, Y_GOVDE, KREM, true); m.style.whiteSpace = WhiteSpace.NoWrap; k.Add(m);
-            r.Add(k); return r;
+            var ust = Kutu(true);
+            if (simge == "top") ust.Add(TopSimge(22)); else { var s = Simge(simge, 22, ALTIN_P); s.style.marginRight = Pt(6); ust.Add(s); }
+            var m = Yazi(miktar, Y_GOVDE, KREM, true); m.style.whiteSpace = WhiteSpace.NoWrap; ust.Add(m); r.Add(ust);
+            var a = Yazi(ad, Y_DIP, SOLUK); a.style.marginTop = Pt(3); a.style.whiteSpace = WhiteSpace.Normal; r.Add(a);
+            return r;
         }
 
         // ---------- oyuncum ----------
@@ -1195,6 +1221,11 @@ namespace TennisSmash.Game
             var kutular = Kutu(true); kutular.style.marginTop = Pt(8);
             kutular.Add(Sayac("top", I.mac, "Maç")); var ara = Kutu(); ara.style.width = Pt(8); kutular.Add(ara); kutular.Add(Sayac("simge_kupa", I.galibiyet, "Galibiyet"));
             ik.Add(kutular); gv.Add(ik);
+            // Ekran ölçüsü (2026-12-17): menünün telefonda kaç pt'ye çizildiği. Boyut şikâyetinde ilk bakılacak satır; iPhone'un
+            // gerçek nokta boyuyla (ör. 402 × 874 pt, 3x) aynı olmalı. Farklıysa pt dönüşümü yanlış demektir (Hud.CihazPt).
+            float pk = Hud.Pt(1f);
+            var ol = Yazi("Ekran " + Mathf.RoundToInt(Screen.width / pk) + " × " + Mathf.RoundToInt(Screen.height / pk) + " pt · " + pk.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x", Y_DIP, SOLUK);
+            ol.style.alignSelf = Align.Center; ol.style.marginBottom = Pt(4); gv.Add(ol);
             kok.Add(gv);
         }
         static void AyarSatir(VisualElement kap, string simge, string ad, string aciklama, VisualElement denetim, bool cizgi)

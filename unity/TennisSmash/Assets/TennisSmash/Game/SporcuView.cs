@@ -55,6 +55,15 @@ namespace TennisSmash.Game
         readonly AnimationState[] acik = new AnimationState[24]; int acikN;
         float faz, ayakW, px, py, hazirT; Vector2 sv; bool ilk = true, bacakKatmani; AnimationState hazirSt;
 
+        // Vitrin duruşu (2026-12-17, yasin: "Karakterin duruşu çok garip oyna sayfasında daha özgüvenli ve cool bir pozda dursun").
+        // Menüde maç saati durur, oyuncu servisçi olduğu için bekliyor dalı serve_setup döngüsünü (yan dönük, top sektirme
+        // hazırlığı) oynatıyordu. Menü sahnesi açıkken (GameRoot.MenuSahnesi) benim oyuncum "vitrin" klibinde durur: dik, raket
+        // sağ omuzda, sol el belde, ağırlık sağ bacakta (tool/karakter/tenis_pozlar.py VT). Klip 8 pozluk nefes döngüsü (0,8 sn);
+        // VITRIN_HIZ ile ~3 sn'ye yayılır. Baş takibi ve sayı tepkisi bu sırada kapalı: bakış klipten, kameraya. Eski FBX'te
+        // klip yoksa eski davranış sürer.
+        public bool Vitrin;
+        const float VITRIN_HIZ = .27f;
+
         public static bool Var() { return Resources.Load<GameObject>("karakter/atlet") != null; }
 
         public static SporcuView Build(GameObject g, int taraf, Color forma, Color sort, Color vurgu)
@@ -344,7 +353,12 @@ namespace TennisSmash.Game
             if (dt > 0f) { zaman += dt; if (zaman > 1000f) zaman -= 1000f; }
             AnimationState st = null; float t = 0f; bool hazirlik = false;
 
-            if (bekliyor)
+            bool vitrin = Vitrin && taraf == 0 && durum.ContainsKey("vitrin");
+            if (vitrin)
+            {   // menü: vitrin duruşu (yukarıdaki not), ayak işi ve vuruş dalları atlanır
+                st = durum["vitrin"]; t = (zaman * VITRIN_HIZ) % Mathf.Max(.1f, st.length);
+            }
+            else if (bekliyor)
             {   // servis bekleyişi: hazırken kupa pozu (serve_flat'in bekleme karesi), değilken servis duruşu döngüsü
                 bool trofi = M.ServisHazir && (taraf == 0 || M.servisT < .6f);
                 if (trofi && durum.TryGetValue("serve_flat", out st)) t = klip["serve_flat"].hold * POZ_SN;
@@ -401,8 +415,7 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
-            Yumruk();
-            BasTakip(M, a, dtGercek);
+            if (!vitrin) { Yumruk(); BasTakip(M, a, dtGercek); }
         }
 
         // Baş topu izler (2026-12-13, yasin: "oynanış hareketler vuruşlar animasyonlar tenis ... uygun olmalı"): klipler başı

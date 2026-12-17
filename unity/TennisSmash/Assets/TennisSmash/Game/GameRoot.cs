@@ -177,6 +177,7 @@ namespace TennisSmash.Game
             if (menuKort != null) menuKort.gameObject.SetActive(ayri);
             kort.gameObject.SetActive(!ayri);
             if (menuSahne) Kulup(); else Hava();
+            if (ben != null) ben.Vitrin = menuSahne;   // 2026-12-17: menüde servis hazırlığı değil, özgüvenli vitrin duruşu
         }
         // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif
         // yeşil (gölgeler çimle aynı tonda kalır). Zemin parlaklığı diğer kortların bandında: N·L ≈ .62 × 1,0 ≈ toprak .70, çim .64.
@@ -231,7 +232,7 @@ namespace TennisSmash.Game
             // Üst bant: skor tablosu uzak arka çizginin üstüne binmesin. 2026-12-13: tablo iki satıra indi (servis satırı ve rozetler
             // sağ sütuna, Hud.UST_PT), bant 118 → 88 pt; kort o kadar yukarı uzanır. Alt bant (Hud.ALT_PT): Güç çubuğu; arka çizginin
             // 3 m gerisindeki oyuncum onun üstünde kalır (Kadraj.GERI_ALT).
-            float pt = Screen.dpi > 1f ? Screen.dpi / 163f : H / 852f, ustBos = 2f * Mathf.Min(Hud.UST_PT * pt, H * .2f) / H, altBos = 2f * Mathf.Min(Hud.ALT_PT * pt, H * .15f) / H;
+            float pt = Hud.CihazPt(), ustBos = 2f * Mathf.Min(Hud.UST_PT * pt, H * .2f) / H, altBos = 2f * Mathf.Min(Hud.ALT_PT * pt, H * .15f) / H;
             float sl = 2f * s.xMin / W - 1f, sg = 2f * s.xMax / W - 1f, al = 2f * s.yMin / H - 1f, us = 2f * s.yMax / H - 1f;
             // 2026-12-15: sabit geniş kamera (Kamera.Sabit) yönetmen payı almaz, kortun yanlarına Kamera.SABIT_YAN m pay alır.
             bool sb = Kamera.Sabit; float yp = sb ? Kamera.AciYanPay : 0f;   // 2026-12-17: yan pay seçili açıdan (Geniş = SABIT_YAN)

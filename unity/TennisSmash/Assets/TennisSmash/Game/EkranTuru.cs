@@ -78,6 +78,13 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.5f); yield return Cek("49c_kariyer_se");
             Screen.SetResolution(440, 956, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40c_ana_promax");
             rap.AppendLine("menu_olcek promax " + Menu.Olcek.ToString("0.000"));
+            // 2026-12-17 (yasin: oyuncu "heybetli dursun"): bulut oyuncusunda çentik ve ev çubuğu payı yok, gerçek telefonda sahne
+            // bandı daha kısa. Bu iki kare gerçek güvenli alanla çekilir: iPhone 16 (393×852, üst 59, alt 34) ve 16 Pro Max (440×956, üst 62, alt 34).
+            Screen.SetResolution(393, 852, false); Hud.GuvenliZorla = new Rect(0f, 34f, 393f, 852f - 59f - 34f); yield return Bekle(1f);
+            root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40e_ana_iphone16");
+            Screen.SetResolution(440, 956, false); Hud.GuvenliZorla = new Rect(0f, 34f, 440f, 956f - 62f - 34f); yield return Bekle(1f);
+            root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40f_ana_promax_cerceve");
+            Hud.GuvenliZorla = default(Rect); yield return Bekle(.5f);
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47f_dukkan_promax");
             Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f);
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.0f); yield return Cek("41_oyuncum_gorunum");

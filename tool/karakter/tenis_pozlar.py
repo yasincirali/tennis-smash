@@ -68,7 +68,9 @@ F_DROP = D(F_BACK, root=(0.05, 0.0, 0.375), twist=58, pelvis=15, wrR=(0.31, -0.1
 F_HIT = bukuk(D(TR, root=(0.03, 0.04, 0.405), lean=(0.02, 0.06, 0), twist=-12, pelvis=-25, wrR=(0.29, 0.28, 0.54), elR=(1, 0.1, -0.5), rk=(0.82, 0.50, 0.18),
                 rkFace=(-0.5, 0.86, 0), burgu=1., wrL=(-0.17, 0.08, 0.58), elL=(-1, -0.5, -0.2), anR=(0.20, -0.04, 0.05), ftR=(0.4, 0.9, 0), knR=(0.3, 1, 0), fpR=-14,
                 anL=(-0.13, 0.05, 0.05), look=(0.55, 0.8, -0.25)), 158)
-F_FOL = D(TR, root=(0.0, 0.06, 0.41), lean=(-0.01, 0.07, 0), twist=-68, pelvis=-45, wrR=(-0.15, 0.17, 0.79), elR=(0.3, 1, 0.1), rk=(-0.55, -0.55, 0.62),
+# 2026-12-17 (yasin: "Raket içinden geçmemeli fizik buna göre yapılmalı"): fh_open'ın 8. karesinde (temas → bitiriş arası)
+# raket saçın içinden geçiyordu (ICTEN_KLIP=1 ölçümü). Bitirişte bilek 7 cm aşağıda (z .79 → .72); raket başın önünden ≥6 cm geçer.
+F_FOL = D(TR, root=(0.0, 0.06, 0.41), lean=(-0.01, 0.07, 0), twist=-68, pelvis=-45, wrR=(-0.15, 0.17, 0.72), elR=(0.3, 1, 0.1), rk=(-0.55, -0.55, 0.62),
           rkFace=(-0.6, 0.6, 0.5), burgu=1., wrL=(-0.17, 0.12, 0.70), elL=(-1, -0.2, -0.4), anR=(0.17, 0.10, 0.05), ftR=(-0.2, 1, 0), fpR=-22,
           anL=(-0.13, 0.05, 0.05), look=(0.1, 1, 0))
 FH = lambda k: k / 11
@@ -115,13 +117,15 @@ bh2_drive = sample(_iki_el([(0, TR), (BH(1), B_UNIT), (BH(3), B_BACK), (BH(5), B
 
 # ================= TEK ELLİ BACKHAND SLICE: raket omuz hizasında açılır, aşağı-ileri keser; sol kol geriye açılıp dengeler =================
 # Sol ayağın geri açılışı burada kalır (2026-12-10): slice'ta TR → SL_BACK arası iki kare, adım yerden kalkarak atılır.
-SL_BACK = _sol_el(D(B_BACK, anL=(-0.20, -0.03, 0.05), root=(-0.04, 0.02, 0.40), twist=-82, pelvis=-40, wrR=(-0.17, -0.02, 0.80), elR=(0.3, 1, 0.1), rk=(-0.30, -0.50, 0.81), look=(0.3, 1, 0)), .17)
+# 2026-12-17 (yasin: "Raket içinden geçmemeli ..."): slice geri çekişinde raket sol omzun ve gövdenin içinden geçiyordu (1-3.
+# kareler, bh_stretch 2. kare). Bilek 7 cm dışa, 12 cm öne: raket omzun önünde açılır, en dar boşluk ≥3 cm (12 denemelik tarama).
+SL_BACK = _sol_el(D(B_BACK, anL=(-0.20, -0.03, 0.05), root=(-0.04, 0.02, 0.40), twist=-82, pelvis=-40, wrR=(-0.24, 0.10, 0.80), elR=(0.3, 1, 0.1), rk=(-0.30, -0.50, 0.81), look=(0.3, 1, 0)), .17)
 SL_HIT = bukuk(D(B_BACK, root=(-0.03, 0.08, 0.395), lean=(-0.01, 0.07, 0), twist=-58, pelvis=-30, wrR=(-0.15, 0.37, 0.55), elR=(0.3, 0.8, -0.5), rk=(-0.88, 0.40, 0.10),
                  rkFace=(0.36, 0.82, 0.44), wrL=(-0.12, -0.30, 0.60), elL=(-1, -0.6, -0.3), fpL=-10, look=(-0.5, 0.85, -0.2)), 160)
 SL_FOL = D(SL_HIT, root=(-0.02, 0.10, 0.40), twist=-48, wrR=(-0.02, 0.46, 0.58), rk=(-0.35, 0.88, 0.32), rkFace=(0.3, 0.3, 0.9), wrL=(-0.18, -0.36, 0.66), fpL=-20, look=(-0.2, 1, -0.1))
 bh1_slice = sample([(0, TR), (2 / 9, SL_BACK), (5 / 9, SL_HIT), (7 / 9, SL_FOL), (1, TR)], 10, hit=2, hold=1)
 # backhand uzanması: tek el, sola geniş adım (sağ ayak çapraz öne), alçak
-BX_BACK = _sol_el(D(SL_BACK, root=(-0.10, 0.02, 0.385), anR=(-0.06, 0.20, 0.05), wrR=(-0.22, 0.02, 0.70)), .17)
+BX_BACK = _sol_el(D(SL_BACK, root=(-0.10, 0.02, 0.385), anR=(-0.06, 0.20, 0.05), wrR=(-0.29, 0.14, 0.70)), .17)
 BX_HIT = bukuk(D(SL_HIT, root=(-0.20, 0.06, 0.33), lean=(-0.07, 0.06, -0.02), twist=-70, wrR=(-0.48, 0.26, 0.46), rk=(-0.92, 0.36, 0.05), rkFace=(0.33, 0.85, 0.42),
                  anR=(-0.30, 0.22, 0.05), ftR=(-0.75, 0.65, 0), knR=(-0.7, 0.7, 0), anL=(-0.10, -0.08, 0.05), fpL=-22, wrL=(0.02, -0.26, 0.56), look=(-0.8, 0.6, -0.25)), 168)
 BX_FOL = D(BX_HIT, root=(-0.18, 0.07, 0.35), wrR=(-0.36, 0.40, 0.56), rk=(-0.50, 0.80, 0.33))
@@ -199,17 +203,35 @@ def _kros(sgn):
 kros_r = _kros(1); kros_l = _kros(-1)
 step_fwd = dongu(8, (0, 1), .62, .55, .5, .05, {'R': (0.11, 0.0), 'L': (-0.11, 0.02)}, D(TR, root=(0, 0.02, .41), lean=(0, 0.11, 0)), root=.41, bob=.012, tw=6, pel=5)
 
+# ---- menü duruşu (2026-12-17, yasin: "Karakterin duruşu çok garip oyna sayfasında daha özgüvenli ve cool bir pozda dursun") ----
+# Menüde maç saati durur ve oyuncu servisçi olduğu için serve_setup (yan dönük, top sektirme hazırlığı) döngüsü oynuyordu.
+# Vitrin duruşu: dik gövde, göğüs açık, ağırlık sağ bacakta (leğen o yana kayık, sol diz gevşek, sol ayak dışa açık),
+# raket sağ omza yaslı (el omzun önünde, kafa omzun arkasında), sol el belde (dirsek dışa), baş hafif yukarı ve kameraya.
+# Leğen ve göğüs ters yöne hafif döner (kontrapost): tek uzuv pozu değil, bütün beden duruşa katılır. Nefes: göğüs ve
+# omuzlar 4 mm kalkar, kök 3 mm iner; SporcuView döngüyü yavaş oynatır (~3 sn).
+VT = D(TR, root=(0.03, 0.0, 0.458), lean=(-0.012, -0.012, 0), twist=-8, pelvis=10, head=(0, 0, 0), look=(0.12, 1, 0.08),
+       anR=(0.10, -0.01, 0.05), knR=(0, 1, 0), ftR=(0.25, 0.97, 0), fpR=0,
+       anL=(-0.12, 0.10, 0.05), knL=(-0.25, 1, 0), ftL=(-0.45, 0.89, 0), fpL=0,
+       wrR=(0.18, 0.15, 0.655), elR=(0.55, 0.35, -1), rk=(0.28, -0.78, 0.75), rkFace=(0.9, 0.3, 0.3), burgu=0.,
+       wrL=(-0.165, -0.015, 0.50), elL=(-1, -0.65, 0.15))
+# 2026-12-17 (yasin: "Raket içinden geçmemeli fizik buna göre yapılmalı"): ilk sürümde raket boğazı forma ve omzun içinden
+# geçiyordu (ICTEN=1 ölçümü: 20 kesişen üçgen). El 7 cm öne, raket daha dik (rk z .56 → .75): sap omzun üstünde, ~1 cm boşlukla
+# yaslanır; 36 denemelik taramada kesişmeyen ve omza en yakın duran seçildi.
+VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.18, 0.148, 0.659), wrL=(-0.167, -0.015, 0.502), look=(0.12, 1, 0.1))
+vitrin = sample([(0, VT), (0.5, VT_NEFES), (1, VT)], 8, loop=True)
+
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
                    fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,
                    fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat,
                    serve_kick=serve_kick,   # 2026-12-09 ikinci tur
-                   kros_r=kros_r, kros_l=kros_l, step_fwd=step_fwd)   # 2026-12-10 ayak işi turu
-TENIS_LOOP = {'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup', 'kros_r', 'kros_l', 'step_fwd'}
+                   kros_r=kros_r, kros_l=kros_l, step_fwd=step_fwd,   # 2026-12-10 ayak işi turu
+                   vitrin=vitrin)   # 2026-12-17 menü duruşu
+TENIS_LOOP = {'vitrin', 'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup', 'kros_r', 'kros_l', 'step_fwd'}
 # Adım boyu ölçülen ayak işi döngüleri (tenis.py → atlet_clips.json "adim"; SporcuView evreyi yol / adim ile sürer).
 TENIS_ADIM = ('shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'kros_r', 'kros_l', 'step_fwd')
 # Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
 TENIS_KEYS = dict(hazir=[TR, TR_BEKLE, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
                   bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
                   vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL], sk=[SK_KUPA, SK_DUS, SK_HIT, SK_INIS],
-                  kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]])
+                  kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]], vt=[VT, VT_NEFES], sv0=[SV_SET])

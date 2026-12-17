@@ -1,7 +1,7 @@
 // Graybox skor HUD'u: UI Toolkit, tamamen koddan (UXML/USS yok). PanelSettings Birdie UiKok.Panel() yoluyla:
 // Resources/ui/PanelSettings (Editor'de DemoKurulum üretir; UIE shader başvurusunu serileştirir) yoksa CreateInstance.
 // Neden UI Toolkit (2026-12-08): kalıcı arayüz de UI Toolkit olacak (Birdie ile aynı); IMGUI geçici bile olsa sonra atılacak iş.
-// Okunurluk (HIG): yazı ≥ 17 pt; pt iOS noktası = 1/163 inç (UIKit), piksel = pt · Screen.dpi / 163. dpi okunamazsa (masaüstü,
+// Okunurluk (HIG): yazı ≥ 17 pt; pt iOS noktası (UIKit); iOS'ta piksel/pt UIKit'ten (CihazPt, 2026-12-17), başka yerde pt · Screen.dpi / 163. dpi okunamazsa (masaüstü,
 // bazı Android) ekran yüksekliği 852 pt sayılır (iPhone 15). Kontrast: beyaz yazı, %72 opak koyu zemin üstünde; en parlak
 // kort pikselinin (beyaz) üstünde bile zemin ≈ #525458 → ~7,5:1 (≥ 4,5:1). Servis işareti şekil (top noktası; 2026-12-13'ten beri "Servis: Sen"
 // satırı yok, ikinci serviste "2. servis" hapı), renk tek başına anlam taşımaz. Her şey Screen.safeArea içinde.
@@ -61,7 +61,19 @@ namespace TennisSmash.Game
         // pencerede her şey küçülür ve gerçek telefona benzemez. Tur 1 verince 1 pt = 1 piksel olur, pencere boyu da telefonun
         // nokta boyu (iPhone SE 375x667, Pro Max 440x956) seçilir. Oyunda hep 0.
         internal static float PtZorla;
-        internal static float Pt(float pt) { if (PtZorla > 0f) return pt * PtZorla; float d = Screen.dpi; return d > 1f ? pt * d / 163f : pt * Screen.height / 852f; }
+        // GuvenliZorla (2026-12-17): yalnız ekran turu kullanır. Bulut oyuncusunda çentik ve ev çubuğu payı yok; tur gerçek iPhone
+        // güvenli alanını (ör. 393×852, üst 59, alt 34) bununla taklit eder. Genişliği 0 ise gerçek Screen.safeArea.
+        internal static Rect GuvenliZorla;
+        internal static Rect Guvenli { get { return GuvenliZorla.width > 0f ? GuvenliZorla : Screen.safeArea; } }
+        internal static float Pt(float pt) { if (PtZorla > 0f) return pt * PtZorla; return pt * CihazPt(); }
+        // Bir pt kaç piksel (2026-12-17): iOS'ta UIKit'in nokta boyundan (Yerel.PikselPt; Screen.dpi yeni iPhone'larda 326 dönüp
+        // arayüzü üçte bir küçültüyordu, TenisYerel.mm notu). Başka yerde dpi; dpi yoksa ekran yüksekliği 852 pt sayılır.
+        // Girdi ve kadraj da bunu kullanır: dokunma ve çizim aynı pt'de kalsın.
+        internal static float CihazPt()
+        {
+            float k = Yerel.PikselPt(); if (k > 0f) return k;
+            float d = Screen.dpi; return d > 1f ? d / 163f : Screen.height / 852f;
+        }
 
         static Label Yazi(float pt, FontStyle fs = FontStyle.Normal)
         {
@@ -149,7 +161,7 @@ namespace TennisSmash.Game
         // Güvenli alan: panel pikselde (ConstantPixelSize, ölçek 1) ve y aşağı; safeArea ekran pikselinde, y yukarı.
         void GuvenliAlan()
         {
-            var s = Screen.safeArea; if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH) return;
+            var s = Guvenli; if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH) return;
             sonGuvenli = s; sonW = Screen.width; sonH = Screen.height;
             kok.style.left = s.xMin; kok.style.right = Screen.width - s.xMax; kok.style.top = Screen.height - s.yMax; kok.style.bottom = s.yMin;
         }
