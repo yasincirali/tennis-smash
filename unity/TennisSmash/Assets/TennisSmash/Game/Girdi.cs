@@ -85,14 +85,14 @@ namespace TennisSmash.Game
                     float sure = Mathf.Max(1f, now - t0);
                     if ((far >= ERKEN_YOL && sp >= ERKEN_HIZ && sp < tepe * ERKEN_DUSUS) || (far >= ERKEN_UZUN && tepe >= ERKEN_HIZ))
                     {
-                        Son = new SwipeInput { dx = dx, dy = dy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, tap = false };
+                        Son = new SwipeInput { dx = dx, dy = dy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, egri = Egri(q), tap = false };
                         Birakti = true; atildi = true;
                     }
                     else
                     {   // önizleme: kalkış şimdi olsa (durup bırakma yönü ve hız kalkıştaki gibi)
                         float cx = dx, cy = dy; if (Mathf.Sqrt(cx * cx + cy * cy) < DURMA_YOL && far >= TAP_YOL) { cx = q.x - p0.x; cy = q.y - p0.y; }
                         bool tap = far < TAP_YOL || (sure <= TAP_MS && far < TAP_YOL_HIZLI);
-                        Canli = new SwipeInput { dx = cx, dy = cy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, bekle = Bekle(q, now), tap = tap };
+                        Canli = new SwipeInput { dx = cx, dy = cy, speed = Mathf.Max(tepe, ORT_HIZ_K * far / Mathf.Max(16f, sure)), dist = far, ms = sure, bekle = Bekle(q, now), egri = Egri(q), tap = tap };
                         CanliVar = true;
                     }
                 }
@@ -106,7 +106,7 @@ namespace TennisSmash.Game
                 else Yon(ref dx, ref dy, q);
                 sp = Mathf.Max(sp, ORT_HIZ_K * far / Mathf.Max(16f, sure));
                 bool tap = far < TAP_YOL || (sure <= TAP_MS && far < TAP_YOL_HIZLI);
-                Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, ms = sure, bekle = Bekle(q, now), tap = tap };
+                Son = new SwipeInput { dx = dx, dy = dy, speed = sp, dist = far, ms = sure, bekle = Bekle(q, now), egri = Egri(q), tap = tap };
                 Birakti = true;
             }
         }
@@ -132,6 +132,15 @@ namespace TennisSmash.Game
             float ux = .5f * dx / pl + .5f * t.x / tl, uy = .5f * dy / pl + .5f * t.y / tl, ul = Mathf.Sqrt(ux * ux + uy * uy);
             if (ul < 1e-3f) return;
             dx = ux / ul * pl; dy = uy / ul * pl;
+        }
+
+        // Kaydırmanın yayı (2026-12-17, falso; kurallar Core/VurusTablo.cs FALSO): basış → şimdiki nokta kirişine göre en uzak
+        // örneğin ekran-x payı / kiriş boyu. PtPos y aşağı; + ekranda sağa bombe. Halka dolduysa en eski örnekler düşer (64 örnek ~1 sn).
+        float Egri(Vector2 q)
+        {
+            float en = 0f;
+            for (int k = 0; k < say; k++) { var p = iz[(bas + k) % N]; float e = VurusTablo.EgriNokta(p0.x, p0.y, q.x, q.y, p.x, p.y); if (Mathf.Abs(e) > Mathf.Abs(en)) en = e; }
+            return en;
         }
 
         void Ekle(Vector2 q, float ms)

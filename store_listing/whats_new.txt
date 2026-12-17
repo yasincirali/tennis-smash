@@ -1,3 +1,12 @@
+Bu sürümde rallide falso var ve kavisli vuruşların yolu daha iyi görünüyor.
+
+Neye bakılır:
+- Topspin ya da slice kaydırırken parmağını düz değil, hafif bir yay çizerek kaydır. Yay sağa bombeliyse top havada sağa, sola bombeliyse sola kıvrılır ve yine nişanladığın şeride düşer. Yay ne kadar belirginse kıvrım o kadar büyük; hafif, doğal bir başparmak yayı falso vermez. Vuruşun adı "Falsolu topspin" ya da "Falsolu slice" olur.
+- Falsolu top sektikten sonra biraz yana kaçar. Rakip falso atmıyor.
+- Topspin, slice ve lobda topun arkasındaki iz yaklaşık iki kat uzun ve biraz daha parlak, böylece topun yükselip düşüşü ve yana kıvrılışı iz üstünde görünür. Sert vuruş, drop ve vole izi eskisi gibi.
+- Topun gölgesi daha koyu ve top yükseldikçe daha az büyüyor; topun yerden ne kadar yüksekte olduğu daha kolay okunmalı.
+- Falso istemeden çıkıyor mu, yay vermek kolay mı, iz fazla mı uzun, yaz.
+
 Bu sürümde sayı ile servis arası canlandı: seyirci ve skor bandı geldi.
 
 Neye bakılır:
