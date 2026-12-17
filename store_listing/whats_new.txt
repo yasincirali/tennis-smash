@@ -1,3 +1,12 @@
+Bu sürümde menüdeki düğmeler ve seçiciler tek bir düzene getirildi.
+
+Neye bakılır:
+- Ayarlar'da Hareketi azalt ve Kamera açısı aynı biçimde: adı ve kısa açıklaması üstte, seçici altında tam genişlikte. Hareketi azalt başlığı artık iki satıra bölünmüyor.
+- Ayarlar küçük ekranda kayıyor; satırlar üst üste binmiyor, İstatistikler kartı kesilmiyor. Vuruş rehberi Aç ve Koç ipuçları Sıfırla düğmeleri aynı renkte ve aynı genişlikte.
+- Duraklat ekranında Hareketi azalt ve Kamera açısı kartları aynı biçimde.
+- Oyuncum'daki Forma, Şort, Raket, Ayakkabı, Bant düğmeleri yazıya göre genişliyor; Ayakkabı çerçevesine yapışmıyor.
+- Oyna ekranındaki üç kazanç kutusu aynı boyda, rakamlar aynı hizada.
+
 Bu sürümde maç kamerası varsayılan olarak Yayın açısıyla açılıyor.
 
 Neye bakılır:
