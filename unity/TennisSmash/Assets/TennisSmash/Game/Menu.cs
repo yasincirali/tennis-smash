@@ -345,7 +345,7 @@ namespace TennisSmash.Game
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
         float belir = 1f; VisualElement govde, oynaEl;
-        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f;
+        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .62f, ANA_X = .36f;
         VisualElement armaEl;
         float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
         void BandOlc(VisualElement ust, VisualElement alt)
@@ -371,6 +371,16 @@ namespace TennisSmash.Game
             {
                 float yuk = (bandAlt - bandUst) / H; f = Mathf.Min(yuk * BAND_DOLU, dar ? .30f : .46f); c = (bandUst + bandAlt) * .5f / H + f * .02f;
                 x = dar ? BAND_SAG : .5f;
+                // Ana ekran (2026-12-17, yasin: "Önce oyuncuyu görünür yap"; ekran turu r71): bütün boy banda sığdırılınca gerçek
+                // telefonda (çentik ve ev çubuğu payıyla bant ~125 pt) oyuncu ya çok küçük kalıyor ya kartın arkasına düşüyordu.
+                // GPT tasarımındaki gibi belden yukarısı görünür: raket ucu bandın üstünde, bel kartın üst kenarında; bacaklar
+                // kartın arkasında kalır. ANA_BEL: raket ucundan belin biraz altına kadar boyun oranı (vitrin duruşu, ekran turu
+                // r71 Pro Max: uçtan şort beline .55). Oyuncu solda: ad sağ üstte.
+                if (!dar)
+                {
+                    float ust = bandUst / H + .012f, alt = bandAlt / H;
+                    f = Mathf.Clamp((alt - ust) / ANA_BEL, .12f, .62f); c = ust + f * .5f; x = ANA_X;
+                }
             }
             float tanX = tanY * Mathf.Max(.3f, root.Cam.aspect);
             float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
@@ -405,7 +415,7 @@ namespace TennisSmash.Game
             r.Insert(0, Fon());
             var ustEl = UstBar(); kok.Add(ustEl); oynaEl = null; armaEl = null; bandUst = bandAlt = -1f;
             if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else AyarlarKur();
-            kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(armaEl ?? ustEl, govde);
+            kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(ustEl, govde);   // 2026-12-17: Ana'da da üst bardan (ad köşede, oyuncunun yanında)
         }
         // Fon (2026-12-13, ekran turu r42): menüde kortun beyaz çizgileri kartın iki yanından ekran kenarına uzanıyor, düz lacivert
         // üst ve turuncu kort bandı yarım kalmış bir sahne gibi görünüyordu. Tam ekran dikey geçiş: üstte hafif koyu (üst bar
@@ -515,20 +525,21 @@ namespace TennisSmash.Game
             g.style.backgroundImage = new StyleBackground(UstGolgeDoku()); g.style.unityBackgroundScaleMode = ScaleMode.StretchToFill; return g;
         }
         // Oyun adı (2026-12-16, GPT tasarımı): "TENNIS / SMASH" iki satır, kalın dar yazı, koyu kontur ve gölge (görsel değil,
-        // yazı; Türkçe ve ölçek bozulmaz). Altında altın çizgi – top – altın çizgi süsü. Kısa ekranda tek satır, sahneye yer kalsın.
+        // yazı; Türkçe ve ölçek bozulmaz). Altında altın çizgi – top – altın çizgi süsü.
+        // 2026-12-17 (yasin: "Önce oyuncuyu görünür yap"; ekran turu r71): ortada duran ad, gerçek pt ölçüsüyle büyüyen maç kartıyla
+        // birlikte oyuncuya yer bırakmıyordu; oyuncu yalnız Pro Max'te kartın üstünde görünüyor, 390 pt'de kartın arkasında
+        // kalıyordu. GPT tasarımındaki gibi ad sahnenin bir köşesine geçti (sağ üst; raket oyuncunun sağ omzunda, ekranda solda
+        // durduğu için sol köşe raketle çakışırdı) ve biraz küçüldü. Oyuncu adın yanında, belden yukarısı kartın üstünde durur.
         VisualElement Arma()
         {
-            var a = Kutu(); a.style.alignItems = Align.Center; a.style.marginTop = Pt(kisa ? 6 : 12);
-            if (kisa) { var ad = Parlak("TENNIS SMASH", 36, KREM, 2.2f); ad.style.letterSpacing = Pt(1.5f); a.Add(ad); }
-            else
-            {
-                var u1 = Parlak("TENNIS", 46, KREM, 2.6f); u1.style.letterSpacing = Pt(2f); a.Add(u1);
-                var u2 = Parlak("SMASH", 54, KREM, 2.8f); u2.style.letterSpacing = Pt(2f); u2.style.marginTop = Pt(-14); a.Add(u2);
-            }
-            var sus = Kutu(true); sus.style.marginTop = Pt(kisa ? 2 : -2);
-            var c1 = Kutu(); c1.style.width = Pt(40); c1.style.height = Pt(2); c1.style.backgroundColor = ALTIN_P; sus.Add(c1);
-            var tp = TopSimge(14); tp.style.marginLeft = tp.style.marginRight = Pt(8); sus.Add(tp);
-            var c2 = Kutu(); c2.style.width = Pt(40); c2.style.height = Pt(2); c2.style.backgroundColor = ALTIN_P; sus.Add(c2);
+            var a = Kutu(); a.style.alignItems = Align.FlexEnd; a.style.alignSelf = Align.FlexEnd;
+            a.style.marginTop = Pt(kisa ? 4 : 10); a.style.marginRight = Pt(18);
+            var u1 = Parlak("TENNIS", kisa ? 30 : 38, KREM, 2.2f); u1.style.letterSpacing = Pt(1.5f); a.Add(u1);
+            var u2 = Parlak("SMASH", kisa ? 35 : 44, KREM, 2.4f); u2.style.letterSpacing = Pt(1.5f); u2.style.marginTop = Pt(kisa ? -10 : -12); a.Add(u2);
+            var sus = Kutu(true); sus.style.marginTop = Pt(-2);
+            var c1 = Kutu(); c1.style.width = Pt(28); c1.style.height = Pt(2); c1.style.backgroundColor = ALTIN_P; sus.Add(c1);
+            var tp = TopSimge(12); tp.style.marginLeft = tp.style.marginRight = Pt(6); sus.Add(tp);
+            var c2 = Kutu(); c2.style.width = Pt(28); c2.style.height = Pt(2); c2.style.backgroundColor = ALTIN_P; sus.Add(c2);
             a.Add(sus); return a;
         }
         VisualElement Madalyon(string yazi, Color zemin, Color yaziRenk, float cap, bool halka)
@@ -548,7 +559,7 @@ namespace TennisSmash.Game
         void AnaKur()
         {
             // Arka gölge kökün altında, güvenli alanın da üstünü örter (Kur'da kökten önce eklenir: bkz. UstGolge çağrısı).
-            var arma = Arma(); kok.Add(arma); armaEl = arma;   // sahne bandı Ana ekranda oyun adının altından başlar (BandOlc)
+            var arma = Arma(); kok.Add(arma); armaEl = arma;   // ad sahnenin sağ üst köşesinde; sahne bandı üst bardan başlar (BandOlc)
             var bos = Kutu(); bos.style.flexGrow = 1; kok.Add(bos);
             // 2026-12-16 (GPT tasarımı): maç kartı krem davetiyeden koyu yeşil panele döndü; üstte ince altın çizgi, alttaki sekme
             // çubuğuyla birleşik. Akış aynı: turnuva ve kort, SEN – VS – rakip, tur yolu, kazançlar, Turnuvalar + OYNA.
