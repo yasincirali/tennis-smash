@@ -89,6 +89,9 @@ namespace TennisSmash.Core
 
         void PlanKur(Taktik p) { RakipTaktik = p; TaktikDegisim++; taktikOyun = oyunSay; planKaz = planKay = 0; }
 
+        // Taktik gücü: savunmacı rakip (Duvar) planı yarı şiddetle uygular, kimliği (uzun ralli, az kesme) korunur.
+        // Ölçüm (CI, 2026-12-17): tam şiddette Duvar'ın drop + slice payı %21'e çıktı, botun Duvar'a galibiyeti 14 → 16/18.
+        public float TaktikGuc { get { return Math.Min(1f, Math.Max(.5f, .4f + stil.hucum + stil.kesme)); } }
         bool FileTaktik { get { return RakipTaktik == Taktik.File; } }
         bool KisaTaktik { get { return RakipTaktik == Taktik.Kisa; } }
     }
