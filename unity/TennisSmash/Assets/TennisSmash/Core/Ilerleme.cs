@@ -23,6 +23,7 @@ namespace TennisSmash.Core
         public int xp, top;                                // toplam
         public int xpMac, xpSayi, xpBeceri, topMac, topSayi, topBeceri, topGun;   // kalemler
         public int seviyeOnce, seviyeSonra, topSeviye;     // Uygula doldurur: seviye atlandıysa ödül Top'u
+        public int uzunRalliSayi, topUzunRalli;            // kazanılan uzun ralli sayısı ve Top'u: sayı anında yazıldı, top'a dahil DEĞİL
     }
 
     public class Ilerleme
@@ -37,6 +38,12 @@ namespace TennisSmash.Core
         // uzun ralli 5. Günün ilk galibiyeti +50 (günlük dönüş nedeni; süreli baskı değil, kaçınca ceza yok).
         public const int TOP_OYNA = 20, TOP_KAZAN = 60, TOP_SAYI = 1, TOP_ACE = 2, TOP_MUKEMMEL = 1, TOP_MUKEMMEL_MAX = 15, TOP_RALLI = 5, TOP_GUN = 50;
         public const int RALLI_ESIK = 8;
+        // Uzun ralli ödülü (2026-12-17, yasin: "10 vuruşu geçen rallilerde ... sayıyı alana ekstra ödül"; "kaçırılınca giden ödül yok"):
+        // Match.UZUN_RALLI'yi geçen ve benim kazandığım her sayı +5 Top. Sayı biter bitmez UzunRalliOdul ile bakiyeye yazılır, maçtan
+        // çıkılsa da kalır (maç sonu ödülü çıkışta verilmez; bu ekranda gösterilen ödül kaybolmasın diye ayrı). Yalnız Top, XP yok:
+        // seviye eğrisi (BotMac 6. bölüm) değişmesin. Tutar bir sayılık ödülün (1) beş katı, maç başına ödülün (≥20) altında.
+        public const int TOP_UZUN_RALLI = 5;
+        public int UzunRalliOdul(int adet) { if (adet <= 0) return 0; int t = adet * TOP_UZUN_RALLI; top += t; return t; }
         public static int SeviyeOdulu(int yeniSeviye) { return 40 + 10 * yeniSeviye; }
         // Yetenek: kademe k → k+1 bedeli ve gereken oyuncu seviyesi (k = 1..4). Beş yeteneği tam yapmak 5 × 1400 = 7000 Top;
         // seviye kapıları 1, 3, 6, 9. Bot ölçümü: tüm yetenekler ~35–45 maçta dolar (görünüme Top harcamazsa). İlk deneme
@@ -93,9 +100,11 @@ namespace TennisSmash.Core
         public bool Harca(int tutar) { if (tutar < 0 || top < tutar) return false; top -= tutar; return true; }
 
         // Maç istatistiğinden ödül. gun = yerel takvim günü (yyyymmdd); Core saat okumaz (deterministik kalsın).
-        public MacOdul Hesapla(bool kazandi, int sayi, int ace, int mukemmel, int enUzunRalli, int gun)
+        // uzunKazanilan: kazandığım uzun ralli sayısı; Top'u UzunRalliOdul ile zaten yazıldı, burada yalnız gösterim için dolar.
+        public MacOdul Hesapla(bool kazandi, int sayi, int ace, int mukemmel, int enUzunRalli, int gun, int uzunKazanilan = 0)
         {
             var o = new MacOdul { kazandi = kazandi, sayi = sayi, ace = ace, mukemmel = mukemmel, uzunRalli = enUzunRalli };
+            o.uzunRalliSayi = Math.Max(0, uzunKazanilan); o.topUzunRalli = o.uzunRalliSayi * TOP_UZUN_RALLI;
             bool uzun = enUzunRalli >= RALLI_ESIK;
             o.xpMac = XP_OYNA + (kazandi ? XP_KAZAN : 0); o.xpSayi = sayi * XP_SAYI;
             o.xpBeceri = ace * XP_ACE + Math.Min(XP_MUKEMMEL_MAX, mukemmel * XP_MUKEMMEL) + (uzun ? XP_RALLI : 0);
@@ -106,7 +115,7 @@ namespace TennisSmash.Core
             return o;
         }
         public MacOdul Hesapla(Match m, int gun)
-        { return Hesapla(m.skor.MacBitti && m.skor.MacKazanan == 0, m.kazanan[0], m.ace[0], m.mukemmelBen, m.enUzunRalli, gun); }
+        { return Hesapla(m.skor.MacBitti && m.skor.MacKazanan == 0, m.kazanan[0], m.ace[0], m.mukemmelBen, m.enUzunRalli, gun, m.uzunRalliKazanilan[0]); }
 
         // Ödülü yazar; seviye atlandıysa her yeni seviyenin ödül Top'u eklenir (odul.topSeviye, odul.top'a dahil DEĞİL: ayrı satır).
         public void Uygula(ref MacOdul o, int gun)

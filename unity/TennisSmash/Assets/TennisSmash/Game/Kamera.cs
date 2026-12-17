@@ -99,6 +99,26 @@ namespace TennisSmash.Game
         float aK, aKV; bool aBuyuk; Vector3 aHedef;
         public float AraK { get { return aK; } }
 
+        // Uzun ralli yakınlaşması (2026-12-17, yasin: "10 vuruşu geçen rallilerde kamera yakınlaşsın"). Match.UzunRalli açılınca
+        // (görünen sayaç 10'u geçti) FOV yavaşça RALLI_ZOOM oranında daralır: Geniş 46°'de ~4,6°, Yayın 30°'de ~3° (görüntü ~%11
+        // büyür). Konum ve eğim değişmez, yalnız mercek: iki açıda da aynı his, kadraj ortadan büyür. Taşma koruması (Takip) bu
+        // daralmayı bilir: top ya da oyuncu kenara yaklaşırsa önce yakınlaşmayı geri alır (tavan RALLI_ZOOM kadar yükselir),
+        // koruma kuralı (her şey ekranda) yakınlaşmadan önce gelir. Sayı bitince Ara boyunca kalır (sevinç ve skor bandı yakın),
+        // servis kesmesinde (Match.Kesme) bir karede tabana döner: kesme geri dönüşü saklar. Oyun saatiyle akar (ağır çekimde yavaş).
+        // Hareketi azalt açıkken yok. W_ZOOM 1,2: ~2 sn'de %90 (bir iki vuruşta fark edilir, sıçrama yok).
+        public const float RALLI_ZOOM = .1f, W_ZOOM = 1.2f, W_ZOOM_DON = 2.5f;
+        float rz, rzV, zFov;
+        public float RalliZoom { get { return rz; } }
+        public float RalliZoomFov { get { return zFov; } }
+        void RalliZoomIsle(Match M, float dtO, bool kesme)
+        {
+            if (HareketAzalt || kesme) { rz = rzV = zFov = 0f; return; }
+            bool uzun = M.UzunRalli && (M.faz == Faz.Ralli || M.faz == Faz.Ara) && !M.Antrenman;
+            rz = Yay(rz, ref rzV, uzun ? 1f : 0f, uzun ? W_ZOOM : W_ZOOM_DON, dtO);
+            if (rz < 0f) { rz = 0f; rzV = 0f; } else if (rz > 1f) { rz = 1f; rzV = 0f; }
+            zFov = rz * RALLI_ZOOM * taban.fov;
+        }
+
         public static bool Sabit = true;
         public const float SABIT_YAN = 1.1f, W_TAKIP_SABIT = 2f, TUT_SABIT = 2f, SABIT_FOV_MAX = 6f;
 
@@ -164,6 +184,7 @@ namespace TennisSmash.Game
             if (!tabanVar) return;
             bool kesme = M.Kesme != sonKesme && sonKesme >= 0; sonKesme = M.Kesme;
             if (kesme) { tYan = tYanV = tFov = tFovV = tutYan = tutFov = 0f; aK = aKV = 0f; }
+            RalliZoomIsle(M, dt * M.zamanK, kesme);
             if (HareketAzalt || olcek <= 0f)
             {   // taban poz, tüm durum sıfır (bayrak açılınca kamera bir karede tabana oturur: hareket yok, sıçrama tek sefer)
                 yan = yanV = ileri = ileriV = alcal = alcalV = darbe = darbeV = yumusak = yumusakV = sars = 0f; aK = aKV = 0f;
@@ -267,7 +288,7 @@ namespace TennisSmash.Game
             float eg = taban.egim * Mathf.Deg2Rad;
             var kp = new Vector3(yan + tYan, taban.y - ileri * Mathf.Sin(eg) - alcal, taban.z + ileri * Mathf.Cos(eg));
             var ters = Quaternion.Inverse(Quaternion.Euler(taban.egim, 0f, 0f));
-            float fov = taban.fov + tFov - (darbe + yumusak), tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad), tanX = tanY * cam.aspect;
+            float fov = taban.fov + tFov - zFov - (darbe + yumusak), tanY = Mathf.Tan(fov * .5f * Mathf.Deg2Rad), tanX = tanY * cam.aspect;
             gerekYan = 0f; gerekTan = 0f;
             Nokta(Kit.W(M.gbx, M.gby, M.gbz), kp, ters, tanY, tanX, TOP_PAY_Y);
             if (M.faz == Faz.Ralli) Nokta(Kit.W(M.gbx + M.b.vx * ONGORU, M.gby + M.b.vy * ONGORU, Mathf.Max(0f, M.gbz + M.b.vz * ONGORU)), kp, ters, tanY, tanX, 1f);   // yay gecikmesini önden karşıla; dikeyde ekran kenarı payı (2026-12-14, r48: payY 0'da lob tepede geç yakalanıyordu, %1,25 ekran dışı kare)
@@ -280,8 +301,8 @@ namespace TennisSmash.Game
             float tut = yanal ? TUT_SURE : TUT_SABIT;
             if (tasma) tutYan = tut; else tutYan -= dt;
             float hYan = !yanal ? 0f : tasma ? Mathf.Clamp(tYan + gerekYan, -TAKIP_YAN_MAX, TAKIP_YAN_MAX) : tutYan > 0f ? tYan : 0f;
-            float tabanFov = taban.fov - (darbe + yumusak), tabanTan = Mathf.Tan(tabanFov * .5f * Mathf.Deg2Rad);
-            float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, yanal ? TAKIP_FOV_MAX : SABIT_FOV_MAX * taban.fov / Kadraj.FOV) : 0f;   // 2026-12-17: tavan merceğe oranlı (Yayın 30°'de 6° açılma %20 zoom olurdu)
+            float tabanFov = taban.fov - zFov - (darbe + yumusak), tabanTan = Mathf.Tan(tabanFov * .5f * Mathf.Deg2Rad);   // uzun ralli yakınlaşması dahil: kenara gelen önce onu geri alır
+            float hFov = gerekTan > tabanTan ? Mathf.Clamp(2f * Mathf.Atan(gerekTan) * Mathf.Rad2Deg - tabanFov, 0f, zFov + (yanal ? TAKIP_FOV_MAX : SABIT_FOV_MAX * taban.fov / Kadraj.FOV)) : 0f;   // 2026-12-17: tavan merceğe oranlı (Yayın 30°'de 6° açılma %20 zoom olurdu)
             if (hFov >= tFov - .05f) tutFov = tut; else { tutFov -= dt; if (tutFov > 0f) hFov = tFov; }
             float wy = tasma ? w : w * DONUS_K, wf = hFov > tFov ? w : w * DONUS_K;
             tYan = Yay(tYan, ref tYanV, hYan, wy, dt); tFov = Yay(tFov, ref tFovV, hFov, wf, dt);
@@ -301,7 +322,7 @@ namespace TennisSmash.Game
         void Uygula(float sr)
         {
             float eg = taban.egim * Mathf.Deg2Rad, sn = Mathf.Sin(eg), cs = Mathf.Cos(eg);
-            float fov = taban.fov + tFov - Mathf.Clamp(darbe + yumusak, 0f, KUTU_FOV * olcek);
+            float fov = taban.fov + tFov - zFov - Mathf.Clamp(darbe + yumusak, 0f, KUTU_FOV * olcek);
             float sx = 0f, sy = 0f;
             if (sr > 0f) { float t = Time.unscaledTime; sx = Mathf.Sin(t * 53f) * sr; sy = Mathf.Sin(t * 41f + 1.3f) * sr; }   // rastgele değil sinüs (ayırma yok)
             var cp = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
