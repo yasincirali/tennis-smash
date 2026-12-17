@@ -83,6 +83,7 @@ namespace TennisSmash.Core
         public int ilkServis = 0;
         public int[] yetenek;   // benim yetenek kademelerim (Core/Ilerleme.Yetenek sırası, 1..5); null = hepsi 1
         public AntAyar ant;     // antrenman (Core/Antrenman.cs); null = maç
+        public bool taktik = true;   // rakip maç içinde plan değiştirir (Core/RakipTaktik.cs); false yalnız ölçüm için (BotMac karşılaştırması)
     }
 
     // Karşılayanın topu nerede karşılayacağı: vuruş anında bir kez hesaplanır (tahmin = canlı uçuş).

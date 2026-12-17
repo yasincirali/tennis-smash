@@ -78,7 +78,7 @@ namespace TennisSmash.Core
         {
             int k = (int)RakipTaktik; taktikSayi[k]++; if (kim == 1) { taktikKazandi[k]++; planKaz++; } else planKay++;
             if ((ol & Olay.Oyun) == 0) return;
-            oyunSay++; if (skor.MacBitti || Antrenman) return;
+            oyunSay++; if (skor.MacBitti || Antrenman || !o.taktik) return;
             if (RakipTaktik == Taktik.Yok)
             {
                 if (RakipGeride || MacIlerleme >= TAKTIK_YARI) PlanKur(IlkPlan);
