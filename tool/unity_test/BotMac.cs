@@ -52,10 +52,12 @@ public static class BotMac
     static bool botTekduze, botAkilli;   // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
+    const double BOT_FALSO = .30;   // 2026-12-17: bot oyuncunun yaylı (falsolu) kaydırma payı
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt)
     {
         var rng = new Random(seed * 7919 + 13);
+        var frng = new Random(seed * 31 + 7);   // falso zarı ayrı akış: ana zar dizisi (tür, zamanlama) falsodan önceki gibi kalsın
         var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
@@ -83,6 +85,8 @@ public static class BotMac
                     if (botTekduze) sw = new SwipeInput { dx = 0f, dy = -146, speed = 1.4f, dist = 200, ms = 180 };
                     else if (botAkilli) sw = new SwipeInput { dx = (M.op.x < Court.MID ? 110f : -110f), dy = -146, speed = 1.4f, dist = 200, ms = 180 };
                     else if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; sw.bekle = 150f; }
+                    // Falso (2026-12-17): yer vuruşlarının ~%30'u yaylı kaydırma (egri ±.15–.35); insan oyuncu yayı bilerek de yapabilir.
+                    if (!botTekduze && !botAkilli && !sw.tap && sw.dist >= 100f && sw.bekle == 0f && frng.NextDouble() < BOT_FALSO) sw.egri = (frng.NextDouble() < .5 ? -1f : 1f) * (.15f + .2f * (float)frng.NextDouble());
                     if (M.zamanK <= taban + .02f) S.pencereTam++;
                     M.SwipeShot(sw); vuracak = false; S.parmak++;
                 }
@@ -273,6 +277,29 @@ public static class BotMac
             Kontrol("Hız kavisi: ağır topspin fileyi ≥ 1 m daha yüksek geçer ve daha yüksek seker; süzülen slice keskinden yüksek; g 0 = eski tablo",
                 eski && ag.net.pay >= dr.net.pay + 1f && ag.zTepe > dr.zTepe + .3f && ag.t > dr.t && yz.net.pay > kes.net.pay + .2f && yz.zTepe > kes.zTepe,
                 "file ağır " + ag.net.pay.ToString("0.00") + " / drive " + dr.net.pay.ToString("0.00") + " m, sekme " + ag.zTepe.ToString("0.00") + " / " + dr.zTepe.ToString("0.00") + " m; slice file " + yz.net.pay.ToString("0.00") + " / " + kes.net.pay.ToString("0.00") + " m");
+        }
+        // Falso (2026-12-17, yasin "İkisi de": rallide falso): kaydırmanın yayı yan dönüş verir, top yolun ortasında yana kıvrılır
+        // ama yine nişana düşer (Court.Aim yönü düzeltir); yay yoksa eski yol. Parmaktan topa işaret: ekranda sağa bombe → top sağa.
+        {
+            Func<float, float[]> falsoYol = f =>
+            {
+                float fx = Court.MID + .3f, fy = Court.L - .3f, fz = .95f, tx = Court.MID - 1.6f, ty = Court.NET - .84f * (Court.NET - .6f), vx, vy, vz; AimInfo inf;
+                float yan = f == 0f ? 0f : -VurusTablo.FALSO_RPM * f;   // Match.FalsoYan ile aynı (oyuncu, −y)
+                Court.Aim(fx, fy, fz, tx, ty, VurusTablo.P[(int)Vurus.Topspin].v, VurusTablo.P[(int)Vurus.Topspin].top, yan, VurusTablo.P[(int)Vurus.Topspin].pay, out vx, out vy, out vz, out inf);
+                var c = new Ball { x = fx, y = fy, z = fz, vx = vx, vy = vy, vz = vz, wx = inf.wx, wy = inf.wy, wz = inf.wz }; float sap = 0f;
+                for (int i = 0; i < 2400; i++)
+                {
+                    var e = Court.Adim(c, Surface.Sert, Ball.DT); float u = (c.y - fy) / (ty - fy), d = c.x - (fx + (tx - fx) * u); if (Math.Abs(d) > Math.Abs(sap)) sap = d;
+                    if ((e.olay & TopOlay.Sekti) != 0) return new[] { sap, c.x - tx, c.y - ty };
+                }
+                return new[] { sap, 99f, 99f };
+            };
+            var sg = falsoYol(1f); var sl0 = falsoYol(-1f); var d0 = falsoYol(0f);
+            float e1 = VurusTablo.Falso(.05f), e2 = VurusTablo.Falso(.20f), e3 = VurusTablo.Falso(-.5f);
+            float n1 = VurusTablo.EgriNokta(0, 0, 0, -200, 30, -100), n2 = VurusTablo.EgriNokta(0, 0, 0, -40, 30, -20);
+            Kontrol("Falso: sağa yay ortada ≥ 0,25 m sağa, sola yay sola; nişana ±0,1 m; yaysız düz",
+                sg[0] >= .25f && sl0[0] <= -.25f && Math.Abs(sg[1]) < .1f && Math.Abs(sl0[1]) < .1f && Math.Abs(sg[2]) < .1f && Math.Abs(d0[0]) < .02f && e1 == 0f && e2 > 0f && e2 < 1f && e3 == -1f && n1 > .14f && n2 == 0f,
+                "sağa " + sg[0].ToString("0.00") + " m (iniş " + sg[1].ToString("0.00") + "), sola " + sl0[0].ToString("0.00") + " m, düz " + d0[0].ToString("0.00") + " m; egri .05/.20/−.5 → " + e1.ToString("0.00") + "/" + e2.ToString("0.00") + "/" + e3.ToString("0.00"));
         }
         Kontrol("Olay alanları dolu (hız, zemin; rakipte zamanlama yok)", alan == 0, alan + " maç bozuk");
         // File teması (2026-12-17): takılan top geldiği yarıda kalır (sekmeden önce vuranın, sonra karşılayanın yarısı) (banttan geri seker ya da ağın dibine düşer).
