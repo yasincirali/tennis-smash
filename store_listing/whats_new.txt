@@ -5,6 +5,14 @@ Neye bakılır:
 - Kamera her açıda sabit durur, sallanmaz. Kaydırmalar her açıda aynı çalışır: yukarı kaydırmak topu rakibe yollar.
 - Her açıda top, iki oyuncu ve kortun çizgileri rahat görünüyor mu, hangi açıda oynamak daha kolay, yaz.
 
+Bu sürümde vuruş efektleri sadeleşti ve güçlü vuruşlar daha güçlü hissettiriyor.
+
+Neye bakılır:
+- Her vuruşun rengi artık her yerde aynı: parmak izinde, toptaki halkada ve topun izinde. Topspin turuncu, sert kırmızı, slice camgöbeği, drop lila, lob sarı, vole açık yeşil, smaç altın. Topun izine bakınca hangi vuruş olduğunu anlıyor musun.
+- Vuruşun adı bir kez yazılır: parmağının üstünde. Ekranın üstünde artık yalnız Mükemmel, Erken, Geç ya da zayıf vuruşun nedeni çıkar. Sadece dokunduğun vuruşta ad yine üstte yazar.
+- Topa vurduğun an tek bir halka çıkar. Mükemmel vuruşta bu halka altına, süper vuruşta turuncuya döner ve büyür. Top sana gelirken zamanlama halkası görünür olunca iniş işareti söner.
+- Sert vuruş, smaç, mükemmel ve süper vuruşta topun gittiği yöne kısa bir ışık çizgisi ve küçük kıvılcımlar çıkar. Hareketi azalt açıksa kıvılcım yok, çizgi kısa. Vuruş daha güçlü hissettiriyor mu, ekran kalabalık mı, akıcılık düşüyor mu, yaz.
+
 Bu sürümde antrenman modu geldi.
 
 Neye bakılır:

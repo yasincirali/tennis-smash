@@ -88,7 +88,7 @@ namespace TennisSmash.Game
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
-            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam;
+            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Kadrajla();
