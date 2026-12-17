@@ -257,34 +257,29 @@ namespace TennisSmash.Game
         // Kart: koyu yeşil, ince altın çerçeve.
         static VisualElement KartKutu(float kose = 14f)
         { var k = Kutu(); k.style.backgroundColor = KART; Kose(k, kose); Cerceve(k, 1.5f, CERCEVE); return k; }
-        // Kapalı / Açık bölümlü denetim (Hareketi azalt). Seçili taraf dolu limon ve kalın; dokunulan taraf seçilir.
-        static VisualElement Segment(bool acik, System.Action<bool> sec)
+        // Bölümlü seçici (2026-12-17, yasin: "butonların şekli renkleri fontlar ... asimetrik garip duran yerler var"): Hareketi azalt
+        // (Kapalı / Açık) ve Kamera açısı (Geniş / Yayın) iki ayrı yapıdaydı: biri satırın sağında dar (min 70 pt, başlığı iki
+        // satıra itiyordu), öteki altta tam genişlik. Şimdi ikisi de aynı seçici: satırın altında tam genişlik, eşit bölümler,
+        // seçili bölüm dolu limon ve kalın, diğerleri saydam ve soluk. Dokunulan bölüm seçilir; seçili bölüm dokunmaya kapalı.
+        static VisualElement Secici(string[] adlar, int secim, System.Action<int> sec)
         {
             var s = Kutu(true); s.style.backgroundColor = KOYU; Kose(s, 14); Dolgu(s, 3, 3); Cerceve(s, 1, CERCEVE); s.style.flexShrink = 0;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < adlar.Length; i++)
             {
-                bool deger = i == 1, secili_ = deger == acik;
-                var d = SimgeDugme(deger ? "Açık" : "Kapalı", D_KUCUK - 6, null, secili_ ? LIMON : new Color(0, 0, 0, 0), secili_ ? LIMON_YAZI : SOLUK, secili_ ? (System.Action)null : () => sec(deger), Y_YARDIM);
-                Kose(d, 11); d.style.minWidth = Pt(70); Dolgu(d, 0, 10);
-                if (!secili_) d.style.minHeight = Pt(44);
-                s.Add(d);
-            }
-            return s;
-        }
-        // Kamera açısı seçici (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"): Segment gibi bölümlü, satırın altında
-        // tam genişlik (üç ad yan yana sığsın). Seçili açı dolu limon; dokunulan seçilir. Açılar Kadraj.ACILAR'da.
-        static VisualElement AciSecici(System.Action<int> sec)
-        {
-            var s = Kutu(true); s.style.backgroundColor = KOYU; Kose(s, 14); Dolgu(s, 3, 3); Cerceve(s, 1, CERCEVE);
-            for (int i = 0; i < Kadraj.ACILAR.Length; i++)
-            {
-                int n = i; bool secili_ = n == Kamera.Aci;
-                var d = SimgeDugme(Kadraj.ACILAR[n].ad, D_KUCUK - 6, null, secili_ ? LIMON : new Color(0, 0, 0, 0), secili_ ? LIMON_YAZI : SOLUK, secili_ ? (System.Action)null : () => sec(n), Y_YARDIM);
+                int n = i; bool secili_ = n == secim;
+                var d = SimgeDugme(adlar[n], D_KUCUK - 6, null, secili_ ? LIMON : new Color(0, 0, 0, 0), secili_ ? LIMON_YAZI : SOLUK, secili_ ? (System.Action)null : () => sec(n), Y_YARDIM);
                 Kose(d, 11); d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.flexShrink = 1; Dolgu(d, 0, 6);
                 if (!secili_) d.style.minHeight = Pt(44);
                 s.Add(d);
             }
             return s;
+        }
+        static VisualElement Segment(bool acik, System.Action<bool> sec)
+        { return Secici(new[] { "Kapalı", "Açık" }, acik ? 1 : 0, i => sec(i == 1)); }
+        static VisualElement AciSecici(System.Action<int> sec)
+        {
+            var adlar = new string[Kadraj.ACILAR.Length]; for (int i = 0; i < adlar.Length; i++) adlar[i] = Kadraj.ACILAR[i].ad;
+            return Secici(adlar, Kamera.Aci, sec);
         }
         // Küçük durum çipi (Devam ediyor, Açık, Kilitli).
         static VisualElement Cip(string s, Color zemin, Color yazi, string simge)
@@ -655,7 +650,9 @@ namespace TennisSmash.Game
             }
             // Kazançlar (2026-12-16): üç kutu, simgeli. Rakam Core'dan (uydurma sayı yok). Kupa yalnız finalde verilir: finalden
             // önce kutu "Finalde kupa" der. Günün ilk galibiyeti yalnız bugün alınmadıysa.
-            var kz = Kutu(true); kz.style.marginTop = Pt(kisa ? 8 : 10); kz.style.marginLeft = kz.style.marginRight = Pt(-3);
+            // 2026-12-17 (tutarlılık): kutular aynı boyda (Stretch). "Günün ilk galibiyeti" iki satıra inince üçüncü kutu uzun,
+            // diğer ikisi ortalanmış kalıyordu; rakamlar artık üç kutuda aynı hizada başlar.
+            var kz = Kutu(true); kz.style.marginTop = Pt(kisa ? 8 : 10); kz.style.marginLeft = kz.style.marginRight = Pt(-3); kz.style.alignItems = Align.Stretch;
             kz.Add(Kazanc("top", "Galibiyet", "+" + (Ilerleme.TOP_OYNA + Ilerleme.TOP_KAZAN + Kariyer.TurTop(Kayit.K.turnuva))));
             if (turnuva.Length > 0) kz.Add(Kazanc("simge_kupa", Kayit.K.tur == Kariyer.TUR_N - 1 ? "Kupa" : "Finalde kupa", "+" + Kayit.K.Simdi.kupaTop));
             if (I.sonGun != Kayit.Gun()) kz.Add(Kazanc("simge_hediye", "Günün ilk galibiyeti", "+" + Ilerleme.TOP_GUN));
@@ -743,8 +740,10 @@ namespace TennisSmash.Game
             for (int k = 0; k < (sevincSekme ? 0 : (int)Kategori.Sevinc); k++)   // sevinç kendi sekmesinde, çipi yok
             {
                 int kk = k; bool sec = k == kategori;
-                var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.height = Pt(44); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center;
-                var cip = Kutu(); cip.style.alignSelf = Align.Stretch; cip.style.height = Pt(34); cip.style.alignItems = Align.Center; cip.style.justifyContent = Justify.Center; Kose(cip, 10);
+                // 2026-12-17 (tutarlılık): genişlik yazıya göre (flexBasis auto) ve artan yer eşit paylaşılır; eşit genişlikte "Ayakkabı"
+                // çerçevesine yapışıyordu, kısa adlar boşlukta yüzüyordu. Her çipte yazının iki yanında en az 8 pt boşluk.
+                var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 1; d.style.flexShrink = 1; d.style.height = Pt(44); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center;
+                var cip = Kutu(); cip.style.alignSelf = Align.Stretch; cip.style.height = Pt(34); cip.style.alignItems = Align.Center; cip.style.justifyContent = Justify.Center; Kose(cip, 10); cip.style.paddingLeft = cip.style.paddingRight = Pt(dar ? 5 : 8);
                 cip.style.marginLeft = cip.style.marginRight = Pt(2);
                 if (sec) cip.style.backgroundColor = ALTIN_P; else { cip.style.backgroundColor = KART; Cerceve(cip, 1, CERCEVE); }
                 var l = Yazi(Kayit.KAT_AD[k], Y_DIP, sec ? ORMAN : KREM, true); l.style.whiteSpace = WhiteSpace.NoWrap; cip.Add(l); d.Add(cip);
@@ -1237,26 +1236,34 @@ namespace TennisSmash.Game
             sahne.Add(BolumBaslik("simge_ayarlar", "Ayarlar")); kok.Add(sahne);
             var gv = Kutu(); gv.style.backgroundColor = new Color(PANEL.r, PANEL.g, PANEL.b, .97f); gv.style.borderTopLeftRadius = gv.style.borderTopRightRadius = Pt(22); Dolgu(gv, 12, 12);
             gv.style.borderTopWidth = gv.style.borderLeftWidth = gv.style.borderRightWidth = Pt(1.5f); gv.style.borderTopColor = gv.style.borderLeftColor = gv.style.borderRightColor = CERCEVE; govde = gv;
-            var ak = KartKutu(16); Dolgu(ak, 4, 12);
-            AyarSatir(ak, "simge_kosu", "Hareketi azalt", "Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.", Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); }), false);
-            // Kamera açısı (2026-12-17): ad ve seçili açının kısa tanımı satırda, seçici altında tam genişlik.
-            AyarSatir(ak, "simge_kamera", "Kamera açısı", Kadraj.ACILAR[Kamera.Aci].aciklama, Kutu(), true);
+            // 2026-12-17 (tutarlılık): panel içi kayar. Eskiden panel sabit yüksekliksizdi; SE'de içerik sığmayınca satırlar büzülüp
+            // üst üste biniyordu ("Varsayılan", "titreşim kalır" ve İstatistikler başlığı kesik). Şimdi panel kalan yeri alır,
+            // fazlası kayar; satırlar büzülmez.
+            gv.style.flexShrink = 1; gv.style.minHeight = 0;
+            var asv = new ScrollView(ScrollViewMode.Vertical); asv.style.flexShrink = 1; asv.style.minHeight = 0; asv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; asv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            var ak = KartKutu(16); Dolgu(ak, 4, 12); ak.style.flexShrink = 0;
+            // Seçimli ayarlar (Hareketi azalt, Kamera açısı) aynı biçimde: ad ve kısa tanım satırda, seçici altında tam genişlik.
+            AyarSatir(ak, "simge_kosu", "Hareketi azalt", "Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.", null, false);
+            var hsg = Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); }); hsg.style.marginBottom = Pt(8); ak.Add(hsg);
+            AyarSatir(ak, "simge_kamera", "Kamera açısı", Kadraj.ACILAR[Kamera.Aci].aciklama, null, true);
             var acs = AciSecici(i => { Kamera.AciAyarla(i); Kur(); }); acs.style.marginBottom = Pt(8); ak.Add(acs);
-            AyarSatir(ak, "simge_raket", "Vuruş rehberi", "Her vuruş tek başparmakla nasıl yapılır.", SagSimge(Birincil("Aç", D_KUCUK, null, () => RehberAc(Ekran.Ayarlar), Y_YARDIM), "simge_ileri", LIMON_YAZI, 14), true);
-            AyarSatir(ak, "simge_sohbet", "Koç ipuçları", "Maçta bir kez çıkan ipuçlarını yeniden göster.", SagSimge(Ikincil("Sıfırla", D_KUCUK, null, () => { Hud.KocSifirla(); Kur(); }, Y_YARDIM), "simge_yeniden", ORMAN, 14), true);
-            gv.Add(ak);
+            // Eylemli ayarlar sağda aynı krem düğme, aynı genişlik. "Aç" önce limondu; limon ekranın tek ana eylemine ayrılı
+            // (Ayarlar'da ana eylem yok), iki satır yan yana farklı renkte duruyordu.
+            AyarSatir(ak, "simge_raket", "Vuruş rehberi", "Her vuruş tek başparmakla nasıl yapılır.", AyarDugme(SagSimge(Ikincil("Aç", D_KUCUK, null, () => RehberAc(Ekran.Ayarlar), Y_YARDIM), "simge_ileri", ORMAN, 14)), true);
+            AyarSatir(ak, "simge_sohbet", "Koç ipuçları", "Maçta bir kez çıkan ipuçlarını yeniden göster.", AyarDugme(SagSimge(Ikincil("Sıfırla", D_KUCUK, null, () => { Hud.KocSifirla(); Kur(); }, Y_YARDIM), "simge_yeniden", ORMAN, 14)), true);
+            asv.Add(ak);
             var I = Kayit.I;
-            var ik = KartKutu(16); Dolgu(ik, 10, 12); ik.style.marginTop = Pt(10); ik.style.marginBottom = Pt(10);
+            var ik = KartKutu(16); Dolgu(ik, 10, 12); ik.style.marginTop = Pt(10); ik.style.marginBottom = Pt(10); ik.style.flexShrink = 0;
             ik.Add(BolumBaslik("simge_istatistik", "İstatistikler", Y_BASLIK3));
             var kutular = Kutu(true); kutular.style.marginTop = Pt(8);
             kutular.Add(Sayac("top", I.mac, "Maç")); var ara = Kutu(); ara.style.width = Pt(8); kutular.Add(ara); kutular.Add(Sayac("simge_kupa", I.galibiyet, "Galibiyet"));
-            ik.Add(kutular); gv.Add(ik);
+            ik.Add(kutular); asv.Add(ik);
             // Ekran ölçüsü (2026-12-17): menünün telefonda kaç pt'ye çizildiği. Boyut şikâyetinde ilk bakılacak satır; iPhone'un
             // gerçek nokta boyuyla (ör. 402 × 874 pt, 3x) aynı olmalı. Farklıysa pt dönüşümü yanlış demektir (Hud.CihazPt).
             float pk = Hud.Pt(1f);
             var ol = Yazi("Ekran " + Mathf.RoundToInt(Screen.width / pk) + " × " + Mathf.RoundToInt(Screen.height / pk) + " pt · " + pk.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x", Y_DIP, SOLUK);
-            ol.style.alignSelf = Align.Center; ol.style.marginBottom = Pt(4); gv.Add(ol);
-            kok.Add(gv);
+            ol.style.alignSelf = Align.Center; ol.style.marginBottom = Pt(4); asv.Add(ol);
+            gv.Add(asv); kok.Add(gv);
         }
         static void AyarSatir(VisualElement kap, string simge, string ad, string aciklama, VisualElement denetim, bool cizgi)
         {
@@ -1265,8 +1272,12 @@ namespace TennisSmash.Game
             var sm = Simge(simge, 26, KREM); sm.style.marginRight = Pt(10); sat.Add(sm);
             var bil = Kutu(); bil.style.flexGrow = 1; bil.style.flexShrink = 1; bil.style.flexBasis = 0; bil.style.marginRight = Pt(8);
             bil.Add(Yazi(ad, Y_GOVDE, KREM, true)); bil.Add(Yazi(aciklama, Y_DIP, SOLUK)); sat.Add(bil);
-            denetim.style.flexShrink = 0; sat.Add(denetim); kap.Add(sat);
+            sat.style.flexShrink = 0;
+            if (denetim != null) { denetim.style.flexShrink = 0; sat.Add(denetim); }
+            kap.Add(sat);
         }
+        // Satır düğmesi: hep aynı genişlik (Aç ile Sıfırla alt alta aynı hizada bitsin).
+        static VisualElement AyarDugme(VisualElement d) { d.style.minWidth = Pt(116); return d; }
         static VisualElement Sayac(string simge, int n, string ad)
         {
             var k = Kutu(true); k.style.flexGrow = 1; k.style.flexBasis = 0; k.style.backgroundColor = KOYU; Kose(k, 12); Cerceve(k, 1, CERCEVE); Dolgu(k, 8, 10); k.style.justifyContent = Justify.Center;
@@ -1297,18 +1308,19 @@ namespace TennisSmash.Game
             var us = Simge("simge_uyari", 26, ALTIN_P); us.style.marginRight = Pt(10); uy.Add(us);
             var not = Yazi("Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.", Y_YARDIM, KREM); not.style.flexShrink = 1; not.style.whiteSpace = WhiteSpace.Normal; uy.Add(not); kt.Add(uy);
             }
-            var sat = Kutu(true); sat.style.marginTop = Pt(10); sat.style.backgroundColor = KOYU; Kose(sat, 14); Cerceve(sat, 1.5f, CERCEVE); Dolgu(sat, 6, 12);
-            var hs = Simge("simge_kosu", 24, KREM); hs.style.marginRight = Pt(10); sat.Add(hs);
-            var yz = Yazi("Hareketi azalt", Y_GOVDE, KREM, true); yz.style.flexGrow = 1; yz.style.flexShrink = 1; sat.Add(yz);
-            sat.Add(Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); }));
-            kt.Add(sat);
-            // Kamera açısı maçta da değişir (2026-12-17): seçim arkadaki maçta hemen görünür (Kadrajla aynı karede yeniden kurar).
+            // Hareketi azalt ve Kamera açısı aynı kart (2026-12-17, tutarlılık): üstte simge ve ad, altta tam genişlik seçici. Eskiden
+            // Hareketi azalt'ın seçicisi satırın sağındaydı ve başlığı iki satıra itiyordu, kamera kartı başka biçimdeydi.
+            // Kamera açısı maçta da değişir: seçim arkadaki maçta hemen görünür (Kadrajla aynı karede yeniden kurar).
+            kt.Add(SeciciKart("simge_kosu", "Hareketi azalt", Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); })));
+            kt.Add(SeciciKart("simge_kamera", "Kamera açısı", AciSecici(i => { Kamera.AciAyarla(i); Kur(); })));
+        }
+        static VisualElement SeciciKart(string simge, string ad, VisualElement secici)
+        {
             var ka = Kutu(); ka.style.marginTop = Pt(10); ka.style.backgroundColor = KOYU; Kose(ka, 14); Cerceve(ka, 1.5f, CERCEVE); Dolgu(ka, 8, 12);
             var kb = Kutu(true); kb.style.marginBottom = Pt(6);
-            var ks = Simge("simge_kamera", 24, KREM); ks.style.marginRight = Pt(10); kb.Add(ks);
-            var ky = Yazi("Kamera açısı", Y_GOVDE, KREM, true); ky.style.flexGrow = 1; ky.style.flexShrink = 1; kb.Add(ky); ka.Add(kb);
-            ka.Add(AciSecici(i => { Kamera.AciAyarla(i); Kur(); }));
-            kt.Add(ka);
+            var ks = Simge(simge, 24, KREM); ks.style.marginRight = Pt(10); kb.Add(ks);
+            var ky = Yazi(ad, Y_GOVDE, KREM, true); ky.style.flexGrow = 1; ky.style.flexShrink = 1; kb.Add(ky); ka.Add(kb);
+            ka.Add(secici); return ka;
         }
 
         // ---------- vuruş rehberi (2026-12-13) ----------
