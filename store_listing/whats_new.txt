@@ -1,3 +1,9 @@
+Bu sürümde tek oyunlardan sonra taraf değişiminde kısa bir ara var.
+
+Neye bakılır:
+- Tek sayılı oyunlar bitince (Dünya turunun mini setinde ilk oyundan sonra, maç başına bir kez) sevinçten sonra ortada bir kart çıkar: oyun skoru, kazanılan sayılar ve "Koç:" satırında rakibin bu maçtaki zaafı (örneğin backhand'den hata yapıyorsa ya da kısa topa yetişemiyorsa). Kart yaklaşık 3 saniye kalır; dokunursan hemen geçer.
+- İpucu maçta olanla uyuşuyor mu, kart skorun, duraklat düğmesinin ya da alttaki Güç çubuğunun üstüne biniyor mu, ara uzun geliyor mu, yaz.
+
 Bu sürümde Dünya turu maçları kısa bir mini set: 2 oyunu ilk alan kazanır.
 
 Neye bakılır:

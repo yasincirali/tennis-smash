@@ -295,7 +295,7 @@ namespace TennisSmash.Game
         // zaafı; veri azsa rakibin tarzı). Kart açıkken alt yazı (sayı nedeni, duyurular, Koc ipuçları) gösterilmez: aynı anda
         // iki metin kutusu olmasın. Tablo, duraklat, sağ haplar ve Güç yerinde kalır; kart onlarla çakışmaz (ekran turu ölçer:
         // CakismaRaporu). Karta dokunmak arayı geçer (GameRoot → Match.OnTouchDown). Dizgeler arada bir kez kurulur.
-        VisualElement degKart; Label degBaslik, degSkor, degSet, degSayi, degKoc, degGec; bool degAcik; float degT; int degNo = -1;
+        VisualElement degKart; Label degBaslik, degSkor, degSet, degSayi, degKoc, degGec; bool degAcik; float degT; int degNo = -1; Match degMac;
         public bool DegisimAcik => degAcik;
         void DegisimKur()
         {
@@ -318,9 +318,9 @@ namespace TennisSmash.Game
             if (ac && !degAcik)
             {
                 degAcik = true; degT = 0f;
-                if (M.DegisimSayisi != degNo)
-                {   // dizgeler değişim başına bir kez
-                    degNo = M.DegisimSayisi; var sk = M.skor;
+                if (M.DegisimSayisi != degNo || !ReferenceEquals(M, degMac))
+                {   // dizgeler değişim başına bir kez (yeni maçta sayaç yine 1'den başlar: maç da anahtarda; ekran turu r105)
+                    degNo = M.DegisimSayisi; degMac = M; var sk = M.skor;
                     degSkor.text = "Sen " + S(sk.SetOyunu(0)) + "  –  " + S(sk.SetOyunu(1)) + " " + rakipAd;
                     int n = sk.TamamlananSet, a = 0, b = 0; for (int i = 0; i < n; i++) { if (sk.SetSkoru(0, i) > sk.SetSkoru(1, i)) a++; else b++; }
                     degSet.text = n > 0 ? "Setler " + S(a) + " – " + S(b) : ""; degSet.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
