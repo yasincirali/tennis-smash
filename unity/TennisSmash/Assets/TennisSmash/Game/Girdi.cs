@@ -50,7 +50,7 @@ namespace TennisSmash.Game
         public Vector2 IzNokta(int i) { var p = iz[(bas + i) % N]; return new Vector2(p.x, p.y); }
 
         // Piksel → pt (Hud.Pt'nin tersi).
-        static float PtK { get { float d = Screen.dpi; return d > 1f ? 163f / d : 852f / Mathf.Max(1, Screen.height); } }
+        static float PtK { get { return 1f / Mathf.Max(.01f, Hud.CihazPt()); } }
         static Vector2 PtPos(Vector2 s) { float k = PtK; return new Vector2(s.x * k, (Screen.height - s.y) * k); }
 
         public void Oku()

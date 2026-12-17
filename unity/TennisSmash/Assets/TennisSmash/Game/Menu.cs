@@ -618,16 +618,18 @@ namespace TennisSmash.Game
             sat2.Add(oy); alt.Add(sat2); oynaEl = oy;
             kok.Add(alt); govde = alt;
         }
-        // Kazanç kutusu: simge + ad + miktar (top). Anlamı yazı taşır.
+        // Kazanç kutusu: üstte simge + miktar (top), altında ad. Anlamı yazı taşır.
+        // 2026-12-17 (yasin telefonda, ekran turu r69'da da görünüyordu): simge, ad ve miktar yan yanaydı; dar kutuda ad harf
+        // ortasından bölünüyordu ("galibiyet / i"). Ad artık kutunun tüm genişliğini kullanır, yalnız sözcük arasından kırılır.
         VisualElement Kazanc(string simge, string ad, string miktar)
         {
-            var r = KartKutu(12); r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.flexGrow = 1; r.style.flexBasis = 0; Dolgu(r, 6, 7);
+            var r = KartKutu(12); r.style.flexDirection = FlexDirection.Column; r.style.flexGrow = 1; r.style.flexBasis = 0; Dolgu(r, 7, 9);
             r.style.marginLeft = r.style.marginRight = Pt(3);
-            if (simge == "top") r.Add(TopSimge(22)); else { var s = Simge(simge, 22, ALTIN_P); s.style.marginRight = Pt(6); r.Add(s); }
-            var k = Kutu(); k.style.flexShrink = 1; k.style.flexGrow = 1; k.style.flexBasis = 0;
-            var a = Yazi(ad, Y_DIP, SOLUK); k.Add(a);
-            var m = Yazi(miktar, Y_GOVDE, KREM, true); m.style.whiteSpace = WhiteSpace.NoWrap; k.Add(m);
-            r.Add(k); return r;
+            var ust = Kutu(true);
+            if (simge == "top") ust.Add(TopSimge(22)); else { var s = Simge(simge, 22, ALTIN_P); s.style.marginRight = Pt(6); ust.Add(s); }
+            var m = Yazi(miktar, Y_GOVDE, KREM, true); m.style.whiteSpace = WhiteSpace.NoWrap; ust.Add(m); r.Add(ust);
+            var a = Yazi(ad, Y_DIP, SOLUK); a.style.marginTop = Pt(3); a.style.whiteSpace = WhiteSpace.Normal; r.Add(a);
+            return r;
         }
 
         // ---------- oyuncum ----------
@@ -1177,6 +1179,11 @@ namespace TennisSmash.Game
             var kutular = Kutu(true); kutular.style.marginTop = Pt(8);
             kutular.Add(Sayac("top", I.mac, "Maç")); var ara = Kutu(); ara.style.width = Pt(8); kutular.Add(ara); kutular.Add(Sayac("simge_kupa", I.galibiyet, "Galibiyet"));
             ik.Add(kutular); gv.Add(ik);
+            // Ekran ölçüsü (2026-12-17): menünün telefonda kaç pt'ye çizildiği. Boyut şikâyetinde ilk bakılacak satır; iPhone'un
+            // gerçek nokta boyuyla (ör. 402 × 874 pt, 3x) aynı olmalı. Farklıysa pt dönüşümü yanlış demektir (Hud.CihazPt).
+            float pk = Hud.Pt(1f);
+            var ol = Yazi("Ekran " + Mathf.RoundToInt(Screen.width / pk) + " × " + Mathf.RoundToInt(Screen.height / pk) + " pt · " + pk.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "x", Y_DIP, SOLUK);
+            ol.style.alignSelf = Align.Center; ol.style.marginBottom = Pt(4); gv.Add(ol);
             kok.Add(gv);
         }
         static void AyarSatir(VisualElement kap, string simge, string ad, string aciklama, VisualElement denetim, bool cizgi)

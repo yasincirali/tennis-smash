@@ -25,8 +25,18 @@ namespace TennisSmash.Game
             }
         }
         public static ITitresim Titresim() { TenisTitresimHazirla(); return new IosTitresim(); }
+        [DllImport("__Internal")] static extern float TenisEkranUzunPt();
+        static float ptK = -1f; static int ptKBoy = -1;
+        // Piksel/pt, UIKit'in nokta boyundan (TenisYerel.mm notu). Okunamazsa ya da akla yatkın değilse (1x–4x dışı) 0: Hud.Pt dpi'a düşer.
+        public static float PikselPt()
+        {
+            int boy = Mathf.Max(Screen.width, Screen.height);
+            if (boy != ptKBoy) { ptKBoy = boy; float u = TenisEkranUzunPt(); float k = u > 1f ? boy / u : 0f; ptK = k >= 1f && k <= 4.01f ? k : 0f; }
+            return ptK;
+        }
 #else
         public static ITitresim Titresim() { return new TitresimYok(); }
+        public static float PikselPt() { return 0f; }
 #endif
     }
 }

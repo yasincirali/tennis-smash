@@ -40,3 +40,14 @@ extern "C" void TenisTitresim(int tur)
         tsIsit();
     });
 }
+
+// Ekranın nokta (pt) boyu (2026-12-17, yasin telefonda: "buton büyüklükleri, tab bar butonları, yazı fontu çok küçük").
+// Neden: arayüz pt'yi Screen.dpi'dan hesaplıyordu. Unity'nin iOS dpi tablosu yeni iPhone'ları tanımayınca 326 döner
+// (Unity forumu "Screen.dpi returning wrong value on latest iPhones": iPhone 15 Plus'ta 460 yerine 326), 3x ekranda her şey
+// üçte bir küçük çizilir. UIKit'in kendi nokta boyu kesin: piksel/pt = Screen piksel boyu / bu değer. Unity ana döngüsü iOS'ta
+// ana iş parçacığında çalışır, UIScreen buradan doğrudan okunur. Uzun kenar döner (yön fark etmez).
+extern "C" float TenisEkranUzunPt(void)
+{
+    CGSize b = [UIScreen mainScreen].bounds.size;
+    return (float)MAX(b.width, b.height);
+}
