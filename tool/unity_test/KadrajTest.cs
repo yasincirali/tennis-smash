@@ -56,10 +56,11 @@ public static class KadrajTest
     }
 
     // Kamera açıları (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"): her açı (Kadraj.ACILAR) sabit kamera kurallarını
-    // dört ekran oranında aynen sağlar; yan pay açıdan gelir. Varsayılan açı eski sabit kameranın aynısı (33°, 46°, 1,1 m).
+    // dört ekran oranında aynen sağlar; yan pay açıdan gelir. Geniş eski sabit kameranın aynısı (33°, 46°, 1,1 m); varsayılan Yayın.
     static void OlcAcilar()
     {
-        Kontrol(Kadraj.ACILAR[0].egim == 33f && Kadraj.ACILAR[0].fov == Kadraj.FOV && Kadraj.ACILAR[0].yan == SABIT_YAN, "varsayılan açı = eski sabit kamera");
+        Kontrol(Kadraj.ACILAR[0].egim == 33f && Kadraj.ACILAR[0].fov == Kadraj.FOV && Kadraj.ACILAR[0].yan == SABIT_YAN, "Geniş açı = eski sabit kamera");
+        Kontrol(Kadraj.ACILAR[Kadraj.VARSAYILAN_ACI].ad == "Yayın", "varsayılan açı Yayın (2026-12-17)");
         float e0 = Kadraj.Egim, f0 = Kadraj.Fov;
         for (int i = 0; i < Kadraj.ACILAR.Length; i++)
         {

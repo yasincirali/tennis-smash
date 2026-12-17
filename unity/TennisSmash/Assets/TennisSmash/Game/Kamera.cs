@@ -109,7 +109,9 @@ namespace TennisSmash.Game
         static int aci = -1;
         public static int Aci
         {
-            get { if (aci < 0) { aci = PlayerPrefs.GetInt(ACI_ANAHTAR, 0); if (aci < 0 || aci >= Kadraj.ACILAR.Length) aci = 0; } return aci; }   // listede olmayan eski seçim (Yakın, 2026-12-17) Geniş'e döner
+            get { if (aci < 0) { aci = PlayerPrefs.GetInt(ACI_ANAHTAR, Kadraj.VARSAYILAN_ACI); if (aci < 0 || aci >= Kadraj.ACILAR.Length) aci = Kadraj.VARSAYILAN_ACI; } return aci; }
+            // 2026-12-17 akşam: varsayılan Yayın. Anahtar yalnız oyuncu seçince yazılır (AciAyarla); kendisi Geniş'i seçmiş oyuncunun
+            // seçimine dokunulmaz (seçim saygısı; açı yalnız TestFlight'ta birkaç saat açıktı). Listede olmayan eski seçim (Yakın) Yayın'a döner.
         }
         public static void AciAyarla(int i)
         {
