@@ -7,6 +7,12 @@ Neye bakılır:
 - Oyuncum'daki Forma, Şort, Raket, Ayakkabı, Bant düğmeleri yazıya göre genişliyor; Ayakkabı çerçevesine yapışmıyor.
 - Oyna ekranındaki üç kazanç kutusu aynı boyda, rakamlar aynı hizada.
 
+Bu sürümde maç kamerası varsayılan olarak Yayın açısıyla açılıyor.
+
+Neye bakılır:
+- Kamera açısını hiç değiştirmediysen maç yüksek ve uzak Yayın açısıyla başlar. Ayarlar ya da Duraklat'tan daha önce kendin Geniş'i seçtiysen seçimin korunur; Yayın'a geçmek için oradan değiştir.
+- Ayarlar'daki açıklamada "Varsayılan" artık Yayın'ın yanında yazıyor.
+
 Bu sürümde oyuncuların topu bekleme duruşu yenilendi.
 
 Neye bakılır:
