@@ -28,6 +28,7 @@ namespace TennisSmash.Core
     {
         public Ev tip; public int taraf; public float x, y, z, guc; public Vurus vurus;
         public float hiz, donus, aci, vx, vy, zamanlama; public bool mukemmel, super; public Surface zemin;
+        public float kavis;    // hız kavisi g (−1 ağır topspin / süzülen slice .. +1 drive / keskin slice); yalnız topspin ve slice'ta, öteki 0
         public string neden;   // benim zayıf vuruşumun baskın nedeni (Match.NEDEN_*); iyi vuruşta null
         // Servis türü (2026-12-13): Servis olayında 0 düz, 1 kick (ikinci servis), 2 slice. Görünüm radar yazısını buna göre kurar.
         public byte servisK;
@@ -439,12 +440,13 @@ namespace TennisSmash.Core
         // Canlı önizleme (2026-12-15, vuruş standardı): parmak ekrandayken "bu kaydırma şimdi bırakılsa hangi vuruş, nereye".
         // Tür bağlamı topun planlı temasından (gelen: sekmeden mi, hangi yükseklikte), yani vuruşta Sec'in göreceği değerlerle.
         // Top bana gelmiyorsa false (görünüm yalnız izi çizer).
-        public bool Onizle(SwipeInput sw, out Vurus tip, out float x, out float y)
+        public bool Onizle(SwipeInput sw, out Vurus tip, out float x, out float y) { float g; return Onizle(sw, out tip, out x, out y, out g); }
+        public bool Onizle(SwipeInput sw, out Vurus tip, out float x, out float y, out float guc)
         {
-            tip = Vurus.Guvenli; x = y = 0f;
+            tip = Vurus.Guvenli; x = y = guc = 0f;
             if (faz != Faz.Ralli || sonVuran != 1 || gelenTaraf != 0 || !gelen.gecerli) return false;
-            tip = VurusTablo.Sec(sw, o.kip, gelen.vole ? 0 : 1, gelen.z);
-            x = SeritX(BenNisan(sw)); y = HedefY(0, tip, VurusTablo.Guc(sw, o.kip, tip)); return true;
+            tip = VurusTablo.Sec(sw, o.kip, gelen.vole ? 0 : 1, gelen.z); guc = VurusTablo.Guc(sw, o.kip, tip);
+            x = SeritX(BenNisan(sw)); y = HedefY(0, tip, guc); return true;
         }
 
         // Vuruş kalitesi 0..1: temas noktasına uzaklık, yükseklik ve koşarken vurma. Hata ve hız buna bağlanır.
@@ -481,7 +483,7 @@ namespace TennisSmash.Core
             }
             else if (taraf == 1 && q > .92f) muk = true;   // rakibin kusursuz teması (görünüm: halka); ödül yok, q zaten yüksek
             float yon = taraf == 0 ? -1f : 1f, ty = HedefY(taraf, tip, guc);
-            sapK *= 1f + VurusTablo.GUC_SAPMA * Math.Max(0f, guc); hizK *= 1f + VurusTablo.GUC_HIZ * guc;
+            sapK *= 1f + VurusTablo.GUC_SAPMA * Math.Max(0f, guc); hizK *= VurusTablo.KavisHiz(tip, guc);   // hız kavisi: topspin/slice'ta hız ↔ dönüş (VurusTablo)
             bool super = taraf == 0 && GucHazir && (tip == Vurus.Sert || tip == Vurus.Smac);
             if (super) { hizK *= SUPER_HIZ; sapK *= SUPER_SAPMA; guc01 = 0f; superBen++; }
             else if (taraf == 0) guc01 = Math.Min(1f, guc01 + (muk ? GUC_MUKEMMEL : GUC_VURUS));
@@ -505,7 +507,7 @@ namespace TennisSmash.Core
             }
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
             if (T.aci > 0) Court.AimAci(b.x, b.y, b.z, tx, ty, T.aci, T.top, 0, T.pay, out vx, out vy, out vz, out info);
-            else Court.Aim(b.x, b.y, b.z, tx, ty, v, T.top * (.7f + .3f * q), 0, T.pay * (.5f + .5f * q), out vx, out vy, out vz, out info);
+            else Court.Aim(b.x, b.y, b.z, tx, ty, v, VurusTablo.KavisTop(tip, guc) * (.7f + .3f * q), 0, VurusTablo.KavisPay(tip, guc) * (.5f + .5f * q), out vx, out vy, out vz, out info);
             // Yükseliş hatası (2026-12-08): nişan fileyi hep geçirir (Court.Aim), fileye takmak ve uzun atmak kötü vuruşun
             // sonucudur. Raket yüzü açısındaki küçük sapma dikey hıza eklenir; aynı sapma hem file hem uzun hatayı üretir.
             vz += dvz;
@@ -517,7 +519,7 @@ namespace TennisSmash.Core
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
-            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN };
+            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, kavis = VurusTablo.Kavisli(tip) ? guc : 0f, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN };
             Emit(g); sonVurusEv = g;
             if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
             if (cikti) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Vurus; }
