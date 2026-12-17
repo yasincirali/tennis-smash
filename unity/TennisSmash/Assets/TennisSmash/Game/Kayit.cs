@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant }
+    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant, Sevinc }
 
     public struct Parca
     {
@@ -20,8 +20,8 @@ namespace TennisSmash.Game
     public static class Kayit
     {
         const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer";
-        public const int KATEGORI_N = 5;
-        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant" };
+        public const int KATEGORI_N = 6;
+        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant", "Sevinç" };
         // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
         public static readonly Parca[] P = {
             new Parca(Kategori.Forma, "Klasik beyaz", "#F6F1E7", 0, 0, true),
@@ -50,6 +50,16 @@ namespace TennisSmash.Game
             new Parca(Kategori.Bant, "Lacivert", "#14213D", 0, 5),
             new Parca(Kategori.Bant, "Kırmızı", "#D0342C", 350, 0),
             new Parca(Kategori.Bant, "Siyah", "#22252B", 0, 10),
+            // Sevinç hareketleri (2026-12-17, yasin: "sayı olduktan sonra yine sevinç hareketi olsun ve bunu coinle alabilsin"):
+            // sayı kazanınca oyuncum bunu yapar (SporcuView.Sevinc; sıra = hareket, SevincSira). Yumruk baştan; diğerleri Top'la,
+            // fiyatlar forma ile raket arasında (300–800: bir iki maçlık kazanç), en gösterişlisi en pahalı. Kimlikler 24'ten
+            // başlar, eklenirken sona eklenir (kayıt kimlikle tutulur). Fırsatlara da girer (fiyatlı, seviyesiz).
+            new Parca(Kategori.Sevinc, "Yumruk", "#D8B75E", 0, 0, true),
+            new Parca(Kategori.Sevinc, "Selam", "#4D8F6A", 300, 0),
+            new Parca(Kategori.Sevinc, "Raket selamı", "#2F6E8F", 400, 0),
+            new Parca(Kategori.Sevinc, "Hadi!", "#C25A2B", 500, 0),
+            new Parca(Kategori.Sevinc, "Raket çevirme", "#7A4E9E", 650, 0),
+            new Parca(Kategori.Sevinc, "Zafer", "#B3262E", 800, 0),
         };
 
         public static readonly Ilerleme I = new Ilerleme();
@@ -129,6 +139,8 @@ namespace TennisSmash.Game
         }
         public static int HediyeAl() { int t = I.HediyeAl(Gun()); if (t > 0) Kaydet(); return t; }
 
+        // Parçanın kategorisindeki sırası (sevinç kimliği → SporcuView hareket numarası).
+        public static int Sira(int i) { int n = 0; for (int j = 0; j < i && j < P.Length; j++) if (P[j].kat == P[i].kat) n++; return n; }
         public static bool Giy(int i) { if (!Acik(i)) return false; giyili[(int)P[i].kat] = i; Kaydet(); return true; }
     }
 }

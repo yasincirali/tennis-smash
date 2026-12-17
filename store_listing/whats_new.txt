@@ -1,3 +1,12 @@
+Bu sürümde sayı arası hızlandı ve sevinç hareketleri geldi.
+
+Neye bakılır:
+- Sayıyı kazanan oyuncu artık her sayıda kısa bir sevinç yapar, kaybeden başını eğer. Sevinç bitince oyuncular yürümeden doğrudan servis yerinde başlar, kamera da o an keser. Maçın temposu arttı mı, kesme seni şaşırtıyor mu, yaz.
+- Oyuncum ekranında yeni Sevinç sekmesi var. Altı hareket: Yumruk baştan senin, Selam, Raket selamı, Hadi!, Raket çevirme ve Zafer top ile alınır. Bir harekete dokununca oyuncun onu menüde tekrar tekrar gösterir. Hareketler doğal görünüyor mu, fiyatlar uygun mu, bak.
+- Sevinç hareketleri Dükkan fırsatlarında da çıkabilir.
+- Maçı bitiren sayıdan sonra kazanan önce kendi sevincini, ardından iki kolu havada zafer sevincini yapar, sonra maç sonu ekranı açılır. Rakip de servisini biraz daha çabuk atıyor. Maç sonu sevinci yeterince uzun mu, fazla mı, yaz.
+- Rakibin yarısında sekip geri dönüşle fileye çarpan top artık vuranın sayısı. Önceden sayı yanlışlıkla karşı tarafa yazılıyordu.
+
 Bu sürümde menüdeki düğmeler, alt sekme çubuğu ve yazılar telefonun gerçek boyuna göre çiziliyor.
 
 Neye bakılır:

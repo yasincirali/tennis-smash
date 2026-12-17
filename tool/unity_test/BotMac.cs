@@ -29,6 +29,9 @@ public static class BotMac
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
         public int donusTers, klipYanlis, donmaKare, toparYok;
         public int fileN, bantDonus, fileGecti; public int fileTaraf = -1;   // 2026-12-17 file teması: takılan top sayı arasında vuranın yarısında kalır
+        // 2026-12-17 (sevinç PR'ı): sekmeden sonra fileye dönen top. fileTaraf topun geldiği yarıdır (vuranın değil); vurulmadan
+        // biterse sayı vuranındır (Kural 24, 25).
+        public int sekmeFile, sekmeFileYanlis; public int sekmeFileVuran = -1;
         public int cizgiN, cizgiYanlis; float sonCizgi = float.NaN;   // 2026-12-13 çizgi payı: ilk sekmede dolu, işareti kararla aynı
         public void Cizgi(GameEvent e)
         {
@@ -37,7 +40,7 @@ public static class BotMac
             if (e.tip == Ev.Vurus || e.tip == Ev.Servis || e.tip == Ev.Sayi) sonCizgi = float.NaN;
         }
         public double akisG, akisHam; public int akisN;
-        public double yuruTop, yuruMax, servisHiz; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
+        public double yuruTop, yuruMax, servisHiz, macSonuAra = -1; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
     // Bot: Yardımlı kipte koşuyu yardım yapar; bot yalnız kaydırır. pIska: vuruşu kaçırma olasılığı (insan hatası).
@@ -58,7 +61,7 @@ public static class BotMac
         bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         for (int kare = 0; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
         {
-            float mx = M.me.x, my = M.me.y, ox = M.op.x, oy = M.op.y, zk = M.zamanK;
+            float mx = M.me.x, my = M.me.y, ox = M.op.x, oy = M.op.y, zk = M.zamanK; int kes0 = M.Kesme;
             float gx0 = M.gbx, gy0 = M.gby, gz0 = M.gbz, hx0 = M.b.x, hy0 = M.b.y, hz0 = M.b.z; bool ucus0 = M.faz == Faz.Ralli && M.topCanli && M.b.z > .4f && M.Donma <= 0f;
             // Servis (2026-12-12): bot da insan gibi topu atar (OnTouchDown) ve tepe anının çevresinde kaydırır (sigma SERVIS_SIGMA).
             // Eskiden hazır olur olmaz kaydırıyordu: karşılayan yerine varmadan atılan servis ace oranını iki katına çıkarıyor
@@ -114,7 +117,9 @@ public static class BotMac
                 if (e.tip == Ev.Vurus) { S.vurusOlay++; if (float.IsNaN(e.hiz) || e.hiz <= 0f || e.zemin != zemin || (e.taraf == 1 && !float.IsNaN(e.zamanlama))) S.alanBozuk = true; }
                 if (e.tip == Ev.Sekme && (e.zemin != zemin || e.hiz <= 0f)) S.alanBozuk = true;
                 if ((e.tip == Ev.File || e.tip == Ev.Bant) && (float.IsNaN(e.hiz) || e.hiz <= 0f)) S.alanBozuk = true;
-                if (e.tip == Ev.File) { S.fileN++; if (e.guc > .5f) S.bantDonus++; S.fileTaraf = e.taraf; }
+                if (e.tip == Ev.File) { S.fileN++; if (e.guc > .5f) S.bantDonus++; S.fileTaraf = e.vy < 0f ? 0 : 1; if (S.fileTaraf != e.taraf) { S.sekmeFile++; S.sekmeFileVuran = e.taraf; } }
+                if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { S.sekmeFileVuran = -1; S.fileTaraf = -1; }
+                if (e.tip == Ev.Sayi && S.sekmeFileVuran >= 0) { if (e.taraf != S.sekmeFileVuran) S.sekmeFileYanlis++; S.sekmeFileVuran = -1; }
                 if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { if (e.tip == Ev.Vurus && sonVuran == e.taraf) S.ustUste = true; sonVuran = e.taraf; }
                 if (e.tip == Ev.Sayi || e.tip == Ev.Hata || e.tip == Ev.Let) sonVuran = -1;
             }
@@ -128,16 +133,18 @@ public static class BotMac
             }
             if (float.IsNaN(M.b.x + M.b.y + M.b.z + M.b.vx + M.b.wx + M.me.x + M.me.y + M.op.x + M.op.y + M.zamanK)) { S.nan = true; break; }
             float lim = (dt + 1f / 240f) * 1.01f;   // biriktirici bir karede 5 Tik koşabilir
-            if (Math.Sqrt((M.me.x - mx) * (M.me.x - mx) + (M.me.y - my) * (M.me.y - my)) > M.me.hiz * lim || Math.Sqrt((M.op.x - ox) * (M.op.x - ox) + (M.op.y - oy) * (M.op.y - oy)) > M.op.hiz * lim) S.isinlanma = true;
+            // Servis kesmesi (2026-12-17): sayı sonunda oyuncular servis yerine konur (Match.Kesme); o kare ışınlanma sayılmaz.
+            if (M.Kesme == kes0 && (Math.Sqrt((M.me.x - mx) * (M.me.x - mx) + (M.me.y - my) * (M.me.y - my)) > M.me.hiz * lim || Math.Sqrt((M.op.x - ox) * (M.op.x - ox) + (M.op.y - oy) * (M.op.y - oy)) > M.op.hiz * lim)) S.isinlanma = true;
             // Sayı arası yürüyüş (2026-12-13): servis fazında yürüme hızı YURU_HIZ'ı aşmaz; sayının bitişinden servis hazır olana kadar süre.
             if (M.faz == Faz.Servis) { double v = Math.Max(Math.Sqrt(M.me.vx * M.me.vx + M.me.vy * M.me.vy), Math.Sqrt(M.op.vx * M.op.vx + M.op.vy * M.op.vy)); if (v > S.servisHiz) S.servisHiz = v; }
-            if (M.faz == Faz.Ara && S.fileTaraf >= 0 && Taraf(M.b.y) != S.fileTaraf) { S.fileGecti++; S.fileTaraf = -1; }
-            if (M.faz != Faz.Ara) S.fileTaraf = -1;
+            if ((M.faz == Faz.Ara || M.faz == Faz.Ralli) && S.fileTaraf >= 0 && Taraf(M.b.y) != S.fileTaraf) { S.fileGecti++; S.fileTaraf = -1; }
+            if (M.faz == Faz.Servis || M.faz == Faz.Bitti) S.fileTaraf = -1;
             if (M.faz == Faz.Ara && S.araBas < 0f) S.araBas = M.t;
             if (M.faz == Faz.Servis && M.ServisHazir && S.araBas >= 0f) { double y = M.t - S.araBas; S.yuruTop += y; S.yuruN++; if (y > S.yuruMax) S.yuruMax = y; S.araBas = -1f; }
             if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / Match.PENCERE_IN * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.bitti = M.faz == Faz.Bitti && M.skor.MacBitti; S.kazanan = M.skor.MacKazanan;
+        if (S.bitti && S.araBas >= 0f) S.macSonuAra = M.t - S.araBas;   // maçı bitiren sayıdan maç sonuna (2026-12-17 maç sonu sevinci)
         S.skor = S.bitti ? M.skor.SetSkoru(0, 0) + "-" + M.skor.SetSkoru(1, 0) : "?";
         return S;
     }
@@ -182,7 +189,7 @@ public static class BotMac
         int[] fCik = new int[2], fBit = new int[2], fKaz = new int[2];
         var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
         int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
-        double yuruT = 0, yuruM = 0, svHiz = 0; int yuruN = 0;
+        double yuruT = 0, yuruM = 0, svHiz = 0, msEnAz = 99, msEnCok = -1; int yuruN = 0;
         for (int z = 0; z < 3; z++)
         {
             long rt = 0, sn = 0;
@@ -196,7 +203,8 @@ public static class BotMac
                 for (int i = 0; i < 2; i++) { fCik[i] += M.fileCikis[i]; fBit[i] += M.fileBitti[i]; fKaz[i] += M.fileKazandi[i]; }
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
                 yuruT += r.yuruTop; yuruN += r.yuruN; yuruM = Math.Max(yuruM, r.yuruMax); svHiz = Math.Max(svHiz, r.servisHiz);
-                Z[z].fileN += r.fileN; Z[z].bantDonus += r.bantDonus; Z[z].fileGecti += r.fileGecti;
+                if (r.macSonuAra >= 0) { msEnAz = Math.Min(msEnAz, r.macSonuAra); msEnCok = Math.Max(msEnCok, r.macSonuAra); }
+                Z[z].fileN += r.fileN; Z[z].bantDonus += r.bantDonus; Z[z].fileGecti += r.fileGecti; Z[z].sekmeFile += r.sekmeFile; Z[z].sekmeFileYanlis += r.sekmeFileYanlis;
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
             }
             ralliT += rt; sayi += sn; ralliZ[z] = (float)rt / Math.Max(1, sn);
@@ -211,7 +219,11 @@ public static class BotMac
         // 2026-12-13 (yasin: "adımlamalar, sayılar arası animasyonlar"): sayı arası yürüyüştür, koşu değil; servis bekleyişi de uzamasın.
         Kontrol("Sayı arası: servis fazında hız ≤ YURU_HIZ", svHiz <= Match.YURU_HIZ * 1.01, svHiz.ToString("0.00") + " m/s (sınır " + Match.YURU_HIZ.ToString("0.0") + ")");
         double yo = yuruT / Math.Max(1, yuruN);
-        Kontrol("Sayı arası: sayı sonundan servis hazıra ort. ≤ 4 sn, en çok ≤ 8", yo <= 4.0 && yuruM <= 8.0, "ort " + yo.ToString("0.00") + " sn, en çok " + yuruM.ToString("0.00") + " (" + yuruN + " sayı)");
+        // 2026-12-17 (yasin: "sevinç ve servis anına geçiş olsun, yürümesinler, bu nabzı ve heyecanı düşürüyor"): yürüyüş kalktı,
+        // sayı sonundan servis hazıra en çok sevinç süresi (Match.SEVINC_SURE) geçer; eskiden ortalama ~2 sn, sınır 4 / 8 sn idi.
+        Kontrol("Sayı arası: sevinçten sonra beklemeden servis (en çok SEVINC_SURE)", yuruN > 0 && yuruM <= Match.SEVINC_SURE + .02, "ort " + yo.ToString("0.00") + " sn, en çok " + yuruM.ToString("0.00") + " (" + yuruN + " sayı)");
+        // 2026-12-17 (yasin: "maç sonunda da bir sevinç olacak"): maçı bitiren sayıdan sonra MAC_SONU_SURE sevinç, sonra maç sonu.
+        Kontrol("Maç sonu: büyük sevinç süresi kadar beklenir (MAC_SONU_SURE)", msEnCok >= 0 && msEnAz >= Match.MAC_SONU_SURE - .06 && msEnCok <= Match.MAC_SONU_SURE + .03, msEnAz.ToString("0.00") + "–" + msEnCok.ToString("0.00") + " sn (hedef " + Match.MAC_SONU_SURE.ToString("0.0") + ")");
         float ro = (float)ralliT / sayi, ilk = 100f * ilkI / Math.Max(1, ilkA), cf = 100f * cift / servisSayi, ac = 100f * ace / servisSayi, pt = 100f * tam / Math.Max(1, vurus);
         Kontrol("Sayı başına vuruş (servis hariç) 2–8", ro >= 2f && ro <= 8f, ro.ToString("0.00") + "  (sert " + ralliZ[0].ToString("0.0") + ", toprak " + ralliZ[1].ToString("0.0") + ", çim " + ralliZ[2].ToString("0.0") + ")");
         Kontrol("İlk servis içeri %50–75", ilk >= 50 && ilk <= 75, ilk.ToString("0.0") + "%");
@@ -263,9 +275,12 @@ public static class BotMac
                 "file ağır " + ag.net.pay.ToString("0.00") + " / drive " + dr.net.pay.ToString("0.00") + " m, sekme " + ag.zTepe.ToString("0.00") + " / " + dr.zTepe.ToString("0.00") + " m; slice file " + yz.net.pay.ToString("0.00") + " / " + kes.net.pay.ToString("0.00") + " m");
         }
         Kontrol("Olay alanları dolu (hız, zemin; rakipte zamanlama yok)", alan == 0, alan + " maç bozuk");
-        // File teması (2026-12-17): takılan top sayı arasında vuranın yarısında kalır (banttan geri seker ya da ağın dibine düşer).
+        // File teması (2026-12-17): takılan top geldiği yarıda kalır (sekmeden önce vuranın, sonra karşılayanın yarısı) (banttan geri seker ya da ağın dibine düşer).
         { int fn = 0, bd = 0, fg = 0; foreach (var z in Z) { fn += z.fileN; bd += z.bantDonus; fg += z.fileGecti; }
           Kontrol("Fileye takılan top karşıya geçmez, bant ve ağ ikisi de görülür", fg == 0 && bd > 0 && bd < fn, fn + " file (" + bd + " banttan döndü), " + fg + " geçti"); }
+        // Sekmeden sonra fileye dönen top (2026-12-17): karşılayan vurmadan biterse sayı vuranındır (Kural 24, 25).
+        { int sf = 0, sy = 0; foreach (var z in Z) { sf += z.sekmeFile; sy += z.sekmeFileYanlis; }
+          Kontrol("Sekmeden sonra fileye dönen top vuranın sayısıdır", sy == 0, sf + " top, " + sy + " yanlış sayı"); }
         Kontrol("Dönüş işareti türe uyar (topspin +, slice/drop/vole −)", donusT == 0, donusT.ToString());
         Kontrol("Vuran temastan sonra " + Match.TOPARLAN_GECIKME + " sn yerinde kalır, sonra toparlanır", topar == 0, topar.ToString());
         Kontrol("Klip türü izler (bh slice tek el, drive iki el, smaç, vole)", klipY == 0, klipY.ToString());
@@ -417,7 +432,7 @@ public static class BotMac
             // Hız: bot 40 maç oynar (üç rakip sırayla, üç zemin), her maçtan sonra alabildiği en ucuz yeteneği alır. Günde 4 maç.
             // Kariyer (2026-12-13): turnuva güçlendikçe aynı oyuncu daha az kazanır; yetenek gelişince ileri turnuvalar da kazanılır.
             {
-                Surface[] kzm = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int KN = 36; var w = new int[Kariyer.T.Length, 3]; string kiz = "";
+                Surface[] kzm = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int KN = 72; var w = new int[Kariyer.T.Length, 3]; string kiz = "";   // 2026-12-17 (yasin: "Testi büyüt, birleştir"): 36 maçta bir maç fark eşiği aşıyordu (aynı kod başka tohumlarla geçti)
                 int[][] yet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
                 for (int t = 0; t < Kariyer.T.Length; t++)
                     for (int y = 0; y < 3; y++)
@@ -474,7 +489,7 @@ public static class BotMac
             Console.WriteLine("     " + iz + "galibiyet " + kazanilan + "/60");
             Kontrol("İlerleme hızı: 5. seviye 5–12 maçta, 10. seviye 18–40 maçta", s5 >= 5 && s5 <= 12 && s10 >= 18 && s10 <= 40, "sv5 " + s5 + ". maç, sv10 " + s10 + ". maç, tüm yetenekler " + (hepsiTam < 0 ? "60+" : hepsiTam + ".") + " maç");
             // Güç: hepsiTam yetenek orta rakibe karşı kazanma oranını artırır ama maçı garanti etmez.
-            int w1 = 0, w5 = 0; const int GN = 48;   // 2026-12-12: 24 maçta ölçüm gürültüsü eşik aralığı kadardı (aynı kod 5 ile 13 arası veriyordu)
+            int w1 = 0, w5 = 0; const int GN = 144;  // 2026-12-12: 24 maçta ölçüm gürültüsü eşik aralığı kadardı (aynı kod 5 ile 13 arası veriyordu). 2026-12-17 (yasin: "Testi büyüt"): 48 maç da yetmedi, aynı yetenekler bir tohumda -4 diğerlerinde +6..+14 verdi; 144 maça çıkıldı, oyun değişmedi
             for (int i = 0; i < GN; i++) { if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w1++; botYetenek = new[] { 5, 5, 5, 5, 5 }; if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w5++; botYetenek = null; }
             Kontrol("Tüm yetenekler güçlendirir ama garanti etmez (+%10 ile +%40)", w5 - w1 >= GN * .10 && w5 - w1 <= GN * .40 && w5 < GN, "kademe 1: " + w1 + "/" + GN + ", kademe 5: " + w5 + "/" + GN);
         }

@@ -1,4 +1,4 @@
-// Graybox oynanabilir katman: sahne koddan kurulur (Birdie GameRoot.Boot/Awake yaklaşımı), Core maçı sürülür.
+﻿// Graybox oynanabilir katman: sahne koddan kurulur (Birdie GameRoot.Boot/Awake yaklaşımı), Core maçı sürülür.
 // Kare sırası (2026-12-08): girdi → match.Update(dt) → görünümler → olaylar (His) → HUD. Olay tamponu (ev[0..evN)) yalnız
 // son Update'ten sonra geçerli olduğu için His ve HUD aynı karede, Update'in hemen ardından okur.
 // Time.timeScale'e dokunulmaz: ağır çekimi Core kendi saatine uygular (zamanK); görünüm gerçek süreyle akar.
@@ -27,7 +27,9 @@ namespace TennisSmash.Game
         {
             if (ben == null) return;
             ben.Giy(Kit.Hex(Kayit.P[parca[(int)Kategori.Forma]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Sort]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Raket]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Bant]].renk));
+            sevincNo = Kayit.Sira(parca[(int)Kategori.Sevinc]);
         }
+        int sevincNo;
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
         string Siradaki() { menu.rakip = match.stil.ad; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return match.stil.ad + " · " + match.zemin.ad + " kort"; }
@@ -275,6 +277,7 @@ namespace TennisSmash.Game
             perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));
+            ben.Sevinc(sevincNo, men ? menu.SevincOnizle : -1);   // menüde Sevinç sekmesi / dükkanda seçili sevinç döngüde oynar
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
             hud.Sync(match); onizle.Ciz(match, girdi);
