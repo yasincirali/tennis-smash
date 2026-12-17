@@ -83,6 +83,7 @@ namespace TennisSmash.Core
         public int ilkServis = 0;
         public int[] yetenek;   // benim yetenek kademelerim (Core/Ilerleme.Yetenek sırası, 1..5); null = hepsi 1
         public AntAyar ant;     // antrenman (Core/Antrenman.cs); null = maç
+        public bool taktik = true;   // rakip maç içinde plan değiştirir (Core/RakipTaktik.cs); false yalnız ölçüm için (BotMac karşılaştırması)
     }
 
     // Karşılayanın topu nerede karşılayacağı: vuruş anında bir kez hesaplanır (tahmin = canlı uçuş).
@@ -183,7 +184,7 @@ namespace TennisSmash.Core
         public Match(int seed, MatchOptions opt)
         {
             o = opt ?? new MatchOptions(); stil = o.stil ?? new Style(); zemin = o.zemin ?? Surface.Sert; rng = new Random(seed);
-            skor.Sifirla(o.skor ?? new SkorAyar { ciftler = false }, o.ilkServis);
+            skorAyar = o.skor ?? new SkorAyar { ciftler = false }; skor.Sifirla(skorAyar, o.ilkServis);   // skorAyar: taktik maç uzunluğunu okur (RakipTaktik.cs)
             me.hiz *= Ilerleme.Carpan(Yet(Yetenek.Ayak), Ilerleme.AYAK_HIZ);
             op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
             me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
@@ -323,10 +324,14 @@ namespace TennisSmash.Core
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
             faz = Faz.Ralli; topCanli = true; servis = true; sekme = 0; sonVuran = sv; sonVurus = Vurus.Servis; vurusT = t; letAday = false;
             if (!ikinci) ilkServisAtilan++;
-            s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0; Toparlan(sv, tx);
+            s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0;
+            bool svVole = sv == 1 && !ikinci && FileTaktik && Rnd() < TAKTIK_SV * TaktikGuc;   // servis-vole (RakipTaktik.cs); zar yalnız File taktiğinde
+            if (svVole) { s.file = true; fileCikis[1]++; taktikFile[(int)RakipTaktik]++; }
+            Toparlan(sv, tx);
             GelenHesapla(1 - sv);
             var g = new GameEvent { tip = Ev.Servis, taraf = sv, x = b.x, y = b.y, z = b.z, guc = v / 55f, vurus = Vurus.Servis, hiz = v, donus = top, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, zemin = zemin, zamanlama = zaman, mukemmel = muk, servisK = (byte)(ikinci ? 1 : slice ? 2 : 0), cizgi = float.NaN };
             Emit(g); sonVurusEv = g;
+            if (svVole) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Servis; }
             if (muk && sv == 0) { g.tip = Ev.Mukemmel; g.guc = 1f; Emit(g); mukemmelBen++; guc01 = Math.Min(1f, guc01 + GUC_MUKEMMEL); }
             // Benim sert ilk servisim kısa "tok temas" alır (Sert vuruşla aynı 30 ms); ikinci servis ve rakip servisi donmaz.
             if (sv == 0 && !ikinci && guc > .6f && !hitStopKapali) donma = Math.Max(donma, VurusTablo.P[(int)Vurus.Sert].donma);
@@ -573,9 +578,10 @@ namespace TennisSmash.Core
         {
             Athlete a = A(taraf); float d = Math.Abs(b.y - Court.NET);
             if (a.file) { if (d > FILE_CIKIS) a.file = false; return false; }
-            if (d > FILE_GIRIS || q < FILE_Q || tip == Vurus.Lob || tip == Vurus.Kisa || tip == Vurus.Guvenli) return false;
-            if (taraf == 1 && Rnd() > FILE_RAKIP_TABAN + stil.hucum * FILE_RAKIP_HUCUM) return false;
-            a.file = true; fileCikis[taraf]++; return true;
+            bool ft = taraf == 1 && FileTaktik;   // File taktiği: arka çizgiden de yaklaşır, daha sık çıkar (RakipTaktik.cs)
+            if (d > FILE_GIRIS + (ft ? TAKTIK_FILE_DERIN : 0f) || q < FILE_Q - (ft ? TAKTIK_FILE_Q : 0f) || tip == Vurus.Lob || tip == Vurus.Kisa || tip == Vurus.Guvenli) return false;
+            if (taraf == 1 && Rnd() > FILE_RAKIP_TABAN + stil.hucum * FILE_RAKIP_HUCUM + (ft ? TAKTIK_FILE_EK * TaktikGuc : 0f)) return false;
+            a.file = true; fileCikis[taraf]++; if (taraf == 1) taktikFile[(int)RakipTaktik]++; return true;
         }
 
         // Vuruştan sonra toparlanma: rakibin açılarının açıortayı (çapraz vurduysan ortaya tam dönmezsin).
@@ -636,6 +642,8 @@ namespace TennisSmash.Core
             else if (q < .45f) tip = r < .5f ? Vurus.Slice : Vurus.Guvenli;
             else if (Math.Abs(me.y - Court.NET) < 4.5f && r < .45f) tip = Vurus.Lob;
             else if (me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f + stil.kisa) tip = Vurus.Kisa;
+            // Kısa taktiği (RakipTaktik.cs): oyuncu arka çizgide beklerken iyi temasla drop; öne gelirse yukarıdaki lob kuralı işler.
+            else if (KisaTaktik && me.y > Court.L + TAKTIK_KISA_Y && q >= TAKTIK_KISA_Q && r < .05f + stil.hucum * .1f + stil.kisa + TAKTIK_KISA_EK * TaktikGuc) tip = Vurus.Kisa;
             // Kısa top cezası (2026-12-12): tutarlı vuruşta oyuncunun hatası çoğunlukla kısa kalan toptur (uzanma, kötü
             // zamanlama). Benim topum servis çizgisinin önüne (KISA_TOP) sekerse ve rakip iyi temas ederse hücum eder; yoksa kısa
             // top bedava kalır, ralli uzar (ölçüm: kuralsız sayı başına 8,2 vuruş).
@@ -643,6 +651,9 @@ namespace TennisSmash.Core
             else if (stil.kesme > 0f && Rnd() < stil.kesme) tip = Vurus.Slice;   // yalnız kesme eğilimli rakipte ek zar (öbürlerinde rasgele dizi değişmez)
             else if (r < stil.hucum * .5f && q > .6f) tip = Vurus.Sert;
             else tip = r < .6f + stil.hucum * .3f ? Vurus.Topspin : Vurus.Guvenli;
+            // File taktiği: dipteki güvenli top yaklaşma vuruşuna döner (alçak slice ya da derin topspin), ardından fileye çıkar (FileKarar).
+            if (FileTaktik && !op.file && sekme > 0 && tip == Vurus.Guvenli && q >= TAKTIK_YAKLAS_Q) tip = stil.kesme > 0f && Rnd() < .5f ? Vurus.Slice : Vurus.Topspin;   // kesmesiz rakip topspinle yaklaşır
+            taktikVurus[(int)RakipTaktik]++; if (tip == Vurus.Kisa) taktikKisa[(int)RakipTaktik]++;
             float kenar = 1.1f + stil.hata * .5f, tx = Rnd() < .45f + stil.hucum * .4f ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
             Vur(1, tip, tx, q, bh);
         }
@@ -676,7 +687,7 @@ namespace TennisSmash.Core
             for (int i = 0; i < 2; i++) if (A(i).file) { fileBitti[i]++; if (kim == i) fileKazandi[i]++; }
             sonNeden = neden; kazanan[kim]++; sayiAdet++; ralliToplam += ralli; if (ralli > enUzunRalli) enUzunRalli = ralli;
             if (ek != Ev.Sayi) Emit(ek, kim, b.x, b.y, b.z);
-            Olay ol = skor.SayiVer(kim);
+            Olay ol = skor.SayiVer(kim); TaktikSayi(kim, ol);   // rakip taktiği oyun sonunda değişir (RakipTaktik.cs)
             Emit(Ev.Sayi, kim, b.x, b.y, b.z);
             if ((ol & Olay.Oyun) != 0) Emit(Ev.Oyun, skor.OlayTaraf, 0, 0, 0);
             if ((ol & Olay.Set) != 0) Emit(Ev.Set, skor.OlayTaraf, 0, 0, 0);
