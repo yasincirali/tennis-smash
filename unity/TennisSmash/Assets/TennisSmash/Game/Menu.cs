@@ -378,7 +378,8 @@ namespace TennisSmash.Game
                 // r71 Pro Max: uçtan şort beline .55). Oyuncu solda: ad sağ üstte.
                 if (!dar)
                 {
-                    float ust = bandUst / H + .012f, alt = bandAlt / H;
+                    // Üst pay .045 (ekran turu r78): raket başı boy ölçüsünün (KAM_BOY) üstüne taşıyor; .012'de Pro Max'te seviye hapının arkasına giriyordu.
+                    float ust = bandUst / H + .045f, alt = bandAlt / H;
                     f = Mathf.Clamp((alt - ust) / ANA_BEL, .12f, .62f); c = ust + f * .5f; x = ANA_X;
                 }
             }
