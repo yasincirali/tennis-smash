@@ -245,6 +245,23 @@ public static class BotMac
         Kontrol("Drop fileye ≤ 4,5 m düşer, iki sekme arası ≤ 4 m", Top(Z, ks, 'd') <= 4.5 && Top(Z, ks, 'a') <= 4.0, "fileye " + Top(Z, ks, 'd').ToString("0.0") + " m, ara " + Top(Z, ks, 'a').ToString("0.0") + " m (topspin " + Top(Z, ts, 'a').ToString("0.0") + ")");
         Kontrol("Hız sırası sert > topspin > slice > drop", Top(Z, se, 'h') > Top(Z, ts, 'h') && Top(Z, ts, 'h') > Top(Z, sl, 'h') && Top(Z, sl, 'h') > Top(Z, ks, 'h'), Top(Z, se, 'h').ToString("0.0") + " > " + Top(Z, ts, 'h').ToString("0.0") + " > " + Top(Z, sl, 'h').ToString("0.0") + " > " + Top(Z, ks, 'h').ToString("0.0") + " m/s");
         Kontrol("Slice toprakta çimden yavaş çıkar (sekme sonrası yatay)", Ort(Z[1], sl, 'v') < Ort(Z[2], sl, 'v'), "toprak " + Ort(Z[1], sl, 'v').ToString("0.0") + " çim " + Ort(Z[2], sl, 'v').ToString("0.0") + " m/s");
+        // Hız kavisi (2026-12-17, yasin: "daha kavisli vuruşlar ... fizik gerçekçi ve tutarlı"): aynı topspin/slice türünde yavaş
+        // kaydırma çok dönüş + yüksek kavis, hızlı kaydırma az dönüş + alçak yol. Aynı yer ve hedeften saf fizik (Court.Aim + Simulate);
+        // g = 0 eski tabloyla birebir aynı olmalı (bot rakip guc 0 vurur).
+        {
+            Func<Vurus, float, SimResult> yol = (tp, g) =>
+            {
+                var P = VurusTablo.P[(int)tp]; float fx = Court.MID + .3f, fy = Court.L - .3f, fz = .95f, vx, vy, vz; AimInfo inf;
+                Court.Aim(fx, fy, fz, Court.MID - 1.6f, Court.NET - .84f * (Court.NET - .6f), P.v * VurusTablo.KavisHiz(tp, g), VurusTablo.KavisTop(tp, g), 0, VurusTablo.KavisPay(tp, g), out vx, out vy, out vz, out inf);
+                return Court.Simulate(new Ball { x = fx, y = fy, z = fz, vx = vx, vy = vy, vz = vz, wx = inf.wx, wy = inf.wy, wz = inf.wz }, Surface.Sert, false);
+            };
+            var ag = yol(Vurus.Topspin, -1f); var dr = yol(Vurus.Topspin, 1f); var yz = yol(Vurus.Slice, -1f); var kes = yol(Vurus.Slice, 1f);
+            bool eski = true; foreach (var tp in new[] { Vurus.Topspin, Vurus.Slice })
+                eski &= VurusTablo.KavisHiz(tp, 0f) == 1f && VurusTablo.KavisTop(tp, 0f) == VurusTablo.P[(int)tp].top && VurusTablo.KavisPay(tp, 0f) == VurusTablo.P[(int)tp].pay;
+            Kontrol("Hız kavisi: ağır topspin fileyi ≥ 1 m daha yüksek geçer ve daha yüksek seker; süzülen slice keskinden yüksek; g 0 = eski tablo",
+                eski && ag.net.pay >= dr.net.pay + 1f && ag.zTepe > dr.zTepe + .3f && ag.t > dr.t && yz.net.pay > kes.net.pay + .2f && yz.zTepe > kes.zTepe,
+                "file ağır " + ag.net.pay.ToString("0.00") + " / drive " + dr.net.pay.ToString("0.00") + " m, sekme " + ag.zTepe.ToString("0.00") + " / " + dr.zTepe.ToString("0.00") + " m; slice file " + yz.net.pay.ToString("0.00") + " / " + kes.net.pay.ToString("0.00") + " m");
+        }
         Kontrol("Olay alanları dolu (hız, zemin; rakipte zamanlama yok)", alan == 0, alan + " maç bozuk");
         // File teması (2026-12-17): takılan top sayı arasında vuranın yarısında kalır (banttan geri seker ya da ağın dibine düşer).
         { int fn = 0, bd = 0, fg = 0; foreach (var z in Z) { fn += z.fileN; bd += z.bantDonus; fg += z.fileGecti; }

@@ -9,6 +9,13 @@ Neye bakılır:
 - Ana ekranda oyunun adı sağ üst köşeye geçti, oyuncu solda ve belden yukarısı maç kartının üstünde görünüyor. Senin telefonunda oyuncu tam görünüyor mu, ad ya da raket bir şeyin üstüne biniyor mu, bak.
 - Maçta tek elli slice'ın geri çekişinde ve forehand bitişinde raket artık başın ve gövdenin içinden geçmiyor.
 
+Bu sürümde topspin ve slice'ta kaydırma hızı topun kavisini seçiyor.
+
+Neye bakılır:
+- Topspinde yavaş kaydırırsan ağır topspin çıkar: top fileyi çok yüksek geçer, yüksek kavisle düşer ve omuz hizasına sıçrar. Hızlı kaydırırsan drive çıkar: fileye yakın, düz ve hızlı gider. Ortadaki hız eskisi gibi.
+- Slicede yavaş kaydırma süzülen slice verir (fileyi rahat geçer, yavaş). Hızlı kaydırma keskin slice verir (fileye yakın, alçak, sekince kayar).
+- Parmağının üstündeki vuruş adı bunu yazar: Ağır topspin, Topspin, Drive, Süzülen slice, Slice, Keskin slice. İki ucun farkını gözle ayırabiliyor musun, kaydırma hızıyla istediğin kavisi kolay seçebiliyor musun, yaz.
+
 Bu sürümde vuruş efektleri sadeleşti ve güçlü vuruşlar daha güçlü hissettiriyor.
 
 Neye bakılır:
