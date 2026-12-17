@@ -24,6 +24,15 @@
 //    sn, mükemmelde altında altın "Mükemmel". Yazı ≥ 17 pt, koyu zemin üstünde beyaz (Hud ile aynı kontrast), dokunma almaz.
 //    Hud dosyasına dokunmamak için kendi UIDocument'i (aynı PanelSettings: Hud.Panel()).
 //  • Sekme izi ve toz: CourtView.Sekme (zemine göre); sayı bitince izler solar (CourtView.IzleriSoldur).
+// Sadeleştir ve güçlü darbe (2026-12-17, yasin: "vuruşlarda animasyon ışın halka kullanımı nasıl etki eder", seçim
+// "Sadeleştir ve güçlü darbe"). İnceleme: aynı vuruş parmak izinde, darbe halkasında ve top izinde üç ayrı renkti; temas
+// çevresinde dörde kadar halka (zamanlama + hedefi, iniş, kortta nişan, darbe, mükemmelde ikinci halka) ve iki kez tür adı.
+//  • Tek renk tablosu TUR_RENK (parmak izi, darbe halkası, top izi; eski VurusOnizle tablosu: her tür ayrı renk).
+//  • Tür adı bir kez: parmak üstünde göründüyse üst etiket yazılmaz (VurusOnizle.AdGosterdi); notlu etiketler kalır.
+//  • Temasta tek halka: Mükemmel ve Süper ayrı halka açmaz, aynı karedeki darbe halkasını altına / turuncuya çevirip büyütür.
+//  • Güçlü darbe: benim sert, smaç, mükemmel ve süper vuruşumda ISIN_SURE sn'lik ışık çizgisi (topun çıkış yönünde,
+//    toplamalı LineRenderer) ve küçük kıvılcım patlaması (KIV_N havuz, kameraya dönük toplamalı dörtgen, yerçekimli).
+//    Tam ekran parlama (bloom) yok: mobilde pahalı. Hareketi Azalt: kıvılcım yok, ışın kısa.
 using TennisSmash.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -36,11 +45,13 @@ namespace TennisSmash.Game
 
     public class His : MonoBehaviour
     {
-        // Tür rengi (Vurus sırası): vuruş halkası, parmak izi ve korttaki hedef (VurusOnizle) aynı tabloyu okur.
-        public static readonly Color[] TUR_RENK = { Color.white, Kit.Hex("#ffb347"), Color.white, Kit.Hex("#7fe6ff"), Kit.Hex("#bff3ff"), Kit.Hex("#ffd59a"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), Color.white };
+        // Tür rengi (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis): darbe halkası, ışın, parmak
+        // izi, korttaki hedef (VurusOnizle) ve top izi (BallView) aynı tabloyu okur (2026-12-17: önce üç ayrı tablo vardı).
+        public static readonly Color[] TUR_RENK = { new Color(.96f, .95f, .91f), Kit.Hex("#ffb347"), Kit.Hex("#ff5a3c"), Kit.Hex("#7fe6ff"), Kit.Hex("#c7b2ff"), Kit.Hex("#ffe066"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), new Color(.96f, .95f, .91f) };
+        public static readonly Color MUK_HALKA = new Color(1f, .847f, .29f), SUPER_HALKA = new Color(.886f, .439f, .227f);
         public static bool hareketAzalt;
         public ITitresim titresim = new TitresimYok();
-        public CourtView kort; public Hud hud; public Camera cam;
+        public CourtView kort; public Hud hud; public Camera cam; public VurusOnizle onizle;
         public float Sarsinti { get; private set; }   // GameRoot kameraya uygular (hareketAzalt'ta 0)
 
         const int KAYNAK_N = 10, HALKA_N = 8, SR = 44100;
@@ -51,6 +62,14 @@ namespace TennisSmash.Game
         AudioClip[] turSes; Tit[] turTit; Color[] turRenk;
 
         Transform[] halka; Material[] halkaM; float[] halkaT, halkaOmur, halkaBoy; Color[] halkaC; int halkaSira;
+        int sonHalka = -1, sonHalkaKare = -1;   // bu karede açılan son darbe halkası (Mükemmel / Süper onu günceller)
+        // Güçlü darbe (2026-12-17): ışın havuzu (LineRenderer, 2 nokta) ve kıvılcım havuzu (dörtgen). Kurulumda bir kez.
+        public const float ISIN_SURE = .1f, ISIN_BOY = 1.6f, ISIN_SMAC = 2.3f, ISIN_EN = .11f, KIV_OMUR = .24f, KIV_BOY = .085f, KIV_HIZ = 4.5f;
+        public const int ISIN_N = 3, KIV_N = 18, KIV_PATLAMA = 7, KIV_SMAC = 10;
+        LineRenderer[] isin; float[] isinT, isinBoy; Vector3[] isinBas, isinYon; Color[] isinC; int isinSira;
+        readonly Vector3[] isinNokta = new Vector3[2];
+        Transform[] kiv; Material[] kivM; Vector3[] kivV; float[] kivT; Color[] kivC; bool[] kivTint; int kivSira;
+        System.Random rnd = new System.Random(17);
         Transform flas; Material flasM; float flasT, flasGuc; bool flasTint; static readonly int TINT = Shader.PropertyToID("_TintColor");
         UIDocument etiketDoc; VisualElement etiketKutu; Label etiketAd, etiketMuk; float etiketT; bool etiketKuruldu;
 
@@ -67,6 +86,22 @@ namespace TennisSmash.Game
             {
                 h.halkaM[i] = Kit.Clear(Color.white, ring);
                 var o = Kit.MeshObj("halka", g.transform, duz, h.halkaM[i]); h.halka[i] = o.transform; o.SetActive(false);
+            }
+            h.isin = new LineRenderer[ISIN_N]; h.isinT = new float[ISIN_N]; h.isinBoy = new float[ISIN_N]; h.isinBas = new Vector3[ISIN_N]; h.isinYon = new Vector3[ISIN_N]; h.isinC = new Color[ISIN_N];
+            var isinEgri = new AnimationCurve(new Keyframe(0f, .15f), new Keyframe(.75f, 1f), new Keyframe(1f, .05f));   // çıkışta ince, öne doğru kalın, ucu sivri
+            for (int i = 0; i < ISIN_N; i++)
+            {
+                var o = new GameObject("isin"); o.transform.SetParent(g.transform, false); var lr = o.AddComponent<LineRenderer>();
+                lr.useWorldSpace = true; lr.positionCount = 2; lr.widthCurve = isinEgri; lr.widthMultiplier = ISIN_EN;
+                lr.sharedMaterial = Kit.Additive(Color.white); lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; lr.receiveShadows = false;
+                lr.numCapVertices = 2; lr.enabled = false; h.isin[i] = lr;
+            }
+            var kivTex = Kit.RadialTex(32);
+            h.kiv = new Transform[KIV_N]; h.kivM = new Material[KIV_N]; h.kivV = new Vector3[KIV_N]; h.kivT = new float[KIV_N]; h.kivC = new Color[KIV_N]; h.kivTint = new bool[KIV_N];
+            for (int i = 0; i < KIV_N; i++)
+            {
+                h.kivM[i] = Kit.Additive(Color.clear, kivTex); h.kivTint[i] = h.kivM[i].HasProperty(TINT);
+                var o = Kit.MeshObj("kivilcim", g.transform, duz, h.kivM[i]); h.kiv[i] = o.transform; o.SetActive(false);
             }
             // Tür tabloları (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis).
             h.turSes = new[] { h.cVurus, h.cTopspin, h.cSert, h.cSlice, h.cDrop, h.cLob, h.cVole, h.cSmac, h.cServis };
@@ -110,18 +145,18 @@ namespace TennisSmash.Game
                     case Ev.Mukemmel:
                         if (ben)
                         {
-                            Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); Halka(p, Kit.Hex("#ffd84a"), 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL);
+                            Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); HalkaGuclendir(p, MUK_HALKA, 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL);
                             muSeri = Mathf.Min(muSeri + 1, MUK_SERI.Length - 1);
                             // Mükemmel servis: radar yazısı (tür + hız) kalır, altına yalnız "Mükemmel" gelir.
                             if (e.vurus == Core.Vurus.Servis) EtiketNot(MUK_SERI[muSeri], MUK_RENK); else Etiket(e.vurus, true);
                         }
-                        else Halka(p, Kit.Hex("#ffd84a"), .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
+                        else HalkaGuclendir(p, MUK_HALKA, .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
                     case Ev.Atis: Cal(cSavur, ben ? .22f : .1f, 1.35f); if (ben) titresim.Titret(Tit.Hafif); break;   // top atışı: kısa hava sesi + hafif darbe (görsel: top yükselir, halka)
                     // Fileye çıkış (2026-12-12): oyuncu neden öne koştuğunu bilsin. Benim çıkışımda etiket + hafif titreşim; rakipte yalnız etiket yok, koşusu görünür.
                     case Ev.FileCikis: if (ben) { titresim.Titret(Tit.Hafif); Etiket(e.vurus, false, "Fileye çıkış"); } break;
                     // Süper vuruş (2026-12-12): güç çubuğu dolunca gelen sert vuruş. Üç kanal: kalın ses, güçlü titreşim, flaş + sarsıntı + etiket.
-                    case Ev.Super: Cal(cMukemmel, .8f, .7f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#E2703A"), 1.5f, .4f); Sars(.1f); Flas(FLAS_SMAC); Etiket(e.vurus, false, "Süper vuruş"); break;
+                    case Ev.Super: Cal(cMukemmel, .8f, .7f); titresim.Titret(Tit.Guclu); HalkaGuclendir(p, SUPER_HALKA, 1.5f, .4f); Sars(.1f); Flas(FLAS_SMAC); Etiket(e.vurus, false, "Süper vuruş"); break;
                     case Ev.Savur: Cal(cSavur, .35f, 1f); titresim.Titret(Tit.Hafif); break;   // boş savurma: hava sesi + hafif darbe (görsel: SporcuView savurması)
                     case Ev.Split: Cal(cSplit, ben ? .25f : .12f, ben ? 1f : .9f); if (ben) titresim.Titret(Tit.Hafif); break;   // görsel: PlayerView sıçraması
                     case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, .7f, 1f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); break;
@@ -140,7 +175,38 @@ namespace TennisSmash.Game
             bool smac = e.vurus == Core.Vurus.Smac, sert = smac || e.vurus == Core.Vurus.Sert;
             Halka(p, turRenk[t], (sert ? .75f : .5f) + .3f * g, sert ? .26f : .22f);
             if (ben && smac) { Flas(FLAS_SMAC); Sars(.08f); }
-            if (ben && !e.mukemmel && !e.super) Etiket(e.vurus, false);   // mükemmelde etiket Mukemmel olayıyla gelir (aynı karede)
+            // Güçlü darbe: yalnız benim sert, smaç, mükemmel ve süper vuruşumda (rakipte ekran sakin kalır).
+            if (ben && (sert || e.mukemmel || e.super))
+            {
+                var c = e.super ? SUPER_HALKA : e.mukemmel && !sert ? MUK_HALKA : turRenk[t];
+                float yat = Mathf.Sqrt(e.vx * e.vx + e.vy * e.vy), dik = yat * Mathf.Tan(Mathf.Clamp(e.aci, -60f, 60f) * Mathf.Deg2Rad);
+                var yon = new Vector3(e.vx, dik, -e.vy);   // Core (vx, vy, vz) → dünya (vx, vz, −vy), Kit.W ile aynı eksen
+                if (yon.sqrMagnitude < 1e-4f) yon = Vector3.back; else yon.Normalize();
+                Isin(p, yon, c, smac || e.super ? ISIN_SMAC : ISIN_BOY);
+                if (!hareketAzalt) Kivilcim(p, yon, c, smac || e.super ? KIV_SMAC : KIV_PATLAMA);
+            }
+            // Tür adı bir kez: parmak üstünde göründüyse üst etiket yok. Mükemmelde etiket Mukemmel olayıyla gelir (aynı karede).
+            if (ben && !e.mukemmel && !e.super && (onizle == null || !onizle.AdGosterdi(e.vurus))) Etiket(e.vurus, false);
+        }
+
+        // Işın: temas noktasından topun çıkış yönüne uzayan, ISIN_SURE'de sönen ışık çizgisi.
+        void Isin(Vector3 p, Vector3 yon, Color c, float boy)
+        {
+            int i = isinSira; isinSira = (isinSira + 1) % ISIN_N;
+            isinBas[i] = p; isinYon[i] = yon; isinBoy[i] = hareketAzalt ? boy * .6f : boy; isinT[i] = ISIN_SURE; isinC[i] = c; isin[i].enabled = true;
+        }
+
+        // Kıvılcım: çıkış yönünde koni + rastgele saçılım; yerçekimiyle düşer, küçülerek söner.
+        void Kivilcim(Vector3 p, Vector3 yon, Color c, int n)
+        {
+            for (int k = 0; k < n; k++)
+            {
+                int i = kivSira; kivSira = (kivSira + 1) % KIV_N;
+                var r = new Vector3((float)rnd.NextDouble() * 2f - 1f, (float)rnd.NextDouble() * 1.4f - .2f, (float)rnd.NextDouble() * 2f - 1f);
+                kivV[i] = (yon * .7f + r * .6f) * (KIV_HIZ * (.6f + .6f * (float)rnd.NextDouble()));
+                kivT[i] = KIV_OMUR * (.7f + .3f * (float)rnd.NextDouble()); kivC[i] = Color.Lerp(c, Color.white, .35f);
+                kiv[i].localPosition = p; kiv[i].gameObject.SetActive(true);
+            }
         }
 
         // Sekme: zemin sesi, iz ve toz. Düzey çarpma hızından (30 m/s ≈ tam).
@@ -259,7 +325,14 @@ namespace TennisSmash.Game
         {
             int i = halkaSira; halkaSira = (halkaSira + 1) % HALKA_N;
             halka[i].localPosition = p; halkaT[i] = 0; halkaOmur[i] = omur; halkaBoy[i] = hareketAzalt ? boy * .6f : boy; halkaC[i] = c;
-            halka[i].gameObject.SetActive(true);
+            halka[i].gameObject.SetActive(true); sonHalka = i; sonHalkaKare = Time.frameCount;
+        }
+        // Mükemmel / Süper: aynı karede açılan darbe halkası varsa onu çevirir ve büyütür (temasta tek halka); yoksa yeni halka.
+        void HalkaGuclendir(Vector3 p, Color c, float boy, float omur)
+        {
+            int i = sonHalka;
+            if (i < 0 || sonHalkaKare != Time.frameCount || !halka[i].gameObject.activeSelf) { Halka(p, c, boy, omur); return; }
+            halkaC[i] = c; halkaBoy[i] = Mathf.Max(halkaBoy[i], hareketAzalt ? boy * .6f : boy); halkaOmur[i] = Mathf.Max(halkaOmur[i], omur);
         }
 
         void Update()
@@ -275,6 +348,24 @@ namespace TennisSmash.Game
                 float s = halkaBoy[i] * (.4f + .6f * (1f - (1f - u) * (1f - u)));
                 halka[i].localScale = new Vector3(s, 1, s); halka[i].localRotation = yuz;   // düz dörtgen kameraya dönük
                 var c = halkaC[i]; c.a = 1f - u; halkaM[i].color = c;
+            }
+            // Işın: baştan çıkış yönüne hızla uzar (ilk %40), sonra sabit boyda söner.
+            for (int i = 0; i < ISIN_N; i++)
+            {
+                if (!isin[i].enabled) continue;
+                isinT[i] -= dt; if (isinT[i] <= 0f) { isin[i].enabled = false; continue; }
+                float u = 1f - isinT[i] / ISIN_SURE, uz = Mathf.Clamp01(u / .4f), a = 1f - Mathf.Clamp01((u - .3f) / .7f);
+                isinNokta[0] = isinBas[i]; isinNokta[1] = isinBas[i] + isinYon[i] * (isinBoy[i] * uz); isin[i].SetPositions(isinNokta);
+                var c = isinC[i]; c.a = a; isin[i].startColor = c; c.a = a * .9f; isin[i].endColor = c;
+            }
+            // Kıvılcım: kameraya dönük, yerçekimli, küçülerek söner.
+            for (int i = 0; i < KIV_N; i++)
+            {
+                if (!kiv[i].gameObject.activeSelf) continue;
+                kivT[i] -= dt; if (kivT[i] <= 0f) { kiv[i].gameObject.SetActive(false); continue; }
+                kivV[i].y -= 9.8f * dt; kiv[i].localPosition += kivV[i] * dt; kiv[i].localRotation = yuz;
+                float u = Mathf.Clamp01(kivT[i] / KIV_OMUR), s = KIV_BOY * (.3f + .7f * u); kiv[i].localScale = new Vector3(s, 1, s);
+                var c = kivC[i]; c.a = u; if (kivTint[i]) kivM[i].SetColor(TINT, c); else kivM[i].color = c;
             }
             // Parlama: kameranın önünde ekranı kaplayan toplamalı dörtgen (cam GameRoot'ta Build'den sonra atanır: ilk kullanımda kurulur).
             if (flasT > 0f)
