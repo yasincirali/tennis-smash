@@ -176,11 +176,39 @@ else:
         for i in range(-7, 8):
             z = i * .021 * B; w = .125 * B * math.sqrt(max(0, 1 - (z / (.165 * B)) ** 2))
             bpy.ops.mesh.primitive_cylinder_add(radius=.0012 * B, depth=2 * w, vertices=4); ekle(bpy.context.object, (0, 0, .515 * B + z), rot=(0, math.pi / 2, 0), m=tel)
+    # Raket gövdeden geçmesin (2026-12-17, yasin: "Raket içinden geçmemeli fizik buna göre yapılmalı"): ICTEN=1 ile her pozda
+    # raketin sap dışındaki parçalarının (boğaz, çerçeve, teller) köşeleri gövde, giysi ve saç yüzeylerine göre ölçülür; yüzeyin
+    # içinde kalan en derin nokta ve en dar boşluk yazılır. Sapı tutan el sayılmaz (sap köşeleri ölçülmez).
+    from mathutils.bvhtree import BVHTree
+    def icten(etiket):
+        # Kesişim testi: raket parçalarının yüzeyi (BVH) gövde, giysi, saç ve bant yüzeyleriyle üçgen düzeyinde karşılaştırılır.
+        # (İlk denemede en yakın nokta normaliyle "içeride" demek açık yüzeylerde, saçta yanıltıyordu.)
+        dg = bpy.context.evaluated_depsgraph_get()
+        def dunya(o):   # BVHTree.FromObject nesne uzayında kurar; dünya uzayı için köşeler matrix_world ile taşınır
+            e = o.evaluated_get(dg); m = e.to_mesh(); W = o.matrix_world
+            t = BVHTree.FromPolygons([W @ v.co for v in m.vertices], [tuple(p.vertices) for p in m.polygons]); e.to_mesh_clear(); return t
+        govde = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and o not in _bizim and o.get('tag') not in RTAG]
+        agac = [(o.name, dunya(o)) for o in govde]
+        kes = {}; dar = (9., '')
+        for o in _bizim:
+            if o.data.materials and o.data.materials[0].name == 'tr_grip': continue
+            ro = dunya(o)
+            for ad_, t_ in agac:
+                k_ = len(ro.overlap(t_))
+                if k_: kes[ad_] = kes.get(ad_, 0) + k_
+                for v in list(o.data.vertices)[::3]:
+                    r = t_.find_nearest(o.matrix_world @ v.co)
+                    if r[0] is not None and r[3] < dar[0]: dar = (r[3], ad_)
+        print(f'ICTEN {etiket}: kesişen üçgen {sum(kes.values())} {kes}, en dar boşluk {dar[0]*175:.1f} cm ({dar[1]})')
     n = 0
-    for ad, ps in ns['TENIS_KEYS'].items():
+    # ICTEN_KLIP=1: anahtar pozlar yerine her klibin FBX'e giden tüm pozları (TENIS_CLIPS) ölçülür
+    for ad, ps in (ns['TENIS_CLIPS'] if E('ICTEN_KLIP') else ns['TENIS_KEYS']).items():
         if SEC and ad not in SEC: continue
         for j, p in enumerate(ps):
             ns['build'](p); ns['hide_bands'](False); tenis_raketi(p)
+            if E('ICTEN'):
+                icten(f'{ad}{j}')
+                if E('ICTEN') == 'yalniz': n += 1; continue   # yalnız ölçüm, resim yok
             # BOYA_TAG (2026-12-13, dükkan küçük resimleri): {"forma": [r,g,b,a], ...} parça etiketine göre renk (oyundaki
             # SporcuView.Giy ile aynı etiketler; ayakkabıda yalnız yuva 0 = saya). Raket çerçevesi için "cerceve".
             for o in bpy.data.objects:

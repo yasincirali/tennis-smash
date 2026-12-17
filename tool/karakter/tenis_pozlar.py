@@ -68,7 +68,9 @@ F_DROP = D(F_BACK, root=(0.05, 0.0, 0.375), twist=58, pelvis=15, wrR=(0.31, -0.1
 F_HIT = bukuk(D(TR, root=(0.03, 0.04, 0.405), lean=(0.02, 0.06, 0), twist=-12, pelvis=-25, wrR=(0.29, 0.28, 0.54), elR=(1, 0.1, -0.5), rk=(0.82, 0.50, 0.18),
                 rkFace=(-0.5, 0.86, 0), burgu=1., wrL=(-0.17, 0.08, 0.58), elL=(-1, -0.5, -0.2), anR=(0.20, -0.04, 0.05), ftR=(0.4, 0.9, 0), knR=(0.3, 1, 0), fpR=-14,
                 anL=(-0.13, 0.05, 0.05), look=(0.55, 0.8, -0.25)), 158)
-F_FOL = D(TR, root=(0.0, 0.06, 0.41), lean=(-0.01, 0.07, 0), twist=-68, pelvis=-45, wrR=(-0.15, 0.17, 0.79), elR=(0.3, 1, 0.1), rk=(-0.55, -0.55, 0.62),
+# 2026-12-17 (yasin: "Raket içinden geçmemeli fizik buna göre yapılmalı"): fh_open'ın 8. karesinde (temas → bitiriş arası)
+# raket saçın içinden geçiyordu (ICTEN_KLIP=1 ölçümü). Bitirişte bilek 7 cm aşağıda (z .79 → .72); raket başın önünden ≥6 cm geçer.
+F_FOL = D(TR, root=(0.0, 0.06, 0.41), lean=(-0.01, 0.07, 0), twist=-68, pelvis=-45, wrR=(-0.15, 0.17, 0.72), elR=(0.3, 1, 0.1), rk=(-0.55, -0.55, 0.62),
           rkFace=(-0.6, 0.6, 0.5), burgu=1., wrL=(-0.17, 0.12, 0.70), elL=(-1, -0.2, -0.4), anR=(0.17, 0.10, 0.05), ftR=(-0.2, 1, 0), fpR=-22,
           anL=(-0.13, 0.05, 0.05), look=(0.1, 1, 0))
 FH = lambda k: k / 11
@@ -115,13 +117,15 @@ bh2_drive = sample(_iki_el([(0, TR), (BH(1), B_UNIT), (BH(3), B_BACK), (BH(5), B
 
 # ================= TEK ELLİ BACKHAND SLICE: raket omuz hizasında açılır, aşağı-ileri keser; sol kol geriye açılıp dengeler =================
 # Sol ayağın geri açılışı burada kalır (2026-12-10): slice'ta TR → SL_BACK arası iki kare, adım yerden kalkarak atılır.
-SL_BACK = _sol_el(D(B_BACK, anL=(-0.20, -0.03, 0.05), root=(-0.04, 0.02, 0.40), twist=-82, pelvis=-40, wrR=(-0.17, -0.02, 0.80), elR=(0.3, 1, 0.1), rk=(-0.30, -0.50, 0.81), look=(0.3, 1, 0)), .17)
+# 2026-12-17 (yasin: "Raket içinden geçmemeli ..."): slice geri çekişinde raket sol omzun ve gövdenin içinden geçiyordu (1-3.
+# kareler, bh_stretch 2. kare). Bilek 7 cm dışa, 12 cm öne: raket omzun önünde açılır, en dar boşluk ≥3 cm (12 denemelik tarama).
+SL_BACK = _sol_el(D(B_BACK, anL=(-0.20, -0.03, 0.05), root=(-0.04, 0.02, 0.40), twist=-82, pelvis=-40, wrR=(-0.24, 0.10, 0.80), elR=(0.3, 1, 0.1), rk=(-0.30, -0.50, 0.81), look=(0.3, 1, 0)), .17)
 SL_HIT = bukuk(D(B_BACK, root=(-0.03, 0.08, 0.395), lean=(-0.01, 0.07, 0), twist=-58, pelvis=-30, wrR=(-0.15, 0.37, 0.55), elR=(0.3, 0.8, -0.5), rk=(-0.88, 0.40, 0.10),
                  rkFace=(0.36, 0.82, 0.44), wrL=(-0.12, -0.30, 0.60), elL=(-1, -0.6, -0.3), fpL=-10, look=(-0.5, 0.85, -0.2)), 160)
 SL_FOL = D(SL_HIT, root=(-0.02, 0.10, 0.40), twist=-48, wrR=(-0.02, 0.46, 0.58), rk=(-0.35, 0.88, 0.32), rkFace=(0.3, 0.3, 0.9), wrL=(-0.18, -0.36, 0.66), fpL=-20, look=(-0.2, 1, -0.1))
 bh1_slice = sample([(0, TR), (2 / 9, SL_BACK), (5 / 9, SL_HIT), (7 / 9, SL_FOL), (1, TR)], 10, hit=2, hold=1)
 # backhand uzanması: tek el, sola geniş adım (sağ ayak çapraz öne), alçak
-BX_BACK = _sol_el(D(SL_BACK, root=(-0.10, 0.02, 0.385), anR=(-0.06, 0.20, 0.05), wrR=(-0.22, 0.02, 0.70)), .17)
+BX_BACK = _sol_el(D(SL_BACK, root=(-0.10, 0.02, 0.385), anR=(-0.06, 0.20, 0.05), wrR=(-0.29, 0.14, 0.70)), .17)
 BX_HIT = bukuk(D(SL_HIT, root=(-0.20, 0.06, 0.33), lean=(-0.07, 0.06, -0.02), twist=-70, wrR=(-0.48, 0.26, 0.46), rk=(-0.92, 0.36, 0.05), rkFace=(0.33, 0.85, 0.42),
                  anR=(-0.30, 0.22, 0.05), ftR=(-0.75, 0.65, 0), knR=(-0.7, 0.7, 0), anL=(-0.10, -0.08, 0.05), fpL=-22, wrL=(0.02, -0.26, 0.56), look=(-0.8, 0.6, -0.25)), 168)
 BX_FOL = D(BX_HIT, root=(-0.18, 0.07, 0.35), wrR=(-0.36, 0.40, 0.56), rk=(-0.50, 0.80, 0.33))
@@ -208,9 +212,12 @@ step_fwd = dongu(8, (0, 1), .62, .55, .5, .05, {'R': (0.11, 0.0), 'L': (-0.11, 0
 VT = D(TR, root=(0.03, 0.0, 0.458), lean=(-0.012, -0.012, 0), twist=-8, pelvis=10, head=(0, 0, 0), look=(0.12, 1, 0.08),
        anR=(0.10, -0.01, 0.05), knR=(0, 1, 0), ftR=(0.25, 0.97, 0), fpR=0,
        anL=(-0.12, 0.10, 0.05), knL=(-0.25, 1, 0), ftL=(-0.45, 0.89, 0), fpL=0,
-       wrR=(0.18, 0.11, 0.655), elR=(0.55, 0.35, -1), rk=(0.28, -0.78, 0.56), rkFace=(0.9, 0.3, 0.3), burgu=0.,
+       wrR=(0.18, 0.15, 0.655), elR=(0.55, 0.35, -1), rk=(0.28, -0.78, 0.75), rkFace=(0.9, 0.3, 0.3), burgu=0.,
        wrL=(-0.165, -0.015, 0.50), elL=(-1, -0.65, 0.15))
-VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.18, 0.108, 0.659), wrL=(-0.167, -0.015, 0.502), look=(0.12, 1, 0.1))
+# 2026-12-17 (yasin: "Raket içinden geçmemeli fizik buna göre yapılmalı"): ilk sürümde raket boğazı forma ve omzun içinden
+# geçiyordu (ICTEN=1 ölçümü: 20 kesişen üçgen). El 7 cm öne, raket daha dik (rk z .56 → .75): sap omzun üstünde, ~1 cm boşlukla
+# yaslanır; 36 denemelik taramada kesişmeyen ve omza en yakın duran seçildi.
+VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.18, 0.148, 0.659), wrL=(-0.167, -0.015, 0.502), look=(0.12, 1, 0.1))
 vitrin = sample([(0, VT), (0.5, VT_NEFES), (1, VT)], 8, loop=True)
 
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
