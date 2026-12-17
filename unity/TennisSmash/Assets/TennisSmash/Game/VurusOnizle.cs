@@ -67,7 +67,7 @@ namespace TennisSmash.Game
         // Girdiden hemen sonra, vuruş işlenmeden ÖNCE (GameRoot): Match.Onizle topun planlı temasını ancak vuruştan önce bilir.
         // Kalkışta (Birakti) tür ve renk kilitlenir; bir sonraki basışa kadar değişmez (erken tanınan vuruştan sonra parmak hâlâ
         // ekranda olabilir: iz büyümeye devam eder ama rengi vuruşun rengidir).
-        bool aktif, kilit, turVar, canliHedef; Vurus tur; float hx, hy;
+        bool aktif, kilit, turVar, canliHedef; Vurus tur; float hx, hy, kav; int cKav = 9;   // kav: hız kavisi g (ağır topspin .. drive), ad sınıfı önbelleği
         public void Oku(Match M, Girdi g, bool aktifMi)
         {
             aktif = aktifMi; if (!aktif) { canliHedef = false; return; }
@@ -78,12 +78,12 @@ namespace TennisSmash.Game
             if (g.Birakti)
             {
                 kilit = true; sonT = Time.unscaledTime; canliHedef = false;
-                turVar = !g.Son.tap && M.Onizle(g.Son, out v, out x, out y); if (turVar) tur = v;
+                float k = 0f; turVar = !g.Son.tap && M.Onizle(g.Son, out v, out x, out y, out k); if (turVar) { tur = v; kav = k; }
             }
             else if (g.CanliVar)
             {
-                turVar = !g.Canli.tap && M.Onizle(g.Canli, out v, out x, out y);
-                if (turVar) { tur = v; hx = x; hy = y; } canliHedef = turVar;
+                float k = 0f; turVar = !g.Canli.tap && M.Onizle(g.Canli, out v, out x, out y, out k);
+                if (turVar) { tur = v; hx = x; hy = y; kav = k; } canliHedef = turVar;
             }
             sonRenk = turVar ? RENK[(int)tur] : Color.white; sinif = turVar ? Sinif(tur) : 0;
         }
@@ -107,7 +107,8 @@ namespace TennisSmash.Game
             }
 
             // Tür adı: parmağın üstünde, izle birlikte söner.
-            if (turVar && tur != cTur) { cTur = tur; ad.text = VurusTablo.Ad(tur); ad.style.borderBottomColor = RENK[(int)tur]; }
+            int ks = turVar ? VurusTablo.KavisSinif(tur, kav) : 0;   // 2026-12-17 hız kavisi: "Ağır topspin" / "Drive" parmak hızıyla canlı değişir
+            if (turVar && (tur != cTur || ks != cKav)) { cTur = tur; cKav = ks; ad.text = VurusTablo.Ad(tur, kav); ad.style.borderBottomColor = RENK[(int)tur]; }
             if (a > 0f && turVar && yolN > 0)
             {
                 var uc = yol[yolN - 1]; ad.style.display = DisplayStyle.Flex; ad.style.opacity = a; adSonT = now; adTur = tur;

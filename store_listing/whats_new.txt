@@ -5,6 +5,13 @@ Neye bakılır:
 - Kamera her açıda sabit durur, sallanmaz. Kaydırmalar her açıda aynı çalışır: yukarı kaydırmak topu rakibe yollar.
 - Her açıda top, iki oyuncu ve kortun çizgileri rahat görünüyor mu, hangi açıda oynamak daha kolay, yaz.
 
+Bu sürümde topspin ve slice'ta kaydırma hızı topun kavisini seçiyor.
+
+Neye bakılır:
+- Topspinde yavaş kaydırırsan ağır topspin çıkar: top fileyi çok yüksek geçer, yüksek kavisle düşer ve omuz hizasına sıçrar. Hızlı kaydırırsan drive çıkar: fileye yakın, düz ve hızlı gider. Ortadaki hız eskisi gibi.
+- Slicede yavaş kaydırma süzülen slice verir (fileyi rahat geçer, yavaş). Hızlı kaydırma keskin slice verir (fileye yakın, alçak, sekince kayar).
+- Parmağının üstündeki vuruş adı bunu yazar: Ağır topspin, Topspin, Drive, Süzülen slice, Slice, Keskin slice. İki ucun farkını gözle ayırabiliyor musun, kaydırma hızıyla istediğin kavisi kolay seçebiliyor musun, yaz.
+
 Bu sürümde vuruş efektleri sadeleşti ve güçlü vuruşlar daha güçlü hissettiriyor.
 
 Neye bakılır:
