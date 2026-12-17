@@ -88,6 +88,7 @@ namespace TennisSmash.Game
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform); top.cam = cam;
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
+            RakipDurus();   // ilk maç rakip kurulmadan önce açıldı (YeniMac yukarıda)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
             acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
@@ -128,12 +129,17 @@ namespace TennisSmash.Game
             if (kort != null) KortKur();
         }
 
+        // Rakibin bekleme duruşu (2026-12-17, yasin: "her rakip random şekilde dursun"): her maç dört tipten biri (alçak salınım,
+        // atletik, dik-rahat, zıplayan). Benim oyuncum hep atletik. Maç tohumundan bağımsız: Core'un yazısı değişmez.
+        void RakipDurus() { if (rakip != null) rakip.Durus(Random.Range(0, SporcuView.DURUS.Length)); }
+
         void MacKur()
         {
             odulVerildi = false;
             match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 }, ant = antAyar });
             antSet = 0;
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
+            RakipDurus();
         }
 
         // Antrenman (2026-12-17, yasin: "Antrenman modu da olmalı"; seçim top makinesi + hedefli drill + serbest ralli): aynı kort

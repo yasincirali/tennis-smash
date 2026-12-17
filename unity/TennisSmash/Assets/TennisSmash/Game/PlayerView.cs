@@ -110,6 +110,8 @@ namespace TennisSmash.Game
         public bool Vitrin { set { if (sporcu != null) sporcu.Vitrin = value; } }
         // Sevinç hareketi (2026-12-17): numara (Kayit.Sira) ve menü önizleme döngüsü (-1 kapalı). Kutu sporcuda sevinç yok.
         public void Sevinc(int no, int dongu) { if (sporcu != null) { sporcu.sevinc = no; sporcu.sevincDongu = dongu; } }
+        // Bekleme duruşu (2026-12-17): rakip maç başına dört tipten birini rastgele seçer (SporcuView.DURUS); kutu sporcuda yok.
+        public void Durus(int tip) { if (sporcu != null) sporcu.DurusSec(tip); }
 
         public void Sync(Match M, float dtGercek)
         {

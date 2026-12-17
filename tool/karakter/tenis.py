@@ -129,7 +129,7 @@ else:
     sc.render.film_transparent = E('SAYDAM') == '1'; KZ = float(E('KZ', '.62'))
     import json as _json; _BT = _json.loads(E('BOYA_TAG', '{}'))
     # dört bakış: arkadan (oyuncu kamerası), önden (rakip), sağ yandan, üstten çapraz
-    BAKIS = {'arka': (0, -1, 0.35), 'on': (0, 1, 0.35), 'yan': (1, 0.05, 0.15), 'sol': (-1, 0.05, 0.15), 'duz': (0, 1, 0.02), 'capraz': (0.45, 1, 0.22), 'tepe': (0, -1, 1.1), 'menu': (0.12, 1, 0.12)}   # menu: menü kamerasının açısı (Menu.LateUpdate)
+    BAKIS = {'arka': (0, -1, 0.35), 'on': (0, 1, 0.35), 'yan': (1, 0.05, 0.15), 'sol': (-1, 0.05, 0.15), 'duz': (0, 1, 0.02), 'capraz': (0.45, 1, 0.22), 'tepe': (0, -1, 1.1), 'menu': (0.12, 1, 0.12), 'oyun': (0, -1, 0.65), 'oyunon': (0, 1, 0.65)}   # menu: menü kamerasının açısı (Menu.LateUpdate); oyun/oyunon: Geniş maç kamerasının 33° eğimi (arkadan / karşıdan)
     if E('BAKIS'): BAKIS = {k: BAKIS[k] for k in E('BAKIS').split(',')}
     def bak(v):
         d = Vector(BAKIS[v]).normalized(); cam.location = Vector((0, 0, KZ)) + d * 4; cam.rotation_mode = 'XYZ'

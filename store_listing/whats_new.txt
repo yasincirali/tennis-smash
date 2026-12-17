@@ -1,3 +1,10 @@
+Bu sürümde oyuncuların topu bekleme duruşu yenilendi.
+
+Neye bakılır:
+- Oyuncun topu beklerken artık çömelmiyor: kalçası geride, gövdesi öne eğik, dizleri bükük, raket gövdenin ortasında önde, sol eli raketin boğazında. Arkadan bakınca raket başın üstünde dikilmiyor.
+- Rakip her maç dört duruştan birinde bekler: alçak ve geniş sağa sola salınan, dengeli atletik, dik ve rahat, ya da parmak uçlarında küçük sekmelerle zıplayan. Servis karşılarken de aynı tipte, salınımı daha belirgin bekler. Birkaç maç oynayıp rakiplerin farklı durduğunu görüyor musun, hangisi garip duruyor, yaz.
+- Raket bekleme duruşlarında gövdenin, kolun ya da bacağın içinden geçmiyor olmalı.
+
 Bu sürümde rallide falso var ve kavisli vuruşların yolu daha iyi görünüyor.
 
 Neye bakılır:

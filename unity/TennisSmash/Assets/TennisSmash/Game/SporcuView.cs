@@ -64,6 +64,19 @@ namespace TennisSmash.Game
         public bool Vitrin;
         const float VITRIN_HIZ = .27f;
 
+        // Bekleme duruşları (2026-12-17, yasin: "vuruş bekleme pozisyonu bir garip duruyor"; "her rakip random şekilde dursun").
+        // tool/karakter/tenis_pozlar.py _DUR: kalça geride, gövde öne eğik, raket gövdenin ortasında önde. Atletik = idle_ready /
+        // ready_return (benim oyuncum); öbür üç tip bekle_<tip> (ralli arası) ve karsi_<tip> (servis karşılama) klipleri. Zıplayanın
+        // karşılaması da zıplar (aynı klip). Eski FBX'te klip yoksa atletik kalır.
+        public static readonly string[] DURUS = { "alcak", "atletik", "dik", "zipla" };
+        string bekleAd = "idle_ready", karsiAd = "ready_return";
+        public void DurusSec(int tip)
+        {
+            string t = DURUS[((tip % DURUS.Length) + DURUS.Length) % DURUS.Length];
+            bekleAd = t != "atletik" && durum.ContainsKey("bekle_" + t) ? "bekle_" + t : "idle_ready";
+            karsiAd = t != "atletik" && durum.ContainsKey("karsi_" + t) ? "karsi_" + t : bekleAd != "idle_ready" ? bekleAd : "ready_return";
+        }
+
         public static bool Var() { return Resources.Load<GameObject>("karakter/atlet") != null; }
 
         public static SporcuView Build(GameObject g, int taraf, Color forma, Color sort, Color vurgu)
@@ -396,7 +409,7 @@ namespace TennisSmash.Game
             if (st != null) Kaynak(false, st, t);
             else
             {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
-                string ad = M.faz == Faz.Servis && k == "ready_return" ? "ready_return" : "idle_ready";
+                string ad = M.faz == Faz.Servis && k == "ready_return" ? karsiAd : bekleAd;
                 // Split step (2026-12-12, klip taraması + yasin'in ATP videosu): rakip vururken (Core a.split 1 → 0, 1/3 sn) oyuncu
                 // yerindeyse split klibi oynar: küçük sıçrama, geniş iniş. Eskiden klip hiç oynamıyor, yalnız gövde 10 cm zıplıyordu.
                 if (a.split > 0f && sur < SPLIT_HIZ && durum.TryGetValue("split", out st)) Kaynak(false, st, (1f - Mathf.Clamp01(a.split)) * st.length);

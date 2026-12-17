@@ -224,6 +224,51 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0
+  },
+  {
+   "name": "bekle_alcak",
+   "first": 895,
+   "last": 919,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "karsi_alcak",
+   "first": 929,
+   "last": 953,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "bekle_dik",
+   "first": 963,
+   "last": 987,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "karsi_dik",
+   "first": 997,
+   "last": 1021,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "bekle_zipla",
+   "first": 1031,
+   "last": 1055,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
   }
  ],
  "model": "atlet",
@@ -269,5 +314,5 @@
   "df": -0.0035,
   "r": 0.0555
  },
- "boy": 0.8136
+ "boy": 0.8099
 }
