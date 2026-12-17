@@ -184,7 +184,7 @@ namespace TennisSmash.Game
                 {
                     // Kamera açıları (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"): her açı 390x845'te ralli ortası
                     // (rakip vurdu, top bana geliyor), servis anı, SE ve Pro Max'te ralli. Eski 15_egim_40 / 27 adayları bunun yerine.
-                    int a0 = Kamera.Aci; string[] ek = { "genis", "yayin", "yakin" };
+                    int a0 = Kamera.Aci; string[] ek = { "genis", "yayin" };
                     for (int i = 0; i < Kadraj.ACILAR.Length; i++)
                     {
                         string ad = i < ek.Length ? ek[i] : i.ToString(); int r0 = ralliKare, dk0 = disKare, kt0 = disTop, kb0 = disBen, kr0 = disRak;

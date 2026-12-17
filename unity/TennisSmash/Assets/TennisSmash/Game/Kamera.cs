@@ -109,7 +109,7 @@ namespace TennisSmash.Game
         static int aci = -1;
         public static int Aci
         {
-            get { if (aci < 0) aci = Mathf.Clamp(PlayerPrefs.GetInt(ACI_ANAHTAR, 0), 0, Kadraj.ACILAR.Length - 1); return aci; }
+            get { if (aci < 0) { aci = PlayerPrefs.GetInt(ACI_ANAHTAR, 0); if (aci < 0 || aci >= Kadraj.ACILAR.Length) aci = 0; } return aci; }   // listede olmayan eski seçim (Yakın, 2026-12-17) Geniş'e döner
         }
         public static void AciAyarla(int i)
         {

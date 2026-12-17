@@ -44,12 +44,14 @@ namespace TennisSmash.Game
         // 93 pt (vuruş pozu büyük, uzak yarı basık). Üstten (eğim 58) denendi, alınmadı: yakın oyuncu 18 pt'ye iniyor, vuruş okunmuyor.
         public struct Aci { public string ad, aciklama; public float egim, fov, yan; }
         // Yan pay (2026-12-17, ilk Unity turu r75): Yayın .8 ve Yakın .2 m payda sabit kamera yan çizgiye koşan oyuncuyu kaçırdı
-        // (rallinin %13 ve %14'ünde biri kadraj dışı; Geniş 1.1 m ile %0). Üç açı da 1.1 m pay alır; açılar eğim ve FOV ile ayrışır.
+        // (rallinin %13 ve %14'ünde biri kadraj dışı; Geniş 1.1 m ile %0). Bütün açılar 1.1 m pay alır; açılar eğim ve FOV ile ayrışır.
+        // Yakın çıkarıldı (2026-12-17, r79; yasin: "Yakın'ı çıkar"): bütün kort + iki oyuncu sığsın diye alçak kamera geri çekiliyor,
+        // kort Geniş'ten küçük kalıyor ve ekranın altında zeminin bittiği koyu şerit görünüyordu. Gerçek yakınlık yana takip ister
+        // (yasin sallanan kamerayı istemedi, 2026-12-15).
         public static readonly Aci[] ACILAR =
         {
             new Aci { ad = "Geniş", aciklama = "Kortun tamamı, oyuncunun arkasından. Varsayılan.", egim = 33f, fov = 46f, yan = 1.1f },
             new Aci { ad = "Yayın", aciklama = "TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür.", egim = 40f, fov = 30f, yan = 1.1f },
-            new Aci { ad = "Yakın", aciklama = "Alçak ve yakın. Oyuncun büyük görünür, karşı yarı basıklaşır.", egim = 25f, fov = 50f, yan = 1.1f },
         };
         // Kadraj düzeltmesi (2026-12-13, yasin: "tennis smash de kamera açılarında ... bir sorun var"). Ekran turu r42'de üç kusur:
         // (1) uzak oyuncunun başı skor tablosunun dibine yapışıktı, sayı nedeni ("Aut") onu örtüyordu; (2) yakın arka çizginin altında
