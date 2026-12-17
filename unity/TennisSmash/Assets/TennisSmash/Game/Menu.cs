@@ -345,7 +345,7 @@ namespace TennisSmash.Game
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
         float belir = 1f; VisualElement govde, oynaEl;
-        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .62f, ANA_X = .36f;
+        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, ANA_GOZ = 1.05f;
         VisualElement armaEl;
         float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
         void BandOlc(VisualElement ust, VisualElement alt)
@@ -380,12 +380,15 @@ namespace TennisSmash.Game
                 {
                     // Üst pay .045 (ekran turu r78): raket başı boy ölçüsünün (KAM_BOY) üstüne taşıyor; .012'de Pro Max'te seviye hapının arkasına giriyordu.
                     float ust = bandUst / H + .045f, alt = bandAlt / H;
-                    f = Mathf.Clamp((alt - ust) / ANA_BEL, .12f, .62f); c = ust + f * .5f; x = ANA_X;
+                    // 2026-12-17 (yasin: "Çok da küçük durmasın oranla biraz heybetli dursa"; ekran turu r81 SE ve 320'de oyuncu küçüktü):
+                    // ANA_BEL .62→.48, görünen kısım raket ucundan belin biraz üstüne kadar, oyuncu ~%30 büyük; kamera göz hizası
+                    // 1,5→ANA_GOZ m, hafif aşağıdan bakış oyuncuyu heybetli gösterir. x .36→.32: büyüyen dirsek sağ üstteki ada değmesin.
+                    f = Mathf.Clamp((alt - ust) / ANA_BEL, .12f, .80f); c = ust + f * .5f; x = ANA_X;
                 }
             }
             float tanX = tanY * Mathf.Max(.3f, root.Cam.aspect);
             float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
-            Vector3 hedef = p + new Vector3(.12f * uz, 1.5f, uz);
+            Vector3 hedef = p + new Vector3(.12f * uz, dar ? 1.5f : ANA_GOZ, uz);
             Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.AngleAxis(-Mathf.Atan((x - .5f) * 2f * tanX) * Mathf.Rad2Deg, Vector3.up)
                 * Quaternion.AngleAxis(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, Vector3.right);
             var t = root.Cam.transform;

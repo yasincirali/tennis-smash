@@ -6,7 +6,7 @@ Neye bakılır:
 - Ayarlar'ın en altında "Ekran … pt · …x" satırı var. Telefonun nokta boyunu ve ölçeğini gösterir (ör. 402 × 874 pt · 3x). Menü hâlâ küçük görünürse bu satırı yaz.
 - Maç ekranındaki skor tablosu ve dokunma da aynı ölçüye geçti; kaydırma hissi değişti mi, yaz.
 - Oyna ekranındaki oyuncu artık servis hazırlığında değil: dik duruyor, raketi sağ omzunda, sol eli belinde, sakin nefes alıyor. Raket omzun içinden geçmiyor, omzun üstünde duruyor.
-- Ana ekranda oyunun adı sağ üst köşeye geçti, oyuncu solda ve belden yukarısı maç kartının üstünde görünüyor. Senin telefonunda oyuncu tam görünüyor mu, ad ya da raket bir şeyin üstüne biniyor mu, bak.
+- Ana ekranda oyunun adı sağ üst köşeye geçti. Oyuncu solda, büyük ve hafif aşağıdan bakılmış duruyor, belinin üstü maç kartının üstünde görünüyor. Oyuncu heybetli görünüyor mu, ad ya da raket bir şeyin üstüne biniyor mu, bak.
 - Maçta tek elli slice'ın geri çekişinde ve forehand bitişinde raket artık başın ve gövdenin içinden geçmiyor.
 
 Bu sürümde topspin ve slice'ta kaydırma hızı topun kavisini seçiyor.
