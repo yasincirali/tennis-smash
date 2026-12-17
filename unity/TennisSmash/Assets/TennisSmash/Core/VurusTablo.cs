@@ -118,7 +118,7 @@ namespace TennisSmash.Core
         //  • Topspin: YAVAS_HIZ ile sert eşiği (SERT_HIZ) arası doğrusal; ortası 0 (2026-12-15: kademeden bağımsız).
         //  • Slice: .5–2.0 pt/ms aynı biçimde. Sert: eşiğin üstü 0..+1 (1,2 pt/ms'de tavan). Vole ve smaç: topspin ölçeği.
         //  • Dokunma, drop, lob: 0 (drop ve lob açıyla çözülür; hızı hedef belirler).
-        // Etki Match.Vur'da: hız ×(1 + GUC_HIZ·g), derinlik + GUC_DERIN·g, isabet hatası ×(1 + GUC_SAPMA·max(g,0)).
+        // Etki Match.Vur'da: hız ×(1 + GUC_HIZ·g) (topspin ve slice'ta 2026-12-17'den beri HIZ KAVİSİ, aşağıda), derinlik + GUC_DERIN·g, isabet hatası ×(1 + GUC_SAPMA·max(g,0)).
         // Ölçülü tutuldu (±%10 hız): tür kimliği bozulmasın (yavaş topspin slice hızına inmesin), fark sekmede ve uçuş
         // süresinde görünsün (FizikOlc: yavaş topspin ile hızlı topspin arası uçuş süresi farkı ≥ 0,12 sn).
         public const float GUC_HIZ = .10f, GUC_DERIN = .05f, GUC_SAPMA = .15f, DERIN_MAX = .92f;
@@ -132,6 +132,55 @@ namespace TennisSmash.Core
             if (tip == Vurus.Sert && g < 0f) g = 0f;
             return g < -1f ? -1f : g > 1f ? 1f : g;
         }
+
+        // ---------- HIZ KAVİSİ (2026-12-17) ----------
+        // Neden (yasin 17 Ara: "vuruş hissi, vuruş dinamikleri ... daha kavisli vuruşlar ... fizik gerçekçilikten dışarı çıkmamalı ve
+        // tutarlı olmalı"; üç yoldan "Hız kavisi belirlesin"): topspin ve slice'ta kaydırma hızı yalnız topun hızını ±%10 oynatıyordu,
+        // yavaş ve hızlı topspin aynı yolu çiziyordu (FizikOlc ölçümü: file üstü 1,16–1,32 m). Gerçek teniste aynı raket hızı ya topa
+        // "fırçalanır" (çok dönüş, az hız) ya "içinden geçilir" (az dönüş, çok hız): Nadal'ın ağır topspini ~4.000–5.000 rpm, fileyi
+        // 1,5–2 m geçer, omuz hizasına sıçrar; düz drive ~2.000 rpm, fileye yakın ve hızlı (Cross & Lindsey 2005, "Technical Tennis";
+        // yaklaşık, sayfa doğrulanmadı). Kaydırma şekli tür seçer (değişmedi), aynı türün içinde hız g (Guc, −1..+1) bu dengeyi seçer:
+        //   Topspin  g −1: 23 m/s, 4.400 rpm, file payı .90 (ağır topspin: file +2,5 m, sekme 1,7 m, 0,4 sn daha uzun uçuş)
+        //            g  0: 29 m/s, 3.200 rpm, .45 (eski topspin, değişmedi)    g +1: 30,5 m/s, 2.200 rpm, .40 (drive: file +1,0 m)
+        //   Slice    g −1: 22 m/s, −3.200 rpm, .30 (süzülen: fileyi rahat geçer, yavaş)   g +1: 29 m/s, −1.600 rpm, .15 (keskin: alçak, kayar)
+        // Hız, dönüş ve pay g'ye göre iki parçalı doğrusal (g = 0 eski tablo: bot rakibin vuruşu, guc 0, birebir aynı kalır). Fizik
+        // (Ball.Step Magnus + Cd, Ball.Sek) değişmedi: kavis, iniş açısı ve sekme yüksekliği dönüş ve hızdan kendiliğinden çıkar.
+        // Vole ve smaç eski GUC_HIZ ölçeğinde kalır (punch/düz vuruş; fırçalama yok).
+        // Denge (BotMac, 17 Ara): drive önce 32 m/s .35 idi; bot oyuncu kademe 1'de bile 37/48 kazandı, yetenek etkisi +%6'ya indi
+        // (sınır +%10). 30,5 m/s .40 ile 76/76. Gelen topun hızını çıkışa katan "tok temas" da denendi; dengeyi oynattığı için çıkarıldı.
+        public const float AGIR_HIZ = 23f / 29f, AGIR_TOP = 4400f, AGIR_PAY = .90f, DRIVE_HIZ = 30.5f / 29f, DRIVE_TOP = 2200f, DRIVE_PAY = .40f;
+        public const float YUZEN_HIZ = 22f / 26f, YUZEN_TOP = -3200f, YUZEN_PAY = .30f, KESKIN_HIZ = 29f / 26f, KESKIN_TOP = -1600f, KESKIN_PAY = .15f;
+        public static bool Kavisli(Vurus tip) { return tip == Vurus.Topspin || tip == Vurus.Slice; }
+        static float Iki(float g, float alt, float orta, float ust) { return g < 0f ? orta + (orta - alt) * g : orta + (ust - orta) * g; }
+        // Hız çarpanı (tablodaki v'ye), dönüş (rpm, tablonun top'u yerine) ve file payı (m, tablonun pay'ı yerine).
+        public static float KavisHiz(Vurus tip, float g)
+        {
+            if (tip == Vurus.Topspin) return Iki(g, AGIR_HIZ, 1f, DRIVE_HIZ);
+            if (tip == Vurus.Slice) return Iki(g, YUZEN_HIZ, 1f, KESKIN_HIZ);
+            return 1f + GUC_HIZ * g;
+        }
+        public static float KavisTop(Vurus tip, float g)
+        {
+            if (tip == Vurus.Topspin) return Iki(g, AGIR_TOP, P[(int)tip].top, DRIVE_TOP);
+            if (tip == Vurus.Slice) return Iki(g, YUZEN_TOP, P[(int)tip].top, KESKIN_TOP);
+            return P[(int)tip].top;
+        }
+        public static float KavisPay(Vurus tip, float g)
+        {
+            if (tip == Vurus.Topspin) return Iki(g, AGIR_PAY, P[(int)tip].pay, DRIVE_PAY);
+            if (tip == Vurus.Slice) return Iki(g, YUZEN_PAY, P[(int)tip].pay, KESKIN_PAY);
+            return P[(int)tip].pay;
+        }
+        // Ad: kavis uçlarında oyuncu farkı yazıda da görsün (önizleme ve vuruş etiketi). Sabit dizgeler, ayırma yok.
+        public const float KAVIS_AD = .45f;
+        public static string Ad(Vurus v, float g)
+        {
+            if (v == Vurus.Topspin) return g <= -KAVIS_AD ? "Ağır topspin" : g >= KAVIS_AD ? "Drive" : AD[1];
+            if (v == Vurus.Slice) return g <= -KAVIS_AD ? "Süzülen slice" : g >= KAVIS_AD ? "Keskin slice" : AD[3];
+            return Ad(v);
+        }
+        // Ad sınıfı −1 / 0 / +1 (görünüm önbelleği: yalnız sınıf değişince yazı yenilenir).
+        public static int KavisSinif(Vurus v, float g) { return !Kavisli(v) ? 0 : g <= -KAVIS_AD ? -1 : g >= KAVIS_AD ? 1 : 0; }
 
         // Görünüm ipucu: dönüşe göre iz tonu −1 (geri dönüş) .. +1 (topspin). rpm ölçeği 3000.
         public static float DonusTon(float rpm) { float u = rpm / 3000f; return u < -1f ? -1f : u > 1f ? 1f : u; }

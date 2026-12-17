@@ -128,9 +128,9 @@ namespace TennisSmash.Game
                         VurusCal(e, ben, p);
                         // Erken / Geç (2026-12-10, yasin: "tam ne zaman vurmalıyım oyuncu bunu anlayabilmeli"): zamanlama cezası
                         // başladığında (|fark| > ZAMAN_KOTU) yön yazıyla söylenir; oyuncu bir sonraki vuruşta neyi düzelteceğini bilir.
-                        if (ben && !e.mukemmel && !float.IsNaN(e.zamanlama) && Mathf.Abs(e.zamanlama) > Match.ZAMAN_KOTU) Etiket(e.vurus, false, e.zamanlama < 0f ? "Erken" : "Geç");
+                        if (ben && !e.mukemmel && !float.IsNaN(e.zamanlama) && Mathf.Abs(e.zamanlama) > Match.ZAMAN_KOTU) Etiket(e.vurus, false, e.zamanlama < 0f ? "Erken" : "Geç", e.kavis);
                         // Zayıf vuruşun nedeni (2026-12-13): zamanlama iyiyse kalitenin baskın cezası (Uzandın, Koşarken, Zorlandın...).
-                        else if (ben && e.neden != null) Etiket(e.vurus, false, e.neden);
+                        else if (ben && e.neden != null) Etiket(e.vurus, false, e.neden, e.kavis);
                         break;
                     case Ev.Servis: ServisRadar(e, ben); Cal(cServis, (.75f + .25f * Mathf.Clamp01(e.guc)) * (ben ? 1f : RAKIP_SES), .9f + .25f * Mathf.Clamp01(e.guc)); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
                     case Ev.Sekme: Sekme(e); break;
@@ -148,7 +148,7 @@ namespace TennisSmash.Game
                             Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); HalkaGuclendir(p, MUK_HALKA, 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL);
                             muSeri = Mathf.Min(muSeri + 1, MUK_SERI.Length - 1);
                             // Mükemmel servis: radar yazısı (tür + hız) kalır, altına yalnız "Mükemmel" gelir.
-                            if (e.vurus == Core.Vurus.Servis) EtiketNot(MUK_SERI[muSeri], MUK_RENK); else Etiket(e.vurus, true);
+                            if (e.vurus == Core.Vurus.Servis) EtiketNot(MUK_SERI[muSeri], MUK_RENK); else Etiket(e.vurus, true, null, e.kavis);
                         }
                         else HalkaGuclendir(p, MUK_HALKA, .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
@@ -186,7 +186,7 @@ namespace TennisSmash.Game
                 if (!hareketAzalt) Kivilcim(p, yon, c, smac || e.super ? KIV_SMAC : KIV_PATLAMA);
             }
             // Tür adı bir kez: parmak üstünde göründüyse üst etiket yok. Mükemmelde etiket Mukemmel olayıyla gelir (aynı karede).
-            if (ben && !e.mukemmel && !e.super && (onizle == null || !onizle.AdGosterdi(e.vurus))) Etiket(e.vurus, false);
+            if (ben && !e.mukemmel && !e.super && (onizle == null || !onizle.AdGosterdi(e.vurus))) Etiket(e.vurus, false, null, e.kavis);
         }
 
         // Işın: temas noktasından topun çıkış yönüne uzayan, ISIN_SURE'de sönen ışık çizgisi.
@@ -271,11 +271,11 @@ namespace TennisSmash.Game
         static string[] SeriDizge() { var a = new string[21]; a[0] = a[1] = "Mükemmel"; for (int i = 2; i < a.Length; i++) a[i] = "Mükemmel ×" + i; return a; }
         readonly string[,] radar = new string[3, RADAR_MAX + 1]; int muSeri;
         public int MukemmelSeri { get { return muSeri; } }
-        void Etiket(Core.Vurus v, bool muk, string not = null)
+        void Etiket(Core.Vurus v, bool muk, string not = null, float kavis = 0f)
         {
             if (v == Core.Vurus.Guvenli && !muk && not == null) return;
             if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
-            etiketAd.text = VurusTablo.Ad(v); etiketMuk.text = muk ? MUK_SERI[muSeri] : not; etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
+            etiketAd.text = VurusTablo.Ad(v, kavis); etiketMuk.text = muk ? MUK_SERI[muSeri] : not; etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
             etiketMuk.style.display = muk || not != null ? DisplayStyle.Flex : DisplayStyle.None;
             etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
         }
