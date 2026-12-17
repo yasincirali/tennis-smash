@@ -858,6 +858,28 @@ public static class BotMac
                 tbPlan + "/" + tbMac + " maç plan, " + tbIki + " maçta plan değişti, kural dışı " + tbKural + ", karar dışı sayıda " + tbOrta);
         }
 
+        // 8b) Mini set adayları (2026-12-17, yasin: "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"). 15-30-40 oyunlu
+        //    kısa setler; her aday 12 kariyer rakibi × kademe 1/3/5 × 2 tohum, Yardımlı bot. Seçim sonrası kaldırılabilir.
+        {
+            string[] mAd = { "2 oyun, altın puan, 2-2'de 7'lik TB", "2 oyun, altın puan, 2-2'de 5'lik TB", "2 oyun, avantajlı, 2-2'de 7'lik TB", "3 oyun, altın puan, 3-3'te 5'lik TB", "3 oyun, altın puan, 3-3'te 7'lik TB", "3 oyun, avantajlı, 3-3'te 7'lik TB" };
+            int[] mOy = { 2, 2, 2, 3, 3, 3 }, mTb = { 7, 5, 7, 5, 7, 7 }; bool[] mAlt = { true, true, false, true, true, false };
+            Surface[] mZem = { Surface.Toprak, Surface.Sert, Surface.Cim }; int[][] mYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
+            for (int mf = 0; mf < mAd.Length; mf++)
+            {
+                var mSn = new System.Collections.Generic.List<double>(); long mSayi = 0, mOyun = 0; int mKaz = 0, mBit = 0, mTbN = 0;
+                for (int st = 0; st < Kariyer.T.Length; st++) for (int sTur = 0; sTur < Kariyer.TUR_N; sTur++) for (int sy = 0; sy < 3; sy++) for (int mt = 0; mt < 2; mt++)
+                {
+                    botSkor = new SkorAyar { ciftler = false, kazanilacakSet = 1, setOyun = mOy[mf], altinPuan = mAlt[mf], tieBreak = mTb[mf] };
+                    botYetenek = mYet[sy]; var mr = Oyna(20000 + mf * 1000 + st * 100 + sTur * 10 + sy * 2 + mt, Kariyer.Rakip(st, sTur), mZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
+                    if (!mr.bitti) continue; mBit++; mSn.Add(mr.gercekSn); mSayi += mr.M.sayiAdet; if (mr.kazanan == 0) mKaz++;
+                    int mG = mr.M.skor.SetSkoru(0, 0) + mr.M.skor.SetSkoru(1, 0); mOyun += mG; if (mG == 2 * mOy[mf] + 1) mTbN++;
+                }
+                mSn.Sort(); int mN = mSn.Count;
+                Console.WriteLine("     SÜRE mini " + mAd[mf].PadRight(36) + (mN == 0 ? "-" : "medyan " + (mSn[mN / 2] / 60).ToString("0.00") + " dk, %75 " + (mSn[(int)(mN * .75)] / 60).ToString("0.00") + ", %90 " + (mSn[(int)(mN * .9)] / 60).ToString("0.00") + ", en çok " + (mSn[mN - 1] / 60).ToString("0.00") + ", en az " + (mSn[0] / 60).ToString("0.00"))
+                    + "; sayı " + ((double)mSayi / Math.Max(1, mBit)).ToString("0.0") + ", oyun " + ((double)mOyun / Math.Max(1, mBit)).ToString("0.0") + ", TB'ye giden " + mTbN + "/" + mBit + ", kazanma " + mKaz + "/" + mBit);
+            }
+        }
+
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);
         Kontrol("Aynı tohum aynı maç", a1.skor == a2.skor && a1.M.sayiAdet == a2.M.sayiAdet && a1.M.t == a2.M.t, a1.skor + " / " + a2.skor + ", " + a1.M.sayiAdet + " sayı");
