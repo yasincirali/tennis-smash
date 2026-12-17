@@ -262,10 +262,21 @@ namespace TennisSmash.Game
         // Uzun ralli ölçümü (2026-12-17): yakınlaşma açıkken (RalliZoom > .05) ralli kareleri, ekran dışı kalanlar ve net FOV daralması
         // (yakınlaşma eksi taşma korumasının geri açtığı; korumanın yakınlaşmayı ne kadar yediğini gösterir).
         int zKare, zDis, zDisTop, zDisBen, zDisRak; float zNet;
+        // Kariyer maçları tie-break oldu (#46): kısayolla uzatılan rallilerle 7 sayılık maç tur bitmeden biter ve bekleyişler zaman
+        // aşımına düşer (r113: tur 900 sn sınırında kesildi). Maç bitmişse aynı kortta yeni maç (yalnız tur).
+        IEnumerator MacCanli()
+        {
+            if (root.Mac.faz != Faz.Bitti) yield break;
+            root.MacaGir(); if (root.Mac.faz == Faz.Bitti) root.ZeminSec(1);
+            yield return Bekle(1.2f);
+            rap.AppendLine("tur: maç bitti, yeni maç kuruldu (uzun ralli kareleri)");
+        }
+
         IEnumerator UzunRalliCek(string ad, bool once)
         {
             for (int d = 0; d < 6; d++)
             {
+                yield return MacCanli();
                 yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 1 && root.Mac.ralli < 4, 40);
                 if (root.Mac.faz != Faz.Ralli) continue;
                 if (once) { yield return Kadar(() => root.Mac.faz != Faz.Ralli || (root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f), 10); if (root.Mac.faz != Faz.Ralli) continue; yield return KamCek(ad + "_once"); once = false; }
@@ -284,6 +295,7 @@ namespace TennisSmash.Game
         {
             for (int d = 0; d < 12; d++)
             {
+                yield return MacCanli();
                 yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 1, 40);
                 if (root.Mac.faz != Faz.Ralli) continue;
                 if (root.Mac.ralli < Match.UZUN_RALLI) root.Mac.ralli = Match.UZUN_RALLI;
