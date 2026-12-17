@@ -8,6 +8,14 @@ Neye bakılır:
 - Oyna ekranındaki oyuncu artık servis hazırlığında değil: dik duruyor, raketi sağ omzunda, sol eli belinde, sakin nefes alıyor. Raket omzun içinden geçmiyor, omzun üstünde duruyor.
 - Maçta tek elli slice'ın geri çekişinde ve forehand bitişinde raket artık başın ve gövdenin içinden geçmiyor.
 
+Bu sürümde vuruş efektleri sadeleşti ve güçlü vuruşlar daha güçlü hissettiriyor.
+
+Neye bakılır:
+- Her vuruşun rengi artık her yerde aynı: parmak izinde, toptaki halkada ve topun izinde. Topspin turuncu, sert kırmızı, slice camgöbeği, drop lila, lob sarı, vole açık yeşil, smaç altın. Topun izine bakınca hangi vuruş olduğunu anlıyor musun.
+- Vuruşun adı bir kez yazılır: parmağının üstünde. Ekranın üstünde artık yalnız Mükemmel, Erken, Geç ya da zayıf vuruşun nedeni çıkar. Sadece dokunduğun vuruşta ad yine üstte yazar.
+- Topa vurduğun an tek bir halka çıkar. Mükemmel vuruşta bu halka altına, süper vuruşta turuncuya döner ve büyür. Top sana gelirken zamanlama halkası görünür olunca iniş işareti söner.
+- Sert vuruş, smaç, mükemmel ve süper vuruşta topun gittiği yöne kısa bir ışık çizgisi ve küçük kıvılcımlar çıkar. Hareketi azalt açıksa kıvılcım yok, çizgi kısa. Vuruş daha güçlü hissettiriyor mu, ekran kalabalık mı, akıcılık düşüyor mu, yaz.
+
 Bu sürümde antrenman modu geldi.
 
 Neye bakılır:

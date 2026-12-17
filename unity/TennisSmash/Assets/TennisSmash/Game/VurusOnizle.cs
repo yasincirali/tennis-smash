@@ -17,14 +17,19 @@ namespace TennisSmash.Game
 {
     public class VurusOnizle : MonoBehaviour
     {
-        // İz renkleri (2026-12-15, #26 parmak izinden): halkadaki His.TUR_RENK'te sert beyaz, drop ve slice birbirine yakındı;
-        // izde her tür ayrı renk. Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis.
-        static readonly Color[] RENK = { new Color(.96f, .95f, .91f), Kit.Hex("#ffb347"), Kit.Hex("#ff5a3c"), Kit.Hex("#7fe6ff"), Kit.Hex("#c7b2ff"), Kit.Hex("#ffe066"), Kit.Hex("#e8ffd0"), Kit.Hex("#ffd84a"), new Color(.96f, .95f, .91f) };
+        // İz renkleri (2026-12-15, #26 parmak izinden): her tür ayrı renk. 2026-12-17'den beri tek tablo His.TUR_RENK
+        // (darbe halkası ve top izi de aynısını okur; yasin seçimi "Sadeleştir ve güçlü darbe").
+        static Color[] RENK { get { return His.TUR_RENK; } }
         const int IZ_N = 18; const float IZ_ARA = 7f, IZ_SON = .3f, HEDEF_KALIS = .7f, HEDEF_BOY = 1.1f, YAZI_UST = 64f;
         UIDocument doc; VisualElement kok; readonly VisualElement[] nokta = new VisualElement[IZ_N]; Label ad; bool kuruldu;
         Transform halka; Material halkaM;
         readonly Vector2[] yol = new Vector2[IZ_N]; int yolN;
         float sonT = -9f, hedefT = -9f; Color sonRenk = Color.white; int sinif; int sonHedefNo = -1; Vurus cTur = (Vurus)(-1);
+        // Vuruş adı bir kez (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): ad parmağın üstünde göründüyse His aynı
+        // vuruşta ekranın üstündeki tür etiketini yazmaz (yalnız Erken / Geç, neden, Mükemmel gibi notlu etiket kalır).
+        // Dokunma vuruşunda ad hiç görünmez, o zaman üst etiket yazılır.
+        float adSonT = -9f; Vurus adTur = (Vurus)(-1); public const float AD_PENCERE = .6f;
+        public bool AdGosterdi(Vurus v) { return adTur == v && Time.unscaledTime - adSonT < AD_PENCERE; }
 
         public static VurusOnizle Build(Transform parent)
         {
@@ -105,7 +110,7 @@ namespace TennisSmash.Game
             if (turVar && tur != cTur) { cTur = tur; ad.text = VurusTablo.Ad(tur); ad.style.borderBottomColor = RENK[(int)tur]; }
             if (a > 0f && turVar && yolN > 0)
             {
-                var uc = yol[yolN - 1]; ad.style.display = DisplayStyle.Flex; ad.style.opacity = a;
+                var uc = yol[yolN - 1]; ad.style.display = DisplayStyle.Flex; ad.style.opacity = a; adSonT = now; adTur = tur;
                 float w = ad.resolvedStyle.width; if (float.IsNaN(w) || w < 1f) w = Hud.Pt(90);
                 ad.style.left = Mathf.Clamp(Hud.Pt(uc.x) - w * .5f, Hud.Pt(8), Mathf.Max(Hud.Pt(8), Screen.width - w - Hud.Pt(8)));
                 ad.style.top = Mathf.Max(Hud.Pt(8), Hud.Pt(uc.y - YAZI_UST));

@@ -1,8 +1,7 @@
 // Top görünümü: küre, zemin gölgesi, iz, bana gelen topun iniş işareti. Konum her kare Core görünüm konumundan (M.gbx, gby, gbz: Tik arası ara değer, 2026-12-10; ham b.x ağır çekimde titriyordu).
 // Karede ayırma yok: iz noktaları sabit dizide halka tampon, LineRenderer'a aynı dizi verilir.
 // Vuruş türü okunurluğu (2026-12-10, yasin TestFlight 1: "topspin, slice, drop, smaç ayırt edilebilmeli", "top hissi kritik"):
-//  • İz rengi dönüşten: topspin sıcak sarı-turuncu, geri dönüş (slice/drop/vole) soğuk camgöbeği, düz/az dönüş beyaz-yeşil.
-//    Ton Core'un canlı dönüşünden (Ball.TopRpm) değil son vuruş olayından alınır: sekmede dönüş değişir ama oyuncunun
+//  • İz rengi son vuruş olayının türünden (2026-12-17'ye kadar dönüşten; tek renk tablosu His.TUR_RENK): oyuncunun
 //    okuyacağı şey "ne vuruldu"dur; sekmeden sonra iz soluklaşır (top ölüyor okuması).
 //  • İz uzunluğu ve kalınlığı hızdan: 15 m/s'de 6 nokta, 40 m/s'de IZ_N (0,27 sn). Smaç ve sert vuruş uzun, drop kısa.
 //  • Sekmede ezilme/gerilme (squash & stretch): EZIL_SURE boyunca dikeyde ezilir, yatayda yayılır; uçuşta hızla orantılı
@@ -21,7 +20,10 @@ namespace TennisSmash.Game
         const int IZ_N = 16;   // en uzun iz ~0,27 sn (60 fps); 2026-12-08'de sabit 10'du
         const int IZ_MIN = 6;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
-        static readonly Color IZ_TOP = new Color(1f, .72f, .25f), IZ_SLICE = new Color(.35f, .9f, 1f), IZ_DUZ = new Color(.9f, 1f, .7f);
+        // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
+        // parmak izi ve darbe halkasıyla aynı tablo (His.TUR_RENK). Önce aynı vuruş üç yerde üç renkti (sert izde beyaz-yeşil,
+        // parmakta kırmızı, halkada beyaz); oyuncu türü renkten okuyamıyordu. Servis: krem (tablonun Servis satırı).
+        static readonly Color IZ_DUZ = new Color(.9f, 1f, .7f);
 
         // Zamanlama halkası (2026-12-10, yasin: "tam ne zaman vurmalıyım oyuncu bunu anlayabilmeli"): bana gelen topun çevresinde
         // kameraya dönük halka, ideal temasa ZH_SURE maç sn kala ZH_BAS çapında belirir ve temas anında topun hemen dışına
@@ -72,8 +74,8 @@ namespace TennisSmash.Game
                 var e = M.ev[i];
                 if (e.tip == Ev.Vurus || e.tip == Ev.Servis)
                 {
-                    float ton = VurusTablo.DonusTon(e.donus);
-                    izRenk = ton >= 0f ? Color.Lerp(IZ_DUZ, IZ_TOP, ton) : Color.Lerp(IZ_DUZ, IZ_SLICE, -ton);
+                    int t = e.tip == Ev.Servis ? (int)Vurus.Servis : (int)e.vurus;
+                    izRenk = t >= 0 && t < His.TUR_RENK.Length ? His.TUR_RENK[t] : IZ_DUZ;
                     izAlfa = e.tip == Ev.Vurus && (e.vurus == Vurus.Smac || e.mukemmel) ? .6f : .4f;
                 }
                 else if (e.tip == Ev.Sekme) { ezilT = His.hareketAzalt ? 0f : EZIL_SURE; izAlfa *= .55f; }
@@ -131,7 +133,9 @@ namespace TennisSmash.Game
             }
 
             // İniş işareti: top bana geliyor ve tahmin geçerli (Core gelen.ix, iy = ilk sekme).
-            bool goster = M.faz == Faz.Ralli && M.gelenTaraf == 0 && M.gelen.gecerli;
+            // Zamanlama halkası görünürken iniş işareti söner (2026-12-17, sadeleştirme): top artık sekmiş ya da sekmek üzere,
+            // göz topta; temas anında topta yalnız bir işaret kalır.
+            bool goster = M.faz == Faz.Ralli && M.gelenTaraf == 0 && M.gelen.gecerli && !zhGoster;
             isaretR.enabled = goster;
             if (goster) { isaret.localPosition = Kit.W(M.gelen.ix, M.gelen.iy, .008f); float n = 1f + .08f * Mathf.Sin(Time.unscaledTime * 9f); isaret.localScale = new Vector3(.55f * n, 1, .55f * n); }
         }
