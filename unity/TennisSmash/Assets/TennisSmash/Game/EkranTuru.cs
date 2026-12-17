@@ -224,19 +224,24 @@ namespace TennisSmash.Game
             // beklenir; önce sevinç anı (kart yok, eski akışla aynı an), sonra kart 390x845, SE ve Pro Max'te. Ekran değişirken
             // kart açık kalsın diye tur Match.araT'yi tutar (yalnız tur; oyunda dokunulmaz). Her karede HUD çakışma ölçümü rapora.
             {
+                // Kariyer mini setinde (2 oyunu ilk alan, Kariyer.Bicim) maç başına tek değişim var (ilk oyundan sonra), bu yüzden
+                // iki açı aynı değişimde çekilir: sevinç anı Geniş'te, kart tutulurken önce Geniş, sonra Yayın'a geçilip üç ekran.
                 var hud = FindFirstObjectByType<Hud>(); int a1 = Kamera.Aci; string[] ek = { "genis", "yayin" };
+                // İlk oyun geçtiyse bu maçta değişim kalmadı: aynı kortta (üç zemin döngüsünün son kortu, toprak) yeni maç.
+                if (root.Mac.faz == Faz.Bitti || root.Mac.skor.SetOyunu(0) + root.Mac.skor.SetOyunu(1) >= 1 || root.Mac.DegisimSayisi > 0) { root.ZeminSec(0); yield return Bekle(.5f); }
+                Kamera.AciAyarla(0); yield return Bekle(.6f);
+                yield return Kadar(() => root.Mac.Degisim && root.Mac.faz == Faz.Ara && !root.Mac.DegisimGoster, 200);
+                yield return Bekle(.3f); DegisimRapor(hud, "17_degisim_genis_once"); yield return KamCek("17_degisim_genis_once");
+                yield return Kadar(() => root.Mac.DegisimGoster, 5); degTut = true;
                 for (int i = 0; i < Kadraj.ACILAR.Length && i < ek.Length; i++)
                 {
-                    Kamera.AciAyarla(i); yield return Bekle(.6f);
-                    yield return Kadar(() => root.Mac.Degisim && root.Mac.faz == Faz.Ara && !root.Mac.DegisimGoster, 200);
-                    yield return Bekle(.3f); DegisimRapor(hud, "17_degisim_" + ek[i] + "_once"); yield return KamCek("17_degisim_" + ek[i] + "_once");
-                    yield return Kadar(() => root.Mac.DegisimGoster, 5); degTut = true; yield return Bekle(.6f);
+                    Kamera.AciAyarla(i); yield return Bekle(1.2f);
                     DegisimRapor(hud, "17_degisim_" + ek[i]); yield return KamCek("17_degisim_" + ek[i]);
                     Screen.SetResolution(375, 667, false); yield return Bekle(1.2f); DegisimRapor(hud, "17_degisim_" + ek[i] + "_se"); yield return KamCek("17_degisim_" + ek[i] + "_se");
                     Screen.SetResolution(430, 932, false); yield return Bekle(1.2f); DegisimRapor(hud, "17_degisim_" + ek[i] + "_promax"); yield return KamCek("17_degisim_" + ek[i] + "_promax");
-                    Screen.SetResolution(390, 845, false); yield return Bekle(.6f); degTut = false;
-                    yield return Kadar(() => root.Mac.faz != Faz.Ara, 10);
+                    Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
                 }
+                degTut = false; yield return Kadar(() => root.Mac.faz != Faz.Ara, 10);
                 Kamera.AciAyarla(a1); yield return Bekle(.4f);
             }
             var M = root.Mac;
