@@ -41,6 +41,7 @@ public static class BotMac
             if (e.tip == Ev.Vurus || e.tip == Ev.Servis || e.tip == Ev.Sayi) sonCizgi = float.NaN;
         }
         public double akisG, akisHam; public int akisN;
+        public int taktikKural, taktikOrtada;   // 2026-12-17 rakip taktiği: kural dışı plan kuruluşu ve sayı ortasında değişim
         public double yuruTop, yuruMax, servisHiz, macSonuAra = -1; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
@@ -50,6 +51,7 @@ public static class BotMac
     // düşer, ~%2'si 0,1 sn'den geç kalıp topu kaçırır (yaklaşık; cihaz testinde ölçülecek).
     const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
     static int[] botYetenek;
+    static bool botTaktikKapali;   // 2026-12-17: rakip taktiği kapalı karşılaştırma (yalnız ölçüm)
     static bool botTekduze, botAkilli;   // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
@@ -59,7 +61,7 @@ public static class BotMac
     {
         var rng = new Random(seed * 7919 + 13);
         var frng = new Random(seed * 31 + 7);   // falso zarı ayrı akış: ana zar dizisi (tür, zamanlama) falsodan önceki gibi kalsın
-        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, taktik = !botTaktikKapali, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         for (int kare = 0; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
@@ -93,8 +95,14 @@ public static class BotMac
                 }
             }
             else karar = false;
-            float d0 = M.Donma;
+            float d0 = M.Donma; int td0 = M.TaktikDegisim;
             M.Update(dt);
+            if (M.TaktikDegisim > td0)
+            {   // plan yalnız oyun sonunda değişir; ilki rakip gerideyken ya da önde olan 6 oyunun yarısını almışken, sonrakiler gerideyken
+                var sk = M.skor; int g0 = sk.SetOyunu(0), g1 = sk.SetOyunu(1); bool geri = sk.SetKazanilan(1) < sk.SetKazanilan(0) || (sk.SetKazanilan(1) == sk.SetKazanilan(0) && g0 - g1 >= 2);
+                if (sk.PuanHam(0) + sk.PuanHam(1) != 0 || sk.TieBreakMi && sk.TieBreakPuan(0) + sk.TieBreakPuan(1) != 0) S.taktikOrtada++;
+                if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= 6)))) S.taktikKural++;
+            }
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
             if (donmaT > Match.DONMA_MAX + dt + 1e-4f || (azalt && M.Donma > 0f)) S.donmaUzun = true;
             for (int i = 0; i < M.evN; i++)
@@ -399,12 +407,15 @@ public static class BotMac
         // 2b) Kişilikli rakipler (2026-12-10): üçü de yenilebilir ve yenebilir; tarzları ölçülebilir biçimde ayrışır.
         {
             int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18;
+            int tkMac = 0, tkKural = 0, tkOrta = 0; long[] tkSayi = new long[3], tkKaz = new long[3], tkV = new long[3], tkK = new long[3], tkF = new long[3]; int[] tkPlan = new int[3];
             for (int i = 0; i < 3; i++)
             {
                 long rt = 0, sn = 0, kes = 0, rv = 0, rAce = 0;
                 for (int s = 1; s <= RN; s++)
                 {
                     var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); if (r.kazanan == 0) kazan[i]++;
+                    if (r.M.TaktikDegisim > 0) tkMac++; tkKural += r.taktikKural; tkOrta += r.taktikOrtada; tkPlan[i] += r.M.TaktikDegisim;
+                    for (int k = 0; k < 3; k++) { tkSayi[k] += r.M.taktikSayi[k]; tkKaz[k] += r.M.taktikKazandi[k]; tkV[k] += r.M.taktikVurus[k]; tkK[k] += r.M.taktikKisa[k]; tkF[k] += r.M.taktikFile[k]; }
                     rt += r.M.ralliToplam; sn += r.M.sayiAdet; kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; rv += r.rakipVurus; rAce += r.rakipTur[(int)Vurus.Sert];
                 }
                 ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
@@ -415,6 +426,18 @@ public static class BotMac
             // eşik 1,25 → 1,15 (fark hâlâ bir vuruştan fazla).
             Kontrol("Duvar'la ralli Topçu'dan uzun (≥ 1,15 kat)", ralliO[0] >= ralliO[1] * 1.15, ralliO[0].ToString("0.0") + " / " + ralliO[1].ToString("0.0") + " vuruş");
             Kontrol("Topçu en çok sert vuran (ötekilerin ≥ 1,8 katı)", aceO[1] >= aceO[0] * 1.8 && aceO[1] >= aceO[2] * 1.8, "%" + aceO[0].ToString("0.0") + " / %" + aceO[1].ToString("0.0") + " / %" + aceO[2].ToString("0.0"));
+            // Rakip taktiği (2026-12-17, yasin: "Rakip maçın ikinci yarısında ya da geride kalınca taktik değiştirsin"; Core/RakipTaktik.cs).
+            {
+                Func<long[], long[], int, double> O = (pv, qv, iv) => 100.0 * pv[iv] / Math.Max(1, qv[iv]);
+                double f0 = O(tkF, tkSayi, 0), f1 = O(tkF, tkSayi, 1), k0 = O(tkK, tkV, 0), k2 = O(tkK, tkV, 2);
+                Kontrol("Rakip taktiği: maçların ≥ %60'ında plan kurar, yalnız oyun sonunda ve kurala uyarak", tkMac >= 3 * RN * .6 && tkKural == 0 && tkOrta == 0, tkMac + "/" + (3 * RN) + " maç, plan Duvar " + tkPlan[0] + " Topçu " + tkPlan[1] + " Kesici " + tkPlan[2] + ", kural dışı " + tkKural + ", sayı ortasında " + tkOrta);
+                Kontrol("Rakip taktiği File: fileye çıkış sayı başına ≥ 2 kat", tkSayi[1] > 100 && f1 >= 2 * f0, "%" + f1.ToString("0") + " / %" + f0.ToString("0") + " (" + tkSayi[1] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 1).ToString("0") + " (plansız %" + O(tkKaz, tkSayi, 0).ToString("0") + ")");
+                int[] kapali = new int[3]; botTaktikKapali = true;
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f).kazanan == 0) kapali[i]++;
+                botTaktikKapali = false; int ka = kazan[0] + kazan[1] + kazan[2], kTop = kapali[0] + kapali[1] + kapali[2];
+                Kontrol("Rakip taktiği dengeyi bozmaz (botun galibiyeti en çok 10 düşer, artmaz +2'den çok)", kTop - ka <= 10 && ka - kTop <= 2, "taktikli " + ka + "/" + (3 * RN) + " (" + kazan[0] + "/" + kazan[1] + "/" + kazan[2] + "), taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
+                Kontrol("Rakip taktiği Kısa: drop payı vuruşlarının ≥ 1,8 katı", tkV[2] > 200 && k2 >= 1.8 * k0, "%" + k2.ToString("0.0") + " / %" + k0.ToString("0.0") + " (" + tkSayi[2] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 2).ToString("0"));
+            }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }
 
