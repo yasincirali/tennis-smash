@@ -104,8 +104,17 @@ public static class BotMac
             if (M.TaktikDegisim > td0)
             {   // plan yalnız oyun sonunda değişir; ilki rakip gerideyken ya da önde olan 6 oyunun yarısını almışken, sonrakiler gerideyken
                 var sk = M.skor; int g0 = sk.SetOyunu(0), g1 = sk.SetOyunu(1); bool geri = sk.SetKazanilan(1) < sk.SetKazanilan(0) || (sk.SetKazanilan(1) == sk.SetKazanilan(0) && g0 - g1 >= 2);
-                if (sk.PuanHam(0) + sk.PuanHam(1) != 0 || sk.TieBreakMi && sk.TieBreakPuan(0) + sk.TieBreakPuan(1) != 0) S.taktikOrtada++;
-                if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= 6)))) S.taktikKural++;
+                if (sk.SuperTieBreakMi)
+                {   // 2026-12-17 tie-break maçı (kariyer biçimi): karar her 3 sayıda; geride = 3 sayı geride, ilk plan önde olan hedefin yarısındayken
+                    int b0 = sk.TieBreakPuan(0), b1 = sk.TieBreakPuan(1), hTb = botSkor != null ? botSkor.superTieBreak : 10;
+                    if ((b0 + b1) % 3 != 0) S.taktikOrtada++;
+                    if (!(b0 - b1 >= 3 || (td0 == 0 && Math.Max(b0, b1) * 2 >= hTb))) S.taktikKural++;
+                }
+                else
+                {
+                    if (sk.PuanHam(0) + sk.PuanHam(1) != 0 || sk.TieBreakMi && sk.TieBreakPuan(0) + sk.TieBreakPuan(1) != 0) S.taktikOrtada++;
+                    if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= 6)))) S.taktikKural++;
+                }
             }
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
             if (donmaT > Match.DONMA_MAX + dt + 1e-4f || (azalt && M.Donma > 0f)) S.donmaUzun = true;
@@ -494,8 +503,9 @@ public static class BotMac
                     for (int y = 0; y < 3; y++)
                     {
                         botYetenek = yet[y];
-                        for (int i = 0; i < KN; i++) if (Oyna(5000 + t * 100 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f).kazanan == 0) w[t, y]++;
-                        botYetenek = null;
+                        // 2026-12-17: kariyerin kendi biçimiyle (tur 7'lik, final 10'luk tie-break maçı; Kariyer.Bicim)
+                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); if (Oyna(5000 + t * 100 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f).kazanan == 0) w[t, y]++; }
+                        botYetenek = null; botSkor = null;
                     }
                 for (int t = 0; t < Kariyer.T.Length; t++) kiz += Kariyer.T[t].kisa + " " + w[t, 0] + "/" + w[t, 1] + "/" + w[t, 2] + "  ";
                 Console.WriteLine("     kariyer (kademe 1/3/5, " + KN + " maç): " + kiz);
@@ -809,30 +819,38 @@ public static class BotMac
         }
 
         // 8) Maç süresi (2026-12-17, yasin: "Kariyerde normal maçlar kısa (tek set ya da kısa set), finaller daha uzun ama 3-4
-        //    dakikayı aşmasın"). Ölçüm: aday biçimler × kariyerin 12 rakibi (4 turnuva × 3 tur) × kademe 1/3/5, Yardımlı bot.
+        //    dakikayı aşmasın"; seçim: "Tie-break maçları"). Kariyerin 12 rakibi (4 turnuva × 3 tur) × kademe 1/3/5, Yardımlı bot.
         //    Süre maçın gerçek saniyesi (kare × dt): sevinç, servis bekleyişi, ağır çekim ve donma dahil. Botun servisi insandan
-        //    hızlıdır; menü, maç sonu ekranı ve taraf değiştirme arası sayılmaz (raporda tahminle eklenir).
+        //    hızlıdır; menü, maç sonu ekranı ve taraf değiştirme arası sayılmaz. Karar ölçümü (aynı yöntem, CI 2026-12-17, medyan):
+        //    6 oyunluk set 15,3 dk; kısa set 4 oyun 10,9, 3 oyun 6,0, 2 oyun 3,6 dk (altın puan); 7'lik tie-break 3,0; 10'luk 4,1 dk.
+        //    Satır 0 eski biçimi (6 oyunluk set) karşılaştırma için ölçer; 1 ve 2 kariyerin kendi biçimi (Kariyer.Bicim).
         {
-            string[] sAd = { "6 oyun, avantajlı (şimdiki)", "kısa set 4 oyun, altın puan", "kısa set 3 oyun, altın puan", "kısa set 2 oyun, altın puan", "tie-break maçı 7", "tie-break maçı 10" };
-            Func<int, SkorAyar> sBic = si => si == 0 ? new SkorAyar { ciftler = false, kazanilacakSet = 1 }
-                : si <= 3 ? new SkorAyar { ciftler = false, kazanilacakSet = 1, setOyun = 5 - si, altinPuan = true }
-                : new SkorAyar { ciftler = false, kazanilacakSet = 1, sonSetSuperTieBreak = true, superTieBreak = si == 4 ? 7 : 10 };
+            string[] sAd = { "6 oyunluk set (eski biçim)", "kariyer turu (7'lik tie-break maçı)", "kariyer finali (10'luk tie-break maçı)" };
             Surface[] sZem = { Surface.Toprak, Surface.Sert, Surface.Cim }; int[][] sYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
+            var sMed = new double[3]; var s90 = new double[3]; int tbMac = 0, tbPlan = 0, tbKural = 0, tbOrta = 0, tbIki = 0;
             for (int sf = 0; sf < sAd.Length; sf++)
             {
-                var sSn = new System.Collections.Generic.List<double>(); long sSayi = 0, sOyun = 0, sRalli = 0; int sKaz = 0, sBit = 0; var sFaz = new double[5];
-                botSkor = sBic(sf);
+                var sSn = new System.Collections.Generic.List<double>(); long sSayi = 0, sRalli = 0; int sKaz = 0, sBit = 0; var sFaz = new double[5];
                 for (int st = 0; st < Kariyer.T.Length; st++) for (int sTur = 0; sTur < Kariyer.TUR_N; sTur++) for (int sy = 0; sy < 3; sy++)
                 {
-                    botYetenek = sYet[sy]; var sr = Oyna(8000 + sf * 1000 + st * 100 + sTur * 10 + sy, Kariyer.Rakip(st, sTur), sZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null;
+                    // Tur satırı çeyrek ve yarı finali, final satırı finali oynar; her rakip kendi turunun biçimiyle (iki kat örnek için turlar finale de oynatılır).
+                    int bt = sf == 2 ? Kariyer.TUR_N - 1 : sf == 1 ? Math.Min(sTur, Kariyer.TUR_N - 2) : sTur;
+                    botSkor = sf == 0 ? new SkorAyar { ciftler = false, kazanilacakSet = 1 } : Kariyer.Bicim(st, bt);
+                    botYetenek = sYet[sy]; var sr = Oyna(8000 + sf * 1000 + st * 100 + sTur * 10 + sy, Kariyer.Rakip(st, sTur), sZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
                     if (!sr.bitti) continue; sBit++; sSn.Add(sr.gercekSn); sSayi += sr.M.sayiAdet; sRalli += sr.M.ralliToplam; sFaz[0] += sr.fazSn[0]; sFaz[1] += sr.fazSn[1]; sFaz[2] += sr.fazSn[2]; sFaz[3] += sr.donmaSn; sFaz[4] += sr.yavasEk; if (sr.kazanan == 0) sKaz++;
-                    for (int sj = 0; sj < sr.M.skor.TamamlananSet; sj++) sOyun += sr.M.skor.SetSkoru(0, sj) + sr.M.skor.SetSkoru(1, sj);
+                    if (sf > 0) { tbMac++; if (sr.M.TaktikDegisim > 0) tbPlan++; if (sr.M.TaktikDegisim > 1) tbIki++; tbKural += sr.taktikKural; tbOrta += sr.taktikOrtada; }
                 }
-                botSkor = null; sSn.Sort(); int sN = sSn.Count;
-                if (sf == 0 || sf == 4) Console.WriteLine("     SÜRE dağılımı (" + sAd[sf] + ", sayı başı sn): servis fazı " + (sFaz[0] / Math.Max(1, sSayi)).ToString("0.00") + ", ralli " + (sFaz[1] / Math.Max(1, sSayi)).ToString("0.00") + ", ara " + (sFaz[2] / Math.Max(1, sSayi)).ToString("0.00") + ", donma " + (sFaz[3] / Math.Max(1, sSayi)).ToString("0.00") + ", ağır çekim payı " + (sFaz[4] / Math.Max(1, sSayi)).ToString("0.00") + "; sayı başı vuruş " + ((double)sRalli / Math.Max(1, sSayi)).ToString("0.0"));
-                Console.WriteLine("     SÜRE " + sAd[sf].PadRight(44) + (sN == 0 ? "-" : "medyan " + (sSn[sN / 2] / 60).ToString("0.00") + " dk, %90 " + (sSn[(int)(sN * .9)] / 60).ToString("0.00") + ", en çok " + (sSn[sN - 1] / 60).ToString("0.00") + " dk, en az " + (sSn[0] / 60).ToString("0.00"))
-                    + "; sayı " + ((double)sSayi / Math.Max(1, sBit)).ToString("0.0") + ", oyun " + ((double)sOyun / Math.Max(1, sBit)).ToString("0.0") + ", sayı başı " + (sN == 0 ? 0 : sSn.Sum() / Math.Max(1, sSayi)).ToString("0.0") + " sn, kazanma " + sKaz + "/" + sBit);
+                sSn.Sort(); int sN = sSn.Count; sMed[sf] = sN == 0 ? 99 : sSn[sN / 2] / 60; s90[sf] = sN == 0 ? 99 : sSn[(int)(sN * .9)] / 60;
+                Console.WriteLine("     SÜRE dağılımı (" + sAd[sf] + ", sayı başı sn): servis fazı " + (sFaz[0] / Math.Max(1, sSayi)).ToString("0.00") + ", ralli " + (sFaz[1] / Math.Max(1, sSayi)).ToString("0.00") + ", ara " + (sFaz[2] / Math.Max(1, sSayi)).ToString("0.00") + ", donma " + (sFaz[3] / Math.Max(1, sSayi)).ToString("0.00") + ", ağır çekim payı " + (sFaz[4] / Math.Max(1, sSayi)).ToString("0.00") + "; sayı başı vuruş " + ((double)sRalli / Math.Max(1, sSayi)).ToString("0.0"));
+                Console.WriteLine("     SÜRE " + sAd[sf].PadRight(40) + (sN == 0 ? "-" : "medyan " + sMed[sf].ToString("0.00") + " dk, %90 " + s90[sf].ToString("0.00") + ", en çok " + (sSn[sN - 1] / 60).ToString("0.00") + " dk, en az " + (sSn[0] / 60).ToString("0.00"))
+                    + "; sayı " + ((double)sSayi / Math.Max(1, sBit)).ToString("0.0") + ", sayı başı " + (sN == 0 ? 0 : sSn.Sum() / Math.Max(1, sSayi)).ToString("0.0") + " sn, kazanma " + sKaz + "/" + sBit);
             }
+            // Sınırlar bot ölçümüdür (insan servisi daha yavaş olabilir): tur medyanı ≤ 3,5 dk, final medyanı ≤ 4,5 dk ve turdan uzun, ikisi de eskinin ≤ %40'ı.
+            Kontrol("Kariyer maçı kısa: tur medyanı ≤ 3,5 dk, final ≤ 4,5 dk ve turdan uzun (bot)", sMed[1] <= 3.5 && sMed[2] <= 4.5 && sMed[2] > sMed[1] && sMed[2] <= sMed[0] * .4,
+                "tur " + sMed[1].ToString("0.00") + " dk (%90 " + s90[1].ToString("0.00") + "), final " + sMed[2].ToString("0.00") + " (%90 " + s90[2].ToString("0.00") + "), eski set " + sMed[0].ToString("0.00"));
+            // Rakip taktiği tie-break maçında da çalışır: oyun sonu yok, karar her 3 sayıda (Core/RakipTaktik.cs TAKTIK_TB_ADIM).
+            Kontrol("Tie-break maçında rakip taktiği: maçların ≥ %50'sinde plan kurar, kurala uyar", tbPlan >= tbMac / 2 && tbKural == 0 && tbOrta == 0,
+                tbPlan + "/" + tbMac + " maç plan, " + tbIki + " maçta plan değişti, kural dışı " + tbKural + ", karar dışı sayıda " + tbOrta);
         }
 
         // 4) Belirlenim: aynı tohum aynı maç
