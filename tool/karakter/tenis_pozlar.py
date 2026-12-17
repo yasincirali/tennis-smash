@@ -199,17 +199,32 @@ def _kros(sgn):
 kros_r = _kros(1); kros_l = _kros(-1)
 step_fwd = dongu(8, (0, 1), .62, .55, .5, .05, {'R': (0.11, 0.0), 'L': (-0.11, 0.02)}, D(TR, root=(0, 0.02, .41), lean=(0, 0.11, 0)), root=.41, bob=.012, tw=6, pel=5)
 
+# ---- menü duruşu (2026-12-17, yasin: "Karakterin duruşu çok garip oyna sayfasında daha özgüvenli ve cool bir pozda dursun") ----
+# Menüde maç saati durur ve oyuncu servisçi olduğu için serve_setup (yan dönük, top sektirme hazırlığı) döngüsü oynuyordu.
+# Vitrin duruşu: dik gövde, göğüs açık, ağırlık sağ bacakta (leğen o yana kayık, sol diz gevşek, sol ayak dışa açık),
+# raket sağ omza yaslı (el omzun önünde, kafa omzun arkasında), sol el belde (dirsek dışa), baş hafif yukarı ve kameraya.
+# Leğen ve göğüs ters yöne hafif döner (kontrapost): tek uzuv pozu değil, bütün beden duruşa katılır. Nefes: göğüs ve
+# omuzlar 4 mm kalkar, kök 3 mm iner; SporcuView döngüyü yavaş oynatır (~3 sn).
+VT = D(TR, root=(0.03, 0.0, 0.458), lean=(-0.012, -0.012, 0), twist=-8, pelvis=10, head=(0, 0, 0), look=(0.12, 1, 0.08),
+       anR=(0.10, -0.01, 0.05), knR=(0, 1, 0), ftR=(0.25, 0.97, 0), fpR=0,
+       anL=(-0.12, 0.10, 0.05), knL=(-0.25, 1, 0), ftL=(-0.45, 0.89, 0), fpL=0,
+       wrR=(0.18, 0.11, 0.655), elR=(0.55, 0.35, -1), rk=(0.28, -0.78, 0.56), rkFace=(0.9, 0.3, 0.3), burgu=0.,
+       wrL=(-0.165, -0.015, 0.50), elL=(-1, -0.65, 0.15))
+VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.18, 0.108, 0.659), wrL=(-0.167, -0.015, 0.502), look=(0.12, 1, 0.1))
+vitrin = sample([(0, VT), (0.5, VT_NEFES), (1, VT)], 8, loop=True)
+
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
                    fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,
                    fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat,
                    serve_kick=serve_kick,   # 2026-12-09 ikinci tur
-                   kros_r=kros_r, kros_l=kros_l, step_fwd=step_fwd)   # 2026-12-10 ayak işi turu
-TENIS_LOOP = {'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup', 'kros_r', 'kros_l', 'step_fwd'}
+                   kros_r=kros_r, kros_l=kros_l, step_fwd=step_fwd,   # 2026-12-10 ayak işi turu
+                   vitrin=vitrin)   # 2026-12-17 menü duruşu
+TENIS_LOOP = {'vitrin', 'idle_ready', 'ready_return', 'shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'serve_setup', 'kros_r', 'kros_l', 'step_fwd'}
 # Adım boyu ölçülen ayak işi döngüleri (tenis.py → atlet_clips.json "adim"; SporcuView evreyi yol / adim ile sürer).
 TENIS_ADIM = ('shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'kros_r', 'kros_l', 'step_fwd')
 # Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
 TENIS_KEYS = dict(hazir=[TR, TR_BEKLE, _RR(.025)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[FT_DROP, FT_HIT, FT_FOL], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
                   bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
                   vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL], sk=[SK_KUPA, SK_DUS, SK_HIT, SK_INIS],
-                  kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]])
+                  kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]], vt=[VT, VT_NEFES], sv0=[SV_SET])

@@ -215,6 +215,15 @@
    "hitK": -1,
    "hold": 0,
    "adim": 0.8015
+  },
+  {
+   "name": "vitrin",
+   "first": 861,
+   "last": 885,
+   "loop": true,
+   "poses": 8,
+   "hitK": -1,
+   "hold": 0
   }
  ],
  "model": "atlet",

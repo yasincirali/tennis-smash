@@ -5,6 +5,7 @@ Neye bakılır:
 - Ana ekrandaki kazanç kutularında yazı artık harf ortasından bölünmüyor ("Günün ilk galibiyeti" iki satır, sözcük arasından).
 - Ayarlar'ın en altında "Ekran … pt · …x" satırı var. Telefonun nokta boyunu ve ölçeğini gösterir (ör. 402 × 874 pt · 3x). Menü hâlâ küçük görünürse bu satırı yaz.
 - Maç ekranındaki skor tablosu ve dokunma da aynı ölçüye geçti; kaydırma hissi değişti mi, yaz.
+- Oyna ekranındaki oyuncu artık servis hazırlığında değil: dik duruyor, raketi sağ omzunda, sol eli belinde, sakin nefes alıyor. Maça girince her şey eskisi gibi.
 
 Bu sürümde antrenman modu geldi.
 
