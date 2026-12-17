@@ -187,7 +187,7 @@ namespace TennisSmash.Game
                     int a0 = Kamera.Aci; string[] ek = { "genis", "yayin", "yakin" };
                     for (int i = 0; i < Kadraj.ACILAR.Length; i++)
                     {
-                        string ad = i < ek.Length ? ek[i] : i.ToString(); int r0 = ralliKare, dk0 = disKare;
+                        string ad = i < ek.Length ? ek[i] : i.ToString(); int r0 = ralliKare, dk0 = disKare, kt0 = disTop, kb0 = disBen, kr0 = disRak;
                         Kamera.AciAyarla(i); yield return Bekle(1.2f);
                         yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
                         yield return KamCek("15_kamera_" + ad);
@@ -200,7 +200,7 @@ namespace TennisSmash.Game
                         yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
                         yield return KamCek("15_kamera_" + ad + "_promax");
                         Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
-                        rap.AppendLine("kamera_aci " + ad + " ralli_kare " + (ralliKare - r0) + " disarida " + (disKare - dk0));
+                        rap.AppendLine("kamera_aci " + ad + " ralli_kare " + (ralliKare - r0) + " disarida " + (disKare - dk0) + " (top " + (disTop - kt0) + ", ben " + (disBen - kb0) + ", rakip " + (disRak - kr0) + ")");
                     }
                     Kamera.AciAyarla(a0); yield return Bekle(.6f);
                 }
