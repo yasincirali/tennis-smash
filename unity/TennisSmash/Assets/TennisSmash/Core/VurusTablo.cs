@@ -182,6 +182,42 @@ namespace TennisSmash.Core
         // Ad sınıfı −1 / 0 / +1 (görünüm önbelleği: yalnız sınıf değişince yazı yenilenir).
         public static int KavisSinif(Vurus v, float g) { return !Kavisli(v) ? 0 : g <= -KAVIS_AD ? -1 : g >= KAVIS_AD ? 1 : 0; }
 
+        // ---------- FALSO (2026-12-17) ----------
+        // Neden (yasin 17 Ara: "falso slice bombeli vuruşlar da gözden geçirilsin"; iki yoldan "İkisi de": kavisi görünür yap ve
+        // rallide falso ekle): ralli vuruşlarında yan dönüş yoktu (yalnız servis), top hep dümdüz bir düzlemde uçuyordu. Gerçek
+        // teniste raket topu çapraz fırçalayınca (yandan "sarma") ~1.000–2.500 rpm yan dönüş oluşur, top havada yana kıvrılır ve
+        // sekince yana kaçar. Hareket: kaydırmanın yayı. Parmak düz çizgiden (kirişten) sağa bombe yaparsa top sağa, sola yaparsa
+        // sola kıvrılır. Egri = yayın en uzak noktasının kiriş dışındaki ekran-x payı / kiriş boyu (Girdi her örnekten EgriNokta ile
+        // bulur). Başparmağın doğal yayı ~%5–8 olduğu için FALSO_ESIK altında falso yok; FALSO_TAM'da tam (FALSO_RPM). Kiriş
+        // FALSO_MIN_YOL'dan kısaysa yok (kısa vuruşta titreme yay sayılmasın). Nişan değişmez: Court.Aim yan dönüşte yönü düzeltir,
+        // top yine şeride düşer, yalnız yolu bombeli olur (topspin 29 m/s, 2.500 rpm: yolun ortasında ~0,37 m yana; ölçüm BotMac
+        // "Falso" satırı). Yalnız oyuncunun topspin ve slice'ında (Falsolu); rakip falso atmaz (denge bantları değişmesin diye).
+        public const float FALSO_RPM = 2500f, FALSO_ESIK = .10f, FALSO_TAM = .30f, FALSO_MIN_YOL = 60f;
+        public static bool Falsolu(Vurus tip) { return tip == Vurus.Topspin || tip == Vurus.Slice; }
+        // Bir örneğin (px,py) kirişe (p0→q) dik uzaklığının ekran-x bileşeni / kiriş boyu; nokta pt, y aşağı. Kiriş kısaysa 0.
+        public static float EgriNokta(float p0x, float p0y, float qx, float qy, float px, float py)
+        {
+            float cx = qx - p0x, cy = qy - p0y, L2 = cx * cx + cy * cy;
+            if (L2 < FALSO_MIN_YOL * FALSO_MIN_YOL) return 0f;
+            float vx = px - p0x, vy = py - p0y, u = (vx * cx + vy * cy) / L2;
+            if (u <= 0f || u >= 1f) return 0f;   // kirişin dışında kalan örnek (başlangıç titremesi, geri dönüş) yay sayılmaz
+            return (vx - u * cx) / (float)Math.Sqrt(L2);
+        }
+        // Egri → falso −1..+1 (işaret: + ekranda sağa). Eşik altı 0, FALSO_TAM'dan sonra tam.
+        public static float Falso(float egri)
+        {
+            float a = Math.Abs(egri); if (a <= FALSO_ESIK) return 0f;
+            float f = Math.Min(1f, (a - FALSO_ESIK) / (FALSO_TAM - FALSO_ESIK)); return egri < 0f ? -f : f;
+        }
+        public const string AD_FALSO_TS = "Falsolu topspin", AD_FALSO_AGIR = "Falsolu ağır topspin", AD_FALSO_DRIVE = "Falsolu drive";
+        public const string AD_FALSO_SL = "Falsolu slice", AD_FALSO_YUZEN = "Falsolu süzülen slice", AD_FALSO_KESKIN = "Falsolu keskin slice";
+        public static string Ad(Vurus v, float g, float falso)
+        {
+            if (falso == 0f || !Falsolu(v)) return Ad(v, g);
+            if (v == Vurus.Topspin) return g <= -KAVIS_AD ? AD_FALSO_AGIR : g >= KAVIS_AD ? AD_FALSO_DRIVE : AD_FALSO_TS;
+            return g <= -KAVIS_AD ? AD_FALSO_YUZEN : g >= KAVIS_AD ? AD_FALSO_KESKIN : AD_FALSO_SL;
+        }
+
         // Görünüm ipucu: dönüşe göre iz tonu −1 (geri dönüş) .. +1 (topspin). rpm ölçeği 3000.
         public static float DonusTon(float rpm) { float u = rpm / 3000f; return u < -1f ? -1f : u > 1f ? 1f : u; }
     }

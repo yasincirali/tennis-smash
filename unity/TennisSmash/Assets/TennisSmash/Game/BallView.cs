@@ -3,7 +3,8 @@
 // Vuruş türü okunurluğu (2026-12-10, yasin TestFlight 1: "topspin, slice, drop, smaç ayırt edilebilmeli", "top hissi kritik"):
 //  • İz rengi son vuruş olayının türünden (2026-12-17'ye kadar dönüşten; tek renk tablosu His.TUR_RENK): oyuncunun
 //    okuyacağı şey "ne vuruldu"dur; sekmeden sonra iz soluklaşır (top ölüyor okuması).
-//  • İz uzunluğu ve kalınlığı hızdan: 15 m/s'de 6 nokta, 40 m/s'de IZ_N (0,27 sn). Smaç ve sert vuruş uzun, drop kısa.
+//  • İz uzunluğu ve kalınlığı hızdan: 15 m/s'de 6 nokta, 40 m/s'de IZ_HIZ_N (0,27 sn). Smaç ve sert vuruş uzun, drop kısa.
+//    Topspin, slice, lob ve falsoda iz KAVIS_IZ_N (~0,6 sn): yay okunsun (2026-12-17).
 //  • Sekmede ezilme/gerilme (squash & stretch): EZIL_SURE boyunca dikeyde ezilir, yatayda yayılır; uçuşta hızla orantılı
 //    hafif uzama (hız yönünde). Yalnız ölçek ve dönüş: maliyeti bir Quaternion.
 //  • Hareketi Azalt açıkken ezilme ve uzama kapalı (His.hareketAzalt); iz rengi kalır (anlam taşır, hareket değil).
@@ -17,7 +18,14 @@ namespace TennisSmash.Game
         // Görsel büyütme (2026-12-08): gerçek top (Ball.R = 3,35 cm) portre ekranda uzak yarıda 2–3 px kalıyor, okunmuyor.
         // ×1,8 yakın yarıda hâlâ top boyunda görünür, uzakta seçilir. Fizik (Core) gerçek yarıçapla kalır.
         public const float GORSEL_K = 3f;   // 1,8 ilk ekran turunda (r2) telefonda ~4 px kaldı, top seçilmiyordu
-        const int IZ_N = 16;   // en uzun iz ~0,27 sn (60 fps); 2026-12-08'de sabit 10'du
+        const int IZ_HIZ_N = 16;   // hızdan iz: en uzun ~0,27 sn (60 fps); 2026-12-08'de sabit 10'du
+        // Kavisli iz (2026-12-17, yasin "İkisi de": "kavisi görünür yap"): oyun kamerası topun gittiği yöne baktığı için 23 m'lik
+        // yol ekranda ~290 pt, topspin kavisi ise yalnız 5–16 pt bombe yapıyordu (Kadraj.Geniş ölçümü); 0,1–0,27 sn'lik iz yayın
+        // ancak küçük bir parçasını taşıyordu. Topspin, slice, lob ve falsolu vuruşta iz KAVIS_IZ_N noktaya (~0,6 sn, yolun yarısı)
+        // uzar ve biraz parlar: yay iz üstünde okunur. Düz vuruş (sert, drop, vole, smaç) eski hız kuralında kalır. Yalnız görünüm.
+        const int KAVIS_IZ_N = 36, IZ_N = KAVIS_IZ_N;
+        const float GOLGE_ALFA = .62f, GOLGE_BUYU = .15f;
+        const float KAVIS_IZ_ALFA = .5f;
         const int IZ_MIN = 6;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
@@ -40,7 +48,7 @@ namespace TennisSmash.Game
         Transform zh, zhHedef; Renderer zhR, zhHedefR; Material zhInce, zhKalin;
         Transform top, golge, isaret; LineRenderer iz; Renderer isaretR;
         readonly Vector3[] izNokta = new Vector3[IZ_N]; int izDolu; Vector3 sonPos; bool vardi;
-        Color izRenk = IZ_DUZ; float izAlfa = .35f, ezilT; float cap;
+        Color izRenk = IZ_DUZ; float izAlfa = .35f, ezilT; float cap; bool izKavis;
 
         public static BallView Build(Transform parent)
         {
@@ -49,7 +57,7 @@ namespace TennisSmash.Game
             bv.top = Kit.MeshObj("kure", g.transform, Kit.Sphere(14, 10), Kit.Lit(Kit.Hex("#d9f03a"), .35f), true).transform;
             bv.top.localScale = Vector3.one * cap;
             var duz = Kit.FlatQuad();
-            bv.golge = Kit.MeshObj("golge", g.transform, duz, Kit.Clear(new Color(0, 0, 0, .45f), Kit.RadialTex())).transform;
+            bv.golge = Kit.MeshObj("golge", g.transform, duz, Kit.Clear(new Color(0, 0, 0, GOLGE_ALFA), Kit.RadialTex())).transform;
             bv.golge.localScale = Vector3.one * cap * 1.6f;
             var isaretGo = Kit.MeshObj("inis", g.transform, duz, Kit.Clear(new Color(1f, .95f, .55f, .85f), Kit.RingTex(64, .14f)));
             bv.isaret = isaretGo.transform; bv.isaret.localScale = Vector3.one * .55f; bv.isaretR = isaretGo.GetComponent<Renderer>(); bv.isaretR.enabled = false;
@@ -77,11 +85,15 @@ namespace TennisSmash.Game
                     int t = e.tip == Ev.Servis ? (int)Vurus.Servis : (int)e.vurus;
                     izRenk = t >= 0 && t < His.TUR_RENK.Length ? His.TUR_RENK[t] : IZ_DUZ;
                     izAlfa = e.tip == Ev.Vurus && (e.vurus == Vurus.Smac || e.mukemmel) ? .6f : .4f;
+                    izKavis = e.tip == Ev.Vurus && (e.vurus == Vurus.Topspin || e.vurus == Vurus.Slice || e.vurus == Vurus.Lob || e.falso != 0f);
+                    if (izKavis && izAlfa < KAVIS_IZ_ALFA) izAlfa = KAVIS_IZ_ALFA;
                 }
                 else if (e.tip == Ev.Sekme) { ezilT = His.hareketAzalt ? 0f : EZIL_SURE; izAlfa *= .55f; }
             }
             // Gölge: top yükseldikçe büyür ve solar (yükseklik okuması; graybox'ta tek ışık gölgesi de var).
-            float yuks = Mathf.Max(0f, M.gbz), k = 1f + yuks * .25f;
+            // Gölge (2026-12-17, "kavisi görünür yap"): koyu (.45 → GOLGE_ALFA) ve yükseldikçe daha az büyür (.25 → GOLGE_BUYU): top ile
+            // gölgesi arasındaki açıklık topspinin yükselip düşüşünü ve slice'ın alçak süzülüşünü gösterir; büyük soluk gölge kayboluyordu.
+            float yuks = Mathf.Max(0f, M.gbz), k = 1f + yuks * GOLGE_BUYU;
             golge.localPosition = Kit.W(M.gbx, M.gby, .006f); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
 
             // Ezilme / uzama. Dünya ekseni Kit.W ile: Core (vx, vy, vz) → (vx, vz, −vy).
@@ -104,7 +116,7 @@ namespace TennisSmash.Game
             if (ucuyor && M.Donma > 0f) { }   // donma (hit-stop): iz olduğu gibi kalır, yoksa top durduğu için noktaya büzülürdü
             else if (ucuyor)
             {
-                int hedefN = IZ_MIN + (int)((IZ_N - IZ_MIN) * Mathf.Clamp01((hiz - 15f) / 25f));
+                int hedefN = izKavis ? KAVIS_IZ_N : IZ_MIN + (int)((IZ_HIZ_N - IZ_MIN) * Mathf.Clamp01((hiz - 15f) / 25f));
                 if (izDolu < hedefN) izDolu++; else if (izDolu > hedefN) izDolu--;   // kısalma da yumuşak (karede bir nokta)
                 for (int i = izDolu - 1; i > 0; i--) izNokta[i] = izNokta[i - 1];
                 izNokta[0] = p;

@@ -28,6 +28,7 @@ namespace TennisSmash.Core
     {
         public Ev tip; public int taraf; public float x, y, z, guc; public Vurus vurus;
         public float hiz, donus, aci, vx, vy, zamanlama; public bool mukemmel, super; public Surface zemin;
+        public float falso;    // oyuncunun falsosu −1..+1 (VurusTablo.Falso; + ekranda sağa kıvrılır), öteki 0
         public float kavis;    // hız kavisi g (−1 ağır topspin / süzülen slice .. +1 drive / keskin slice); yalnız topspin ve slice'ta, öteki 0
         public string neden;   // benim zayıf vuruşumun baskın nedeni (Match.NEDEN_*); iyi vuruşta null
         // Servis türü (2026-12-13): Servis olayında 0 düz, 1 kick (ikinci servis), 2 slice. Görünüm radar yazısını buna göre kurar.
@@ -39,7 +40,7 @@ namespace TennisSmash.Core
 
     // Birim (2026-12-10): pt ve pt/ms (iOS noktası; Game/Girdi.cs). ekranda yukarı = dy < 0. ms: basıştan kalkışa süre.
     // bekle (2026-12-15, vuruş standardı): parmağın bırakmadan önce yerinde durduğu süre (ms). Lob "yukarı it, dur, bırak" ile seçilir.
-    public struct SwipeInput { public float dx, dy, speed, dist, ms, bekle; public bool tap; }
+    public struct SwipeInput { public float dx, dy, speed, dist, ms, bekle, egri; public bool tap; }   // egri: kaydırma yayı (VurusTablo FALSO), + ekranda sağa
 
     public class Athlete
     {
@@ -283,6 +284,10 @@ namespace TennisSmash.Core
         // Yan dönüşün işareti (Ball: ω × v Magnus): +1 topu +x'e kıvırır. Ölçüm tool/unity_test/BotMac.cs "Slice servis" satırı.
         static float YanIsaret(float dis) { return dis * YAN_X; }
         const float YAN_X = 1f;
+        // Ralli falsosu (VurusTablo FALSO): ekranda sağa (+1) bombe → top kendi sağına kıvrılsın. Ölçüm (17 Ara, Court.Aim + Ball,
+        // −y'ye vuran oyuncu): yan +2.500 rpm yolu −x'e 0,37 m büker, yani sağa kıvırmak için yan eksi. Rakip falso atmaz; ona
+        // açılırsa +y yönü için işaret yeniden ölçülmeli (BotMac "Falso" satırı yalnız oyuncuyu ölçer).
+        static float FalsoYan(int taraf, float falso) { return taraf != 0 || falso == 0f ? 0f : -VurusTablo.FALSO_RPM * falso * YAN_X; }
         void ServisAt(int sv, float guc, float nisan, float zaman = float.NaN, bool slice = false)
         {
             bool muk = false; float zHiz = 1f, zSap = 1f;
@@ -436,7 +441,7 @@ namespace TennisSmash.Core
             float tx = SeritX(BenNisan(sw));
             float zaman = gelenTaraf == 0 && gelen.gecerli ? tamponT - gelen.t : float.NaN;
             benHedefX = tx; benHedefY = HedefY(0, tip, g); benHedefNo++;   // görünüm: korttaki hedef işareti (sapma öncesi nişan)
-            tamponT = -9f; Vur(0, tip, tx, Kalite(0, uzak), bh, zaman, g);
+            tamponT = -9f; Vur(0, tip, tx, Kalite(0, uzak), bh, zaman, g, VurusTablo.Falsolu(tip) && !sw.tap ? VurusTablo.Falso(sw.egri) : 0f);
         }
 
         // ---------- yön ve hedef (vuruşta ve önizlemede aynı hesap) ----------
@@ -484,7 +489,7 @@ namespace TennisSmash.Core
         }
 
         // guc: −1..+1, kaydırma hızının tür içindeki yeri (VurusTablo.Guc); rakipte 0.
-        void Vur(int taraf, Vurus tip, float tx, float q, bool bh, float zaman = float.NaN, float guc = 0f)
+        void Vur(int taraf, Vurus tip, float tx, float q, bool bh, float zaman = float.NaN, float guc = 0f, float falso = 0f)
         {
             Athlete a = A(taraf); VurusParam T = VurusTablo.P[(int)tip]; bool havada = sekme == 0;
             // Zamanlama (yalnız benim vuruşum; rakip planlı temas anında vurur): ödül ve nazik ceza, sabitler yukarıda.
@@ -521,7 +526,7 @@ namespace TennisSmash.Core
             }
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
             if (T.aci > 0) Court.AimAci(b.x, b.y, b.z, tx, ty, T.aci, T.top, 0, T.pay, out vx, out vy, out vz, out info);
-            else Court.Aim(b.x, b.y, b.z, tx, ty, v, VurusTablo.KavisTop(tip, guc) * (.7f + .3f * q), 0, VurusTablo.KavisPay(tip, guc) * (.5f + .5f * q), out vx, out vy, out vz, out info);
+            else Court.Aim(b.x, b.y, b.z, tx, ty, v, VurusTablo.KavisTop(tip, guc) * (.7f + .3f * q), FalsoYan(taraf, falso), VurusTablo.KavisPay(tip, guc) * (.5f + .5f * q), out vx, out vy, out vz, out info);
             // Yükseliş hatası (2026-12-08): nişan fileyi hep geçirir (Court.Aim), fileye takmak ve uzun atmak kötü vuruşun
             // sonucudur. Raket yüzü açısındaki küçük sapma dikey hıza eklenir; aynı sapma hem file hem uzun hatayı üretir.
             vz += dvz;
@@ -533,7 +538,7 @@ namespace TennisSmash.Core
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
-            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, kavis = VurusTablo.Kavisli(tip) ? guc : 0f, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN };
+            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, kavis = VurusTablo.Kavisli(tip) ? guc : 0f, falso = falso, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN };
             Emit(g); sonVurusEv = g;
             if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
             if (cikti) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Vurus; }
