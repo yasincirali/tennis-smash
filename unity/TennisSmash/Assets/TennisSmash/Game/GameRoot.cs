@@ -55,6 +55,7 @@ namespace TennisSmash.Game
         void OnApplicationPause(bool durdu) { if (durdu) { Duraklat(); Kayit.DiskeYaz(); } }
         void OnApplicationQuit() { Kayit.DiskeYaz(); }
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
+        int sonAci = -1;   // 2026-12-17: son kurulan kamera açısı (Kadrajla)
         public Kamera Kam { get { return kamera; } }
         readonly Girdi girdi = new Girdi();
         Rect sonGuvenli; int sonW, sonH;
@@ -224,8 +225,9 @@ namespace TennisSmash.Game
         void Kadrajla()
         {
             var s = Screen.safeArea; bool az = Kamera.HareketAzalt;
-            if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH && az == sonAzalt) return;
-            sonGuvenli = s; sonW = Screen.width; sonH = Screen.height; sonAzalt = az;
+            int ac = Kamera.Aci;   // 2026-12-17: kamera açısı değişince de yeniden (Ayarlar / Duraklat)
+            if (s == sonGuvenli && Screen.width == sonW && Screen.height == sonH && az == sonAzalt && ac == sonAci) return;
+            sonGuvenli = s; sonW = Screen.width; sonH = Screen.height; sonAzalt = az; sonAci = ac; Kamera.AciUygula();
             float W = Mathf.Max(1, Screen.width), H = Mathf.Max(1, Screen.height);
             // Üst bant: skor tablosu uzak arka çizginin üstüne binmesin. 2026-12-13: tablo iki satıra indi (servis satırı ve rozetler
             // sağ sütuna, Hud.UST_PT), bant 118 → 88 pt; kort o kadar yukarı uzanır. Alt bant (Hud.ALT_PT): Güç çubuğu; arka çizginin
@@ -233,7 +235,7 @@ namespace TennisSmash.Game
             float pt = Hud.CihazPt(), ustBos = 2f * Mathf.Min(Hud.UST_PT * pt, H * .2f) / H, altBos = 2f * Mathf.Min(Hud.ALT_PT * pt, H * .15f) / H;
             float sl = 2f * s.xMin / W - 1f, sg = 2f * s.xMax / W - 1f, al = 2f * s.yMin / H - 1f, us = 2f * s.yMax / H - 1f;
             // 2026-12-15: sabit geniş kamera (Kamera.Sabit) yönetmen payı almaz, kortun yanlarına Kamera.SABIT_YAN m pay alır.
-            bool sb = Kamera.Sabit; float yp = sb ? Kamera.SABIT_YAN : 0f;
+            bool sb = Kamera.Sabit; float yp = sb ? Kamera.AciYanPay : 0f;   // 2026-12-17: yan pay seçili açıdan (Geniş = SABIT_YAN)
             var k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, az || sb ? 0f : Kamera.EK_PAY, altBos, yp);
             if (!k.ok && sb) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, 0f, altBos);   // yan pay sığmadı: eski taban
             if (!k.ok && !az) k = Kadraj.Hesapla(W / H, sl, sg, al, us, ustBos, 0f, altBos);   // ek pay sığmadı: yönetmensiz taban (ölçek aşağıda 0'a iner)

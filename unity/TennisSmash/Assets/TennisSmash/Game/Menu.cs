@@ -268,6 +268,21 @@ namespace TennisSmash.Game
             }
             return s;
         }
+        // Kamera açısı seçici (2026-12-17, yasin: "Çeşitli kamera açılarını da bulundur"): Segment gibi bölümlü, satırın altında
+        // tam genişlik (üç ad yan yana sığsın). Seçili açı dolu limon; dokunulan seçilir. Açılar Kadraj.ACILAR'da.
+        static VisualElement AciSecici(System.Action<int> sec)
+        {
+            var s = Kutu(true); s.style.backgroundColor = KOYU; Kose(s, 14); Dolgu(s, 3, 3); Cerceve(s, 1, CERCEVE);
+            for (int i = 0; i < Kadraj.ACILAR.Length; i++)
+            {
+                int n = i; bool secili_ = n == Kamera.Aci;
+                var d = SimgeDugme(Kadraj.ACILAR[n].ad, D_KUCUK - 6, null, secili_ ? LIMON : new Color(0, 0, 0, 0), secili_ ? LIMON_YAZI : SOLUK, secili_ ? (System.Action)null : () => sec(n), Y_YARDIM);
+                Kose(d, 11); d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.flexShrink = 1; Dolgu(d, 0, 6);
+                if (!secili_) d.style.minHeight = Pt(44);
+                s.Add(d);
+            }
+            return s;
+        }
         // Küçük durum çipi (Devam ediyor, Açık, Kilitli).
         static VisualElement Cip(string s, Color zemin, Color yazi, string simge)
         {
@@ -1194,6 +1209,9 @@ namespace TennisSmash.Game
             gv.style.borderTopWidth = gv.style.borderLeftWidth = gv.style.borderRightWidth = Pt(1.5f); gv.style.borderTopColor = gv.style.borderLeftColor = gv.style.borderRightColor = CERCEVE; govde = gv;
             var ak = KartKutu(16); Dolgu(ak, 4, 12);
             AyarSatir(ak, "simge_kosu", "Hareketi azalt", "Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.", Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); }), false);
+            // Kamera açısı (2026-12-17): ad ve seçili açının kısa tanımı satırda, seçici altında tam genişlik.
+            AyarSatir(ak, "simge_kamera", "Kamera açısı", Kadraj.ACILAR[Kamera.Aci].aciklama, Kutu(), true);
+            var acs = AciSecici(i => { Kamera.AciAyarla(i); Kur(); }); acs.style.marginBottom = Pt(8); ak.Add(acs);
             AyarSatir(ak, "simge_raket", "Vuruş rehberi", "Her vuruş tek başparmakla nasıl yapılır.", SagSimge(Birincil("Aç", D_KUCUK, null, () => RehberAc(Ekran.Ayarlar), Y_YARDIM), "simge_ileri", LIMON_YAZI, 14), true);
             AyarSatir(ak, "simge_sohbet", "Koç ipuçları", "Maçta bir kez çıkan ipuçlarını yeniden göster.", SagSimge(Ikincil("Sıfırla", D_KUCUK, null, () => { Hud.KocSifirla(); Kur(); }, Y_YARDIM), "simge_yeniden", ORMAN, 14), true);
             gv.Add(ak);
@@ -1254,6 +1272,13 @@ namespace TennisSmash.Game
             var yz = Yazi("Hareketi azalt", Y_GOVDE, KREM, true); yz.style.flexGrow = 1; yz.style.flexShrink = 1; sat.Add(yz);
             sat.Add(Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); }));
             kt.Add(sat);
+            // Kamera açısı maçta da değişir (2026-12-17): seçim arkadaki maçta hemen görünür (Kadrajla aynı karede yeniden kurar).
+            var ka = Kutu(); ka.style.marginTop = Pt(10); ka.style.backgroundColor = KOYU; Kose(ka, 14); Cerceve(ka, 1.5f, CERCEVE); Dolgu(ka, 8, 12);
+            var kb = Kutu(true); kb.style.marginBottom = Pt(6);
+            var ks = Simge("simge_kamera", 24, KREM); ks.style.marginRight = Pt(10); kb.Add(ks);
+            var ky = Yazi("Kamera açısı", Y_GOVDE, KREM, true); ky.style.flexGrow = 1; ky.style.flexShrink = 1; kb.Add(ky); ka.Add(kb);
+            ka.Add(AciSecici(i => { Kamera.AciAyarla(i); Kur(); }));
+            kt.Add(ka);
         }
 
         // ---------- vuruş rehberi (2026-12-13) ----------
