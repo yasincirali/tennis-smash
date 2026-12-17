@@ -787,7 +787,7 @@ public static class BotMac
         // ekonomisi: maç başına ortalama Top, maç ödülünün yanında küçük kalmalı).
         {
             int uMac = 0, benU = 0, rakU = 0, benM = 0, rakM = 0, enUzun = 0, sayiT = 0; bool uEsit = true;
-            foreach (var uSt in Match.Rakipler)
+            foreach (var uSt in Style.Rakipler)
                 for (int ui = 0; ui < 12; ui++)
                 {
                     var ur = Oyna(7100 + ui, uSt, Surface.Sert, Kip.Yardimli, .03f); uMac++;
