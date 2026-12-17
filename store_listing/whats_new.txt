@@ -1,3 +1,10 @@
+Bu sürümde maç için kamera açısı seçilebiliyor.
+
+Neye bakılır:
+- Ayarlar'da ve maçta Duraklat ekranında Kamera açısı var: Geniş (bugünkü kamera) ve Yayın (TV yayını gibi yüksek ve uzak, kortun iki yarısı eşit görünür). Seçim hemen değişir ve saklanır.
+- Kamera her açıda sabit durur, sallanmaz. Kaydırmalar her açıda aynı çalışır: yukarı kaydırmak topu rakibe yollar.
+- Her açıda top, iki oyuncu ve kortun çizgileri rahat görünüyor mu, hangi açıda oynamak daha kolay, yaz.
+
 Bu sürümde topspin ve slice'ta kaydırma hızı topun kavisini seçiyor.
 
 Neye bakılır:
