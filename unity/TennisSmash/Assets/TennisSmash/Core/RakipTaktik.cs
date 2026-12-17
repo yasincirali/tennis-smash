@@ -3,6 +3,7 @@
 // yüklenir (servis-vole, yaklaşma vuruşu, chip and charge), dipte bekleyen rakibi kısa topla öne çekip lobla geçer.
 // Kural (Core, deterministik; yalnız taktik açıkken ek zar atılır, yoksa rasgele dizi eskisiyle aynı kalır):
 //  • Karar oyun sonlarında verilir (taraf değiştirme anı, gerçek teniste plan orada değişir); sayı ortasında taktik değişmez.
+//    Yalnız tie-break maçında (kariyer biçimi) oyun sonu olmadığından karar her TAKTIK_TB_ADIM sayıda bir verilir.
 //  • Tetik: rakip geride (set geride, sette ≥ TAKTIK_GERIDE oyun geride ya da tie-break'te ≥ TAKTIK_GERIDE_TB sayı geride)
 //    ya da maçın ikinci yarısı (önde olanın kazanmak için gereken oyunların ≥ TAKTIK_YARI'sını almış olması; maç uzunluğu
 //    SkorAyar'dan okunur, kısa set ve süper tie-break'te de aynı kural çalışır).
@@ -26,7 +27,7 @@ namespace TennisSmash.Core
     public partial class Match
     {
         public const float TAKTIK_YARI = .5f, TAKTIK_HUCUM = .5f;
-        public const int TAKTIK_GERIDE = 2, TAKTIK_GERIDE_TB = 3, TAKTIK_SURE = 2, TAKTIK_PLAN = 3;
+        public const int TAKTIK_GERIDE = 2, TAKTIK_GERIDE_TB = 3, TAKTIK_SURE = 2, TAKTIK_PLAN = 3, TAKTIK_TB_ADIM = 3;
         public const float TAKTIK_FILE_DERIN = 1.5f, TAKTIK_FILE_Q = .1f, TAKTIK_FILE_EK = .45f, TAKTIK_SV = .45f, TAKTIK_YAKLAS_Q = .5f;
         public const float TAKTIK_KISA_EK = .16f, TAKTIK_KISA_Y = .5f, TAKTIK_KISA_Q = .55f;
 
@@ -77,7 +78,10 @@ namespace TennisSmash.Core
         void TaktikSayi(int kim, Olay ol)
         {
             int k = (int)RakipTaktik; taktikSayi[k]++; if (kim == 1) { taktikKazandi[k]++; planKaz++; } else planKay++;
-            if ((ol & Olay.Oyun) == 0) return;
+            // Tie-break maçında (kariyer biçimi, 2026-12-17) oyun sonu yok: karar her TAKTIK_TB_ADIM sayıda bir verilir
+            // (yarım taraf değiştirme; 7'lik maç ~12 sayı sürer, plan kurulup bir kez değişebilsin diye).
+            bool karar = (ol & Olay.Oyun) != 0 || (skor.SuperTieBreakMi && (skor.TieBreakPuan(0) + skor.TieBreakPuan(1)) % TAKTIK_TB_ADIM == 0);
+            if (!karar) return;
             oyunSay++; if (skor.MacBitti || Antrenman || !o.taktik) return;
             if (RakipTaktik == Taktik.Yok)
             {

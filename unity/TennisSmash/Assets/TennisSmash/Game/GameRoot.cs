@@ -48,7 +48,7 @@ namespace TennisSmash.Game
             if (!MacSuruyor) return;
             menu.duraklatAnt = match.Antrenman;
             if (match.Antrenman) menu.duraklatSkor = AntKayit.Baslik(antAyar) + " · " + match.zemin.ad + " kort";
-            else { var sk = match.skor; menu.duraklatSkor = "Sen " + sk.SetOyunu(0) + " – " + sk.SetOyunu(1) + " " + match.stil.ad + " · " + match.zemin.ad + " kort"; }
+            else { var sk = match.skor; bool tb = sk.TieBreakMi; menu.duraklatSkor = "Sen " + (tb ? sk.TieBreakPuan(0) : sk.SetOyunu(0)) + " – " + (tb ? sk.TieBreakPuan(1) : sk.SetOyunu(1)) + " " + match.stil.ad + " · " + match.zemin.ad + " kort"; }
             menu.Ac(Menu.Ekran.Duraklat); his.Tik();
         }
         void Surdur() { menu.Kapat(); }
@@ -136,7 +136,7 @@ namespace TennisSmash.Game
         void MacKur()
         {
             odulVerildi = false;
-            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 }, ant = antAyar });
+            match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: tur 7'lik, final 10'luk tie-break (Kariyer.Bicim)
             antSet = 0;
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
             RakipDurus();
