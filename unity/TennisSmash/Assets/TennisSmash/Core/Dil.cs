@@ -50,14 +50,14 @@ namespace TennisSmash.Core
         {
             string k = T(kalip);
             if (En) { int c = k.IndexOf('|'); if (c >= 0) k = a.Length > 0 && Bir(a[0]) ? k.Substring(0, c) : k.Substring(c + 1); }
-            string r = string.Format(CultureInfo.InvariantCulture, k, a);
-            if (En) { if (ciktilar.Count > 4000) ciktilar.Clear(); ciktilar.Add(r); }
-            return r;
+            return Isaret(string.Format(CultureInfo.InvariantCulture, k, a));
         }
         // Zemin adı ("Sert", "Toprak", "Çim"): vuruş "Sert" (Flat) ile karışmasın diye bağlamlı anahtar.
         public static string Zemin(string ad) { return T("zemin|" + ad); }
-        public static string Ust(string s) { return s == null ? s : s.ToUpper(Kultur); }
-        public static string Kucuk(string s) { return s == null ? s : s.ToLower(Kultur); }
+        // Büyük/küçük harfe çevrilmiş İngilizce metin de "zaten İngilizce" sayılır (ekran turu: "WALL" eksik sanılmasın, 2026-12-18).
+        public static string Ust(string s) { return s == null ? s : Isaret(s.ToUpper(Kultur)); }
+        public static string Kucuk(string s) { return s == null ? s : Isaret(s.ToLower(Kultur)); }
+        static string Isaret(string r) { if (En) { if (ciktilar.Count > 4000) ciktilar.Clear(); ciktilar.Add(r); } return r; }
         static bool Bir(object o) { return o is int && (int)o == 1; }
         // Eksik sayılacak metin: en az üç harflik bir sözcük taşır ("XP", "VS", tek harf ve sayılar sayılmaz).
         static bool Kelimeli(string s) { int n = 0; foreach (char c in s) { if (char.IsLetter(c)) { if (++n >= 3) return true; } else n = 0; } return false; }
@@ -76,6 +76,11 @@ namespace TennisSmash.Core
         // volley, smash, drop shot, topspin, slice, lob, ace, double fault, let, out. Skor 0-15-30-40 aynı kalır; "Av" → "Ad".
         static readonly Dictionary<string, string> EN = new Dictionary<string, string>
         {
+            // Kendi adıyla kalanlar: oyunun adı ve dil seçicide her dil kendi adıyla.
+            { "TENNIS", "TENNIS" },
+            { "SMASH", "SMASH" },
+            { "Türkçe", "Türkçe" },
+            { "English", "English" },
             { "Servis", "Serve" },
             { "Forehand", "Forehand" },
             { "Backhand", "Backhand" },
@@ -83,6 +88,8 @@ namespace TennisSmash.Core
             { "File oyunu", "Net play" },
             { "Kapalı", "Off" },
             { "Açık", "On" },
+            { "turnuva|Açık", "Open" },   // turnuva kartı: açılmış, oynanabilir (ayardaki Açık/On değil)
+            { "%{0}", "{0}%" },
             { "{0} sevinci", "{0} celebration" },
             { "Seviye {0}", "Level {0}" },
             { "Vuruşlar", "Shots" },

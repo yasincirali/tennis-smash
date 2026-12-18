@@ -330,7 +330,7 @@ namespace TennisSmash.Game
         public float TurKartSec(int i) { var sw = System.Diagnostics.Stopwatch.StartNew(); KartSec(i); return (float)sw.Elapsed.TotalMilliseconds; }
         public void TurDukkan(int sec) { Durum = Ekran.Dukkan; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
         static bool Sev(int i) { return Kayit.P[i].kat == Kategori.Sevinc; }
-        static string ParcaAd(int i) { var p = Kayit.P[i]; return Sev(i) ? Dil.F("{0} sevinci", Dil.T(p.ad)) : Dil.T(p.ad) + " " + Dil.Kucuk(Dil.T(Kayit.KAT_AD[(int)p.kat])); }
+        static string ParcaAd(int i) { var p = Kayit.P[i]; return Sev(i) ? Dil.F("{0} sevinci", Dil.T(p.ad)) : Dil.F("{0} {1}", Dil.T(p.ad), Dil.Kucuk(Dil.T(Kayit.KAT_AD[(int)p.kat]))); }
         public int SevincOnizle
         {
             get
@@ -499,7 +499,7 @@ namespace TennisSmash.Game
             e.pickingMode = PickingMode.Position; e.style.minHeight = Pt(44);
             e.RegisterCallback<ClickEvent>(ev => { ev.StopPropagation(); if (TikSes != null) TikSes(); tik(); });
         }
-        static string Bin(int n) { return n >= 1000 ? (n / 1000) + "." + (n % 1000).ToString("000") : n.ToString(); }
+        static string Bin(int n) { return n >= 1000 ? (n / 1000) + (Dil.En ? "," : ".") + (n % 1000).ToString("000") : n.ToString(); }   // binlik ayırıcı: 1.240 / 1,240
 
         VisualElement SekmeCubugu(float altBosluk)
         {
@@ -999,7 +999,7 @@ namespace TennisSmash.Game
             if (gr != null) { or.style.backgroundImage = new StyleBackground(gr); or.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else or.style.backgroundColor = Kit.Hex(p.renk);
             if (gr == null && Sev(i)) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
             k.Add(or);
-            var iet = Yazi("%" + Mathf.RoundToInt(Kayit.FIRSAT_INDIRIM * 100), Y_DIP, KREM, true); iet.style.position = Position.Absolute; iet.style.right = Pt(2); iet.style.top = Pt(2); iet.style.backgroundColor = INDIRIM; Kose(iet, 7); Dolgu(iet, 2, 6); k.Add(iet);
+            var iet = Yazi(Dil.F("%{0}", Mathf.RoundToInt(Kayit.FIRSAT_INDIRIM * 100)), Y_DIP, KREM, true); iet.style.position = Position.Absolute; iet.style.right = Pt(2); iet.style.top = Pt(2); iet.style.backgroundColor = INDIRIM; Kose(iet, 7); Dolgu(iet, 2, 6); k.Add(iet);
             var ad = Yazi(p.ad, Y_YARDIM, KREM, true); ad.style.marginTop = Pt(5); k.Add(ad);
             k.Add(Yazi(Kayit.KAT_AD[(int)p.kat], Y_DIP, SOLUK));
             // Eski fiyat: soluk yazı ve üstünden geçen çizgi (UI Toolkit'te üstü çizili yazı stili yok; ince kutu çizilir).
@@ -1075,7 +1075,7 @@ namespace TennisSmash.Game
                 ust.Add(orta);
                 var sag = Kutu(); sag.style.alignItems = Align.FlexEnd; sag.style.flexShrink = 0; sag.style.marginLeft = Pt(6);
                 var od = Kutu(true); od.Add(TopSimge(14)); od.Add(Yazi("+" + tr.kupaTop, Y_YARDIM, acik ? KREM : SOLUK, true)); sag.Add(od);
-                VisualElement cp = simdi ? Cip("Devam ediyor", ALTIN_P, ORMAN, "simge_onay") : acik ? Cip("Açık", LIMON, LIMON_YAZI, null) : Cip("Kilitli", PASIF, PASIF_YAZI, "simge_kilit");
+                VisualElement cp = simdi ? Cip("Devam ediyor", ALTIN_P, ORMAN, "simge_onay") : acik ? Cip("turnuva|Açık", LIMON, LIMON_YAZI, null) : Cip("Kilitli", PASIF, PASIF_YAZI, "simge_kilit");
                 cp.style.marginTop = Pt(5); sag.Add(cp); ust.Add(sag);
                 k.Add(ust);
                 string alt = simdi ? Dil.F("Şimdi: {0} · her tur +{1} top", Dil.Kucuk(Dil.T(Kariyer.TUR_AD[K.tur])), Kariyer.TurTop(t))
@@ -1216,7 +1216,7 @@ namespace TennisSmash.Game
         // Bir seviyede açılanlar: o seviyenin parçaları (türünün simgesiyle) ve kapısı o seviye olan yetenek kademesi.
         static void AcilanlarEkle(VisualElement ac, int n, bool parlak, Color? renk = null)
         {
-            for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].seviye == n) ac.Add(AcHap(KAT_SIMGE[(int)Kayit.P[i].kat], Dil.T(Kayit.P[i].ad) + " " + Dil.Kucuk(Dil.T(Kayit.KAT_AD[(int)Kayit.P[i].kat])), parlak, renk));
+            for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].seviye == n) ac.Add(AcHap(KAT_SIMGE[(int)Kayit.P[i].kat], Dil.F("{0} {1}", Dil.T(Kayit.P[i].ad), Dil.Kucuk(Dil.T(Kayit.KAT_AD[(int)Kayit.P[i].kat]))), parlak, renk));
             for (int k = 1; k < Ilerleme.KADEME_MAX; k++) if (Ilerleme.Kapi(k) == n) ac.Add(AcHap("simge_yukari", Dil.F("Yetenek {0}. kademe", k + 1), parlak, renk));
         }
         static VisualElement AcHap(string simge, string s, bool parlak, Color? renk)

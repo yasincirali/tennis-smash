@@ -14,9 +14,6 @@ DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'G
             'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs']
 # Oyuncuya görünmeyen ya da çevrilmeyen dizgeler (dosya: dizge). Çevrilmeyenin nedeni yanında.
 YOK = {
-    'Game/Menu.cs': {'TENNIS', 'SMASH',  # oyunun adı
-                     'Türkçe', 'English',  # dil seçicide her dil kendi adıyla (sözlükte kendine eşli)
-                     },
     'Game/Hud.cs': {'kurulmadı', 'tablo', 'duraklat', 'baskı', 'ralli', 'alt yazı', 'güç', 'skor bandı',
                     'değişim kartı', 'çakışma yok', 'ÇAKIŞMA: '},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez
     'Core/Court.cs': {'Rijit (ITF test)'},  # yalnız fizik sınamasında; oyunda kort değil

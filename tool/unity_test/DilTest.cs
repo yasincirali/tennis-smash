@@ -28,6 +28,8 @@ static class DilTest
         Dil.Eksik.Clear();
         K("idempotent değer", Dil.T(Dil.T("Mükemmel")), "Perfect");
         K("idempotent F", Dil.T(Dil.F("Seviye {0}", 3)), "Level 3");
+        Dil.T(Dil.Ust(Dil.T("Duvar"))); Dil.T(Dil.F("{0} {1}", Dil.T("Neon"), Dil.Kucuk(Dil.T("Raket"))));
+        K("büyük harf ve birleşik ad", Dil.F("{0} {1}", Dil.T("Neon"), Dil.Kucuk(Dil.T("Raket"))), "Neon racket");
         K("eksik yok", Dil.Eksik.Count.ToString(), "0");
         K("eksik metin Türkçe kalır", Dil.T("Bilinmeyen yazı"), "Bilinmeyen yazı");
         K("eksik kaydı", Dil.Eksik.Contains("Bilinmeyen yazı").ToString(), "True");
