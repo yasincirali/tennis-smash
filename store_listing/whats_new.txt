@@ -1,3 +1,11 @@
+Bu sürümde 10 vuruşu geçen ralliler öne çıkıyor.
+
+Neye bakılır:
+- Ralli sayacı 10'u geçince (Ralli 11) kamera yavaşça biraz yakınlaşıyor. Top ya da bir oyuncu ekranın kenarına gelirse kamera önce bu yakınlaşmayı geri açıyor; Geniş ve Yayın açılarının ikisinde de bak. Hareketi azalt açıksa yakınlaşma yok.
+- Aynı anda tribünden bir uğultu yükseliyor ve her vuruşla biraz artıyor; sayı bitince alkış en yüksek düzeyde.
+- Bu sayıyı sen alırsan skor bandının altında "Uzun ralli · +5 top" yazıyor ve 5 top hemen bakiyene ekleniyor; maçtan çıksan da kalıyor. Bu ödül maçta en çok 3 kez gelir (en çok 15 top). Maç sonu tablosunda ayrı satırda görünüyor.
+- Yakın bir aut sayısında "Aut / 23 cm dışarıda" gibi çizgi yazısı bantla aynı anda çıkarsa artık bandın altında görünüyor, üstüne binmiyor.
+
 Bu sürümde break, set ve maç sayısı alındığında kısa bir ağır çekim ve yazı var. Tek oyunlardan sonra taraf değişiminde de kısa bir ara var.
 
 Neye bakılır:

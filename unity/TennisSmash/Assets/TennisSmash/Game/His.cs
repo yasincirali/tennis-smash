@@ -80,6 +80,7 @@ namespace TennisSmash.Game
             h.kaynak = new AudioSource[KAYNAK_N];
             for (int i = 0; i < KAYNAK_N; i++) { var s = dinleyici.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; h.kaynak[i] = s; }
             h.Sentezle();
+            h.ugultuK = dinleyici.gameObject.AddComponent<AudioSource>(); h.ugultuK.playOnAwake = false; h.ugultuK.spatialBlend = 0f; h.ugultuK.loop = true; h.ugultuK.clip = h.cUgultu; h.ugultuK.volume = 0f;
             var duz = Kit.FlatQuad(); var ring = Kit.RingTex(64, .16f);
             h.halka = new Transform[HALKA_N]; h.halkaM = new Material[HALKA_N]; h.halkaT = new float[HALKA_N]; h.halkaOmur = new float[HALKA_N]; h.halkaBoy = new float[HALKA_N]; h.halkaC = new Color[HALKA_N];
             for (int i = 0; i < HALKA_N; i++)
@@ -116,6 +117,7 @@ namespace TennisSmash.Game
         public void Isle(Match M)
         {
             M.hitStopKapali = hareketAzalt;   // donma ve ek ağır çekim Core'da; Hareketi Azalt'ta kapalı
+            UgultuHedefle(M);
             if (hud != null && M.faz == Faz.Ralli && M.ralli >= KOC_RALLI) hud.Koc(4, KOC_DROP);
             for (int i = 0; i < M.evN; i++)
             {
@@ -344,6 +346,7 @@ namespace TennisSmash.Game
         {
             if (M.Antrenman) return;   // antrenmanda tribün yok sayılır (top makinesi)
             float v = Mathf.Clamp(ALKIS_TABAN + ALKIS_RALLI * M.ralli, ALKIS_TABAN, ALKIS_TAVAN);
+            if (M.UzunRalli) v = Mathf.Max(v, ALKIS_UZUN);   // uzun ralli (aşağıdaki uğultu notu): tribün ayağa kalkar
             for (int i = 0; i < M.evN; i++) if (M.ev[i].tip == Ev.Ace) v = Mathf.Max(v, .85f);
             // 2026-12-17: alınan break puanının oyunu set gibi coşkulu (önemli sayı; Match.SonKritik). Set ve maç zaten yüksek.
             if (tur == 1 && M.SonKritikAlindi && M.SonKritik == Kritik.Break) tur = 2;
@@ -352,9 +355,33 @@ namespace TennisSmash.Game
             float perde = .94f + .12f * UnityEngine.Random.value;
             if (Time.frameCount != seyirciKare) { seyirciKare = Time.frameCount; seyirciGuc = 0f; }
             if (v > seyirciGuc + .05f) { Cal(cAlkis, v, perde); seyirciGuc = v; }   // aynı karede sayı + oyun: alkış bir kez, güçlüsü
-            float c = tur == 3 ? (ben ? 1f : .35f) : tur == 2 ? .75f : tur == 1 ? .55f : M.ralli >= Hud.RALLI_UZUN ? .45f : 0f;
+            float c = tur == 3 ? (ben ? 1f : .35f) : tur == 2 ? .75f : tur == 1 ? .55f : M.UzunRalli ? COSKU_UZUN : M.ralli >= Hud.RALLI_UZUN ? .45f : 0f;
+            if (M.UzunRalli && tur >= 1 && tur < 3) c = Mathf.Max(c, COSKU_UZUN);
             if (!ben) c *= ALKIS_RAKIP;
             if (c > 0f) Cal(cCoskun, c, perde);
+        }
+        // Uzun ralli uğultusu (2026-12-17, yasin: "10 vuruşu geçen rallilerde ... seyirci sesi yükselsin"). Match.UzunRalli açılınca
+        // (görünen sayaç 10'u geçti) tribünden sürekli bir uğultu yükselir ve her karşılıkla biraz daha artar (UGULTU_ADIM, tavan
+        // UGULTU_TAVAN); sayı bitince alkış ve coşku bu rallide en güçlü düzeyden (ALKIS_UZUN, COSKU_UZUN) çalar, uğultu .7 sn'de söner.
+        // Kendi kaynağı (döngü) var: vuruş sesleri havuzu (KAYNAK_N) bunu kesmez. Duraklatınca (Isle çağrılmaz) ve antrenmanda susar.
+        public const float UGULTU_TABAN = .28f, UGULTU_ADIM = .05f, UGULTU_TAVAN = .6f, UGULTU_YUKSEL = .9f, UGULTU_SON = 1.4f, ALKIS_UZUN = .9f, COSKU_UZUN = .8f;
+        AudioSource ugultuK; AudioClip cUgultu; float ugultuHedef; int ugultuKare = -1;
+        // Ekran turu: çizgi/tür etiketi kabının üst kenarı (panel pikseli; etiket gizliyken de yeri sabit, ekranın %34'ü).
+        public Rect EtiketAlan { get { return etiketKutu != null && etiketKutu.resolvedStyle.display != DisplayStyle.None ? etiketKutu.worldBound : Rect.zero; } }
+        public float EtiketUst { get { return etiketKutu != null && etiketKutu.parent != null ? etiketKutu.parent.worldBound.yMin : float.NaN; } }
+        public float Ugultu { get { return ugultuK != null && ugultuK.isPlaying ? ugultuK.volume : 0f; } }   // ekran turu ölçer
+        void UgultuHedefle(Match M)
+        {
+            ugultuKare = Time.frameCount;
+            ugultuHedef = !M.Antrenman && M.faz == Faz.Ralli && M.UzunRalli ? Mathf.Min(UGULTU_TAVAN, UGULTU_TABAN + UGULTU_ADIM * (M.ralli - Match.UZUN_RALLI)) : 0f;
+        }
+        void UgultuIlerle(float dt)
+        {
+            if (ugultuK == null) return;
+            float h = Time.frameCount - ugultuKare <= 1 ? ugultuHedef : 0f;   // bu ya da önceki karede Isle yoksa (duraklat, menü) sus
+            float v = ugultuK.volume; v = h > v ? Mathf.Min(h, v + UGULTU_YUKSEL * dt) : Mathf.Max(h, v - UGULTU_SON * dt);
+            ugultuK.volume = v;
+            if (v > .001f && !ugultuK.isPlaying) ugultuK.Play(); else if (v <= .001f && ugultuK.isPlaying) ugultuK.Stop();
         }
         void Sars(float g) { if (!hareketAzalt) Sarsinti = Mathf.Max(Sarsinti, g); }
 
@@ -376,6 +403,7 @@ namespace TennisSmash.Game
         {
             float dt = Time.unscaledDeltaTime;
             Sarsinti = Mathf.Max(0f, Sarsinti - dt * .6f);
+            UgultuIlerle(dt);
             Quaternion yuz = cam != null ? Quaternion.LookRotation(cam.transform.forward, cam.transform.up) * Quaternion.Euler(-90, 0, 0) : Quaternion.identity;
             for (int i = 0; i < HALKA_N; i++)
             {
@@ -456,6 +484,10 @@ namespace TennisSmash.Game
                 float n = Gurultu(r); alp += (n - alp) * .3f; abp += ((n - alp) - abp) * .55f; return abp * ae + n * .05f * zarf; });
             float c1 = 0, c2 = 0, cm = .5f; cCoskun = Klip("coskun", 1.6f, (t, r) => { float n = Gurultu(r); c1 += (n - c1) * .16f; c2 += (c1 - c2) * .04f;
                 cm += ((float)r.NextDouble() - cm) * .0004f; return (c1 - c2) * Mathf.Min(1f, t / .15f) * Mathf.Exp(-t * 1.6f) * (.6f + .8f * cm); });
+            // Uğultu (2026-12-17, uzun ralli): 160–900 Hz bantlı kalabalık gürültüsü, ~.35 ve ~.9 sn'lik yavaş dalgalanma (nefes alan
+            // tribün). Döngü dikişsiz olsun diye sonu başına çapraz geçer (KlipDongu); dalgalanma döngü boyuna tam oturan frekanslarda.
+            float u1 = 0, u2 = 0; cUgultu = KlipDongu("ugultu", 3f, .25f, (t, r) => { float n = Gurultu(r); u1 += (n - u1) * .12f; u2 += (u1 - u2) * .025f;
+                float dal = .75f + .15f * Mathf.Sin(2 * Mathf.PI * t / .375f) + .1f * Mathf.Sin(2 * Mathf.PI * t / 1f + 1.1f); return (u1 - u2) * dal; });
             cSplit = Klip("split", .07f, (t, r) => Mathf.Sin(2 * Mathf.PI * (2400 + 6000 * t) * t) * Mathf.Sin(Mathf.PI * t / .07f) * .5f);
             cMukemmel = Klip("mukemmel", .3f, (t, r) => Ton(t, 0f, .3f, 1568f) * .6f + Ton(t, .05f, .25f, 2093f) * .4f);
             cAce = Klip("ace", .5f, (t, r) => Gurultu(r) * Mathf.Exp(-20 * t) * .3f + Ton(t, .05f, .4f, 988f) + Ton(t, .15f, .3f, 1319f));
@@ -487,6 +519,16 @@ namespace TennisSmash.Game
         }
         static float Gurultu(System.Random r) { return (float)(r.NextDouble() * 2.0 - 1.0); }
 
+        // Döngü klibi: sure + gecis üretilir, son gecis kadarı başa doğrusal çapraz geçer (dikişte tık ve boşluk yok); tepe .9'a ölçeklenir.
+        static AudioClip KlipDongu(string ad, float sure, float gecis, System.Func<float, System.Random, float> f)
+        {
+            int n = Mathf.CeilToInt(sure * SR), g = Mathf.CeilToInt(gecis * SR); var d = new float[n + g]; var r = new System.Random(ad.Length * 7919);
+            for (int i = 0; i < n + g; i++) d[i] = f(i / (float)SR, r);
+            var o = new float[n]; float tepe = 1e-4f;
+            for (int i = 0; i < n; i++) { float x = d[i]; if (i < g) { float a = i / (float)g; x = d[i] * a + d[n + i] * (1f - a); } o[i] = x; tepe = Mathf.Max(tepe, Mathf.Abs(x)); }
+            float k = .9f / tepe; for (int i = 0; i < n; i++) o[i] *= k;
+            var c = AudioClip.Create(ad, n, 1, SR, false); c.SetData(o, 0); return c;
+        }
         static AudioClip Klip(string ad, float sure, System.Func<float, System.Random, float> f)
         {
             int n = Mathf.CeilToInt(sure * SR); var d = new float[n]; var r = new System.Random(ad.Length * 7919);

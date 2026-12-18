@@ -192,6 +192,12 @@ namespace TennisSmash.Core
         // İstatistik (maç sonu özeti ve BotMac)
         public readonly int[] ace = new int[2], ciftHata = new int[2], kazanan = new int[2], hataSayi = new int[2];
         public int ilkServisAtilan, ilkServisIceri, enUzunRalli, sayiAdet, ralliToplam, mukemmelBen;
+        // Uzun ralli (2026-12-17, yasin: "10 vuruşu geçen rallilerde kamera yakınlaşsın, seyirci sesi yükselsin, sayıyı alana ekstra
+        // ödül"). Eşik görünen sayaçtır (Hud "Ralli N", servis sayılmaz): sayaç 10'u geçince, yani 11. karşılıkta uzun ralli başlar.
+        // Kamera ve seyirci UzunRalli'yi rallinin içinde okur; sayı bitince kazanan taraf uzunRalliKazanilan'a yazılır (ödül Game'de).
+        public const int UZUN_RALLI = 11;
+        public readonly int[] uzunRalliKazanilan = new int[2];
+        public bool UzunRalli { get { return ralli >= UZUN_RALLI; } }
 
         readonly Random rng; float birikim, vurusT, donma, yavasT, agirT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu, savurOlay;
 
@@ -757,6 +763,7 @@ namespace TennisSmash.Core
             if (faz != Faz.Ralli) return;
             for (int i = 0; i < 2; i++) if (A(i).file) { fileBitti[i]++; if (kim == i) fileKazandi[i]++; }
             sonNeden = neden; kazanan[kim]++; sayiAdet++; ralliToplam += ralli; if (ralli > enUzunRalli) enUzunRalli = ralli;
+            if (ralli >= UZUN_RALLI) uzunRalliKazanilan[kim]++;
             if (ek != Ev.Sayi) Emit(ek, kim, b.x, b.y, b.z);
             // Önemli sayı: sayıdan önceki skordan (Skor maskeleri), taraf başına: maç > set > break; break yalnız karşılayanın oyun sayısı
             // (altın puanda iki tarafın da oyun sayısı var: karşılayan için yine break sayısıdır; tie-break'te break yok). Sayıyı alanın

@@ -1476,13 +1476,15 @@ namespace TennisSmash.Game
             Kalem(tb, kazandi ? "simge_kupa" : "simge_raket", kazandi ? "Galibiyet" : "Maçı tamamladın", o.xpMac, o.topMac);
             Kalem(tb, "simge_istatistik", o.sayi + " sayı", o.xpSayi, o.topSayi);
             if (o.xpBeceri > 0 || o.topBeceri > 0) Kalem(tb, "simge_yildiz", "Beceri: " + o.ace + " ace, " + o.mukemmel + " mükemmel", o.xpBeceri, o.topBeceri);
+            // Uzun ralli (2026-12-17): Top'u sayı anında yazıldı (Ilerleme.UzunRalliOdul); burada ayrı satırda gösterilir, toplama girer.
+            if (o.topUzunRalli > 0) Kalem(tb, "simge_top_dikis", "Uzun ralli × " + o.uzunRalliSayi, 0, o.topUzunRalli);
             if (o.topGun > 0) Kalem(tb, "simge_hediye", "Günün ilk galibiyeti", 0, o.topGun);
             if (o.topSeviye > 0) Kalem(tb, "simge_yukari", "Seviye ödülü", 0, o.topSeviye);
             if (kariyer.ekTop > 0) Kalem(tb, "simge_defne", kariyer.kupaAldi ? "Kupa ve " + odulTur.ToLowerInvariant() : odulTur + " galibiyeti", 0, kariyer.ekTop);
             // Toplam: altın şerit, kalın.
             var tp = Kutu(true); tp.style.backgroundColor = ALTIN_P; Kose(tp, 10); Dolgu(tp, 6, 10); tp.style.marginTop = Pt(8); tp.style.marginLeft = tp.style.marginRight = Pt(-4);
             var tpa = Baslik("Toplam", Y_BASLIK3, ORMAN); tpa.style.flexGrow = 1; tp.Add(tpa);
-            var tpt = Baslik((o.top + o.topSeviye + kariyer.ekTop) + " top", Y_BASLIK3, ORMAN); tpt.style.width = Pt(76); tpt.style.unityTextAlign = TextAnchor.MiddleRight; tpt.style.whiteSpace = WhiteSpace.NoWrap; tp.Add(tpt);
+            var tpt = Baslik((o.top + o.topSeviye + o.topUzunRalli + kariyer.ekTop) + " top", Y_BASLIK3, ORMAN); tpt.style.width = Pt(76); tpt.style.unityTextAlign = TextAnchor.MiddleRight; tpt.style.whiteSpace = WhiteSpace.NoWrap; tp.Add(tpt);
             var tpx = Baslik(o.xp + " XP", Y_BASLIK3, ORMAN); tpx.style.width = Pt(60); tpx.style.unityTextAlign = TextAnchor.MiddleRight; tpx.style.whiteSpace = WhiteSpace.NoWrap; tp.Add(tpx);
             tb.Add(tp); kt.Add(tb);
             // Seviye çubuğu: önceki doluluktan bugünkü doluluğa dolar (.8 sn; Hareketi azalt'ta doğrudan son hali).

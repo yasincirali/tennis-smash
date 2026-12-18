@@ -21,7 +21,7 @@ namespace TennisSmash.Game
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
         // akış Açılış → Ana ekran → Oyna → maç → maç sonu ödül → Ana ekran. Menü açıkken maç saati durur, dokunuş maça gitmez,
         // kamerayı Menu sürer (oyuncumun önü). Ödül maç biter bitmez bir kez hesaplanıp yazılır (Kayit).
-        Menu menu; bool odulVerildi; public Menu Men { get { return menu; } }
+        Menu menu; bool odulVerildi; int uzunYazilan; public Menu Men { get { return menu; } }
         public Camera Cam { get { return cam; } }
         public void Giydir(int[] parca)
         {
@@ -59,6 +59,8 @@ namespace TennisSmash.Game
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         int sonAci = -1;   // 2026-12-17: son kurulan kamera açısı (Kadrajla)
         public Kamera Kam { get { return kamera; } }
+        public Hud HudG { get { return hud; } }   // ekran turu (2026-12-17, uzun ralli bandı)
+        public His HisG { get { return his; } }
         readonly Girdi girdi = new Girdi();
         Rect sonGuvenli; int sonW, sonH;
 
@@ -135,7 +137,7 @@ namespace TennisSmash.Game
 
         void MacKur()
         {
-            odulVerildi = false;
+            odulVerildi = false; uzunYazilan = 0;
             match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, turda altın puan, finalde avantaj (Kariyer.Bicim)
             antSet = 0;
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
@@ -283,6 +285,9 @@ namespace TennisSmash.Game
             perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));
+            // Uzun ralli ödülü sayı biter bitmez bakiyeye (Ilerleme.UzunRalliOdul): maçtan çıkılsa da kalır. Disk yazımı ertelenir.
+            if (!match.Antrenman && Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]) > uzunYazilan)
+            { int hak = Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]); Kayit.I.UzunRalliOdul(hak - uzunYazilan); uzunYazilan = hak; Kayit.Kaydet(); }
             ben.Sevinc(sevincNo, men ? menu.SevincOnizle : -1);   // menüde Sevinç sekmesi / dükkanda seçili sevinç döngüde oynar
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın

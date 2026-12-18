@@ -98,6 +98,11 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             Kayit.I.xp = 1500;   // 2026-12-12: ödül karesinde seviye atlansın (5 → 6), "Yeni açılanlar" görünsün
             { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); Kayit.I.Uygula(ref od, 20261210); root.Men.OdulGoster(od, "6 – 4"); yield return Bekle(.5f); yield return Cek("44_mac_sonu_odul"); }
+            // 2026-12-17 uzun ralli: maç sonu tablosunda ayrı satır (Top'u sayı anında yazıldı, toplama girer); 390 ve SE.
+            { var od = Kayit.I.Hesapla(true, 31, 1, 8, 14, 20261217, 2); Kayit.I.Uygula(ref od, 20261217); root.Men.OdulGoster(od, "6 – 3"); yield return Bekle(.5f); yield return Cek("44c_mac_sonu_uzun_ralli"); }
+            Screen.SetResolution(375, 667, false); yield return Bekle(1f);
+            { var od = Kayit.I.Hesapla(true, 31, 1, 8, 14, 20261218, 2); Kayit.I.Uygula(ref od, 20261218); root.Men.OdulGoster(od, "6 – 3"); yield return Bekle(.5f); yield return Cek("44d_mac_sonu_uzun_ralli_se"); }
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             // Dükkan ve Gelişim yolu (2026-12-12): hediye hazır, fırsat önizlemesi, hediye alındı, dar ekran, seviye yolu.
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.6f); yield return Cek("47_dukkan");
@@ -220,6 +225,29 @@ namespace TennisSmash.Game
                         Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
                         rap.AppendLine("kamera_aci " + ad + " ralli_kare " + (ralliKare - r0) + " disarida " + (disKare - dk0) + " (top " + (disTop - kt0) + ", ben " + (disBen - kb0) + ", rakip " + (disRak - kr0) + ")");
                     }
+                    // Uzun ralli (2026-12-17, yasin: "10 vuruşu geçen rallilerde kamera yakınlaşsın"; kural: iki kamerada ekran ölçümüyle
+                    // doğrula). Bot 11 karşılığa nadiren gider: tur rallinin başında sayaç Match.UZUN_RALLI'ye çekilir (yalnız turda; oyun
+                    // kuralı değişmez). Her açıda önce aynı rallide yakınlaşmasız kare (_once), sonra yakınlaşma oturunca kare; SE ve Pro Max.
+                    for (int i = 0; i < Kadraj.ACILAR.Length; i++)
+                    {
+                        string ad = i < ek.Length ? ek[i] : i.ToString();
+                        Kamera.AciAyarla(i); yield return Bekle(1.2f);
+                        int[] W = { 390, 375, 430 }, H = { 845, 667, 932 }; string[] ek2 = { "", "_se", "_promax" };
+                        for (int e = 0; e < 3; e++)
+                        {
+                            Screen.SetResolution(W[e], H[e], false); yield return Bekle(1.2f);
+                            yield return UzunRalliCek("16_uzun_" + ad + ek2[e], e == 0);
+                        }
+                        Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+                    }
+                    rap.AppendLine("uzun_ralli zoom_kare " + zKare + " disarida " + zDis + " (top " + zDisTop + ", ben " + zDisBen + ", rakip " + zDisRak + ") net_daralma_ort " + (zKare > 0 ? zNet / zKare : 0f).ToString("0.00") + " deg");
+                    // Ödül satırı: benim kazandığım uzun rallide skor bandı (ralli sayacı ve duraklat ile kesişme ölçülür).
+                    Kamera.AciAyarla(1); yield return Bekle(.6f);
+                    yield return UzunBantCek("16_uzun_bant_odul");
+                    // Küçük ekran (iPhone SE): bant aşağı indiği için çizgi etiketiyle ("Aut", ekranın %34'ü) mesafesi ölçülür.
+                    Screen.SetResolution(375, 667, false); yield return Bekle(1.2f);
+                    yield return UzunBantCek("16_uzun_bant_odul_se");
+                    Screen.SetResolution(390, 845, false); yield return Bekle(1.2f);
                     Kamera.AciAyarla(a0); yield return Bekle(.6f);
                 }
             }
@@ -299,6 +327,69 @@ namespace TennisSmash.Game
             Application.Quit(0);
         }
 
+        // Uzun ralli ölçümü (2026-12-17): yakınlaşma açıkken (RalliZoom > .05) ralli kareleri, ekran dışı kalanlar ve net FOV daralması
+        // (yakınlaşma eksi taşma korumasının geri açtığı; korumanın yakınlaşmayı ne kadar yediğini gösterir).
+        int zKare, zDis, zDisTop, zDisBen, zDisRak; float zNet;
+        // Kariyer maçları tie-break oldu (#46): kısayolla uzatılan rallilerle 7 sayılık maç tur bitmeden biter ve bekleyişler zaman
+        // aşımına düşer (r113: tur 900 sn sınırında kesildi). Maç bitmişse aynı kortta yeni maç (yalnız tur).
+        IEnumerator MacCanli()
+        {
+            if (root.Mac.faz != Faz.Bitti) yield break;
+            root.MacaGir(); if (root.Mac.faz == Faz.Bitti) root.ZeminSec(1);
+            yield return Bekle(1.2f);
+            rap.AppendLine("tur: maç bitti, yeni maç kuruldu (uzun ralli kareleri)");
+        }
+
+        IEnumerator UzunRalliCek(string ad, bool once)
+        {
+            for (int d = 0; d < 6; d++)
+            {
+                yield return MacCanli();
+                yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 1 && root.Mac.ralli < 4, 40);
+                if (root.Mac.faz != Faz.Ralli) continue;
+                if (once) { yield return Kadar(() => root.Mac.faz != Faz.Ralli || (root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f), 10); if (root.Mac.faz != Faz.Ralli) continue; yield return KamCek(ad + "_once"); once = false; }
+                if (root.Mac.faz != Faz.Ralli) continue;
+                if (root.Mac.ralli < Match.UZUN_RALLI) root.Mac.ralli = Match.UZUN_RALLI;   // yalnız tur kısayolu
+                yield return Kadar(() => root.Mac.faz != Faz.Ralli || (root.Kam.RalliZoom > .85f && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f), 20);
+                if (root.Mac.faz != Faz.Ralli) continue;
+                rap.AppendLine("uzun " + ad + ": ralli " + root.Mac.ralli + " zoom " + root.Kam.RalliZoom.ToString("0.00") + " zoom_fov " + root.Kam.RalliZoomFov.ToString("0.0") + " takip_fov " + root.Kam.TakipFov.ToString("0.0")
+                    + " kamera_fov " + root.Cam.fieldOfView.ToString("0.0") + " ugultu " + root.HisG.Ugultu.ToString("0.00"));
+                yield return KamCek(ad);
+                yield break;
+            }
+            rap.AppendLine("uzun " + ad + ": kare çekilemedi (6 deneme)");
+        }
+        IEnumerator UzunBantCek(string kare)
+        {
+            for (int d = 0; d < 12; d++)
+            {
+                yield return MacCanli();
+                yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 1, 40);
+                if (root.Mac.faz != Faz.Ralli) continue;
+                if (root.Mac.ralli < Match.UZUN_RALLI) root.Mac.ralli = Match.UZUN_RALLI;
+                // Tur kısayolu: açı karelerinde kazanılan uzun ralliler tavanı (UZUN_RALLI_ODUL_MAX) doldurmuş olabilir; ödül satırı
+                // görünsün diye sayaç sıfırlanır (GameRoot tavana ulaştığı için bu maçta yeniden Top yazmaz).
+                if (root.Mac.uzunRalliKazanilan[0] >= Ilerleme.UZUN_RALLI_ODUL_MAX) root.Mac.uzunRalliKazanilan[0] = 0;
+                int k0 = root.Mac.uzunRalliKazanilan[0];
+                yield return Kadar(() => root.Mac.faz != Faz.Ralli, 40);
+                if (root.Mac.uzunRalliKazanilan[0] == k0) continue;   // rakip kazandı: bir sonraki ralli
+                // Çizgi kararı yazısı (2026-12-18, "Yazıyı bandın altına indir"): yakın aut sayısında bantla aynı anda açılır; tur gerçek
+                // yazıyı bant girerken gösterir ve bandın tam açık karesinde etiket kutusunu banda ve göstergelere karşı ölçer.
+                yield return Kadar(() => root.HudG.BantT >= .05f, 3);
+                if (root.HudG.BantT < 0f) { rap.AppendLine("uzun_bant " + kare + ": bant açılmadı (maç sayısıydı), sonraki ralli"); continue; }   // r121: 390'da sayı maçı bitirdi, bant yok
+                root.HisG.CizgiEtiketDene(23);
+                yield return Kadar(() => root.HudG.BantT >= .45f || root.HudG.BantT < 0f, 3);
+                var eA = root.HisG.EtiketAlan; float bAlt = root.HudG.BantAlan.yMax, eUst = eA.height > 0f ? eA.yMin : float.NaN;
+                string eK = eA.height <= 0f ? "etiket kapalı" : (eA.Overlaps(root.HudG.BantAlan) ? "bant" : "") + (root.HudG.Kesisenler(eA) == "yok" ? "" : " " + root.HudG.Kesisenler(eA));
+                rap.AppendLine("uzun_bant " + kare + ": odul_satiri " + root.HudG.BantOdulAcik + " uzun_kazanilan " + root.Mac.uzunRalliKazanilan[0] + " kesisme " + root.HudG.BantCakisma()
+                    + " bant_alt " + bAlt.ToString("0") + " cizgi_etiket_ust " + eUst.ToString("0") + " aralik " + (eUst - bAlt).ToString("0")
+                    + " etiket_kesisme " + (eK.Trim().Length > 0 ? eK.Trim() : "yok") + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
+                yield return Cek(kare);
+                yield break;
+            }
+            rap.AppendLine("uzun_bant " + kare + ": kare çekilemedi (12 deneme)");
+        }
+
         bool degTut;
         void Update() { if (degTut && root != null && root.Mac != null && root.Mac.DegisimGoster && root.Mac.araT < 1.5f) root.Mac.araT = 1.5f; }
         void DegisimRapor(Hud h, string ad)
@@ -329,6 +420,7 @@ namespace TennisSmash.Game
                     float vx = (cp.x - hSonX) / dt; if (Mathf.Abs(vx) > .05f) { if (hSonVx != 0f && Mathf.Sign(vx) != Mathf.Sign(hSonVx)) hYon++; hSonVx = vx; }
                 }
                 hFovMin = Mathf.Min(hFovMin, f); hFovMax = Mathf.Max(hFovMax, f); hSonFov = f; hSonP = cp; hSonX = cp.x; hVar = true;
+                if (root.Kam.RalliZoom > .05f) { zKare++; if (dTop || dBen || dRak) zDis++; if (dTop) zDisTop++; if (dBen) zDisBen++; if (dRak) zDisRak++; zNet += Mathf.Max(0f, root.Kam.RalliZoomFov - root.Kam.TakipFov); }
             }
             else hVar = false;
             if (yakin < 0 || root == null) return;

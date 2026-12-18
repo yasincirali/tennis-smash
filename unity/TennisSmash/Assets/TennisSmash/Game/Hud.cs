@@ -159,6 +159,9 @@ namespace TennisSmash.Game
             bantBaslik = Yazi(26, FontStyle.Bold); bantBaslik.style.color = Kit.Hex("#d9f03a"); bantBaslik.style.unityTextAlign = TextAnchor.MiddleCenter; bantBaslik.style.letterSpacing = Pt(3); bantBaslik.style.display = DisplayStyle.None; bant.Add(bantBaslik);
             bantSkor = Yazi(40, FontStyle.Bold); bantSkor.enableRichText = true; bantSkor.style.unityTextAlign = TextAnchor.MiddleCenter; bant.Add(bantSkor);
             bantYazi = Yazi(17, FontStyle.Bold); bantYazi.style.unityTextAlign = TextAnchor.MiddleCenter; bantYazi.style.marginTop = Pt(2); bant.Add(bantYazi);
+            // Uzun ralli ödül satırı (2026-12-17, aşağıdaki UZUN_ODUL notu): bandın içinde üçüncü satır; yeni gösterge yok, yalnız o sayıda.
+            bantOdul = Yazi(15, FontStyle.Bold); bantOdul.style.unityTextAlign = TextAnchor.MiddleCenter; bantOdul.style.marginTop = Pt(3); bantOdul.style.color = Kit.Hex("#D8B75E");
+            bantOdul.text = UZUN_ODUL; bantOdul.style.display = DisplayStyle.None; bant.Add(bantOdul);
             bant.style.display = DisplayStyle.None; bantSar.Add(bant); kok.Add(bantSar); bantT = -1f;
             DegisimKur();
             kuruldu = true; cDurum = -1; sonW = 0;
@@ -247,6 +250,11 @@ namespace TennisSmash.Game
         // Core zamanlamasına dokunmaz. Kimin sayısı yazıyla da söylenir (renk tek işaret değil). Dizgeler sayıda bir kez kurulur (karede değil).
         // tur: 0 sayı, 1 oyun, 2 set; aynı karede gelen büyük tür küçüğün yerine geçer. Maç sonu ve antrenmanda bant yok.
         public const float BANT_SURE = 1.1f, BANT_GIRIS = .12f, BANT_KAL = .8f, BANT_KUCUK = .32f;
+        // Uzun ralli (2026-12-17, yasin: "10 vuruşu geçen rallilerde ... sayıyı alana ekstra ödül"; "ekranda üst üste binen göstergeler
+        // olmasın"): ödül ayrı bir hap ya da açılır pencere değil, aynı skor bandının altına altın renkli tek satır. Yalnız benim
+        // kazandığım uzun rallide görünür; Top o anda bakiyeye yazılır (Ilerleme.UzunRalliOdul), satır yalnız haber verir. Rakip kazanırsa yok.
+        public static readonly string UZUN_ODUL = "Uzun ralli · +" + Ilerleme.TOP_UZUN_RALLI + " top";
+        Label bantOdul; public bool BantOdulAcik { get { return bantOdul != null && bantOdul.style.display == DisplayStyle.Flex && bantT >= 0f; } }
         // Önemli sayı (2026-12-17, yasin: "Break, set ve maç sayısında kısa ağır çekim ve yazı"): sahibi alınca (Match.SonKritikAlindi)
         // aynı bandın üstüne büyük bir başlık gelir (BREAK / SET / MAÇ) ve bant ağır çekim boyunca BANT_KRITIK_EK sn daha kalır
         // (gerçek süre 1,6 sn; sayı arası ~1,8 sn, servis başlamadan biter). Ayrı bir öğe değil, bandın içinde: üst üste binme yok.
@@ -315,6 +323,26 @@ namespace TennisSmash.Game
             for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.opacity < .05f || p.resolvedStyle.visibility == Visibility.Hidden) return false;
             return true;
         }
+        public Rect BantAlan { get { return bant != null ? bant.worldBound : Rect.zero; } }   // ekran turu ölçer
+        // Ekran turu (2026-12-17, "üst üste binen gösterge olmasın"): açık bant çizili göstergelerden hangisiyle kesişiyor (boş = yok).
+        public string BantCakisma()
+        {
+            if (bant == null || bant.resolvedStyle.display == DisplayStyle.None) return "bant kapalı";
+            return Kesisenler(bant.worldBound);
+        }
+        // Verilen ekran dikdörtgeniyle kesişen çizili göstergeler (boş = "yok"); başka belgedeki etiketler için de (aynı PanelSettings).
+        public string Kesisenler(Rect b)
+        {
+            string s = "";
+            VisualElement[] el = { tablo, dur, servisYazi, baskiYazi, ralliYazi, gucKutu }; string[] ad = { "tablo", "duraklat", "servis", "baskı", "ralli", "güç" };
+            for (int i = 0; i < el.Length; i++)
+            {
+                var e = el[i]; if (e == null || e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.opacity < .05f) continue;
+                bool gizli = false; for (var p = e.parent; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None) { gizli = true; break; }
+                if (!gizli && e.worldBound.Overlaps(b)) s += (s.Length > 0 ? ", " : "") + ad[i];
+            }
+            return s.Length > 0 ? s : "yok";
+        }
         public void SkorBandi(Match M, int kazanan, int tur)
         {
             bool kr = M.SonKritikAlindi && M.SonKritik != Kritik.Yok && tur >= 1;   // alınan break oyun, set ve maç olayıyla gelir
@@ -337,6 +365,7 @@ namespace TennisSmash.Game
             // Kazananın sayısı top sarısı; kaybedeninki beyaz.
             bantSkor.text = (kazanan == 0 ? "<color=#d9f03a>" + a + "</color>" : a) + "  –  " + (kazanan == 1 ? "<color=#d9f03a>" + b + "</color>" : b);
             bantYazi.text = yazi; bantT = 0f; bantVardi = bantDHazir = false;
+            bantOdul.style.display = kazanan == 0 && M.UzunRalli && M.uzunRalliKazanilan[0] <= Ilerleme.UZUN_RALLI_ODUL_MAX ? DisplayStyle.Flex : DisplayStyle.None;   // sayı Ara'da, ralli sayacı henüz sıfırlanmadı; tavanı aşan sayıda satır yok
             bantUst = -1f; BantYerlestir();
             bant.style.display = DisplayStyle.Flex; bant.style.opacity = 0f; bant.style.translate = new Translate(0f, 0f); bant.style.scale = new Scale(Vector3.one * (His.hareketAzalt ? 1f : .7f));
         }

@@ -29,6 +29,7 @@ public static class BotMac
         // sekme sonrası yatay hız, iki sekme arası, çıkış hızı. Dönüş işareti ve klip türe uyuyor mu.
         public double[] tepe = new double[9], derin = new double[9], vhSonra = new double[9], ara = new double[9], hiz = new double[9]; public int[] uN = new int[9];
         public int donusTers, klipYanlis, donmaKare, toparYok;
+        public readonly int[] uzun = new int[2];   // 2026-12-17 uzun ralli: Ev.Sayi anında ralli ≥ Match.UZUN_RALLI olan sayılar, kazanana göre
         public int fileN, bantDonus, fileGecti; public int fileTaraf = -1;   // 2026-12-17 file teması: takılan top sayı arasında vuranın yarısında kalır
         // 2026-12-17 (sevinç PR'ı): sekmeden sonra fileye dönen top. fileTaraf topun geldiği yarıdır (vuranın değil); vurulmadan
         // biterse sayı vuranındır (Kural 24, 25).
@@ -149,6 +150,7 @@ public static class BotMac
                     }
                 }
                 S.Cizgi(e);
+                if (e.tip == Ev.Sayi && M.ralli >= Match.UZUN_RALLI) S.uzun[e.taraf]++;   // sayaç Ara'da sıfırlanmaz (ServisKur'da)
                 if (e.tip == Ev.Mukemmel && e.taraf == 0) S.mukemmel++;
                 if (e.tip == Ev.Vurus) { S.vurusOlay++; if (float.IsNaN(e.hiz) || e.hiz <= 0f || e.zemin != zemin || (e.taraf == 1 && !float.IsNaN(e.zamanlama))) S.alanBozuk = true; }
                 if (e.tip == Ev.Sekme && (e.zemin != zemin || e.hiz <= 0f)) S.alanBozuk = true;
@@ -910,6 +912,32 @@ public static class BotMac
                 Kontrol("Serbest ralli: rakip vurur, skor yok, sayı sonrası servissiz hızlı yeni top", a.top >= 3 && rakipVurus > a.top * 2 && servisKare == 0 && enUzunAra <= Match.ANT_SERBEST_ARA + .1f && a.enUzun >= 3 && skorTemiz(M),
                     a.top + " sayı, en uzun ralli " + a.enUzun + " vuruşum, rakip " + rakipVurus + " vuruş, en uzun ara " + enUzunAra.ToString("0.00") + " sn");
             }
+        }
+
+        // Uzun ralli (2026-12-17, yasin: "10 vuruşu geçen rallilerde kamera yakınlaşsın, seyirci sesi yükselsin, sayıyı alana ekstra
+        // ödül"). Match sayıyı kazanana doğru yazar (bağımsız sayım: Ev.Sayi anındaki ralli sayacı); ödül yalnız Top, sayı başına
+        // TOP_UZUN_RALLI, anında bakiyeye (UzunRalliOdul) ve maç sonu Hesapla onu top'a ikinci kez katmaz. Sıklık ölçülür (ödül
+        // ekonomisi: maç başına ortalama Top, maç ödülünün yanında küçük kalmalı).
+        {
+            int uMac = 0, benU = 0, rakU = 0, benM = 0, rakM = 0, enUzun = 0, sayiT = 0, benOdul = 0; bool uEsit = true;
+            foreach (var uSt in Style.Rakipler)
+                for (int ui = 0; ui < 12; ui++)
+                {
+                    var ur = Oyna(7100 + ui, uSt, Surface.Sert, Kip.Yardimli, .03f); uMac++;
+                    benU += ur.uzun[0]; rakU += ur.uzun[1]; benOdul += Ilerleme.UzunOdulluAdet(ur.uzun[0]); benM += ur.M.uzunRalliKazanilan[0]; rakM += ur.M.uzunRalliKazanilan[1];
+                    if (ur.uzun[0] != ur.M.uzunRalliKazanilan[0] || ur.uzun[1] != ur.M.uzunRalliKazanilan[1]) uEsit = false;
+                    enUzun = Math.Max(enUzun, ur.M.enUzunRalli); sayiT += ur.M.sayiAdet;
+                }
+            Kontrol("Uzun ralli sayısı kazanana yazılır (bağımsız sayımla aynı)", uEsit && benU + rakU > 0,
+                uMac + " maç, " + sayiT + " sayı: uzun ralli ben " + benU + " / rakip " + rakU + " (Match " + benM + " / " + rakM + "), en uzun " + enUzun + ", maç başına ödül ~" + (benOdul * Ilerleme.TOP_UZUN_RALLI / (double)uMac).ToString("0.0") + " Top (tavan " + Ilerleme.UZUN_RALLI_ODUL_MAX + ")");
+            var uI = new Ilerleme(); int ut0 = uI.UzunRalliOdul(3), ut1 = uI.UzunRalliOdul(0);
+            var ua = uI.Hesapla(true, 30, 1, 5, 14, 20261217, 3); var ub = uI.Hesapla(true, 30, 1, 5, 14, 20261217);
+            Kontrol("Uzun ralli ödülü: anında yazılır, maç sonu toplamına ikinci kez girmez, XP vermez", ut0 == 3 * Ilerleme.TOP_UZUN_RALLI && ut1 == 0 && uI.top == ut0 && ua.topUzunRalli == ut0 && ua.uzunRalliSayi == 3 && ua.top == ub.top && ua.xp == ub.xp && ub.topUzunRalli == 0,
+                "+" + ut0 + " Top anında, maç sonu satırı " + ua.topUzunRalli + ", top " + ua.top + " = " + ub.top + ", XP " + ua.xp + " = " + ub.xp);
+            // Tavan (yasin: "+5 en çok 3"): 7 uzun ralli kazanılan maçta da en çok 3 ödüllenir.
+            var uc = new Ilerleme().Hesapla(true, 30, 1, 5, 14, 20261217, 7);
+            Kontrol("Uzun ralli ödülü maçta en çok 3 kez", uc.uzunRalliSayi == Ilerleme.UZUN_RALLI_ODUL_MAX && uc.topUzunRalli == Ilerleme.UZUN_RALLI_ODUL_MAX * Ilerleme.TOP_UZUN_RALLI
+                && Ilerleme.UzunOdulluAdet(0) == 0 && Ilerleme.UzunOdulluAdet(2) == 2 && Ilerleme.UzunOdulluAdet(9) == 3, "7 uzun rallide satır " + uc.uzunRalliSayi + " × " + Ilerleme.TOP_UZUN_RALLI + " = " + uc.topUzunRalli + " Top");
         }
 
         // 8) Maç süresi (2026-12-17, yasin: "Kariyerde normal maçlar kısa (tek set ya da kısa set), finaller daha uzun ama 3-4
