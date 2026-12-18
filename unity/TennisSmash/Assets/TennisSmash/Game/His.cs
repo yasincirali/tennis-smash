@@ -302,7 +302,7 @@ namespace TennisSmash.Game
             var r = etiketDoc.rootVisualElement; r.pickingMode = PickingMode.Ignore;
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.right = 0f; r.style.top = 0f; r.style.bottom = 0f;
             var kap = new VisualElement(); kap.pickingMode = PickingMode.Ignore; kap.style.position = Position.Absolute; etiketKap = kap;
-            kap.style.left = 0f; kap.style.right = 0f; kap.style.top = Length.Percent(ETIKET_UST); kap.style.alignItems = Align.Center; r.Add(kap);
+            kap.style.left = 0f; kap.style.right = 0f; kap.style.top = Length.Percent(ETIKET_UST * 100f); kap.style.alignItems = Align.Center; r.Add(kap);
             etiketKutu = new VisualElement(); etiketKutu.pickingMode = PickingMode.Ignore; etiketKutu.style.alignItems = Align.Center;
             etiketKutu.style.backgroundColor = new Color(.06f, .08f, .11f, .72f);
             float k = Hud.Pt(12); etiketKutu.style.borderTopLeftRadius = etiketKutu.style.borderTopRightRadius = etiketKutu.style.borderBottomLeftRadius = etiketKutu.style.borderBottomRightRadius = k;
@@ -352,22 +352,22 @@ namespace TennisSmash.Game
         // Ekran turu: çizgi/tür etiketi kabının üst kenarı (panel pikseli; etiket gizliyken de yeri sabit, ekranın %34'ü).
         // Etiketin yeri (2026-12-18, yasin: "Yazıyı bandın altına indir"): ekran turu skor bandı ile çizgi kararı yazısının ("Aut / 23 cm
         // dışarıda") yakın aut sayılarında aynı anda açılıp üst üste bindiğini ölçtü (390'da 13 px, SE'de 65 px). Bant açıkken etiket
-        // ekranın %ETIKET_UST'ü ile bandın alt kenarı + Hud.BANT_BOSLUK'tan aşağıda olanına iner; bant kapanınca etiket o anda görünüyorsa
+        // ekranın %ETIKET_UST'ü ile bandın alt kenarı + ETIKET_ARALIK'tan aşağıda olanına iner; bant kapanınca etiket o anda görünüyorsa
         // söndüğü yerde kalır (sıçramasın), görünmüyorsa %ETIKET_UST'e döner.
-        public const float ETIKET_UST = 34f;
+        public const float ETIKET_UST = .34f, ETIKET_ARALIK = 8f;
         void EtiketYerlestir()
         {
             if (etiketKap == null || etiketDoc == null || etiketDoc.rootVisualElement == null) return;
-            float alt = hud != null ? hud.BantAltKenar : float.NaN; var r = etiketDoc.rootVisualElement.worldBound;
-            if (!float.IsNaN(alt) && r.height > 0f)
+            float alt = hud != null ? hud.BantAltY : -1f; var r = etiketDoc.rootVisualElement.worldBound;
+            if (alt >= 0f && r.height > 0f)
             {
-                float t = Mathf.Max(r.height * ETIKET_UST / 100f, alt - r.yMin + Hud.Pt(Hud.BANT_BOSLUK));
+                float t = Mathf.Max(r.height * ETIKET_UST, alt - r.yMin + Hud.Pt(ETIKET_ARALIK));
                 etiketKap.style.top = t; etiketItik = true;
             }
-            else if (etiketItik && etiketT <= 0f) { etiketKap.style.top = Length.Percent(ETIKET_UST); etiketItik = false; }
+            else if (etiketItik && etiketT <= 0f) { etiketKap.style.top = Length.Percent(ETIKET_UST * 100f); etiketItik = false; }
         }
         // Ekran turu: gerçek çizgi kararı yazısını gösterir (bant ile çakışma ölçümü için).
-        public void TurCizgiEtiketi() { EtiketYaz("Aut", CIZGI_CM[23], CIZGI_RENK); }
+        public void CizgiEtiketDene(int cm) { EtiketYaz("Aut", CIZGI_CM[Mathf.Clamp(cm, 1, CIZGI_CM.Length - 1)], CIZGI_RENK); }
         public Rect EtiketAlan { get { return etiketKutu != null && etiketKutu.resolvedStyle.display != DisplayStyle.None ? etiketKutu.worldBound : Rect.zero; } }
         public float EtiketUst { get { return etiketKutu != null && etiketKutu.parent != null ? etiketKutu.parent.worldBound.yMin : float.NaN; } }
         public float Ugultu { get { return ugultuK != null && ugultuK.isPlaying ? ugultuK.volume : 0f; } }   // ekran turu ölçer

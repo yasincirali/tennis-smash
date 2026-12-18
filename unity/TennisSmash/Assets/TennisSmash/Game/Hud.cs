@@ -260,9 +260,9 @@ namespace TennisSmash.Game
         // altında açılır; hap sayısı değişirse kayış başlayana kadar yeri güncellenir. Yerleşim yoksa (ilk kare) eski yer.
         public const float BANT_BOSLUK = 8f;
         public Rect BantAlan { get { return bant != null ? bant.worldBound : Rect.zero; } }   // ekran turu ölçer
-        // Bandın durgun alt kenarı (yerleşimden; kayış ve ölçek hariç), kapalıyken NaN. His çizgi/vuruş etiketini bunun altına iter
+        // Bandın durgun alt kenarı (yerleşimden; kayış ve ölçek hariç), kapalıyken -1. His çizgi/vuruş etiketini bunun altına iter
         // (2026-12-18, yasin: "Yazıyı bandın altına indir").
-        public float BantAltKenar { get { return bantT >= 0f && bantSar != null && bant != null && bant.resolvedStyle.display != DisplayStyle.None ? bantSar.worldBound.yMax : float.NaN; } }
+        public float BantAltY { get { return bantT >= 0f && bantSar != null && bant != null && bant.resolvedStyle.display != DisplayStyle.None ? bantSar.worldBound.yMax : -1f; } }
         void BantKonum()
         {
             if (bantSar == null || kok == null) return;

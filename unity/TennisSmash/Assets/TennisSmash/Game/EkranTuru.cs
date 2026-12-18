@@ -333,7 +333,7 @@ namespace TennisSmash.Game
                 // Çizgi kararı yazısı (2026-12-18, "Yazıyı bandın altına indir"): yakın aut sayısında bantla aynı anda açılır; tur gerçek
                 // yazıyı bant girerken gösterir ve bandın tam açık karesinde etiket kutusunu banda ve göstergelere karşı ölçer.
                 yield return Kadar(() => root.HudG.BantT >= .05f || root.HudG.BantT < 0f, 3);
-                root.HisG.TurCizgiEtiketi();
+                root.HisG.CizgiEtiketDene(23);
                 yield return Kadar(() => root.HudG.BantT >= .45f || root.HudG.BantT < 0f, 3);
                 var eA = root.HisG.EtiketAlan; float bAlt = root.HudG.BantAlan.yMax, eUst = eA.height > 0f ? eA.yMin : float.NaN;
                 string eK = eA.height <= 0f ? "etiket kapalı" : (eA.Overlaps(root.HudG.BantAlan) ? "bant" : "") + (root.HudG.Kesisenler(eA) == "yok" ? "" : " " + root.HudG.Kesisenler(eA));
