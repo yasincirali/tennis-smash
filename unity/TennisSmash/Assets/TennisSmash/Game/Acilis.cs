@@ -117,12 +117,12 @@ namespace TennisSmash.Game
             if (topE != null)
             {   // kapanırken dönüş 3 katına hızlanır (vuruş öncesi gerilim), perdeyle birlikte solar
                 float hiz = kapanT >= 0f ? DONUS * (1f + 2f * (1f - Mathf.Clamp01(kapanT / SOLMA))) : DONUS;
-                aci += hiz * Mathf.Min(.05f, Time.unscaledDeltaTime); if (aci >= 360f) aci -= 360f;
+                aci += hiz * Mathf.Min(.05f, Saat.Dt); if (aci >= 360f) aci -= 360f;
                 topE.style.rotate = new Rotate(aci);
             }
             if (kapanT >= 0f)
             {
-                kapanT -= Time.unscaledDeltaTime; float u = Mathf.Clamp01(kapanT / SOLMA);
+                kapanT -= Saat.Dt; float u = Mathf.Clamp01(kapanT / SOLMA);
                 perde.style.opacity = u * u;   // 1→0, sona doğru yavaşlar
                 if (kapanT <= 0f) Bitir();
             }

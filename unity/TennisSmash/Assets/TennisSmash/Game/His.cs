@@ -404,7 +404,7 @@ namespace TennisSmash.Game
 
         void Update()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Saat.Dt;
             Sarsinti = Mathf.Max(0f, Sarsinti - dt * .6f);
             UgultuIlerle(dt);
             Quaternion yuz = cam != null ? Quaternion.LookRotation(cam.transform.forward, cam.transform.up) * Quaternion.Euler(-90, 0, 0) : Quaternion.identity;

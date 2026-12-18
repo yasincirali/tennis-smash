@@ -79,7 +79,8 @@ namespace TennisSmash.Game
         void Awake()
         {
             QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
-            Time.captureFramerate = FPS;   // oyun saati kare başına 1/30 sn (Time.unscaledDeltaTime dahil; rapor.txt'de denetlenir)
+            Time.captureFramerate = FPS;   // oyun saati kare başına 1/30 sn
+            Saat.Sabit = true;             // görünüm ve maç saati de kareye kilitli (unscaledDeltaTime gerçek saatte kalıyor, r1)
         }
 
         IEnumerator Start()
@@ -149,7 +150,7 @@ namespace TennisSmash.Game
             yield return MacSonu();
 
             rap.AppendLine("bitti: oyun_saati " + Time.time.ToString("0.0") + " kare " + Time.frameCount + " (oyun_saati/kare = " + (Time.time / Mathf.Max(1, Time.frameCount)).ToString("0.0000") + ", 0,0333 olmalı)");
-            rap.AppendLine("unscaled_dt " + Time.unscaledDeltaTime.ToString("0.0000") + " (0,0333 olmalı: GameRoot maçı bununla yürütür)");
+            rap.AppendLine("saat_dt " + Saat.Dt.ToString("0.0000") + " (0,0333 olmalı: GameRoot maçı bununla yürütür), gerçek_dt " + Time.unscaledDeltaTime.ToString("0.0000"));
             ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             Application.Quit(0);
         }

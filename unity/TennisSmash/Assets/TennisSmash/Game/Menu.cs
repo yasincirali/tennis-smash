@@ -349,18 +349,18 @@ namespace TennisSmash.Game
             // Ekran geçişi: gövde .16 sn'de belirir ve 10 pt yukarı oturur (yalnız geçiş sürerken stil yazılır).
             if (belir < 1f && govde != null)
             {
-                belir = Mathf.Min(1f, belir + Time.unscaledDeltaTime / .16f); float u = 1f - (1f - belir) * (1f - belir);
+                belir = Mathf.Min(1f, belir + Saat.Dt / .16f); float u = 1f - (1f - belir) * (1f - belir);
                 govde.style.opacity = u; govde.style.translate = new Translate(0f, Pt(10) * (1f - u));
             }
             // Ödül çubuğu (2026-12-16): seviye çubuğu .8 sn'de önceki doluluktan bugünküne dolar (yalnız dolarken genişlik yazılır).
             if (odulT < 1f && odulCubuk != null && Durum == Ekran.Odul)
             {
-                odulT = Kamera.HareketAzalt ? 1f : Mathf.Min(1f, odulT + Time.unscaledDeltaTime / .8f); float uo = 1f - (1f - odulT) * (1f - odulT);
+                odulT = Kamera.HareketAzalt ? 1f : Mathf.Min(1f, odulT + Saat.Dt / .8f); float uo = 1f - (1f - odulT) * (1f - odulT);
                 odulCubuk.style.width = Length.Percent(Mathf.Lerp(odulBas, odulHedef, uo) * 100f);
             }
             // OYNA nefesi (2026-12-13, "menüler ilgi çekici ve modern olmalı"): tek birincil düğme 1,1 sn'de bir %3 büyüyüp küçülür,
             // göz nereye basacağını bilir. Hareketi azalt açıkken durur. Yalnız ölçek yazılır (değer tipi, ayırma yok).
-            if (oynaEl != null) oynaEl.style.scale = new Scale(Vector3.one * (Kamera.HareketAzalt ? 1f : 1f + .03f * (.5f - .5f * Mathf.Cos(Time.unscaledTime * Mathf.PI * 2f / 1.1f))));
+            if (oynaEl != null) oynaEl.style.scale = new Scale(Vector3.one * (Kamera.HareketAzalt ? 1f : 1f + .03f * (.5f - .5f * Mathf.Cos(Saat.T * Mathf.PI * 2f / 1.1f))));
             var s = Hud.Guvenli;
             if (s != sonGuvenli || Screen.width != sonW || Screen.height != sonH) { Kur(); }   // döndürme / boyut: baştan kur (Pt değişir)
         }
@@ -418,7 +418,7 @@ namespace TennisSmash.Game
                 * Quaternion.AngleAxis(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, Vector3.right);
             var t = root.Cam.transform;
             if (kamGecis <= 0f) { kamP = t.position; kamR = t.rotation; }
-            kamGecis = Mathf.Min(1f, kamGecis + Time.unscaledDeltaTime / .35f); float u = 1f - (1f - kamGecis) * (1f - kamGecis);
+            kamGecis = Mathf.Min(1f, kamGecis + Saat.Dt / .35f); float u = 1f - (1f - kamGecis) * (1f - kamGecis);
             if (kamGecis >= 1f) { kamP = hedef; kamR = bakis; t.position = hedef; t.rotation = bakis; }
             else { t.position = Vector3.Lerp(kamP, hedef, u); t.rotation = Quaternion.Slerp(kamR, bakis, u); }
             root.Cam.fieldOfView = fov;

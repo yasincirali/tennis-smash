@@ -202,7 +202,7 @@ namespace TennisSmash.Game
 
         void LateUpdate()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Saat.Dt;
             for (int i = 0; i < IZ_N; i++)
             {
                 if (izT[i] <= 0f) continue;
@@ -239,7 +239,7 @@ namespace TennisSmash.Game
         void Update()
         {
             if (!oynuyor) return;
-            float dt = Time.unscaledDeltaTime; bool canli = false;
+            float dt = Saat.Dt; bool canli = false;
             for (int k = 0; k < DARBE_N; k++) if (darbe[k].a != 0f) { darbe[k].t += dt; if (darbe[k].t >= DARBE_OMUR) darbe[k].a = 0f; else canli = true; }
             int S = SAT_N + 1;
             for (int i = 0; i < kolN; i++)
