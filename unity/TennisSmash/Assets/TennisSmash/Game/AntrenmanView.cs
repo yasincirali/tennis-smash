@@ -67,7 +67,7 @@ namespace TennisSmash.Game
         public static string Baslik(AntAyar a)
         {
             if (a.kip == AntKip.Serbest) return "Serbest ralli";
-            return (a.kip == AntKip.Drill ? "Hedefli drill" : "Top makinesi") + " · " + TipAd(a.karisik, a.tip);
+            return Dil.F("{0} · {1}", Dil.T(a.kip == AntKip.Drill ? "Hedefli drill" : "Top makinesi"), Dil.T(TipAd(a.karisik, a.tip)));
         }
         // Ekrandaki kısa yol tarifi: hareketler Hud'un ralli ipucuyla ve Vuruş rehberiyle aynı.
         public static string Ipucu(bool karisik, Vurus tip)

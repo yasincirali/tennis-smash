@@ -21,8 +21,11 @@ namespace TennisSmash.Game
         // Kadraj bantları (2026-12-13, kamera düzeltmesi; GameRoot.Kadrajla okur). Üst: iki satırlık skor tablosu (12 + 2 × ~27 +
         // 2 × 8 pt dolgu ≈ 82) + pay. Alt: Güç çubuğu (20 + ~46 pt) + pay. Tablo büyürse bu sayı da büyümeli, yoksa kort altında kalır.
         public const float UST_PT = 88f, ALT_PT = 76f;
-        static readonly string[] RALLI_AD = RalliAdlar();
-        static string[] RalliAdlar() { var a = new string[100]; for (int i = 0; i < 100; i++) a[i] = "Ralli " + i; return a; }
+        // Dil (2026-12-18): önbellekli dizgeler (ralli adları, baskı rozetleri, sabit etiketler) dil değişince DilUygula ile bir kez
+        // yeniden kurulur (Dil.Surum); karede ayırma yok. "Av" İngilizcede "Ad" (advantage).
+        static string[] RALLI_AD = RalliAdlar(); static int ralliSurum;
+        static string[] RalliAdlar() { var a = new string[100]; for (int i = 0; i < 100; i++) a[i] = Dil.F("Ralli {0}", i); ralliSurum = Dil.Surum; return a; }
+        static string Puan(int i) { return Dil.T(PUAN[i]); }
         static string S(int n) { return SAYI[n < 0 ? 0 : n > 99 ? 99 : n]; }
 
         UIDocument doc; VisualElement kok, tablo, bitis; bool kuruldu;
@@ -97,7 +100,7 @@ namespace TennisSmash.Game
                 var sat = new VisualElement(); sat.pickingMode = PickingMode.Ignore; sat.style.flexDirection = FlexDirection.Row; sat.style.alignItems = Align.Center;
                 var n = new VisualElement(); n.pickingMode = PickingMode.Ignore; float d = Pt(10); n.style.width = d; n.style.height = d; Kose(n, d * .5f);
                 n.style.backgroundColor = Kit.Hex("#d9f03a"); n.style.marginRight = Pt(8); nokta[t] = n; sat.Add(n);
-                var ad = Yazi(17); ad.text = t == 0 ? "Sen" : rakipAd; ad.style.width = Pt(64); sat.Add(ad); if (t == 1) rakipYazi = ad;
+                var ad = Yazi(17); ad.text = t == 0 ? Dil.T("Sen") : rakipAd; ad.style.width = Pt(64); sat.Add(ad); if (t == 1) rakipYazi = ad; else senYazi = ad;
                 oyun[t] = Yazi(22, FontStyle.Bold); oyun[t].style.width = Pt(30); oyun[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(oyun[t]);
                 puan[t] = Yazi(22, FontStyle.Bold); puan[t].style.width = Pt(48); puan[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(puan[t]);
                 tablo.Add(sat);
@@ -138,7 +141,7 @@ namespace TennisSmash.Game
             // turuncuya döner (renk tek işaret değil: yazı da değişir). Genişlik yalnız değer %2 değişince yazılır.
             gucKutu = new VisualElement(); gucKutu.pickingMode = PickingMode.Ignore; 
             gucKutu.style.backgroundColor = Zemin; Kose(gucKutu, Pt(10)); Dolgu(gucKutu, Pt(6), Pt(12)); gucKutu.style.width = Pt(200);
-            gucYazi = Yazi(13, FontStyle.Bold); gucYazi.text = "Güç"; gucYazi.style.unityTextAlign = TextAnchor.MiddleCenter; gucKutu.Add(gucYazi);
+            gucYazi = Yazi(13, FontStyle.Bold); gucYazi.text = Dil.T("Güç"); gucYazi.style.unityTextAlign = TextAnchor.MiddleCenter; gucKutu.Add(gucYazi);
             var giz = new VisualElement(); giz.pickingMode = PickingMode.Ignore; giz.style.height = Pt(6); giz.style.marginTop = Pt(4); giz.style.backgroundColor = new Color(1, 1, 1, .18f); Kose(giz, Pt(3)); giz.style.overflow = Overflow.Hidden;
             gucDolu = new VisualElement(); gucDolu.pickingMode = PickingMode.Ignore; gucDolu.style.height = Pt(6); gucDolu.style.width = Length.Percent(0); gucDolu.style.backgroundColor = Kit.Hex("#d9f03a"); Kose(gucDolu, Pt(3)); giz.Add(gucDolu);
             gucKutu.Add(giz);
@@ -150,7 +153,7 @@ namespace TennisSmash.Game
             bitis.style.left = 0f; bitis.style.right = 0f; bitis.style.top = 0f; bitis.style.bottom = 0f; bitis.style.justifyContent = Justify.Center; bitis.style.alignItems = Align.Center;
             var kutu = new VisualElement(); kutu.pickingMode = PickingMode.Ignore; kutu.style.backgroundColor = new Color(.06f, .08f, .11f, .85f); kutu.style.alignItems = Align.Center;
             Kose(kutu, Pt(14)); Dolgu(kutu, Pt(18), Pt(24));
-            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = ipucu; bitisIpucu.style.unityTextAlign = TextAnchor.MiddleCenter; bitisIpucu.style.marginTop = Pt(12);
+            bitisBaslik = Yazi(28, FontStyle.Bold); bitisSkor = Yazi(22); bitisIpucu = Yazi(17); bitisIpucu.text = Dil.T(ipucu); bitisIpucu.style.unityTextAlign = TextAnchor.MiddleCenter; bitisIpucu.style.marginTop = Pt(12);
             kutu.Add(bitisBaslik); kutu.Add(bitisSkor); kutu.Add(bitisIpucu); bitis.Add(kutu); bitis.style.display = DisplayStyle.None; kok.Add(bitis);
             // Skor bandı (yukarıdaki SkorBandi notu): üst ortada, kadraj üst bandının hemen altında; dokunma almaz.
             bantSar = new VisualElement(); bantSar.pickingMode = PickingMode.Ignore; bantSar.style.position = Position.Absolute; bantSar.style.left = 0f; bantSar.style.right = 0f; bantSar.style.top = Pt(UST_PT + 8f); bantSar.style.alignItems = Align.Center;
@@ -164,7 +167,16 @@ namespace TennisSmash.Game
             bantOdul.text = UZUN_ODUL; bantOdul.style.display = DisplayStyle.None; bant.Add(bantOdul);
             bant.style.display = DisplayStyle.None; bantSar.Add(bant); kok.Add(bantSar); bantT = -1f;
             DegisimKur();
-            kuruldu = true; cDurum = -1; sonW = 0;
+            kuruldu = true; cDurum = -1; sonW = 0; dilSurum = Dil.Surum;
+        }
+        // Dil değişti (Ayarlar): kurulumda bir kez yazılan etiketler ve önbellekler yeni dilde yeniden kurulur.
+        int dilSurum; Label senYazi;
+        void DilUygula()
+        {
+            dilSurum = Dil.Surum; rakipAd = Dil.T(rakipHam); if (rakipYazi != null) rakipYazi.text = rakipAd; if (senYazi != null) senYazi.text = Dil.T("Sen");
+            if (ralliSurum != Dil.Surum) RALLI_AD = RalliAdlar();
+            BaskiDizgeleri(); cBaski = -1; cDurum = -1; cGuc = -1; cRalli = -1; cAnt = -1; degNo = -1; degMac = null;
+            bitisIpucu.text = Dil.T(ipucu); antBaslik.text = Dil.T(antAd); degBaslik.text = Dil.T("Taraf değişimi"); degGec.text = Dil.T("Devam için dokun");
         }
         static void Hap(Label l) { l.style.backgroundColor = Zemin; Kose(l, Pt(10)); Dolgu(l, Pt(5), Pt(10)); l.style.marginBottom = Pt(6); }
         static void Kose(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
@@ -179,19 +191,19 @@ namespace TennisSmash.Game
         }
 
         string ipucu = "Yeniden oynamak için dokun";
-        public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = s; }
+        public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = Dil.T(s); }
         // Rakip adı ve maç başı duyurusu (2026-12-10, kişilikli rakipler): dizgeler rakip değişince bir kez kurulur (karede ayırma yok).
-        string rakipAd = "Rakip", duyuru; Label rakipYazi;
+        string rakipHam = "Rakip", rakipAd = Dil.T("Rakip"), duyuru; Label rakipYazi;
         public void Rakip(string ad)
         {
-            rakipAd = ad; cDurum = -1; BaskiDizgeleri(); cBaski = -1;
-            if (rakipYazi != null) rakipYazi.text = ad;
+            rakipHam = ad; rakipAd = Dil.T(ad); cDurum = -1; BaskiDizgeleri(); cBaski = -1;
+            if (rakipYazi != null) rakipYazi.text = rakipAd;
         }
         public void Duyuru(string s) { duyuru = s; }
         // Antrenman: başlık (kip ve vuruş) ve drill rekoru GameRoot'tan; sayaç satırı yalnız sayılar değişince yazılır.
         VisualElement antKutu; Label antBaslik, antSatir; string antAd = ""; int cAnt = -1, cAntSonuc = -1; bool cAntAcik;
         public int antRekor = -1;
-        public void Antrenman(string ad) { antAd = ad; cAnt = -1; if (antBaslik != null) antBaslik.text = ad; }
+        public void Antrenman(string ad) { antAd = ad; cAnt = -1; if (antBaslik != null) antBaslik.text = Dil.T(ad); }
         // Alt yazı boyu (2026-12-14, ekran turu r46): koç ipucu gibi uzun duyurular 22 pt kalın ve 330 pt genişlikte altı satıra
         // çıkıp yakın kortu ve oyuncumu örtüyordu. Duyuru 17 pt (HIG alt sınırı), normal kalınlık, 360 pt genişlik: ~3-4 satır.
         // Kısa sayı nedeni (Aut, Çizgide, Ace) 22 pt kalın kalır. Yalnız yazı değişince çağrılır (karede değil).
@@ -204,13 +216,16 @@ namespace TennisSmash.Game
 
         // Baskı rozeti (2026-12-13): skor tablosunun altında o puanın anlamı: Break / Set / Maç puanı (kimin), Altın puan,
         // Beraberlik, Tie-break. Oyuncu kritik puanı skoru çözmeden görür. Bayraklar Skor.*NoktaMaske'den (Core), Hud hesaplamaz;
-        // dizgeler rakip değişince bir kez kurulur. Renk tek işaret değil: kimin puanı yazıyla da söylenir.
+        // dizgeler rakip değişince bir kez kurulur.
+        // Hapta ad yok (2026-12-18, yasin: "Önerimle gönder" — öneri: rakibin adını kaldır): ekran turu r128'de "Break puanı · Topçu"
+        // sağ sütunda tablonun puan rakamlarına biniyordu (TR 390'da 17, SE'de 32 px; EN 26/41 px). Hap yalnız puanın türünü yazar,
+        // kimin puanı olduğunu renk söyler (sarı sen, kırmızı rakip); adlı biçim (baskiAd) yalnız ortadaki skor bandında kalır.
         static readonly string[] BASKI_TUR = { "", "Beraberlik", "Tie-break", "Altın puan", "Break puanı", "Set puanı", "Maç puanı" };
         string[] baskiAd;
         void BaskiDizgeleri()
         {
             baskiAd = new string[BASKI_TUR.Length * 3];
-            for (int k = 0; k < BASKI_TUR.Length; k++) { baskiAd[k * 3] = BASKI_TUR[k]; baskiAd[k * 3 + 1] = BASKI_TUR[k] + " · Sen"; baskiAd[k * 3 + 2] = BASKI_TUR[k] + " · " + rakipAd; }
+            for (int k = 0; k < BASKI_TUR.Length; k++) { string t = Dil.T(BASKI_TUR[k]); baskiAd[k * 3] = t; baskiAd[k * 3 + 1] = Dil.F("{0} · Sen", t); baskiAd[k * 3 + 2] = Dil.F("{0} · {1}", t, rakipAd); }
         }
         // kod = tür·3 + (0 ortak, 1 ben, 2 rakip); 0 = rozet yok.
         static int BaskiKod(Skor sk, int sv)
@@ -253,7 +268,7 @@ namespace TennisSmash.Game
         // Uzun ralli (2026-12-17, yasin: "10 vuruşu geçen rallilerde ... sayıyı alana ekstra ödül"; "ekranda üst üste binen göstergeler
         // olmasın"): ödül ayrı bir hap ya da açılır pencere değil, aynı skor bandının altına altın renkli tek satır. Yalnız benim
         // kazandığım uzun rallide görünür; Top o anda bakiyeye yazılır (Ilerleme.UzunRalliOdul), satır yalnız haber verir. Rakip kazanırsa yok.
-        public static readonly string UZUN_ODUL = "Uzun ralli · +" + Ilerleme.TOP_UZUN_RALLI + " top";
+        public static string UZUN_ODUL { get { return Dil.F("Uzun ralli · +{0} top", Ilerleme.TOP_UZUN_RALLI); } }
         Label bantOdul; public bool BantOdulAcik { get { return bantOdul != null && bantOdul.style.display == DisplayStyle.Flex && bantT >= 0f; } }
         // Önemli sayı (2026-12-17, yasin: "Break, set ve maç sayısında kısa ağır çekim ve yazı"): sahibi alınca (Match.SonKritikAlindi)
         // aynı bandın üstüne büyük bir başlık gelir (BREAK / SET / MAÇ) ve bant ağır çekim boyunca BANT_KRITIK_EK sn daha kalır
@@ -349,22 +364,23 @@ namespace TennisSmash.Game
             if (!kuruldu || M.Antrenman || (M.skor.MacBitti && !(kr && M.SonKritik == Kritik.Mac))) return;
             if (Time.frameCount == bantKare && tur <= bantTur) return;
             bantKare = Time.frameCount; bantTur = tur;
-            var sk = M.skor; string kim = kazanan == 0 ? "Sen" : rakipAd, a, b, yazi;
-            if (tur == 2) { int son = sk.TamamlananSet - 1; a = S(son >= 0 ? sk.SetSkoru(0, son) : 0); b = S(son >= 0 ? sk.SetSkoru(1, son) : 0); yazi = "Set · " + kim; }
-            else if (tur == 1) { a = S(sk.SetOyunu(0)); b = S(sk.SetOyunu(1)); yazi = "Oyun · " + kim; }
+            var sk = M.skor; string kim = kazanan == 0 ? Dil.T("Sen") : rakipAd, a, b, yazi;
+            if (tur == 2) { int son = sk.TamamlananSet - 1; a = S(son >= 0 ? sk.SetSkoru(0, son) : 0); b = S(son >= 0 ? sk.SetSkoru(1, son) : 0); yazi = Dil.F("Set · {0}", kim); }
+            else if (tur == 1) { a = S(sk.SetOyunu(0)); b = S(sk.SetOyunu(1)); yazi = Dil.F("Oyun · {0}", kim); }
             else
             {
-                if (sk.TieBreakMi) { a = S(sk.TieBreakPuan(0)); b = S(sk.TieBreakPuan(1)); } else { a = PUAN[sk.EkranIndeksi(0)]; b = PUAN[sk.EkranIndeksi(1)]; }
+                if (sk.TieBreakMi) { a = S(sk.TieBreakPuan(0)); b = S(sk.TieBreakPuan(1)); } else { a = Puan(sk.EkranIndeksi(0)); b = Puan(sk.EkranIndeksi(1)); }
                 int bk = BaskiKod(sk, M.Servisci); if (baskiAd == null) BaskiDizgeleri();
-                yazi = bk > 0 && bk / 3 >= 4 ? baskiAd[bk] : "Sayı · " + kim;   // sıradaki puan kritikse (break/set/maç) onu söyler
-                if (!(bk > 0 && bk / 3 >= 4) && M.SonKritik != Kritik.Yok && !M.SonKritikAlindi) yazi = KURTAR_AD[(int)M.SonKritik];
+                yazi = bk > 0 && bk / 3 >= 4 ? baskiAd[bk] : Dil.F("Sayı · {0}", kim);   // sıradaki puan kritikse (break/set/maç) onu söyler
+                if (!(bk > 0 && bk / 3 >= 4) && M.SonKritik != Kritik.Yok && !M.SonKritikAlindi) yazi = Dil.T(KURTAR_AD[(int)M.SonKritik]);
             }
-            if (kr && M.SonKritik == Kritik.Mac) yazi = "Maç · " + kim;
-            bantBaslik.text = kr ? KRITIK_AD[(int)M.SonKritik] : ""; bantBaslik.style.display = kr ? DisplayStyle.Flex : DisplayStyle.None;
+            if (kr && M.SonKritik == Kritik.Mac) yazi = Dil.F("Maç · {0}", kim);
+            bantBaslik.text = kr ? Dil.T(KRITIK_AD[(int)M.SonKritik]) : ""; bantBaslik.style.display = kr ? DisplayStyle.Flex : DisplayStyle.None;
             bantKal = kr ? BANT_KAL + BANT_KRITIK_EK : BANT_KAL; bantSure = kr ? BANT_SURE + BANT_KRITIK_EK : BANT_SURE;
             // Kazananın sayısı top sarısı; kaybedeninki beyaz.
             bantSkor.text = (kazanan == 0 ? "<color=#d9f03a>" + a + "</color>" : a) + "  –  " + (kazanan == 1 ? "<color=#d9f03a>" + b + "</color>" : b);
             bantYazi.text = yazi; bantT = 0f; bantVardi = bantDHazir = false;
+            bantOdul.text = UZUN_ODUL;   // dil maç ortasında değişmez ama bant her açılışta güncel dili yazar
             bantOdul.style.display = kazanan == 0 && M.UzunRalli && M.uzunRalliKazanilan[0] <= Ilerleme.UZUN_RALLI_ODUL_MAX ? DisplayStyle.Flex : DisplayStyle.None;   // sayı Ara'da, ralli sayacı henüz sıfırlanmadı; tavanı aşan sayıda satır yok
             bantUst = -1f; BantYerlestir();
             bant.style.display = DisplayStyle.Flex; bant.style.opacity = 0f; bant.style.translate = new Translate(0f, 0f); bant.style.scale = new Scale(Vector3.one * (His.hareketAzalt ? 1f : .7f));
@@ -407,12 +423,12 @@ namespace TennisSmash.Game
             degKart = new VisualElement(); degKart.pickingMode = PickingMode.Ignore; degKart.style.alignItems = Align.Center; degKart.style.backgroundColor = new Color(.06f, .08f, .11f, .85f);
             Kose(degKart, Pt(14)); Dolgu(degKart, Pt(14), Pt(20)); degKart.style.maxWidth = Pt(320); degKart.style.marginLeft = degKart.style.marginRight = Pt(16);
             degKart.style.borderTopWidth = Pt(3); degKart.style.borderTopColor = Kit.Hex("#d9f03a");
-            degBaslik = Yazi(17, FontStyle.Bold); degBaslik.style.color = Kit.Hex("#d9f03a"); degBaslik.text = "Taraf değişimi"; degKart.Add(degBaslik);
+            degBaslik = Yazi(17, FontStyle.Bold); degBaslik.style.color = Kit.Hex("#d9f03a"); degBaslik.text = Dil.T("Taraf değişimi"); degKart.Add(degBaslik);
             degSkor = Yazi(28, FontStyle.Bold); degSkor.style.unityTextAlign = TextAnchor.MiddleCenter; degSkor.style.marginTop = Pt(4); degKart.Add(degSkor);
             degSet = Yazi(17); degSet.style.unityTextAlign = TextAnchor.MiddleCenter; degKart.Add(degSet);
             degSayi = Yazi(17); degSayi.style.unityTextAlign = TextAnchor.MiddleCenter; degSayi.style.color = new Color(1f, 1f, 1f, .8f); degKart.Add(degSayi);
             degKoc = Yazi(17); degKoc.enableRichText = true; degKoc.style.whiteSpace = WhiteSpace.Normal; degKoc.style.unityTextAlign = TextAnchor.MiddleCenter; degKoc.style.marginTop = Pt(10); degKart.Add(degKoc);
-            degGec = Yazi(17); degGec.text = "Devam için dokun"; degGec.style.color = new Color(1f, 1f, 1f, .6f); degGec.style.marginTop = Pt(10); degKart.Add(degGec);
+            degGec = Yazi(17); degGec.text = Dil.T("Devam için dokun"); degGec.style.color = new Color(1f, 1f, 1f, .6f); degGec.style.marginTop = Pt(10); degKart.Add(degGec);
             degKart.style.display = DisplayStyle.None; sar.Add(degKart); kok.Add(sar);
         }
         void DegisimIlerle(Match M, float dt)
@@ -424,11 +440,11 @@ namespace TennisSmash.Game
                 if (M.DegisimSayisi != degNo || !ReferenceEquals(M, degMac))
                 {   // dizgeler değişim başına bir kez (yeni maçta sayaç yine 1'den başlar: maç da anahtarda; ekran turu r105)
                     degNo = M.DegisimSayisi; degMac = M; var sk = M.skor;
-                    degSkor.text = "Sen " + S(sk.SetOyunu(0)) + "  –  " + S(sk.SetOyunu(1)) + " " + rakipAd;
+                    degSkor.text = Dil.F("Sen {0}  –  {1} {2}", sk.SetOyunu(0), sk.SetOyunu(1), rakipAd);
                     int n = sk.TamamlananSet, a = 0, b = 0; for (int i = 0; i < n; i++) { if (sk.SetSkoru(0, i) > sk.SetSkoru(1, i)) a++; else b++; }
-                    degSet.text = n > 0 ? "Setler " + S(a) + " – " + S(b) : ""; degSet.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-                    degSayi.text = "Kazanılan sayı " + S(M.kazanan[0]) + " – " + S(M.kazanan[1]);
-                    degKoc.text = "<b><color=#d9f03a>Koç:</color></b> " + M.KocIpucu;
+                    degSet.text = n > 0 ? Dil.F("Setler {0} – {1}", a, b) : ""; degSet.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                    degSayi.text = Dil.F("Kazanılan sayı {0} – {1}", M.kazanan[0], M.kazanan[1]);
+                    degKoc.text = "<b><color=#d9f03a>" + Dil.T("Koç:") + "</color></b> " + Dil.T(M.KocIpucu);
                 }
                 degKart.style.display = DisplayStyle.Flex; degKart.style.opacity = 0f; degGec.style.visibility = Visibility.Hidden;
                 if (bantT >= 0f) { bantT = -1f; bant.style.display = DisplayStyle.None; }   // bant zaten bitmiş olmalı (BANT_SURE < SEVINC_SURE); yine de üst üste binmesin
@@ -469,7 +485,7 @@ namespace TennisSmash.Game
         public void Sync(Match M)
         {
             if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); if (!kuruldu) return; }
-            GuvenliAlan();
+            GuvenliAlan(); if (dilSurum != Dil.Surum) DilUygula();
             var sk = M.skor; bool bitti = M.faz == Faz.Bitti, tb = sk.TieBreakMi;
             int son = sk.TamamlananSet - 1;
             int g0 = sk.MacBitti && son >= 0 ? sk.SetSkoru(0, son) : sk.SetOyunu(0), g1 = sk.MacBitti && son >= 0 ? sk.SetSkoru(1, son) : sk.SetOyunu(1);
@@ -479,26 +495,26 @@ namespace TennisSmash.Game
             {
                 cG0 = g0; cG1 = g1; cP0 = p0; cP1 = p1; cSv = sv; cDurum = durum;
                 oyun[0].text = S(g0); oyun[1].text = S(g1);
-                puan[0].text = sk.MacBitti ? "" : tb ? S(p0 - 100) : PUAN[p0]; puan[1].text = sk.MacBitti ? "" : tb ? S(p1 - 100) : PUAN[p1];
+                puan[0].text = sk.MacBitti ? "" : tb ? S(p0 - 100) : Puan(p0); puan[1].text = sk.MacBitti ? "" : tb ? S(p1 - 100) : Puan(p1);
                 for (int t = 0; t < 2; t++) nokta[t].style.visibility = !sk.MacBitti && sv == t ? Visibility.Visible : Visibility.Hidden;
                 // Yalnız ikinci serviste görünür (ilk servis normal durum; servisçiyi top noktası söyler).
-                servisYazi.text = sk.MacBitti || !M.IkinciServis ? "" : "2. servis";
+                servisYazi.text = sk.MacBitti || !M.IkinciServis ? "" : Dil.T("2. servis");
                 servisYazi.style.display = sk.MacBitti || !M.IkinciServis ? DisplayStyle.None : DisplayStyle.Flex;
                 bitis.style.display = bitti ? DisplayStyle.Flex : DisplayStyle.None;
-                if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = kazandim ? "Maçı kazandın" : "Maçı kaybettin"; bitisSkor.text = S(g0) + " – " + S(g1); }
+                if (bitti) { bool kazandim = sk.MacKazanan == 0; bitisBaslik.text = Dil.T(kazandim ? "Maçı kazandın" : "Maçı kaybettin"); bitisSkor.text = S(g0) + " – " + S(g1); }
             }
             int bk = bitti ? 0 : BaskiKod(sk, sv);
             if (bk != cBaski)
             {
                 cBaski = bk; if (baskiAd == null) BaskiDizgeleri();
                 baskiYazi.style.display = bk > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-                if (bk > 0) { baskiYazi.text = baskiAd[bk]; int kim = bk % 3; baskiYazi.style.color = kim == 1 ? Kit.Hex("#d9f03a") : kim == 2 ? Kit.Hex("#ff9a8a") : Color.white; }
+                if (bk > 0) { baskiYazi.text = Dil.T(BASKI_TUR[bk / 3]); int kim = bk % 3; baskiYazi.style.color = kim == 1 ? Kit.Hex("#d9f03a") : kim == 2 ? Kit.Hex("#ff9a8a") : Color.white; }
             }
             int gc = M.GucHazir ? 100 : (int)(M.guc01 * 50f);
             if (gc != cGuc)
             {
                 cGuc = gc; bool hazir = gc == 100; gucDolu.style.width = Length.Percent(hazir ? 100f : gc * 2f);
-                gucDolu.style.backgroundColor = hazir ? Kit.Hex("#E2703A") : Kit.Hex("#d9f03a"); gucYazi.text = hazir ? "Süper hazır: sert vur" : "Güç";
+                gucDolu.style.backgroundColor = hazir ? Kit.Hex("#E2703A") : Kit.Hex("#d9f03a"); gucYazi.text = Dil.T(hazir ? "Süper hazır: sert vur" : "Güç");
             }
             // Servis ipucu: oturumda ilk kendi servisimde bir kez (atış yeni bir hareket; sonra tekrar etmez).
             if (!servisIpucu && M.faz == Faz.Servis && sv == 0 && M.ServisHazir && !bitti) { servisIpucu = true; duyuru = "Parmağını bas: top havalanır. Top tepedeyken kaydır."; }
@@ -514,7 +530,7 @@ namespace TennisSmash.Game
             if (antAcik != cAntAcik)
             {
                 cAntAcik = antAcik; tablo.style.display = antAcik ? DisplayStyle.None : DisplayStyle.Flex; antKutu.style.display = antAcik ? DisplayStyle.Flex : DisplayStyle.None;
-                antBaslik.text = antAd; cAnt = -1;
+                antBaslik.text = Dil.T(antAd); cAnt = -1;
             }
             if (antAcik)
             {
@@ -522,20 +538,20 @@ namespace TennisSmash.Game
                 if (imza != cAnt)
                 {
                     cAnt = imza;
-                    if (M.AntMod == AntKip.Drill) antSatir.text = "Set " + (a.setNo + 1) + " · Top " + a.setTop + "/" + Match.DRILL_TOP + " · Puan " + a.setPuan + (antRekor >= 0 ? "\nRekor " + antRekor : "");
-                    else if (M.AntMod == AntKip.Serbest) antSatir.text = "Ralli " + a.ralli + " · En uzun " + a.enUzun;
-                    else antSatir.text = "İçeride " + a.iceri + " / " + a.top + (M.Karisik ? "" : "\nDoğru vuruş " + a.dogru);
+                    if (M.AntMod == AntKip.Drill) antSatir.text = Dil.F("Set {0} · Top {1}/{2} · Puan {3}", a.setNo + 1, a.setTop, Match.DRILL_TOP, a.setPuan) + (antRekor >= 0 ? "\n" + Dil.F("Rekor {0}", antRekor) : "");
+                    else if (M.AntMod == AntKip.Serbest) antSatir.text = Dil.F("Ralli {0} · En uzun {1}", a.ralli, a.enUzun);
+                    else antSatir.text = Dil.F("İçeride {0} / {1}", a.iceri, a.top) + (M.Karisik ? "" : "\n" + Dil.F("Doğru vuruş {0}", a.dogru));
                 }
                 // Aynı sonuç yazısı art arda gelebilir ("İçeride"): sonuç sayacı değişince de gösterilir.
-                if (a.sonucNo != cAntSonuc) { cAntSonuc = a.sonucNo; if (!string.IsNullOrEmpty(M.sonNeden)) { cNeden = M.sonNeden; NedenBoy(false); neden.text = cNeden; nedenT = 1.2f; } }
+                if (a.sonucNo != cAntSonuc) { cAntSonuc = a.sonucNo; if (!string.IsNullOrEmpty(M.sonNeden)) { cNeden = M.sonNeden; NedenBoy(false); neden.text = Dil.T(cNeden); nedenT = 1.2f; } }
             }
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))
-            { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { NedenBoy(false); neden.text = cNeden; nedenT = 1.2f; } }
+            { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { NedenBoy(false); neden.text = Dil.T(cNeden); nedenT = 1.2f; } }
             // Okuma uyarısı (2026-12-13, Match okuma): rakip aynı vuruşu aynı yere üçüncü kez okuyunca oyuncu nedenini görsün;
             // yoksa rakip "birden hatasız" olur ve kural gizli kalır. Sabit dizge, eşik geçişinde bir kez.
             int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
-            if (duyuru != null) { NedenBoy(true); neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
+            if (duyuru != null) { NedenBoy(true); neden.text = Dil.T(duyuru); nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Time.unscaledDeltaTime;
             BantIlerle(dt, bitti || M.Antrenman);
             DegisimIlerle(M, dt);

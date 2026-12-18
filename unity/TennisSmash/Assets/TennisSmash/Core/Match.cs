@@ -282,16 +282,16 @@ namespace TennisSmash.Core
             if (bh > n) { n = bh; en = 10; }
             if (fileKazandi[0] > n) { n = fileKazandi[0]; en = 11; }
             KocVeri = n >= KOC_ESIK;
-            if (!KocVeri) { KocIpucu = stil.ipucu != "" ? stil.ipucu : KOC_GENEL; return; }
+            if (!KocVeri) { KocIpucu = Dil.T(stil.ipucu != "" ? stil.ipucu : KOC_GENEL); return; }
             switch (en)
             {
-                case Z_KOSE: KocIpucu = "Köşede zorlanıyor (" + n + " sayı). Topu iki yana aç."; break;
-                case Z_BASKI: KocIpucu = "Koşunca " + n + " hata yaptı. Onu sağa sola koştur."; break;
-                case Z_ALCAK: KocIpucu = "Alçak topta " + n + " hata yaptı. Slice ile alçak oyna."; break;
-                case Z_YUKSEK: KocIpucu = "Yüksek topta " + n + " hata yaptı. Topspin ile yükselt."; break;
-                case Z_KISA: KocIpucu = n + " kez kısa topa yetişemedi. Drop dene."; break;
-                case 10: KocIpucu = "Backhand'den " + n + " hata yaptı. Backhand'ine oyna."; break;
-                default: KocIpucu = "Filede " + n + " sayı aldın. Kısa toptan sonra fileye çık."; break;
+                case Z_KOSE: KocIpucu = Dil.F("Köşede zorlanıyor ({0} sayı). Topu iki yana aç.", n); break;
+                case Z_BASKI: KocIpucu = Dil.F("Koşunca {0} hata yaptı. Onu sağa sola koştur.", n); break;
+                case Z_ALCAK: KocIpucu = Dil.F("Alçak topta {0} hata yaptı. Slice ile alçak oyna.", n); break;
+                case Z_YUKSEK: KocIpucu = Dil.F("Yüksek topta {0} hata yaptı. Topspin ile yükselt.", n); break;
+                case Z_KISA: KocIpucu = Dil.F("{0} kez kısa topa yetişemedi. Drop dene.", n); break;
+                case 10: KocIpucu = Dil.F("Backhand'den {0} hata yaptı. Backhand'ine oyna.", n); break;
+                default: KocIpucu = Dil.F("Filede {0} sayı aldın. Kısa toptan sonra fileye çık.", n); break;
             }
         }
         public const string KOC_GENEL = "Topu köşelere dağıt, onu koştur.";
