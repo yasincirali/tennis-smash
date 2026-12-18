@@ -47,6 +47,9 @@ public static class BotMac
         // 2026-12-17 taraf değişimi arası: beklenen (tek toplamlı oyun sonu, maç sürüyor) ile Match.Degisim aynı mı, ara süresi,
         // koç ipucu dolu ve maç verisinden mi
         public int oyunSay, degN, degYanlis, kocBos, kocVeri; public double degMin = 99, degMax = -1; public bool araDeg, degBekle;
+        // Önemli sayı ağır çekimi (2026-12-17): Kritik olay sayısı, alınan, ağır çekimin tabana indiği, izinsiz taban altı (alınmamış
+        // ya da sayı arası dışında), skor olayıyla tutarsız tespit; sayı arasının GERÇEK süresi (kare × dt) alınan / normal sayıda.
+        public int kritikN, kritikAl, agirTam, agirYanlis, kritikTutarsiz, onlineYavas; public double agirGercek, normalGercek; public int agirGN, normalGN; public float macSonuMin = 1f;   // maçı bitiren alınan maç sayısından sonra en düşük zamanK
         public double yuruTop, yuruMax, servisHiz, macSonuAra = -1; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
@@ -64,13 +67,14 @@ public static class BotMac
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
     const double BOT_FALSO = .30;   // 2026-12-17: bot oyuncunun yaylı (falsolu) kaydırma payı
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
-    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt)
+    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt, bool online = false)
     {
         var rng = new Random(seed * 7919 + 13);
         var frng = new Random(seed * 31 + 7);   // falso zarı ayrı akış: ana zar dizisi (tür, zamanlama) falsodan önceki gibi kalsın
-        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, taktik = !botTaktikKapali, skor = botSkor ?? new SkorAyar { ciftler = false, kazanilacakSet = 1 }, degisimArasi = !botDegisimYok });
+        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, taktik = !botTaktikKapali, skor = botSkor ?? new SkorAyar { ciftler = false, kazanilacakSet = 1 }, degisimArasi = !botDegisimYok, online = online });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
+        bool agirHak = false, araKritik = false, araDg = false; float araMin = 1f; int araKare = -1;
         int kare = 0;
         for (; kare < 60 * 60 * 40 && M.faz != Faz.Bitti; kare++)
         {
@@ -104,7 +108,7 @@ public static class BotMac
                 }
             }
             else karar = false;
-            float d0 = M.Donma; int td0 = M.TaktikDegisim;
+            float d0 = M.Donma; int td0 = M.TaktikDegisim; int sv0 = M.skor.ServisciTaraf; bool tb0 = M.skor.TieBreakMi;
             if (M.Donma > 0f) S.donmaSn += dt; else { S.fazSn[(int)M.faz] += dt; S.yavasEk += dt * (1f - M.zamanK); }
             M.Update(dt);
             if (M.TaktikDegisim > td0)
@@ -159,7 +163,34 @@ public static class BotMac
                 if (e.tip == Ev.Oyun) { S.oyunSay++; S.degBekle = S.oyunSay % 2 == 1; }
                 if (e.tip == Ev.Set) S.oyunSay = 0;
                 if (e.tip == Ev.MacSonu) S.degBekle = false;
+                // Önemli sayı tutarlılığı: alınan break → aynı karede Oyun (karşılayan kazanır), set → Set, maç → MacSonu; tersine her
+                // Set / MacSonu / tie-break dışı karşılayanın oyunu alınmış bir Kritik ile gelir.
+                if (e.tip == Ev.Kritik)
+                {
+                    S.kritikN++; var kt = (Kritik)(int)e.guc; bool oyn = false, st = false, ms = false; int oynT = -1;
+                    for (int j = 0; j < M.evN; j++) { if (M.ev[j].tip == Ev.Oyun) { oyn = true; oynT = M.ev[j].taraf; } if (M.ev[j].tip == Ev.Set) st = true; if (M.ev[j].tip == Ev.MacSonu) ms = true; }
+                    if (e.mukemmel) { S.kritikAl++; agirHak = true; araKritik = true; araMin = 1f; if (!(kt == Kritik.Mac ? ms : kt == Kritik.Set ? st && !ms : oyn && !st && e.taraf != sv0)) S.kritikTutarsiz++; }
+                    else if (oyn && kt == Kritik.Break && oynT != sv0) S.kritikTutarsiz++;   // kurtarılan break puanı oyunu karşılayana vermez (altın puanda servisçiye verir)
+                }
+                if (e.tip == Ev.Set || e.tip == Ev.MacSonu || (e.tip == Ev.Oyun && !tb0 && e.taraf != sv0))
+                {
+                    bool var_ = false; for (int j = 0; j < M.evN; j++) if (M.ev[j].tip == Ev.Kritik && M.ev[j].mukemmel) var_ = true;
+                    if (!var_) S.kritikTutarsiz++;
+                }
+                if (e.tip == Ev.Sayi) araKare = kare;
             }
+            // Ağır çekim yalnız alınan önemli sayının arasında taban altına iner; online'da saat hiç yavaşlamaz, donmaz.
+            if (M.zamanK < taban - 1e-4f && !(agirHak && (M.faz == Faz.Ara || M.faz == Faz.Bitti))) S.agirYanlis++;
+            if (araKritik) araMin = Math.Min(araMin, M.zamanK);
+            if (araKare >= 0 && M.Degisim) araDg = true;   // 2026-12-18: taraf değişimi arası (#50, kendi sınaması var) gerçek süre ölçümüne girmez
+            if (araKritik && M.skor.MacBitti) S.macSonuMin = Math.Min(S.macSonuMin, M.zamanK);
+            if (online && (M.zamanK != 1f || M.Donma > 0f)) S.onlineYavas++;
+            if (M.faz == Faz.Servis && M.ServisHazir && araKare >= 0)
+            {
+                double g = (kare - araKare) * (double)dt; if (araDg) { } else if (araKritik) { S.agirGercek += g; S.agirGN++; if (araMin <= Match.AGIR_TABAN + .02f) S.agirTam++; } else { S.normalGercek += g; S.normalGN++; }
+                araKare = -1; araKritik = false; agirHak = false; araDg = false;
+            }
+            if (M.faz == Faz.Servis) agirHak = false;
             // Akış (2026-12-10 akşam): olaysız uçuş karesinde topun çizilen adımı hız × dt × zamanK olmalı. Ham konum ağır
             // çekimde kare başına 2-3 Tik arasında gidip gelir; görünüm konumu ara değerle düzgün akar.
             if (ucus0 && M.evN == 0 && M.faz == Faz.Ralli && M.topCanli && M.b.z > .4f && M.Donma <= 0f && M.zamanK < .95f && Math.Abs(M.zamanK - zk) < 1e-4f)
@@ -190,7 +221,9 @@ public static class BotMac
                 else { S.yuruTop += y; S.yuruN++; if (y > S.yuruMax) S.yuruMax = y; }
                 S.araBas = -1f;
             }
-            if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / Match.PENCERE_IN * dt + 1e-4f) S.pencereBozuk = true;
+            // 2026-12-17: önemli sayı ağır çekiminde taban AGIR_TABAN, rampa (1 − AGIR_TABAN) / AGIR_IN (izin agirYanlis'te sınanır).
+            float alt = agirHak ? Match.AGIR_TABAN : taban, adim = Math.Max((1 - taban) / Match.PENCERE_IN, agirHak || zk < taban - 1e-4f ? (1 - Match.AGIR_TABAN) / Match.AGIR_IN : 0f);
+            if (M.zamanK < alt - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > adim * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.gercekSn = kare * dt;
         S.bitti = M.faz == Faz.Bitti && M.skor.MacBitti; S.kazanan = M.skor.MacKazanan;
@@ -241,6 +274,7 @@ public static class BotMac
         int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
         double yuruT = 0, yuruM = 0, svHiz = 0, msEnAz = 99, msEnCok = -1; int yuruN = 0;
         int degN = 0, degY = 0, kocB = 0, kocV = 0; double degEnAz = 99, degEnCok = -1;
+        int krN = 0, krAl = 0, agTam = 0, agY = 0, krT = 0, agGN = 0, nGN = 0; double agG = 0, nG = 0;   // 2026-12-17 önemli sayı
         for (int z = 0; z < 3; z++)
         {
             long rt = 0, sn = 0;
@@ -255,6 +289,7 @@ public static class BotMac
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
                 yuruT += r.yuruTop; yuruN += r.yuruN; yuruM = Math.Max(yuruM, r.yuruMax); svHiz = Math.Max(svHiz, r.servisHiz);
                 degN += r.degN; degY += r.degYanlis; kocB += r.kocBos; kocV += r.kocVeri; if (r.degN > 0) { degEnAz = Math.Min(degEnAz, r.degMin); degEnCok = Math.Max(degEnCok, r.degMax); }
+                krN += r.kritikN; krAl += r.kritikAl; agTam += r.agirTam; agY += r.agirYanlis; krT += r.kritikTutarsiz; agG += r.agirGercek; agGN += r.agirGN; nG += r.normalGercek; nGN += r.normalGN;
                 if (r.macSonuAra >= 0) { msEnAz = Math.Min(msEnAz, r.macSonuAra); msEnCok = Math.Max(msEnCok, r.macSonuAra); }
                 Z[z].fileN += r.fileN; Z[z].bantDonus += r.bantDonus; Z[z].fileGecti += r.fileGecti; Z[z].sekmeFile += r.sekmeFile; Z[z].sekmeFileYanlis += r.sekmeFileYanlis;
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
@@ -283,6 +318,30 @@ public static class BotMac
         Kontrol("Taraf değişimi: koç ipucu her arada dolu, çoğu maç verisinden", kocB == 0 && kocV * 2 >= degN, "boş " + kocB + ", veriden " + kocV + "/" + degN);
         // 2026-12-17 (yasin: "maç sonunda da bir sevinç olacak"): maçı bitiren sayıdan sonra MAC_SONU_SURE sevinç, sonra maç sonu.
         Kontrol("Maç sonu: büyük sevinç süresi kadar beklenir (MAC_SONU_SURE)", msEnCok >= 0 && msEnAz >= Match.MAC_SONU_SURE - .06 && msEnCok <= Match.MAC_SONU_SURE + .03, msEnAz.ToString("0.00") + "–" + msEnCok.ToString("0.00") + " sn (hedef " + Match.MAC_SONU_SURE.ToString("0.0") + ")");
+        // 2026-12-17 (yasin: "Break, set ve maç sayısında kısa ağır çekim ve yazı. Online maçta oyunu durduran bir şey olmasın"):
+        // önemli sayı Skor maskelerinden okunur ve skor olaylarıyla tutarlıdır; ağır çekim yalnız alınan önemli sayının arasında,
+        // tabana (AGIR_TABAN) iner; sayı arası gerçek sürede kısa kalır (alınan ≤ 2,3 sn, normal ≤ SEVINC_SURE + 0,1). Maç sonu
+        // aralığı alınan maç sayısında da kesildiği için orada sayılmaz (araKare servis hazırında kapanır).
+        Kontrol("Önemli sayı: break/set/maç tespiti skorla tutarlı", krAl > 0 && krT == 0, krAl + " alındı / " + krN + " önemli sayı, tutarsız " + krT);
+        Kontrol("Önemli sayı: yalnız alınanda ağır çekim, tabana iner", agY == 0 && agGN > 0 && agTam == agGN, "taban " + agTam + "/" + agGN + ", izinsiz " + agY);
+        double agO = agG / Math.Max(1, agGN), nO = nG / Math.Max(1, nGN);
+        Kontrol("Önemli sayı: ara gerçek sürede kısa (≤ 2,3 sn; normal ≤ 1,3)", agGN > 0 && agO <= 2.3 && nO <= Match.SEVINC_SURE + .1, "alınan ort " + agO.ToString("0.00") + " sn, normal ort " + nO.ToString("0.00") + " sn");
+        {   // Online: saat hiç yavaşlamaz ve donmaz (pencere, hit-stop, önemli sayı); maç yine biter.
+            int oy = 0, oyB = 0, oyK = 0; for (int s = 1; s <= 4; s++) { var r = Oyna(700 + s, orta, Surface.Sert, Kip.Yardimli, .03f, ZAMAN_SIGMA, false, true); oy += r.onlineYavas; if (r.bitti) oyB++; oyK += r.kritikAl; }
+            Kontrol("Online: oyunu durduran ya da yavaşlatan bir şey yok (4 maç)", oy == 0 && oyB == 4 && oyK > 0, "yavaş kare " + oy + ", biten " + oyB + "/4, alınan önemli sayı " + oyK);
+        }
+        {   // Kariyer biçimi (2026-12-17; oyundaki her maç Kariyer.Bicim: önce tie-break maçı #46, şimdi mini set #51): set sayısı maç sayısıdır;
+            // her biten maç alınan maç sayısıyla biter, o sayının ardından ağır çekim tabana iner. Online'da yine yavaşlama ve donma yok.
+            int kB = 0, kA = 0, kT = 0, kTam = 0;
+            for (int s = 1; s <= 6; s++)
+            {
+                botSkor = Kariyer.Bicim(0, s % Kariyer.TUR_N); var r = Oyna(760 + s, orta, Surface.Sert, Kip.Yardimli, .03f);
+                if (r.bitti) kB++; kA += r.kritikAl; kT += r.kritikTutarsiz; if (r.bitti && r.macSonuMin <= Match.AGIR_TABAN + .02f) kTam++;
+            }
+            botSkor = Kariyer.Bicim(0, 0); var ro2 = Oyna(790, orta, Surface.Sert, Kip.Yardimli, .03f, ZAMAN_SIGMA, false, true); botSkor = null;
+            Kontrol("Önemli sayı (kariyer maçı biçimi): maç sayısı alınır, ağır çekim tabana iner; online'da durma yok", kB == 6 && kA >= 6 && kT == 0 && kTam == 6 && ro2.bitti && ro2.onlineYavas == 0,
+                "biten " + kB + "/6, alınan " + kA + ", tutarsız " + kT + ", tabana inen maç sonu " + kTam + "/6, online yavaş kare " + ro2.onlineYavas);
+        }
         float ro = (float)ralliT / sayi, ilk = 100f * ilkI / Math.Max(1, ilkA), cf = 100f * cift / servisSayi, ac = 100f * ace / servisSayi, pt = 100f * tam / Math.Max(1, vurus);
         Kontrol("Sayı başına vuruş (servis hariç) 2–8", ro >= 2f && ro <= 8f, ro.ToString("0.00") + "  (sert " + ralliZ[0].ToString("0.0") + ", toprak " + ralliZ[1].ToString("0.0") + ", çim " + ralliZ[2].ToString("0.0") + ")");
         Kontrol("İlk servis içeri %50–75", ilk >= 50 && ilk <= 75, ilk.ToString("0.0") + "%");

@@ -159,7 +159,11 @@ namespace TennisSmash.Game
             var hd = FindFirstObjectByType<Hud>();
             if (hd != null)
             {
-                yield return Kadar(() => hd.BantT > .25f && hd.BantT < .7f, 60); rap.AppendLine("skor_bandi t=" + hd.BantT.ToString("0.00") + " faz=" + root.Mac.faz); yield return Cek("08a_skor_bandi");
+                yield return Kadar(() => hd.BantT > .25f && hd.BantT < .7f, 60); rap.AppendLine("skor_bandi t=" + hd.BantT.ToString("0.00") + " faz=" + root.Mac.faz + " " + hd.Cakisma()); yield return Cek("08a_skor_bandi");
+                // Çizgi kararı yazısı bantla aynı anda (2026-12-18, yasin: "Yazıyı bandın altına indir"): bant ortadayken Aut etiketi.
+                var hs = FindFirstObjectByType<His>();
+                if (hs != null && hd.BantT >= 0f && hd.BantT < Hud.BANT_KAL - .25f) { hs.CizgiEtiketDene(23); yield return Bekle(.15f); rap.AppendLine("skor_bandi_etiket t=" + hd.BantT.ToString("0.00") + " " + hd.Cakisma()); yield return Cek("08c_skor_bandi_etiket"); }
+                else rap.AppendLine("skor_bandi_etiket atlandı bant_t " + hd.BantT.ToString("0.00"));
                 yield return Kadar(() => hd.BantT >= .9f || hd.BantT < 0f, 10); yield return Cek("08b_skor_bandi_kayis");
             }
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 1, 240); yield return Bekle(.5f); yield return Cek("08_rakip_servis");
@@ -271,6 +275,45 @@ namespace TennisSmash.Game
                 }
                 degTut = false; yield return Kadar(() => root.Mac.faz != Faz.Ara, 10);
                 Kamera.AciAyarla(a1); yield return Bekle(.4f);
+            }
+            // Önemli sayı (2026-12-17, yasin: "Break, set ve maç sayısında kısa ağır çekim ve yazı"): iki kamera açısı × üç ekran
+            // (390x845, SE 375x667, Pro Max 430x932). Servis hazırken skor karşılayanın break puanına getirilir (Skor.SayiVer; oyun
+            // bitmez), sayı bot ve rakiple oynanır; break alınınca ağır çekim + bant başlığı karesi çekilir ve HUD çakışması ölçülür.
+            // Kurtarılırsa (15-40, 30-40) yeniden denenir. Bir oyun bitince yeni maç (kariyer mini seti 2 oyunda biter): break set ya da maç puanına dönüşmesin.
+            if (hd != null)
+            {
+                int a0k = Kamera.Aci; string[] aAd = { "genis", "yayin" }; int[] gen = { 390, 375, 430 }, boy = { 845, 667, 932 }; string[] bAd = { "", "_se", "_promax" };
+                root.ZeminSec(1); yield return Bekle(.8f);
+                for (int i = 0; i < Kadraj.ACILAR.Length && i < aAd.Length; i++)
+                    for (int b = 0; b < 3; b++)
+                    {
+                        Kamera.AciAyarla(i); Screen.SetResolution(gen[b], boy[b], false); yield return Bekle(1f);
+                        string ad = "17_kritik_" + aAd[i] + bAd[b]; bool oldu = false, onceCekildi = false;
+                        for (int deneme = 0; deneme < 6 && !oldu; deneme++)
+                        {
+                            yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.ServisHazir, 40);
+                            var sk = root.Mac.skor;
+                            if (sk.MacBitti || sk.SetOyunu(0) + sk.SetOyunu(1) >= 1) { root.ZeminSec(1); yield return Bekle(.8f); yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.ServisHazir, 40); sk = root.Mac.skor; }
+                            int rc = 1 - sk.ServisciTaraf;
+                            for (int k = 0; k < 3 && !sk.TieBreakMi && (sk.OyunNoktaMaske & (1 << rc)) == 0; k++) sk.SayiVer(rc);
+                            if (!onceCekildi) { onceCekildi = true; yield return Bekle(.4f); rap.AppendLine("kritik_once " + ad + ": " + hd.Cakisma()); yield return KamCek(ad + "_once"); }
+                            int sayi0 = sayi;
+                            yield return Kadar(() => sayi > sayi0, 90);
+                            if (!root.Mac.SonKritikAlindi) { rap.AppendLine("kritik " + ad + " deneme " + deneme + ": kurtarıldı (" + root.Mac.SonKritik + ")"); continue; }
+                            yield return Kadar(() => root.Mac.zamanK <= Match.AGIR_TABAN + .05f || root.Mac.AgirKalan <= 0f, 3);
+                            oldu = true;
+                            rap.AppendLine("kritik " + ad + ": " + root.Mac.SonKritik + " zamanK " + root.Mac.zamanK.ToString("0.00") + " bant_t " + hd.BantT.ToString("0.00") + " baslik " + hd.BantKritik + " " + hd.Cakisma());
+                            yield return KamCek(ad);
+                            var hs2 = FindFirstObjectByType<His>();   // çizgi yazısı bantla aynı anda (2026-12-18): bandın altında olmalı
+                            if (hs2 != null && hd.BantT >= 0f && hd.BantT < Hud.BANT_KAL) { hs2.CizgiEtiketDene(23); yield return Bekle(.15f); rap.AppendLine("kritik_etiket " + ad + ": bant_t " + hd.BantT.ToString("0.00") + " " + hd.Cakisma()); yield return KamCek(ad + "_etiket"); }
+                            else rap.AppendLine("kritik_etiket " + ad + ": atlandı bant_t " + hd.BantT.ToString("0.00"));
+                            yield return Kadar(() => hd.BantT > Hud.BANT_KAL + .2f || hd.BantT < 0f, 3); rap.AppendLine("kritik_sonra " + ad + ": bant_t " + hd.BantT.ToString("0.00") + " zamanK " + root.Mac.zamanK.ToString("0.00") + " " + hd.Cakisma());
+                            if (b == 0) yield return KamCek(ad + "_sonra");
+                        }
+                        if (!oldu) rap.AppendLine("kritik " + ad + ": alınmadı (6 deneme)");
+                        File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());   // ara kayıt: tur süre sınırına takılsa da ölçüm kalır
+                    }
+                Kamera.AciAyarla(a0k); Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
             }
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
