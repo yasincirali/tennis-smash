@@ -332,7 +332,8 @@ namespace TennisSmash.Game
                 if (root.Mac.uzunRalliKazanilan[0] == k0) continue;   // rakip kazandı: bir sonraki ralli
                 // Çizgi kararı yazısı (2026-12-18, "Yazıyı bandın altına indir"): yakın aut sayısında bantla aynı anda açılır; tur gerçek
                 // yazıyı bant girerken gösterir ve bandın tam açık karesinde etiket kutusunu banda ve göstergelere karşı ölçer.
-                yield return Kadar(() => root.HudG.BantT >= .05f || root.HudG.BantT < 0f, 3);
+                yield return Kadar(() => root.HudG.BantT >= .05f, 3);
+                if (root.HudG.BantT < 0f) { rap.AppendLine("uzun_bant " + kare + ": bant açılmadı (maç sayısıydı), sonraki ralli"); continue; }   // r121: 390'da sayı maçı bitirdi, bant yok
                 root.HisG.CizgiEtiketDene(23);
                 yield return Kadar(() => root.HudG.BantT >= .45f || root.HudG.BantT < 0f, 3);
                 var eA = root.HisG.EtiketAlan; float bAlt = root.HudG.BantAlan.yMax, eUst = eA.height > 0f ? eA.yMin : float.NaN;
