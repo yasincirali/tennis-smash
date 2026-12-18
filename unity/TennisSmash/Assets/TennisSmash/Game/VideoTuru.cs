@@ -24,7 +24,7 @@ namespace TennisSmash.Game
         string dir, sahne; bool yaz; int sahneKare; StreamWriter olay, ses; Texture2D tex;
         readonly HashSet<string> wavYazildi = new HashSet<string>(); readonly StringBuilder rap = new StringBuilder();
         GameRoot root; System.Random rng = new System.Random(11);
-        bool servisBekle; int sira, sonVurusKare = -99;
+        bool servisBekle, uzunMod; int sira, sonVurusKare = -99;
         // Sahne başına bot vuruş planı: kurgu K03'te topspin, slice, drop'u art arda ister; sert ve lob arada çeşit verir.
         static readonly Vurus[] DIZI = { Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Topspin, Vurus.Kisa, Vurus.Topspin, Vurus.Sert, Vurus.Lob, Vurus.Slice, Vurus.Topspin };
         Vurus[] dizi = DIZI;
@@ -70,7 +70,7 @@ namespace TennisSmash.Game
                 float k = M.BenKalan;
                 if (float.IsNaN(k) || k <= .02f)
                 {
-                    Vurus v = M.GucHazir ? Vurus.Sert : dizi[sira++ % dizi.Length];
+                    Vurus v = M.GucHazir && !uzunMod ? Vurus.Sert : dizi[sira++ % dizi.Length];   // uzun rallide güvenli topspin, sayı erken bitmesin
                     M.SwipeShot(Kaydir(v)); sonVurusKare = Time.frameCount;
                 }
             }
@@ -138,7 +138,13 @@ namespace TennisSmash.Game
                 yield return Cek(zAd[z] + "_mac", z == 0 ? 45f : 20f);
             }
 
-            // K11 maç sonu: toprakta yeni maç; benim maç sayım gelince kayıt başlar, sayı kaybedilirse sahne silinip yeniden beklenir.
+            // Uzun ralli (#48): ralli 11 vuruşu geçince yakın kamera, tribün uğultusu ve +5 top. Kayıt ralli 6'da başlar, sayı bitince
+            // 2,5 sn sürer; ralli 11'e varmadan biterse sahne silinip bir sonraki ralli beklenir.
+            root.ZeminSec(0); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
+            yield return UzunRalli();
+
+            // K11 maç sonu: toprakta yeni maç; benim maç sayım gelince kayıt başlar (maç sayısında ağır çekim #49 bu sahneye girer),
+            // sayı kaybedilirse sahne silinip yeniden beklenir.
             root.ZeminSec(0); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
             yield return MacSonu();
 
@@ -146,6 +152,29 @@ namespace TennisSmash.Game
             rap.AppendLine("unscaled_dt " + Time.unscaledDeltaTime.ToString("0.0000") + " (0,0333 olmalı: GameRoot maçı bununla yürütür)");
             ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             Application.Quit(0);
+        }
+
+        IEnumerator UzunRalli()
+        {
+            uzunMod = true; dizi = new[] { Vurus.Topspin }; sira = 0;
+            float sinir = Time.time + 420f; int deneme = 0; bool tamam = false;
+            Boyut(KUCUK_W, KUCUK_H);
+            while (Time.time < sinir && !tamam)
+            {
+                var M = root.Mac; if (M == null) { yield return null; continue; }
+                if (M.faz == Faz.Bitti) { root.ZeminSec(0); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir(); continue; }
+                if (!yaz && M.faz == Faz.Ralli && M.ralli >= 6) { deneme++; Boyut(W, H); yield return null; Basla("k_uzun_ralli"); }
+                if (yaz && M.faz != Faz.Ralli)
+                {
+                    bool uzun = M.ralli >= Match.UZUN_RALLI; yield return Gec(2.5f);
+                    if (uzun) { Bitir(); tamam = true; } else { Durdur(true); Boyut(KUCUK_W, KUCUK_H); }
+                    continue;
+                }
+                yield return null;
+            }
+            if (yaz) Bitir();
+            rap.AppendLine("uzun_ralli: deneme " + deneme + (tamam ? " tamam" : " bulunamadı"));
+            uzunMod = false; dizi = DIZI; sira = 0; Boyut(W, H);
         }
 
         IEnumerator MacSonu()
