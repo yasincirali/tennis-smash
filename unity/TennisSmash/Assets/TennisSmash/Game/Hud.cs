@@ -552,7 +552,7 @@ namespace TennisSmash.Game
             // yoksa rakip "birden hatasız" olur ve kural gizli kalır. Sabit dizge, eşik geçişinde bir kez.
             int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
             if (duyuru != null) { NedenBoy(true); neden.text = Dil.T(duyuru); nedenT = DUYURU_SURE; duyuru = null; }
-            float dt = Time.unscaledDeltaTime;
+            float dt = Saat.Dt;
             BantIlerle(dt, bitti || M.Antrenman);
             DegisimIlerle(M, dt);
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti && !degAcik ? DisplayStyle.Flex : DisplayStyle.None; }

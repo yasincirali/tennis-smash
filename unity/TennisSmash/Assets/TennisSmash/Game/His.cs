@@ -338,8 +338,11 @@ namespace TennisSmash.Game
         public void CizgiEtiketDene(int cm) { EtiketYaz("Aut", CIZGI_CM[Mathf.Clamp(cm, 1, CIZGI_CM.Length - 1)], CIZGI_RENK); }
 
         public void Tik() { if (cTik != null) Cal(cTik, .22f, 1f); titresim.Titret(Tit.Hafif); }
+        // Tanıtım videosu (VideoTuru, yalnız -tsvideo): çalınan her klibi kayda bildirir; normal oyunda null, hiçbir şey yapmaz.
+        internal static System.Action<AudioClip, float, float> SesKaydi;
         void Cal(AudioClip c, float vol, float pitch)
         {
+            if (SesKaydi != null) SesKaydi(c, vol, pitch);
             var s = kaynak[kaynakSira]; kaynakSira = (kaynakSira + 1) % KAYNAK_N;
             s.pitch = pitch; s.volume = vol; s.clip = c; s.Play();
         }
@@ -408,7 +411,7 @@ namespace TennisSmash.Game
 
         void Update()
         {
-            float dt = Time.unscaledDeltaTime;
+            float dt = Saat.Dt;
             Sarsinti = Mathf.Max(0f, Sarsinti - dt * .6f);
             UgultuIlerle(dt);
             Quaternion yuz = cam != null ? Quaternion.LookRotation(cam.transform.forward, cam.transform.up) * Quaternion.Euler(-90, 0, 0) : Quaternion.identity;

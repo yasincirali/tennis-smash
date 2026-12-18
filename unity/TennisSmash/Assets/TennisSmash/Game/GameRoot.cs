@@ -260,7 +260,7 @@ namespace TennisSmash.Game
         void Update()
         {
             if (Kayit.YazmaZamani && !MacSuruyor) Kayit.DiskeYaz();   // ertelenmiş kayıt, rallide değil
-            float dt = Time.unscaledDeltaTime;
+            float dt = Saat.Dt;
             Kadrajla();
             girdi.Oku();
             bool perde = AcilisAcik;   // perde açıkken dokunuş yalnız perdeyi kapatır, maç saati durur

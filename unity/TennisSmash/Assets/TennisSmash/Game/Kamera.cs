@@ -164,7 +164,7 @@ namespace TennisSmash.Game
         public float FovDarbe { get { return darbe + yumusak; } }
         public Vurus SonDarbeTur { get; private set; }
         public int SonDarbeTaraf { get; private set; }
-        public float SonDarbeT { get; private set; } = -9f;   // Time.unscaledTime
+        public float SonDarbeT { get; private set; } = -9f;   // Saat.T
 
         public static Kamera Kur(Camera c) { var k = c.gameObject.AddComponent<Kamera>(); k.cam = c; return k; }
 
@@ -244,7 +244,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
-                if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Time.unscaledTime; }
+                if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Saat.T; }
             }
         }
 
@@ -261,7 +261,7 @@ namespace TennisSmash.Game
                         // Tepe = genlik: kritik sönümlü yay durgundan v0 ile itilirse tepesi v0/(ω·e)'de, 1/ω anında.
                         // 2026-12-14 (sakin yayın kamerası): yalnız benim smaçım kamerayı oynatır (kısa top / slice oturması da kapalı).
                         if (ben && e.vurus == Vurus.Smac) { darbeV += DARBE_FOV * k * SMAC_K * W_DARBE * 2.71828f; sars = Mathf.Max(sars, SARS_SMAC); }
-                        SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Time.unscaledTime;
+                        SonDarbeTur = e.vurus; SonDarbeTaraf = e.taraf; SonDarbeT = Saat.T;
                         break;
                     }
                     case Ev.Ace: aBuyuk = true; break;
@@ -325,7 +325,7 @@ namespace TennisSmash.Game
             float eg = taban.egim * Mathf.Deg2Rad, sn = Mathf.Sin(eg), cs = Mathf.Cos(eg);
             float fov = taban.fov + tFov - zFov - Mathf.Clamp(darbe + yumusak, 0f, KUTU_FOV * olcek);
             float sx = 0f, sy = 0f;
-            if (sr > 0f) { float t = Time.unscaledTime; sx = Mathf.Sin(t * 53f) * sr; sy = Mathf.Sin(t * 41f + 1.3f) * sr; }   // rastgele değil sinüs (ayırma yok)
+            if (sr > 0f) { float t = Saat.T; sx = Mathf.Sin(t * 53f) * sr; sy = Mathf.Sin(t * 41f + 1.3f) * sr; }   // rastgele değil sinüs (ayırma yok)
             var cp = new Vector3(yan + tYan + sx, taban.y - ileri * sn - alcal + sy, taban.z + ileri * cs);
             var rot = Quaternion.Euler(taban.egim, 0f, 0f);
             if (aK > 1e-4f)

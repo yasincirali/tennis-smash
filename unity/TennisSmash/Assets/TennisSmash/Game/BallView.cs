@@ -149,7 +149,7 @@ namespace TennisSmash.Game
             // göz topta; temas anında topta yalnız bir işaret kalır.
             bool goster = M.faz == Faz.Ralli && M.gelenTaraf == 0 && M.gelen.gecerli && !zhGoster;
             isaretR.enabled = goster;
-            if (goster) { isaret.localPosition = Kit.W(M.gelen.ix, M.gelen.iy, .008f); float n = 1f + .08f * Mathf.Sin(Time.unscaledTime * 9f); isaret.localScale = new Vector3(.55f * n, 1, .55f * n); }
+            if (goster) { isaret.localPosition = Kit.W(M.gelen.ix, M.gelen.iy, .008f); float n = 1f + .08f * Mathf.Sin(Saat.T * 9f); isaret.localScale = new Vector3(.55f * n, 1, .55f * n); }
         }
     }
 }

@@ -1,0 +1,114 @@
+name: Unity — tanıtım videosu çekimi
+
+# Tanıtım videosu (2026-12-18, yasin: "kendi videoyu kendisinin almasını sağlayabilir miyiz?"): unity-ekran.yml'in aynısı,
+# oyuncu `-tsvideo` ile koşar (Game/VideoTuru.cs): bot maç ve antrenman oynar, K01–K14 anlarını 1080×1920, 30 kare/sn
+# kaydeder; oyun sesleri klip + zaman çizelgesi olarak yazılır. Sahne başına MP4 + ses + olay listesi `video-sonuc` dalına
+# run numarasıyla gider. Bu görüntüler Linux yazılım GL render'ıdır, iPhone kaydı değildir: App Store önizlemesinde KULLANILMAZ.
+# Mağazaya, TestFlight'a, main'e dokunmaz. Tetik: yalnız `video/**` dallarına push ya da elle.
+
+on:
+  push:
+    branches: ['video/**']
+    paths: ['unity/**', '.github/workflows/unity-video.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: unity-video-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        boyut: ['1080x1920', '886x1920']   # sosyal + fragman / App Store boyutu
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      # restore/save ayrı: sonraki adım kırılsa da (ilk derleme uzun) önbellek kaydedilsin.
+      - name: Unity Library önbelleği (geri yükle)
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+          restore-keys: |
+            unity-library-linux-v1-
+
+      - name: Unity Linux oyuncusu
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.Linux
+          buildName: TennisSmash
+          versioning: None
+
+      - name: Unity Library önbelleği (kaydet)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+
+      - name: xvfb altında video çekimi
+        run: |
+          sudo apt-get update -qq || (sleep 10 && sudo apt-get update -qq)
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg > /dev/null
+          sudo apt-get install -y -qq libglu1-mesa > /dev/null 2>&1 || sudo apt-get install -y -qq libglu1 > /dev/null 2>&1 || echo "GLU paketi yok, onsuz devam"
+          EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
+          sudo chmod -R a+rwX build
+          K="$RUNNER_TEMP/kare"; mkdir -p "$K"; BOYUT="${{ matrix.boyut }}"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          # Kare saati oyun saatine kilitli (Time.captureFramerate): yazılım GL yavaş olsa da video gerçek hızda akar.
+          timeout 6000 xvfb-run -a -s "-screen 0 ${{ matrix.boyut }}x24" "$EXE" -screen-width ${BOYUT%x*} -screen-height ${BOYUT#*x} -screen-fullscreen 0 \
+            -force-glcore -logFile "$K/player.log" -tsvideo "$K" -tsboyut "$BOYUT" || echo "oyuncu çıkış kodu $?"
+          ls -la "$K"; cat "$K/rapor.txt" || true
+          grep -E "VideoTuru|Exception|Error" "$K/player.log" | grep -v ALSA | tail -60 || true
+
+      - name: Kareleri MP4 yap
+        if: always()
+        run: |
+          K="$RUNNER_TEMP/kare"; O="$RUNNER_TEMP/video"; mkdir -p "$O"
+          for d in "$K"/k*/; do
+            n=$(basename "$d"); ls "$d"/*.jpg > /dev/null 2>&1 || continue
+            ffmpeg -loglevel error -y -framerate 30 -i "$d/%05d.jpg" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "$O/$n.mp4"
+            cp "$d/olay.csv" "$O/${n}_olay.csv" || true
+          done
+          cp -r "$K/ses" "$O/" || true; cp "$K"/ses.csv "$K"/rapor.txt "$K"/player.log "$O/" || true
+          ls -la "$O"; du -sh "$O"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unity-video-${{ matrix.boyut }}
+          path: ${{ runner.temp }}/video
+          retention-days: 5
+
+      # Sonuçlar ayrı dala (bulut oturumu artifact indiremiyor, dalı çekebiliyor): video-sonuc/r<run>/
+      - name: video-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "tennis-video"; git config user.email "video@users.noreply.github.com"
+          W="$RUNNER_TEMP/sonuc"
+          if git fetch origin video-sonuc; then git worktree add -B video-sonuc "$W" origin/video-sonuc
+          else git worktree add --detach "$W" && (cd "$W" && git checkout --orphan video-sonuc && git rm -rfq . ); fi   # ilk koşu: boş dal
+          D="r${{ github.run_number }}/${{ matrix.boyut }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/video/." "$W/$D/" || true
+          find "$W/$D" -size +95M -print -delete   # GitHub dosya sınırı; büyük sahne yalnız artifact'ta kalır
+          echo "${{ github.sha }}" > "$W/$D/sha.txt"
+          cd "$W" && git add "$D" && git commit -qm "video $D (${{ github.sha }})"
+          for i in 1 2 3 4 5; do git push -q origin video-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin video-sonuc || true; done

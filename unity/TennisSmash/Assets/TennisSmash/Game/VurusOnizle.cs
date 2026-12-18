@@ -29,7 +29,7 @@ namespace TennisSmash.Game
         // vuruşta ekranın üstündeki tür etiketini yazmaz (yalnız Erken / Geç, neden, Mükemmel gibi notlu etiket kalır).
         // Dokunma vuruşunda ad hiç görünmez, o zaman üst etiket yazılır.
         float adSonT = -9f; Vurus adTur = (Vurus)(-1); public const float AD_PENCERE = .6f;
-        public bool AdGosterdi(Vurus v) { return adTur == v && Time.unscaledTime - adSonT < AD_PENCERE; }
+        public bool AdGosterdi(Vurus v) { return adTur == v && Saat.T - adSonT < AD_PENCERE; }
 
         public static VurusOnizle Build(Transform parent)
         {
@@ -77,7 +77,7 @@ namespace TennisSmash.Game
             float x = 0f, y = 0f; Vurus v = Vurus.Guvenli;   // kısa devre (&&) out atamasını atlayabilir
             if (g.Birakti)
             {
-                kilit = true; sonT = Time.unscaledTime; canliHedef = false;
+                kilit = true; sonT = Saat.T; canliHedef = false;
                 float k = 0f; turVar = !g.Son.tap && M.Onizle(g.Son, out v, out x, out y, out k); if (turVar) { tur = v; kav = k; fal = FalsoOf(v, g.Son); }
             }
             else if (g.CanliVar)
@@ -94,7 +94,7 @@ namespace TennisSmash.Game
         public void Ciz(Match M, Girdi g)
         {
             if (!kuruldu) { Kur(); if (!kuruldu) return; }
-            float now = Time.unscaledTime;
+            float now = Saat.T;
             // İz: kilitlenene kadar tam; kilitten (vuruş) sonra IZ_SON'da söner.
             float a = !aktif ? 0f : !kilit ? (g.Basili ? 1f : 0f) : Mathf.Clamp01(1f - (now - sonT) / IZ_SON);
             float boy = Hud.Pt(sinif > 0 ? 11f : sinif < 0 ? 6f : 8f);
