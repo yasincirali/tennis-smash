@@ -216,7 +216,10 @@ namespace TennisSmash.Game
 
         // Baskı rozeti (2026-12-13): skor tablosunun altında o puanın anlamı: Break / Set / Maç puanı (kimin), Altın puan,
         // Beraberlik, Tie-break. Oyuncu kritik puanı skoru çözmeden görür. Bayraklar Skor.*NoktaMaske'den (Core), Hud hesaplamaz;
-        // dizgeler rakip değişince bir kez kurulur. Renk tek işaret değil: kimin puanı yazıyla da söylenir.
+        // dizgeler rakip değişince bir kez kurulur.
+        // Hapta ad yok (2026-12-18, yasin: "Önerimle gönder" — öneri: rakibin adını kaldır): ekran turu r128'de "Break puanı · Topçu"
+        // sağ sütunda tablonun puan rakamlarına biniyordu (TR 390'da 17, SE'de 32 px; EN 26/41 px). Hap yalnız puanın türünü yazar,
+        // kimin puanı olduğunu renk söyler (sarı sen, kırmızı rakip); adlı biçim (baskiAd) yalnız ortadaki skor bandında kalır.
         static readonly string[] BASKI_TUR = { "", "Beraberlik", "Tie-break", "Altın puan", "Break puanı", "Set puanı", "Maç puanı" };
         string[] baskiAd;
         void BaskiDizgeleri()
@@ -505,7 +508,7 @@ namespace TennisSmash.Game
             {
                 cBaski = bk; if (baskiAd == null) BaskiDizgeleri();
                 baskiYazi.style.display = bk > 0 ? DisplayStyle.Flex : DisplayStyle.None;
-                if (bk > 0) { baskiYazi.text = baskiAd[bk]; int kim = bk % 3; baskiYazi.style.color = kim == 1 ? Kit.Hex("#d9f03a") : kim == 2 ? Kit.Hex("#ff9a8a") : Color.white; }
+                if (bk > 0) { baskiYazi.text = Dil.T(BASKI_TUR[bk / 3]); int kim = bk % 3; baskiYazi.style.color = kim == 1 ? Kit.Hex("#d9f03a") : kim == 2 ? Kit.Hex("#ff9a8a") : Color.white; }
             }
             int gc = M.GucHazir ? 100 : (int)(M.guc01 * 50f);
             if (gc != cGuc)
