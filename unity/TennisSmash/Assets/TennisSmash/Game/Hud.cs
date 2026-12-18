@@ -322,6 +322,7 @@ namespace TennisSmash.Game
             if (e == null || e.worldBound.width < 1f || e.worldBound.height < 1f) return false;
             for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.opacity < .05f || p.resolvedStyle.visibility == Visibility.Hidden) return false;
             return true;
+        }
         public Rect BantAlan { get { return bant != null ? bant.worldBound : Rect.zero; } }   // ekran turu ölçer
         // Ekran turu (2026-12-17, "üst üste binen gösterge olmasın"): açık bant çizili göstergelerden hangisiyle kesişiyor (boş = yok).
         public string BantCakisma()
