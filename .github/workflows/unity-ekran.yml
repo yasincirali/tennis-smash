@@ -76,6 +76,11 @@ jobs:
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -tsekran "$RUNNER_TEMP/ekran" || echo "oyuncu çıkış kodu $?"
           ls -la "$RUNNER_TEMP/ekran"
           grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/player.log" | grep -v ALSA | tail -60 || true
+          # 2026-12-18 (İngilizce): aynı tur İngilizce bir kez daha (ekran/en/). -tsdil kayda yazmaz; rapor.txt eksik çevirileri sayar.
+          mkdir -p "$RUNNER_TEMP/ekran/en"
+          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/en/player.log" -tsekran "$RUNNER_TEMP/ekran/en" -tsdil en || echo "oyuncu (en) çıkış kodu $?"
+          grep -E "^dil |eksik" "$RUNNER_TEMP/ekran/en/rapor.txt" || true
 
       - uses: actions/upload-artifact@v4
         if: always()

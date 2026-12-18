@@ -238,7 +238,7 @@ namespace TennisSmash.Core
                 p = hedef ? 3 : 1; if (hedef && AntMod == AntKip.Drill) ant.hedef++;
                 if (antMuk) p++;
                 if (!dogru) p = 0;
-                neden = !dogru ? VurusTablo.Ad(antVurus) + " çıktı" : AntMod == AntKip.Drill ? (hedef ? "Hedef! +" + p : "İçeride +" + p) : "İçeride";
+                neden = !dogru ? Dil.F("{0} çıktı", Dil.T(VurusTablo.Ad(antVurus))) : AntMod == AntKip.Drill ? (hedef ? Dil.F("Hedef! +{0}", p) : Dil.F("İçeride +{0}", p)) : "İçeride";   // 2026-12-18 dil: birleşik metin burada çevrilir, tek sözcükler HUD'da
             }
             ant.sonIceri = iceri; ant.sonPuan = AntMod == AntKip.Drill ? p : 0; ant.sonucNo++;
             sonNeden = neden; faz = Faz.Ara; araT = ANT_ARA; gelenTaraf = -1; me.prepT = op.prepT = float.NaN; servisHata = 0;
@@ -249,7 +249,7 @@ namespace TennisSmash.Core
             {
                 ant.sonSetPuan = ant.setPuan; if (ant.setPuan > ant.enIyiSet) ant.enIyiSet = ant.setPuan;
                 ant.setNo++; ant.setTop = 0; ant.setPuan = 0; araT = ANT_SET_ARA; hedefVar = false;
-                sonNeden = "Set bitti: " + ant.sonSetPuan + " puan";
+                sonNeden = Dil.F("Set bitti: {0} puan", ant.sonSetPuan);
             }
         }
     }

@@ -111,7 +111,7 @@ namespace TennisSmash.Game
             // Tür adı: parmağın üstünde, izle birlikte söner.
             int ks = turVar ? VurusTablo.KavisSinif(tur, kav) : 0;   // 2026-12-17 hız kavisi: "Ağır topspin" / "Drive" parmak hızıyla canlı değişir
             int fs = fal > 0f ? 1 : fal < 0f ? -1 : 0;   // falso (2026-12-17): yaylı kaydırmada ad "Falsolu ..." olur
-            if (turVar && (tur != cTur || ks != cKav || fs != cFal)) { cTur = tur; cKav = ks; cFal = fs; ad.text = VurusTablo.Ad(tur, kav, fal); ad.style.borderBottomColor = RENK[(int)tur]; }
+            if (turVar && (tur != cTur || ks != cKav || fs != cFal)) { cTur = tur; cKav = ks; cFal = fs; ad.text = Dil.T(VurusTablo.Ad(tur, kav, fal)); ad.style.borderBottomColor = RENK[(int)tur]; }
             if (a > 0f && turVar && yolN > 0)
             {
                 var uc = yol[yolN - 1]; ad.style.display = DisplayStyle.Flex; ad.style.opacity = a; adSonT = now; adTur = tur;

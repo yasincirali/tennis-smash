@@ -32,7 +32,7 @@ namespace TennisSmash.Game
         int sevincNo;
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
-        string Siradaki() { menu.rakip = match.stil.ad; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return match.stil.ad + " · " + match.zemin.ad + " kort"; }
+        string Siradaki() { menu.rakip = match.stil.ad; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return Dil.F("{0} · {1} kort", Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
         void Oyna()
         {   // Yetenek menüde değişmiş olabilir: maç aynı kort ve rakiple, güncel kademelerle yeniden kurulur (kort yeniden kurulmaz).
             antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
@@ -47,8 +47,8 @@ namespace TennisSmash.Game
         {
             if (!MacSuruyor) return;
             menu.duraklatAnt = match.Antrenman;
-            if (match.Antrenman) menu.duraklatSkor = AntKayit.Baslik(antAyar) + " · " + match.zemin.ad + " kort";
-            else { var sk = match.skor; bool tb = sk.TieBreakMi; menu.duraklatSkor = "Sen " + (tb ? sk.TieBreakPuan(0) : sk.SetOyunu(0)) + " – " + (tb ? sk.TieBreakPuan(1) : sk.SetOyunu(1)) + " " + match.stil.ad + " · " + match.zemin.ad + " kort"; }
+            if (match.Antrenman) menu.duraklatSkor = Dil.F("{0} · {1} kort", AntKayit.Baslik(antAyar), Dil.Zemin(match.zemin.ad));
+            else { var sk = match.skor; bool tb = sk.TieBreakMi; menu.duraklatSkor = Dil.F("Sen {0} – {1} {2} · {3} kort", tb ? sk.TieBreakPuan(0) : sk.SetOyunu(0), tb ? sk.TieBreakPuan(1) : sk.SetOyunu(1), Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
             menu.Ac(Menu.Ekran.Duraklat); his.Tik();
         }
         void Surdur() { menu.Kapat(); }
@@ -66,6 +66,7 @@ namespace TennisSmash.Game
 
         void Awake()
         {
+            DilSecim.Kur();   // 2026-12-18: dil ilk metinden önce (telefonun dili ya da Ayarlar'daki seçim)
             // 120 Hz (2026-12-13, fikir turu 6. madde: dokunuş gecikmesi yarıya iner). iOS hedefi cihazın en yükseğine kırpar: 60 Hz
             // ekranda 60, ProMotion'da 120. iPhone'da 120'ye izin için Info.plist'e CADisableMinimumFrameDurationOnPhone gerekir
             // (CiBuild.PlistSifreleme + Fastfile yazar). Core sabit 1/240 adımla ilerlediği için fizik kare hızından bağımsızdır.
@@ -113,7 +114,7 @@ namespace TennisSmash.Game
         // 2026-12-13: kort ve rakip Kariyer'den (Core/Kariyer.cs: turnuva kortu, tur rakibi). İlk maç açılış görseli için hep toprak
         // ve Duvar; perde kalkınca kayıtlı kariyerin maçı kurulur (KariyerUygula). Ekran turu ZeminSec ile kortu kendisi seçer.
         Style stil = Style.Rakipler[0];
-        string SonrakiIpucu() { return Kayit.K.Simdi.ad + " · " + Kariyer.TUR_AD[Kayit.K.tur] + "\nOynamak için dokun"; }
+        string SonrakiIpucu() { return Dil.F("{0} · {1}\nOynamak için dokun", Dil.T(Kayit.K.Simdi.ad), Dil.T(Kariyer.TUR_AD[Kayit.K.tur])); }
         void KariyerUygula(bool kortHep = false)
         {
             int z = Kayit.K.Simdi.zemin; bool kortDegisti = z != zeminSira; zeminSira = z; stil = Kayit.K.SimdiRakip;
@@ -159,7 +160,7 @@ namespace TennisSmash.Game
         {
             if (antAyar == null || match.AntMod != AntKip.Drill || match.ant.setNo == antSet) return;
             antSet = match.ant.setNo;
-            if (AntKayit.Kaydet(antAyar.karisik, antAyar.tip, match.ant.sonSetPuan)) { hud.antRekor = match.ant.sonSetPuan; hud.Duyuru("Yeni rekor: " + match.ant.sonSetPuan + " puan"); his.titresim.Titret(Tit.Basari); }
+            if (AntKayit.Kaydet(antAyar.karisik, antAyar.tip, match.ant.sonSetPuan)) { hud.antRekor = match.ant.sonSetPuan; hud.Duyuru(Dil.F("Yeni rekor: {0} puan", match.ant.sonSetPuan)); his.titresim.Titret(Tit.Basari); }
         }
 
         // Kort ve çevresi yalnız maç değişirken yeniden kurulur (maç sonu ekranının arkasında; rallide iş yok).
