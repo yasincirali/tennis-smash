@@ -150,7 +150,7 @@ namespace TennisSmash.Game
                             Cal(cMukemmel, .6f, 1f); titresim.Titret(Tit.Basari); HalkaGuclendir(p, MUK_HALKA, 1.1f, .35f); Sars(.05f); Flas(FLAS_MUKEMMEL);
                             muSeri = Mathf.Min(muSeri + 1, MUK_SERI.Length - 1);
                             // Mükemmel servis: radar yazısı (tür + hız) kalır, altına yalnız "Mükemmel" gelir.
-                            if (e.vurus == Core.Vurus.Servis) EtiketNot(MUK_SERI[muSeri], MUK_RENK); else Etiket(e.vurus, true, null, e.kavis, e.falso);
+                            if (e.vurus == Core.Vurus.Servis) { DilKontrol(); EtiketNot(MUK_SERI[muSeri], MUK_RENK); } else Etiket(e.vurus, true, null, e.kavis, e.falso);
                         }
                         else HalkaGuclendir(p, MUK_HALKA, .8f, .3f);   // rakibin kusursuz teması: yalnız halka (ses/titreşim benim anlarıma)
                         break;
@@ -225,7 +225,7 @@ namespace TennisSmash.Game
             if (!float.IsNaN(e.cizgi) && e.cizgi > -CIZGI_YAKIN && e.cizgi < CIZGI_ICERI)
             {
                 int cm = Mathf.Clamp(Mathf.RoundToInt(Mathf.Abs(e.cizgi) * 100f), 1, CIZGI_CM.Length - 1);
-                if (e.cizgi < 0f) EtiketYaz("Aut", CIZGI_CM[cm], CIZGI_RENK); else EtiketYaz("Çizgide", "İçeride", MUK_RENK);
+                DilKontrol(); if (e.cizgi < 0f) EtiketYaz("Aut", CIZGI_CM[cm], CIZGI_RENK); else EtiketYaz("Çizgide", "İçeride", MUK_RENK);
             }
         }
 
@@ -258,7 +258,7 @@ namespace TennisSmash.Game
         void ServisRadar(GameEvent e, bool ben)
         {
             int k = Mathf.Clamp(e.servisK, 0, 2), kmh = Mathf.Clamp(Mathf.RoundToInt(e.hiz * 3.6f), 0, RADAR_MAX);
-            var s = radar[k, kmh]; if (s == null) { s = SERVIS_AD[k] + " · " + kmh + " km/sa"; radar[k, kmh] = s; }
+            DilKontrol(); var s = radar[k, kmh]; if (s == null) { s = Dil.F("{0} · {1} km/sa", Dil.T(SERVIS_AD[k]), kmh); radar[k, kmh] = s; }
             EtiketYaz(s, ben ? null : "Rakip", NOT_RENK);
         }
 
@@ -267,17 +267,24 @@ namespace TennisSmash.Game
         // Tür etiketi (yalnız benim vuruşum, güvenli hariç). Metinler sabit dizgeler (VurusTablo.Ad): ayırma yok.
         static readonly Color MUK_RENK = new Color(1f, .847f, .29f), NOT_RENK = new Color(.96f, .945f, .906f), CIZGI_RENK = new Color(1f, .55f, .48f);
         public const float CIZGI_YAKIN = .30f, CIZGI_ICERI = .04f; const int RADAR_MAX = 260;
-        static readonly string[] CIZGI_CM = CizgiDizge(), MUK_SERI = SeriDizge(), SERVIS_AD = { "Düz servis", "Kick servis", "Slice servis" };
-        static string[] CizgiDizge() { var a = new string[31]; for (int i = 1; i < a.Length; i++) a[i] = i + " cm dışarıda"; return a; }
+        static string[] CIZGI_CM = CizgiDizge(), MUK_SERI = SeriDizge(); static readonly string[] SERVIS_AD = { "Düz servis", "Kick servis", "Slice servis" };
+        static string[] CizgiDizge() { var a = new string[31]; for (int i = 1; i < a.Length; i++) a[i] = Dil.F("{0} cm dışarıda", i); return a; }
         // Mükemmel serisi (2026-12-13): üst üste mükemmel vuruşlar "Mükemmel ×3" olur; oyuncu tutarlılığını sayıyla görür.
-        static string[] SeriDizge() { var a = new string[21]; a[0] = a[1] = "Mükemmel"; for (int i = 2; i < a.Length; i++) a[i] = "Mükemmel ×" + i; return a; }
+        static string[] SeriDizge() { var a = new string[21]; a[0] = a[1] = Dil.T("Mükemmel"); for (int i = 2; i < a.Length; i++) a[i] = Dil.F("Mükemmel ×{0}", i); return a; }
         readonly string[,] radar = new string[3, RADAR_MAX + 1]; int muSeri;
+        // Dil (2026-12-18): önbellekli dizgeler (cm, seri, radar) dil değişince bir kez yeniden kurulur; tek tek etiketler yazılırken Dil.T.
+        static int hisSurum;
+        void DilKontrol()
+        {
+            if (hisSurum == Dil.Surum) return; hisSurum = Dil.Surum;
+            CIZGI_CM = CizgiDizge(); MUK_SERI = SeriDizge(); System.Array.Clear(radar, 0, radar.Length);
+        }
         public int MukemmelSeri { get { return muSeri; } }
         void Etiket(Core.Vurus v, bool muk, string not = null, float kavis = 0f, float falso = 0f)
         {
             if (v == Core.Vurus.Guvenli && !muk && not == null) return;
             if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
-            etiketAd.text = VurusTablo.Ad(v, kavis, falso); etiketMuk.text = muk ? MUK_SERI[muSeri] : not; etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
+            DilKontrol(); etiketAd.text = Dil.T(VurusTablo.Ad(v, kavis, falso)); etiketMuk.text = muk ? MUK_SERI[muSeri] : Dil.T(not); etiketMuk.style.color = muk ? MUK_RENK : NOT_RENK;
             etiketMuk.style.display = muk || not != null ? DisplayStyle.Flex : DisplayStyle.None;
             etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
         }
@@ -285,7 +292,7 @@ namespace TennisSmash.Game
         void EtiketYaz(string ad, string not, Color notRenk)
         {
             if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
-            etiketAd.text = ad; etiketMuk.text = not; etiketMuk.style.color = notRenk;
+            etiketAd.text = Dil.T(ad); etiketMuk.text = Dil.T(not); etiketMuk.style.color = notRenk;
             etiketMuk.style.display = not != null ? DisplayStyle.Flex : DisplayStyle.None;
             etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
         }
@@ -293,7 +300,7 @@ namespace TennisSmash.Game
         void EtiketNot(string not, Color renk)
         {
             if (!etiketKuruldu) EtiketKur(); if (!etiketKuruldu) return;
-            etiketMuk.text = not; etiketMuk.style.color = renk; etiketMuk.style.display = DisplayStyle.Flex;
+            etiketMuk.text = Dil.T(not); etiketMuk.style.color = renk; etiketMuk.style.display = DisplayStyle.Flex;
             etiketT = ETIKET_SURE; etiketKutu.style.display = DisplayStyle.Flex;
         }
         void EtiketKur()
@@ -309,7 +316,7 @@ namespace TennisSmash.Game
             etiketKutu.style.paddingTop = etiketKutu.style.paddingBottom = Hud.Pt(6); etiketKutu.style.paddingLeft = etiketKutu.style.paddingRight = Hud.Pt(16);
             etiketAd = new Label(); etiketAd.pickingMode = PickingMode.Ignore; etiketAd.style.color = Color.white; etiketAd.style.fontSize = Hud.Pt(26);
             etiketAd.style.unityFontStyleAndWeight = FontStyle.Bold; etiketAd.style.unityTextAlign = TextAnchor.MiddleCenter;
-            etiketMuk = new Label(); etiketMuk.pickingMode = PickingMode.Ignore; etiketMuk.text = "Mükemmel"; etiketMuk.style.color = Kit.Hex("#ffd84a");
+            etiketMuk = new Label(); etiketMuk.pickingMode = PickingMode.Ignore; etiketMuk.text = Dil.T("Mükemmel"); etiketMuk.style.color = Kit.Hex("#ffd84a");
             etiketMuk.style.fontSize = Hud.Pt(17); etiketMuk.style.unityTextAlign = TextAnchor.MiddleCenter;
             etiketKutu.Add(etiketAd); etiketKutu.Add(etiketMuk); etiketKutu.style.display = DisplayStyle.None; kap.Add(etiketKutu);
             etiketKuruldu = true; if (hud != null) hud.cizgiEtiket = etiketKutu;

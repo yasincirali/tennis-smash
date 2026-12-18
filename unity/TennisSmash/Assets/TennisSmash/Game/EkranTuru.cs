@@ -322,6 +322,8 @@ namespace TennisSmash.Game
             rap.AppendLine("kamera_hareket ralli_sn " + sure.ToString("0.0") + " fov_hiz_ort " + (hFovTop / sure).ToString("0.00") + " deg/sn konum_hiz_ort " + (hKonTop / sure).ToString("0.000")
                 + " m/sn yan_yon_degisimi " + (hYon / sure).ToString("0.00") + " /sn fov_aralik " + (hFovMax - hFovMin).ToString("0.0"));
             rap.AppendLine("ekran " + Screen.width + "x" + Screen.height + " dpi " + Screen.dpi + " guvenli " + Screen.safeArea);
+            // Dil (2026-12-18): -tsdil en ile koşulan turda İngilizce karşılığı bulunmayan, ekrana gelmiş Türkçe metinler (0 olmalı).
+            rap.AppendLine("dil " + Dil.Secili + " eksik_ceviri " + Dil.Eksik.Count); foreach (var e in Dil.Eksik) rap.AppendLine("  eksik: " + e.Replace("\n", " / "));
             File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
             Debug.Log("EkranTuru bitti: " + kare + " kare");
             Application.Quit(0);

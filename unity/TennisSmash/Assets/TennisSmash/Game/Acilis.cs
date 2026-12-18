@@ -60,7 +60,7 @@ namespace TennisSmash.Game
             baslik.style.unityTextAlign = TextAnchor.MiddleCenter; baslik.style.whiteSpace = WhiteSpace.Normal;   // büyük yazıda iki satıra iner, taşmaz
             baslik.style.marginTop = Hud.Pt(72); baslik.style.marginLeft = baslik.style.marginRight = Hud.Pt(24);
             icerik.Add(baslik);
-            var ipucu = new Label("Başlamak için dokun"); ipucu.pickingMode = PickingMode.Ignore;
+            var ipucu = new Label(Core.Dil.T("Başlamak için dokun")); ipucu.pickingMode = PickingMode.Ignore;
             ipucu.style.color = Color.white; ipucu.style.fontSize = Hud.Pt(17); ipucu.style.unityTextAlign = TextAnchor.MiddleCenter; ipucu.style.whiteSpace = WhiteSpace.Normal;
             ipucu.style.backgroundColor = new Color(.06f, .08f, .11f, .72f); float k = Hud.Pt(22);
             ipucu.style.borderTopLeftRadius = ipucu.style.borderTopRightRadius = ipucu.style.borderBottomLeftRadius = ipucu.style.borderBottomRightRadius = k;
