@@ -1,0 +1,64 @@
+menu_olcek se 1.078
+menu_olcek promax 1.140
+menu_kart_sec ms=2.19
+menu_kart_sec dukkan ms=1.25
+menu_kalinti_mac 0 (0 olmalı: menüden maça geçince panelde fon / gölge kalmaz, 2026-12-15)
+kamera 01b_kamera_servis: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 04b_kamera_darbe: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 06b_kamera_sayi_sonu: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.2 ekran 390x845 aci Yayın egim 40 taban_fov 30
+bos_savurma savur=True klip=fh_topspin klipT=0.179
+kamera 07b_kamera_ralli_yanal: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 07c_kamera_sert_darbe: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+skor_bandi t=0.25 faz=Ara
+kamera 09_hareket_azalt: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt True sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kare_hizi 33.6 fps, en uzun kare 36 ms (yazılım GL)
+kamera 10_ipad_3x4: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.1 ekran 768x1024 aci Yayın egim 40 taban_fov 30
+kamera 11_telefon_9x16: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.1 ekran 450x800 aci Yayın egim 40 taban_fov 30
+kamera 14_kort_sert: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 15_kamera_genis: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Geniş egim 33 taban_fov 46
+kamera 15_kamera_genis_servis: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.2 ekran 390x845 aci Geniş egim 33 taban_fov 46
+kamera 15_kamera_genis_se: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.5 ekran 375x667 aci Geniş egim 33 taban_fov 46
+kamera 15_kamera_genis_promax: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 430x932 aci Geniş egim 33 taban_fov 46
+kamera_aci genis ralli_kare 429 disarida 0 (top 0, ben 0, rakip 0)
+kamera 15_kamera_yayin: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 15_kamera_yayin_servis: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 15_kamera_yayin_se: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 375x667 aci Yayın egim 40 taban_fov 30
+kamera 15_kamera_yayin_promax: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 430x932 aci Yayın egim 40 taban_fov 30
+kamera_aci yayin ralli_kare 1219 disarida 0 (top 0, ben 0, rakip 0)
+kamera 16_uzun_genis_once: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 5.9 ekran 390x845 aci Geniş egim 33 taban_fov 46
+uzun 16_uzun_genis: ralli 12 zoom 0.87 zoom_fov 4.0 takip_fov 1.1 kamera_fov 43.1 ugultu 0.33
+kamera 16_uzun_genis: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 1.1 ekran 390x845 aci Geniş egim 33 taban_fov 46
+uzun 16_uzun_genis_se: ralli 12 zoom 0.89 zoom_fov 4.1 takip_fov 0.2 kamera_fov 42.1 ugultu 0.33
+kamera 16_uzun_genis_se: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.2 ekran 375x667 aci Geniş egim 33 taban_fov 46
+uzun 16_uzun_genis_promax: ralli 12 zoom 0.91 zoom_fov 4.2 takip_fov 2.3 kamera_fov 44.2 ugultu 0.33
+kamera 16_uzun_genis_promax: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 2.3 ekran 430x932 aci Geniş egim 33 taban_fov 46
+kamera 16_uzun_yayin_once: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 3.9 ekran 390x845 aci Yayın egim 40 taban_fov 30
+uzun 16_uzun_yayin: ralli 15 zoom 1.00 zoom_fov 3.0 takip_fov 0.0 kamera_fov 27.0 ugultu 0.48
+kamera 16_uzun_yayin: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+uzun 16_uzun_yayin_se: ralli 13 zoom 0.99 zoom_fov 3.0 takip_fov 1.0 kamera_fov 28.1 ugultu 0.38
+kamera 16_uzun_yayin_se: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 1.0 ekran 375x667 aci Yayın egim 40 taban_fov 30
+uzun 16_uzun_yayin_promax: ralli 13 zoom 0.99 zoom_fov 3.0 takip_fov 1.7 kamera_fov 28.7 ugultu 0.38
+kamera 16_uzun_yayin_promax: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 1.7 ekran 430x932 aci Yayın egim 40 taban_fov 30
+uzun_ralli zoom_kare 2533 disarida 17 (top 8, ben 9, rakip 0) net_daralma_ort 1.89 deg
+uzun_bant 16_uzun_bant_odul: odul_satiri True uzun_kazanilan 3 kesisme yok bant_alt 265 cizgi_etiket_ust 287 aralik 22 etiket_kesisme yok ugultu 0.00 top_bakiye 1966
+uzun_bant 16_uzun_bant_odul_se: odul_satiri True uzun_kazanilan 1 kesisme yok bant_alt 292 cizgi_etiket_ust 298 aralik 6 etiket_kesisme yok ugultu 0.00 top_bakiye 1966
+kamera 14_kort_cim: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+kamera 14_kort_toprak: durum Ralli yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.0 ekran 390x845 aci Yayın egim 40 taban_fov 30
+degisim 17_degisim_genis_once: goster False no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 390x845 aci Geniş hud çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 162,725 67x39; güç 96,773 198x52; skor bandı 111,118 169x115
+kamera 17_degisim_genis_once: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 5.6 ekran 390x845 aci Geniş egim 33 taban_fov 46
+degisim 17_degisim_genis: goster True no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 390x845 aci Geniş hud çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52; değişim kartı 37,303 316x251
+kamera 17_degisim_genis: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 6.1 ekran 390x845 aci Geniş egim 33 taban_fov 46
+degisim 17_degisim_genis_se: goster True no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 375x667 aci Geniş hud çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; güç 88,595 199x52; değişim kartı 30,214 316x251
+kamera 17_degisim_genis_se: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 4.8 ekran 375x667 aci Geniş egim 33 taban_fov 46
+degisim 17_degisim_genis_promax: goster True no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 430x932 aci Geniş hud çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; güç 116,860 198x52; değişim kartı 57,346 316x251
+kamera 17_degisim_genis_promax: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 3.2 ekran 430x932 aci Geniş egim 33 taban_fov 46
+degisim 17_degisim_yayin: goster True no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 390x845 aci Yayın hud çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52; değişim kartı 37,303 316x251
+kamera 17_degisim_yayin: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 1.5 ekran 390x845 aci Yayın egim 40 taban_fov 30
+degisim 17_degisim_yayin_se: goster True no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 375x667 aci Yayın hud çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; güç 88,595 199x52; değişim kartı 30,214 316x251
+kamera 17_degisim_yayin_se: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.8 ekran 375x667 aci Yayın egim 40 taban_fov 30
+degisim 17_degisim_yayin_promax: goster True no 1 oyun 1-0 koc_veri True koc "Koşunca 2 hata yaptı. Onu sağa sola koştur." ekran 430x932 aci Yayın hud çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; güç 116,860 198x52; değişim kartı 57,346 316x251
+kamera 17_degisim_yayin_promax: durum Servis yan 0.000 ileri 0.000 fov_darbe 0.00 olcek 0.000 azalt False sabit True takip_fov 0.4 ekran 430x932 aci Yayın egim 40 taban_fov 30
+vurus ben 86 rakip 97 sayi 27 oyun 1-0 mac_saati 81.5
+ekranda_tutma ralli_kare 11809 disarida 183 (top 102, ben 99, rakip 2) takip_yan_max 0.00 takip_fov_max 7.9
+kamera_hareket ralli_sn 334.6 fov_hiz_ort 0.60 deg/sn konum_hiz_ort 0.654 m/sn yan_yon_degisimi 0.00 /sn fov_aralik 24.9
+ekran 390x845 dpi 0 guvenli (x:0.00, y:0.00, width:390.00, height:845.00)
