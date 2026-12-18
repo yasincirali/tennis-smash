@@ -1,0 +1,225 @@
+// Tanıtım videosu çekimi (2026-12-18, yasin: "videoları çekmek istiyorum ama benim kendi zamanım yok ... kendi videoyu
+// kendisinin almasını sağlayabilir miyiz?"). EkranTuru'nun yöntemi: CI sahneyi Linux oyuncusu olarak derler, xvfb + yazılım GL
+// altında `-tsvideo <klasör>` ile koşar. Bu sınıf maçı ve antrenmanı bir bota oynatır, çekim listesindeki (video/kayit-listesi.md,
+// K01–K14) anları sahne sahne kaydeder: her sahne <klasör>/<sahne>/00001.jpg… (30 kare/sn, Time.captureFramerate ile oyun saati
+// kareye kilitli; yazılım GL ne kadar yavaş olursa olsun video gerçek hızda akar). Oyun sesi: His.Cal her çalınan klibi bildirir,
+// klip bir kez WAV olarak yazılır, ses.csv'ye (sahne, kare, klip, ses, perde) satır düşer; ses kurguda ffmpeg/numpy ile karılır.
+// Olaylar (vuruş türü, mükemmel, süper, sayı …) her sahnenin olay.csv'sine kare numarasıyla yazılır: kurgu doğru anı buradan keser.
+// Yalnız `-tsvideo` argümanıyla açılır; mağaza derlemesinde hiç çalışmaz. Kalıcı kayda dokunmaz (Kayit.gecici).
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using TennisSmash.Core;
+using UnityEngine;
+
+namespace TennisSmash.Game
+{
+    public class VideoTuru : MonoBehaviour
+    {
+        public const int FPS = 30;
+        // -tsboyut 1080x1920 (9:16, sosyal ve fragman) ya da 886x1920 (App Store önizleme boyutu). Bulut render'ı iPhone kaydı değildir.
+        static int W = 1080, H = 1920;
+        static int KUCUK_W => W / 2; static int KUCUK_H => H / 2;          // kayıt dışı bekleme (maç sonunu beklerken): yazılım GL yükünü azaltır
+        string dir, sahne; bool yaz; int sahneKare; StreamWriter olay, ses; Texture2D tex;
+        readonly HashSet<string> wavYazildi = new HashSet<string>(); readonly StringBuilder rap = new StringBuilder();
+        GameRoot root; System.Random rng = new System.Random(11);
+        bool servisBekle; int sira, sonVurusKare = -99;
+        // Sahne başına bot vuruş planı: kurgu K03'te topspin, slice, drop'u art arda ister; sert ve lob arada çeşit verir.
+        static readonly Vurus[] DIZI = { Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Topspin, Vurus.Kisa, Vurus.Topspin, Vurus.Sert, Vurus.Lob, Vurus.Slice, Vurus.Topspin };
+        Vurus[] dizi = DIZI;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var a = System.Environment.GetCommandLineArgs(); string d = null;
+            for (int i = 0; i < a.Length - 1; i++)
+            {
+                if (a[i] == "-tsvideo") d = a[i + 1];
+                if (a[i] == "-tsboyut") { var p = a[i + 1].Split('x'); int w, h; if (p.Length == 2 && int.TryParse(p[0], out w) && int.TryParse(p[1], out h)) { W = w; H = h; } }
+            }
+            if (d == null) return;
+            var g = new GameObject("video_turu"); g.AddComponent<VideoTuru>().dir = d; DontDestroyOnLoad(g);
+        }
+
+        SwipeInput Kaydir(Vurus v)
+        {
+            float dx = (float)(rng.NextDouble() * 200 - 100);
+            switch (v)
+            {
+                case Vurus.Sert: return new SwipeInput { dx = dx, dy = -150, speed = 2.7f, dist = 210, ms = 78 };
+                case Vurus.Slice: return new SwipeInput { dx = dx * .4f, dy = 130, speed = 1.2f, dist = 140, ms = 120 };
+                case Vurus.Kisa: return new SwipeInput { dx = dx * .2f, dy = -40, speed = .5f, dist = 45, ms = 90 };
+                case Vurus.Lob: return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320, bekle = 150 };
+                default: return new SwipeInput { dx = dx, dy = -146, speed = 1.33f, dist = 200, ms = 150 };
+            }
+        }
+
+        // Bot: EkranTuru ile aynı fikir; vuruş en iyi ana (Mükemmel penceresi) denk gelir, güç çubuğu dolunca sert vurur (süper).
+        void Bot(Match M)
+        {
+            for (int i = 0; i < M.evN; i++)
+            {
+                var e = M.ev[i];
+                if (olay != null && yaz) olay.WriteLine(sahneKare + "," + e.tip + "," + e.taraf + "," + e.vurus + "," + e.guc.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
+            }
+            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && !servisBekle)
+                M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -160, speed = 1.6f + 1.0f * (float)rng.NextDouble(), dist = 186, ms = 120 });
+            if (M.faz == Faz.Ralli && M.sonVuran != 0 && M.HitWindow() && Time.frameCount - sonVurusKare > 9)
+            {
+                float k = M.BenKalan;
+                if (float.IsNaN(k) || k <= .02f)
+                {
+                    Vurus v = M.GucHazir ? Vurus.Sert : dizi[sira++ % dizi.Length];
+                    M.SwipeShot(Kaydir(v)); sonVurusKare = Time.frameCount;
+                }
+            }
+        }
+
+        void Awake()
+        {
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1;
+            Time.captureFramerate = FPS;   // oyun saati kare başına 1/30 sn (Time.unscaledDeltaTime dahil; rapor.txt'de denetlenir)
+        }
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(dir); Directory.CreateDirectory(Path.Combine(dir, "ses"));
+            ses = new StreamWriter(Path.Combine(dir, "ses.csv")); ses.WriteLine("sahne,kare,klip,ses,perde");
+            His.SesKaydi = SesGeldi;
+            Boyut(W, H); yield return null; yield return null;
+            root = FindFirstObjectByType<GameRoot>();
+            if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
+            GameRoot.Bot = Bot; StartCoroutine(Yakala());
+            Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 9000; Kayit.I.top = 2400;
+            for (int i = 0; i < Kayit.I.kademe.Length; i++) Kayit.I.kademe[i] = Ilerleme.KADEME_MAX;   // bot oyuncusu güçlü: maç sonunu kazanma şansı
+            for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Forma) Kayit.sahip[i] = true;
+            Kamera.AciAyarla(Kadraj.VARSAYILAN_ACI); Kamera.HareketAzaltAyarla(false);   // Yayın; kıvılcım açık
+            Kayit.K.Yukle("1;0;0;0;0;0,0,0,0");
+            servisBekle = true; root.AcilisKapat(); yield return Gec(1.5f);
+
+            // K12 ana menü
+            root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.5f);
+            yield return Cek("k12_menu", 4.5f);
+            // K13 Oyuncum: forma değiştirme (her 1,1 sn başka forma)
+            Basla("k13_oyuncum"); int f = 0;
+            for (int i = 0; i < Kayit.P.Length && f < 6; i++) if (Kayit.P[i].kat == Kategori.Forma) { root.Men.TurAc(false, (int)Kategori.Forma, i); f++; yield return Gec(1.1f); }
+            Bitir();
+            // K10 Dünya turu, dört kupa kazanılmış raf (yalnız gösterim, gecici kayıt)
+            Kayit.K.Yukle("1;3;0;4;3;1,1,1,1"); root.Men.Ac(Menu.Ekran.Kariyer); yield return Gec(.6f);
+            yield return Cek("k10_dunya_turu", 5f);
+            Kayit.K.Yukle("1;0;0;0;0;0,0,0,0"); root.KariyerSec(0); yield return Gec(.5f);
+
+            // K14 Hedefli drill (top makinesi + altın hedef)
+            dizi = new[] { Vurus.Topspin }; sira = 0;
+            root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Gec(1.5f);
+            yield return Cek("k14_drill", 12f);
+            // K01 smaç (makine yüksek top atar, oyuncu filede)
+            dizi = new[] { Vurus.Sert };
+            root.AntrenmanBasla(new AntAyar { kip = AntKip.Makine, karisik = false, tip = Vurus.Smac }); yield return Gec(1.5f);
+            yield return Cek("k01_smac", 16f);
+            // K05 vole
+            dizi = new[] { Vurus.Topspin, Vurus.Sert };
+            root.AntrenmanBasla(new AntAyar { kip = AntKip.Makine, karisik = false, tip = Vurus.Vole }); yield return Gec(1.5f);
+            yield return Cek("k05_vole", 10f);
+            // K03/K04 serbest ralli: kesintisiz vuruş çeşidi, mükemmel serisi, güç çubuğu ve süper vuruş
+            dizi = DIZI; sira = 0;
+            root.AntrenmanBasla(new AntAyar { kip = AntKip.Serbest }); yield return Gec(1.5f);
+            yield return Cek("k03_k04_serbest_ralli", 40f);
+
+            // K07/K08/K09 üç kort, kariyer maçı (Yayın, gerçek skorlu); K02, K06 burada da çıkar
+            root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.3f);
+            string[] zAd = { "k07_toprak", "k08_sert", "k09_cim" };
+            for (int z = 0; z < 3; z++)
+            {
+                root.ZeminSec(z); yield return Gec(.3f);
+                if (root.Men.Acik) root.MacaGir();
+                servisBekle = false; yield return Gec(1f);
+                yield return Cek(zAd[z] + "_mac", z == 0 ? 45f : 20f);
+            }
+
+            // K11 maç sonu: toprakta yeni maç; benim maç sayım gelince kayıt başlar, sayı kaybedilirse sahne silinip yeniden beklenir.
+            root.ZeminSec(0); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
+            yield return MacSonu();
+
+            rap.AppendLine("bitti: oyun_saati " + Time.time.ToString("0.0") + " kare " + Time.frameCount + " (oyun_saati/kare = " + (Time.time / Mathf.Max(1, Time.frameCount)).ToString("0.0000") + ", 0,0333 olmalı)");
+            rap.AppendLine("unscaled_dt " + Time.unscaledDeltaTime.ToString("0.0000") + " (0,0333 olmalı: GameRoot maçı bununla yürütür)");
+            ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString());
+            Application.Quit(0);
+        }
+
+        IEnumerator MacSonu()
+        {
+            float sinir = Time.time + 600f; int deneme = 0;
+            while (Time.time < sinir)
+            {
+                var M = root.Mac; if (M == null) { yield return null; continue; }
+                if (M.faz == Faz.Bitti)
+                {
+                    if (M.skor.MacKazanan == 0) break;
+                    rap.AppendLine("mac_sonu: kaybedildi, yeni maç"); Durdur(true);
+                    root.ZeminSec(0); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir(); continue;
+                }
+                bool macSayim = (M.skor.MacNoktaMaske & 1) != 0 && M.faz == Faz.Servis;
+                if (macSayim && !yaz) { deneme++; Boyut(W, H); yield return null; Basla("k11_mac_sonu"); }
+                if (yaz && (M.skor.MacNoktaMaske & 1) == 0 && M.faz == Faz.Servis && !M.skor.MacBitti) { Durdur(true); Boyut(KUCUK_W, KUCUK_H); }
+                if (!yaz && !macSayim && Screen.width != KUCUK_W) Boyut(KUCUK_W, KUCUK_H);
+                yield return null;
+            }
+            if (yaz) { yield return Gec(5f); Bitir(); }
+            rap.AppendLine("mac_sonu: deneme " + deneme + " kazanan " + (root.Mac != null ? root.Mac.skor.MacKazanan : -9));
+            Boyut(W, H);
+        }
+
+        // pt ölçeği: 886×1920 → 393×852 pt (iPhone 16); 1080×1920 → 375×667 pt (16:9, iPhone SE/8 oranı).
+        void Boyut(int w, int h) { Screen.SetResolution(w, h, false); Hud.PtZorla = w / ((float)w / h > .5f ? 375f : 393f); }
+
+        void Basla(string ad)
+        {
+            sahne = ad; sahneKare = 0; Directory.CreateDirectory(Path.Combine(dir, ad));
+            olay = new StreamWriter(Path.Combine(dir, ad, "olay.csv")); olay.WriteLine("kare,olay,taraf,vurus,guc"); yaz = true;
+        }
+        void Bitir() { yaz = false; if (olay != null) { olay.Close(); olay = null; } rap.AppendLine("sahne " + sahne + " kare " + sahneKare); }
+        void Durdur(bool sil)
+        {
+            string ad = sahne; Bitir();
+            if (sil && ad != null && Directory.Exists(Path.Combine(dir, ad))) Directory.Delete(Path.Combine(dir, ad), true);
+        }
+        IEnumerator Cek(string ad, float sn) { Basla(ad); yield return Gec(sn); Bitir(); }
+        IEnumerator Gec(float sn) { int n = Mathf.CeilToInt(sn * FPS); for (int i = 0; i < n; i++) yield return null; }   // oyun saati (kare sayısı)
+
+        IEnumerator Yakala()
+        {
+            var son = new WaitForEndOfFrame();
+            while (true)
+            {
+                yield return son;
+                if (!yaz || Screen.width != W || Screen.height != H) continue;
+                if (tex == null) tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
+                sahneKare++; File.WriteAllBytes(Path.Combine(dir, sahne, sahneKare.ToString("00000") + ".jpg"), tex.EncodeToJPG(94));
+            }
+        }
+
+        void SesGeldi(AudioClip c, float vol, float pitch)
+        {
+            if (c == null || ses == null) return;
+            string ad = Temiz(c.name) + "_" + (c.GetInstanceID() & 0x7fffffff);   // aynı adlı farklı klipler karışmasın
+            if (wavYazildi.Add(ad)) WavYaz(c, Path.Combine(dir, "ses", ad + ".wav"));
+            if (yaz) ses.WriteLine(sahne + "," + sahneKare + "," + ad + "," + vol.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + "," + pitch.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        static string Temiz(string s) { var b = new StringBuilder(); foreach (char ch in s ?? "klip") b.Append(char.IsLetterOrDigit(ch) ? ch : '_'); return b.Length > 0 ? b.ToString() : "klip"; }
+        static void WavYaz(AudioClip c, string yol)
+        {
+            int n = c.samples * c.channels; var d = new float[n]; if (!c.GetData(d, 0)) return;
+            using (var w = new BinaryWriter(File.Create(yol)))
+            {
+                int sr = c.frequency, ch = c.channels;
+                w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + n * 2); w.Write(Encoding.ASCII.GetBytes("WAVEfmt "));
+                w.Write(16); w.Write((short)1); w.Write((short)ch); w.Write(sr); w.Write(sr * ch * 2); w.Write((short)(ch * 2)); w.Write((short)16);
+                w.Write(Encoding.ASCII.GetBytes("data")); w.Write(n * 2);
+                for (int i = 0; i < n; i++) w.Write((short)Mathf.Clamp(Mathf.RoundToInt(d[i] * 32767f), -32768, 32767));
+            }
+        }
+    }
+}

@@ -331,8 +331,11 @@ namespace TennisSmash.Game
         public void CizgiEtiketDene(int cm) { EtiketYaz("Aut", CIZGI_CM[Mathf.Clamp(cm, 1, CIZGI_CM.Length - 1)], CIZGI_RENK); }
 
         public void Tik() { if (cTik != null) Cal(cTik, .22f, 1f); titresim.Titret(Tit.Hafif); }
+        // Tanıtım videosu (VideoTuru, yalnız -tsvideo): çalınan her klibi kayda bildirir; normal oyunda null, hiçbir şey yapmaz.
+        internal static System.Action<AudioClip, float, float> SesKaydi;
         void Cal(AudioClip c, float vol, float pitch)
         {
+            if (SesKaydi != null) SesKaydi(c, vol, pitch);
             var s = kaynak[kaynakSira]; kaynakSira = (kaynakSira + 1) % KAYNAK_N;
             s.pitch = pitch; s.volume = vol; s.clip = c; s.Play();
         }
