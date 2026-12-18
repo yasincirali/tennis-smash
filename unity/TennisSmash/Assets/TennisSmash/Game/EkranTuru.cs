@@ -305,10 +305,16 @@ namespace TennisSmash.Game
                 int k0 = root.Mac.uzunRalliKazanilan[0];
                 yield return Kadar(() => root.Mac.faz != Faz.Ralli, 40);
                 if (root.Mac.uzunRalliKazanilan[0] == k0) continue;   // rakip kazandı: bir sonraki ralli
+                // Çizgi kararı yazısı (2026-12-18, "Yazıyı bandın altına indir"): yakın aut sayısında bantla aynı anda açılır; tur gerçek
+                // yazıyı bant girerken gösterir ve bandın tam açık karesinde etiket kutusunu banda ve göstergelere karşı ölçer.
+                yield return Kadar(() => root.HudG.BantT >= .05f || root.HudG.BantT < 0f, 3);
+                root.HisG.TurCizgiEtiketi();
                 yield return Kadar(() => root.HudG.BantT >= .45f || root.HudG.BantT < 0f, 3);
-                float bAlt = root.HudG.BantAlan.yMax, eUst = root.HisG.EtiketUst;
+                var eA = root.HisG.EtiketAlan; float bAlt = root.HudG.BantAlan.yMax, eUst = eA.height > 0f ? eA.yMin : float.NaN;
+                string eK = eA.height <= 0f ? "etiket kapalı" : (eA.Overlaps(root.HudG.BantAlan) ? "bant" : "") + (root.HudG.Kesisenler(eA) == "yok" ? "" : " " + root.HudG.Kesisenler(eA));
                 rap.AppendLine("uzun_bant " + kare + ": odul_satiri " + root.HudG.BantOdulAcik + " uzun_kazanilan " + root.Mac.uzunRalliKazanilan[0] + " kesisme " + root.HudG.BantCakisma()
-                    + " bant_alt " + bAlt.ToString("0") + " cizgi_etiket_ust " + eUst.ToString("0") + " aralik " + (eUst - bAlt).ToString("0") + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
+                    + " bant_alt " + bAlt.ToString("0") + " cizgi_etiket_ust " + eUst.ToString("0") + " aralik " + (eUst - bAlt).ToString("0")
+                    + " etiket_kesisme " + (eK.Trim().Length > 0 ? eK.Trim() : "yok") + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
                 yield return Cek(kare);
                 yield break;
             }

@@ -259,6 +259,9 @@ namespace TennisSmash.Game
         // altında açılır; hap sayısı değişirse kayış başlayana kadar yeri güncellenir. Yerleşim yoksa (ilk kare) eski yer.
         public const float BANT_BOSLUK = 8f;
         public Rect BantAlan { get { return bant != null ? bant.worldBound : Rect.zero; } }   // ekran turu ölçer
+        // Bandın durgun alt kenarı (yerleşimden; kayış ve ölçek hariç), kapalıyken NaN. His çizgi/vuruş etiketini bunun altına iter
+        // (2026-12-18, yasin: "Yazıyı bandın altına indir").
+        public float BantAltKenar { get { return bantT >= 0f && bantSar != null && bant != null && bant.resolvedStyle.display != DisplayStyle.None ? bantSar.worldBound.yMax : float.NaN; } }
         void BantKonum()
         {
             if (bantSar == null || kok == null) return;
@@ -279,7 +282,12 @@ namespace TennisSmash.Game
         public string BantCakisma()
         {
             if (bant == null || bant.resolvedStyle.display == DisplayStyle.None) return "bant kapalı";
-            var b = bant.worldBound; string s = "";
+            return Kesisenler(bant.worldBound);
+        }
+        // Verilen ekran dikdörtgeniyle kesişen çizili göstergeler (boş = "yok"); başka belgedeki etiketler için de (aynı PanelSettings).
+        public string Kesisenler(Rect b)
+        {
+            string s = "";
             VisualElement[] el = { tablo, dur, servisYazi, baskiYazi, ralliYazi, gucKutu }; string[] ad = { "tablo", "duraklat", "servis", "baskı", "ralli", "güç" };
             for (int i = 0; i < el.Length; i++)
             {

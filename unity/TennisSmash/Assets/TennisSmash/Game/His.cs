@@ -71,7 +71,7 @@ namespace TennisSmash.Game
         Transform[] kiv; Material[] kivM; Vector3[] kivV; float[] kivT; Color[] kivC; bool[] kivTint; int kivSira;
         System.Random rnd = new System.Random(17);
         Transform flas; Material flasM; float flasT, flasGuc; bool flasTint; static readonly int TINT = Shader.PropertyToID("_TintColor");
-        UIDocument etiketDoc; VisualElement etiketKutu; Label etiketAd, etiketMuk; float etiketT; bool etiketKuruldu;
+        UIDocument etiketDoc; VisualElement etiketKap, etiketKutu; bool etiketItik; Label etiketAd, etiketMuk; float etiketT; bool etiketKuruldu;
 
         public static His Build(Transform parent, Transform dinleyici)
         {
@@ -301,8 +301,8 @@ namespace TennisSmash.Game
             if (etiketDoc == null || etiketDoc.rootVisualElement == null) return;
             var r = etiketDoc.rootVisualElement; r.pickingMode = PickingMode.Ignore;
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.right = 0f; r.style.top = 0f; r.style.bottom = 0f;
-            var kap = new VisualElement(); kap.pickingMode = PickingMode.Ignore; kap.style.position = Position.Absolute;
-            kap.style.left = 0f; kap.style.right = 0f; kap.style.top = Length.Percent(34); kap.style.alignItems = Align.Center; r.Add(kap);
+            var kap = new VisualElement(); kap.pickingMode = PickingMode.Ignore; kap.style.position = Position.Absolute; etiketKap = kap;
+            kap.style.left = 0f; kap.style.right = 0f; kap.style.top = Length.Percent(ETIKET_UST); kap.style.alignItems = Align.Center; r.Add(kap);
             etiketKutu = new VisualElement(); etiketKutu.pickingMode = PickingMode.Ignore; etiketKutu.style.alignItems = Align.Center;
             etiketKutu.style.backgroundColor = new Color(.06f, .08f, .11f, .72f);
             float k = Hud.Pt(12); etiketKutu.style.borderTopLeftRadius = etiketKutu.style.borderTopRightRadius = etiketKutu.style.borderBottomLeftRadius = etiketKutu.style.borderBottomRightRadius = k;
@@ -350,6 +350,25 @@ namespace TennisSmash.Game
         public const float UGULTU_TABAN = .28f, UGULTU_ADIM = .05f, UGULTU_TAVAN = .6f, UGULTU_YUKSEL = .9f, UGULTU_SON = 1.4f, ALKIS_UZUN = .9f, COSKU_UZUN = .8f;
         AudioSource ugultuK; AudioClip cUgultu; float ugultuHedef; int ugultuKare = -1;
         // Ekran turu: çizgi/tür etiketi kabının üst kenarı (panel pikseli; etiket gizliyken de yeri sabit, ekranın %34'ü).
+        // Etiketin yeri (2026-12-18, yasin: "Yazıyı bandın altına indir"): ekran turu skor bandı ile çizgi kararı yazısının ("Aut / 23 cm
+        // dışarıda") yakın aut sayılarında aynı anda açılıp üst üste bindiğini ölçtü (390'da 13 px, SE'de 65 px). Bant açıkken etiket
+        // ekranın %ETIKET_UST'ü ile bandın alt kenarı + Hud.BANT_BOSLUK'tan aşağıda olanına iner; bant kapanınca etiket o anda görünüyorsa
+        // söndüğü yerde kalır (sıçramasın), görünmüyorsa %ETIKET_UST'e döner.
+        public const float ETIKET_UST = 34f;
+        void EtiketYerlestir()
+        {
+            if (etiketKap == null || etiketDoc == null || etiketDoc.rootVisualElement == null) return;
+            float alt = hud != null ? hud.BantAltKenar : float.NaN; var r = etiketDoc.rootVisualElement.worldBound;
+            if (!float.IsNaN(alt) && r.height > 0f)
+            {
+                float t = Mathf.Max(r.height * ETIKET_UST / 100f, alt - r.yMin + Hud.Pt(Hud.BANT_BOSLUK));
+                etiketKap.style.top = t; etiketItik = true;
+            }
+            else if (etiketItik && etiketT <= 0f) { etiketKap.style.top = Length.Percent(ETIKET_UST); etiketItik = false; }
+        }
+        // Ekran turu: gerçek çizgi kararı yazısını gösterir (bant ile çakışma ölçümü için).
+        public void TurCizgiEtiketi() { EtiketYaz("Aut", CIZGI_CM[23], CIZGI_RENK); }
+        public Rect EtiketAlan { get { return etiketKutu != null && etiketKutu.resolvedStyle.display != DisplayStyle.None ? etiketKutu.worldBound : Rect.zero; } }
         public float EtiketUst { get { return etiketKutu != null && etiketKutu.parent != null ? etiketKutu.parent.worldBound.yMin : float.NaN; } }
         public float Ugultu { get { return ugultuK != null && ugultuK.isPlaying ? ugultuK.volume : 0f; } }   // ekran turu ölçer
         void UgultuHedefle(Match M)
@@ -431,6 +450,7 @@ namespace TennisSmash.Game
                     flas.gameObject.SetActive(flasT > 0f);
                 }
             }
+            if (etiketKuruldu) EtiketYerlestir();
             // Tür etiketi: kısa büyüme (Hareketi Azalt'ta yok) ve sonda solma.
             if (etiketT > 0f && etiketKuruldu)
             {
