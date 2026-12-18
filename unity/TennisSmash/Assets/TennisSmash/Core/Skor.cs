@@ -34,6 +34,7 @@ namespace TennisSmash.Core
         public bool sonSetSuperTieBreak = false;   // belirleyici set oyun değil süper tie-break olur
         public int superTieBreak = 10;             // süper tie-break hedefi
         public bool ciftler = true;                // false = tekler (taraf başına tek oyuncu)
+        public int setFark = 2;                    // seti kazanmak için oyun farkı; 1 = setOyun'a ilk ulaşan alır (tie-break'e varılmaz). 2026-12-17 tenis kariyer mini seti
     }
 
     public sealed class Skor
@@ -60,7 +61,7 @@ namespace TennisSmash.Core
         public void Sifirla(SkorAyar a, int ilk)
         {
             if (ilk != 0 && ilk != 1) throw new ArgumentOutOfRangeException("ilk");
-            if (a.setOyun < 1 || a.kazanilacakSet < 1 || a.kazanilacakSet > 3 || a.tieBreak < 0 || a.superTieBreak < 1)
+            if (a.setOyun < 1 || a.kazanilacakSet < 1 || a.kazanilacakSet > 3 || a.tieBreak < 0 || a.superTieBreak < 1 || a.setFark < 1 || a.setFark > 2)
                 throw new ArgumentOutOfRangeException("a");
             ayar = a;
             ilkServis = ilk;
@@ -119,7 +120,7 @@ namespace TennisSmash.Core
             servisIdx = (servisIdx + 1) % Pozisyon;
             // Karar: toplam oyun tek olunca taraflar değişir. Set sonu oyunu da bu kuralla sayılır.
             if ((oyun[0] + oyun[1]) % 2 == 1) o |= Olay.TarafDegis;
-            if (oyun[t] >= ayar.setOyun && oyun[t] - oyun[1 - t] >= 2) return o | SetBitir(t, oyun[t], oyun[1 - t]);
+            if (oyun[t] >= ayar.setOyun && oyun[t] - oyun[1 - t] >= ayar.setFark) return o | SetBitir(t, oyun[t], oyun[1 - t]);
             if (oyun[0] == ayar.setOyun && oyun[1] == ayar.setOyun && ayar.tieBreak > 0) o |= TieBreakBaslat();
             return o;
         }
@@ -195,7 +196,7 @@ namespace TennisSmash.Core
                 else
                 {
                     oyunNok = OyunKazanir(puan[t] + 1, puan[1 - t], ayar.altinPuan);
-                    setNok = oyunNok && oyun[t] + 1 >= ayar.setOyun && oyun[t] + 1 - oyun[1 - t] >= 2;
+                    setNok = oyunNok && oyun[t] + 1 >= ayar.setOyun && oyun[t] + 1 - oyun[1 - t] >= ayar.setFark;
                 }
                 if (oyunNok) oyunMaske |= bit;
                 if (setNok)

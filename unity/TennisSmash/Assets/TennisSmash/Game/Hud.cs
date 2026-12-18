@@ -162,6 +162,7 @@ namespace TennisSmash.Game
             bantOdul = Yazi(15, FontStyle.Bold); bantOdul.style.unityTextAlign = TextAnchor.MiddleCenter; bantOdul.style.marginTop = Pt(3); bantOdul.style.color = Kit.Hex("#D8B75E");
             bantOdul.text = UZUN_ODUL; bantOdul.style.display = DisplayStyle.None; bant.Add(bantOdul);
             bant.style.display = DisplayStyle.None; bantSar.Add(bant); kok.Add(bantSar); bantT = -1f;
+            DegisimKur();
             kuruldu = true; cDurum = -1; sonW = 0;
         }
         static void Hap(Label l) { l.style.backgroundColor = Zemin; Kose(l, Pt(10)); Dolgu(l, Pt(5), Pt(10)); l.style.marginBottom = Pt(6); }
@@ -233,7 +234,7 @@ namespace TennisSmash.Game
         {
             if (kocBayrak < 0) kocBayrak = PlayerPrefs.GetInt(K_KOC, 0);
             if ((kocBayrak & (1 << bit)) != 0) return true;
-            if (!kuruldu || duyuru != null || nedenT > 0f) return false;
+            if (!kuruldu || duyuru != null || nedenT > 0f || degAcik) return false;
             kocBayrak |= 1 << bit; PlayerPrefs.SetInt(K_KOC, kocBayrak); PlayerPrefs.Save(); duyuru = yazi; return true;
         }
         public static void KocSifirla() { kocBayrak = 0; PlayerPrefs.SetInt(K_KOC, 0); PlayerPrefs.Save(); }
@@ -340,6 +341,81 @@ namespace TennisSmash.Game
             if (!bantVardi && e > .85f) { bantVardi = true; vurguT = .25f; }   // tabloya vardı: tablo bir kez parlar
         }
 
+        // Taraf değişimi kartı (2026-12-17, yasin: "gerçek tenisteki gibi tek oyunlardan sonra taraf değiştirmede kısa bir ara:
+        // skor özeti ve rakibin zaafına dair tek satırlık koç ipucu"). Match.DegisimGoster süresince (sevinç ve skor bandı bittikten
+        // sonra, DEGISIM_SURE) ekranın ortasında, üst kadraj bandı (UST_PT) ile alt bant (ALT_PT) arasında tek kart: başlık, oyun
+        // skoru, set skoru (bitmiş set varsa), maçta kazanılan sayılar, "Koç:" satırı (Match.KocIpucu: maçın verisinden rakibin
+        // zaafı; veri azsa rakibin tarzı). Kart açıkken alt yazı (sayı nedeni, duyurular, Koc ipuçları) gösterilmez: aynı anda
+        // iki metin kutusu olmasın. Tablo, duraklat, sağ haplar ve Güç yerinde kalır; kart onlarla çakışmaz (ekran turu ölçer:
+        // CakismaRaporu). Karta dokunmak arayı geçer (GameRoot → Match.OnTouchDown). Dizgeler arada bir kez kurulur.
+        VisualElement degKart; Label degBaslik, degSkor, degSet, degSayi, degKoc, degGec; bool degAcik; float degT; int degNo = -1; Match degMac;
+        public bool DegisimAcik => degAcik;
+        void DegisimKur()
+        {
+            var sar = new VisualElement(); sar.pickingMode = PickingMode.Ignore; sar.style.position = Position.Absolute; sar.style.left = 0f; sar.style.right = 0f;
+            sar.style.top = Pt(UST_PT); sar.style.bottom = Pt(ALT_PT); sar.style.justifyContent = Justify.Center; sar.style.alignItems = Align.Center;
+            degKart = new VisualElement(); degKart.pickingMode = PickingMode.Ignore; degKart.style.alignItems = Align.Center; degKart.style.backgroundColor = new Color(.06f, .08f, .11f, .85f);
+            Kose(degKart, Pt(14)); Dolgu(degKart, Pt(14), Pt(20)); degKart.style.maxWidth = Pt(320); degKart.style.marginLeft = degKart.style.marginRight = Pt(16);
+            degKart.style.borderTopWidth = Pt(3); degKart.style.borderTopColor = Kit.Hex("#d9f03a");
+            degBaslik = Yazi(17, FontStyle.Bold); degBaslik.style.color = Kit.Hex("#d9f03a"); degBaslik.text = "Taraf değişimi"; degKart.Add(degBaslik);
+            degSkor = Yazi(28, FontStyle.Bold); degSkor.style.unityTextAlign = TextAnchor.MiddleCenter; degSkor.style.marginTop = Pt(4); degKart.Add(degSkor);
+            degSet = Yazi(17); degSet.style.unityTextAlign = TextAnchor.MiddleCenter; degKart.Add(degSet);
+            degSayi = Yazi(17); degSayi.style.unityTextAlign = TextAnchor.MiddleCenter; degSayi.style.color = new Color(1f, 1f, 1f, .8f); degKart.Add(degSayi);
+            degKoc = Yazi(17); degKoc.enableRichText = true; degKoc.style.whiteSpace = WhiteSpace.Normal; degKoc.style.unityTextAlign = TextAnchor.MiddleCenter; degKoc.style.marginTop = Pt(10); degKart.Add(degKoc);
+            degGec = Yazi(17); degGec.text = "Devam için dokun"; degGec.style.color = new Color(1f, 1f, 1f, .6f); degGec.style.marginTop = Pt(10); degKart.Add(degGec);
+            degKart.style.display = DisplayStyle.None; sar.Add(degKart); kok.Add(sar);
+        }
+        void DegisimIlerle(Match M, float dt)
+        {
+            bool ac = M.DegisimGoster && M.faz != Faz.Bitti;
+            if (ac && !degAcik)
+            {
+                degAcik = true; degT = 0f;
+                if (M.DegisimSayisi != degNo || !ReferenceEquals(M, degMac))
+                {   // dizgeler değişim başına bir kez (yeni maçta sayaç yine 1'den başlar: maç da anahtarda; ekran turu r105)
+                    degNo = M.DegisimSayisi; degMac = M; var sk = M.skor;
+                    degSkor.text = "Sen " + S(sk.SetOyunu(0)) + "  –  " + S(sk.SetOyunu(1)) + " " + rakipAd;
+                    int n = sk.TamamlananSet, a = 0, b = 0; for (int i = 0; i < n; i++) { if (sk.SetSkoru(0, i) > sk.SetSkoru(1, i)) a++; else b++; }
+                    degSet.text = n > 0 ? "Setler " + S(a) + " – " + S(b) : ""; degSet.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                    degSayi.text = "Kazanılan sayı " + S(M.kazanan[0]) + " – " + S(M.kazanan[1]);
+                    degKoc.text = "<b><color=#d9f03a>Koç:</color></b> " + M.KocIpucu;
+                }
+                degKart.style.display = DisplayStyle.Flex; degKart.style.opacity = 0f; degGec.style.visibility = Visibility.Hidden;
+                if (bantT >= 0f) { bantT = -1f; bant.style.display = DisplayStyle.None; }   // bant zaten bitmiş olmalı (BANT_SURE < SEVINC_SURE); yine de üst üste binmesin
+            }
+            else if (!ac && degAcik) { degAcik = false; degKart.style.display = DisplayStyle.None; }
+            if (!degAcik) return;
+            degT += dt; degKart.style.opacity = Mathf.Clamp01(degT / .2f);
+            if (degT >= Match.DEGISIM_GEC_MIN) degGec.style.visibility = Visibility.Visible;
+        }
+
+        // Çakışma ölçümü (2026-12-17, yasin: "ekranda üst üste binen göstergeler olmasın"): görünen HUD öğelerinin ekran
+        // dikdörtgenleri çift çift kesişiyor mu. Ekran turu her karede rapor.txt'ye yazar. Dönüş "yok" ya da çakışan çiftler.
+        public string CakismaRaporu()
+        {
+            if (!kuruldu) return "kurulmadı";
+            var adlar = new[] { "tablo", "duraklat", "2. servis", "baskı", "ralli", "alt yazı", "güç", "skor bandı", "değişim kartı" };
+            var el = new VisualElement[] { tablo, dur, servisYazi, baskiYazi, ralliYazi, neden, gucKutu, bant, degKart };
+            var sb = new System.Text.StringBuilder(); int n = 0;
+            for (int i = 0; i < el.Length; i++)
+            {
+                if (!Gorunur(el[i])) continue; Rect a = el[i].worldBound;
+                for (int j = i + 1; j < el.Length; j++)
+                {
+                    if (!Gorunur(el[j])) continue; Rect b = el[j].worldBound;
+                    if (a.Overlaps(b)) { if (n++ > 0) sb.Append(", "); sb.Append(adlar[i]).Append(" × ").Append(adlar[j]); }
+                }
+            }
+            var g = new System.Text.StringBuilder();
+            for (int i = 0; i < el.Length; i++) if (Gorunur(el[i])) { var r = el[i].worldBound; g.Append(g.Length > 0 ? "; " : "").Append(adlar[i]).Append(' ').Append(Mathf.RoundToInt(r.xMin)).Append(',').Append(Mathf.RoundToInt(r.yMin)).Append(' ').Append(Mathf.RoundToInt(r.width)).Append('x').Append(Mathf.RoundToInt(r.height)); }
+            return (n == 0 ? "çakışma yok" : "ÇAKIŞMA: " + sb) + " | " + g;
+        }
+        static bool Gorunur(VisualElement e)
+        {
+            for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden) return false;
+            return e.resolvedStyle.opacity > .01f && e.worldBound.width > 0f && e.worldBound.height > 0f;
+        }
+
         public void Sync(Match M)
         {
             if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); if (!kuruldu) return; }
@@ -412,7 +488,8 @@ namespace TennisSmash.Game
             if (duyuru != null) { NedenBoy(true); neden.text = duyuru; nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Time.unscaledDeltaTime;
             BantIlerle(dt, bitti || M.Antrenman);
-            if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti ? DisplayStyle.Flex : DisplayStyle.None; }
+            DegisimIlerle(M, dt);
+            if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti && !degAcik ? DisplayStyle.Flex : DisplayStyle.None; }
             if (vurguT > 0f)
             {   // HUD vurgusu: skor tablosu kısa süre büyür (hareketAzalt'ta yalnız zemin aydınlanır)
                 vurguT = Mathf.Max(0f, vurguT - dt); float u = vurguT / .25f;

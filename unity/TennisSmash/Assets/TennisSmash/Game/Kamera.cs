@@ -231,7 +231,8 @@ namespace TennisSmash.Game
             sars *= Mathf.Exp(-SARS_SONUM * dt);
             Takip(M, dtO, W_TAKIP);
             // Sayı arası yakın plan: hedef kazananın göğsü (yürürken onu izler); oyun saatiyle (ağır çekimde de yavaş).
-            bool araYakin = Durum == KameraDurum.SayiSonu && kazanan >= 0 && M.faz == Faz.Ara;
+            // Taraf değişimi kartı açıkken (Match.DegisimGoster) yakın plan biter, kamera geniş görüşe döner: kart ortada okunur.
+            bool araYakin = Durum == KameraDurum.SayiSonu && kazanan >= 0 && M.faz == Faz.Ara && !M.DegisimGoster;
             if (araYakin) { var w0 = kazanan == 0 ? M.me : M.op; aHedef = Kit.W(w0.gx, w0.gy, ARA_GOGUS); }
             float hK = araYakin ? (aBuyuk ? ARA_K_BUYUK : ARA_K) * (kazanan == 1 ? ARA_UZAK : 1f) : 0f;
             aK = Yay(aK, ref aKV, hK, araYakin ? W_ARA : W_ARA_DON, dtO); if (aK < 0f) { aK = 0f; aKV = 0f; }

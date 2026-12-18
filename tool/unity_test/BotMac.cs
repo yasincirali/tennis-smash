@@ -44,6 +44,9 @@ public static class BotMac
         public double akisG, akisHam; public int akisN;
         public int taktikKural, taktikOrtada;   // 2026-12-17 rakip taktiği: kural dışı plan kuruluşu ve sayı ortasında değişim
         public double gercekSn; public double[] fazSn = new double[4]; public double donmaSn, yavasEk;   // faz başına gerçek sn; donma; ağır çekimin eklediği gerçek sn   // 2026-12-17 maç süresi: maçın gerçek saniyesi (kare × dt; donma ve ağır çekim dahil, menü ve araya girenler hariç)
+        // 2026-12-17 taraf değişimi arası: beklenen (tek toplamlı oyun sonu, maç sürüyor) ile Match.Degisim aynı mı, ara süresi,
+        // koç ipucu dolu ve maç verisinden mi
+        public int oyunSay, degN, degYanlis, kocBos, kocVeri; public double degMin = 99, degMax = -1; public bool araDeg, degBekle;
         public double yuruTop, yuruMax, servisHiz, macSonuAra = -1; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
@@ -55,6 +58,7 @@ public static class BotMac
     static int[] botYetenek;
     static bool botTaktikKapali;   // 2026-12-17: rakip taktiği kapalı karşılaştırma (yalnız ölçüm)
     static SkorAyar botSkor;   // 2026-12-17 maç süresi: null = eski varsayılan (tek set, 6 oyun); ölçüm ve kariyer kontrolleri biçimi verir
+    static bool botDegisimYok, botDegisimGec;   // 2026-12-17: taraf değişimi arası kapalı (online gibi) / bot karta hep dokunur
     static bool botTekduze, botAkilli;   // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
@@ -64,7 +68,7 @@ public static class BotMac
     {
         var rng = new Random(seed * 7919 + 13);
         var frng = new Random(seed * 31 + 7);   // falso zarı ayrı akış: ana zar dizisi (tür, zamanlama) falsodan önceki gibi kalsın
-        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, taktik = !botTaktikKapali, skor = botSkor ?? new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+        var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, taktik = !botTaktikKapali, skor = botSkor ?? new SkorAyar { ciftler = false, kazanilacakSet = 1 }, degisimArasi = !botDegisimYok });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
         bool karar = false, vuracak = false; float zHedef = 0f, sHedef = 0f; M.hitStopKapali = azalt; float donmaT = 0f;
         int kare = 0;
@@ -75,6 +79,7 @@ public static class BotMac
             // Servis (2026-12-12): bot da insan gibi topu atar (OnTouchDown) ve tepe anının çevresinde kaydırır (sigma SERVIS_SIGMA).
             // Eskiden hazır olur olmaz kaydırıyordu: karşılayan yerine varmadan atılan servis ace oranını iki katına çıkarıyor
             // (%11'e karşı %5,5), dengeyi olduğundan kolay gösteriyordu.
+            if (botDegisimGec && M.DegisimGoster) M.OnTouchDown();
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
             {
                 if (M.atisT < 0f) { M.OnTouchDown(); sHedef = (float)(Gauss(rng) * SERVIS_SIGMA); }
@@ -114,7 +119,8 @@ public static class BotMac
                 else
                 {
                     if (sk.PuanHam(0) + sk.PuanHam(1) != 0 || sk.TieBreakMi && sk.TieBreakPuan(0) + sk.TieBreakPuan(1) != 0) S.taktikOrtada++;
-                    if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= 6)))) S.taktikKural++;
+                    int sOy = botSkor != null ? botSkor.setOyun : 6;   // 2026-12-17: setin oyun hedefi biçimden (mini sette 2)
+                    if (!(geri || (td0 == 0 && (sk.TamamlananSet > 0 || Math.Max(g0, g1) * 2 >= sOy)))) S.taktikKural++;
                 }
             }
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
@@ -150,6 +156,9 @@ public static class BotMac
                 if (e.tip == Ev.Sayi && S.sekmeFileVuran >= 0) { if (e.taraf != S.sekmeFileVuran) S.sekmeFileYanlis++; S.sekmeFileVuran = -1; }
                 if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { if (e.tip == Ev.Vurus && sonVuran == e.taraf) S.ustUste = true; sonVuran = e.taraf; }
                 if (e.tip == Ev.Sayi || e.tip == Ev.Hata || e.tip == Ev.Let) sonVuran = -1;
+                if (e.tip == Ev.Oyun) { S.oyunSay++; S.degBekle = S.oyunSay % 2 == 1; }
+                if (e.tip == Ev.Set) S.oyunSay = 0;
+                if (e.tip == Ev.MacSonu) S.degBekle = false;
             }
             // Akış (2026-12-10 akşam): olaysız uçuş karesinde topun çizilen adımı hız × dt × zamanK olmalı. Ham konum ağır
             // çekimde kare başına 2-3 Tik arasında gidip gelir; görünüm konumu ara değerle düzgün akar.
@@ -167,8 +176,20 @@ public static class BotMac
             if (M.faz == Faz.Servis) { double v = Math.Max(Math.Sqrt(M.me.vx * M.me.vx + M.me.vy * M.me.vy), Math.Sqrt(M.op.vx * M.op.vx + M.op.vy * M.op.vy)); if (v > S.servisHiz) S.servisHiz = v; }
             if ((M.faz == Faz.Ara || M.faz == Faz.Ralli) && S.fileTaraf >= 0 && Taraf(M.b.y) != S.fileTaraf) { S.fileGecti++; S.fileTaraf = -1; }
             if (M.faz == Faz.Servis || M.faz == Faz.Bitti) S.fileTaraf = -1;
-            if (M.faz == Faz.Ara && S.araBas < 0f) S.araBas = M.t;
-            if (M.faz == Faz.Servis && M.ServisHazir && S.araBas >= 0f) { double y = M.t - S.araBas; S.yuruTop += y; S.yuruN++; if (y > S.yuruMax) S.yuruMax = y; S.araBas = -1f; }
+            if (M.faz == Faz.Ara && S.araBas < 0f)
+            {
+                S.araBas = M.t; S.araDeg = M.Degisim;
+                if (M.Degisim != S.degBekle) S.degYanlis++;
+                if (M.Degisim) { S.degN++; if (string.IsNullOrEmpty(M.KocIpucu)) S.kocBos++; if (M.KocVeri) S.kocVeri++; }
+                S.degBekle = false;
+            }
+            if (M.faz == Faz.Servis && M.ServisHazir && S.araBas >= 0f)
+            {
+                double y = M.t - S.araBas;
+                if (S.araDeg) { S.degMin = Math.Min(S.degMin, y); S.degMax = Math.Max(S.degMax, y); }
+                else { S.yuruTop += y; S.yuruN++; if (y > S.yuruMax) S.yuruMax = y; }
+                S.araBas = -1f;
+            }
             if (M.zamanK < taban - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > (1 - taban) / Match.PENCERE_IN * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.gercekSn = kare * dt;
@@ -219,6 +240,7 @@ public static class BotMac
         var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
         int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
         double yuruT = 0, yuruM = 0, svHiz = 0, msEnAz = 99, msEnCok = -1; int yuruN = 0;
+        int degN = 0, degY = 0, kocB = 0, kocV = 0; double degEnAz = 99, degEnCok = -1;
         for (int z = 0; z < 3; z++)
         {
             long rt = 0, sn = 0;
@@ -232,6 +254,7 @@ public static class BotMac
                 for (int i = 0; i < 2; i++) { fCik[i] += M.fileCikis[i]; fBit[i] += M.fileBitti[i]; fKaz[i] += M.fileKazandi[i]; }
                 for (int t = 0; t < 9; t++) { Z[z].uN[t] += r.uN[t]; Z[z].tepe[t] += r.tepe[t]; Z[z].derin[t] += r.derin[t]; Z[z].vhSonra[t] += r.vhSonra[t]; Z[z].ara[t] += r.ara[t]; Z[z].hiz[t] += r.hiz[t]; turT[t] += r.tur[t]; }
                 yuruT += r.yuruTop; yuruN += r.yuruN; yuruM = Math.Max(yuruM, r.yuruMax); svHiz = Math.Max(svHiz, r.servisHiz);
+                degN += r.degN; degY += r.degYanlis; kocB += r.kocBos; kocV += r.kocVeri; if (r.degN > 0) { degEnAz = Math.Min(degEnAz, r.degMin); degEnCok = Math.Max(degEnCok, r.degMax); }
                 if (r.macSonuAra >= 0) { msEnAz = Math.Min(msEnAz, r.macSonuAra); msEnCok = Math.Max(msEnCok, r.macSonuAra); }
                 Z[z].fileN += r.fileN; Z[z].bantDonus += r.bantDonus; Z[z].fileGecti += r.fileGecti; Z[z].sekmeFile += r.sekmeFile; Z[z].sekmeFileYanlis += r.sekmeFileYanlis;
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
@@ -250,7 +273,14 @@ public static class BotMac
         double yo = yuruT / Math.Max(1, yuruN);
         // 2026-12-17 (yasin: "sevinç ve servis anına geçiş olsun, yürümesinler, bu nabzı ve heyecanı düşürüyor"): yürüyüş kalktı,
         // sayı sonundan servis hazıra en çok sevinç süresi (Match.SEVINC_SURE) geçer; eskiden ortalama ~2 sn, sınır 4 / 8 sn idi.
-        Kontrol("Sayı arası: sevinçten sonra beklemeden servis (en çok SEVINC_SURE)", yuruN > 0 && yuruM <= Match.SEVINC_SURE + .02, "ort " + yo.ToString("0.00") + " sn, en çok " + yuruM.ToString("0.00") + " (" + yuruN + " sayı)");
+        // 2026-12-17 taraf değişimi arası: değişim sayıları bu sınırın dışında, aşağıda kendi denetimleri var.
+        Kontrol("Sayı arası: sevinçten sonra beklemeden servis (en çok SEVINC_SURE)", yuruN > 0 && yuruM <= Match.SEVINC_SURE + .02, "ort " + yo.ToString("0.00") + " sn, en çok " + yuruM.ToString("0.00") + " (" + yuruN + " sayı, değişim hariç)");
+        // 2026-12-17 (yasin: "gerçek tenisteki gibi tek oyunlardan sonra taraf değiştirmede kısa bir ara: skor özeti ve rakibin
+        // zaafına dair tek satırlık koç ipucu"): ara yalnız tek toplamlı oyun sonunda (set sonu dahil, maç sonu ve tie-break içi
+        // hariç), süresi SEVINC_SURE + DEGISIM_SURE, her arada ipucu dolu; ipuçlarının çoğu maçın kendi verisinden.
+        Kontrol("Taraf değişimi: ara yalnız tek oyunlardan sonra (maç sonu hariç)", degN > 0 && degY == 0, degN + " ara, yanlış " + degY);
+        Kontrol("Taraf değişimi: ara süresi SEVINC_SURE + DEGISIM_SURE", degN > 0 && degEnAz >= Match.SEVINC_SURE + Match.DEGISIM_SURE - .03 && degEnCok <= Match.SEVINC_SURE + Match.DEGISIM_SURE + .03, degEnAz.ToString("0.00") + "–" + degEnCok.ToString("0.00") + " sn (hedef " + (Match.SEVINC_SURE + Match.DEGISIM_SURE).ToString("0.0") + ")");
+        Kontrol("Taraf değişimi: koç ipucu her arada dolu, çoğu maç verisinden", kocB == 0 && kocV * 2 >= degN, "boş " + kocB + ", veriden " + kocV + "/" + degN);
         // 2026-12-17 (yasin: "maç sonunda da bir sevinç olacak"): maçı bitiren sayıdan sonra MAC_SONU_SURE sevinç, sonra maç sonu.
         Kontrol("Maç sonu: büyük sevinç süresi kadar beklenir (MAC_SONU_SURE)", msEnCok >= 0 && msEnAz >= Match.MAC_SONU_SURE - .06 && msEnCok <= Match.MAC_SONU_SURE + .03, msEnAz.ToString("0.00") + "–" + msEnCok.ToString("0.00") + " sn (hedef " + Match.MAC_SONU_SURE.ToString("0.0") + ")");
         float ro = (float)ralliT / sayi, ilk = 100f * ilkI / Math.Max(1, ilkA), cf = 100f * cift / servisSayi, ac = 100f * ace / servisSayi, pt = 100f * tam / Math.Max(1, vurus);
@@ -858,9 +888,9 @@ public static class BotMac
         //    6 oyunluk set 15,3 dk; kısa set 4 oyun 10,9, 3 oyun 6,0, 2 oyun 3,6 dk (altın puan); 7'lik tie-break 3,0; 10'luk 4,1 dk.
         //    Satır 0 eski biçimi (6 oyunluk set) karşılaştırma için ölçer; 1 ve 2 kariyerin kendi biçimi (Kariyer.Bicim).
         {
-            string[] sAd = { "6 oyunluk set (eski biçim)", "kariyer turu (7'lik tie-break maçı)", "kariyer finali (10'luk tie-break maçı)" };
+            string[] sAd = { "6 oyunluk set (eski biçim)", "kariyer turu (mini set, altın puan)", "kariyer finali (mini set, avantajlı)" };
             Surface[] sZem = { Surface.Toprak, Surface.Sert, Surface.Cim }; int[][] sYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
-            var sMed = new double[3]; var s90 = new double[3]; int tbMac = 0, tbPlan = 0, tbKural = 0, tbOrta = 0, tbIki = 0;
+            var sMed = new double[3]; var s90 = new double[3]; int mskN = 0, mskHata = 0, tbMac = 0, tbPlan = 0, tbKural = 0, tbOrta = 0, tbIki = 0;
             for (int sf = 0; sf < sAd.Length; sf++)
             {
                 var sSn = new System.Collections.Generic.List<double>(); long sSayi = 0, sRalli = 0; int sKaz = 0, sBit = 0; var sFaz = new double[5];
@@ -871,23 +901,38 @@ public static class BotMac
                     botSkor = sf == 0 ? new SkorAyar { ciftler = false, kazanilacakSet = 1 } : Kariyer.Bicim(st, bt);
                     botYetenek = sYet[sy]; var sr = Oyna(8000 + sf * 1000 + st * 100 + sTur * 10 + sy, Kariyer.Rakip(st, sTur), sZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
                     if (!sr.bitti) continue; sBit++; sSn.Add(sr.gercekSn); sSayi += sr.M.sayiAdet; sRalli += sr.M.ralliToplam; sFaz[0] += sr.fazSn[0]; sFaz[1] += sr.fazSn[1]; sFaz[2] += sr.fazSn[2]; sFaz[3] += sr.donmaSn; sFaz[4] += sr.yavasEk; if (sr.kazanan == 0) sKaz++;
-                    if (sf > 0) { tbMac++; if (sr.M.TaktikDegisim > 0) tbPlan++; if (sr.M.TaktikDegisim > 1) tbIki++; tbKural += sr.taktikKural; tbOrta += sr.taktikOrtada; }
+                    if (sf > 0) { int mk0 = sr.M.skor.SetSkoru(0, 0), mk1 = sr.M.skor.SetSkoru(1, 0); mskN++; if (!((mk0 == 2 && mk1 <= 1) || (mk1 == 2 && mk0 <= 1)) || sr.M.skor.TamamlananSet != 1) mskHata++; } if (sf > 0) { tbMac++; if (sr.M.TaktikDegisim > 0) tbPlan++; if (sr.M.TaktikDegisim > 1) tbIki++; tbKural += sr.taktikKural; tbOrta += sr.taktikOrtada; }
                 }
                 sSn.Sort(); int sN = sSn.Count; sMed[sf] = sN == 0 ? 99 : sSn[sN / 2] / 60; s90[sf] = sN == 0 ? 99 : sSn[(int)(sN * .9)] / 60;
                 Console.WriteLine("     SÜRE dağılımı (" + sAd[sf] + ", sayı başı sn): servis fazı " + (sFaz[0] / Math.Max(1, sSayi)).ToString("0.00") + ", ralli " + (sFaz[1] / Math.Max(1, sSayi)).ToString("0.00") + ", ara " + (sFaz[2] / Math.Max(1, sSayi)).ToString("0.00") + ", donma " + (sFaz[3] / Math.Max(1, sSayi)).ToString("0.00") + ", ağır çekim payı " + (sFaz[4] / Math.Max(1, sSayi)).ToString("0.00") + "; sayı başı vuruş " + ((double)sRalli / Math.Max(1, sSayi)).ToString("0.0"));
                 Console.WriteLine("     SÜRE " + sAd[sf].PadRight(40) + (sN == 0 ? "-" : "medyan " + sMed[sf].ToString("0.00") + " dk, %90 " + s90[sf].ToString("0.00") + ", en çok " + (sSn[sN - 1] / 60).ToString("0.00") + " dk, en az " + (sSn[0] / 60).ToString("0.00"))
                     + "; sayı " + ((double)sSayi / Math.Max(1, sBit)).ToString("0.0") + ", sayı başı " + (sN == 0 ? 0 : sSn.Sum() / Math.Max(1, sSayi)).ToString("0.0") + " sn, kazanma " + sKaz + "/" + sBit);
             }
-            // Sınırlar bot ölçümüdür (insan servisi daha yavaş olabilir): tur medyanı ≤ 3,5 dk, final medyanı ≤ 4,5 dk ve turdan uzun, ikisi de eskinin ≤ %40'ı.
-            Kontrol("Kariyer maçı kısa: tur medyanı ≤ 3,5 dk, final ≤ 4,5 dk ve turdan uzun (bot)", sMed[1] <= 3.5 && sMed[2] <= 4.5 && sMed[2] > sMed[1] && sMed[2] <= sMed[0] * .4,
+            // Sınırlar bot ölçümüdür (insan servisi daha yavaş olabilir): tur medyanı ≤ 4 dk, final medyanı ≤ 4,5 dk ve turdan uzun, ikisi de eskinin ≤ %40'ı.
+            Kontrol("Kariyer maçı kısa: tur medyanı ≤ 4 dk, final ≤ 4,5 dk ve turdan uzun (bot)", sMed[1] <= 4.0 && sMed[2] <= 4.5 && sMed[2] > sMed[1] && sMed[2] <= sMed[0] * .4,
                 "tur " + sMed[1].ToString("0.00") + " dk (%90 " + s90[1].ToString("0.00") + "), final " + sMed[2].ToString("0.00") + " (%90 " + s90[2].ToString("0.00") + "), eski set " + sMed[0].ToString("0.00"));
-            // Rakip taktiği tie-break maçında da çalışır: oyun sonu yok, karar her 3 sayıda (Core/RakipTaktik.cs TAKTIK_TB_ADIM).
-            Kontrol("Tie-break maçında rakip taktiği: maçların ≥ %50'sinde plan kurar, kurala uyar", tbPlan >= tbMac / 2 && tbKural == 0 && tbOrta == 0,
-                tbPlan + "/" + tbMac + " maç plan, " + tbIki + " maçta plan değişti, kural dışı " + tbKural + ", karar dışı sayıda " + tbOrta);
+            // Rakip taktiği mini sette de çalışır: maçın yarısı ilk oyunun sonu (Core/RakipTaktik.cs MacIlerleme).
+            Kontrol("Mini set skoru kurala uyar (2-0, 2-1; tie-break yok)", mskHata == 0 && mskN > 0, mskN + " maç, " + mskHata + " kural dışı");
+            Kontrol("Mini sette rakip taktiği: maçların ≥ %50'sinde plan kurar, kurala uyar", tbPlan >= tbMac / 2 && tbKural == 0 && tbOrta == 0,
+                tbPlan + "/" + tbMac + " maç plan, " + tbIki + " maçta plan değişti, kural dışı " + tbKural + ", sayı ortasında " + tbOrta);
         }
+
+        // 8b) Mini set adayları (2026-12-17, yasin: "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"; ölçüm CI'da,
+        //    12 rakip × 3 kademe × 2 tohum = 72 maç, medyan / %90 dk): 2 oyun 2 fark 2-2'de 7'lik TB altın puan 4,68 / 8,14, 5'lik TB 4,75 / 7,94,
+        //    avantajlı 5,56 / 9,38; 3 oyun 3-3'te TB altın puan 5,98–6,29 / ~10,8, avantajlı 7,78 / 12,40; fark aranmadan 2 oyunu ilk alan
+        //    altın puan 3,48 / 5,69, avantajlı 3,91 / 5,79; 3 oyunu ilk alan altın puan 5,92 / 8,19; 1-1'de 7'lik TB altın puan 3,94 / 6,24,
+        //    avantajlı 4,37 / 6,98, 5'lik TB 3,43 / 5,16. Seçilen: 2 oyunu ilk alan (Kariyer.Bicim), tur altın puan, final avantajlı.
 
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);
+        // Taraf değişimi arası: kapalıyken (online maç oyunu durdurmasın) hiç yok; karta dokunan DEGISIM_GEC_MIN sonra geçer.
+        {
+            botDegisimYok = true; var k = Oyna(4, orta, Surface.Sert, Kip.Yardimli, .03f); botDegisimYok = false;
+            Kontrol("Taraf değişimi: kapalıyken ara yok, sayı arası SEVINC_SURE", k.bitti && k.M.DegisimSayisi == 0 && k.degN == 0 && k.yuruMax <= Match.SEVINC_SURE + .02, k.M.DegisimSayisi + " ara, en uzun " + k.yuruMax.ToString("0.00") + " sn");
+            botDegisimGec = true; var g = Oyna(4, orta, Surface.Sert, Kip.Yardimli, .03f); botDegisimGec = false;
+            double hedef = Match.SEVINC_SURE + Match.DEGISIM_GEC_MIN;
+            Kontrol("Taraf değişimi: dokunan DEGISIM_GEC_MIN sonra geçer, daha erken geçmez", g.degN > 0 && g.degMin >= hedef - .03 && g.degMax <= hedef + .05, g.degN + " ara, " + g.degMin.ToString("0.00") + "–" + g.degMax.ToString("0.00") + " sn (hedef " + hedef.ToString("0.00") + ")");
+        }
         Kontrol("Aynı tohum aynı maç", a1.skor == a2.skor && a1.M.sayiAdet == a2.M.sayiAdet && a1.M.t == a2.M.t, a1.skor + " / " + a2.skor + ", " + a1.M.sayiAdet + " sayı");
 
         Console.WriteLine("\n" + (adet - hata) + "/" + adet + " geçti");

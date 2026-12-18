@@ -7,14 +7,20 @@ Neye bakılır:
 - Skor bandı artık skor tablosunun ve sağ üstteki yazıların altında açılıyor, onların üstüne binmiyor.
 - Yakın bir aut sayısında "Aut / 23 cm dışarıda" gibi çizgi yazısı bantla aynı anda çıkarsa artık bandın altında görünüyor, üstüne binmiyor.
 
-Bu sürümde Dünya turu maçları kısaldı: her maç tek bir tie-break.
+Bu sürümde tek oyunlardan sonra taraf değişiminde kısa bir ara var.
 
 Neye bakılır:
-- Çeyrek ve yarı final 7'lik tie-break: 7 sayıya ilk ulaşan ve 2 sayı önde olan kazanır. Final 10'luk tie-break. Taraflar her 6 sayıda bir değişir.
-- Bir maç yaklaşık 3 dakika, final yaklaşık 4 dakika sürmeli. Süre bot maçlarıyla ölçüldü; senin maçların ne kadar sürüyor, kısa mı uzun mu geliyor, yaz.
-- Skor tablosunda oyun sütunu maç boyunca 0 kalır, sayılar puan sütununda 1, 2, 3 diye ilerler. Duraklat ekranında da tie-break skoru yazar.
-- Rakip tie-break maçında da plan değiştirir: geride kalınca ya da maçın yarısına gelince fileye yüklenir ya da kısa topla öne çeker.
-- Maç başına kazanılan Top ve XP daha az, çünkü maç daha az sayı sürüyor; dakika başına kazanç arttı. Gelişim hızı sana nasıl geliyor, yaz.
+- Tek sayılı oyunlar bitince (Dünya turunun mini setinde ilk oyundan sonra, maç başına bir kez) sevinçten sonra ortada bir kart çıkar: oyun skoru, kazanılan sayılar ve "Koç:" satırında rakibin bu maçtaki zaafı (örneğin backhand'den hata yapıyorsa ya da kısa topa yetişemiyorsa). Kart yaklaşık 3 saniye kalır; dokunursan hemen geçer.
+- İpucu maçta olanla uyuşuyor mu, kart skorun, duraklat düğmesinin ya da alttaki Güç çubuğunun üstüne biniyor mu, ara uzun geliyor mu, yaz.
+
+Bu sürümde Dünya turu maçları kısa bir mini set: 2 oyunu ilk alan kazanır.
+
+Neye bakılır:
+- Sayılar yine 15, 30, 40 diye sayılır. Maç 2-0 ya da 2-1 biter, tie-break yok. Önceki sürümdeki tie-break maçları kalktı.
+- Çeyrek ve yarı finalde 40-40'ta altın puan oynanır: o sayıyı alan oyunu alır. Finalde 40-40'tan sonra avantaj (deuce) var, final biraz daha uzun sürer.
+- Bir maç yaklaşık 3,5 dakika, final yaklaşık 4 dakika sürmeli. Süre bot maçlarıyla ölçüldü; senin maçların ne kadar sürüyor, kısa mı uzun mu geliyor, yaz.
+- İlk oyundan sonra taraf değiştirilir. Rakip maçın yarısında, ilk oyundan sonra planını değiştirebilir: fileye yüklenir ya da kısa topla öne çeker.
+- Maç başına kazanılan Top ve XP eskisinden az, çünkü maç daha az sayı sürüyor; dakika başına kazanç arttı. Gelişim hızı sana nasıl geliyor, yaz.
 
 Bu sürümde menüdeki düğmeler ve seçiciler tek bir düzene getirildi.
 
