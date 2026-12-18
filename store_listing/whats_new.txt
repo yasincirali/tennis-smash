@@ -1,6 +1,10 @@
-Bu sürümde tek oyunlardan sonra taraf değişiminde kısa bir ara var.
+Bu sürümde break, set ve maç sayısı alındığında kısa bir ağır çekim ve yazı var. Tek oyunlardan sonra taraf değişiminde de kısa bir ara var.
 
 Neye bakılır:
+- Kariyer maçları mini set olduğu için en çok break ve maç sayısında görülür. Break puanını, set puanını ya da maç puanını kazanan taraf alınca sayının hemen ardından oyun yaklaşık bir saniye ağırlaşır: top son sekmesini, oyuncular durup sevinmeyi yavaş yapar. Üstteki skor bandında büyük harfle BREAK, SET ya da MAÇ yazar, bant biraz daha uzun kalır. Sonra servise her zamanki gibi geçilir; arada fazladan bekleme hissi olmamalı.
+- Break puanını kurtaran taraf sayıyı alınca ağır çekim olmaz; bantta "Break puanı kurtarıldı" (set ve maç puanında da aynısı) yazar.
+- Maçı bitiren sayıda da bant çıkar, ardından maç sonu sevinci gelir.
+- Skor bandı artık skor tablosunun ve Ralli yazısının altında çıkıyor, onların üstüne binmemeli. Bir şey üst üste biniyorsa ya da ağır çekim uzun geliyorsa yaz.
 - Tek sayılı oyunlar bitince (Dünya turunun mini setinde ilk oyundan sonra, maç başına bir kez) sevinçten sonra ortada bir kart çıkar: oyun skoru, kazanılan sayılar ve "Koç:" satırında rakibin bu maçtaki zaafı (örneğin backhand'den hata yapıyorsa ya da kısa topa yetişemiyorsa). Kart yaklaşık 3 saniye kalır; dokunursan hemen geçer.
 - İpucu maçta olanla uyuşuyor mu, kart skorun, duraklat düğmesinin ya da alttaki Güç çubuğunun üstüne biniyor mu, ara uzun geliyor mu, yaz.
 
