@@ -15,7 +15,7 @@ DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'G
 # Oyuncuya görünmeyen ya da çevrilmeyen dizgeler (dosya: dizge). Çevrilmeyenin nedeni yanında.
 YOK = {
     'Game/Hud.cs': {'kurulmadı', 'tablo', 'duraklat', 'baskı', 'ralli', 'alt yazı', 'güç', 'skor bandı',
-                    'değişim kartı', 'çakışma yok', 'ÇAKIŞMA: ', 'ÇAKIŞMA ', ' bant ', ' bant yok', ' etiket '},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez
+                    'değişim kartı', 'çakışma yok', 'ÇAKIŞMA: ', 'ÇAKIŞMA ', ' bant ', ' bant yok', ' etiket ', 'bant kapalı'},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez
     'Core/Court.cs': {'Rijit (ITF test)'},  # yalnız fizik sınamasında; oyunda kort değil
 }
 
