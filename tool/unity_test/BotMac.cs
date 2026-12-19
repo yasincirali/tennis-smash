@@ -548,6 +548,17 @@ public static class BotMac
                 int[] yari = new int[3];
                 for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) yari[i]++;
                 int yTop = yari[0] + yari[1] + yari[2], aTop = kazan[0] + kazan[1] + kazan[2];
+                // GEÇİCİ TANI (2026-12-19): Yarı'nın her farkını tek tek Yardımlı değerine çekip galibiyeti ölç; karar sonrası silinir.
+                {
+                    var adlar = new[] { "PENCERE_TABAN", "MUKEMMEL_PENCERE", "SERVIS_MUK", "ERISIM_BEN", "KIP_SAPMA", "SAVUR_PENCERE", "KIP_TEPKI", "KIP_KOSU" };
+                    var diz = new[] { Match.PENCERE_TABAN, Match.MUKEMMEL_PENCERE, Match.SERVIS_MUK, Match.ERISIM_BEN, Match.KIP_SAPMA, Match.SAVUR_PENCERE, Match.KIP_TEPKI, Match.KIP_KOSU };
+                    for (int f = 0; f < diz.Length; f++)
+                    {
+                        float esk = diz[f][1]; diz[f][1] = diz[f][0]; int w = 0;
+                        for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) w++;
+                        diz[f][1] = esk; Console.WriteLine("     Yarı yardımlı tanı: " + adlar[f] + " Yardımlı değerinde → " + w + "/" + (3 * RN));
+                    }
+                }
                 Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ")", yTop <= aTop && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
             }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));

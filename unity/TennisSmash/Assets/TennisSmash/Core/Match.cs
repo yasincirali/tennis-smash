@@ -140,7 +140,10 @@ namespace TennisSmash.Core
         // kaldı; gerçek sürede Yardımlı ±0,16 → ±0,10 sn (insan tepki dağılımı σ ~0,06 sn ile hâlâ çoğunluk içeride).
         public const float PENCERE_ON = .20f, PENCERE_IN = .10f, PENCERE_OUT = .12f;
         public static readonly float[] PENCERE_TABAN = { .68f, .76f, .86f };   // Yardımlı, Yarı, Pro
-        static readonly float[] KIP_SAPMA = { .7f, .85f, 1f };
+        public static readonly float[] KIP_SAPMA = { .7f, .85f, 1f };
+        // Kademe başına koşu yardımı (2026-12-19, zorluk seçimi: eski satır içi sabitler adlandı, değerler aynı): rakip vurunca
+        // benim oyuncumun topa koşmaya başlama gecikmesi (sn) ve otomatik koşunun hız çarpanı (elle koşuda 1).
+        public static readonly float[] KIP_TEPKI = { .08f, .15f, .08f }, KIP_KOSU = { 1f, .9f, 1f };
         // Benim erişimim kademeye göre (2026-12-10): zamanlama ödülü gelince geç kalan parmak topu kaçırmaya başladı (bot
         // ölçümü: 0,1 maç sn'den geç kalkan parmakların yarısı ıska). Yardımlı'da top gövdeyi biraz geçmiş olsa da uzanarak
         // vurulur; uzak temas Kalite'de (uzak / ERISIM) zaten zayıf vuruş olur, yani ceza kalır, ıska gider. Pro gerçek erişim.
@@ -424,7 +427,7 @@ namespace TennisSmash.Core
             if (al == 1 && Makineli) { gelenTaraf = -1; gelen = new Gelen(); return; }   // antrenman makinesi topu geri vurmaz
             Athlete a = A(al); gelenTaraf = al; gelen = new Gelen();
             var sim = Court.Simulate(b, zemin, true);
-            a.tepkiT = al == 0 ? (o.kip == Kip.YariYardimli ? .15f : .08f) : stil.tepki; a.split = 1f; Emit(Ev.Split, al, a.x, a.y, 0);
+            a.tepkiT = al == 0 ? KIP_TEPKI[(int)o.kip] : stil.tepki; a.split = 1f; Emit(Ev.Split, al, a.x, a.y, 0);
             if (!sim.net.var || !sim.net.ok || !sim.sekti || sim.disari || Taraf(sim.y) != al) return;   // dışarı / file: karşılayan bırakır
             if (servis && !Court.InServiceBox(sim.x, sim.y, sonVuran == 0, Sagdan)) return;
             gelen.ix = sim.x; gelen.iy = sim.y;
@@ -737,7 +740,7 @@ namespace TennisSmash.Core
             if (a.toparT > 0) { a.toparT -= dt; if (a.toparT <= 0 && a.manualT <= 0) { a.hx = a.thx; a.hy = a.thy; } }
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
             a.prepT = faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && sonVuran != taraf ? gelen.t - t : float.NaN;
-            float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * (taraf == 0 && o.kip == Kip.YariYardimli && a.manualT <= 0 ? .9f : 1f);
+            float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * (taraf == 0 && a.manualT <= 0 ? KIP_KOSU[(int)o.kip] : 1f);
             if (faz == Faz.Ara || faz == Faz.Servis) hiz = Math.Min(hiz, YURU_HIZ);   // sayı arası: yürüyüş, koşu değil
             // Hedef hız mesafeyle yumuşar (son 0,12 sn'de fren), ivme sınırlı: ışınlanma ve titreme olmaz.
             float ist = a.tepkiT > 0 && faz == Faz.Ralli && gelenTaraf == taraf ? 0f : Math.Min(hiz, d / .12f), ivme = IVME * dt;
