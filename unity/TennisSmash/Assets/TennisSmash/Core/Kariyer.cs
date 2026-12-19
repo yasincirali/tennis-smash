@@ -40,7 +40,7 @@ namespace TennisSmash.Core
         // Pro kupası (2026-12-19, yol haritası "Pro'ya ayrı kupa"): turnuvanın üç turu da Pro zorlukta kazanılırsa kupa ayrıca
         // proKupaT'ye yazılır (kupaT ve toplam kupa her zamanki gibi artar). proSeri: süren turnuvanın turları hep Pro'da mı.
         // proMac: biten maç Pro'da mıydı; GameRoot MacBitti'den hemen önce yazar (imza değişmesin: başka işler de MacBitti'ye
-        // parametre ekliyor). Kayıt alanları etiketli ("p=", "ps="), sıradan bağımsız okunur.
+        // parametre ekliyor). Kayıt alanları etiketli ("p=" kupalar, "r=" seri), sıradan bağımsız okunur.
         public readonly int[] proKupaT = new int[T.Length]; public bool proSeri, proMac;
 
         public Turnuva Simdi { get { return T[turnuva]; } }
