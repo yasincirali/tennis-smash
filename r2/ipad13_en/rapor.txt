@@ -1,0 +1,17 @@
+sahne k12_menu kare 135
+sahne k13_oyuncum kare 198
+sahne k10_dunya_turu kare 150
+sahne k14_drill kare 360
+sahne k01_smac kare 480
+sahne k05_vole kare 300
+sahne k03_k04_serbest_ralli kare 1200
+sahne k07_toprak_mac kare 1350
+sahne k08_sert_mac kare 600
+sahne k09_cim_mac kare 600
+sahne k_uzun_ralli kare 1702
+uzun_ralli: deneme 1 tamam
+sahne k11_mac_sonu kare 126
+sahne k11_mac_sonu kare 299
+mac_sonu: deneme 2 kazanan 0
+bitti: oyun_saati 435.1 kare 13052 (oyun_saati/kare = 0.0333, 0,0333 olmalı)
+saat_dt 0.0333 (0,0333 olmalı: GameRoot maçı bununla yürütür), gerçek_dt 0.4523
