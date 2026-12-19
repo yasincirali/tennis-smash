@@ -42,10 +42,10 @@ girişte hepsi gider, kayıp olmaz. Claude bu adımları yapamaz (ASC arayüzü)
 | ts_gorev_mac | 40 | Kort müdavimi / 100 maç oyna. | Court Regular / Play 100 matches. |
 | ts_gorev_galibiyet | 80 | Kazanan / 50 maç kazan. | Winner / Win 50 matches. |
 | ts_gorev_ace | 80 | Ace ustası / 100 ace at. | Ace Master / Hit 100 aces. |
-| ts_gorev_mukemmel | 80 | Tam zamanlama / 500 mükemmel vuruş yap. | Perfect Timing / Make 500 perfect shots. |
-| ts_gorev_file | 80 | File hâkimi / Filede 100 sayı al. | Net Master / Win 100 points at the net. |
-| ts_gorev_smac | 80 | Smaç kralı / Smaçla 50 sayı al. | Smash King / Win 50 points with a smash. |
-| ts_gorev_uzun_ralli | 80 | Maratoncu / 30 uzun ralli kazan. | Marathoner / Win 30 long rallies. |
+| ts_gorev_mukemmel | 80 | Tam zamanlama / 1000 mükemmel vuruş yap. | Perfect Timing / Make 1000 perfect shots. |
+| ts_gorev_file | 80 | File hâkimi / Filede 60 sayı al. | Net Master / Win 60 points at the net. |
+| ts_gorev_smac | 80 | Smaç kralı / Smaçla 30 sayı al. | Smash King / Win 30 points with a smash. |
+| ts_gorev_uzun_ralli | 80 | Maratoncu / 60 uzun ralli kazan. | Marathoner / Win 60 long rallies. |
 | ts_gorev_break | 80 | Servis kıran / Rakibin servisini 50 kez kır. | Breaker / Break serve 50 times. |
 | ts_gorev_kupa | 150 | Kupa avcısı / 12 kupa kazan. | Trophy Hunter / Win 12 trophies. |
 

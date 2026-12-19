@@ -34,15 +34,19 @@ namespace TennisSmash.Core
     {
         public const int KADEME = 3;
         public static readonly int[] ODUL = { 60, 150, 300 };
+        // Hedefler (2026-12-19, ilk bot ölçümü 60 kariyer maçı, BotMac 9. bölüm): ilk denemede mükemmel 25/150/500 ve uzun ralli
+        // 1/10/30 yirmi maçta bitiyordu (bot maç başına ~25 mükemmel, ~1,5 uzun ralli alıyor), smaç 3/15/50 ve file 5/30/100 ise
+        // 60 maçta ikinci kademeye varmıyordu (bot 60 maçta 4 smaç sayısı aldı). Bot insan değil: gerçek oyuncu verisi gelince
+        // yeniden bakılır (tahmin, telefonda denenmedi).
         // kalip: oyuncuya görünen hedef cümlesi, {0} = hedef sayısı (Dil.F; EN "tekil|çoğul"). Sıra = kayıt sırası.
         public static readonly GorevTanim[] T = {
             new GorevTanim(GorevTur.Mac, "{0} maç oyna", "simge_raket", "ts_gorev_mac", 5, 25, 100),
             new GorevTanim(GorevTur.Galibiyet, "{0} maç kazan", "simge_kupa", "ts_gorev_galibiyet", 3, 15, 50),
             new GorevTanim(GorevTur.Ace, "{0} ace at", "simge_servis", "ts_gorev_ace", 5, 25, 100),
-            new GorevTanim(GorevTur.Mukemmel, "{0} mükemmel vuruş yap", "simge_yildiz", "ts_gorev_mukemmel", 25, 150, 500),
-            new GorevTanim(GorevTur.File, "Filede {0} sayı al", "simge_file", "ts_gorev_file", 5, 30, 100),
-            new GorevTanim(GorevTur.Smac, "Smaçla {0} sayı al", "simge_yukari", "ts_gorev_smac", 3, 15, 50),
-            new GorevTanim(GorevTur.UzunRalli, "{0} uzun ralli kazan", "simge_top_dikis", "ts_gorev_uzun_ralli", 1, 10, 30),
+            new GorevTanim(GorevTur.Mukemmel, "{0} mükemmel vuruş yap", "simge_yildiz", "ts_gorev_mukemmel", 50, 300, 1000),
+            new GorevTanim(GorevTur.File, "Filede {0} sayı al", "simge_file", "ts_gorev_file", 5, 20, 60),
+            new GorevTanim(GorevTur.Smac, "Smaçla {0} sayı al", "simge_yukari", "ts_gorev_smac", 2, 10, 30),
+            new GorevTanim(GorevTur.UzunRalli, "{0} uzun ralli kazan", "simge_top_dikis", "ts_gorev_uzun_ralli", 3, 20, 60),
             new GorevTanim(GorevTur.Break, "Rakibin servisini {0} kez kır", "simge_forehand", "ts_gorev_break", 3, 15, 50),
             new GorevTanim(GorevTur.Kupa, "{0} kupa kazan", "simge_defne", "ts_gorev_kupa", 1, 4, 12),
         };

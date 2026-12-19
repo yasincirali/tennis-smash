@@ -67,7 +67,7 @@ namespace TennisSmash.Game
             Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.kademe[0] = 3; Kayit.I.kademe[1] = 2; Kayit.I.kademe[3] = 2; Kayit.sahip[2] = true;
             // 2026-12-19 Görev defteri: iki ödül hazır (ana ekranda Görevler rozeti "2"), biri tamamlanmış, diğerleri yolda.
             Kayit.G.Tohum(7, 4, 0); Kayit.G.sayac[2] = 3; Kayit.G.sayac[3] = 42; Kayit.G.alinan[3] = 1; Kayit.G.sayac[4] = 5; Kayit.G.alinan[4] = 1;
-            Kayit.G.sayac[5] = 2; Kayit.G.sayac[6] = 31; Kayit.G.alinan[6] = 3; Kayit.G.sayac[7] = 1; Kayit.G.enUzunRalli = 17;
+            Kayit.G.sayac[5] = 2; Kayit.G.sayac[6] = 61; Kayit.G.alinan[6] = 3; Kayit.G.sayac[7] = 1; Kayit.G.enUzunRalli = 17;
             servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
             // 2026-12-15: menü ölçüleri gerçek telefon nokta boylarında (1 pt = 1 piksel): küçük iPhone SE ve büyük Pro Max.
             Hud.PtZorla = 1f;
