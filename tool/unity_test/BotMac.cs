@@ -550,23 +550,12 @@ public static class BotMac
                 // Bant (2026-12-19): ilk ölçümde Yarı 1/54'tü (mini sette küçük farklar büyür); KIP_SAPMA .85 → .75 ile 11/54. Belirgin
                 // zor (Yardımlı'dan en az 6 az) ama her rakip yenilir (≥ 1) ve toplam ≥ 6.
                 Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ", toplam ≥ 6)", yTop <= aTop - 6 && yTop >= 6 && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
-                // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): Yarı'dan zor ama bot hâlâ ara sıra kazanır.
+                // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): Yarı'dan zor ama bot hâlâ ara sıra kazanır. Eski Pro sayıları
+                // (sapma 1, mükemmel .04, servis .05) otomatik koşuyla bile 0/54 veriyordu; .8 / .05 / .06 ile 6/54 (3/1/2).
                 int[] proW = new int[3];
                 for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
                 int proTop = proW[0] + proW[1] + proW[2];
-                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (toplam ≥ 3)", proTop <= yTop && proTop >= 3, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
-                // GEÇİCİ TANI 2 (2026-12-19): ilk ızgarada tepki/koşu/sapma 0–1/54; zamanlama pencereleri de deneniyor. Karar sonrası silinir.
-                {
-                    var aday = new[] { new[] { .2f, .9f, .8f, .04f, .05f }, new[] { .2f, .9f, .75f, .04f, .05f }, new[] { .2f, .9f, .8f, .05f, .06f }, new[] { .18f, .9f, .75f, .045f, .06f }, new[] { .2f, .9f, .7f, .04f, .05f } };
-                    float t0 = Match.KIP_TEPKI[2], k0 = Match.KIP_KOSU[2], s0 = Match.KIP_SAPMA[2], m0 = Match.MUKEMMEL_PENCERE[2], v0 = Match.SERVIS_MUK[2];
-                    foreach (var ad in aday)
-                    {
-                        Match.KIP_TEPKI[2] = ad[0]; Match.KIP_KOSU[2] = ad[1]; Match.KIP_SAPMA[2] = ad[2]; Match.MUKEMMEL_PENCERE[2] = ad[3]; Match.SERVIS_MUK[2] = ad[4]; int[] w = new int[3];
-                        for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) w[i]++;
-                        Console.WriteLine("     Pro aday: tepki " + ad[0] + " koşu " + ad[1] + " sapma " + ad[2] + " mükemmel " + ad[3] + " servis " + ad[4] + " → " + (w[0] + w[1] + w[2]) + "/" + (3 * RN) + " (" + w[0] + "/" + w[1] + "/" + w[2] + ")");
-                    }
-                    Match.KIP_TEPKI[2] = t0; Match.KIP_KOSU[2] = k0; Match.KIP_SAPMA[2] = s0; Match.MUKEMMEL_PENCERE[2] = m0; Match.SERVIS_MUK[2] = v0;
-                }
+                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1, toplam ≥ 3)", proTop <= yTop - 3 && proTop >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
             }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }

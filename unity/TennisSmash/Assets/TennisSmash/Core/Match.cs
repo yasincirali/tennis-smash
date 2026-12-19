@@ -116,7 +116,7 @@ namespace TennisSmash.Core
         // Top ATIS_SON'a kadar vurulmazsa tutulur, hak yanmaz. Dokunma (kaydırmasız) güvenli servistir ve tepe anında kendiliğinden
         // vurulur. Bot ve testler OnTouchDown çağırmadan kaydırır: atış o an başlar, tepe anında nötr zamanlamayla vurulur.
         public const float ATIS_V0 = 6.1f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .62f, ATIS_MIN = .40f, ATIS_SON = 1.05f;
-        public static readonly float[] SERVIS_MUK = { .10f, .07f, .05f };
+        public static readonly float[] SERVIS_MUK = { .10f, .07f, .06f };   // Pro .05 → .06 (2026-12-19, Pro dengesi)
         public const float SERVIS_MUK_HIZ = 1.06f, SERVIS_MUK_SAPMA = .8f, SERVIS_ZAMAN_HIZ = .12f, SERVIS_ZAMAN_SAPMA = .9f, SERVIS_ZAMAN_ARALIK = .3f;
         public const float SERVIS_ZAMAN_DERIN = 6f, SERVIS_ZAMAN_YAN = 1f, SERVIS_GUC_DAR = .8f;
         public const string ATIS_IPUCU = "Top tepedeyken kaydır";
@@ -142,11 +142,12 @@ namespace TennisSmash.Core
         public static readonly float[] PENCERE_TABAN = { .68f, .76f, .86f };   // Yardımlı, Yarı, Pro
         // Zorluk seçimi (2026-12-19): Yarı .85 → .75. Menüye açılınca bot ölçümünde Yarı 54 maçın 1'ini kazanıyordu (Yardımlı 31);
         // farkları tek tek Yardımlı'ya çekince en büyük etki buydu (→ 21/54). .75 ile 11/54: belirgin zor, her rakip yenilir.
-        public static readonly float[] KIP_SAPMA = { .7f, .75f, 1f };
+        // Pro 1 → .8 (aynı gün, Pro menüye açılınca): eski Pro sayılarıyla bot 54 maçın hiçbirini kazanamıyordu.
+        public static readonly float[] KIP_SAPMA = { .7f, .75f, .8f };
         // Kademe başına koşu yardımı (2026-12-19, zorluk seçimi: eski satır içi sabitler adlandı, değerler aynı): rakip vurunca
         // benim oyuncumun topa koşmaya başlama gecikmesi (sn) ve otomatik koşunun hız çarpanı (elle koşuda 1).
         // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): elle koşu girdisi yok; Pro koşuyu en geç ve en yavaş başlatır.
-        public static readonly float[] KIP_TEPKI = { .08f, .15f, .22f }, KIP_KOSU = { 1f, .9f, .85f };
+        public static readonly float[] KIP_TEPKI = { .08f, .15f, .2f }, KIP_KOSU = { 1f, .9f, .9f };
         // Benim erişimim kademeye göre (2026-12-10): zamanlama ödülü gelince geç kalan parmak topu kaçırmaya başladı (bot
         // ölçümü: 0,1 maç sn'den geç kalkan parmakların yarısı ıska). Yardımlı'da top gövdeyi biraz geçmiş olsa da uzanarak
         // vurulur; uzak temas Kalite'de (uzak / ERISIM) zaten zayıf vuruş olur, yani ceza kalır, ıska gider. Pro gerçek erişim.
@@ -159,7 +160,7 @@ namespace TennisSmash.Core
         //    güçlü rakibe karşı denge bandı (BotMac) bozulmasın; amaç his, kolay kazanç değil.
         //  • |fark| > ZAMAN_KOTU: kalite (|fark| − ZAMAN_KOTU)·ZAMAN_CEZA kadar düşer, en çok ZAMAN_CEZA_MAX. Nazik: geç/erken
         //    vuruş topu kaçırtmaz, yalnız biraz daha az isabetli ve yavaş yapar (Birdie'de de ceza yumuşaktı).
-        public static readonly float[] MUKEMMEL_PENCERE = { .07f, .055f, .04f };
+        public static readonly float[] MUKEMMEL_PENCERE = { .07f, .055f, .05f };   // Pro .04 → .05 (2026-12-19, Pro dengesi; sıra korunur)
         public const float MUKEMMEL_Q_MIN = .45f, MUKEMMEL_Q = .08f, MUKEMMEL_HIZ = 1.05f, MUKEMMEL_SAPMA = .7f;
         public const float ZAMAN_KOTU = .16f, ZAMAN_CEZA = 1f, ZAMAN_CEZA_MAX = .2f;
         // Donma (hit-stop, 2026-12-10; Birdie Match 473–477 ve 705): tür donması VurusTablo.P[].donma; mükemmelde en az
