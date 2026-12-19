@@ -8,8 +8,8 @@ python3 tool/dil_kontrol.py
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_dil.exe tool/unity_test/DilTest.cs $C/Dil.cs && LANG=C.UTF-8 mono /tmp/ts_dil.exe
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_fizik.exe tool/unity_test/FizikOlc.cs $C/*.cs && mono /tmp/ts_fizik.exe | tail -1
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_skor.exe tool/unity_test/SkorKos.cs tool/unity_test/SkorTest.cs $C/Skor.cs && mono /tmp/ts_skor.exe | tail -1
-mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bot.exe tool/unity_test/BotMac.cs $C/*.cs && mono /tmp/ts_bot.exe > /tmp/ts_bot.txt || { grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli" /tmp/ts_bot.txt; tail -1 /tmp/ts_bot.txt; exit 1; }
-grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli|[Gg]örev" /tmp/ts_bot.txt || true; tail -1 /tmp/ts_bot.txt   # kırılan satır CI günlüğünde görünsün (2026-12-12); maç süresi ölçümü de (2026-12-17)
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bot.exe tool/unity_test/BotMac.cs $C/*.cs && mono /tmp/ts_bot.exe > /tmp/ts_bot.txt || { grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli|Yarı yardımlı|Pro" /tmp/ts_bot.txt; tail -1 /tmp/ts_bot.txt; exit 1; }
+grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli|Yarı yardımlı|Pro|[Gg]örev" /tmp/ts_bot.txt || true; tail -1 /tmp/ts_bot.txt   # kırılan satır CI günlüğünde görünsün (2026-12-12); maç süresi ölçümü de (2026-12-17)
 # Sayı klibi (2026-12-19): kaydedilen maç kare kare aynı tekrar oynar, en iyi sayı ve klip sınırları (Core/SayiKlibi.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_tekrar.exe tool/unity_test/TekrarTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_tekrar.exe > /tmp/ts_tekrar.txt || { grep FAIL /tmp/ts_tekrar.txt; exit 1; }
 tail -1 /tmp/ts_tekrar.txt

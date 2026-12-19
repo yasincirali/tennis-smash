@@ -37,6 +37,11 @@ namespace TennisSmash.Core
         public int acik;                   // açılmış en ileri turnuva
         // Turnuva başına kupa (2026-12-13, kupa vitrini). Toplam `kupa` ile her zaman eşit tutulur.
         public readonly int[] kupaT = new int[T.Length];
+        // Pro kupası (2026-12-19, yol haritası "Pro'ya ayrı kupa"): turnuvanın üç turu da Pro zorlukta kazanılırsa kupa ayrıca
+        // proKupaT'ye yazılır (kupaT ve toplam kupa her zamanki gibi artar). proSeri: süren turnuvanın turları hep Pro'da mı.
+        // proMac: biten maç Pro'da mıydı; GameRoot MacBitti'den hemen önce yazar (imza değişmesin: başka işler de MacBitti'ye
+        // parametre ekliyor). Kayıt alanları etiketli ("p=" kupalar, "r=" seri), sıradan bağımsız okunur.
+        public readonly int[] proKupaT = new int[T.Length]; public bool proSeri, proMac;
 
         public Turnuva Simdi { get { return T[turnuva]; } }
         // 2026-12-19: rakip adlı kadrodan (Core/Kadro.cs). deneme 0'da tip sırası eskisiyle aynı ((t + tur) % 3); turnuva her
@@ -86,17 +91,18 @@ namespace TennisSmash.Core
         { return new SkorAyar { ciftler = false, kazanilacakSet = 1, setOyun = MINI_OYUN, setFark = 1, altinPuan = !FinalMi(tur) }; }
         public SkorAyar SimdiBicim { get { return Bicim(turnuva, tur); } }
 
-        public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi; public int ekTop; }
+        public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi, proKupa; public int ekTop; }
         // benOyun / oOyun: maçın (tek mini set) oyun skoru; bilinmiyorsa -1 (geçmişte yalnız galibiyet/yenilgi yazılır).
         public Sonuc MacBitti(bool kazandi, int benOyun = -1, int oOyun = -1)
         {
-            var r = new Sonuc(); int no = SimdiRakipNo;
+            var r = new Sonuc(); proSeri = (tur == 0 || proSeri) && proMac; proMac = false; int no = SimdiRakipNo;
             if (kazandi) gal[no]++; else yen[no]++;
             sonBen[no] = benOyun; sonO[no] = oOyun;
             if (!kazandi) { r.elendi = true; tur = 0; Dondur(turnuva); return r; }
             r.ekTop = TurTop(turnuva);
             if (tur < TUR_N - 1) { tur++; return r; }
             r.kupaAldi = true; kupa++; kupaT[turnuva]++; r.ekTop += T[turnuva].kupaTop; tur = 0; Dondur(turnuva);
+            if (proSeri) { r.proKupa = true; proKupaT[turnuva]++; } proSeri = false;
             if (turnuva < T.Length - 1) { if (acik <= turnuva) { acik = turnuva + 1; r.sonrakiAcildi = true; } turnuva++; }
             return r;
         }
@@ -108,7 +114,7 @@ namespace TennisSmash.Core
         public string Kaydet()
         {
             var g = new string[Kadro.N]; for (int i = 0; i < g.Length; i++) g[i] = gal[i] + ":" + yen[i] + ":" + sonBen[i] + ":" + sonO[i];
-            return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g);
+            return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g);
         }
         public bool Yukle(string s)
         {
@@ -141,6 +147,13 @@ namespace TennisSmash.Core
                 Array.Clear(kupaT, 0, kupaT.Length); int kalan = kupa;
                 for (int i = 0; i < acik && kalan > 0; i++) { kupaT[i] = 1; kalan--; }
                 if (kalan > 0) kupaT[acik == T.Length - 1 ? acik : Math.Max(0, acik - 1)] += kalan;
+            }
+            // Pro kupaları (2026-12-19): eski kayıtta alan yok (hepsi 0). Pro kupası o turnuvanın kupasından çok olamaz.
+            Array.Clear(proKupaT, 0, proKupaT.Length); proSeri = false;
+            for (int a = 6; a < p.Length; a++)
+            {
+                if (p[a].StartsWith("p=")) { var q = p[a].Substring(2).Split(','); for (int i = 0; i < proKupaT.Length && i < q.Length; i++) if (int.TryParse(q[i], out v)) proKupaT[i] = Math.Max(0, Math.Min(kupaT[i], v)); }
+                else if (p[a].StartsWith("r=")) proSeri = p[a] == "r=1";
             }
             return true;
         }

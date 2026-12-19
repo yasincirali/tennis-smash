@@ -112,6 +112,8 @@ namespace TennisSmash.Game
             { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
             Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
+            // Zorluk (2026-12-19): en dar ekranda üç seçenek ve en uzun açıklama (Pro). Seçim sonra Yardımlı'ya döner (turun maçları değişmesin).
+            Zorluk.Sec(2); root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.4f); yield return Cek("45c_ayarlar_320"); Zorluk.Sec(0);
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.Men.Ac(Menu.Ekran.Yol); yield return Bekle(.6f); yield return Cek("48_gelisim_yolu");
             // 2026-12-16 (GPT menü tasarımı): rehberin, ana ekranın 320 pt hâlinin ve kayıp maç sonunun (SE) karesi de çekilir.
@@ -121,7 +123,7 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             // 2026-12-19 (adlı rakip kadrosu): kariyer karesi karşılaşma geçmişiyle. Sıradaki rakip Şehir yarı finali (Sola) ve baş rakip
             // (0–2); Rakipler listesi kaydırılmış kare; ana ekranın rakip sütunu (ad + geçmiş satırı) 390, SE ve 320 pt'de.
-            const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;d=0,0,0,0;g=2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
+            const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;p=1,0,0,0;r=0;d=0,0,0,0;g=2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
             Kayit.K.Yukle(KADRO_TUR); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
             root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49d_rakipler");
             root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49h_bas_rakip_satir");
@@ -134,7 +136,7 @@ namespace TennisSmash.Game
             Hud.PtZorla = 1f; Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40h_ana_se_bas_rakip");
             root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49f_rakipler_se");
             Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            // Turun geri kalanı eskisi gibi kulüp turnuvasının ilk rakibiyle (Ilgaz, Duvar tipi) sürer.
+            // Turun geri kalanı eskisi gibi kulüp turnuvasının ilk rakibiyle (Ilgaz, Duvar tipi) sürer. Pro kupası satırı (#54) 49_kariyer karesinde.
             Kayit.K.Yukle("1;0;0;0;0;0,0,0,0"); root.KariyerSec(0); yield return Bekle(.6f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             // 2026-12-17: antrenman ekranı (390 ve 320 pt) ve drill sahnesi (makine + hedef halkası).
