@@ -1,0 +1,36 @@
+name: ASC — mağaza sayfası
+
+# 2026-12-19 (yasin: "tennis için oyun içi görseller ve oluşturduğun tanıtım videosunu yükle appstore connecte mağaza
+# metinlerini de doldur"). Birdie Smash asc-*.yml yolundan uyarlandı. Yalnız asc-magaza/** dallarına push ile çalışır:
+# asc-magaza/oku-* yalnız okur (tool/asc/oku.py), asc-magaza/uygula-* yükler (tool/asc/magaza.py).
+# İncelemeye GÖNDERMEZ, build bağlamaz; fiyat, yaş, gizlilik etiketi ve yayın ayarına dokunmaz.
+on:
+  push:
+    branches: ['asc-magaza/**']
+
+permissions:
+  contents: read
+
+jobs:
+  magaza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pyjwt cryptography requests pillow
+      - name: App Store Connect
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_CONTENT: ${{ secrets.ASC_KEY_CONTENT }}
+          DAL: ${{ github.ref_name }}
+        run: |
+          case "$DAL" in
+            asc-magaza/oku*) python tool/asc/oku.py ;;
+            asc-magaza/kuru*) python tool/asc/magaza.py --kuru && python tool/asc/oku.py ;;
+            asc-magaza/uygula*) python tool/asc/magaza.py && python tool/asc/oku.py ;;
+            *) echo "Bilinmeyen dal: $DAL"; exit 1 ;;
+          esac

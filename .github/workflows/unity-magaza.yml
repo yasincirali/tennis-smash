@@ -1,0 +1,104 @@
+name: Unity — mağaza görselleri
+
+# 2026-12-19 (yasin: "tennis için oyun içi görseller ve oluşturduğun tanıtım videosunu yükle appstore connecte"): VideoTuru'nun
+# çekimi (-tsvideo) mağaza ekran görüntüsü boylarında koşar: iPhone 6.9" 1320x2868 (440 pt) ve iPad 13" 2064x2752 (1032 pt),
+# Türkçe ve İngilizce. Her sahneden aday kareler tool/magaza/aday.py ile seçilip magaza-sonuc dalına yazılır.
+# Mağazaya dokunmaz; yükleme ayrıca asc-magaza.yml ile. Tetik: magaza/** dallarına push.
+
+on:
+  push:
+    branches: ['magaza/**']
+
+concurrency:
+  group: unity-magaza-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  magaza:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { boyut: '1320x2868', pt: '440', dil: 'tr', ad: 'iphone69_tr' }
+          - { boyut: '1320x2868', pt: '440', dil: 'en', ad: 'iphone69_en' }
+          - { boyut: '2064x2752', pt: '1032', dil: 'tr', ad: 'ipad13_tr' }
+          - { boyut: '2064x2752', pt: '1032', dil: 'en', ad: 'ipad13_en' }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      # restore/save ayrı: sonraki adım kırılsa da (ilk derleme uzun) önbellek kaydedilsin.
+      - name: Unity Library önbelleği (geri yükle)
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+          restore-keys: |
+            unity-library-linux-v1-
+
+      - name: Unity Linux oyuncusu
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.Linux
+          buildName: TennisSmash
+          versioning: None
+
+      - name: Unity Library önbelleği (kaydet)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: unity/TennisSmash/Library
+          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
+
+      - name: xvfb altında video çekimi
+        run: |
+          sudo apt-get update -qq || (sleep 10 && sudo apt-get update -qq)
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri ffmpeg > /dev/null
+          sudo apt-get install -y -qq libglu1-mesa > /dev/null 2>&1 || sudo apt-get install -y -qq libglu1 > /dev/null 2>&1 || echo "GLU paketi yok, onsuz devam"
+          EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
+          sudo chmod -R a+rwX build
+          K="$RUNNER_TEMP/kare"; mkdir -p "$K"; BOYUT="${{ matrix.boyut }}"
+          export LIBGL_ALWAYS_SOFTWARE=1
+          # Kare saati oyun saatine kilitli (Time.captureFramerate): yazılım GL yavaş olsa da video gerçek hızda akar.
+          timeout 12000 xvfb-run -a -s "-screen 0 ${{ matrix.boyut }}x24" "$EXE" -screen-width ${BOYUT%x*} -screen-height ${BOYUT#*x} -screen-fullscreen 0 \
+            -force-glcore -logFile "$K/player.log" -tsvideo "$K" -tsboyut "$BOYUT" -tspt ${{ matrix.pt }} -tsdil ${{ matrix.dil }} || echo "oyuncu çıkış kodu $?"
+          ls -la "$K"; cat "$K/rapor.txt" || true
+          grep -E "VideoTuru|Exception|Error" "$K/player.log" | grep -v ALSA | tail -60 || true
+
+      - name: Aday kareler
+        if: always()
+        run: |
+          # 2026-12-19 r1: `python3 -I` kullanıcı site-packages'ı görmediği için PIL bulunamadı; Pillow sistem paketinden.
+          sudo apt-get install -y -qq python3-pil > /dev/null
+          K="$RUNNER_TEMP/kare"; O="$RUNNER_TEMP/aday"; mkdir -p "$O"
+          /usr/bin/python3 tool/magaza/aday.py "$K" "$O"
+          cp "$K"/rapor.txt "$K"/player.log "$O/" || true
+          du -sh "$O"
+
+      - name: magaza-sonuc dalına yaz
+        if: always()
+        run: |
+          git config user.name "tennis-magaza"; git config user.email "magaza@users.noreply.github.com"
+          W="$RUNNER_TEMP/sonuc"
+          if git fetch origin magaza-sonuc; then git worktree add -B magaza-sonuc "$W" origin/magaza-sonuc
+          else git worktree add --detach "$W" && (cd "$W" && git checkout --orphan magaza-sonuc && git rm -rfq . ); fi
+          D="r${{ github.run_number }}/${{ matrix.ad }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/aday/." "$W/$D/" || true
+          echo "${{ github.sha }}" > "$W/$D/sha.txt"
+          cd "$W" && git add "$D" && git commit -qm "magaza $D (${{ github.sha }})"
+          for i in 1 2 3 4 5 6 7 8; do git push -q origin magaza-sonuc && break; sleep $((i * 7)); git pull -q --rebase origin magaza-sonuc || true; done
