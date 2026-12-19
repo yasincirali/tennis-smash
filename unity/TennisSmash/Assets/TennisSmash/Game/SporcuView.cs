@@ -571,9 +571,9 @@ namespace TennisSmash.Game
         void RutinOlc(bool sektir, Vector3 top, bool topVar)
         {
             if (!EkranOlcum) return;
-            string e1, e2, e3;
+            string e1, e2, e3 = "";
             float el = Bosluk(Avuc(), .04f, out e1), kol = Bosluk((onL.position + elL.position) * .5f, .035f, out e2);
-            float tp = topVar ? Bosluk(top, Ball.R * BallView.GORSEL_K * EL_OLCEK * .5f, out e3) : 9f; if (!topVar) e3 = "";
+            float tp = topVar ? Bosluk(top, Ball.R * BallView.GORSEL_K * EL_OLCEK * .5f, out e3) : 9f;
             if (sektir) { if (el < SkEl) { SkEl = el; SkEn = "el " + e1; } if (kol < SkKol) SkKol = kol; if (tp < SkTop) { SkTop = tp; SkEn += " top " + e3; } }
             else { if (el < CpEl) { CpEl = el; CpEn = "el " + e1; } if (kol < CpKol) { CpKol = kol; CpEn += " kol " + e2; } }
         }
