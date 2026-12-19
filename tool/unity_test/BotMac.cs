@@ -638,6 +638,44 @@ public static class BotMac
                 Kontrol("Kariyer: kupa vitrini turnuva başına sayar, eski kayıt taşınır", vitrin, string.Join(",", K3.kupaT));
                 Kontrol("Kariyer: final kupa ve sonraki turnuva, yenilgi turnuvayı baştan başlatır, kayıt", akis, "kupa " + K.kupa + ", açık " + K.acik);
             }
+            // Adlı rakip kadrosu (2026-12-19, yol haritası madde 3; Core/Kadro.cs). Yapı: 12 adlı rakip, her turnuvada üç tip, deneme 0'da
+            // tip sırası eskisiyle aynı (kariyer denge ve maç süresi ölçümleri aynı tiplerle koşar), tipten en çok FARK_MAX sapma, soyad
+            // skor kutusuna sığar (≤ 5 harf), her birinin kendi ipucu var. Denge: her rakip Yardımlı bota hem yenilir hem kazanır.
+            // Geçmiş: galibiyet/yenilgi ve son skor yazılır, turnuva baştan başlayınca sıra döner, baş rakip kuralı, kayıt ve kEski kayıt.
+            {
+                bool yapi = Kadro.N == 12; var kTam = new System.Collections.Generic.HashSet<string>(); var soy = new System.Collections.Generic.HashSet<string>(); string kot = "";
+                Func<float, float, bool> Yakin = (v, b) => Math.Abs(v - b) <= Kadro.FARK_MAX * Math.Max(Math.Abs(b), .1f) + 1e-4f;
+                for (int i = 0; i < Kadro.N; i++)
+                {
+                    var u = Kadro.U[i]; var b = Style.Rakipler[u.tip];
+                    bool ok = u.tip == (Kadro.Turnuva(i) + i % 3) % 3 && kTam.Add(u.tamAd) && soy.Add(u.ad) && u.ad.Length <= 5 && u.tamAd.EndsWith(u.ad) && u.ipucu.Length > 0 && u.ipucu != b.ipucu
+                        && Yakin(u.hiz, b.hiz) && Yakin(u.hata, b.hata) && Yakin(u.hucum, b.hucum) && Yakin(u.tepki, b.tepki) && Yakin(u.servis, b.servis) && Yakin(u.kesme, b.kesme) && Yakin(u.kisa, b.kisa);
+                    if (!ok) { yapi = false; kot += u.tamAd + " "; }
+                }
+                for (int t = 0; t < Kariyer.T.Length; t++) for (int tur = 0; tur < Kariyer.TUR_N; tur++)
+                {
+                    if (Kariyer.Rakip(t, tur).tip != (t + tur) % 3) { yapi = false; kot += "sıra" + t + tur + " "; }
+                    var gor = new System.Collections.Generic.HashSet<int>(); for (int d = 0; d < 3; d++) gor.Add(Kadro.No(t, tur, d));
+                    if (gor.Count != 3) { yapi = false; kot += "dönme" + t + tur + " "; }
+                }
+                Kontrol("Rakip kadrosu: 12 adlı rakip, her turnuvada üç tip, eski tip sırası, tipten ≤ %20 fark, soyad ≤ 5 harf", yapi, kot.Length > 0 ? "bozuk: " + kot : string.Join(", ", kTam));
+                const int DN = 12; int[] dk = new int[Kadro.N]; Surface[] tz = { Surface.Toprak, Surface.Sert, Surface.Cim };
+                for (int i = 0; i < Kadro.N; i++) for (int s2 = 1; s2 <= DN; s2++)
+                { botSkor = Kariyer.Bicim(0, 0); if (Oyna(14000 + i * 100 + s2, Kadro.U[i], tz[Kariyer.T[Kadro.Turnuva(i)].zemin], Kip.Yardimli, .03f).kazanan == 0) dk[i]++; botSkor = null; }
+                bool band = dk.All(x => x >= 2 && x <= 10);
+                Kontrol("Rakip kadrosu: her rakip yenilir ve yener (Yardımlı bot, kulüp gücü, her birine 2–10/" + DN + ")", band, string.Join(" ", Enumerable.Range(0, Kadro.N).Select(i => Kadro.U[i].ad + " " + dk[i])));
+                var KG = new Kariyer(); int n0 = KG.SimdiRakipNo; KG.MacBitti(false, 1, 2); int n1 = KG.SimdiRakipNo; KG.MacBitti(false, 0, 2); int n2 = KG.SimdiRakipNo; KG.MacBitti(false); int n3 = KG.SimdiRakipNo;
+                bool gec = n0 != n1 && n1 != n2 && n0 != n2 && n3 == n0 && KG.yen[n0] == 1 && KG.sonBen[n0] == 1 && KG.sonO[n0] == 2 && KG.sonBen[n2] == -1 && KG.BasRakip == -1;
+                KG.MacBitti(false, 0, 2); bool bas1 = KG.BasRakip == n0;   // n0'a ikinci yenilgi: baş rakip
+                var KG2 = new Kariyer(); bool kayit = KG2.Yukle(KG.Kaydet()) && KG2.BasRakip == n0 && KG2.SimdiRakipNo == KG.SimdiRakipNo && KG2.yen[n0] == 2 && KG2.sonO[n0] == 2 && KG2.sonBen[n1] == 0;
+                // n0'ı iki kez yen (sıra n0'a dönene dek elen): 2–2 olunca baş rakip kalkar.
+                for (int g = 0; g < 2; g++) { while (KG.SimdiRakipNo != n0) KG.MacBitti(false); KG.MacBitti(true, 2, 0); KG.MacBitti(false); }
+                bool bas2 = KG.gal[n0] == 2 && KG.BasRakip != n0;
+                var KG3 = new Kariyer(); bool kEski = KG3.Yukle("1;1;1;3;1;2,1,0,0") && KG3.BasRakip == -1 && KG3.Oynanan(3) == 0 && KG3.sonBen[3] == -1 && KG3.SimdiRakipNo == Kadro.No(1, 1, 0);
+                var KG4 = new Kariyer(); KG4.Yukle("1;3;2;3;3;1,1,1,0"); var fin = new System.Collections.Generic.HashSet<int>(); for (int f = 0; f < 3; f++) { fin.Add(KG4.SimdiRakipNo); KG4.MacBitti(false); KG4.tur = 2; }
+                Kontrol("Rakip kadrosu: geçmiş ve son skor yazılır, elenince sıra döner, baş rakip ≥ 2 yenilgi ve fazlası, kayıt, kEski kayıt", gec && bas1 && kayit && bas2 && kEski && fin.Count == 3,
+                    "dönme " + n0 + ">" + n1 + ">" + n2 + ">" + n3 + ", baş " + bas1 + "/" + bas2 + ", kayıt " + kayit + ", kEski " + kEski + ", final rakibi " + fin.Count);
+            }
             var P = new Ilerleme(); int s5 = -1, s10 = -1, hepsiTam = -1, kazanilan = 0; string iz = "";
             for (int m = 0; m < 60; m++)
             {

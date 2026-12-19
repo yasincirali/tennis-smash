@@ -63,6 +63,7 @@ namespace TennisSmash.Game
         static readonly string[] YET_AD = { "Servis", "Forehand", "Backhand", "Ayak hızı", "File oyunu" };
 
         public string rakip = "", zemin = "", ipucu = "";
+        public int rakipNo = -1;   // adlı kadro sırası (Core/Kadro.cs), -1 = kariyer dışı maç (2026-12-19)
         public string turnuva = "", tur = "", odulTurnuva = "", odulTur = "";   // kariyer (GameRoot yazar)
         public Kariyer.Sonuc kariyer;   // ana ekran maç kartı (GameRoot yazar)
         GameRoot root; UIDocument doc; VisualElement kok; bool kuruldu;
@@ -578,12 +579,21 @@ namespace TennisSmash.Game
             var l = Baslik(yazi, cap * .34f, yaziRenk); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.whiteSpace = WhiteSpace.NoWrap; m.Add(l); return m;
         }
         // Oyuncu adı madalyonun altında (SEN / DUVAR).
-        VisualElement Oyuncu(string harf, string ad, Color zemin, bool halka)
+        VisualElement Oyuncu(string harf, string ad, Color zemin, bool halka, string alt = null, Color altRenk = default(Color))
         {
             var o = Kutu(); o.style.alignItems = Align.Center; o.style.flexGrow = 1; o.style.flexBasis = 0;
             o.Add(Madalyon(harf, zemin, KREM, kisa ? 48 : 56, halka));
             var l = Baslik(Ust(ad), Y_YARDIM, KREM); l.style.marginTop = Pt(4); l.style.whiteSpace = WhiteSpace.NoWrap; l.style.unityTextAlign = TextAnchor.MiddleCenter; o.Add(l);
+            // Karşılaşma geçmişi (2026-12-19): rakip adının altında tek satır, en küçük yazı boyu; satır taşmasın diye NoWrap.
+            if (alt != null) { var a = Yazi(alt, Y_DIP, altRenk, altRenk == ALTIN_P); a.style.marginTop = Pt(1); a.style.whiteSpace = WhiteSpace.NoWrap; a.style.unityTextAlign = TextAnchor.MiddleCenter; o.Add(a); }
             return o;
+        }
+        // Sıradaki rakiple geçmiş: hiç oynanmadıysa "İlk karşılaşma", baş rakipse altın renkte "Baş rakibin · g–y".
+        static string GecmisSatir(int no, out bool bas)
+        {
+            var K = Kayit.K; bas = no >= 0 && K.BasRakip == no; if (no < 0) return null;
+            if (K.Oynanan(no) == 0) return "İlk karşılaşma";
+            return bas ? Dil.F("Baş rakibin · {0}–{1}", K.gal[no], K.yen[no]) : Dil.F("Aranızda {0}–{1}", K.gal[no], K.yen[no]);
         }
         void AnaKur()
         {
@@ -620,7 +630,10 @@ namespace TennisSmash.Game
             vs.Add(Oyuncu("SEN", "Sen", ORMAN, true));
             var vk = Kutu(); vk.style.backgroundColor = MOR; Kose(vk, 12); Cerceve(vk, 2, CERCEVE); Dolgu(vk, 4, 12); vk.style.marginTop = Pt(kisa ? 8 : 10);
             vk.Add(Parlak("VS", Y_BASLIK2, KREM, 0f)); vs.Add(vk);
-            vs.Add(Oyuncu(rad.Length > 0 ? Ust(rad.Substring(0, 1)) : "?", rad.Length > 0 ? rad : "Rakip", RAKIP_RENK, false));
+            // 2026-12-19 (adlı kadro): tam ad; dar (320) ekranda yalnız soyad, sütuna sığsın. Altında karşılaşma geçmişi.
+            if (dar && rakipNo >= 0) rad = Dil.T(Kadro.U[rakipNo].ad);
+            bool basR; string gs = GecmisSatir(rakipNo, out basR);
+            vs.Add(Oyuncu(rad.Length > 0 ? Ust(rad.Substring(0, 1)) : "?", rad.Length > 0 ? rad : "Rakip", RAKIP_RENK, false, gs, basR ? ALTIN_P : SOLUK));
             alt.Add(vs);
             // İpucu: rakibin tarzı, tek satır (bilgi simgesiyle). Kısa ekranda yer açmak için gösterilmez; maç başında duyuru olarak da çıkar.
             if (ipucu.Length > 0 && !kisa)
@@ -1084,7 +1097,45 @@ namespace TennisSmash.Game
                 if (acik && !simdi) k.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (TikSes != null) TikSes(); if (KariyerSecIstendi != null) KariyerSecIstendi(tt); });
                 sv.Add(k);
             }
-            gv.Add(sv); kok.Add(gv);
+            RakiplerKur(sv);
+            kariyerSv = sv; gv.Add(sv); kok.Add(gv);
+        }
+        // ---------- rakipler (2026-12-19, yol haritası madde 3: adlı kadro ve karşılaşma geçmişi) ----------
+        // Dünya turu ekranında turnuva kartlarının altında, aynı kaydırmalı listede (yeni gösterge yok, üst üste binme yok).
+        // Her satır: baş harf madalyonu, ad, tarz ve turnuva, varsa son maç; sağda galibiyet–yenilgi ya da "Henüz karşılaşmadınız".
+        // Baş rakip altın çerçeve ve çiple. Ödül, süre ya da kilit yok: liste yalnız bilgi.
+        ScrollView kariyerSv; VisualElement rakiplerBas;
+        void RakiplerKur(ScrollView sv)
+        {
+            var K = Kayit.K; int bas = K.BasRakip;
+            var hb = Kutu(); hb.style.marginTop = Pt(10); hb.style.marginBottom = Pt(6); rakiplerBas = hb;
+            hb.Add(Yazi("Rakipler", Y_GOVDE, KREM, true));
+            var ac = Yazi("Seni en çok yenen rakip baş rakibin olur.", Y_DIP, SOLUK); ac.style.whiteSpace = WhiteSpace.Normal; ac.style.marginTop = Pt(2); hb.Add(ac);
+            sv.Add(hb);
+            for (int i = 0; i < Kadro.N; i++)
+            {
+                var r = Kadro.U[i]; bool met = K.Oynanan(i) > 0, b = i == bas;
+                var k = Kutu(true); k.style.backgroundColor = b ? KART_SEC : KART; Kose(k, 14); Dolgu(k, 8, 10); k.style.marginBottom = Pt(6); k.style.alignItems = Align.Center;
+                Cerceve(k, b ? 2f : 1f, b ? ALTIN_P : CERCEVE);
+                var md = Madalyon(Ust(Dil.T(r.ad).Substring(0, 1)), met ? RAKIP_RENK : KOYU, met ? KREM : SOLUK, 36, b); md.style.marginRight = Pt(10); k.Add(md);
+                var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
+                var ad = Yazi(r.TamAd, Y_GOVDE, met ? KREM : SOLUK, true); ad.style.whiteSpace = WhiteSpace.NoWrap; orta.Add(ad);
+                var tz = Yazi(Dil.F("{0} tarzı · {1}", Dil.T(Kadro.TIP_AD[r.tip]), Dil.T(Kariyer.T[Kadro.Turnuva(i)].kisa)), Y_DIP, SOLUK); tz.style.whiteSpace = WhiteSpace.Normal; orta.Add(tz);
+                if (met && K.sonBen[i] >= 0) { var sm = Yazi(Dil.F("Son maç {0}–{1}", K.sonBen[i], K.sonO[i]), Y_DIP, SOLUK); orta.Add(sm); }
+                k.Add(orta);
+                var sag = Kutu(); sag.style.alignItems = Align.FlexEnd; sag.style.flexShrink = 0; sag.style.marginLeft = Pt(6);
+                if (met) sag.Add(Yazi(Dil.F("{0}G {1}M", K.gal[i], K.yen[i]), Y_GOVDE, b ? ALTIN_P : KREM, true));
+                else { var hy = Yazi("Henüz karşılaşmadınız", Y_DIP, SOLUK); hy.style.whiteSpace = WhiteSpace.NoWrap; sag.Add(hy); }
+                if (b) { var cp = Cip("Baş rakip", ALTIN_P, ORMAN, null); cp.style.marginTop = Pt(4); sag.Add(cp); }
+                k.Add(sag);
+                sv.Add(k);
+            }
+        }
+        // Ekran turu: Dünya turu açıkken Rakipler bölümüne kaydır (yerleşim bitince).
+        public void TurRakiplereKaydir()
+        {
+            if (kariyerSv == null || rakiplerBas == null) return; var sv = kariyerSv; var hb = rakiplerBas;
+            sv.schedule.Execute(() => sv.ScrollTo(hb)).ExecuteLater(50);
         }
         // ---------- antrenman (2026-12-17) ----------
         // Üç kip (yasin: top makinesi, "Serbest de olmalı drill de"): Top makinesi seçilen vuruşu tekrar ettirir, Hedefli drill

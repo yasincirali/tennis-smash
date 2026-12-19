@@ -32,7 +32,8 @@ namespace TennisSmash.Game
         int sevincNo;
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
-        string Siradaki() { menu.rakip = match.stil.ad; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return Dil.F("{0} · {1} kort", Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
+        // 2026-12-19 (adlı kadro): menüde tam ad ve karşılaşma geçmişi; kariyer dışı (ZeminSec) maçta kadro sırası -1.
+        string Siradaki() { menu.rakip = match.stil.TamAd; menu.rakipNo = match.stil.tamAd.Length > 0 && match.stil.tamAd == Kayit.K.SimdiRakip.tamAd ? Kayit.K.SimdiRakipNo : -1; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return Dil.F("{0} · {1} kort", Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
         void Oyna()
         {   // Yetenek menüde değişmiş olabilir: maç aynı kort ve rakiple, güncel kademelerle yeniden kurulur (kort yeniden kurulmaz).
             antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
@@ -278,7 +279,8 @@ namespace TennisSmash.Game
                 odulVerildi = true; int gun = Kayit.Gun(); var od = Kayit.I.Hesapla(match, gun); Kayit.I.Uygula(ref od, gun);
                 // Kariyer: tur galibiyeti/kupa ek Top'u, elenme. Ödül paneli turnuva satırını gösterir (önceki turnuva/tur adıyla).
                 menu.odulTurnuva = Kayit.K.Simdi.ad; menu.odulTur = Kariyer.TUR_AD[Kayit.K.tur];
-                menu.kariyer = Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop; Kayit.Kaydet();
+                int msn = match.skor.TamamlananSet - 1;
+                menu.kariyer = msn >= 0 ? Kayit.K.MacBitti(od.kazandi, match.skor.SetSkoru(0, msn), match.skor.SetSkoru(1, msn)) : Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop; Kayit.Kaydet();
                 int sn = match.skor.TamamlananSet - 1; string skor = sn >= 0 ? match.skor.SetSkoru(0, sn) + " – " + match.skor.SetSkoru(1, sn) : "";
                 hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }
