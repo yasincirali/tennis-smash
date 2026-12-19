@@ -551,10 +551,10 @@ public static class BotMac
                 // zor (Yardımlı'dan en az 6 az) ama her rakip yenilir (≥ 1) ve toplam ≥ 6.
                 Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ", toplam ≥ 6)", yTop <= aTop - 6 && yTop >= 6 && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
                 // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): Yarı'dan zor ama bot hâlâ ara sıra kazanır.
-                int[] pro = new int[3];
-                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) pro[i]++;
-                int pTop = pro[0] + pro[1] + pro[2];
-                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (toplam ≥ 3)", pTop <= yTop && pTop >= 3, "Pro " + pTop + " (" + pro[0] + "/" + pro[1] + "/" + pro[2] + "), Yarı " + yTop + " / " + (3 * RN));
+                int[] proW = new int[3];
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
+                int proTop = proW[0] + proW[1] + proW[2];
+                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (toplam ≥ 3)", proTop <= yTop && proTop >= 3, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
                 // GEÇİCİ TANI (2026-12-19): Pro aday ayarları (tepki, koşu, sapma). Karar sonrası silinir.
                 {
                     var aday = new[] { new[] { .18f, .9f, 1f }, new[] { .22f, .85f, 1f }, new[] { .22f, .9f, .9f }, new[] { .26f, .85f, .9f }, new[] { .18f, .85f, .85f } };
@@ -640,12 +640,12 @@ public static class BotMac
                     && K2.kupaT[0] == 1 && new Kariyer().Yukle(K.Kaydet()) && K.kupaT[0] == 1 && K.kupaT[1] == 0;
                 // Pro kupası (2026-12-19): üç tur da Pro'da kazanılırsa ayrıca sayılır; bir tur başka zorlukta oynanırsa sayılmaz; kayıt korur.
                 {
-                    var P = new Kariyer(); P.MacBitti(true, true); P.MacBitti(true, true); var p3 = P.MacBitti(true, true);
-                    P.MacBitti(true, true); P.MacBitti(true, false); var p6 = P.MacBitti(true, true);
-                    var P2 = new Kariyer(); var P3 = new Kariyer();
-                    bool proK = p3.proKupa && p3.kupaAldi && !p6.proKupa && p6.kupaAldi && P.proKupaT[0] == 1 && P.proKupaT[1] == 0 && P.kupaT[1] == 1
-                        && P2.Yukle(P.Kaydet()) && P2.proKupaT[0] == 1 && P2.proKupaT[1] == 0 && P3.Yukle("1;3;0;5;3") && P3.proKupaT[0] == 0 && !P3.proSeri;
-                    Kontrol("Pro kupası: üç tur da Pro'da kazanılırsa sayılır, kayıt korur", proK, "Pro " + P.proKupaT[0] + "/" + P.proKupaT[1] + ", kupa " + P.kupaT[0] + "/" + P.kupaT[1]);
+                    var PK = new Kariyer(); PK.MacBitti(true, true); PK.MacBitti(true, true); var pkr3 = PK.MacBitti(true, true);
+                    PK.MacBitti(true, true); PK.MacBitti(true, false); var pkr6 = PK.MacBitti(true, true);
+                    var PK2 = new Kariyer(); var PK3 = new Kariyer();
+                    bool pkOk = pkr3.proKupa && pkr3.kupaAldi && !pkr6.proKupa && pkr6.kupaAldi && PK.proKupaT[0] == 1 && PK.proKupaT[1] == 0 && PK.kupaT[1] == 1
+                        && PK2.Yukle(PK.Kaydet()) && PK2.proKupaT[0] == 1 && PK2.proKupaT[1] == 0 && PK3.Yukle("1;3;0;5;3") && PK3.proKupaT[0] == 0 && !PK3.proSeri;
+                    Kontrol("Pro kupası: üç tur da Pro'da kazanılırsa sayılır, kayıt korur", pkOk, "Pro " + PK.proKupaT[0] + "/" + PK.proKupaT[1] + ", kupa " + PK.kupaT[0] + "/" + PK.kupaT[1]);
                 }
                 // Tekdüze sömürü (2026-12-13, ML r5): ML ajanı Yarı yardımlıda yalnız ortaya topspin oynayıp sayıların %79'unu
                 // alıyordu, kazandığı sayıların neredeyse tamamı rakip hatasıyla. Rakip hata ayarı tek başına çözmedi (aşağıda).
