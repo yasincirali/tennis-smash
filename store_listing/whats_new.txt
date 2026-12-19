@@ -8,6 +8,14 @@ Neye bakılır:
 - İlk maçı bitirince Game Center girişi istenir. Görev defterinin altında Sıralama (toplam galibiyet, en uzun ralli) ve Başarımlar düğmeleri var. App Store Connect'te tanımlar yapılmadıysa bu ekranlar boş görünebilir.
 - Bir şey üst üste biniyor, yazı sığmıyor ya da hedefler çok kolay veya zor geliyorsa yaz.
 
+Bu sürümde maçın en iyi sayısını kısa video olarak paylaşabiliyorsun.
+
+Neye bakılır:
+- Maç bitince maç sonu ekranında BİR MAÇ DAHA'nın altında "En iyi sayını paylaş" var. Altında hangi sayı olduğu yazar (ör. "12 vuruşluk ralli", "Ace", "Maçı bitiren sayı").
+- Basınca o sayı baştan yeniden oynar: aynı kort, aynı kamera, sesler ve efektler. Sol üstte TEKRAR yazar, altta oyunun adı. Skor tablosu ve düğmeler görünmez. Ekrana dokunursan tekrar durur.
+- Tekrar bitince telefonun paylaşım sayfası açılır: videoyu kaydedebilir, mesajla ya da başka bir uygulamayla gönderebilirsin. "Videoyu Kaydet"te telefon bir kez Fotoğraflar izni sorar. Paylaşmazsan hiçbir yere gitmez.
+- Videonun yönü doğru mu (baş aşağı değil mi), görüntü ve ses düzgün mü, tekrar sırasında oyun takılıyor mu, video kaç saniye geliyor, yaz.
+
 Bu sürümde 10 vuruşu geçen ralliler öne çıkıyor.
 
 Neye bakılır:

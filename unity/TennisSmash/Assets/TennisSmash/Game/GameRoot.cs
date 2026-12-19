@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public class GameRoot : MonoBehaviour
+    public partial class GameRoot : MonoBehaviour
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
@@ -54,7 +54,7 @@ namespace TennisSmash.Game
         void Surdur() { menu.Kapat(); }
         void Yeniden() { MacKur(); menu.Kapat(); hud.Goster(true); hud.Duyuru(antAyar != null ? AntDuyuru(antAyar) : match.stil.ipucu); }
         void Cik() { bool ant = antAyar != null; antAyar = null; MacKur(); if (ant) { menu.Ac(Menu.Ekran.Antrenman); hud.Goster(false); return; } menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
-        void OnApplicationPause(bool durdu) { if (durdu) { Duraklat(); Kayit.DiskeYaz(); } }
+        void OnApplicationPause(bool durdu) { if (durdu) { if (kfaz == KlipFaz.Oynuyor) KlipIptal(); Duraklat(); Kayit.DiskeYaz(); } }
         void OnApplicationQuit() { Kayit.DiskeYaz(); }
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         int sonAci = -1;   // 2026-12-17: son kurulan kamera açısı (Kadrajla)
@@ -98,6 +98,7 @@ namespace TennisSmash.Game
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             OyunMerkezi.Giris();   // 2026-12-19: en az bir maç bitmişse, perde açıkken (maçta değil); ilk oyuncuya ilk maç sonunda
+            KlipKur();   // 2026-12-19: sayı klibi (GameRoot.Klip.cs)
             Kadrajla();
         }
 
@@ -146,6 +147,7 @@ namespace TennisSmash.Game
             odulVerildi = false; uzunYazilan = 0;
             match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, turda altın puan, finalde avantaj (Kariyer.Bicim)
             antSet = 0;
+            if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
             RakipDurus();
         }
@@ -268,6 +270,7 @@ namespace TennisSmash.Game
             float dt = Saat.Dt;
             Kadrajla();
             girdi.Oku();
+            if (KlipAcik) { KlipKare(dt); return; }   // 2026-12-19: en iyi sayının tekrarı oynuyor (maç bitti, maç saati durur)
             bool perde = AcilisAcik;   // perde açıkken dokunuş yalnız perdeyi kapatır, maç saati durur
             bool men = menu != null && menu.Acik;
             if (perde) { if (girdi.Birakti) AcilisKapat(); perde = true; }
@@ -288,7 +291,7 @@ namespace TennisSmash.Game
                 menu.gorevYeni = Kayit.G.MacEkle(match, true, od.kazandi, menu.kariyer.kupaAldi); gorevYazildi = true; Kayit.Kaydet();
                 OyunMerkezi.Giris(); OyunMerkezi.Gonder();   // eşzamansız; maç bitti, ralli karesi değil
                 int sn = match.skor.TamamlananSet - 1; string skor = sn >= 0 ? match.skor.SetSkoru(0, sn) + " – " + match.skor.SetSkoru(1, sn) : "";
-                hud.Goster(false); menu.OdulGoster(od, skor); men = true;
+                KlipSec(); hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }
             if (men && durYut) durYut = false;
             perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
