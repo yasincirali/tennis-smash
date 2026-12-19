@@ -201,9 +201,13 @@ namespace TennisSmash.Core
 
         readonly Random rng; float birikim, vurusT, donma, yavasT, agirT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu, savurOlay;
 
+        // Sayı klibi (2026-12-19, Core/SayiKlibi.cs): tohum ve girdi kaydı. Kayıt yalnız KaydiBaslat çağrılınca tutulur (GameRoot maçta).
+        public readonly int Tohum; public MacKaydi Kaydi { get; private set; }
+        public void KaydiBaslat() { if (!Antrenman && Kaydi == null) Kaydi = new MacKaydi(Tohum, o); }
+
         public Match(int seed, MatchOptions opt)
         {
-            o = opt ?? new MatchOptions(); stil = o.stil ?? new Style(); zemin = o.zemin ?? Surface.Sert; rng = new Random(seed);
+            Tohum = seed; o = opt ?? new MatchOptions(); stil = o.stil ?? new Style(); zemin = o.zemin ?? Surface.Sert; rng = new Random(seed);
             skorAyar = o.skor ?? new SkorAyar { ciftler = false }; skor.Sifirla(skorAyar, o.ilkServis);   // skorAyar: taktik maç uzunluğunu okur (RakipTaktik.cs)
             me.hiz *= Ilerleme.Carpan(Yet(Yetenek.Ayak), Ilerleme.AYAK_HIZ);
             op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
@@ -324,6 +328,11 @@ namespace TennisSmash.Core
 
         // Benim servisim: kaydırma hızı = güç, yatay yön = nişan (Birdie SwipeServe ile aynı fikir). Dokunma = güvenli servis.
         public bool SwipeServe(SwipeInput sw)
+        {
+            if (Kaydi != null && faz != Faz.Bitti) Kaydi.Ekle(new KayitAdim { op = KayitOp.Servis, sw = sw });
+            return ServisGirdi(sw);
+        }
+        bool ServisGirdi(SwipeInput sw)
         {
             if (faz != Faz.Servis || Servisci != 0 || !ServisHazir) return false;
             tampon = sw; tamponT = t; return true;   // girdi bir sonraki Tik'te işlenir: olaylar Update'in olay tamponuna düşsün
@@ -478,6 +487,7 @@ namespace TennisSmash.Core
 
         public void OnTouchDown()
         {
+            if (Kaydi != null && faz != Faz.Bitti) Kaydi.Ekle(new KayitAdim { op = KayitOp.Dokun });
             dokundu = true;
             if (DegisimGoster && DEGISIM_SURE - araT >= DEGISIM_GEC_MIN) araT = 0f;   // karta dokunan arayı geçer
             if (faz == Faz.Servis && Servisci == 0 && ServisHazir && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
@@ -486,7 +496,8 @@ namespace TennisSmash.Core
         // Kaydırma: top erişimdeyse hemen vurur; biraz erken geldiyse TAMPON süresince bekler (Birdie "bekle" tamponu).
         public bool SwipeShot(SwipeInput sw)
         {
-            if (faz == Faz.Servis) return SwipeServe(sw);
+            if (Kaydi != null && faz != Faz.Bitti) Kaydi.Ekle(new KayitAdim { op = KayitOp.Kaydir, sw = sw });
+            if (faz == Faz.Servis) return ServisGirdi(sw);
             if (faz != Faz.Ralli || sonVuran == 0) return false;
             float u; bool bh;
             // Birebir savurma (2026-12-11, yasin: "swipe hareketlerimin birebir anında gecikme olmadan oyuncunun yapabilmesi"):
@@ -728,7 +739,7 @@ namespace TennisSmash.Core
         }
 
         // ---------- hareket ----------
-        public void RunTo(float x, float y, float manualFor) { me.hx = x; me.hy = y; me.manualT = manualFor; }
+        public void RunTo(float x, float y, float manualFor) { if (Kaydi != null && faz != Faz.Bitti) Kaydi.Ekle(new KayitAdim { op = KayitOp.Kos, x = x, y = y, sure = manualFor }); me.hx = x; me.hy = y; me.manualT = manualFor; }
 
         void Kos(Athlete a, int taraf, float dt)
         {
@@ -835,6 +846,11 @@ namespace TennisSmash.Core
 
         // ---------- döngü ----------
         public void Update(float dt)
+        {
+            if (Kaydi == null || faz == Faz.Bitti) { Guncelle(dt); return; }
+            Kaydi.Kare(dt, hitStopKapali); Guncelle(dt); Kaydi.Izle(this);
+        }
+        void Guncelle(float dt)
         {
             evN = 0; if (faz == Faz.Bitti) return;
             float gd = Math.Min(dt, .05f);
