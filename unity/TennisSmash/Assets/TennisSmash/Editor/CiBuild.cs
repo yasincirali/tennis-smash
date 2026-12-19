@@ -10,6 +10,9 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+#if UNITY_IOS
+using UnityEditor.iOS.Xcode;
+#endif
 
 namespace TennisSmash.EditorTools
 {
@@ -58,6 +61,7 @@ namespace TennisSmash.EditorTools
                 var rep = BuildPipeline.BuildPlayer(opt);
                 if (rep.summary.result != BuildResult.Succeeded) throw new Exception("BuildPlayer: " + rep.summary.result + ", hata " + rep.summary.totalErrors);
                 PlistSifreleme(Path.Combine(path, "Info.plist"));
+                IosKlip(path);   // 2026-12-19: sayı klibi (Fotoğraflar'a kaydetme izni metni, dil klasörleri, AVFoundation)
                 // TODO: ProMotion (Birdie CiBuild PlistProMotion), oyun modu (PlistOyunModu), yerelleştirme (IosYerellestirme).
                 Debug.Log(UrunAdi + " iOS Xcode projesi: " + path);
                 EditorApplication.Exit(0);
@@ -189,6 +193,41 @@ namespace TennisSmash.EditorTools
             if (!t.Contains("CADisableMinimumFrameDurationOnPhone")) ek += "\t<key>CADisableMinimumFrameDurationOnPhone</key>\n\t<true/>\n";
             if (ek.Length == 0) return;
             File.WriteAllText(plist, t.Substring(0, i) + ek + t.Substring(i));
+        }
+
+        // Sayı klibi (2026-12-19, Plugins/iOS/TenisKlip.mm). Paylaşım sayfasındaki "Videoyu Kaydet" Fotoğraflar'a yazar; iOS bunun için
+        // NSPhotoLibraryAddUsageDescription ister (yoksa o düğmeye basınca uygulama kapanır). Metin her desteklenen dilde (yasin kuralı):
+        // Info.plist'te İngilizce taban, en.lproj ve tr.lproj InfoPlist.strings (klasör başvurusu, Xcode projesine göreli yol:
+        // proje ubuntu'da üretilip macOS'ta imzalanıyor, mutlak yol orada bozulur). CFBundleLocalizations en + tr: sistem metinleri
+        // (izin penceresi, paylaşım sayfası) telefonun diline uyar. AVFoundation, CoreMedia, CoreVideo UnityFramework'e (Unity
+        // çoğunu zaten bağlar; yineleme zararsız). Telefonda ve Xcode'da denenmedi: ilk TestFlight derlemesi sınar.
+        static readonly string[,] KLIP_IZIN = {
+            { "en", "Saves the point clips you choose to share to your Photos." },
+            { "tr", "Paylaşmak için seçtiğin sayı kliplerini Fotoğraflar'a kaydeder." } };
+        static void IosKlip(string path)
+        {
+            var plist = Path.Combine(path, "Info.plist");
+            if (File.Exists(plist))
+            {
+                var t = File.ReadAllText(plist); int i = t.LastIndexOf("</dict>", StringComparison.Ordinal); var ek = "";
+                if (!t.Contains("NSPhotoLibraryAddUsageDescription")) ek += "\t<key>NSPhotoLibraryAddUsageDescription</key>\n\t<string>" + KLIP_IZIN[0, 1] + "</string>\n";
+                if (!t.Contains("CFBundleLocalizations")) ek += "\t<key>CFBundleLocalizations</key>\n\t<array>\n\t\t<string>en</string>\n\t\t<string>tr</string>\n\t</array>\n";
+                if (i >= 0 && ek.Length > 0) File.WriteAllText(plist, t.Substring(0, i) + ek + t.Substring(i));
+            }
+#if UNITY_IOS
+            string pp = PBXProject.GetPBXProjectPath(path); var p = new PBXProject(); p.ReadFromFile(pp);
+            string ana = p.GetUnityMainTargetGuid(), fw = p.GetUnityFrameworkTargetGuid();
+            foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework" }) p.AddFrameworkToProject(fw, f, false);
+            for (int k = 0; k < KLIP_IZIN.GetLength(0); k++)
+            {
+                string ad = KLIP_IZIN[k, 0] + ".lproj", klasor = Path.Combine(path, ad); Directory.CreateDirectory(klasor);
+                File.WriteAllText(Path.Combine(klasor, "InfoPlist.strings"), "\"NSPhotoLibraryAddUsageDescription\" = \"" + KLIP_IZIN[k, 1] + "\";\n");
+                if (p.FindFileGuidByProjectPath(ad) == null) p.AddFileToBuild(ana, p.AddFolderReference(ad, ad, PBXSourceTree.Source));
+            }
+            p.WriteToFile(pp);
+#else
+            Debug.LogWarning("IosKlip: iOS modülü yok, yalnız Info.plist yazıldı");
+#endif
         }
 
         static string Arg(string name)
