@@ -1135,7 +1135,8 @@ namespace TennisSmash.Game
         public void TurRakiplereKaydir()
         {
             if (kariyerSv == null || rakiplerBas == null) return; var sv = kariyerSv; var hb = rakiplerBas;
-            sv.schedule.Execute(() => sv.ScrollTo(hb)).ExecuteLater(50);
+            // ScrollTo yalnız görünür kılar (başlık altta kalıyordu, r136): başlık kaydırmanın tepesine gelir; sınırda ScrollView kendisi keser.
+            sv.schedule.Execute(() => { sv.scrollOffset = new Vector2(0f, hb.layout.y); }).ExecuteLater(50);
         }
         // ---------- antrenman (2026-12-17) ----------
         // Üç kip (yasin: top makinesi, "Serbest de olmalı drill de"): Top makinesi seçilen vuruşu tekrar ettirir, Hedefli drill
