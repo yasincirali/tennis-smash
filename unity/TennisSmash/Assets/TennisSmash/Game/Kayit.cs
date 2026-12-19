@@ -19,7 +19,7 @@ namespace TennisSmash.Game
 
     public static class Kayit
     {
-        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer";
+        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer", K_GOREV = "ts_gorev";
         public const int KATEGORI_N = 6;
         public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant", "Sevinç" };
         // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
@@ -64,6 +64,7 @@ namespace TennisSmash.Game
 
         public static readonly Ilerleme I = new Ilerleme();
         public static readonly Kariyer K = new Kariyer();
+        public static readonly Gorev G = new Gorev();   // görev defteri (2026-12-19, Core/Gorev.cs)
         public static readonly bool[] sahip = new bool[P.Length];
         public static readonly int[] giyili = new int[KATEGORI_N];
         public static bool gecici;   // ekran turu: değerler yalnız bellekte, PlayerPrefs'e yazılmaz
@@ -76,6 +77,7 @@ namespace TennisSmash.Game
             for (int k = 0; k < KATEGORI_N; k++) giyili[k] = Ilk(k);
             if (gecici) return;
             I.Yukle(PlayerPrefs.GetString(K_ILERLEME, "")); K.Yukle(PlayerPrefs.GetString(K_KARIYER, ""));
+            if (!G.Yukle(PlayerPrefs.GetString(K_GOREV, ""))) G.Tohum(I.mac, I.galibiyet, K.kupa);   // ilk açılış: eski maçlar da sayılır
             // Dolap: "sahip kimlikleri virgülle;giyili kimlikleri virgülle". Tanınmayan kimlik atlanır.
             string[] b = PlayerPrefs.GetString(K_DOLAP, "").Split(';');
             if (b.Length >= 2)
@@ -92,7 +94,7 @@ namespace TennisSmash.Game
             var sb = new System.Text.StringBuilder(64);
             for (int i = 0; i < P.Length; i++) if (sahip[i]) { if (sb.Length > 0) sb.Append(','); sb.Append(i); }
             sb.Append(';'); for (int k = 0; k < KATEGORI_N; k++) { if (k > 0) sb.Append(','); sb.Append(giyili[k]); }
-            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString()); PlayerPrefs.SetString(K_KARIYER, K.Kaydet());
+            PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, sb.ToString()); PlayerPrefs.SetString(K_KARIYER, K.Kaydet()); PlayerPrefs.SetString(K_GOREV, G.Kaydet());
             bekliyor = true; bekleT = Time.unscaledTime;
         }
 
@@ -137,6 +139,8 @@ namespace TennisSmash.Game
             if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(fiyat)) return false;
             sahip[i] = true; Kaydet(); return true;
         }
+        // Görev ödülü (Görev defterinde "Al"): Top bakiyeye, kayıt ertelenir (Kaydet). Dönen: verilen Top (0 = hazır değildi).
+        public static int GorevAl(int i) { int t = G.Al(i, I); if (t > 0) Kaydet(); return t; }
         public static int HediyeAl() { int t = I.HediyeAl(Gun()); if (t > 0) Kaydet(); return t; }
 
         // Parçanın kategorisindeki sırası (sevinç kimliği → SporcuView hareket numarası).
