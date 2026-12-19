@@ -65,6 +65,9 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             // Menü (2026-12-10): tur kalıcı kaydı bozmasın diye geçici durumla koşar; önce ana ekran karesi, sonra maça girilir.
             Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.kademe[0] = 3; Kayit.I.kademe[1] = 2; Kayit.I.kademe[3] = 2; Kayit.sahip[2] = true;
+            // 2026-12-19 Görev defteri: iki ödül hazır (ana ekranda Görevler rozeti "2"), biri tamamlanmış, diğerleri yolda.
+            Kayit.G.Tohum(7, 4, 0); Kayit.G.sayac[2] = 3; Kayit.G.sayac[3] = 42; Kayit.G.alinan[3] = 1; Kayit.G.sayac[4] = 5; Kayit.G.alinan[4] = 1;
+            Kayit.G.sayac[5] = 2; Kayit.G.sayac[6] = 61; Kayit.G.alinan[6] = 3; Kayit.G.sayac[7] = 1; Kayit.G.enUzunRalli = 17;
             servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
             // 2026-12-15: menü ölçüleri gerçek telefon nokta boylarında (1 pt = 1 piksel): küçük iPhone SE ve büyük Pro Max.
             Hud.PtZorla = 1f;
@@ -121,6 +124,26 @@ namespace TennisSmash.Game
             // 2026-12-17: antrenman ekranı (390 ve 320 pt) ve drill sahnesi (makine + hedef halkası).
             Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.5f); yield return Cek("52_antrenman");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.4f); yield return Cek("52b_antrenman_320");
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            // 2026-12-19 Görev defteri (yasin kuralı: üst üste binen gösterge yok; farklı ekran boylarında ölç): 390, SE, 320, Pro Max;
+            // listenin üstü ve en altı (Game Center kartı, düğmeli hâl), ana ekranın Görevler rozeti ve maç sonu görev satırı.
+            // Her karede gövdedeki kesişen kardeş ve taşan yazı sayısı rapor.txt'ye (Menu.TurCakisma). Dil turu (en/) aynısını çeker.
+            OyunMerkezi.TurZorla = true;
+            {
+                int[] gw = { 390, 375, 320, 440 }, gh = { 845, 667, 568, 956 }; string[] gs = { "", "_se", "_320", "_promax" };
+                Hud.PtZorla = 1f;
+                for (int gi = 0; gi < gw.Length; gi++)
+                {
+                    Screen.SetResolution(gw[gi], gh[gi], false); yield return Bekle(1f);
+                    root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.6f); yield return Cek("54_gorev" + gs[gi]); rap.AppendLine("gorev_cakisma 54_gorev" + gs[gi] + " " + root.Men.TurCakisma());
+                    root.Men.TurGorevAlt(); yield return Bekle(.4f); yield return Cek("54b_gorev_alt" + gs[gi]); rap.AppendLine("gorev_cakisma 54b_gorev_alt" + gs[gi] + " " + root.Men.TurCakisma());
+                    root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("54c_ana_gorev" + gs[gi]); rap.AppendLine("gorev_cakisma 54c_ana_gorev" + gs[gi] + " " + root.Men.TurCakisma());
+                    root.Men.gorevYeni = 2; { var od = Kayit.I.Hesapla(true, 30, 2, 9, 12, 20261219); Kayit.I.Uygula(ref od, 20261219); root.Men.OdulGoster(od, "2 – 1"); }
+                    yield return Bekle(.5f); yield return Cek("54d_mac_sonu_gorev" + gs[gi]); rap.AppendLine("gorev_cakisma 54d_mac_sonu_gorev" + gs[gi] + " " + root.Men.TurCakisma());
+                }
+                Hud.PtZorla = 0f; root.Men.gorevYeni = 0;
+            }
+            OyunMerkezi.TurZorla = false;
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);

@@ -4,7 +4,7 @@ require "fileutils"
 default_platform(:ios)
 
 # Birdie Smash `ios/fastlane/Fastfile`'ından uyarlandı (2026-12-09, yasin: "Tf de göreyim oyunu"). Yalnız Unity yolu:
-# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: CocoaPods (reklam paketi yok), Game Center / iCloud yetkisi,
+# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: CocoaPods (reklam paketi yok), iCloud yetkisi (Game Center 2026-12-19'da geldi),
 # ikon seti kopyalama (Unity 1024'lük alfasız simgeden üretir). Gerekince Birdie'deki aynı bloklar taşınır.
 
 # Tek yer: Unity tarafındaki karşılığı Editor/CiBuild.cs `Bundle`; Matchfile ve Appfile de aynı değeri taşır.
@@ -151,18 +151,48 @@ platform :ios do
       build_configurations: ["Release"]
     )
 
-    # Unity bir yetki dosyası yazdıysa CODE_SIGN_ENTITLEMENTS Docker yoluna (/github/workspace/...) işaret eder ve
-    # arşiv kırılır (Birdie 2026-10-26). Bu uygulamada yetki gerektiren özellik yok: ayar varsa temizlenir.
+    # Game Center (2026-12-19, görev defteri; Game/OyunMerkezi.cs → Unity Social API → GameKit). Birdie Smash beta_unity'deki
+    # blok: yetki dosyası yalnız match'in kurduğu App Store profili com.apple.developer.game-center taşıyorsa yazılır ve uygulama
+    # hedefine bağlanır. Taşımıyorsa build durmaz: Game Center bu build'de kapalı kalır, oyun yüklenir (görevler yerelde sayar).
+    # App ID'de Game Center açılıp profil yenilenince (Setup Match, force) kendiliğinden devreye girer.
+    # Unity Social API'yi görünce kendi yetki dosyasını yazıp CODE_SIGN_ENTITLEMENTS'a Docker yolunu (/github/workspace/...)
+    # koyar (Birdie 2026-10-26); o ayar her iki yolda da bu makinedeki mutlak yolla değişir ya da silinir, arşiv kırılmaz.
+    profil_yolu = ENV["sigh_#{BUNDLE_ID}_appstore_profile-path"].to_s
+    profil_metin = !profil_yolu.empty? && File.exist?(profil_yolu) ? sh("security cms -D -i #{profil_yolu.shellescape}", log: false) : ""
+    profil_gc = profil_metin.include?("com.apple.developer.game-center")
+    UI.important("Profil Game Center yetkisi taşımıyor: Game Center bu build'de kapalı") unless profil_gc
     begin
+      raise "profil Game Center taşımıyor" unless profil_gc
       require "xcodeproj"
+      ent_ad = "TennisSmash.entitlements"
+      File.write(File.join(dir, ent_ad), <<~PLIST)
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+        \t<key>com.apple.developer.game-center</key>
+        \t<true/>
+        </dict>
+        </plist>
+      PLIST
       proj = Xcodeproj::Project.open(xcodeproj)
       hedef = proj.targets.find { |t| t.name == "Unity-iPhone" }
-      degisti = false
-      hedef.build_configurations.each { |c| degisti = true if c.build_settings.delete("CODE_SIGN_ENTITLEMENTS") }
-      proj.save if degisti
-      UI.message("Unity'nin yazdığı yetki ayarı kaldırıldı") if degisti
+      hedef.build_configurations.each { |c| c.build_settings["CODE_SIGN_ENTITLEMENTS"] = File.expand_path(File.join(dir, ent_ad)) }
+      proj.save
+      UI.message("Game Center yetkisi eklendi (#{ent_ad})")
     rescue => e
-      UI.important("Yetki ayarı denetlenemedi: #{e.message}")
+      UI.important("Yetki dosyası eklenmedi (Game Center çalışmaz): #{e.message}")
+      begin
+        require "xcodeproj"
+        proj = Xcodeproj::Project.open(xcodeproj)
+        hedef = proj.targets.find { |t| t.name == "Unity-iPhone" }
+        degisti = false
+        hedef.build_configurations.each { |c| degisti = true if c.build_settings.delete("CODE_SIGN_ENTITLEMENTS") }
+        proj.save if degisti
+        UI.message("Unity'nin yazdığı yetki ayarı kaldırıldı") if degisti
+      rescue => e2
+        UI.important("Yetki ayarı temizlenemedi: #{e2.message}")
+      end
     end
 
     version = surum_adi

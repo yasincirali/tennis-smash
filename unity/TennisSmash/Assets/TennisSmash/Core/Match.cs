@@ -197,6 +197,9 @@ namespace TennisSmash.Core
         // Kamera ve seyirci UzunRalli'yi rallinin içinde okur; sayı bitince kazanan taraf uzunRalliKazanilan'a yazılır (ödül Game'de).
         public const int UZUN_RALLI = 11;
         public readonly int[] uzunRalliKazanilan = new int[2];
+        // Görev defteri sayaçları (2026-12-19, Core/Gorev.cs): smaçla kazanılan sayı (son vuruş smaç ve sayıyı vuran aldı) ve
+        // kırılan servis (oyunu karşılayan taraf aldı; tie-break oyunu sayılmaz, orada servis sayı sayı değişir).
+        public readonly int[] smacSayi = new int[2], servisKirdi = new int[2];
         public bool UzunRalli { get { return ralli >= UZUN_RALLI; } }
 
         readonly Random rng; float birikim, vurusT, donma, yavasT, agirT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu, savurOlay;
@@ -775,6 +778,7 @@ namespace TennisSmash.Core
             for (int i = 0; i < 2; i++) if (A(i).file) { fileBitti[i]++; if (kim == i) fileKazandi[i]++; }
             sonNeden = neden; kazanan[kim]++; sayiAdet++; ralliToplam += ralli; if (ralli > enUzunRalli) enUzunRalli = ralli;
             if (ralli >= UZUN_RALLI) uzunRalliKazanilan[kim]++;
+            if (!servis && kim == sonVuran && sonVurus == Vurus.Smac) smacSayi[kim]++;
             if (ek != Ev.Sayi) Emit(ek, kim, b.x, b.y, b.z);
             // Önemli sayı: sayıdan önceki skordan (Skor maskeleri), taraf başına: maç > set > break; break yalnız karşılayanın oyun sayısı
             // (altın puanda iki tarafın da oyun sayısı var: karşılayan için yine break sayısıdır; tie-break'te break yok). Sayıyı alanın
@@ -784,7 +788,9 @@ namespace TennisSmash.Core
             SonKritik = kt; SonKritikAlindi = alindi;
             if (kt != Kritik.Yok) Emit(new GameEvent { tip = Ev.Kritik, taraf = kim, x = b.x, y = b.y, z = b.z, guc = (float)kt, mukemmel = alindi, zemin = zemin, zamanlama = float.NaN, cizgi = float.NaN });
             if (alindi && !o.online) agirT = AGIR_SURE;
-            Olay ol = skor.SayiVer(kim); TaktikSayi(kim, ol);   // rakip taktiği oyun sonunda değişir (RakipTaktik.cs)
+            bool tbOnce = skor.TieBreakMi;
+            Olay ol = skor.SayiVer(kim); TaktikSayi(kim, ol);
+            if ((ol & Olay.Oyun) != 0 && !tbOnce && skor.OlayTaraf != sv) servisKirdi[skor.OlayTaraf]++;   // rakip taktiği oyun sonunda değişir (RakipTaktik.cs)
             Emit(Ev.Sayi, kim, b.x, b.y, b.z);
             if ((ol & Olay.Oyun) != 0) Emit(Ev.Oyun, skor.OlayTaraf, 0, 0, 0);
             if ((ol & Olay.Set) != 0) Emit(Ev.Set, skor.OlayTaraf, 0, 0, 0);

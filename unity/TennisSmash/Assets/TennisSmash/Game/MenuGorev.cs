@@ -1,0 +1,165 @@
+// Görev defteri ekranı ve ana ekran / maç sonu bağlantıları (2026-12-19, yasin: yol haritası 1. madde "Görev defteri ve Game
+// Center: süresi dolmayan hedefler ve sıralama"). Menu.cs'in parçası (partial): aynı yapı taşları ve renkler, ayrı dosya ki
+// aynı anda Menu.cs'e dokunan işlerle çakışma küçük kalsın.
+// Yerleşim (Gelişim yolu ve Dünya turu ekranlarının dili): alt panel, başlık + Kapat, tek satır kural notu ("süresi dolmaz"),
+// kayan liste. Her görev zinciri bir kart: solda simge dairesi, ortada hedef cümlesi, kademe ve ilerleme çubuğu, sağda ödül.
+// Hedefe ulaşılmışsa kart altın çerçeveli, sağda limon "Topla" düğmesi (ödül + tutar yazılı); tamamlanmış zincir onaylı ve
+// listenin sonunda. Listenin altında Game Center kartı: giriş varsa Sıralama ve Başarımlar düğmeleri, yoksa nedeni yazıyla.
+// Bilerek yok: süre, geri sayım, "bugün", kırmızı uyarı. Ödül toplanınca liste aynı kaydırma yerinde yeniden kurulur.
+using TennisSmash.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace TennisSmash.Game
+{
+    public partial class Menu
+    {
+        public int gorevYeni;          // GameRoot yazar: bu maçla hazır olan görev sayısı (maç sonu paneli satırı)
+        static float gorevKaydir = -1f; // Topla'dan sonra liste aynı yerde kalsın
+        ScrollView gorevSv;
+
+        // Ana ekran: Antrenman ve Görevler yan yana, eşit genişlik. Görevler'de hazır ödül sayısı rozette.
+        VisualElement AntrenmanGorevSatiri()
+        {
+            var sat = Kutu(true); sat.style.marginTop = Pt(kisa ? 8 : 10); sat.style.alignSelf = Align.Stretch;
+            var an = Ikincil("Antrenman", D_KUCUK, "simge_raket", () => Ac(Ekran.Antrenman), Y_YARDIM);
+            an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(8); sat.Add(an);
+            var gr = Ikincil("Görevler", D_KUCUK, "simge_onay", () => Ac(Ekran.Gorev), Y_YARDIM);
+            gr.style.flexGrow = 1; gr.style.flexBasis = 0; gr.style.flexShrink = 1;
+            int hazir = Kayit.G.HazirAdet;
+            if (hazir > 0)
+            {   // sayı rozeti: orman yeşili daire, krem rakam (ORMAN/KREM 10:1); düğme yazısının sağında, düğmenin içinde
+                var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22); Kose(rz, 11); rz.style.backgroundColor = ORMAN; rz.style.marginLeft = Pt(6);
+                rz.style.alignItems = Align.Center; rz.style.justifyContent = Justify.Center; rz.style.flexShrink = 0; Dolgu(rz, 0, 5);
+                var rs = Yazi(hazir.ToString(), Y_DIP, KREM, true); rs.style.unityTextAlign = TextAnchor.MiddleCenter; rz.Add(rs); gr.Add(rz);
+            }
+            sat.Add(gr); return sat;
+        }
+
+        void GorevKur()
+        {
+            var G = Kayit.G;
+            var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
+            var gv = Panel(76f);
+            gv.Add(EkranBasi("simge_onay", "Görev defteri"));
+            var not = Kutu(true); not.style.marginTop = Pt(6); not.style.marginBottom = Pt(8);
+            var bs = Simge("simge_bilgi", 16, ALTIN_P); bs.style.marginRight = Pt(6); not.Add(bs);
+            var nl = Yazi("Görevlerin süresi dolmaz. Ödülün sen alana kadar bekler.", Y_DIP, SOLUK); nl.style.flexShrink = 1; not.Add(nl); gv.Add(not);
+            var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            gorevSv = sv;
+            // Sıra: kayıt sırası, tamamlanan zincirler sona (açık hedefler üstte kalsın; sıra oyuncu toplayınca zıplamaz, yalnız
+            // üçüncü kademe alınınca o kart sona iner).
+            for (int tur = 0; tur < 2; tur++)
+                for (int i = 0; i < Gorev.N; i++) if (G.Tamam(i) == (tur == 1)) sv.Add(GorevKart(i));
+            sv.Add(OyunMerkeziKart());
+            if (gorevKaydir > 0f) { float y = gorevKaydir; gorevKaydir = -1f; EventCallback<GeometryChangedEvent> f = null; f = e => { sv.UnregisterCallback(f); sv.scrollOffset = new Vector2(0f, y); }; sv.RegisterCallback(f); }
+            gv.Add(sv); kok.Add(gv);
+        }
+
+        VisualElement GorevKart(int i)
+        {
+            var G = Kayit.G; var t = Gorev.T[i]; bool hazir = G.Hazir(i), tamam = G.Tamam(i);
+            var k = Kutu(); k.style.backgroundColor = hazir ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 9, 10); k.style.marginBottom = Pt(8);
+            Cerceve(k, hazir ? 2.5f : 1.5f, hazir ? ALTIN_P : CERCEVE);
+            var ust = Kutu(true); ust.style.alignItems = Align.Center;
+            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = tamam ? LIMON : KOYU; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(10);
+            Cerceve(sd, 1.5f, tamam ? LIMON : hazir ? ALTIN_P : CERCEVE); sd.Add(Simge(tamam ? "simge_onay" : t.simge, 24, tamam ? LIMON_YAZI : ALTIN_P)); ust.Add(sd);
+            var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
+            // Tamamlanan zincir son kademenin cümlesini gösterir ("100 ace at"), soluk değil: kazanılmış bir şey.
+            orta.Add(Yazi(Dil.F(t.kalip, G.Hedef(i)), Y_GOVDE, KREM, true));
+            int kademe = Mathf.Min(G.alinan[i] + 1, Gorev.KADEME);
+            var bl = Kutu(true); bl.style.justifyContent = Justify.SpaceBetween; bl.style.marginTop = Pt(3);
+            bl.Add(Yazi(tamam ? "Tamamlandı" : Dil.F("Kademe {0} / {1}", kademe, Gorev.KADEME), Y_DIP, tamam ? LIMON : SOLUK, tamam));
+            if (!tamam) { var sy = Yazi(Bin(Mathf.Min(G.sayac[i], G.Hedef(i))) + " / " + Bin(G.Hedef(i)), Y_DIP, hazir ? ALTIN_P : SOLUK, true); sy.style.whiteSpace = WhiteSpace.NoWrap; sy.style.marginLeft = Pt(6); bl.Add(sy); }
+            orta.Add(bl);
+            if (!tamam) { var c = Cubuk(G.Oran(i), 7, hazir ? ALTIN_P : LIMON); c.style.marginTop = Pt(4); orta.Add(c); }
+            ust.Add(orta);
+            if (!tamam)
+            {   // ödül tutarı sağda, her kartta aynı yerde (Gelişim yolu satırı gibi)
+                var od = Kutu(true); od.style.flexShrink = 0; od.style.marginLeft = Pt(10); od.Add(TopSimge(14)); od.Add(Yazi("+" + G.Odul(i), Y_YARDIM, hazir ? ALTIN_P : KREM, true)); ust.Add(od);
+            }
+            k.Add(ust);
+            // Hedefe ulaşıldı: kartın altında tam genişlik limon düğme (dar ekranda hedef cümlesine yer kalsın diye yanda değil).
+            if (hazir)
+            {
+                int ii = i;
+                var d = Birincil(Dil.F("Topla: {0} top", G.Odul(i)), D_KUCUK, "top", () => GorevTopla(ii), Y_YARDIM); d.style.marginTop = Pt(8); k.Add(d);
+            }
+            return k;
+        }
+        void GorevTopla(int i)
+        {
+            if (Kayit.GorevAl(i) <= 0) return;
+            root.His_Satin(); OyunMerkezi.Gonder();
+            if (gorevSv != null) gorevKaydir = gorevSv.scrollOffset.y;
+            Kur();
+        }
+
+        VisualElement OyunMerkeziKart()
+        {
+            var k = KartKutu(16); Dolgu(k, 10, 12); k.style.marginTop = Pt(4); k.style.marginBottom = Pt(12);
+            var bas = Kutu(true); var sm = Simge("simge_kupa", 20, ALTIN_P); sm.style.marginRight = Pt(8); bas.Add(sm);
+            bas.Add(Baslik("Game Center", Y_BASLIK3, KREM)); k.Add(bas);
+            string ac = OyunMerkezi.Gorunur ? "Toplam galibiyetin ve en uzun rallin Game Center sıralamasına gider."
+                : OyunMerkezi.Destekli ? "Game Center'a giriş yapılmadı. iPhone Ayarlar'ından Game Center'a girebilirsin."
+                : "Game Center yalnız iPhone ve iPad'de açılır.";
+            var al = Yazi(ac, Y_YARDIM, SOLUK); al.style.marginTop = Pt(4); k.Add(al);
+            var rk = Yazi(Dil.F("En uzun rallin: {0} vuruş", Kayit.G.enUzunRalli), Y_YARDIM, KREM, true); rk.style.marginTop = Pt(6); k.Add(rk);
+            if (OyunMerkezi.Gorunur)
+            {
+                var sat = Kutu(true); sat.style.marginTop = Pt(10);
+                var s1 = Ikincil("Sıralama", D_KUCUK, "simge_istatistik", OyunMerkezi.SiralamaGoster, Y_YARDIM); s1.style.flexGrow = 1; s1.style.flexBasis = 0; s1.style.flexShrink = 1; s1.style.marginRight = Pt(8); sat.Add(s1);
+                var s2 = Ikincil("Başarımlar", D_KUCUK, "simge_yildiz", OyunMerkezi.BasarimGoster, Y_YARDIM); s2.style.flexGrow = 1; s2.style.flexBasis = 0; s2.style.flexShrink = 1; sat.Add(s2);
+                k.Add(sat);
+            }
+            return k;
+        }
+
+        // Maç sonu: bu maçla hedefine ulaşan görev varsa ödül tablosunun altında tek satır; dokununca Görev defteri açılır
+        // (Ana menü düğmesiyle aynı yol, sonra deftere geçer). Ödül burada verilmez: defterde bekler, kaybolmaz.
+        void OdulGorevSatiri(VisualElement kt)
+        {
+            if (gorevYeni <= 0) return;
+            var s = Kutu(true); s.style.marginTop = Pt(10); s.style.backgroundColor = KART_SEC; Kose(s, 12); Dolgu(s, 6, 10); Cerceve(s, 1.5f, ALTIN_P);
+            var sm = Simge("simge_onay", 18, ALTIN_P); sm.style.marginRight = Pt(8); s.Add(sm);
+            var l = Yazi(Dil.F("{0} görev tamam · ödülü Görev defterinde topla", gorevYeni), Y_YARDIM, KREM, true); l.style.flexShrink = 1; l.style.flexGrow = 1; l.style.flexBasis = 0; s.Add(l);
+            var ok = Simge("simge_ileri", 14, ALTIN_P); ok.style.marginLeft = Pt(6); s.Add(ok);
+            Dokunur(s, () => { gorevYeni = 0; if (DevamIstendi != null) DevamIstendi(); Ac(Ekran.Gorev); });
+            kt.Add(s);
+        }
+
+        // Ekran turu: listeyi en alta kaydır (Game Center kartı görünsün).
+        public void TurGorevAlt() { if (gorevSv != null) gorevSv.scrollOffset = new Vector2(0f, Mathf.Max(0f, gorevSv.contentContainer.layout.height - gorevSv.contentViewport.layout.height)); }
+
+        // Ekran turu ölçümü (2026-12-19, yasin kuralı: "ekranda üst üste binen göstergeler olmasın"): açık ekranın gövdesinde
+        // (a) aynı satırdaki kardeş öğeler kesişiyor mu, (b) bir yazı üst öğesinin yatay sınırından taşıyor mu. ScrollView'un
+        // kaydırma içeriği dikeyde taşabilir (kayar), yatayda taşamaz. Dönen: "taşma yok" ya da ilk birkaç bulgu.
+        public string TurCakisma()
+        {
+            var r = doc != null ? doc.rootVisualElement : null; if (r == null) return "kök yok";
+            int n = 0; var sb = new System.Text.StringBuilder();
+            Tara(r, sb, ref n);
+            return n == 0 ? "taşma yok" : n + " bulgu: " + sb;
+        }
+        static void Tara(VisualElement e, System.Text.StringBuilder sb, ref int n)
+        {
+            if (e.resolvedStyle.display == DisplayStyle.None) return;
+            var p = e.worldBound; int c = e.childCount;
+            for (int i = 0; i < c; i++)
+            {
+                var a = e[i]; if (a.resolvedStyle.display == DisplayStyle.None || a.resolvedStyle.position == Position.Absolute) continue;
+                var ab = a.worldBound; if (ab.width <= 0f || ab.height <= 0f) continue;
+                if (a is Label && (ab.xMin < p.xMin - 1f || ab.xMax > p.xMax + 1f) && !(e is ScrollView)) { n++; if (n <= 4) sb.Append("taşan yazı '" + ((Label)a).text + "'; "); }
+                for (int j = i + 1; j < c; j++)
+                {
+                    var b = e[j]; if (b.resolvedStyle.display == DisplayStyle.None || b.resolvedStyle.position == Position.Absolute) continue;
+                    var bb = b.worldBound; if (bb.width <= 0f || bb.height <= 0f) continue;
+                    var k = Rect.MinMaxRect(Mathf.Max(ab.xMin, bb.xMin), Mathf.Max(ab.yMin, bb.yMin), Mathf.Min(ab.xMax, bb.xMax), Mathf.Min(ab.yMax, bb.yMax));
+                    if (k.width > 1f && k.height > 1f) { n++; if (n <= 4) sb.Append("kesişen kardeşler (" + Ad(a) + " / " + Ad(b) + "); "); }
+                }
+                Tara(a, sb, ref n);
+            }
+        }
+        static string Ad(VisualElement e) { var l = e as Label; if (l != null) return l.text; var q = e.Q<Label>(); return q != null ? q.text : e.GetType().Name; }
+    }
+}
