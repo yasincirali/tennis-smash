@@ -1104,7 +1104,7 @@ namespace TennisSmash.Game
         // Dünya turu ekranında turnuva kartlarının altında, aynı kaydırmalı listede (yeni gösterge yok, üst üste binme yok).
         // Her satır: baş harf madalyonu, ad, tarz ve turnuva, varsa son maç; sağda galibiyet–yenilgi ya da "Henüz karşılaşmadınız".
         // Baş rakip altın çerçeve ve çiple. Ödül, süre ya da kilit yok: liste yalnız bilgi.
-        ScrollView kariyerSv; VisualElement rakiplerBas;
+        ScrollView kariyerSv; VisualElement rakiplerBas; readonly VisualElement[] rakipSatir = new VisualElement[Kadro.N];
         void RakiplerKur(ScrollView sv)
         {
             var K = Kayit.K; int bas = K.BasRakip;
@@ -1125,16 +1125,17 @@ namespace TennisSmash.Game
                 k.Add(orta);
                 var sag = Kutu(); sag.style.alignItems = Align.FlexEnd; sag.style.flexShrink = 0; sag.style.marginLeft = Pt(6);
                 if (met) sag.Add(Yazi(Dil.F("{0}G {1}M", K.gal[i], K.yen[i]), Y_GOVDE, b ? ALTIN_P : KREM, true));
-                else { var hy = Yazi("Henüz karşılaşmadınız", Y_DIP, SOLUK); hy.style.whiteSpace = WhiteSpace.NoWrap; sag.Add(hy); }
+                // Dar ekranda ad sütununu ezmesin diye iki satıra inebilir (sağa yaslı, en çok 96 pt).
+                else { var hy = Yazi("Henüz karşılaşmadınız", Y_DIP, SOLUK); hy.style.whiteSpace = WhiteSpace.Normal; hy.style.maxWidth = Pt(96); hy.style.unityTextAlign = TextAnchor.MiddleRight; sag.Add(hy); }
                 if (b) { var cp = Cip("Baş rakip", ALTIN_P, ORMAN, null); cp.style.marginTop = Pt(4); sag.Add(cp); }
                 k.Add(sag);
-                sv.Add(k);
+                sv.Add(k); rakipSatir[i] = k;
             }
         }
         // Ekran turu: Dünya turu açıkken Rakipler bölümüne kaydır (yerleşim bitince).
-        public void TurRakiplereKaydir()
+        public void TurRakiplereKaydir(int satir = -1)
         {
-            if (kariyerSv == null || rakiplerBas == null) return; var sv = kariyerSv; var hb = rakiplerBas;
+            if (kariyerSv == null || rakiplerBas == null) return; var sv = kariyerSv; var hb = satir >= 0 && satir < Kadro.N && rakipSatir[satir] != null ? rakipSatir[satir] : rakiplerBas;
             // ScrollTo yalnız görünür kılar (başlık altta kalıyordu, r136): başlık kaydırmanın tepesine gelir; sınırda ScrollView kendisi keser.
             sv.schedule.Execute(() => { sv.scrollOffset = new Vector2(0f, hb.layout.y); }).ExecuteLater(50);
         }

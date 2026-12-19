@@ -121,10 +121,12 @@ namespace TennisSmash.Game
             const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;0,0,0,0;2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
             Kayit.K.Yukle(KADRO_TUR); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
             root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49d_rakipler");
+            root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49h_bas_rakip_satir");
             root.KariyerSec(1); yield return Bekle(.8f); yield return Cek("40g_ana_bas_rakip");
             rap.AppendLine("kadro sıradaki " + Kayit.K.SimdiRakip.TamAd + " baş " + Kayit.K.BasRakip + " (4 olmalı: Sola)");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320");
             root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49e_rakipler_320");
+            root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49g_bas_rakip_satir_320");   // baş rakip (Sola) ve karşılaşılmamış rakipler
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320");
             Hud.PtZorla = 1f; Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40h_ana_se_bas_rakip");
             root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49f_rakipler_se");
