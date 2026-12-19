@@ -427,8 +427,8 @@ namespace TennisSmash.Game
             for (int b = 0; b < 2; b++)
             {
                 Screen.SetResolution(gen[b], boy[b], false); yield return Bekle(1f);
-                var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261219); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.6f);
-                yield return Cek("44e_mac_sonu_klip" + bAd[b]); root.Men.Kapat();
+                var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261219); root.HudG.Goster(false); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.6f);   // gerçek akıştaki gibi HUD gizli
+                yield return Cek("44e_mac_sonu_klip" + bAd[b]); root.Men.Kapat(); root.HudG.Goster(true);
             }
             Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
         }

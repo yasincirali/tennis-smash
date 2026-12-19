@@ -68,7 +68,7 @@ namespace TennisSmash.Game
             kok.Add(ust);
             var alt = Kutu(); alt.style.alignItems = Align.Center; alt.name = "klip_alt";
             if (!string.IsNullOrEmpty(durum)) { var d = Yazi(durum, Y_GOVDE, KREM, true); d.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .85f); Kose(d, 10); Dolgu(d, 6, 14); d.style.marginBottom = Pt(10); alt.Add(d); }
-            var marka = Serif(Application.productName, Y_BASLIK3, KREM, false, 1f); marka.style.textShadow = new TextShadow { offset = new Vector2(0f, Pt(2f)), blurRadius = Pt(3f), color = new Color(0f, 0f, 0f, .6f) };
+            var marka = Serif("", Y_BASLIK3, KREM, false, 1f); marka.text = Application.productName;   // ürün adı çevrilmez (Dil.T'den geçmez) marka.style.textShadow = new TextShadow { offset = new Vector2(0f, Pt(2f)), blurRadius = Pt(3f), color = new Color(0f, 0f, 0f, .6f) };
             alt.Add(marka); kok.Add(alt);
             return kok;
         }
