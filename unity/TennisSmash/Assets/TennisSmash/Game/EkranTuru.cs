@@ -121,7 +121,23 @@ namespace TennisSmash.Game
             Screen.SetResolution(375, 667, false); yield return Bekle(1f);
             { var od = Kayit.I.Hesapla(false, 21, 0, 4, 5, 20261211); Kayit.I.Uygula(ref od, 20261211); root.Men.OdulGoster(od, "3 – 6"); yield return Bekle(.5f); yield return Cek("44b_mac_sonu_kayip_se"); }
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            Kayit.K.Yukle("1;1;1;3;1;2,1,0,0;p=1,0,0,0;r=0");   /* Pro kupası (2026-12-19): Kulüp'te 1 */ root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer"); Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320"); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320"); Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            // 2026-12-19 (adlı rakip kadrosu): kariyer karesi karşılaşma geçmişiyle. Sıradaki rakip Şehir yarı finali (Sola) ve baş rakip
+            // (0–2); Rakipler listesi kaydırılmış kare; ana ekranın rakip sütunu (ad + geçmiş satırı) 390, SE ve 320 pt'de.
+            const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;p=1,0,0,0;r=0;d=0,0,0,0;g=2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
+            Kayit.K.Yukle(KADRO_TUR); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
+            root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49d_rakipler");
+            root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49h_bas_rakip_satir");
+            root.KariyerSec(1); yield return Bekle(.8f); yield return Cek("40g_ana_bas_rakip");
+            rap.AppendLine("kadro sıradaki " + Kayit.K.SimdiRakip.TamAd + " baş " + Kayit.K.BasRakip + " (4 olmalı: Sola)");
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320");
+            root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49e_rakipler_320");
+            root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49g_bas_rakip_satir_320");   // baş rakip (Sola) ve karşılaşılmamış rakipler
+            root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320");
+            Hud.PtZorla = 1f; Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40h_ana_se_bas_rakip");
+            root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49f_rakipler_se");
+            Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            // Turun geri kalanı eskisi gibi kulüp turnuvasının ilk rakibiyle (Ilgaz, Duvar tipi) sürer. Pro kupası satırı (#54) 49_kariyer karesinde.
+            Kayit.K.Yukle("1;0;0;0;0;0,0,0,0"); root.KariyerSec(0); yield return Bekle(.6f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             // 2026-12-17: antrenman ekranı (390 ve 320 pt) ve drill sahnesi (makine + hedef halkası).
             Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.5f); yield return Cek("52_antrenman");

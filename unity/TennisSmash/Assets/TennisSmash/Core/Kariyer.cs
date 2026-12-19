@@ -44,13 +44,41 @@ namespace TennisSmash.Core
         public readonly int[] proKupaT = new int[T.Length]; public bool proSeri, proMac;
 
         public Turnuva Simdi { get { return T[turnuva]; } }
-        public static Style Rakip(int t, int tur)
+        // 2026-12-19: rakip adlı kadrodan (Core/Kadro.cs). deneme 0'da tip sırası eskisiyle aynı ((t + tur) % 3); turnuva her
+        // baştan başlayışında (elenme, kupa, başka turnuvaya geçiş) sıra bir kayar, aynı turnuvada her tur başka biri gelir.
+        public static Style Rakip(int t, int tur) { return Rakip(t, tur, 0); }
+        public static Style Rakip(int t, int tur, int deneme)
         {
-            var s = Style.Rakipler[(t + tur) % Style.Rakipler.Length].Clone(); float g = T[t].guc + tur * .25f;
+            var s = Kadro.U[Kadro.No(t, tur, deneme)].Clone(); float g = T[t].guc + tur * .25f;
             s.hata *= 1f - GUC_HATA * g; s.hiz += GUC_HIZ * g; s.tepki = Math.Max(.14f, s.tepki - GUC_TEPKI * g);
             return s;
         }
-        public Style SimdiRakip { get { return Rakip(turnuva, tur); } }
+        public Style SimdiRakip { get { return Rakip(turnuva, tur, deneme[turnuva]); } }
+        public int SimdiRakipNo { get { return Kadro.No(turnuva, tur, deneme[turnuva]); } }
+
+        // Karşılaşma geçmişi (2026-12-19, yol haritası madde 3): kadro sırasıyla galibiyet, yenilgi ve son maçın oyun skoru
+        // (ben – o; -1 = hiç oynanmadı). Yalnız kariyer maçı yazılır (antrenman ve serbest maç değil).
+        public readonly int[] deneme = new int[T.Length];
+        public readonly int[] gal = new int[Kadro.N], yen = new int[Kadro.N], sonBen = new int[Kadro.N], sonO = new int[Kadro.N];
+        public Kariyer() { for (int i = 0; i < Kadro.N; i++) sonBen[i] = sonO[i] = -1; }
+        void Dondur(int t) { deneme[t] = (deneme[t] + 1) % Kadro.TURNUVA_BASI; }
+        public int Oynanan(int no) { return gal[no] + yen[no]; }
+        // Baş rakip: seni en çok yenen; en az BAS_MIN kez yenmiş ve senin onu yendiğinden çok. Eşitlikte farkı büyük, sonra
+        // yenilgisi çok olan, sonra kadroda önce gelen. -1 = yok. Ödül ya da ceza bağlı değil, yalnız etiket ve sıradaki maç satırı.
+        public const int BAS_MIN = 2;
+        public int BasRakip
+        {
+            get
+            {
+                int en = -1;
+                for (int i = 0; i < Kadro.N; i++)
+                {
+                    if (yen[i] < BAS_MIN || yen[i] <= gal[i]) continue;
+                    if (en < 0 || yen[i] - gal[i] > yen[en] - gal[en] || (yen[i] - gal[i] == yen[en] - gal[en] && yen[i] > yen[en])) en = i;
+                }
+                return en;
+            }
+        }
 
         // Maç biçimi (2026-12-17, yasin: "Kariyerde normal maçlar kısa (tek set ya da kısa set), finaller daha uzun ama 3-4
         // dakikayı aşmasın"; sonra "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"). Mini set: 2 oyunu ilk alan kazanır
@@ -64,21 +92,30 @@ namespace TennisSmash.Core
         public SkorAyar SimdiBicim { get { return Bicim(turnuva, tur); } }
 
         public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi, proKupa; public int ekTop; }
-        public Sonuc MacBitti(bool kazandi)
+        // benOyun / oOyun: maçın (tek mini set) oyun skoru; bilinmiyorsa -1 (geçmişte yalnız galibiyet/yenilgi yazılır).
+        public Sonuc MacBitti(bool kazandi, int benOyun = -1, int oOyun = -1)
         {
-            var r = new Sonuc(); proSeri = (tur == 0 || proSeri) && proMac; proMac = false;
-            if (!kazandi) { r.elendi = true; tur = 0; return r; }
+            var r = new Sonuc(); proSeri = (tur == 0 || proSeri) && proMac; proMac = false; int no = SimdiRakipNo;
+            if (kazandi) gal[no]++; else yen[no]++;
+            sonBen[no] = benOyun; sonO[no] = oOyun;
+            if (!kazandi) { r.elendi = true; tur = 0; Dondur(turnuva); return r; }
             r.ekTop = TurTop(turnuva);
             if (tur < TUR_N - 1) { tur++; return r; }
-            r.kupaAldi = true; kupa++; kupaT[turnuva]++; r.ekTop += T[turnuva].kupaTop; tur = 0;
+            r.kupaAldi = true; kupa++; kupaT[turnuva]++; r.ekTop += T[turnuva].kupaTop; tur = 0; Dondur(turnuva);
             if (proSeri) { r.proKupa = true; proKupaT[turnuva]++; } proSeri = false;
             if (turnuva < T.Length - 1) { if (acik <= turnuva) { acik = turnuva + 1; r.sonrakiAcildi = true; } turnuva++; }
             return r;
         }
         // Açık bir turnuvayı seç (tur baştan). Açık değilse false.
-        public bool Sec(int t) { if (t < 0 || t > acik || t >= T.Length) return false; if (t != turnuva) { turnuva = t; tur = 0; } return true; }
+        public bool Sec(int t) { if (t < 0 || t > acik || t >= T.Length) return false; if (t != turnuva) { if (tur > 0) Dondur(turnuva); turnuva = t; tur = 0; } return true; }
 
-        public string Kaydet() { return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0); }
+        // Kadro alanları (2026-12-19) etiketli: "d=" deneme, "g=" geçmiş ("g:y:ben:o" kadro sırasıyla). Sıradan bağımsız okunur, bu
+        // yüzden başka bir özelliğin sıralı alanlarıyla (ör. alan 6, 7) çakışmaz; ikisi de isteğe bağlı, eski kayıt okunur.
+        public string Kaydet()
+        {
+            var g = new string[Kadro.N]; for (int i = 0; i < g.Length; i++) g[i] = gal[i] + ":" + yen[i] + ":" + sonBen[i] + ":" + sonO[i];
+            return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g);
+        }
         public bool Yukle(string s)
         {
             if (string.IsNullOrEmpty(s)) return false; var p = s.Split(';'); if (p.Length < 5 || p[0] != "1") return false; int v;
@@ -86,6 +123,21 @@ namespace TennisSmash.Core
             if (int.TryParse(p[1], out v)) turnuva = Math.Max(0, Math.Min(acik, v));
             if (int.TryParse(p[2], out v)) tur = Math.Max(0, Math.Min(TUR_N - 1, v));
             if (int.TryParse(p[3], out v)) kupa = Math.Max(0, v);
+            Array.Clear(deneme, 0, deneme.Length); Array.Clear(gal, 0, gal.Length); Array.Clear(yen, 0, yen.Length);
+            for (int i = 0; i < Kadro.N; i++) sonBen[i] = sonO[i] = -1;
+            string dAlan = null, gAlan = null;
+            for (int a = 6; a < p.Length; a++) { if (p[a].StartsWith("d=")) dAlan = p[a].Substring(2); else if (p[a].StartsWith("g=")) gAlan = p[a].Substring(2); }
+            if (dAlan != null) { var q = dAlan.Split(','); for (int i = 0; i < deneme.Length && i < q.Length; i++) if (int.TryParse(q[i], out v)) deneme[i] = Math.Max(0, v) % Kadro.TURNUVA_BASI; }
+            if (gAlan != null)
+            {
+                var q = gAlan.Split(',');
+                for (int i = 0; i < Kadro.N && i < q.Length; i++)
+                {
+                    var f = q[i].Split(':'); if (f.Length < 4) continue;
+                    if (int.TryParse(f[0], out v)) gal[i] = Math.Max(0, v); if (int.TryParse(f[1], out v)) yen[i] = Math.Max(0, v);
+                    if (int.TryParse(f[2], out v)) sonBen[i] = Math.Max(-1, v); if (int.TryParse(f[3], out v)) sonO[i] = Math.Max(-1, v);
+                }
+            }
             Array.Clear(kupaT, 0, kupaT.Length); int top = 0;
             if (p.Length > 5) { var q = p[5].Split(','); for (int i = 0; i < kupaT.Length && i < q.Length; i++) if (int.TryParse(q[i], out v)) { kupaT[i] = Math.Max(0, v); top += kupaT[i]; } }
             if (top != kupa)

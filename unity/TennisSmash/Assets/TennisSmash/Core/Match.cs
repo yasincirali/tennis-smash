@@ -65,6 +65,10 @@ namespace TennisSmash.Core
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
         public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
         public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
+        // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
+        // sırası (Rakipler dizisi), -1 = adsız (ölçüm rakipleri).
+        public string tamAd = ""; public int tip = -1;
+        public string TamAd { get { return tamAd.Length > 0 ? tamAd : ad; } }
         public Style Clone() { return (Style)MemberwiseClone(); }
 
         // Kişilikli rakipler (2026-12-10, yasin: "arcade", tasarım planı "her maç ayrı biri: bir güçlü bir zayıf yan"). Üç tip,
@@ -72,11 +76,11 @@ namespace TennisSmash.Core
         //  Duvar: hızlı ve hatasız ama saldırmaz; ralli uzar, sayıyı senin açman gerekir.
         //  Topçu: servis ve sert vuruş (vuruşlarının ~%20'si sert); ralli kısa, ayağı ağır.
         //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
-        public static readonly Style Duvar = new Style { ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
-        public static readonly Style Topcu = new Style { ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
+        public static readonly Style Duvar = new Style { tip = 0, ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
+        public static readonly Style Topcu = new Style { tip = 1, ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
         // 2026-12-15 (yasin: "Kesici'yi ayarla"): #26 + #27 + #31 birleşince Yardımlı bot Kesici'yi 16/18 yeniyordu (bant 4–15);
         // hata .95 → .90 (daha az hata): 12/18, öteki bot denetimleri değişmedi.
-        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
+        public static readonly Style Kesici = new Style { tip = 2, ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
         public static readonly Style[] Rakipler = { Duvar, Topcu, Kesici };
     }
 
