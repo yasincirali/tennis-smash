@@ -91,8 +91,7 @@ public static class BotMac
             }
             if (M.faz == Faz.Ralli && M.sonVuran == 1)
             {
-                if (kip == Kip.Pro && M.gelenTaraf == 0 && M.gelen.gecerli) M.RunTo(M.gelen.sx, M.gelen.sy, .2f);
-                float k = M.BenKalan;
+                float k = M.BenKalan;   // 2026-12-19: Pro'da da koşu otomatik (eskiden bot burada RunTo ile kendisi koşardı)
                 if (!karar && M.gelenTaraf == 0) { karar = true; vuracak = rng.NextDouble() >= pIska; zHedef = ZAMAN_ORTA + (float)(Gauss(rng) * sigma); }
                 // Parmak ideal temastan zHedef önce kalkar (negatif = geç). Erken kalkan parmak Core tamponunda (0,3 sn) bekler.
                 if (vuracak && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= zHedef))
@@ -133,7 +132,7 @@ public static class BotMac
             {
                 var e = M.ev[i];
                 // 2026-12-10: vuran oyuncu temastan sonra TOPARLAN_GECIKME kadar yerinde kalır (hedef = durduğu yer); bitiriş adımı kaymasın.
-                if (e.tip == Ev.Vurus && kip != Kip.Pro) { var va = e.taraf == 0 ? M.me : M.op; if (va.toparT <= 0f || Math.Abs(va.hx - va.x) + Math.Abs(va.hy - va.y) > .25f) S.toparYok++; }
+                if (e.tip == Ev.Vurus) { var va = e.taraf == 0 ? M.me : M.op; if (va.toparT <= 0f || Math.Abs(va.hx - va.x) + Math.Abs(va.hy - va.y) > .25f) S.toparYok++; }
                 if (e.tip == Ev.Vurus && e.taraf == 1) { S.rakipTur[(int)e.vurus]++; S.rakipVurus++; }
                 if (e.tip == Ev.Vurus && e.taraf == 0)
                 {
@@ -575,6 +574,22 @@ public static class BotMac
                 Kontrol("Rakip taktiği dengeyi bozmaz (botun galibiyeti en çok 10 düşer, artmaz +2'den çok)", kTop - ka <= 10 && ka - kTop <= 2, "taktikli " + ka + "/" + (3 * RN) + " (" + kazan[0] + "/" + kazan[1] + "/" + kazan[2] + "), taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
                 Kontrol("Rakip taktiği Kısa: drop payı vuruşlarının ≥ 1,8 katı", tkV[2] > 200 && k2 >= 1.8 * k0, "%" + k2.ToString("0.0") + " / %" + k0.ToString("0.0") + " (" + tkSayi[2] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 2).ToString("0"));
             }
+            // Zorluk seçimi (2026-12-19, Game/Zorluk.cs): Yarı yardımlı menüde seçilebilir. Aynı bot ve tohumlarla Yardımlı'dan
+            // zor olmalı (galibiyet artmaz) ama hâlâ kazanılır (bot üç rakibin her birini en az bir kez yener).
+            {
+                int[] yari = new int[3];
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) yari[i]++;
+                int yTop = yari[0] + yari[1] + yari[2], aTop = kazan[0] + kazan[1] + kazan[2];
+                // Bant (2026-12-19): ilk ölçümde Yarı 1/54'tü (mini sette küçük farklar büyür); KIP_SAPMA .85 → .75 ile 11/54. Belirgin
+                // zor (Yardımlı'dan en az 6 az) ama her rakip yenilir (≥ 1) ve toplam ≥ 6.
+                Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ", toplam ≥ 6)", yTop <= aTop - 6 && yTop >= 6 && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
+                // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): Yarı'dan zor ama bot hâlâ ara sıra kazanır. Eski Pro sayıları
+                // (sapma 1, mükemmel .04, servis .05) otomatik koşuyla bile 0/54 veriyordu; .8 / .05 / .06 ile 6/54 (3/1/2).
+                int[] proW = new int[3];
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
+                int proTop = proW[0] + proW[1] + proW[2];
+                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1, toplam ≥ 3)", proTop <= yTop - 3 && proTop >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
+            }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }
 
@@ -645,6 +660,17 @@ public static class BotMac
                 // Kupa vitrini (2026-12-13): turnuva başına kupa kaydedilir; eski kayıt (yalnız toplam) toplamı bozmadan dağıtılır.
                 var K3 = new Kariyer(); bool vitrin = K3.Yukle("1;3;0;5;3") && K3.kupaT[0] == 1 && K3.kupaT[1] == 1 && K3.kupaT[2] == 1 && K3.kupaT[3] == 2
                     && K2.kupaT[0] == 1 && new Kariyer().Yukle(K.Kaydet()) && K.kupaT[0] == 1 && K.kupaT[1] == 0;
+                // Pro kupası (2026-12-19): üç tur da Pro'da kazanılırsa ayrıca sayılır; bir tur başka zorlukta oynanırsa sayılmaz; kayıt korur.
+                {
+                    var PK = new Kariyer(); Func<bool, Kariyer.Sonuc> proOyna = proSec => { PK.proMac = proSec; return PK.MacBitti(true); };
+                    proOyna(true); proOyna(true); var pkr3 = proOyna(true);
+                    proOyna(true); proOyna(false); var pkr6 = proOyna(true);
+                    var PK2 = new Kariyer(); var PK3 = new Kariyer();
+                    bool pkOk = pkr3.proKupa && pkr3.kupaAldi && !pkr6.proKupa && pkr6.kupaAldi && PK.proKupaT[0] == 1 && PK.proKupaT[1] == 0 && PK.kupaT[1] == 1
+                        && PK2.Yukle(PK.Kaydet()) && PK2.proKupaT[0] == 1 && PK2.proKupaT[1] == 0 && PK3.Yukle("1;3;0;5;3") && PK3.proKupaT[0] == 0 && !PK3.proSeri
+                        && PK3.Yukle("1;0;1;1;1;1,0,0,0;d=0,0,0,0;p=1,0,0,0;r=1") && PK3.proKupaT[0] == 1 && PK3.proSeri;   // etiketli alan, başka etiketli alandan sonra da okunur
+                    Kontrol("Pro kupası: üç tur da Pro'da kazanılırsa sayılır, kayıt korur", pkOk, "Pro " + PK.proKupaT[0] + "/" + PK.proKupaT[1] + ", kupa " + PK.kupaT[0] + "/" + PK.kupaT[1]);
+                }
                 // Tekdüze sömürü (2026-12-13, ML r5): ML ajanı Yarı yardımlıda yalnız ortaya topspin oynayıp sayıların %79'unu
                 // alıyordu, kazandığı sayıların neredeyse tamamı rakip hatasıyla. Rakip hata ayarı tek başına çözmedi (aşağıda).
                 {
