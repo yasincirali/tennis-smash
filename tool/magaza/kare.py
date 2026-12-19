@@ -30,6 +30,14 @@ def yap(kaynak, boy, yazi, cikis, fontlar):
         else:
             s = t
     satirlar.append(s)
+    if boy == "ipad13" and len(satirlar) == 2:
+        # iPad'de geniş satır sona tek söz bırakıyordu ("... servis / hızı"): iki satırı dengele. iPhone setleri ASC'de bu
+        # değişiklikten önceki hâliyle (2026-12-19), aynı kalsınlar diye yalnız iPad.
+        en_iyi = min(range(1, len(sozler)), key=lambda i: max(dr.textlength(" ".join(sozler[:i]), font=fb),
+                                                               dr.textlength(" ".join(sozler[i:]), font=fb)))
+        satirlar = [" ".join(sozler[:en_iyi]), " ".join(sozler[en_iyi:])]
+    if boy == "ipad13" and len(satirlar) == 2:
+        ust = int(H * .19)   # iki satırda altın çizgi ikinci satırın üstüne biniyordu
     lh = fb.size * 1.12; y0 = ust / 2 - lh * len(satirlar) / 2 + fb.size * .08 + H * .012
     for i, sat in enumerate(satirlar):
         dr.text((W / 2, y0 + i * lh), sat, font=fb, fill=KREM, anchor="mt")
