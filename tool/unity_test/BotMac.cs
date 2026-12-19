@@ -671,7 +671,9 @@ public static class BotMac
                 // n0'ı iki kez yen (sıra n0'a dönene dek elen): 2–2 olunca baş rakip kalkar.
                 for (int g = 0; g < 2; g++) { while (KG.SimdiRakipNo != n0) KG.MacBitti(false); KG.MacBitti(true, 2, 0); KG.MacBitti(false); }
                 bool bas2 = KG.gal[n0] == 2 && KG.BasRakip != n0;
-                var KG3 = new Kariyer(); bool kEski = KG3.Yukle("1;1;1;3;1;2,1,0,0") && KG3.BasRakip == -1 && KG3.Oynanan(3) == 0 && KG3.sonBen[3] == -1 && KG3.SimdiRakipNo == Kadro.No(1, 1, 0);
+                // Etiketli alanlar sırası ne olursa olsun okunur (araya başka bir özelliğin sıralı alanları girse de).
+                var KG5 = new Kariyer(); var kp = KG.Kaydet().Split(';'); bool etiket = KG5.Yukle(string.Join(";", kp.Take(6)) + ";0,0,0,0;0;" + kp[7] + ";" + kp[6]) && KG5.gal[n0] == KG.gal[n0] && KG5.yen[n0] == KG.yen[n0] && KG5.SimdiRakipNo == KG.SimdiRakipNo;
+                var KG3 = new Kariyer(); bool kEski = etiket && KG3.Yukle("1;1;1;3;1;2,1,0,0") && KG3.BasRakip == -1 && KG3.Oynanan(3) == 0 && KG3.sonBen[3] == -1 && KG3.SimdiRakipNo == Kadro.No(1, 1, 0);
                 var KG4 = new Kariyer(); KG4.Yukle("1;3;2;3;3;1,1,1,0"); var fin = new System.Collections.Generic.HashSet<int>(); for (int f = 0; f < 3; f++) { fin.Add(KG4.SimdiRakipNo); KG4.MacBitti(false); KG4.tur = 2; }
                 Kontrol("Rakip kadrosu: geçmiş ve son skor yazılır, elenince sıra döner, baş rakip ≥ 2 yenilgi ve fazlası, kayıt, eski kayıt", gec && bas1 && kayit && bas2 && kEski && fin.Count == 3,
                     "dönme " + n0 + ">" + n1 + ">" + n2 + ">" + n3 + ", baş " + bas1 + "/" + bas2 + ", kayıt " + kayit + ", eski " + kEski + ", final rakibi " + fin.Count);

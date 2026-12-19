@@ -118,7 +118,7 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             // 2026-12-19 (adlı rakip kadrosu): kariyer karesi karşılaşma geçmişiyle. Sıradaki rakip Şehir yarı finali (Sola) ve baş rakip
             // (0–2); Rakipler listesi kaydırılmış kare; ana ekranın rakip sütunu (ad + geçmiş satırı) 390, SE ve 320 pt'de.
-            const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;0,0,0,0;2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
+            const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;d=0,0,0,0;g=2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
             Kayit.K.Yukle(KADRO_TUR); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
             root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49d_rakipler");
             root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49h_bas_rakip_satir");

@@ -103,11 +103,12 @@ namespace TennisSmash.Core
         // Açık bir turnuvayı seç (tur baştan). Açık değilse false.
         public bool Sec(int t) { if (t < 0 || t > acik || t >= T.Length) return false; if (t != turnuva) { if (tur > 0) Dondur(turnuva); turnuva = t; tur = 0; } return true; }
 
-        // Alan 6 deneme, alan 7 geçmiş ("g:y:ben:o" kadro sırasıyla; 2026-12-19). İkisi de isteğe bağlı: eski kayıt okunur.
+        // Kadro alanları (2026-12-19) etiketli: "d=" deneme, "g=" geçmiş ("g:y:ben:o" kadro sırasıyla). Sıradan bağımsız okunur, bu
+        // yüzden başka bir özelliğin sıralı alanlarıyla (ör. alan 6, 7) çakışmaz; ikisi de isteğe bağlı, eski kayıt okunur.
         public string Kaydet()
         {
             var g = new string[Kadro.N]; for (int i = 0; i < g.Length; i++) g[i] = gal[i] + ":" + yen[i] + ":" + sonBen[i] + ":" + sonO[i];
-            return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";" + string.Join(",", deneme) + ";" + string.Join(",", g);
+            return "1;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g);
         }
         public bool Yukle(string s)
         {
@@ -118,10 +119,12 @@ namespace TennisSmash.Core
             if (int.TryParse(p[3], out v)) kupa = Math.Max(0, v);
             Array.Clear(deneme, 0, deneme.Length); Array.Clear(gal, 0, gal.Length); Array.Clear(yen, 0, yen.Length);
             for (int i = 0; i < Kadro.N; i++) sonBen[i] = sonO[i] = -1;
-            if (p.Length > 6) { var q = p[6].Split(','); for (int i = 0; i < deneme.Length && i < q.Length; i++) if (int.TryParse(q[i], out v)) deneme[i] = Math.Max(0, v) % Kadro.TURNUVA_BASI; }
-            if (p.Length > 7)
+            string dAlan = null, gAlan = null;
+            for (int a = 6; a < p.Length; a++) { if (p[a].StartsWith("d=")) dAlan = p[a].Substring(2); else if (p[a].StartsWith("g=")) gAlan = p[a].Substring(2); }
+            if (dAlan != null) { var q = dAlan.Split(','); for (int i = 0; i < deneme.Length && i < q.Length; i++) if (int.TryParse(q[i], out v)) deneme[i] = Math.Max(0, v) % Kadro.TURNUVA_BASI; }
+            if (gAlan != null)
             {
-                var q = p[7].Split(',');
+                var q = gAlan.Split(',');
                 for (int i = 0; i < Kadro.N && i < q.Length; i++)
                 {
                     var f = q[i].Split(':'); if (f.Length < 4) continue;
