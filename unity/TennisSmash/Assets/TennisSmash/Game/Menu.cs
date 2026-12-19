@@ -32,7 +32,7 @@ using UnityEngine.UIElements;
 
 namespace TennisSmash.Game
 {
-    public class Menu : MonoBehaviour
+    public partial class Menu : MonoBehaviour
     {
         public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman }
         public Ekran Durum { get; private set; }
@@ -1509,6 +1509,7 @@ namespace TennisSmash.Game
             }
             // Birincil: BİR MAÇ DAHA (sıradaki maç doğrudan başlar; Birdie ile aynı). İkincil: ana menü (yükseltme, dükkan).
             var dv = Birincil("BİR MAÇ DAHA", D_ANA, "simge_oyna", () => { if (DevamIstendi != null) DevamIstendi(); if (OynaIstendi != null) OynaIstendi(); }, Y_BASLIK2); dv.style.marginTop = Pt(16); kt.Add(dv);
+            KlipDugmesi(kt);   // 2026-12-19: en iyi sayının klibi (Menu.Klip.cs)
             var am = Ikincil("Ana menü", D_ORTA, "simge_ev", () => { if (DevamIstendi != null) DevamIstendi(); }); am.style.marginTop = Pt(10); kt.Add(am);
         }
         static void Kalem(VisualElement kt, string simge, string ad, int xp, int top)

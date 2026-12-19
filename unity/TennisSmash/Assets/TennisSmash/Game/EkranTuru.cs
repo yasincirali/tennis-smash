@@ -315,6 +315,7 @@ namespace TennisSmash.Game
                     }
                 Kamera.AciAyarla(a0k); Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
             }
+            yield return KlipTur();
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
             rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " (top " + disTop + ", ben " + disBen + ", rakip " + disRak + ") takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
@@ -392,6 +393,56 @@ namespace TennisSmash.Game
             rap.AppendLine("uzun_bant " + kare + ": kare çekilemedi (12 deneme)");
         }
 
+        // Sayı klibi (2026-12-19, Core/SayiKlibi.cs): kısayolsuz yeni bir maçta (kaydı kareyle aynı tekrar oynasın diye maç alanına
+        // dokunulmaz) iki sayı oynanır, en iyisi tekrar edilir. Yayın açısında 390 pt'de tekrar sonuna kadar oynar: video kareleri
+        // 54_klip_video_00/15/45 (videoya giren görüntü: yön, katman, kadraj) ve rapor satırı (kare sayısı, boyut, süre). Sonra Geniş
+        // ve Yayın, SE ve Pro Max'te tekrar ortası kareleri ve katman ölçümü. Son olarak düğmeli maç sonu paneli (390 ve SE).
+        IEnumerator KlipTur()
+        {
+            int a0 = Kamera.Aci; degTut = false;
+            Screen.SetResolution(390, 845, false); root.ZeminSec(0); yield return Bekle(1f);
+            yield return Kadar(() => root.Mac.Kaydi != null && root.Mac.Kaydi.sayilar.Count >= 2, 120);
+            var K = root.Mac.Kaydi; if (K == null || K.sayilar.Count == 0) { rap.AppendLine("klip: sayı yok"); yield break; }
+            int en = K.EnIyi(); var sb = K.sayilar[en];
+            rap.AppendLine("klip: " + K.sayilar.Count + " sayı, en iyi #" + en + " " + sb.neden + " \"" + Menu.KlipAd(sb) + "\" ralli " + sb.ralli + " süre " + sb.Sure.ToString("0.0") + " sn, kayıt " + K.KareSayisi + " kare");
+            string[] aAd = { "genis", "yayin" }; int[] gen = { 390, 375, 430 }, boy = { 845, 667, 932 }; string[] bAd = { "", "_se", "_promax" };
+            Kamera.AciAyarla(1); yield return Bekle(.6f);
+            KlipKayit.PngKlasor = dir; root.KlipBasla(en); float t0 = Time.realtimeSinceStartup;
+            yield return Bekle(1.2f); rap.AppendLine("klip_katman yayin: " + KlipRapor()); yield return KamCek("54_klip_yayin");
+            yield return Kadar(() => !root.KlipAcik, sb.Sure * 3f + 20f); KlipKayit.PngKlasor = null;
+            var kk = root.Klip;
+            rap.AppendLine("klip_video: " + kk.W + "x" + kk.H + " alinan_kare " + kk.Alinan + " beklenen ~" + Mathf.RoundToInt(sb.Sure * KlipKayit.FPS) + " cevir " + kk.Cevir + " async " + SystemInfo.supportsAsyncGPUReadback
+                + " oynatma " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " sn (klip " + sb.Sure.ToString("0.0") + " sn) acik " + root.KlipAcik);
+            for (int i = 0; i < aAd.Length; i++)
+                for (int b = 0; b < 3; b++)
+                {
+                    if (i == 1 && b == 0) continue;   // yukarıda çekildi
+                    Kamera.AciAyarla(i); Screen.SetResolution(gen[b], boy[b], false); yield return Bekle(1f);
+                    root.KlipBasla(en); yield return Bekle(1.2f);
+                    string ad = "54_klip_" + aAd[i] + bAd[b]; rap.AppendLine("klip_katman " + aAd[i] + bAd[b] + ": " + KlipRapor()); yield return KamCek(ad);
+                    root.KlipIptalTur(); yield return null;
+                }
+            Kamera.AciAyarla(a0);
+            root.KlipSecTur();
+            for (int b = 0; b < 2; b++)
+            {
+                Screen.SetResolution(gen[b], boy[b], false); yield return Bekle(1f);
+                var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261219); root.HudG.Goster(false); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.6f);   // gerçek akıştaki gibi HUD gizli
+                yield return Cek("44e_mac_sonu_klip" + bAd[b]); root.Men.Kapat(); root.HudG.Goster(true);
+            }
+            Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+        }
+
+        string KlipRapor()
+        {
+            UnityEngine.UIElements.VisualElement k = root.KlipKok; if (k == null) return "katman yok";
+            var u = UnityEngine.UIElements.UQueryExtensions.Q(k, "klip_ust"); var a = UnityEngine.UIElements.UQueryExtensions.Q(k, "klip_alt"); if (u == null || a == null) return "katman kapalı";
+            Rect ru = u.worldBound, ra = a.worldBound, re = root.HisG.EtiketAlan;
+            System.Func<Rect, string> R = r => r.x.ToString("0") + "," + r.y.ToString("0") + " " + r.width.ToString("0") + "x" + r.height.ToString("0");
+            string kes = ru.Overlaps(ra) ? "ust-alt" : "";
+            if (re.height > 0f && re.Overlaps(ru)) kes += " etiket-ust"; if (re.height > 0f && re.Overlaps(ra)) kes += " etiket-alt";
+            return "ust " + R(ru) + " alt " + R(ra) + " etiket " + (re.height > 0f ? R(re) : "kapalı") + " panel " + R(k.worldBound) + " kesisme " + (kes.Length > 0 ? kes.Trim() : "yok");
+        }
         bool degTut;
         void Update() { if (degTut && root != null && root.Mac != null && root.Mac.DegisimGoster && root.Mac.araT < 1.5f) root.Mac.araT = 1.5f; }
         void DegisimRapor(Hud h, string ad)
