@@ -1253,6 +1253,8 @@ namespace TennisSmash.Game
             // Zorluk (2026-12-19, yol haritası; Game/Zorluk.cs): seçim bir sonraki maçta geçerli, açıklama seçili kademeyi anlatır.
             AyarSatir(ak, "simge_yildiz", "Zorluk", Zorluk.ACIKLAMA[Zorluk.Sira], null, true);
             var zrs = Secici(Zorluk.AD, Zorluk.Sira, i => { Zorluk.Sec(i); Kur(); }); zrs.style.marginBottom = Pt(8); ak.Add(zrs);
+            // Seçenekler eşit değil yazıya göre bölünür (ekran turu r140: "Semi-assisted" SE'de dilimine sığmaya zor yetiyordu, 320'de taşardı).
+            foreach (var d in zrs.Children()) d.style.flexBasis = StyleKeyword.Auto;
             // Dil (2026-12-18, yasin: "Çeviri gelince İngilizce"): ilk açılışta telefonun dili (DilSecim). Seçenek adları kendi
             // dillerinde yazılır (Türkçe, English): yanlış dilde kalan oyuncu da kendi dilini tanısın. Seçim kaydedilir.
             AyarSatir(ak, "simge_kure", "Dil", "Oyunun yazıları bu dilde.", null, true);

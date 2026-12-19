@@ -109,6 +109,8 @@ namespace TennisSmash.Game
             { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
             Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
+            // Zorluk (2026-12-19): en dar ekranda üç seçenek ve en uzun açıklama (Pro). Seçim sonra Yardımlı'ya döner (turun maçları değişmesin).
+            Zorluk.Sec(2); root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.4f); yield return Cek("45c_ayarlar_320"); Zorluk.Sec(0);
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.Men.Ac(Menu.Ekran.Yol); yield return Bekle(.6f); yield return Cek("48_gelisim_yolu");
             // 2026-12-16 (GPT menü tasarımı): rehberin, ana ekranın 320 pt hâlinin ve kayıp maç sonunun (SE) karesi de çekilir.
@@ -116,7 +118,7 @@ namespace TennisSmash.Game
             Screen.SetResolution(375, 667, false); yield return Bekle(1f);
             { var od = Kayit.I.Hesapla(false, 21, 0, 4, 5, 20261211); Kayit.I.Uygula(ref od, 20261211); root.Men.OdulGoster(od, "3 – 6"); yield return Bekle(.5f); yield return Cek("44b_mac_sonu_kayip_se"); }
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            Kayit.K.Yukle("1;1;1;3;1;2,1,0,0"); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer"); Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320"); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320"); Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            Kayit.K.Yukle("1;1;1;3;1;2,1,0,0;1,0,0,0;0");   /* Pro kupası (2026-12-19): Kulüp'te 1 */ root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer"); Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320"); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320"); Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             // 2026-12-17: antrenman ekranı (390 ve 320 pt) ve drill sahnesi (makine + hedef halkası).
             Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.5f); yield return Cek("52_antrenman");
