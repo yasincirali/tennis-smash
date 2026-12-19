@@ -179,8 +179,17 @@ def main():
                    asc.hepsi(f"/v1/appStoreVersionLocalizations/{x['id']}/appPreviewSets?limit=50")}
         s = psetler.get(ONIZLEME_TIP)
         var = asc.hepsi(f"/v1/appPreviewSets/{s['id']}/appPreviews?limit=50") if s else []
-        if any(p["attributes"].get("fileName") == f.name for p in var):
-            print(f"[{loc}] önizleme {f.name} zaten var, atlandı")
+        ayni = [p for p in var if p["attributes"].get("fileName") == f.name]
+        if ayni:
+            p = ayni[0]
+            if p["attributes"].get("previewFrameTimeCode") != POSTER:
+                # Apple ilk işlemede kapağı varsayılan 5. saniyeye koyuyor (2026-12-19 koşusu); işlendikten sonra düzeltilir.
+                print(f"[{loc}] önizleme {f.name} zaten var; kapak {p['attributes'].get('previewFrameTimeCode')} -> {POSTER}")
+                if not kuru:
+                    asc.istek("PATCH", f"/v1/appPreviews/{p['id']}", {"data": {"type": "appPreviews", "id": p["id"],
+                        "attributes": {"previewFrameTimeCode": POSTER}}})
+            else:
+                print(f"[{loc}] önizleme {f.name} zaten var, atlandı")
             continue
         if len(var) >= 3:
             print(f"[{loc}] önizleme setinde 3 video var, yer yok, atlandı")
