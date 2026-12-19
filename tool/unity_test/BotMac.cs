@@ -555,17 +555,17 @@ public static class BotMac
                 for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
                 int proTop = proW[0] + proW[1] + proW[2];
                 Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (toplam ≥ 3)", proTop <= yTop && proTop >= 3, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
-                // GEÇİCİ TANI (2026-12-19): Pro aday ayarları (tepki, koşu, sapma). Karar sonrası silinir.
+                // GEÇİCİ TANI 2 (2026-12-19): ilk ızgarada tepki/koşu/sapma 0–1/54; zamanlama pencereleri de deneniyor. Karar sonrası silinir.
                 {
-                    var aday = new[] { new[] { .18f, .9f, 1f }, new[] { .22f, .85f, 1f }, new[] { .22f, .9f, .9f }, new[] { .26f, .85f, .9f }, new[] { .18f, .85f, .85f } };
-                    float t0 = Match.KIP_TEPKI[2], k0 = Match.KIP_KOSU[2], s0 = Match.KIP_SAPMA[2];
+                    var aday = new[] { new[] { .2f, .9f, .8f, .04f, .05f }, new[] { .2f, .9f, .75f, .04f, .05f }, new[] { .2f, .9f, .8f, .05f, .06f }, new[] { .18f, .9f, .75f, .045f, .06f }, new[] { .2f, .9f, .7f, .04f, .05f } };
+                    float t0 = Match.KIP_TEPKI[2], k0 = Match.KIP_KOSU[2], s0 = Match.KIP_SAPMA[2], m0 = Match.MUKEMMEL_PENCERE[2], v0 = Match.SERVIS_MUK[2];
                     foreach (var ad in aday)
                     {
-                        Match.KIP_TEPKI[2] = ad[0]; Match.KIP_KOSU[2] = ad[1]; Match.KIP_SAPMA[2] = ad[2]; int[] w = new int[3];
+                        Match.KIP_TEPKI[2] = ad[0]; Match.KIP_KOSU[2] = ad[1]; Match.KIP_SAPMA[2] = ad[2]; Match.MUKEMMEL_PENCERE[2] = ad[3]; Match.SERVIS_MUK[2] = ad[4]; int[] w = new int[3];
                         for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) w[i]++;
-                        Console.WriteLine("     Pro aday: tepki " + ad[0] + " koşu " + ad[1] + " sapma " + ad[2] + " → " + (w[0] + w[1] + w[2]) + "/" + (3 * RN) + " (" + w[0] + "/" + w[1] + "/" + w[2] + ")");
+                        Console.WriteLine("     Pro aday: tepki " + ad[0] + " koşu " + ad[1] + " sapma " + ad[2] + " mükemmel " + ad[3] + " servis " + ad[4] + " → " + (w[0] + w[1] + w[2]) + "/" + (3 * RN) + " (" + w[0] + "/" + w[1] + "/" + w[2] + ")");
                     }
-                    Match.KIP_TEPKI[2] = t0; Match.KIP_KOSU[2] = k0; Match.KIP_SAPMA[2] = s0;
+                    Match.KIP_TEPKI[2] = t0; Match.KIP_KOSU[2] = k0; Match.KIP_SAPMA[2] = s0; Match.MUKEMMEL_PENCERE[2] = m0; Match.SERVIS_MUK[2] = v0;
                 }
             }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
