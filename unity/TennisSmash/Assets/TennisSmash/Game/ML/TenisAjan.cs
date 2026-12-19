@@ -100,7 +100,6 @@ namespace TennisSmash.ML
                 if (M.faz == Faz.Ralli && M.sonVuran == 1)
                 {
                     if (!karar && M.gelenTaraf == 0) { karar = true; bekle = Bekle.Karar; RequestDecision(); return true; }
-                    if (kip == Kip.Pro && M.gelenTaraf == 0 && M.gelen.gecerli) M.RunTo(M.gelen.sx, M.gelen.sy, .2f);
                     float k = M.BenKalan;
                     if (vuracak && (M.HitWindow() || (!float.IsNaN(k) && k <= .3f)) && (float.IsNaN(k) || k <= zHedef)) { M.SwipeShot(sw); vuracak = false; }
                 }

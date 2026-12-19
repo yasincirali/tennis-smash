@@ -145,7 +145,8 @@ namespace TennisSmash.Core
         public static readonly float[] KIP_SAPMA = { .7f, .75f, 1f };
         // Kademe başına koşu yardımı (2026-12-19, zorluk seçimi: eski satır içi sabitler adlandı, değerler aynı): rakip vurunca
         // benim oyuncumun topa koşmaya başlama gecikmesi (sn) ve otomatik koşunun hız çarpanı (elle koşuda 1).
-        public static readonly float[] KIP_TEPKI = { .08f, .15f, .08f }, KIP_KOSU = { 1f, .9f, 1f };
+        // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): elle koşu girdisi yok; Pro koşuyu en geç ve en yavaş başlatır.
+        public static readonly float[] KIP_TEPKI = { .08f, .15f, .22f }, KIP_KOSU = { 1f, .9f, .85f };
         // Benim erişimim kademeye göre (2026-12-10): zamanlama ödülü gelince geç kalan parmak topu kaçırmaya başladı (bot
         // ölçümü: 0,1 maç sn'den geç kalkan parmakların yarısı ıska). Yardımlı'da top gövdeyi biraz geçmiş olsa da uzanarak
         // vurulur; uzak temas Kalite'de (uzak / ERISIM) zaten zayıf vuruş olur, yani ceza kalır, ıska gider. Pro gerçek erişim.
@@ -641,8 +642,8 @@ namespace TennisSmash.Core
         // İlk deneme (eşik servis çizgisi) hiç tetiklenmedi: 51.000 temasın 278'i servis çizgisinin içindeydi ve hepsi
         // uzanarak kurtarılan toplardı; eşik arka çizginin 1,5 m içi (FILE_GIRIS) olunca maç başına ~3 çıkış oluyor.
         // Fileden çıkış: arka çizgiye yakın (FILE_CIKIS) vurmak zorunda kaldıysa (lobla geri itildi). Ölçüm (36 maç): vole
-        // 156 → 228, smaç 8 → 19; filede biten sayıların %58'i fileye çıkanın. Rakip her fırsatta çıkmaz: olasılığı hücum eğilimidir (Duvar nadiren, Topçu sık). Pro kipte oyuncu
-        // kendi koşar, kural onu yönlendirmez (Toparlan zaten erken döner).
+        // 156 → 228, smaç 8 → 19; filede biten sayıların %58'i fileye çıkanın. Rakip her fırsatta çıkmaz: olasılığı hücum eğilimidir (Duvar nadiren, Topçu sık). Pro kipte de
+        // (2026-12-19) koşu otomatik, kural aynı.
         public const float FILE_GIRIS = Court.NET - 1.5f, FILE_CIKIS = Court.NET - .6f, FILE_Y = 2.7f, FILE_Q = .6f, FILE_YAN = .32f, FILE_YAN_MAX = 2.2f;
         public const float VOLE_Z_MIN = .35f, VOLE_ONCELIK = .6f, VOLE_Z_AGIRLIK = .35f, VOLE_ERKEN = .4f, DONUS_PAY = .8f;   // filedeki oyuncu alçak voleyi de alır ve topu sektirmeden karşılamayı yeğler
         public const float FILE_RAKIP_TABAN = .15f, FILE_RAKIP_HUCUM = .7f;
@@ -662,7 +663,7 @@ namespace TennisSmash.Core
         public const float TOPARLAN_GECIKME = .18f;   // sn; gerçek teniste bitiriş + toparlanma adımı ~0,2-0,3 sn
         void Toparlan(int taraf, float tx)
         {
-            Athlete a = A(taraf); if (taraf == 0 && o.kip == Kip.Pro) return;
+            Athlete a = A(taraf);   // Pro da toparlanır (2026-12-19: Pro'da koşu otomatik, geç başlar; elle koşu yok)
             // Gecikme (2026-12-10, yasin: "hareketler zeminde kayıyor"): temas anında koşu başlarsa vuruşun bitiriş adımı
             // görünmez, gövde vuruş pozunda kayar. Oyuncu TOPARLAN_GECIKME kadar yerinde fren yapar, hedef sonra verilir (Kos).
             a.thx = Court.MID - (tx - Court.MID) * .28f; a.thy = taraf == 0 ? Court.L + .8f : -.8f;
@@ -738,7 +739,7 @@ namespace TennisSmash.Core
         void Kos(Athlete a, int taraf, float dt)
         {
             if (a.tepkiT > 0) a.tepkiT -= dt; if (a.manualT > 0) a.manualT -= dt; if (a.split > 0) a.split -= dt * 3f; a.klipT += dt; if (a.savur && a.klipT > .55f) a.savur = false;
-            bool oto = taraf == 1 || o.kip != Kip.Pro;
+            const bool oto = true;   // 2026-12-19 (yasin: "Koşu otomatik, geç başlar"): Pro da otomatik koşar; RunTo (manualT) hâlâ önceliklidir
             if (a.toparT > 0) { a.toparT -= dt; if (a.toparT <= 0 && a.manualT <= 0) { a.hx = a.thx; a.hy = a.thy; } }
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
             a.prepT = faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && sonVuran != taraf ? gelen.t - t : float.NaN;

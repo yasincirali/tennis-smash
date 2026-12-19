@@ -278,7 +278,8 @@ namespace TennisSmash.Game
                 odulVerildi = true; int gun = Kayit.Gun(); var od = Kayit.I.Hesapla(match, gun); Kayit.I.Uygula(ref od, gun);
                 // Kariyer: tur galibiyeti/kupa ek Top'u, elenme. Ödül paneli turnuva satırını gösterir (önceki turnuva/tur adıyla).
                 menu.odulTurnuva = Kayit.K.Simdi.ad; menu.odulTur = Kariyer.TUR_AD[Kayit.K.tur];
-                menu.kariyer = Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop; Kayit.Kaydet();
+                menu.kariyer = Kayit.K.MacBitti(od.kazandi, match.o.kip == Kip.Pro);   // Pro kupası: üç tur da Pro'da (Kariyer.proSeri)
+                Kayit.I.top += menu.kariyer.ekTop; Kayit.Kaydet();
                 int sn = match.skor.TamamlananSet - 1; string skor = sn >= 0 ? match.skor.SetSkoru(0, sn) + " – " + match.skor.SetSkoru(1, sn) : "";
                 hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }

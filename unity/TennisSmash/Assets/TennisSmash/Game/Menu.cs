@@ -1055,6 +1055,9 @@ namespace TennisSmash.Game
                 var c = kr[t]; h.Add(Simge("simge_kupa", 34, n > 0 ? c : new Color(c.r, c.g, c.b, .28f)));
                 var ka = Yazi(Kariyer.T[t].kisa, Y_DIP, n > 0 ? KREM : SOLUK, true); ka.style.marginTop = Pt(4); ka.style.unityTextAlign = TextAnchor.MiddleCenter; ka.style.whiteSpace = WhiteSpace.NoWrap; h.Add(ka);
                 var sy = Yazi(n > 0 ? "×" + n : "Henüz yok", Y_DIP, n > 0 ? ALTIN_P : SOLUK, n > 0); sy.style.unityTextAlign = TextAnchor.MiddleCenter; sy.style.whiteSpace = WhiteSpace.NoWrap; h.Add(sy);
+                // Pro kupası (2026-12-19): üç turu da Pro zorlukta kazanılan kupa ayrıca sayılır; yalnız varsa altında limon satır.
+                int pn = K.proKupaT[t];
+                if (pn > 0) { var py = Yazi(Dil.F("Pro ×{0}", pn), Y_DIP, LIMON, true); py.style.unityTextAlign = TextAnchor.MiddleCenter; py.style.whiteSpace = WhiteSpace.NoWrap; h.Add(py); }
                 raf.Add(h);
             }
             gv.Add(raf);
@@ -1466,7 +1469,7 @@ namespace TennisSmash.Game
             var rl = Kutu(); rl.style.alignItems = Align.Center; rl.Add(Madalyon(rakip.Length > 0 ? Ust(Dil.T(rakip).Substring(0, 1)) : "?", RAKIP_RENK, KREM, 48, !kazandi)); var rla = Baslik("RAKİP", Y_YARDIM, KREM); rla.style.marginTop = Pt(2); rl.Add(rla); sr.Add(rl);
             kt.Add(sr);
             // Kariyer kurdelesi: ne oldu ve sırada ne var (yazıyla). Geçtiysen altın, elendiysen koyu.
-            string ks = odulTurnuva.Length == 0 ? "" : kariyer.kupaAldi ? (kariyer.sonrakiAcildi ? Dil.F("{0} kupası senin. Yeni turnuva açıldı: {1}", Dil.T(odulTurnuva), Dil.T(Kayit.K.Simdi.ad)) : Dil.F("{0} kupası senin", Dil.T(odulTurnuva)))
+            string ks = odulTurnuva.Length == 0 ? "" : kariyer.kupaAldi ? (kariyer.sonrakiAcildi ? Dil.F(kariyer.proKupa ? "Pro kupası senin: {0}. Yeni turnuva açıldı: {1}" : "{0} kupası senin. Yeni turnuva açıldı: {1}", Dil.T(odulTurnuva), Dil.T(Kayit.K.Simdi.ad)) : Dil.F(kariyer.proKupa ? "Pro kupası senin: {0}" : "{0} kupası senin", Dil.T(odulTurnuva)))
                 : kariyer.elendi ? Dil.F("{0} {1} turunda elendin. Turnuva baştan başlar.", Dil.T(odulTurnuva), Dil.Kucuk(Dil.T(odulTur))) : Dil.F("{0} geçildi. Sırada {1}.", Dil.T(odulTur), Dil.Kucuk(Dil.T(Kariyer.TUR_AD[Kayit.K.tur])));
             if (ks.Length > 0)
             {
