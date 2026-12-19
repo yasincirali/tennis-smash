@@ -548,20 +548,9 @@ public static class BotMac
                 int[] yari = new int[3];
                 for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) yari[i]++;
                 int yTop = yari[0] + yari[1] + yari[2], aTop = kazan[0] + kazan[1] + kazan[2];
-                // GEÇİCİ TANI 2 (2026-12-19): tek tek Yardımlı'ya çekince en büyük etki KIP_SAPMA (1 → 21/54); öteki farklar 1 → 5–11.
-                // Aday ayarlar: sapma ve tepki. Karar sonrası silinir.
-                {
-                    var aday = new[] { new[] { .75f, .15f, .07f }, new[] { .78f, .15f, .07f }, new[] { .75f, .12f, .07f }, new[] { .8f, .12f, .085f }, new[] { .72f, .15f, .07f } };
-                    float s0 = Match.KIP_SAPMA[1], t0 = Match.KIP_TEPKI[1], v0 = Match.SERVIS_MUK[1];
-                    foreach (var ad in aday)
-                    {
-                        Match.KIP_SAPMA[1] = ad[0]; Match.KIP_TEPKI[1] = ad[1]; Match.SERVIS_MUK[1] = ad[2]; int[] w = new int[3];
-                        for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) w[i]++;
-                        Console.WriteLine("     Yarı yardımlı aday: sapma " + ad[0] + " tepki " + ad[1] + " servis " + ad[2] + " → " + (w[0] + w[1] + w[2]) + "/" + (3 * RN) + " (" + w[0] + "/" + w[1] + "/" + w[2] + ")");
-                    }
-                    Match.KIP_SAPMA[1] = s0; Match.KIP_TEPKI[1] = t0; Match.SERVIS_MUK[1] = v0;
-                }
-                Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ")", yTop <= aTop && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
+                // Bant (2026-12-19): ilk ölçümde Yarı 1/54'tü (mini sette küçük farklar büyür); KIP_SAPMA .85 → .75 ile 11/54. Belirgin
+                // zor (Yardımlı'dan en az 6 az) ama her rakip yenilir (≥ 1) ve toplam ≥ 6.
+                Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ", toplam ≥ 6)", yTop <= aTop - 6 && yTop >= 6 && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
             }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }

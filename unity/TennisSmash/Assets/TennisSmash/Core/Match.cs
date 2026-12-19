@@ -140,7 +140,9 @@ namespace TennisSmash.Core
         // kaldı; gerçek sürede Yardımlı ±0,16 → ±0,10 sn (insan tepki dağılımı σ ~0,06 sn ile hâlâ çoğunluk içeride).
         public const float PENCERE_ON = .20f, PENCERE_IN = .10f, PENCERE_OUT = .12f;
         public static readonly float[] PENCERE_TABAN = { .68f, .76f, .86f };   // Yardımlı, Yarı, Pro
-        public static readonly float[] KIP_SAPMA = { .7f, .85f, 1f };
+        // Zorluk seçimi (2026-12-19): Yarı .85 → .75. Menüye açılınca bot ölçümünde Yarı 54 maçın 1'ini kazanıyordu (Yardımlı 31);
+        // farkları tek tek Yardımlı'ya çekince en büyük etki buydu (→ 21/54). .75 ile 11/54: belirgin zor, her rakip yenilir.
+        public static readonly float[] KIP_SAPMA = { .7f, .75f, 1f };
         // Kademe başına koşu yardımı (2026-12-19, zorluk seçimi: eski satır içi sabitler adlandı, değerler aynı): rakip vurunca
         // benim oyuncumun topa koşmaya başlama gecikmesi (sn) ve otomatik koşunun hız çarpanı (elle koşuda 1).
         public static readonly float[] KIP_TEPKI = { .08f, .15f, .08f }, KIP_KOSU = { 1f, .9f, 1f };
