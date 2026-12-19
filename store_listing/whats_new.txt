@@ -1,3 +1,13 @@
+Bu sürümde Görev defteri ve Game Center sıralaması var.
+
+Neye bakılır:
+- Ana ekranda Antrenman'ın yanında Görevler düğmesi var. Toplanmayı bekleyen ödül varsa düğmede sayısı yazıyor.
+- Görev defterinde 9 hedef var (ör. "5 ace at", "Smaçla 2 sayı al"). Süreleri dolmaz: hedefe ulaşınca ödül sen "Topla"ya basana kadar bekler, bu arada sayaç saymaya devam eder. Her hedefin 3 kademesi var.
+- Daha önce oynadığın maçlar, galibiyetler ve kupalar ilk açılışta sayılır. Maçtan çıksan da o maçtaki ace ve vuruşlar sayılır.
+- Maç sonunda bir görev tamamlandıysa ödül tablosunun altında tek satır çıkar; dokununca Görev defteri açılır.
+- İlk maçı bitirince Game Center girişi istenir. Görev defterinin altında Sıralama (toplam galibiyet, en uzun ralli) ve Başarımlar düğmeleri var. App Store Connect'te tanımlar yapılmadıysa bu ekranlar boş görünebilir.
+- Bir şey üst üste biniyor, yazı sığmıyor ya da hedefler çok kolay veya zor geliyorsa yaz.
+
 Bu sürümde maçın en iyi sayısını kısa video olarak paylaşabiliyorsun.
 
 Neye bakılır:

@@ -21,7 +21,7 @@ namespace TennisSmash.Game
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
         // akış Açılış → Ana ekran → Oyna → maç → maç sonu ödül → Ana ekran. Menü açıkken maç saati durur, dokunuş maça gitmez,
         // kamerayı Menu sürer (oyuncumun önü). Ödül maç biter bitmez bir kez hesaplanıp yazılır (Kayit).
-        Menu menu; bool odulVerildi; int uzunYazilan; public Menu Men { get { return menu; } }
+        Menu menu; bool odulVerildi, gorevYazildi; int uzunYazilan; public Menu Men { get { return menu; } }
         public Camera Cam { get { return cam; } }
         public void Giydir(int[] parca)
         {
@@ -98,6 +98,7 @@ namespace TennisSmash.Game
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
+            OyunMerkezi.Giris();   // 2026-12-19: en az bir maç bitmişse, perde açıkken (maçta değil); ilk oyuncuya ilk maç sonunda
             KlipKur();   // 2026-12-19: sayı klibi (GameRoot.Klip.cs)
             Kadrajla();
         }
@@ -140,6 +141,10 @@ namespace TennisSmash.Game
 
         void MacKur()
         {
+            // Görev defteri: bitmeden bırakılan maçın (Çık, Yeniden başlat) becerileri de sayılır, "kaçırılınca giden" olmasın;
+            // maç ve galibiyet sayılmaz (maç sonu ödülüyle aynı kural). Antrenman ve hiç sayı oynanmamış maç sayılmaz.
+            if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); Kayit.Kaydet(); }
+            gorevYazildi = false;
             odulVerildi = false; uzunYazilan = 0;
             match = new Match(System.Environment.TickCount, new MatchOptions { zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, turda altın puan, finalde avantaj (Kariyer.Bicim)
             antSet = 0;
@@ -283,7 +288,10 @@ namespace TennisSmash.Game
                 // Kariyer: tur galibiyeti/kupa ek Top'u, elenme. Ödül paneli turnuva satırını gösterir (önceki turnuva/tur adıyla).
                 menu.odulTurnuva = Kayit.K.Simdi.ad; menu.odulTur = Kariyer.TUR_AD[Kayit.K.tur];
                 int msn = match.skor.TamamlananSet - 1;
-                menu.kariyer = msn >= 0 ? Kayit.K.MacBitti(od.kazandi, match.skor.SetSkoru(0, msn), match.skor.SetSkoru(1, msn)) : Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop; Kayit.Kaydet();
+                menu.kariyer = msn >= 0 ? Kayit.K.MacBitti(od.kazandi, match.skor.SetSkoru(0, msn), match.skor.SetSkoru(1, msn)) : Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop;
+                // Görev defteri (2026-12-19, Core/Gorev.cs): maçın sayaçları; yeni hazır olan görev ödül panelinde tek satır.
+                menu.gorevYeni = Kayit.G.MacEkle(match, true, od.kazandi, menu.kariyer.kupaAldi); gorevYazildi = true; Kayit.Kaydet();
+                OyunMerkezi.Giris(); OyunMerkezi.Gonder();   // eşzamansız; maç bitti, ralli karesi değil
                 int sn = match.skor.TamamlananSet - 1; string skor = sn >= 0 ? match.skor.SetSkoru(0, sn) + " – " + match.skor.SetSkoru(1, sn) : "";
                 KlipSec(); hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }

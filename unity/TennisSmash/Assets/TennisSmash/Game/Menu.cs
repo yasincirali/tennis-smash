@@ -32,9 +32,9 @@ using UnityEngine.UIElements;
 
 namespace TennisSmash.Game
 {
-    public partial class Menu : MonoBehaviour
+    public partial class Menu : MonoBehaviour   // 2026-12-19: Görev defteri ekranı Game/MenuGorev.cs'te
     {
-        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman }
+        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman, Gorev }
         public Ekran Durum { get; private set; }
         public bool Acik { get { return Durum != Ekran.Kapali; } }
         public System.Action OynaIstendi, DevamIstendi, SurdurIstendi, YenidenIstendi, CikIstendi;
@@ -444,7 +444,7 @@ namespace TennisSmash.Game
             if (Durum == Ekran.Rehber) { kok.style.paddingBottom = s.yMin; RehberKur(); GovdeBasla(); return; }
             r.Insert(0, Fon());
             var ustEl = UstBar(); kok.Add(ustEl); oynaEl = null; armaEl = null; bandUst = bandAlt = -1f;
-            if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else AyarlarKur();
+            if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else if (Durum == Ekran.Gorev) GorevKur(); else AyarlarKur();
             kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(ustEl, govde);   // 2026-12-17: Ana'da da üst bardan (ad köşede, oyuncunun yanında)
         }
         // Fon (2026-12-13, ekran turu r42): menüde kortun beyaz çizgileri kartın iki yanından ekran kenarına uzanıyor, düz lacivert
@@ -671,8 +671,9 @@ namespace TennisSmash.Game
             if (I.sonGun != Kayit.Gun()) kz.Add(Kazanc("simge_hediye", "Günün ilk galibiyeti", "+" + Ilerleme.TOP_GUN));
             alt.Add(kz);
             // Antrenman (2026-12-17, yasin: "Antrenman modu da olmalı"): OYNA'nın üstünde ince krem satır; skor ve ödül yok.
-            var an = SagSimge(Ikincil("Antrenman", D_KUCUK, "simge_raket", () => Ac(Ekran.Antrenman), Y_YARDIM), "simge_ileri", ORMAN, 14);
-            an.style.marginTop = Pt(kisa ? 8 : 10); an.style.alignSelf = Align.Stretch; alt.Add(an);
+            // 2026-12-19 (Görev defteri): satır ikiye bölündü, Antrenman ve Görevler yan yana (yükseklik aynı, kart uzamaz). İleri
+            // okları kalktı: 320 pt'de iki düğme oklu sığmıyordu. Hazır ödül varsa Görevler'de sayı rozeti (anlam sayıda, renkte değil).
+            alt.Add(AntrenmanGorevSatiri());
             var sat2 = Kutu(true); sat2.style.marginTop = Pt(kisa ? 8 : 10); sat2.style.marginBottom = Pt(4); sat2.style.alignItems = Align.FlexEnd;
             // Turnuvalar: krem ikincil (kupa simgeli). OYNA: tek birincil, limon, büyük.
             var tb = Ikincil("Turnuvalar", D_ANA, "simge_kupa", () => Ac(Ekran.Kariyer), Y_GOVDE); tb.style.marginRight = Pt(10); Dolgu(tb, 0, 12);
@@ -1544,6 +1545,7 @@ namespace TennisSmash.Game
             var tpt = Baslik(Dil.F("{0} top", o.top + o.topSeviye + o.topUzunRalli + kariyer.ekTop), Y_BASLIK3, ORMAN); tpt.style.width = Pt(76); tpt.style.unityTextAlign = TextAnchor.MiddleRight; tpt.style.whiteSpace = WhiteSpace.NoWrap; tp.Add(tpt);
             var tpx = Baslik(o.xp + " XP", Y_BASLIK3, ORMAN); tpx.style.width = Pt(60); tpx.style.unityTextAlign = TextAnchor.MiddleRight; tpx.style.whiteSpace = WhiteSpace.NoWrap; tp.Add(tpx);
             tb.Add(tp); kt.Add(tb);
+            OdulGorevSatiri(kt);   // 2026-12-19: bu maçla tamamlanan görev varsa tek satır (Game/MenuGorev.cs)
             // Seviye çubuğu: önceki doluluktan bugünkü doluluğa dolar (.8 sn; Hareketi azalt'ta doğrudan son hali).
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
             var svs = Kutu(true); svs.style.justifyContent = Justify.SpaceBetween; svs.style.marginTop = Pt(12);

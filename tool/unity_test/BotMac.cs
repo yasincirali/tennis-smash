@@ -1022,6 +1022,54 @@ public static class BotMac
         //    altın puan 3,48 / 5,69, avantajlı 3,91 / 5,79; 3 oyunu ilk alan altın puan 5,92 / 8,19; 1-1'de 7'lik TB altın puan 3,94 / 6,24,
         //    avantajlı 4,37 / 6,98, 5'lik TB 3,43 / 5,16. Seçilen: 2 oyunu ilk alan (Kariyer.Bicim), tur altın puan, final avantajlı.
 
+        // 9) Görev defteri (2026-12-19, Core/Gorev.cs; yasin: "süreli teklif ya da kaçırılınca giden ödül yok"): kariyer gibi 60 bot
+        //    maçı (Kariyer biçimi ve rakibi, yetenek Top'la yükselir), her maçın sayaçları deftere yazılır, hazır ödül toplanır.
+        //    Ölçüm: zincir başına kademenin hazır olduğu maç; kural: ödül toplanana kadar bekler, sayaç işlemeye devam eder.
+        {
+            var goP = new Ilerleme(); var goK = new Kariyer(); var goG = new Gorev(); int goMacTop = 0, goGorevTop = 0, goKirma = 0, goSmac = 0, goSmacKaz = 0;
+            var goIlk = new int[Gorev.N, Gorev.KADEME]; for (int gi = 0; gi < Gorev.N; gi++) for (int gk = 0; gk < Gorev.KADEME; gk++) goIlk[gi, gk] = -1;
+            Surface[] goKz = { Surface.Toprak, Surface.Sert, Surface.Cim };
+            for (int gm = 0; gm < 60; gm++)
+            {
+                botYetenek = goP.KademeKopya(); botSkor = goK.SimdiBicim;
+                var goR = Oyna(9000 + gm, goK.SimdiRakip, goKz[Kariyer.T[goK.turnuva].zemin % 3], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
+                int goGun = 20261219 + gm / 4; var goOd = goP.Hesapla(goR.M, goGun); goP.Uygula(ref goOd, goGun); var goKs = goK.MacBitti(goOd.kazandi); goP.top += goKs.ekTop; goMacTop += goOd.top + goOd.topSeviye + goKs.ekTop;
+                goKirma += goR.M.servisKirdi[0] + goR.M.servisKirdi[1]; goSmac += goR.M.smacSayi[0]; goSmacKaz += goR.M.kazanan[0];
+                goG.MacEkle(goR.M, true, goOd.kazandi, goKs.kupaAldi);
+                for (int gi = 0; gi < Gorev.N; gi++) for (int gk = 0; gk < Gorev.KADEME; gk++) if (goIlk[gi, gk] < 0 && goG.sayac[gi] >= Gorev.T[gi].hedef[gk]) goIlk[gi, gk] = gm + 1;
+                for (int gi = 0; gi < Gorev.N; gi++) while (goG.Hazir(gi)) goGorevTop += goG.Al(gi, goP);
+                for (bool goAldi = true; goAldi;) { goAldi = false; int gEn = -1; for (int gy = 0; gy < 5; gy++) if (goP.YukseltDurum((Yetenek)gy) == Ilerleme.Durum.Alinabilir && (gEn < 0 || goP.kademe[gy] < goP.kademe[gEn])) gEn = gy; if (gEn >= 0) goAldi = goP.Yukselt((Yetenek)gEn); }
+            }
+            string goIz = ""; int goIlk30 = 0, goSon60 = 0;
+            for (int gi = 0; gi < Gorev.N; gi++)
+            {
+                goIz += Gorev.T[gi].tur + " " + goIlk[gi, 0] + "/" + goIlk[gi, 1] + "/" + goIlk[gi, 2] + "  ";
+                if (goIlk[gi, 0] > 0 && goIlk[gi, 0] <= 30) goIlk30++; if (goIlk[gi, 2] > 0) goSon60++;
+            }
+            Console.WriteLine("     görev kademeleri (hazır olduğu maç, -1 = 60 maçta yok): " + goIz);
+            Kontrol("Görev defteri: zincirlerin çoğu ilk kademeye 30 maçta, üçüncü kademeye 60 maçta varmaz", goIlk30 >= 7 && goSon60 <= 3, goIlk30 + "/9 ilk kademe ≤ 30 maç, " + goSon60 + "/9 üçüncü kademe 60 maçta");
+            Kontrol("Görev Top'u maç Top'unun yardımcısı kalır (60 maçta yarısından az)", goGorevTop > 0 && goGorevTop * 2 < goMacTop, "görev " + goGorevTop + " Top, maç " + goMacTop + " Top, en uzun ralli " + goG.enUzunRalli);
+            Kontrol("Görev sayaçları: servis kırma ve smaçla sayı maçta sayılır", goKirma > 0 && goSmac >= 0 && goSmac <= goSmacKaz, "60 maçta " + goKirma + " kırılan servis, " + goSmac + " smaç sayısı (kazanılan " + goSmacKaz + ")");
+            // Kurallar: hazır ödül bekler, sayaç işler; bir basış bir ödül; tamamlanan zincir verir sonra durur; kayıt gidip gelir.
+            var goG2 = new Gorev(); var goP2 = new Ilerleme(); int goAce = 2; // Ace zinciri
+            goG2.Ekle(GorevTur.Ace, 4); bool goOnce = !goG2.Hazir(goAce); goG2.Ekle(GorevTur.Ace, 30); bool goBekler = goG2.Hazir(goAce) && goG2.sayac[goAce] == 34;
+            int goA1 = goG2.Al(goAce, goP2), goA2 = goG2.Al(goAce, goP2); bool goIkinci = goA1 == Gorev.ODUL[0] && goA2 == Gorev.ODUL[1] && goG2.alinan[goAce] == 2 && !goG2.Hazir(goAce) && goP2.top == goA1 + goA2;   // 34 ≥ 25: ikinci kademe de hazırdı
+            goG2.Ekle(GorevTur.Ace, 1000); int goA3 = goG2.Al(goAce, goP2), goA4 = goG2.Al(goAce, goP2); bool goTamam = goA3 == Gorev.ODUL[2] && goA4 == 0 && goG2.Tamam(goAce) && goG2.TamamAdet == 1 && goG2.Yuzde(goAce) == 100.0;
+            Kontrol("Görev ödülü süresiz bekler, sayaç işler, kademe kademe verilir, sonra durur", goOnce && goBekler && goIkinci && goTamam, goA1 + " / " + goA2 + " / " + goA3 + " / " + goA4 + " Top, sayaç " + goG2.sayac[goAce]);
+            goG2.enUzunRalli = 23; var goG3 = new Gorev(); bool goKay = goG3.Yukle(goG2.Kaydet()) && goG3.sayac[goAce] == goG2.sayac[goAce] && goG3.alinan[goAce] == 3 && goG3.enUzunRalli == 23;
+            var goG4 = new Gorev(); bool goEski = goG4.Yukle("1;7,2;1") && goG4.sayac[0] == 7 && goG4.sayac[1] == 2 && goG4.alinan[0] == 1 && goG4.sayac[8] == 0 && !new Gorev().Yukle("bozuk") && !new Gorev().Yukle("9;1;1") && !new Gorev().Yukle("");
+            var goG5 = new Gorev(); goG5.Tohum(12, 5, 2); bool goTohum = goG5.sayac[0] == 12 && goG5.sayac[1] == 5 && goG5.sayac[8] == 2 && goG5.Hazir(0) && goG5.Hazir(1) && goG5.Hazir(8) && goG5.sayac[2] == 0;
+            Kontrol("Görev kaydı gidip gelir, kısa / bozuk kayıt durumu bozmaz, eski oyuncu maçlarının hakkını alır", goKay && goEski && goTohum, goG2.Kaydet());
+            // Bırakılan maç: beceriler sayılır, maç ve galibiyet sayılmaz.
+            var goBm = Oyna(9100, orta, Surface.Sert, Kip.Yardimli, .03f); var goG6 = new Gorev(); goG6.MacEkle(goBm.M, false, true, true);
+            Kontrol("Bırakılan maç: ace ve mükemmel sayılır, maç, galibiyet ve kupa sayılmaz", goG6.sayac[0] == 0 && goG6.sayac[1] == 0 && goG6.sayac[8] == 0 && goG6.sayac[2] == goBm.M.ace[0] && goG6.sayac[3] == goBm.M.mukemmelBen,
+                "ace " + goG6.sayac[2] + ", mükemmel " + goG6.sayac[3] + ", file " + goG6.sayac[4]);
+            // Her hedef cümlesi bir {0} taşır (Dil.F) ve hedefler artar; başarım kimlikleri benzersiz.
+            bool goTanim = true; var goIds = new System.Collections.Generic.HashSet<string>();
+            foreach (var gt in Gorev.T) { if (!gt.kalip.Contains("{0}") || gt.hedef.Length != Gorev.KADEME || gt.hedef[0] < 1 || gt.hedef[1] <= gt.hedef[0] || gt.hedef[2] <= gt.hedef[1] || !goIds.Add(gt.basarim)) goTanim = false; }
+            Kontrol("Görev tanımları: hedefler artar, cümlede sayı yeri var, başarım kimliği tek", goTanim && Gorev.N == 9, Gorev.N + " zincir");
+        }
+
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);
         // Taraf değişimi arası: kapalıyken (online maç oyunu durdurmasın) hiç yok; karta dokunan DEGISIM_GEC_MIN sonra geçer.
