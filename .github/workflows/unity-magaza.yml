@@ -84,9 +84,10 @@ jobs:
       - name: Aday kareler
         if: always()
         run: |
-          python3 -m pip install -q pillow
+          # 2026-12-19 r1: `python3 -I` kullanıcı site-packages'ı görmediği için PIL bulunamadı; Pillow sistem paketinden.
+          sudo apt-get install -y -qq python3-pil > /dev/null
           K="$RUNNER_TEMP/kare"; O="$RUNNER_TEMP/aday"; mkdir -p "$O"
-          python3 -I tool/magaza/aday.py "$K" "$O"
+          /usr/bin/python3 tool/magaza/aday.py "$K" "$O"
           cp "$K"/rapor.txt "$K"/player.log "$O/" || true
           du -sh "$O"
 
