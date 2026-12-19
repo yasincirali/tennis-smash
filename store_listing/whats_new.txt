@@ -1,3 +1,13 @@
+Bu sürümde Dünya turunda 12 adlı rakip var ve her biriyle karşılaşma geçmişin tutuluyor.
+
+Neye bakılır:
+- Her turnuvada üç rakip var: biri her topu geri yollayan Duvar, biri sert vuran Topçu, biri kesip kısa oynayan Kesici tarzında. Her rakibin kendi adı, maç başında kendi ipucu ve küçük bir oyun farkı var.
+- Oyna ekranında rakibin adının altında aranızdaki durum yazar: "İlk karşılaşma" ya da "Aranızda 2–1". Seni en az iki kez yenen ve senin onu yendiğinden çok yenen rakip baş rakibin olur; adının altında altın renkte "Baş rakibin" yazar.
+- Dünya turu ekranında turnuva kartlarının altında Rakipler listesi var: her rakibin tarzı, turnuvası, galibiyet ve yenilgi sayın, son maçın skoru. Karşılaşmadığın rakiplerde "Henüz karşılaşmadınız" yazar.
+- Turnuvadan elenince ya da kupayı alınca turnuva yeniden başlar ve rakiplerin sırası değişir, aynı turda başka biri gelir.
+- Daha önceki ilerlemen ve kupaların korunur; karşılaşma geçmişi bu sürümle sıfırdan başlar.
+- Rakiplerden biri çok kolay ya da çok zor geliyorsa, bir ad ya da satır sığmıyorsa yaz.
+
 Bu sürümde Görev defteri ve Game Center sıralaması var.
 
 Neye bakılır:
