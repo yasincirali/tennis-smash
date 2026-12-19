@@ -376,8 +376,9 @@ namespace TennisSmash.Game
             else if (bekliyor)
             {   // Servis bekleyişi (2026-12-19, servis rutini, Core/Match.cs SEKTIR_SURE notu): eskiden hazır olur olmaz kupa pozunda
                 // (serve_flat hold karesi) donup beklerdi; atış kolu ve ağırlık sallanması hiç oynamazdı. Şimdi top elde iken servis
-                // duruşu (sektirme Rutin'de, kolun üstüne), atış başlayınca klip ağırlık sallanmasından (ATIS_KARE) kupa pozuna
-                // (hold) atış saatiyle akar: kupa pozuna top tepedeyken (ATIS_IDEAL) varılır, sonra vuruşa kadar orada beklenir.
+                // duruşu (sektirme Rutin'de, kolun üstüne), atış başlayınca klip atış kolunun kalkışından (ATIS_KARE, bırakmadan hemen
+                // önce; Core topu dokunma anında 1,2 m'den bırakır, ekran turu r155'te poz 3'ten başlayınca kol kalçadayken top yüzün
+                // önündeydi) kupa pozuna (hold) atış saatiyle akar: kupa pozuna top tepedeyken (ATIS_IDEAL) varılır, sonra vuruşa kadar orada beklenir.
                 // İkinci servis kick klibinin atışıyla (top başın arkasına) atılır.
                 string sk = M.IkinciServis && durum.ContainsKey("serve_kick") ? "serve_kick" : "serve_flat";
                 if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) t = Mathf.Lerp(ATIS_KARE, klip[sk].hold, Mathf.Clamp01(M.atisT / Match.ATIS_IDEAL)) * POZ_SN;
@@ -450,7 +451,7 @@ namespace TennisSmash.Game
         //  CP_AL'da top elde görünür, sonra el gövdenin önüne gelir; servis kesmesi sahneyi bitirir.
         //  İçten geçme (yasin kuralı): her karede avuç, ön kol ortası ve top yaklaşık gövde kapsüllerine (Bosluk) ölçülür; en dar
         //  boşluk RutinOlcum'da birikir, ekran turu rapor.txt'ye yazar (EkranTuru "servis_rutini icten").
-        public const float ATIS_KARE = 3f, ATIS_KARIS = .2f, SK_BIRAK = .25f, SK_YER = .46f, SK_TUT = .70f, SK_ARA = .5f, SK_IT = .18f, CP_GIT = .45f, CP_AL = .5f, EL_OLCEK = .62f;
+        public const float ATIS_KARE = 5f, ATIS_KARIS = .2f, SK_BIRAK = .25f, SK_YER = .46f, SK_TUT = .70f, SK_ARA = .5f, SK_IT = .18f, CP_GIT = .45f, CP_AL = .5f, EL_OLCEK = .62f;
         public int TopMod { get; private set; }
         public int Taraf { get { return taraf; } }
         public float SektirU { get; private set; } = float.NaN;   // sektirme evresi 0–1 (yoksa NaN), ekran turu kareyi buna göre çeker
@@ -515,7 +516,9 @@ namespace TennisSmash.Game
                 {   // serbest top: bırakılan yerden (h0 − itiş) zemine hızlanarak iner, yavaşlayarak ele döner
                     Vector3 birak = h0 - u * SK_IT + f * .03f, tut = h0 - u * (SK_IT * .55f) + f * .015f;
                     float zem = transform.position.y + Ball.R * BallView.GORSEL_K * EL_OLCEK;
-                    Vector3 yer = new Vector3(birak.x, zem, birak.z) + f * .05f;
+                    // iniş: bırakılan yerle ön (sol) ayağın 25 cm önü arası (r155 yakın plan: top sol ayağın dışına düşüyordu)
+                    Vector3 on_ = ftL != null ? ftL.position + f * .25f : birak + f * .1f;
+                    Vector3 yer = new Vector3((birak.x + on_.x) * .5f, zem, (birak.z + on_.z) * .5f);
                     if (su < SK_YER) { float v = (su - SK_BIRAK) / (SK_YER - SK_BIRAK); var q = Vector3.Lerp(birak, yer, v); q.y = Mathf.Lerp(birak.y, zem, v * v); TopPos = q; }
                     else { float v = (su - SK_YER) / (SK_TUT - SK_YER); var q = Vector3.Lerp(yer, tut, v); q.y = Mathf.Lerp(zem, tut.y, 1f - (1f - v) * (1f - v)); TopPos = q; }
                     TopMod = 1;
