@@ -548,16 +548,18 @@ public static class BotMac
                 int[] yari = new int[3];
                 for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) yari[i]++;
                 int yTop = yari[0] + yari[1] + yari[2], aTop = kazan[0] + kazan[1] + kazan[2];
-                // GEÇİCİ TANI (2026-12-19): Yarı'nın her farkını tek tek Yardımlı değerine çekip galibiyeti ölç; karar sonrası silinir.
+                // GEÇİCİ TANI 2 (2026-12-19): tek tek Yardımlı'ya çekince en büyük etki KIP_SAPMA (1 → 21/54); öteki farklar 1 → 5–11.
+                // Aday ayarlar: sapma ve tepki. Karar sonrası silinir.
                 {
-                    var adlar = new[] { "PENCERE_TABAN", "MUKEMMEL_PENCERE", "SERVIS_MUK", "ERISIM_BEN", "KIP_SAPMA", "SAVUR_PENCERE", "KIP_TEPKI", "KIP_KOSU" };
-                    var diz = new[] { Match.PENCERE_TABAN, Match.MUKEMMEL_PENCERE, Match.SERVIS_MUK, Match.ERISIM_BEN, Match.KIP_SAPMA, Match.SAVUR_PENCERE, Match.KIP_TEPKI, Match.KIP_KOSU };
-                    for (int f = 0; f < diz.Length; f++)
+                    var aday = new[] { new[] { .75f, .15f, .07f }, new[] { .78f, .15f, .07f }, new[] { .75f, .12f, .07f }, new[] { .8f, .12f, .085f }, new[] { .72f, .15f, .07f } };
+                    float s0 = Match.KIP_SAPMA[1], t0 = Match.KIP_TEPKI[1], v0 = Match.SERVIS_MUK[1];
+                    foreach (var ad in aday)
                     {
-                        float esk = diz[f][1]; diz[f][1] = diz[f][0]; int w = 0;
-                        for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) w++;
-                        diz[f][1] = esk; Console.WriteLine("     Yarı yardımlı tanı: " + adlar[f] + " Yardımlı değerinde → " + w + "/" + (3 * RN));
+                        Match.KIP_SAPMA[1] = ad[0]; Match.KIP_TEPKI[1] = ad[1]; Match.SERVIS_MUK[1] = ad[2]; int[] w = new int[3];
+                        for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) w[i]++;
+                        Console.WriteLine("     Yarı yardımlı aday: sapma " + ad[0] + " tepki " + ad[1] + " servis " + ad[2] + " → " + (w[0] + w[1] + w[2]) + "/" + (3 * RN) + " (" + w[0] + "/" + w[1] + "/" + w[2] + ")");
                     }
+                    Match.KIP_SAPMA[1] = s0; Match.KIP_TEPKI[1] = t0; Match.SERVIS_MUK[1] = v0;
                 }
                 Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ")", yTop <= aTop && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
             }
