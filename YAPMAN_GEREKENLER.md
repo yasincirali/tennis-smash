@@ -17,6 +17,38 @@ Claude'un yapamadığı, senin elinle yapılacak adımlar. Biten satır silinir.
    Bu adım API anahtarıyla yapılamıyor; kayıt olmadan yükleme reddedilir.
 5. Sonra `main`'e birleşen ilk uygulama değişikliği TestFlight'a gider. TestFlight'ta iç test grubuna kendini ekle.
 
+## Game Center: görev başarımları ve sıralama (2026-12-19)
+
+Kod hazır: Görev defteri (Core/Gorev.cs) yerelde sayar, Game/OyunMerkezi.cs ilk maçtan sonra Game Center girişi ister ve
+başarım yüzdesi ile iki tablo puanını gönderir. App Store Connect'te tanım yokken oyun yine sayar; tanım yapılınca bir sonraki
+girişte hepsi gider, kayıp olmaz. Claude bu adımları yapamaz (ASC arayüzü).
+
+1. **Developer › Identifiers › com.tennissmash.app › Capabilities › Game Center** işaretli mi bak (yeni App ID'lerde
+   varsayılan açık). Kapalıysa işaretle, Save, sonra Actions › "iOS — Setup Match (one-time)" › force: true ile profili yenile.
+   TestFlight günlüğünde "Profil Game Center yetkisi taşımıyor" uyarısı varsa bu adım eksik demektir; oyun yine yüklenir.
+2. **ASC › Tennis Smash › Services › Game Center**: aç. Sürüm sayfasında Game Center kutusunu işaretle.
+3. **Leaderboards › +** (Classic, Integer, Best Score, High to Low). **ID birebir aynı olmalı.**
+
+| ID | TR ad | EN ad | Birim (TR / EN) |
+|---|---|---|---|
+| ts_sira_galibiyet | Toplam galibiyet | Total wins | galibiyet / wins |
+| ts_sira_uzun_ralli | En uzun ralli | Longest rally | vuruş / shots |
+
+4. **Achievements › +** ile 9 başarım (Hidden: No, Achievable More Than Once: No; toplam 750 puan, sınır 1000). İlerleme
+   yüzdesi oyundan gelir (üçüncü kademeye göre). Her birine 1024×1024 görsel gerekir; istersen Claude üretir.
+
+| ID | Puan | TR başlık / açıklama | EN başlık / açıklama |
+|---|---|---|---|
+| ts_gorev_mac | 40 | Kort müdavimi / 100 maç oyna. | Court Regular / Play 100 matches. |
+| ts_gorev_galibiyet | 80 | Kazanan / 50 maç kazan. | Winner / Win 50 matches. |
+| ts_gorev_ace | 80 | Ace ustası / 100 ace at. | Ace Master / Hit 100 aces. |
+| ts_gorev_mukemmel | 80 | Tam zamanlama / 500 mükemmel vuruş yap. | Perfect Timing / Make 500 perfect shots. |
+| ts_gorev_file | 80 | File hâkimi / Filede 100 sayı al. | Net Master / Win 100 points at the net. |
+| ts_gorev_smac | 80 | Smaç kralı / Smaçla 50 sayı al. | Smash King / Win 50 points with a smash. |
+| ts_gorev_uzun_ralli | 80 | Maratoncu / 30 uzun ralli kazan. | Marathoner / Win 30 long rallies. |
+| ts_gorev_break | 80 | Servis kıran / Rakibin servisini 50 kez kır. | Breaker / Break serve 50 times. |
+| ts_gorev_kupa | 150 | Kupa avcısı / 12 kupa kazan. | Trophy Hunter / Win 12 trophies. |
+
 ## Unity MCP (isteğe bağlı, 2026-12-12)
 
 Claude'un açık Unity Editor'ını görmesi için (gerçek kare süresi, konsol, sahne). Yalnız bilgisayarında, repoya girmez:
