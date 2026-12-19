@@ -629,11 +629,13 @@ public static class BotMac
                     && K2.kupaT[0] == 1 && new Kariyer().Yukle(K.Kaydet()) && K.kupaT[0] == 1 && K.kupaT[1] == 0;
                 // Pro kupası (2026-12-19): üç tur da Pro'da kazanılırsa ayrıca sayılır; bir tur başka zorlukta oynanırsa sayılmaz; kayıt korur.
                 {
-                    var PK = new Kariyer(); PK.MacBitti(true, true); PK.MacBitti(true, true); var pkr3 = PK.MacBitti(true, true);
-                    PK.MacBitti(true, true); PK.MacBitti(true, false); var pkr6 = PK.MacBitti(true, true);
+                    var PK = new Kariyer(); Func<bool, Kariyer.Sonuc> proOyna = proSec => { PK.proMac = proSec; return PK.MacBitti(true); };
+                    proOyna(true); proOyna(true); var pkr3 = proOyna(true);
+                    proOyna(true); proOyna(false); var pkr6 = proOyna(true);
                     var PK2 = new Kariyer(); var PK3 = new Kariyer();
                     bool pkOk = pkr3.proKupa && pkr3.kupaAldi && !pkr6.proKupa && pkr6.kupaAldi && PK.proKupaT[0] == 1 && PK.proKupaT[1] == 0 && PK.kupaT[1] == 1
-                        && PK2.Yukle(PK.Kaydet()) && PK2.proKupaT[0] == 1 && PK2.proKupaT[1] == 0 && PK3.Yukle("1;3;0;5;3") && PK3.proKupaT[0] == 0 && !PK3.proSeri;
+                        && PK2.Yukle(PK.Kaydet()) && PK2.proKupaT[0] == 1 && PK2.proKupaT[1] == 0 && PK3.Yukle("1;3;0;5;3") && PK3.proKupaT[0] == 0 && !PK3.proSeri
+                        && PK3.Yukle("1;0;1;1;1;1,0,0,0;d=0,0,0,0;p=1,0,0,0;r=1") && PK3.proKupaT[0] == 1 && PK3.proSeri;   // etiketli alan, başka etiketli alandan sonra da okunur
                     Kontrol("Pro kupası: üç tur da Pro'da kazanılırsa sayılır, kayıt korur", pkOk, "Pro " + PK.proKupaT[0] + "/" + PK.proKupaT[1] + ", kupa " + PK.kupaT[0] + "/" + PK.kupaT[1]);
                 }
                 // Tekdüze sömürü (2026-12-13, ML r5): ML ajanı Yarı yardımlıda yalnız ortaya topspin oynayıp sayıların %79'unu
