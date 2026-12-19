@@ -673,8 +673,8 @@ public static class BotMac
                 bool bas2 = KG.gal[n0] == 2 && KG.BasRakip != n0;
                 var KG3 = new Kariyer(); bool kEski = KG3.Yukle("1;1;1;3;1;2,1,0,0") && KG3.BasRakip == -1 && KG3.Oynanan(3) == 0 && KG3.sonBen[3] == -1 && KG3.SimdiRakipNo == Kadro.No(1, 1, 0);
                 var KG4 = new Kariyer(); KG4.Yukle("1;3;2;3;3;1,1,1,0"); var fin = new System.Collections.Generic.HashSet<int>(); for (int f = 0; f < 3; f++) { fin.Add(KG4.SimdiRakipNo); KG4.MacBitti(false); KG4.tur = 2; }
-                Kontrol("Rakip kadrosu: geçmiş ve son skor yazılır, elenince sıra döner, baş rakip ≥ 2 yenilgi ve fazlası, kayıt, kEski kayıt", gec && bas1 && kayit && bas2 && kEski && fin.Count == 3,
-                    "dönme " + n0 + ">" + n1 + ">" + n2 + ">" + n3 + ", baş " + bas1 + "/" + bas2 + ", kayıt " + kayit + ", kEski " + kEski + ", final rakibi " + fin.Count);
+                Kontrol("Rakip kadrosu: geçmiş ve son skor yazılır, elenince sıra döner, baş rakip ≥ 2 yenilgi ve fazlası, kayıt, eski kayıt", gec && bas1 && kayit && bas2 && kEski && fin.Count == 3,
+                    "dönme " + n0 + ">" + n1 + ">" + n2 + ">" + n3 + ", baş " + bas1 + "/" + bas2 + ", kayıt " + kayit + ", eski " + kEski + ", final rakibi " + fin.Count);
             }
             var P = new Ilerleme(); int s5 = -1, s10 = -1, hepsiTam = -1, kazanilan = 0; string iz = "";
             for (int m = 0; m < 60; m++)
