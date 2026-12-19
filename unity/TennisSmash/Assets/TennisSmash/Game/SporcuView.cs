@@ -374,9 +374,14 @@ namespace TennisSmash.Game
                 st = durum["vitrin"]; t = (zaman * VITRIN_HIZ) % Mathf.Max(.1f, st.length);
             }
             else if (bekliyor)
-            {   // servis bekleyişi: hazırken kupa pozu (serve_flat'in bekleme karesi), değilken servis duruşu döngüsü
-                bool trofi = M.ServisHazir && (taraf == 0 || M.servisT < .6f);
-                if (trofi && durum.TryGetValue("serve_flat", out st)) t = klip["serve_flat"].hold * POZ_SN;
+            {   // Servis bekleyişi (2026-12-19, servis rutini, Core/Match.cs SEKTIR_SURE notu): eskiden hazır olur olmaz kupa pozunda
+                // (serve_flat hold karesi) donup beklerdi; atış kolu ve ağırlık sallanması hiç oynamazdı. Şimdi top elde iken servis
+                // duruşu (sektirme Rutin'de, kolun üstüne), atış başlayınca klip atış kolunun kalkışından (ATIS_KARE, bırakmadan hemen
+                // önce; Core topu dokunma anında 1,2 m'den bırakır, ekran turu r155'te poz 3'ten başlayınca kol kalçadayken top yüzün
+                // önündeydi) kupa pozuna (hold) atış saatiyle akar: kupa pozuna top tepedeyken (ATIS_IDEAL) varılır, sonra vuruşa kadar orada beklenir.
+                // İkinci servis kick klibinin atışıyla (top başın arkasına) atılır.
+                string sk = M.IkinciServis && durum.ContainsKey("serve_kick") ? "serve_kick" : "serve_flat";
+                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) t = Mathf.Lerp(ATIS_KARE, klip[sk].hold, Mathf.Clamp01(M.atisT / Match.ATIS_IDEAL)) * POZ_SN;
                 else if (durum.TryGetValue("serve_setup", out st)) t = zaman % Mathf.Max(.1f, st.length);
             }
             else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf && !a.savur)
@@ -430,8 +435,152 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
+            if (vitrin) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); BasTakip(M, a, dtGercek); }
         }
+
+        // ---------- Servis rutini (2026-12-19, yasin "Önerilen paket"; zaman Core/Match.cs SEKTIR_SURE notunda) ----------
+        // Kliplerde sektirme ve cepten top yok (yeni klip Blender hattı ister); sevinçlerdeki gibi prosedüreldir: klip örneklendikten
+        // sonra sol kol iki kemikli IK ile hedefe gider (dirsek klibin büküm düzleminde kalır), göğüs hafifçe eğilir. Raket hep sağ
+        // elde, sağ kola dokunulmaz. Top görünümü BallView.ElTop'ta: TopMod 1 iken ana top TopPos'ta çizilir (elde, sektirirken,
+        // atışın ilk ATIS_KARIS sn'sinde elden Core yoluna geçerken); CepVar iken ikinci top (cepten çıkan) CepPos'ta.
+        //  Sektirme (SEKTIR_SURE): 0–SK_BIRAK el ~18 cm aşağı iter ve topu bırakır; top kortun zeminine sol ayağın önüne iner,
+        //  SK_YER'de seker, SK_TUT'ta ele döner; el yarı aşağıda karşılar ve duruşa döner. Benim servisimde parmağımı beklerken
+        //  SK_ARA duraklı döngü (dokununca atış hemen başlar), rakipte Core'un RakipSektir saati (servisten önce bir kez). Online'da yok.
+        //  Cepten top (Core CepT, HATA_SURE içinde): CP_GIT'e kadar sol el sol şort cebine (kalçanın 9 cm yanı, 10 cm altı) gider,
+        //  CP_AL'da top elde görünür, sonra el gövdenin önüne gelir; servis kesmesi sahneyi bitirir.
+        //  İçten geçme (yasin kuralı): her karede avuç, ön kol ortası ve top yaklaşık gövde kapsüllerine (Bosluk) ölçülür; en dar
+        //  boşluk RutinOlcum'da birikir, ekran turu rapor.txt'ye yazar (EkranTuru "servis_rutini icten").
+        public const float ATIS_KARE = 5f, ATIS_KARIS = .2f, SK_BIRAK = .25f, SK_YER = .46f, SK_TUT = .70f, SK_ARA = .5f, SK_IT = .18f, CP_GIT = .45f, CP_AL = .5f, EL_OLCEK = .62f;
+        public int TopMod { get; private set; }
+        public int Taraf { get { return taraf; } }
+        public float SektirU { get; private set; } = float.NaN;   // sektirme evresi 0–1 (yoksa NaN), ekran turu kareyi buna göre çeker
+        public Vector3 TopPos { get; private set; }
+        public bool CepVar { get; private set; }
+        public Vector3 CepPos { get; private set; }
+        public static float SkEl = 9f, SkKol = 9f, SkTop = 9f, CpEl = 9f, CpKol = 9f;   // en dar boşluk (m), ekran turu sıfırlar ve okur
+        public static string SkEn = "", CpEn = "";
+        float sektirT; Transform pelvis, sp3, boyun, thL, thR, clL, clR, ftL, ftR; bool rutinArandi;
+
+        Vector3 Avuc() { return elL.position + (elL.position - onL.position).normalized * .07f; }
+
+        void Rutin(Match M, float dt)
+        {
+            TopMod = 0; CepVar = false; SektirU = float.NaN;
+            if (!kolArandi) KolBul();
+            if (ustL == null || onL == null || elL == null) return;
+            if (!rutinArandi)
+            {
+                rutinArandi = true; pelvis = Bul("pelvis"); sp3 = Bul("spine_03"); boyun = Bul("neck_01"); thL = Bul("thigh_l"); thR = Bul("thigh_r");
+                clL = Bul("calf_l"); clR = Bul("calf_r"); ftL = Bul("foot_l"); ftR = Bul("foot_r");
+            }
+            bool servisci = M.Servisci == taraf;
+            Vector3 f = transform.forward, r = transform.right, u = Vector3.up;
+
+            // Cepten ikinci top: ilk servis hatasının arasında servisçi
+            float cep = M.CepT;
+            if (servisci && !float.IsNaN(cep) && thL != null && thR != null)
+            {
+                float c = Mathf.Clamp01(cep / Match.HATA_SURE);
+                Vector3 sol = thL.position - thR.position; sol.y = 0f; sol = sol.sqrMagnitude > 1e-6f ? sol.normalized : -r;
+                Vector3 on_ = Vector3.Cross(u, sol);   // sol yanın dikinde, gövdenin önü
+                Vector3 cebi = thL.position + sol * .09f + on_ * .04f - u * .10f;
+                Vector3 one = (pelvis != null ? pelvis.position : thL.position) + on_ * .30f + sol * .16f + u * .10f;
+                Vector3 h0 = Avuc();
+                Vector3 hedef = c < CP_GIT ? Vector3.Lerp(h0, cebi, Duz(.15f, CP_GIT, c)) : c < .55f ? cebi : Vector3.Lerp(cebi, one, Duz(.55f, 1f, c));
+                KolIK(hedef);
+                if (c >= CP_AL) { CepVar = true; CepPos = Avuc() - sol * .02f + on_ * .02f; }
+                RutinOlc(false, CepVar ? CepPos : Vector3.zero, CepVar);
+                return;
+            }
+
+            if (M.faz != Faz.Servis || !servisci || !M.ServisHazir) { sektirT = 0f; return; }
+            if (M.TopElde)
+            {
+                float su = float.NaN;
+                if (!M.o.online)
+                {
+                    if (taraf == 0) { sektirT += dt; float dongu = Match.SEKTIR_SURE + SK_ARA, x = sektirT % dongu; if (x < Match.SEKTIR_SURE) su = x / Match.SEKTIR_SURE; }
+                    else su = M.RakipSektir;
+                }
+                SektirU = su;
+                if (float.IsNaN(su)) { TopMod = 1; TopPos = Avuc(); return; }
+                // el: aşağı it (SK_BIRAK), yarı aşağıda karşıla (SK_TUT), duruşa dön; göğüs itişte hafif öne
+                float it = su < SK_BIRAK ? Duz(0f, SK_BIRAK, su) : su < SK_TUT ? Mathf.Lerp(1f, .55f, Duz(SK_BIRAK, SK_TUT, su)) : .55f * (1f - Duz(SK_TUT, 1f, su));
+                Vector3 h0 = Avuc();
+                if (gogus != null) gogus.rotation = Quaternion.AngleAxis(5f * it, r) * gogus.rotation;
+                KolIK(h0 - u * (SK_IT * it) + f * (.03f * it));
+                Vector3 el = Avuc();
+                if (su < SK_BIRAK || su >= SK_TUT) { TopMod = 1; TopPos = el; }
+                else
+                {   // serbest top: bırakılan yerden (h0 − itiş) zemine hızlanarak iner, yavaşlayarak ele döner
+                    Vector3 birak = h0 - u * SK_IT + f * .03f, tut = h0 - u * (SK_IT * .55f) + f * .015f;
+                    float zem = transform.position.y + Ball.R * BallView.GORSEL_K * EL_OLCEK;
+                    // iniş: bırakılan yerle ön (sol) ayağın 25 cm önü arası (r155 yakın plan: top sol ayağın dışına düşüyordu)
+                    Vector3 on_ = ftL != null ? ftL.position + f * .25f : birak + f * .1f;
+                    Vector3 yer = new Vector3((birak.x + on_.x) * .5f, zem, (birak.z + on_.z) * .5f);
+                    if (su < SK_YER) { float v = (su - SK_BIRAK) / (SK_YER - SK_BIRAK); var q = Vector3.Lerp(birak, yer, v); q.y = Mathf.Lerp(birak.y, zem, v * v); TopPos = q; }
+                    else { float v = (su - SK_YER) / (SK_TUT - SK_YER); var q = Vector3.Lerp(yer, tut, v); q.y = Mathf.Lerp(zem, tut.y, 1f - (1f - v) * (1f - v)); TopPos = q; }
+                    TopMod = 1;
+                }
+                RutinOlc(true, TopPos, true);
+                return;
+            }
+            sektirT = 0f;
+            if (M.atisT >= 0f && M.atisT < ATIS_KARIS)
+            {   // atışın başı: top elden Core yoluna geçer (Core topu 1,2 m'den bırakır, el o an daha aşağıda olabilir)
+                TopMod = 1; TopPos = Vector3.Lerp(Avuc(), Kit.W(M.gbx, M.gby, M.gbz), Duz(0f, ATIS_KARIS, M.atisT));
+            }
+        }
+
+        void KolBul()
+        {
+            kolArandi = true; ustL = Bul("upperarm_l"); onL = Bul("lowerarm_l"); elL = Bul("hand_l"); ustR = Bul("upperarm_r"); onR = Bul("lowerarm_r"); elR = Bul("hand_r");
+            gogus = Bul("spine_03"); if (gogus == null) gogus = Bul("spine_02");
+        }
+
+        // İki kemikli IK: sol avuç hedefe; dirsek şimdiki büküm düzleminde (klibin dirsek yönü korunur), erişim dışı hedef kırpılır.
+        void KolIK(Vector3 avucHedef)
+        {
+            Vector3 S = ustL.position, E = onL.position, H = elL.position;
+            Vector3 hedef = avucHedef - (H - E).normalized * .07f;   // avuçtan bileğe
+            float l1 = (E - S).magnitude, l2 = (H - E).magnitude; if (l1 < 1e-4f || l2 < 1e-4f) return;
+            Vector3 d = hedef - S; float L = Mathf.Clamp(d.magnitude, Mathf.Abs(l1 - l2) + .01f, l1 + l2 - .005f);
+            Vector3 dn = d.sqrMagnitude > 1e-8f ? d.normalized : -Vector3.up;
+            Vector3 kut = Vector3.ProjectOnPlane(E - S, dn); if (kut.sqrMagnitude < 1e-8f) kut = Vector3.ProjectOnPlane(-transform.right - Vector3.up, dn);
+            kut.Normalize();
+            float ca = Mathf.Clamp((l1 * l1 + L * L - l2 * l2) / (2f * l1 * L), -1f, 1f), sa = Mathf.Sqrt(1f - ca * ca);
+            Vector3 E2 = S + dn * (l1 * ca) + kut * (l1 * sa);
+            KemikYon(ustL, onL, (E2 - S).normalized, 1f);
+            KemikYon(onL, elL, (S + dn * L - onL.position).normalized, 1f);
+        }
+
+        // Yaklaşık gövde kapsülleri (gövde, boyun, uyluk, baldır; yarıçaplar MakeHuman tenisçi ölçüsüne yakın, ölçülmüş değil).
+        // Dönüş: noktanın en yakın kapsül yüzeyine uzaklığı eksi kendi yarıçapı (negatif = içinde).
+        float Bosluk(Vector3 p, float rp, out string en)
+        {
+            float b = 9f; en = "";
+            Seg(p, rp, pelvis, sp3, .14f, "govde", ref b, ref en); Seg(p, rp, sp3, boyun, .13f, "gogus", ref b, ref en);
+            Seg(p, rp, thL, clL, .075f, "uyluk_l", ref b, ref en); Seg(p, rp, thR, clR, .075f, "uyluk_r", ref b, ref en);
+            Seg(p, rp, clL, ftL, .05f, "baldir_l", ref b, ref en); Seg(p, rp, clR, ftR, .05f, "baldir_r", ref b, ref en);
+            return b;
+        }
+        static void Seg(Vector3 p, float rp, Transform a, Transform c, float rs, string ad, ref float b, ref string en)
+        {
+            if (a == null || c == null) return;
+            Vector3 A = a.position, ab = c.position - A; float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector3.Dot(p - A, ab) / ab.sqrMagnitude) : 0f;
+            float d = (p - (A + ab * t)).magnitude - rs - rp; if (d < b) { b = d; en = ad; }
+        }
+        void RutinOlc(bool sektir, Vector3 top, bool topVar)
+        {
+            if (!EkranOlcum) return;
+            string e1, e2, e3 = "";
+            float el = Bosluk(Avuc(), .04f, out e1), kol = Bosluk((onL.position + elL.position) * .5f, .035f, out e2);
+            float tp = topVar ? Bosluk(top, Ball.R * BallView.GORSEL_K * EL_OLCEK * .5f, out e3) : 9f;
+            if (sektir) { if (el < SkEl) { SkEl = el; SkEn = "el " + e1; } if (kol < SkKol) SkKol = kol; if (tp < SkTop) { SkTop = tp; SkEn += " top " + e3; } }
+            else { if (el < CpEl) { CpEl = el; CpEn = "el " + e1; } if (kol < CpKol) { CpKol = kol; CpEn += " kol " + e2; } }
+        }
+        public static bool EkranOlcum;
 
         // Baş topu izler (2026-12-13, yasin: "oynanış hareketler vuruşlar animasyonlar tenis ... uygun olmalı"): klipler başı
         // gövdeyle birlikte ileri bakar bırakıyordu; gerçek oyuncu topu gözüyle temasa kadar izler, servis atışında yukarı bakar.
@@ -495,11 +644,7 @@ namespace TennisSmash.Game
                 sonDongu = -1; if (sevT < 0f) return; tur = sevTur; t = sevT;
                 if (macSonu && t > SEVINC_SURE) { tur = 5; t -= SEVINC_SURE; }   // maç sonu: kendi hareketinden sonra Zafer
             }
-            if (!kolArandi)
-            {
-                kolArandi = true; ustL = Bul("upperarm_l"); onL = Bul("lowerarm_l"); elL = Bul("hand_l"); ustR = Bul("upperarm_r"); onR = Bul("lowerarm_r"); elR = Bul("hand_r");
-                gogus = Bul("spine_03"); if (gogus == null) gogus = Bul("spine_02");
-            }
+            if (!kolArandi) KolBul();
             if (ustL == null || onL == null || elL == null) return;
             bool sagVar = ustR != null && onR != null && elR != null;
             float w = Mathf.Min(Duz(0f, .18f, t), 1f - Duz(SEVINC_SURE - .3f, SEVINC_SURE, t));
@@ -583,7 +728,7 @@ namespace TennisSmash.Game
             if (!basArandi) { basArandi = true; bas = Bul("head"); if (bas != null) basEksen = Quaternion.Inverse(bas.rotation) * transform.forward; }
             if (bas == null) return;
             var o = taraf == 0 ? M.op : M.me;
-            Vector3 hedef = M.topCanli || M.faz == Faz.Servis ? Kit.W(M.b.x, M.b.y, M.b.z) : Kit.W(o.gx, o.gy, 1.6f);
+            Vector3 hedef = TopMod == 1 ? TopPos : M.topCanli || M.faz == Faz.Servis ? Kit.W(M.b.x, M.b.y, M.b.z) : Kit.W(o.gx, o.gy, 1.6f);   // servis rutini: elde / sektirilen top
             Vector3 up = transform.up, f = bas.rotation * basEksen, d = hedef - bas.position;
             Vector3 fy = Vector3.ProjectOnPlane(f, up), dy = Vector3.ProjectOnPlane(d, up);
             if (fy.sqrMagnitude < 1e-6f || dy.sqrMagnitude < 1e-6f) return;
