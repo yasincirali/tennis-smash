@@ -330,6 +330,39 @@ public static class BotMac
             int oy = 0, oyB = 0, oyK = 0; for (int s = 1; s <= 4; s++) { var r = Oyna(700 + s, orta, Surface.Sert, Kip.Yardimli, .03f, ZAMAN_SIGMA, false, true); oy += r.onlineYavas; if (r.bitti) oyB++; oyK += r.kritikAl; }
             Kontrol("Online: oyunu durduran ya da yavaşlatan bir şey yok (4 maç)", oy == 0 && oyB == 4 && oyK > 0, "yavaş kare " + oy + ", biten " + oyB + "/4, alınan önemli sayı " + oyK);
         }
+        {   // Servis rutini (2026-12-19, yasin "Önerilen paket"; Core/Match.cs SEKTIR_SURE): rakip her servisten önce bir kez sektirir,
+            // kesmeden servise RAKIP_SERVIS_BEKLE + SEKTIR_SURE (+ en çok RAKIP_SERVIS_OYNA) maç sn; online'da sektirme yok (eski
+            // 0,7–0,9 sn). RakipSektir 0'dan başlar ve geri gitmez. Cepten top (CepT) yalnız ilk servis hatasının arasında görünür.
+            int[] rN = new int[2], rDis = new int[2]; double[] rMin = { 9, 9 }, rMax = { 0, 0 }; int cepN = 0, cepYanlis = 0, cepHata = 0, skBas = 0, skGeri = 0, skN = 0;
+            for (int on = 0; on < 2; on++) for (int sd = 0; sd < 4; sd++)
+            {
+                var M = new Match(9100 + sd + 10 * on, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 }, online = on == 1 });
+                int kes = -1; double kesT = 0; bool skGordu = false; float skSon = -1f; bool araHata = false;
+                for (int k = 0; k < 60 * 60 * 25 && M.faz != Faz.Bitti; k++)
+                {
+                    if (M.Kesme != kes) { kes = M.Kesme; kesT = M.t; skGordu = false; skSon = -1f; }
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 }); }
+                    if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow()) { float bk = M.BenKalan; if (float.IsNaN(bk) || bk <= .03f) M.SwipeShot(new SwipeInput { dx = 0, dy = -146, speed = 1.4f, dist = 200, ms = 150 }); }
+                    float rs = M.RakipSektir;
+                    if (!float.IsNaN(rs)) { if (!skGordu) { skGordu = true; skN++; if (rs > .05f) skBas++; } if (rs + 1e-4f < skSon) skGeri++; skSon = rs; }
+                    bool rakipBekliyor = M.faz == Faz.Servis && M.Servisci == 1; int hata0 = M.servisHata;
+                    M.Update(1f / 60f);
+                    if (rakipBekliyor && M.faz != Faz.Servis && M.sonVurus == Vurus.Servis && M.sonVuran == 1)
+                    {
+                        double g = M.t - kesT, alt = Match.RAKIP_SERVIS_BEKLE + (on == 0 ? Match.SEKTIR_SURE : 0f), tavan = alt + Match.RAKIP_SERVIS_OYNA;
+                        rN[on]++; rMin[on] = Math.Min(rMin[on], g); rMax[on] = Math.Max(rMax[on], g); if (g < alt - .03 || g > tavan + .04) rDis[on]++;
+                    }
+                    bool cep = !float.IsNaN(M.CepT);
+                    if (cep && !(M.faz == Faz.Ara && M.servisHata == 1)) cepYanlis++;
+                    bool yeniHata = M.faz == Faz.Ara && M.servisHata == 1 && hata0 == 0;
+                    if (yeniHata && !araHata) { cepHata++; if (cep) cepN++; }
+                    araHata = M.faz == Faz.Ara && M.servisHata == 1;
+                }
+            }
+            Kontrol("Servis rutini: rakip servisten önce bir kez sektirir (+SEKTIR_SURE), online'da sektirme yok", rN[0] > 20 && rN[1] > 20 && rDis[0] == 0 && rDis[1] == 0 && skN > 20 && skBas == 0 && skGeri == 0,
+                "maç " + rN[0] + " servis " + rMin[0].ToString("0.00") + "–" + rMax[0].ToString("0.00") + " sn, online " + rN[1] + " servis " + rMin[1].ToString("0.00") + "–" + rMax[1].ToString("0.00") + " sn, sınır dışı " + rDis[0] + "/" + rDis[1] + ", sektirme " + skN + " (geç başlayan " + skBas + ", geri giden " + skGeri + ")");
+            Kontrol("Servis rutini: cepten top yalnız ilk servis hatasının arasında", cepHata > 5 && cepN == cepHata && cepYanlis == 0, "ilk servis hatası " + cepHata + ", cepten top " + cepN + ", yanlış kare " + cepYanlis);
+        }
         {   // Kariyer biçimi (2026-12-17; oyundaki her maç Kariyer.Bicim: önce tie-break maçı #46, şimdi mini set #51): set sayısı maç sayısıdır;
             // her biten maç alınan maç sayısıyla biter, o sayının ardından ağır çekim tabana iner. Online'da yine yavaşlama ve donma yok.
             int kB = 0, kA = 0, kT = 0, kTam = 0;
