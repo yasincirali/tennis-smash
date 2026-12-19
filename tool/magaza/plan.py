@@ -22,6 +22,10 @@ PLAN = [
 ]
 
 SECIM = {
+    "ipad13_en": ["k_uzun_ralli_01142", "k01_smac_00258", "k11_mac_sonu_00270", "k11_mac_sonu_00030", "k08_sert_mac_00570",
+                  "k10_dunya_turu_00070", "k14_drill_00174", "k13_oyuncum_00066", "k12_menu_00060"],
+    "ipad13_tr": ["k_uzun_ralli_00387", "k01_smac_00258", "k11_mac_sonu_01530", "k11_mac_sonu_00030", "k08_sert_mac_00437",
+                  "k10_dunya_turu_00070", "k14_drill_00174", "k13_oyuncum_00066", "k12_menu_00060"],
     "iphone69_tr": ["k_uzun_ralli_01457", "k01_smac_00258", "k11_mac_sonu_00450", "k11_mac_sonu_00030", "k08_sert_mac_00384",
                     "k10_dunya_turu_00070", "k14_drill_00174", "k13_oyuncum_00066", "k12_menu_00060"],
 }
