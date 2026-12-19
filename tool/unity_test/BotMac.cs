@@ -542,6 +542,14 @@ public static class BotMac
                 Kontrol("Rakip taktiği dengeyi bozmaz (botun galibiyeti en çok 10 düşer, artmaz +2'den çok)", kTop - ka <= 10 && ka - kTop <= 2, "taktikli " + ka + "/" + (3 * RN) + " (" + kazan[0] + "/" + kazan[1] + "/" + kazan[2] + "), taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
                 Kontrol("Rakip taktiği Kısa: drop payı vuruşlarının ≥ 1,8 katı", tkV[2] > 200 && k2 >= 1.8 * k0, "%" + k2.ToString("0.0") + " / %" + k0.ToString("0.0") + " (" + tkSayi[2] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 2).ToString("0"));
             }
+            // Zorluk seçimi (2026-12-19, Game/Zorluk.cs): Yarı yardımlı menüde seçilebilir. Aynı bot ve tohumlarla Yardımlı'dan
+            // zor olmalı (galibiyet artmaz) ama hâlâ kazanılır (bot üç rakibin her birini en az bir kez yener).
+            {
+                int[] yari = new int[3];
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.YariYardimli, .03f).kazanan == 0) yari[i]++;
+                int yTop = yari[0] + yari[1] + yari[2], aTop = kazan[0] + kazan[1] + kazan[2];
+                Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ")", yTop <= aTop && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
+            }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }
 

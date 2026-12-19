@@ -1247,6 +1247,9 @@ namespace TennisSmash.Game
             var hsg = Segment(Kamera.HareketAzalt, v => { Kamera.HareketAzaltAyarla(v); Kur(); }); hsg.style.marginBottom = Pt(8); ak.Add(hsg);
             AyarSatir(ak, "simge_kamera", "Kamera açısı", Kadraj.ACILAR[Kamera.Aci].aciklama, null, true);
             var acs = AciSecici(i => { Kamera.AciAyarla(i); Kur(); }); acs.style.marginBottom = Pt(8); ak.Add(acs);
+            // Zorluk (2026-12-19, yol haritası; Game/Zorluk.cs): seçim bir sonraki maçta geçerli, açıklama seçili kademeyi anlatır.
+            AyarSatir(ak, "simge_yildiz", "Zorluk", Zorluk.ACIKLAMA[Zorluk.Sira], null, true);
+            var zrs = Secici(Zorluk.AD, Zorluk.Sira, i => { Zorluk.Sec(i); Kur(); }); zrs.style.marginBottom = Pt(8); ak.Add(zrs);
             // Dil (2026-12-18, yasin: "Çeviri gelince İngilizce"): ilk açılışta telefonun dili (DilSecim). Seçenek adları kendi
             // dillerinde yazılır (Türkçe, English): yanlış dilde kalan oyuncu da kendi dilini tanısın. Seçim kaydedilir.
             AyarSatir(ak, "simge_kure", "Dil", "Oyunun yazıları bu dilde.", null, true);
