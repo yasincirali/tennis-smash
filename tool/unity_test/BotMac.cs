@@ -585,10 +585,15 @@ public static class BotMac
                 Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ", toplam ≥ 6)", yTop <= aTop - 6 && yTop >= 6 && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
                 // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): Yarı'dan zor ama bot hâlâ ara sıra kazanır. Eski Pro sayıları
                 // (sapma 1, mükemmel .04, servis .05) otomatik koşuyla bile 0/54 veriyordu; .8 / .05 / .06 ile 6/54 (3/1/2).
-                int[] proW = new int[3];
-                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
-                int proTop = proW[0] + proW[1] + proW[2];
-                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1, toplam ≥ 3)", proTop <= yTop - 3 && proTop >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
+                // 2026-12-19 (yasin: "Çok maçla ölç"): 18 maçlık örneklem şansa bağlı dönüyordu. Botun Pro'daki galibiyet oranı rakip
+                // başına ~%5–14; %5,6'lık rakipte 18 maçta hiç kazanmama olasılığı ~%35, yani zamanlamayı değiştiren her iş (servis
+                // rutini #58: rakip servisten önce 0,55 sn daha bekler, Kesici 0/18) satırı zorluk değişmeden kırmızıya çevirebiliyordu.
+                // Şimdi rakip başına PRO_N maç ve oran: her rakibe en az bir galibiyet, toplam ≥ %3, Pro oranı Yarı'nın en az 5 puan altında.
+                const int PRO_N = 54; int[] proW = new int[3];
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= PRO_N; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
+                int proTop = proW[0] + proW[1] + proW[2]; double proO = 100.0 * proTop / (3 * PRO_N), yO = 100.0 * yTop / (3 * RN);
+                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + PRO_N + ", toplam ≥ %3, Yarı'dan ≥ 5 puan aşağı)", proO <= yO - 5 && proO >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1,
+                    "Pro " + proTop + "/" + (3 * PRO_N) + " %" + proO.ToString("0.0") + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + "/" + (3 * RN) + " %" + yO.ToString("0.0"));
             }
             Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
         }
