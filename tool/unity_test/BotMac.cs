@@ -710,26 +710,26 @@ public static class BotMac
             // en iyi aşamayı yükseltince puan gelir; aynı kupayı tekrar almak puan eklemez; elenmek puan sildirmez (kalıcı); bir turnuvanın
             // kupası o turnuvanın üç rakibini geçirir; zirve yalnız tüm kupalarla; liste ve kayıt; sürüm 1 kaydından türetilir.
             {
-                var S = new Kariyer(); int s0 = S.SiraNo, p0 = S.Puan; var a1 = S.MacBitti(true);
-                bool ilk = s0 == Kariyer.SiraKisi && p0 == 0 && a1.puanArti == Kariyer.AsamaPuan(0, 1) && S.enIyi[0] == 1;
-                S.MacBitti(true); var a3 = S.MacBitti(true);
-                bool kupaOk = a3.kupaAldi && S.enIyi[0] == 3 && S.Puan == Kariyer.T[0].puan && a3.siraSonra < a3.siraOnce && S.SiraNo == Kariyer.SiraKisi - 3;
-                S.Sec(0); S.MacBitti(true); S.MacBitti(true); var a6 = S.MacBitti(true);
-                bool tekrar = a6.kupaAldi && a6.puanArti == 0 && S.Puan == Kariyer.T[0].puan;
-                S.Sec(1); S.MacBitti(true); int pp = S.Puan; var ae = S.MacBitti(false); bool kalici = S.Puan == pp && ae.elendi && ae.puanArti == 0;
-                var H = new Kariyer(); int son = Kariyer.T.Length - 1; bool onceZirve = false;
-                for (int g = 0; g < 200 && H.kupaT[son] == 0; g++) { if (H.turnuva == son && H.tur == Kariyer.TUR_N - 1) onceZirve = H.SiraNo > 1; H.MacBitti(true); }
-                bool zirve = H.SiraNo == 1 && H.Puan == Kariyer.TamPuan && onceZirve;
-                bool botSira = true; int enBot = 0;
-                for (int i = 0; i < Kadro.N; i++) { enBot = Math.Max(enBot, Kariyer.RakipPuan(i)); for (int j = 0; j < Kadro.N; j++) if (Kadro.Turnuva(i) < Kadro.Turnuva(j) && Kariyer.RakipPuan(i) >= Kariyer.RakipPuan(j)) botSira = false; }
-                botSira = botSira && enBot < Kariyer.TamPuan;
-                var L = S.Siralama(); int benYer = Array.IndexOf(L, -1); bool liste = L.Length == Kariyer.SiraKisi && L.Count(x => x == -1) == 1 && L.Distinct().Count() == L.Length && benYer == S.SiraNo - 1;
-                var S2 = new Kariyer(); bool kay = S2.Yukle(S.Kaydet()) && S2.Puan == S.Puan && S2.enIyi[1] == 1 && S2.SiraNo == S.SiraNo;
-                var S3 = new Kariyer(); bool eski = S3.Yukle("1;2;1;2;2;1,1,0,0") && S3.turnuva == 3 && S3.tur == 1 && S3.enIyi[0] == 3 && S3.enIyi[1] == 3 && S3.enIyi[3] == 1 && S3.enIyi[2] == 0
+                var S = new Kariyer(); int sS0 = S.SiraNo, sP0 = S.Puan; var sA1 = S.MacBitti(true);
+                bool sIlk = sS0 == Kariyer.SiraKisi && sP0 == 0 && sA1.puanArti == Kariyer.AsamaPuan(0, 1) && S.enIyi[0] == 1;
+                S.MacBitti(true); var sA3 = S.MacBitti(true);
+                bool sKupa = sA3.kupaAldi && S.enIyi[0] == 3 && S.Puan == Kariyer.T[0].puan && sA3.siraSonra < sA3.siraOnce && S.SiraNo == Kariyer.SiraKisi - 3;
+                S.Sec(0); S.MacBitti(true); S.MacBitti(true); var sA6 = S.MacBitti(true);
+                bool sTekrar = sA6.kupaAldi && sA6.puanArti == 0 && S.Puan == Kariyer.T[0].puan;
+                S.Sec(1); S.MacBitti(true); int sPp = S.Puan; var sAe = S.MacBitti(false); bool sKalici = S.Puan == sPp && sAe.elendi && sAe.puanArti == 0;
+                var SH = new Kariyer(); int sSon = Kariyer.T.Length - 1; bool sOnce = false;
+                for (int g = 0; g < 200 && SH.kupaT[sSon] == 0; g++) { if (SH.turnuva == sSon && SH.tur == Kariyer.TUR_N - 1) sOnce = SH.SiraNo > 1; SH.MacBitti(true); }
+                bool sZirve = SH.SiraNo == 1 && SH.Puan == Kariyer.TamPuan && sOnce;
+                bool sBot = true; int sEnBot = 0;
+                for (int i = 0; i < Kadro.N; i++) { sEnBot = Math.Max(sEnBot, Kariyer.RakipPuan(i)); for (int j = 0; j < Kadro.N; j++) if (Kadro.Turnuva(i) < Kadro.Turnuva(j) && Kariyer.RakipPuan(i) >= Kariyer.RakipPuan(j)) sBot = false; }
+                sBot = sBot && sEnBot < Kariyer.TamPuan;
+                var SL = S.Siralama(); int sBenYer = Array.IndexOf(SL, -1); bool sListe = SL.Length == Kariyer.SiraKisi && SL.Count(x => x == -1) == 1 && SL.Distinct().Count() == SL.Length && sBenYer == S.SiraNo - 1;
+                var S2 = new Kariyer(); bool sKay = S2.Yukle(S.Kaydet()) && S2.Puan == S.Puan && S2.enIyi[1] == 1 && S2.SiraNo == S.SiraNo;
+                var S3 = new Kariyer(); bool sEski = S3.Yukle("1;2;1;2;2;1,1,0,0") && S3.turnuva == 3 && S3.tur == 1 && S3.enIyi[0] == 3 && S3.enIyi[1] == 3 && S3.enIyi[3] == 1 && S3.enIyi[2] == 0
                     && S3.Puan == Kariyer.T[0].puan + Kariyer.T[1].puan + Kariyer.AsamaPuan(3, 1) && S3.acik == 3;
                 Kontrol("Sıralama: tur ve kupa puan verir, tekrar kupa puan eklemez, elenmek silmez, zirve tüm kupalarla, liste, kayıt, eski kayıt",
-                    ilk && kupaOk && tekrar && kalici && zirve && botSira && liste && kay && eski,
-                    "ilk " + ilk + ", kupa " + kupaOk + " (" + S.SiraNo + "/" + Kariyer.SiraKisi + "), tekrar " + tekrar + ", kalıcı " + kalici + ", zirve " + zirve + " (" + H.Puan + "/" + Kariyer.TamPuan + ", en iyi bot " + enBot + "), botlar " + botSira + ", liste " + liste + ", kayıt " + kay + ", eski " + eski);
+                    sIlk && sKupa && sTekrar && sKalici && sZirve && sBot && sListe && sKay && sEski,
+                    "ilk " + sIlk + ", kupa " + sKupa + " (" + S.SiraNo + "/" + Kariyer.SiraKisi + "), tekrar " + sTekrar + ", kalıcı " + sKalici + ", zirve " + sZirve + " (" + SH.Puan + "/" + Kariyer.TamPuan + ", en iyi bot " + sEnBot + "), botlar " + sBot + ", sListe " + sListe + ", kayıt " + sKay + ", sEski " + sEski);
             }
             var P = new Ilerleme(); int s5 = -1, s10 = -1, hepsiTam = -1, kazanilan = 0; string iz = "";
             for (int m = 0; m < 60; m++)
