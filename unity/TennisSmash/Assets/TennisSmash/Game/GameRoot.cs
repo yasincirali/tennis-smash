@@ -294,10 +294,11 @@ namespace TennisSmash.Game
                 menu.gorevYeni = Kayit.G.MacEkle(match, true, od.kazandi, menu.kariyer.kupaAldi); gorevYazildi = true; Kayit.Kaydet();
                 OyunMerkezi.Giris(); OyunMerkezi.Gonder();   // eşzamansız; maç bitti, ralli karesi değil
                 int sn = match.skor.TamamlananSet - 1; string skor = sn >= 0 ? match.skor.SetSkoru(0, sn) + " – " + match.skor.SetSkoru(1, sn) : "";
+                menu.istat = MacIstat.Al(match);   // 2026-12-20: maç sonu istatistiği (Core/MacIstat.cs)
                 KlipSec(); hud.Goster(false); menu.OdulGoster(od, skor); men = true;
             }
             if (men && durYut) durYut = false;
-            perde = perde || (men && menu.Durum != Menu.Ekran.Odul) || AcilisAcik;
+            perde = perde || (men && menu.Durum != Menu.Ekran.Odul && menu.Durum != Menu.Ekran.Istatistik) || AcilisAcik;   // istatistik paneli de maç sonunun üstünde: arkada maç sahnesi sürer
             if (Bot != null && !perde) Bot(match);   // yalnız ekran turu (EkranTuru, -tsekran): maçı bot oynar, mağaza derlemesinde null
             if (!perde) match.Update(Mathf.Min(.05f, dt));
             // Uzun ralli ödülü sayı biter bitmez bakiyeye (Ilerleme.UzunRalliOdul): maçtan çıkılsa da kalır. Disk yazımı ertelenir.
