@@ -608,10 +608,10 @@ public static class BotMac
                 for (int t = 0; t < Kariyer.T.Length; t++)
                     for (int y = 0; y < 3; y++)
                     {
-                        botYetenek = yet[y];
+                        botYetenek = yet[y];   // 2026-12-20: tohum turnuva sırası yerine kadro bloğundan; eski dört turnuva eski tohumlarıyla (aynı sonuç) koşar
                         // 2026-12-17: kariyerin kendi biçimiyle (tur 7'lik, final 10'luk tie-break maçı; Kariyer.Bicim)
                         long ka = 0, kt = 0;
-                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + t * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
+                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + Kariyer.T[t].kadro * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
                         ps[t, y] = 100.0 * ka / Math.Max(1, kt);
                         botYetenek = null; botSkor = null;
                     }

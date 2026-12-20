@@ -45,10 +45,11 @@ namespace TennisSmash.Core
             Yap(2, "Emre Doruk", "Doruk", "Doruk keser, kısa atar ve az hata yapar. Alçak topa hazır ol, derin oyna.", s => { s.hata = .87f; s.kisa = .15f; }),
             // 2026-12-20 (yol haritası madde 6): üç yeni turnuvanın rakipleri. Sona eklenir: kayıttaki karşılaşma geçmişi kadro sırasıyla
             // yazıldığı için eski on iki rakibin yeri değişmez. Blok b'nin k. rakibinin tipi (b + k) % 3 (eskilerle aynı kural).
-            // İstanbul kupası (toprak), blok 4
-            Yap(1, "Kerem Tunç", "Tunç", "Tunç toprakta ağır topspinle vurur, top yüksek sıçrar. Topu erken karşıla, geri çekilme.", s => { s.hucum = .78f; s.servis = .9f; }),
-            Yap(2, "Nico Avila", "Avila", "Avila keser ve kısa top atar, toprakta top yavaşlar. Öne hazır bekle, kısa topu derine it.", s => { s.kisa = .16f; s.hiz = 5.0f; }),
-            Yap(0, "Selim Aras", "Aras", "Aras toprakta her topu geri getirir. Sabırlı ol, açığı bulunca sert bitir.", s => { s.hata = .9f; s.hiz = 5.3f; }),
+            // İstanbul kupası (toprak), blok 4. İlk ölçümde (CI 2026-12-20) toprakta Yardımlı bot bu rakiplerden Şehir açıktakinden çok
+            // sayı alıyordu (kademe 1: %52,4 / Şehir %49,3); üçünün de hatası azaltıldı (tipten en çok %12–13).
+            Yap(1, "Kerem Tunç", "Tunç", "Tunç toprakta ağır topspinle vurur, top yüksek sıçrar. Topu erken karşıla, geri çekilme.", s => { s.hucum = .78f; s.servis = .9f; s.hata = .72f; }),
+            Yap(2, "Nico Avila", "Avila", "Avila keser ve kısa top atar, toprakta top yavaşlar. Öne hazır bekle, kısa topu derine it.", s => { s.kisa = .16f; s.hiz = 5.0f; s.hata = .8f; }),
+            Yap(0, "Selim Aras", "Aras", "Aras toprakta her topu geri getirir. Sabırlı ol, açığı bulunca sert bitir.", s => { s.hata = .84f; s.hiz = 5.3f; }),
             // Gece kupası (sert, ışıklar altında), blok 5
             Yap(2, "Jonas Wirt", "Wirt", "Wirt alçak keser ve fileye gelir. Topu ayaklarına indir ya da lobla geç.", s => { s.hucum = .35f; s.kesme = .5f; }),
             Yap(0, "Mateo Cruz", "Cruz", "Cruz çok az hata yapar ve erken hazırlanır. Ralliyi uzat, köşeleri değiştir.", s => { s.tepki = .2f; s.servis = .45f; }),

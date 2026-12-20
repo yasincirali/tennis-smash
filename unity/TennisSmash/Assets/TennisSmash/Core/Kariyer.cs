@@ -28,13 +28,13 @@ namespace TennisSmash.Core
         // zemin: 0 toprak, 1 sert, 2 çim (GameRoot.ZEMINLER sırası).
         // 2026-12-20 (yasin: "İyileştirmelere devam et tüm planı tamamlaman lazım"; yol haritası madde 6 "Kariyer derinliği: yeni
         // turnuvalar (ör. İstanbul toprak, gece maçı, salon) ve botlara karşı puan sıralaması"): dört turnuva yediye çıktı. Eski
-        // dördünün gücü, kupa ödülü ve rakipleri aynı; yeniler araya, güç sırasına girer (İstanbul 1,5; Gece 2,4; Salon 2,7).
+        // dördünün gücü, kupa ödülü ve rakipleri aynı; yeniler araya, güç sırasına girer (İstanbul 1,7; Gece 2,4; Salon 2,7).
         // Hepsi kalıcıdır: süre, sezon ya da kaçırılınca giden ödül yok. Adlar gerçek bir turnuvanın markası değildir.
         // Eski kayıt (sürüm 1, dört turnuva) ESKI_YENI ile taşınır; kadro blokları eski sırayla kalır (karşılaşma geçmişi bozulmaz).
         public static readonly Turnuva[] T = {
             new Turnuva("Kulüp turnuvası", "Kulüp", 0, 0f, 120, Sahne.Zemin, 0, 100),
             new Turnuva("Şehir açık", "Şehir", 1, 1f, 180, Sahne.Zemin, 1, 200),
-            new Turnuva("İstanbul kupası", "İstanbul", 0, 1.5f, 220, Sahne.Istanbul, 4, 300),
+            new Turnuva("İstanbul kupası", "İstanbul", 0, 1.7f, 220, Sahne.Istanbul, 4, 300),
             new Turnuva("Çim kupası", "Çim", 2, 2f, 260, Sahne.Zemin, 2, 400),
             new Turnuva("Gece kupası", "Gece", 1, 2.4f, 300, Sahne.Gece, 5, 500),
             new Turnuva("Salon şampiyonası", "Salon", 1, 2.7f, 340, Sahne.Salon, 6, 600),
