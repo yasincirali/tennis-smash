@@ -26,7 +26,7 @@ namespace TennisSmash.Game
             an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(8); sat.Add(an);
             var gr = Ikincil("Görevler", D_KUCUK, "simge_onay", () => Ac(Ekran.Gorev), Y_YARDIM);
             gr.style.flexGrow = 1; gr.style.flexBasis = 0; gr.style.flexShrink = 1;
-            int hazir = Kayit.G.HazirAdet;
+            int hazir = Kayit.G.HazirAdet + Kayit.A.HazirAdet;   // 2026-12-20: ilk adımın ödülü de sayılır
             if (hazir > 0)
             {   // sayı rozeti: orman yeşili daire, krem rakam (ORMAN/KREM 10:1); düğme yazısının sağında, düğmenin içinde
                 var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22); Kose(rz, 11); rz.style.backgroundColor = ORMAN; rz.style.marginLeft = Pt(6);
@@ -47,6 +47,8 @@ namespace TennisSmash.Game
             var nl = Yazi("Görevlerin süresi dolmaz. Ödülün sen alana kadar bekler.", Y_DIP, SOLUK); nl.style.flexShrink = 1; not.Add(nl); gv.Add(not);
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             gorevSv = sv;
+            // 2026-12-20 (Core/IlkAdim.cs): yol bitene kadar listenin başında İlk adımlar kartı; son ödül alınınca bir kez "tamam" kartı.
+            if (!Kayit.A.Bitti) sv.Add(IlkKart()); else if (ilkBittiGoster) { ilkBittiGoster = false; sv.Add(IlkBittiKart()); }
             // Sıra: kayıt sırası, tamamlanan zincirler sona (açık hedefler üstte kalsın; sıra oyuncu toplayınca zıplamaz, yalnız
             // üçüncü kademe alınınca o kart sona iner).
             for (int tur = 0; tur < 2; tur++)
@@ -115,19 +117,87 @@ namespace TennisSmash.Game
             return k;
         }
 
+        // ---------- İlk adımlar (2026-12-20, yol haritası madde 4, Core/IlkAdim.cs) ----------
+        // Kart: başlık + "3 / 8", sekiz bölmeli şerit (alınan limon, sıradaki altın, sonrakiler koyu; anlam ayrıca sayıda), sıradaki
+        // adımın simgesi, cümlesi ve tek satır nasıl yapılır, sağda ödül. Hazırsa altın çerçeve ve tam genişlik Topla düğmesi
+        // (görev kartıyla aynı dil). En altta yolun sonundaki ödül yazıyla. Bilerek yok: süre, gün, "bugün", kilitli adım listesi.
+        static bool ilkBittiGoster;
+        VisualElement IlkKart()
+        {
+            var A = Kayit.A; int i = A.Sira; var t = IlkAdim.T[i]; bool hazir = A.Hazir;
+            var k = Kutu(); k.style.backgroundColor = hazir ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 10, 10); k.style.marginBottom = Pt(10);
+            Cerceve(k, hazir ? 2.5f : 2f, ALTIN_P);
+            var bas = Kutu(true); bas.style.alignItems = Align.Center; bas.style.justifyContent = Justify.SpaceBetween;
+            var bs = Kutu(true); bs.style.alignItems = Align.Center; bs.style.flexShrink = 1;
+            var sm = Simge("simge_yildiz", 20, ALTIN_P); sm.style.marginRight = Pt(6); bs.Add(sm);
+            var bl = Baslik("İlk adımlar", Y_BASLIK3, KREM); bl.style.flexShrink = 1; bs.Add(bl); bas.Add(bs);
+            var sy = Yazi(Dil.F("{0} / {1}", A.alinan, IlkAdim.N), Y_YARDIM, SOLUK, true); sy.style.whiteSpace = WhiteSpace.NoWrap; sy.style.marginLeft = Pt(8); bas.Add(sy);
+            k.Add(bas);
+            var ser = Kutu(true); ser.style.marginTop = Pt(6); ser.style.marginBottom = Pt(8);
+            for (int j = 0; j < IlkAdim.N; j++)
+            {
+                var b = Kutu(); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.height = Pt(6); Kose(b, 3); if (j < IlkAdim.N - 1) b.style.marginRight = Pt(3);
+                b.style.backgroundColor = j < A.alinan ? LIMON : j == A.alinan ? ALTIN_P : KOYU; ser.Add(b);
+            }
+            k.Add(ser);
+            var ust = Kutu(true); ust.style.alignItems = Align.Center;
+            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = KOYU; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(10);
+            Cerceve(sd, 1.5f, hazir ? ALTIN_P : CERCEVE); sd.Add(Simge(hazir ? "simge_onay" : t.simge, 24, ALTIN_P)); ust.Add(sd);
+            var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
+            var cl = Yazi(t.cumle, Y_GOVDE, KREM, true); cl.style.whiteSpace = WhiteSpace.Normal; orta.Add(cl);
+            var il = Yazi(hazir ? "Tamamlandı, ödülün seni bekliyor" : t.ipucu, Y_DIP, hazir ? ALTIN_P : SOLUK, hazir); il.style.whiteSpace = WhiteSpace.Normal; il.style.marginTop = Pt(2); orta.Add(il);
+            ust.Add(orta);
+            var od = Kutu(true); od.style.flexShrink = 0; od.style.marginLeft = Pt(10); od.Add(TopSimge(14)); od.Add(Yazi("+" + t.odul, Y_YARDIM, hazir ? ALTIN_P : KREM, true)); ust.Add(od);
+            k.Add(ust);
+            if (hazir) { var d = Birincil(Dil.F("Topla: {0} top", t.odul), D_KUCUK, "top", IlkTopla, Y_YARDIM); d.style.marginTop = Pt(8); k.Add(d); }
+            var son = Kutu(true); son.style.alignItems = Align.Center; son.style.marginTop = Pt(8);
+            var rs = Simge("simge_raket", 14, ALTIN_P); rs.style.marginRight = Pt(5); son.Add(rs);
+            var sl = Yazi("Yolun sonunda Altın raket senin", Y_DIP, SOLUK); sl.style.flexShrink = 1; sl.style.whiteSpace = WhiteSpace.Normal; son.Add(sl);
+            k.Add(son);
+            return k;
+        }
+        VisualElement IlkBittiKart()
+        {
+            var k = Kutu(true); k.style.backgroundColor = KART_SEC; Kose(k, 16); Dolgu(k, 10, 12); k.style.marginBottom = Pt(10); k.style.alignItems = Align.Center; Cerceve(k, 2.5f, ALTIN_P);
+            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = LIMON; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(10);
+            sd.Add(Simge("simge_onay", 24, LIMON_YAZI)); k.Add(sd);
+            var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
+            orta.Add(Yazi("İlk adımlar tamam", Y_GOVDE, KREM, true));
+            var al = Yazi("Altın raket senin. Oyuncum'da giyebilirsin.", Y_DIP, ALTIN_P); al.style.whiteSpace = WhiteSpace.Normal; al.style.marginTop = Pt(2); orta.Add(al);
+            k.Add(orta); return k;
+        }
+        void IlkTopla()
+        {
+            if (Kayit.IlkAl() <= 0) return;
+            if (Kayit.A.Bitti) ilkBittiGoster = true;
+            root.His_Satin();
+            if (gorevSv != null) gorevKaydir = gorevSv.scrollOffset.y;
+            Kur();
+        }
+
         // Maç sonu: bu maçla hedefine ulaşan görev varsa ödül tablosunun altında tek satır; dokununca Görev defteri açılır
         // (Ana menü düğmesiyle aynı yol, sonra deftere geçer). Ödül burada verilmez: defterde bekler, kaybolmaz.
         void OdulGorevSatiri(VisualElement kt)
         {
-            if (gorevYeni <= 0) return;
-            var s = Kutu(true); s.style.marginTop = Pt(10); s.style.backgroundColor = KART_SEC; Kose(s, 12); Dolgu(s, 6, 10); Cerceve(s, 1.5f, ALTIN_P);
-            var sm = Simge("simge_onay", 18, ALTIN_P); sm.style.marginRight = Pt(8); s.Add(sm);
-            var l = Yazi(Dil.F("{0} görev tamam · ödülü Görev defterinde topla", gorevYeni), Y_YARDIM, KREM, true); l.style.flexShrink = 1; l.style.flexGrow = 1; l.style.flexBasis = 0; s.Add(l);
+            // 2026-12-20 (ilk adımlar): ilk adımın ödülü hazırsa görev satırına sayılır; değilse yol bitmediyse altında sıradaki
+            // adım tek satır (oyuncu "bir maç daha" kararını verirken bir sonraki küçük hedefi görsün). En çok iki satır.
+            bool ilkHazir = Kayit.A.Hazir; int n = gorevYeni + (ilkHazir ? 1 : 0);
+            if (n > 0) GorevSatir(kt, Dil.F("{0} görev tamam · ödülü Görev defterinde topla", n), "simge_onay", true);
+            if (!Kayit.A.Bitti && !ilkHazir) GorevSatir(kt, Dil.F("Sıradaki adım: {0}", Dil.T(IlkAdim.T[Kayit.A.Sira].cumle)), "simge_yildiz", false);
+        }
+        // vurgu: hazır ödül (altın çerçeve, açık kart); değilse bilgi satırı (soluk çerçeve). İkisi de dokununca Görev defteri.
+        void GorevSatir(VisualElement kt, string metin, string simge, bool vurgu)
+        {
+            var s = Kutu(true); s.style.marginTop = Pt(10); s.style.backgroundColor = vurgu ? KART_SEC : KART; Kose(s, 12); Dolgu(s, 6, 10); Cerceve(s, 1.5f, vurgu ? ALTIN_P : CERCEVE);
+            var sm = Simge(simge, 18, ALTIN_P); sm.style.marginRight = Pt(8); s.Add(sm);
+            var l = Yazi(metin, Y_YARDIM, KREM, true); l.style.flexShrink = 1; l.style.flexGrow = 1; l.style.flexBasis = 0; s.Add(l);
             var ok = Simge("simge_ileri", 14, ALTIN_P); ok.style.marginLeft = Pt(6); s.Add(ok);
             Dokunur(s, () => { gorevYeni = 0; if (DevamIstendi != null) DevamIstendi(); Ac(Ekran.Gorev); });
             kt.Add(s);
         }
 
+        // Ekran turu: ilk adımın ödülünü Topla düğmesinin yolundan al (son adımda "tamam" kartı görünsün).
+        public void TurIlkTopla() { IlkTopla(); }
         // Ekran turu: listeyi en alta kaydır (Game Center kartı görünsün).
         public void TurGorevAlt() { if (gorevSv != null) gorevSv.scrollOffset = new Vector2(0f, Mathf.Max(0f, gorevSv.contentContainer.layout.height - gorevSv.contentViewport.layout.height)); }
 

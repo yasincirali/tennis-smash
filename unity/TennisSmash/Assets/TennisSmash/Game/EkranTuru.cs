@@ -161,6 +161,33 @@ namespace TennisSmash.Game
                 }
                 Hud.PtZorla = 0f; root.Men.gorevYeni = 0;
             }
+            // 2026-12-20 İlk adımlar (Core/IlkAdim.cs; yasin kuralı: üst üste binen gösterge yok, farklı ekran boylarında ölç): Görev
+            // defterinin başındaki kart iki hâlde (ödül hazır: Topla düğmeli; hazır değil: ipucu satırlı), maç sonunda iki satır
+            // (görev tamam + sıradaki adım), yol bitince bir kez görünen kart ve Oyuncum'da kilitli Altın raket. 390, SE, 320, Pro Max.
+            {
+                int[] gw = { 390, 375, 320, 440 }, gh = { 845, 667, 568, 956 }; string[] gs = { "", "_se", "_320", "_promax" };
+                int aAl = Kayit.A.alinan, aGor = Kayit.A.gordu;
+                Hud.PtZorla = 1f;
+                for (int gi = 0; gi < gw.Length; gi++)
+                {
+                    Screen.SetResolution(gw[gi], gh[gi], false); yield return Bekle(1f);
+                    Kayit.A.alinan = 2; Kayit.A.gordu = 7;   // üçüncü adım (yetenek) hazır
+                    root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.6f); yield return Cek("55_ilk_adim_hazir" + gs[gi]); rap.AppendLine("ilk_cakisma 55_ilk_adim_hazir" + gs[gi] + " " + root.Men.TurCakisma());
+                    Kayit.A.alinan = 6; Kayit.A.gordu = 63;   // yedinci adım (Kulüp kupası) sırada, hazır değil (tur durumunda kupa yok)
+                    root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.6f); yield return Cek("55b_ilk_adim_sirada" + gs[gi]); rap.AppendLine("ilk_cakisma 55b_ilk_adim_sirada" + gs[gi] + " " + root.Men.TurCakisma() + " hazir=" + Kayit.A.Hazir);
+                    root.Men.gorevYeni = 1; { var od = Kayit.I.Hesapla(false, 18, 1, 6, 9, 20261220); Kayit.I.Uygula(ref od, 20261220); root.Men.OdulGoster(od, "1 – 2"); }
+                    yield return Bekle(.5f); yield return Cek("55c_mac_sonu_ilk_adim" + gs[gi]); rap.AppendLine("ilk_cakisma 55c_mac_sonu_ilk_adim" + gs[gi] + " " + root.Men.TurCakisma());
+                    root.Men.gorevYeni = 0;
+                    if (gi == 0 || gi == 2)
+                    {
+                        Kayit.A.alinan = 7; Kayit.A.gordu = 255; root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.4f); root.Men.TurIlkTopla(); yield return Bekle(.6f);
+                        yield return Cek("55d_ilk_adim_bitti" + gs[gi]); rap.AppendLine("ilk_cakisma 55d_ilk_adim_bitti" + gs[gi] + " " + root.Men.TurCakisma() + " altin_raket=" + Kayit.sahip[Kayit.ALTIN_RAKET]);
+                        Kayit.sahip[Kayit.ALTIN_RAKET] = false; Kayit.A.alinan = 0; Kayit.A.gordu = 0;
+                        root.Men.TurAc(false, 2, Kayit.ALTIN_RAKET); yield return Bekle(.6f); yield return Cek("55e_altin_raket_kilitli" + gs[gi]); rap.AppendLine("ilk_cakisma 55e_altin_raket_kilitli" + gs[gi] + " " + root.Men.TurCakisma());
+                    }
+                }
+                Hud.PtZorla = 0f; Kayit.A.alinan = aAl; Kayit.A.gordu = aGor; Kayit.sahip[Kayit.ALTIN_RAKET] = false;
+            }
             OyunMerkezi.TurZorla = false;
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
