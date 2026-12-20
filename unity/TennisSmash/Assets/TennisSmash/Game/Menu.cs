@@ -846,7 +846,7 @@ namespace TennisSmash.Game
             if (giyili) { alt = sv ? "Sayı kazanınca bunu yapıyorsun" : "Şu an üzerinde"; dg = SagSimge(Pasif(sv ? "Seçili" : "Giyili", D_ORTA, null, Y_GOVDE), "simge_onay", PASIF_YAZI, 18); }
             else if (acik) { alt = sv ? "Senin, seçmek için dokun" : "Senin, giymek için dokun"; dg = Birincil(sv ? "Seç" : "Giy", D_ORTA, null, () => { Kayit.Giy(i); secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); Kur(); }); }
             else if (kilit) { alt = Dil.F("Seviye {0} olunca açılır, satılmaz", p.seviye); dg = Pasif(Dil.F("Seviye {0}", p.seviye), D_ORTA, "simge_kilit"); }
-            else if (p.fiyat <= 0) { alt = "İlk adımlar ödülü";   // kısa: 320 pt'de iki satır sekme çubuğunun altına iniyordu (ekran turu r164, 55e_320) dg = Pasif("İlk adımlar", D_ORTA, "simge_kilit"); }   // 2026-12-20 (Core/IlkAdim.cs)
+            else if (p.fiyat <= 0) { alt = "İlk adımlar ödülü"; dg = Pasif("İlk adımlar", D_ORTA, "simge_kilit"); }   // 2026-12-20 (Core/IlkAdim.cs); alt yazı kısa: 320 pt'de iki satır sekme çubuğunun altına iniyordu (ekran turu r164)
             else if (I.top < p.fiyat) { alt = "Maç oynayarak top kazan"; dg = Pasif(Dil.F("{0} top eksik", p.fiyat - I.top), D_ORTA, null); }
             else
             {
