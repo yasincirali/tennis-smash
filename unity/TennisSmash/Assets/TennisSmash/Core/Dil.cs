@@ -130,7 +130,7 @@ namespace TennisSmash.Core
             { "Satın al ya da seviyeyle aç.", "Buy one or unlock one by leveling up." },
             { "Kulüp turnuvasını kazan", "Win the Club Tournament" },
             { "Çeyrek final, yarı final ve finali geç.", "Win the quarterfinal, semifinal and final." },
-            { "Şehir açıkta bir maç kazan", "Win a match at the City Open" },
+            { "Şehir açıkta iki maç kazan", "Win two matches at the City Open" },
             { "Yeni turnuva sert kortta.", "The new tournament is on a hard court." },
             { "Tamamlandı, ödülün seni bekliyor", "Done, your reward is waiting" },
             { "Yolun sonunda Altın raket senin", "Finish the path to get the Gold racket" },

@@ -48,8 +48,11 @@ namespace TennisSmash.Core
             new IlkTanim(IlkTur.GorevOdul, "Görev defterinden bir ödül topla", "Aşağıdaki görevlerden birini bitir.", "simge_onay", 50),
             new IlkTanim(IlkTur.Parca, "Oyuncum'da yeni bir parça giy", "Satın al ya da seviyeyle aç.", "simge_oyuncum", 60),
             new IlkTanim(IlkTur.IlkKupa, "Kulüp turnuvasını kazan", "Çeyrek final, yarı final ve finali geç.", "simge_defne", 100),
-            new IlkTanim(IlkTur.SehirGalibiyet, "Şehir açıkta bir maç kazan", "Yeni turnuva sert kortta.", "simge_konum", 80),
+            new IlkTanim(IlkTur.SehirGalibiyet, "Şehir açıkta iki maç kazan", "Yeni turnuva sert kortta.", "simge_konum", 80),
         };
+        // Son adım iki Şehir açık galibiyeti (2026-12-20): ilk ölçümde tek galibiyetle normal bot yolu medyan 6 maçta bitiriyordu,
+        // hedef 8–10 (yol haritası). Kupa en az 3, Şehir'de iki galibiyet en az 2 maç daha ister.
+        public const int SEHIR_HEDEF = 2;
         public static int N { get { return T.Length; } }
         public static int ToplamOdul { get { int t = 0; foreach (var d in T) t += d.odul; return t; } }
 
@@ -73,7 +76,7 @@ namespace TennisSmash.Core
                 case IlkTur.GorevOdul: return d.gorevAlinan >= 1;
                 case IlkTur.Parca: return d.yeniParca;
                 case IlkTur.IlkKupa: return d.kupa >= 1;
-                case IlkTur.SehirGalibiyet: return d.sehirGalibiyet >= 1;
+                case IlkTur.SehirGalibiyet: return d.sehirGalibiyet >= SEHIR_HEDEF;
             }
             return false;
         }
@@ -94,7 +97,9 @@ namespace TennisSmash.Core
 
         // İlk galibiyet desteği. kariyer: kariyer maçı (antrenman ve ölçüm maçı değil).
         public const int DESTEK_MAC = 3;
-        public const float DESTEK_HATA = 1.45f, DESTEK_HIZ = .45f, DESTEK_TEPKI = .03f, DESTEK_SERVIS = .75f;
+        // İlk ölçüm (2026-12-20, CI): ×1,45 / −,45 / +,03 acemi botu ilk maçta yalnız %11 → %33 taşıyordu. Şimdi rakip BotMac'in
+        // "Zayıf" ölçüm rakibi bandında (hata ~1,7, hız ~4,2, tepki ~,30): normal bot onu 16 maçta en az 13 kez yener.
+        public const float DESTEK_HATA = 1.9f, DESTEK_HIZ = 1.0f, DESTEK_TEPKI = .08f, DESTEK_SERVIS = .7f;
         public static bool DestekVar(int mac, int galibiyet, Kip kip, bool kariyer) { return kariyer && kip == Kip.Yardimli && galibiyet == 0 && mac < DESTEK_MAC; }
         public static Style Destek(Style s, int mac, int galibiyet, Kip kip, bool kariyer)
         {

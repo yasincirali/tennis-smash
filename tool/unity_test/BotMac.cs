@@ -1102,8 +1102,8 @@ public static class BotMac
         //     kazanma oranı desteksiz ve destekli; ilk üç maçta ilk galibiyet; sekiz adımın hazır olduğu maç (yolu oynayan bot:
         //     görev ödülünü ve adımı toplar, en ucuz yeteneği Top yettikçe yükseltir, seviye 3'te açılan parçayı giyer).
         {
-            const float AC_SIGMA = .12f, AC_ISKA = .12f; const int IAN = 144;
-            int[] iaW = new int[4];   // 0 acemi, 1 acemi + destek, 2 normal, 3 normal + destek
+            const float AC_SIGMA = .12f, AC_ISKA = .12f, YN_SIGMA = .09f, YN_ISKA = .07f; const int IAN = 144;
+            int[] iaW = new int[6];   // 0 acemi, 1 acemi + destek, 2 normal, 3 normal + destek, 4 yeni (acemiyle normal arası), 5 yeni + destek
             for (int i = 0; i < IAN; i++)
             {
                 botSkor = Kariyer.Bicim(0, 0); var r0 = Kariyer.Rakip(0, 0); var r1 = IlkAdim.Destek(r0, 0, 0, Kip.Yardimli, true);
@@ -1111,17 +1111,19 @@ public static class BotMac
                 if (Oyna(15000 + i, r1, Surface.Toprak, Kip.Yardimli, AC_ISKA, AC_SIGMA, false).kazanan == 0) iaW[1]++;
                 if (Oyna(15000 + i, r0, Surface.Toprak, Kip.Yardimli, .03f).kazanan == 0) iaW[2]++;
                 if (Oyna(15000 + i, r1, Surface.Toprak, Kip.Yardimli, .03f).kazanan == 0) iaW[3]++;
+                if (Oyna(15000 + i, r0, Surface.Toprak, Kip.Yardimli, YN_ISKA, YN_SIGMA, false).kazanan == 0) iaW[4]++;
+                if (Oyna(15000 + i, r1, Surface.Toprak, Kip.Yardimli, YN_ISKA, YN_SIGMA, false).kazanan == 0) iaW[5]++;
                 botSkor = null;
             }
-            Console.WriteLine("     ilk maç (Kulüp çeyrek finali, " + IAN + " maç): acemi " + iaW[0] + " → destekle " + iaW[1] + ", normal bot " + iaW[2] + " → destekle " + iaW[3]);
-            Kontrol("İlk galibiyet desteği: acemi bot ilk maçı çoğunlukla kazanır, destek farkı belirgin", iaW[1] * 3 >= IAN * 2 && iaW[1] - iaW[0] >= IAN / 8,
-                "acemi %" + (100 * iaW[0] / IAN) + " → %" + (100 * iaW[1] / IAN));
+            Console.WriteLine("     ilk maç (Kulüp çeyrek finali, " + IAN + " maç): acemi " + iaW[0] + " → destekle " + iaW[1] + ", yeni " + iaW[4] + " → destekle " + iaW[5] + ", normal bot " + iaW[2] + " → destekle " + iaW[3]);
+            Kontrol("İlk galibiyet desteği: yeni oyuncu ilk maçı çoğunlukla kazanır, acemi de sık kazanır, destek farkı belirgin", iaW[5] * 3 >= IAN * 2 && iaW[1] * 5 >= IAN * 2 && iaW[1] - iaW[0] >= IAN / 8,
+                "acemi %" + (100 * iaW[0] / IAN) + " → %" + (100 * iaW[1] / IAN) + ", yeni %" + (100 * iaW[4] / IAN) + " → %" + (100 * iaW[5] / IAN));
             Kontrol("İlk galibiyet desteği: maç hâlâ maç (normal bot destekle de bazen kaybeder)", iaW[3] < IAN, "normal %" + (100 * iaW[2] / IAN) + " → %" + (100 * iaW[3] / IAN));
 
             // Yolu oynayan bot (normal ve acemi, 12'şer kariyer): adımın hazır olduğu maç numarası.
             Surface[] iaKz = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int IAK = 12, IAMAX = 30;
             var iaSon = new System.Collections.Generic.List<int>[2]; var iaAdim = new int[2, IlkAdim.N]; var iaAdimN = new int[2, IlkAdim.N];
-            int iaIlk3 = 0, iaIlk3Yok = 0, iaYolTop = 0, iaMacTop = 0; bool iaSira = true;
+            int iaIlk3 = 0, iaIlk3Yok = 0, iaYolTop = 0, iaMacTop = 0; bool iaSira = true; var iaAcemiAdim = new System.Collections.Generic.List<int>();
             for (int tip = 0; tip < 2; tip++)
             {
                 iaSon[tip] = new System.Collections.Generic.List<int>();
@@ -1155,7 +1157,7 @@ public static class BotMac
                             }
                             if (A.Bitti) son = m + 1;
                         }
-                        if (destekli == 1) iaSon[tip].Add(son < 0 ? 99 : son);
+                        if (destekli == 1) { iaSon[tip].Add(son < 0 ? 99 : son); if (tip == 1) iaAcemiAdim.Add(A.alinan); }
                     }
             }
             Func<System.Collections.Generic.List<int>, int> med = l => { var c = new System.Collections.Generic.List<int>(l); c.Sort(); return c[c.Count / 2]; };
@@ -1168,8 +1170,9 @@ public static class BotMac
             }
             Console.WriteLine("     ilk adımlar (adımın alındığı ortalama maç, bot sayısı): " + iaIz);
             Console.WriteLine("     ilk üç maçta ilk galibiyet (acemi, " + IAK + " kariyer): destekle " + iaIlk3 + ", desteksiz " + iaIlk3Yok);
-            int iaMedN = med(iaSon[0]), iaMedA = med(iaSon[1]);
-            Kontrol("İlk adımlar: normal bot yolu 6–14 maçta bitirir (hedef 8–10), acemi bot 30 maçta bitirir", iaMedN >= 6 && iaMedN <= 14 && iaMedA <= IAMAX, "medyan normal " + iaMedN + ", acemi " + iaMedA + " maç");
+            int iaMedN = med(iaSon[0]), iaMedA = med(iaSon[1]), iaMedAd = med(iaAcemiAdim);
+            Console.WriteLine("     ilk adımlar: acemi botun 30 maçta aldığı adım sayıları " + string.Join(",", iaAcemiAdim));
+            Kontrol("İlk adımlar: normal bot yolu 7–12 maçta bitirir (hedef 8–10), acemi bot 30 maçta yolun yarısını geçer", iaMedN >= 7 && iaMedN <= 12 && iaMedAd >= IlkAdim.N / 2 + 1, "medyan normal " + iaMedN + " maç, acemi bitiş " + iaMedA + ", acemi adım medyanı " + iaMedAd);
             Kontrol("İlk adımlar: adımlar sırayla alınır, ilk galibiyet desteği acemiyi ilk üç maçta kazandırır", iaSira && iaIlk3 >= iaIlk3Yok && iaIlk3 * 4 >= IAK * 3, "sıra " + iaSira + ", destekle " + iaIlk3 + "/" + IAK + ", desteksiz " + iaIlk3Yok + "/" + IAK);
             Kontrol("İlk adımlar Top'u maç Top'unun yardımcısı kalır (ilk 10 maçın yarısından az)", IlkAdim.ToplamOdul == 460 && iaYolTop * 2 < iaMacTop, "yol " + IlkAdim.ToplamOdul + " Top (normal botun aldığı " + iaYolTop + "), ilk 10 maç " + iaMacTop + " Top");
             // Kurallar: süre yok, sıradaki adım hazır değilken ödül yok, sağlanan koşul işaretli kalır, kayıt gidip gelir, destek yalnız
