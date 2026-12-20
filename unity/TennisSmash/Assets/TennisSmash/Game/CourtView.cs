@@ -25,8 +25,18 @@ namespace TennisSmash.Game
         Transform[] iz, toz; Material[] izM, tozM; float[] izT, izOmur, izA, tozT, tozBoy; Color izRenk, tozRenk; int izSira, tozSira;
 
         // Zemin rengi Surface.id'den (2026-12-08): sert = ABD açığı gibi iç mavi, dış yeşil; toprak tek ton; çim iki ton yeşil.
-        static void Renk(string id, out Color ic, out Color dis, out Color arka)
+        // Sahne (2026-12-20, yol haritası madde 17): yeni turnuvaların kortu kendi renginde, fizik yine zeminden (Core bilmez).
+        //  • İstanbul (toprak): öğle güneşinde daha açık tuğla toprağı; iç ve dış iki ton (kort çizgisi dışı biraz koyu).
+        //  • Gece (sert): gece mavisi kort, çevre koyu yeşil-gri; ışık havuzları ve kenar karartması IsikKur'da.
+        //  • Salon (sert): petrol mavisi kort, kapalı salonların siyaha yakın çevresi.
+        static void Renk(string id, Sahne sahne, out Color ic, out Color dis, out Color arka)
         {
+            switch (sahne)
+            {
+                case Sahne.Istanbul: ic = Kit.Hex("#c25a32"); dis = Kit.Hex("#a64a2b"); arka = Kit.Hex("#8fb8d8"); return;
+                case Sahne.Gece: ic = Kit.Hex("#2d5590"); dis = Kit.Hex("#233c40"); arka = Kit.Hex("#05070d"); return;
+                case Sahne.Salon: ic = Kit.Hex("#1f6a80"); dis = Kit.Hex("#1b1e24"); arka = Kit.Hex("#0b0c0f"); return;
+            }
             switch (id)
             {
                 case "clay": ic = Kit.Hex("#b4502a"); dis = Kit.Hex("#9a4224"); arka = Kit.Hex("#14213D"); break;   // 2026-12-08: açılış görselinin koyu turuncusu; ilk tur (r3) soluk pembeydi
@@ -35,10 +45,11 @@ namespace TennisSmash.Game
             }
         }
 
-        public static CourtView Build(Transform parent, Surface zemin, out Color arkaplan)
+        public static CourtView Build(Transform parent, Surface zemin, out Color arkaplan) { return Build(parent, zemin, Sahne.Zemin, out arkaplan); }
+        public static CourtView Build(Transform parent, Surface zemin, Sahne sahne, out Color arkaplan)
         {
             var g = new GameObject("kort"); g.transform.SetParent(parent, false); var cv = g.AddComponent<CourtView>();
-            Color ic, dis; Renk(zemin != null ? zemin.id : "hard", out ic, out dis, out arkaplan);
+            Color ic, dis; Renk(zemin != null ? zemin.id : "hard", sahne, out ic, out dis, out arkaplan);
             var v = new List<Vector3>(); var ix = new List<int>();
             // Görünen zemin oyun alanından (ARKA/YAN) geniş çizilir (2026-12-08, ekran turu r2): kamera uzak tarafın ötesini de
             // görüyor, zemin 6,5 m'de bitince üstte koyu bant ve köşe üçgenleri çıkıyordu. Tribün/arka plan gelene kadar düz zemin.
@@ -60,8 +71,31 @@ namespace TennisSmash.Game
 
             cv.FileKur(g.transform);
             cv.zeminId = zemin != null ? zemin.id : "hard"; cv.IzKur(g.transform, ic);
-            Cevre.Kur(g.transform);   // oyun alanı dışı süs (çit, tribün, hakem kulesi); Core bilmez
+            Cevre.Kur(g.transform, sahne);   // oyun alanı dışı süs (çit, tribün, hakem kulesi); Core bilmez
+            IsikKur(g.transform, sahne);
             return cv;
+        }
+
+        // Projektör ışığı (2026-12-20, yol haritası madde 17 "gece ışığı"). Gerçek nokta ya da spot ışık eklenmez (telefonda her biri
+        // ayrı geçiş ve gölge maliyeti): kortun üstüne dört yumuşak toplamalı ışık havuzu (köşe direklerinin düştüğü yerler, kortun
+        // ortasında birleşir) ve çevre zemine kenar karartması (ortası saydam). Sonuç: kort aydınlık, çevre karanlığa iner.
+        // Salon: tek geniş, soluk havuz ve hafif karartma (tavan ışıkları düz yayar). Havuzlar çizgilerin ve topun okunurluğunu
+        // bozmasın diye soluk tutulur (toplam katkı en çok ~%18); oyuncu ve top zeminden yukarıda olduğu için onları örtmez.
+        static void IsikKur(Transform parent, Sahne sahne)
+        {
+            if (sahne != Sahne.Gece && sahne != Sahne.Salon) return;
+            var root = new GameObject("projektor").transform; root.SetParent(parent, false);
+            var duz = Kit.FlatQuad(); bool gece = sahne == Sahne.Gece;
+            var kenar = Kit.MeshObj("kenar_karanlik", root, duz, Kit.Clear(new Color(0f, 0f, 0f, gece ? .78f : .55f), Kit.KenarTex(64, gece ? .38f : .5f)));
+            kenar.transform.localPosition = Kit.W(Court.MID, Court.L * .5f, .003f); kenar.transform.localScale = new Vector3(Court.CW + 2f * (YAN + 7f), 1f, Court.L + 2f * (ARKA + 7f));
+            var havuz = Kit.Additive(gece ? new Color(.16f, .16f, .14f, 1f) : new Color(.08f, .09f, .1f, 1f), Kit.RadialTex());
+            if (gece)
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = i % 2 == 0 ? Court.CW * .2f : Court.CW * .8f, y = i < 2 ? Court.L * .22f : Court.L * .78f;
+                    var h = Kit.MeshObj("isik_havuzu", root, duz, havuz); h.transform.localPosition = Kit.W(x, y, .0035f); h.transform.localScale = new Vector3(15f, 1f, 22f);
+                }
+            else { var h = Kit.MeshObj("isik_havuzu", root, duz, havuz); h.transform.localPosition = Kit.W(Court.MID, Court.L * .5f, .0035f); h.transform.localScale = new Vector3(22f, 1f, 40f); }
         }
 
         // File (2026-12-17, yasin: "file gerçekçi değil, bunu da gerçekçi doku ve fizikte olmalı"). Eskiden tek parça düz şerit
