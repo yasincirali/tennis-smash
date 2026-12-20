@@ -137,7 +137,7 @@ namespace TennisSmash.Core
             { "İlk adımlar tamam", "First steps complete" },
             { "Altın raket senin. Oyuncum'da giyebilirsin.", "The Gold racket is yours. You can equip it in Player." },
             { "Sıradaki adım: {0}", "Next step: {0}" },
-            { "İlk adımları bitirince senin, satılmaz", "Yours when you finish First steps, not for sale" },
+            { "İlk adımlar ödülü", "First steps prize" },
             { "Altın", "Gold" },
             { "Game Center", "Game Center" },
             { "Sıralama", "Leaderboards" },
