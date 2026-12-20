@@ -146,7 +146,7 @@ namespace TennisSmash.Game
             if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); Kayit.Kaydet(); }
             gorevYazildi = false;
             odulVerildi = false; uzunYazilan = 0;
-            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, turda altın puan, finalde avantaj (Kariyer.Bicim)
+            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
             antSet = 0;
             if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
