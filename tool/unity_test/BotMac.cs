@@ -671,7 +671,7 @@ public static class BotMac
             // skor kutusuna sığar (≤ 5 harf), her birinin kendi ipucu var. Denge: her rakip Yardımlı bota hem yenilir hem kazanır.
             // Geçmiş: galibiyet/yenilgi ve son skor yazılır, turnuva baştan başlayınca sıra döner, baş rakip kuralı, kayıt ve kEski kayıt.
             {
-                bool yapi = Kadro.N == 21;   // 2026-12-20: yedi turnuva × 3 var kTam = new System.Collections.Generic.HashSet<string>(); var soy = new System.Collections.Generic.HashSet<string>(); string kot = "";
+                bool yapi = Kadro.N == 21; var kTam = new System.Collections.Generic.HashSet<string>(); var soy = new System.Collections.Generic.HashSet<string>(); string kot = "";
                 Func<float, float, bool> Yakin = (v, b) => Math.Abs(v - b) <= Kadro.FARK_MAX * Math.Max(Math.Abs(b), .1f) + 1e-4f;
                 for (int i = 0; i < Kadro.N; i++)
                 {
@@ -729,7 +729,7 @@ public static class BotMac
                     && S3.Puan == Kariyer.T[0].puan + Kariyer.T[1].puan + Kariyer.AsamaPuan(3, 1) && S3.acik == 3;
                 Kontrol("Sıralama: tur ve kupa puan verir, tekrar kupa puan eklemez, elenmek silmez, zirve tüm kupalarla, liste, kayıt, eski kayıt",
                     sIlk && sKupa && sTekrar && sKalici && sZirve && sBot && sListe && sKay && sEski,
-                    "ilk " + sIlk + ", kupa " + sKupa + " (" + S.SiraNo + "/" + Kariyer.SiraKisi + "), tekrar " + sTekrar + ", kalıcı " + sKalici + ", zirve " + sZirve + " (" + SH.Puan + "/" + Kariyer.TamPuan + ", en iyi bot " + sEnBot + "), botlar " + sBot + ", sListe " + sListe + ", kayıt " + sKay + ", sEski " + sEski);
+                    "ilk " + sIlk + ", kupa " + sKupa + " (" + S.SiraNo + "/" + Kariyer.SiraKisi + "), tekrar " + sTekrar + ", kalıcı " + sKalici + ", zirve " + sZirve + " (" + SH.Puan + "/" + Kariyer.TamPuan + ", en iyi bot " + sEnBot + "), botlar " + sBot + ", liste " + sListe + ", kayıt " + sKay + ", eski " + sEski);
             }
             var P = new Ilerleme(); int s5 = -1, s10 = -1, hepsiTam = -1, kazanilan = 0; string iz = "";
             for (int m = 0; m < 60; m++)
