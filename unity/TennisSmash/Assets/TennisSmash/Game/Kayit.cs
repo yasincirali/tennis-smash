@@ -53,7 +53,7 @@ namespace TennisSmash.Game
             // Sevinç hareketleri (2026-12-17, yasin: "sayı olduktan sonra yine sevinç hareketi olsun ve bunu coinle alabilsin"):
             // sayı kazanınca oyuncum bunu yapar (SporcuView.Sevinc; sıra = hareket, SevincSira). Yumruk baştan; diğerleri Top'la,
             // fiyatlar forma ile raket arasında (300–800: bir iki maçlık kazanç), en gösterişlisi en pahalı. Kimlikler 24'ten
-            // başlar, eklenirken sona eklenir (kayıt kimlikle tutulur). Fırsatlara da girer (fiyatlı, seviyesiz).
+            // başlar, eklenirken sona eklenir (kayıt kimlikle tutulur). Günün vitrinine de girer (fiyatlı, seviyesiz).
             new Parca(Kategori.Sevinc, "Yumruk", "#D8B75E", 0, 0, true),
             new Parca(Kategori.Sevinc, "Selam", "#4D8F6A", 300, 0),
             new Parca(Kategori.Sevinc, "Raket selamı", "#2F6E8F", 400, 0),
@@ -115,29 +115,23 @@ namespace TennisSmash.Game
             if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(P[i].fiyat)) return false;
             sahip[i] = true; Kaydet(); return true;
         }
-        // Günün fırsatları (2026-12-12, Dükkan): satılan ve henüz sende olmayan parçalardan güne bağlı en çok üç tanesi, %25
-        // indirimle. Aynı gün hep aynı üçlü (gün tohumlu, kayıt gerekmez); alınan parça listeden düşer, yerine yenisi gelmez
-        // (gün içinde "yenile" baskısı yok). Seviyeyle açılan parça satılmaz, fırsata da girmez (Birdie kuralı).
-        public const int FIRSAT_N = 3; public const float FIRSAT_INDIRIM = .25f;
-        static readonly int[] firsatTmp = new int[32];
-        public static int Firsatlar(int gun, int[] cikti)
+        // Günün vitrini (2026-12-20; eskiden 2026-12-12 "Günün fırsatları"): satılan ve henüz sende olmayan parçalardan güne bağlı
+        // en çok üç tanesi, TAM fiyatla. Eskiden %25 indirimliydi ve "her gün yenilenir" yazıyordu: gün bitince giden indirim,
+        // yasin'in kuralına göre süreli teklif ("Süreli teklif ya da kaçırılınca giden ödül yok"); yol haritası "Kurallara
+        // uygunluk" bulgusu. Vitrin yalnız öne çıkarır: her parça Oyuncum'da da aynı fiyata satılır, gün bitince hiçbir şey
+        // kaçmaz. Aynı gün hep aynı üçlü (gün tohumlu, kayıt gerekmez); alınan parça düşer, yerine yenisi gelmez. Seviyeyle açılan
+        // parça satılmaz, vitrine de girmez (Birdie kuralı). Alım Kayit.SatinAl ile (ayrı fiyat yolu yok).
+        public const int VITRIN_N = 3;
+        static readonly int[] vitrinTmp = new int[32];
+        public static int Vitrin(int gun, int[] cikti)
         {
             int n = 0;
-            for (int i = 0; i < P.Length && n < firsatTmp.Length; i++) if (P[i].fiyat > 0 && P[i].seviye == 0 && !P[i].bastan) firsatTmp[n++] = i;
+            for (int i = 0; i < P.Length && n < vitrinTmp.Length; i++) if (P[i].fiyat > 0 && P[i].seviye == 0 && !P[i].bastan) vitrinTmp[n++] = i;
             // Gün tohumlu karıştırma (xorshift): her gün başka sıra, aynı gün aynı sıra.
             uint x = (uint)gun * 2654435761u + 1u;
-            for (int i = n - 1; i > 0; i--) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; int j = (int)(x % (uint)(i + 1)); int t = firsatTmp[i]; firsatTmp[i] = firsatTmp[j]; firsatTmp[j] = t; }
-            int m = 0; for (int i = 0; i < n && m < FIRSAT_N; i++) if (!sahip[firsatTmp[i]]) cikti[m++] = firsatTmp[i];
+            for (int i = n - 1; i > 0; i--) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; int j = (int)(x % (uint)(i + 1)); int t = vitrinTmp[i]; vitrinTmp[i] = vitrinTmp[j]; vitrinTmp[j] = t; }
+            int m = 0; for (int i = 0; i < n && m < VITRIN_N; i++) if (!sahip[vitrinTmp[i]]) cikti[m++] = vitrinTmp[i];
             return m;
-        }
-        public static int FirsatFiyat(int i) { return Mathf.Max(10, Mathf.RoundToInt(P[i].fiyat * (1f - FIRSAT_INDIRIM) / 10f) * 10); }
-        // Fırsat seçimi her gün yeniden hesaplanır; burada yalnız fiyatı doğrularız: parça bugünün listesinde değilse tam fiyat.
-        public static bool FirsatAl(int i, int gun)
-        {
-            var f = new int[FIRSAT_N]; int n = Firsatlar(gun, f); bool var_ = false; for (int k = 0; k < n; k++) if (f[k] == i) var_ = true;
-            int fiyat = var_ ? FirsatFiyat(i) : P[i].fiyat;
-            if (Acik(i) || P[i].fiyat <= 0 || P[i].seviye > 0 || !I.Harca(fiyat)) return false;
-            sahip[i] = true; Kaydet(); return true;
         }
         // Görev ödülü (Görev defterinde "Al"): Top bakiyeye, kayıt ertelenir (Kaydet). Dönen: verilen Top (0 = hazır değildi).
         public static int GorevAl(int i) { int t = G.Al(i, I); if (t > 0) Kaydet(); return t; }

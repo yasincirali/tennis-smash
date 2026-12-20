@@ -109,7 +109,7 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             // Dükkan ve Gelişim yolu (2026-12-12): hediye hazır, fırsat önizlemesi, hediye alındı, dar ekran, seviye yolu.
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.6f); yield return Cek("47_dukkan");
-            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
+            { var fr = new int[Kayit.VITRIN_N]; if (Kayit.Vitrin(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
             Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
             // Zorluk (2026-12-19): en dar ekranda üç seçenek ve en uzun açıklama (Pro). Seçim sonra Yardımlı'ya döner (turun maçları değişmesin).

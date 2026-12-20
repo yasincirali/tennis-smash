@@ -1,3 +1,10 @@
+Bu sürümde Dükkan'daki "Günün fırsatları" bölümü "Günün vitrini" oldu.
+
+Neye bakılır:
+- Vitrinde her gün üç parça öne çıkar, artık indirim yok: fiyat Oyuncum'daki fiyatla aynı, kırmızı yüzde etiketi ve üstü çizili fiyat kalktı. Bölüm başlığının altında "Öne çıkan parçalar. Hepsi Oyuncum'da da aynı fiyata." yazar.
+- Vitrindeki bir parçaya dokununca yine oyuncunun üstünde denenir, Satın al ile alınır ve giyilir.
+- Yazı sığmıyor ya da bir şey üst üste biniyorsa yaz.
+
 Bu sürümde Dünya turunda 12 adlı rakip var ve her biriyle karşılaşma geçmişin tutuluyor.
 
 Neye bakılır:
