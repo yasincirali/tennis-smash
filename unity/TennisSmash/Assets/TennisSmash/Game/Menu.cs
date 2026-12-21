@@ -310,6 +310,13 @@ namespace TennisSmash.Game
             belir = Kamera.HareketAzalt ? 1f : 0f;
             Kur(); root.Giydir(Kayit.giyili); root.MenuSahnesi(!Katman);   // 2026-12-14: menü ekranlarında arkada çim kulüp kortu
         }
+        // iCloud'dan kayıt gelince (2026-12-20, Kayit.Degisti): açık ekran yeni değerlerle yeniden kurulur, belirme ve kamera geçişi
+        // yeniden oynamaz. Maçın üstündeki paneller (Katman) yenilenmez; GameRoot o sırada zaten uygulamaz.
+        public void Yenile()
+        {
+            if (!Acik || Katman) return;
+            secili = -1; OnizleSifirla(); Kur(); root.Giydir(Kayit.giyili);
+        }
         // Maç ekranındaki alt karartma (2026-12-15, yasin: "oynama ekranında alttan gradient bir şekilde karanlık var"): Kapat
         // yalnız kökü (kok) gizliyordu; menü fonu (Fon: alt yarıda koyu yeşile yoğunlaşan geçiş) ve ana ekranın üst gölgesi
         // (UstGolge) kökün kardeşi olarak panelde kalıyor, menüden maça geçince maçın üstünde çiziliyordu. Ekran turu maçı

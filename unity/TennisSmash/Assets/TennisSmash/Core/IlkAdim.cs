@@ -108,6 +108,14 @@ namespace TennisSmash.Core
             return d;
         }
 
+        public void Sifirla() { alinan = 0; gordu = 0; }
+        // İki telefonun kaydı (iCloud, Core/Bulut.cs): alınan adım ve işaretler hiç geri gitmez; ödül iki kez alınmaz (çok olan kazanır).
+        public static string Birlestir(string a, string b)
+        {
+            var x = new IlkAdim(); var y = new IlkAdim(); bool vx = x.Yukle(a), vy = y.Yukle(b);
+            if (!vx && !vy) return ""; if (!vx) return b; if (!vy) return a;
+            x.alinan = Math.Max(x.alinan, y.alinan); x.gordu |= y.gordu; return x.Kaydet();
+        }
         // Kalıcılık: "1;alinan;gordu". Bilinmeyen sürüm ya da boş metin false (Kayit o zaman durumdan başlatır: eski oyuncu
         // yaptıklarının ödülünü sırayla toplar).
         public string Kaydet() { return "1;" + alinan + ";" + gordu; }

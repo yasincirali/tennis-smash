@@ -13,6 +13,9 @@ grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli|Yarı yardımlı|Pro|[
 # Sayı klibi (2026-12-19): kaydedilen maç kare kare aynı tekrar oynar, en iyi sayı ve klip sınırları (Core/SayiKlibi.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_tekrar.exe tool/unity_test/TekrarTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_tekrar.exe > /tmp/ts_tekrar.txt || { grep FAIL /tmp/ts_tekrar.txt; exit 1; }
 tail -1 /tmp/ts_tekrar.txt
+# iCloud kaydı (2026-12-20): paket biçimi, ilerleme asla geri gitmez, Top cüzdanı (Core/Bulut.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bulut.exe tool/unity_test/BulutTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_bulut.exe > /tmp/ts_bulut.txt || { grep FAIL /tmp/ts_bulut.txt; exit 1; }
+tail -1 /tmp/ts_bulut.txt
 # Kadraj (2026-12-13): skor ve Güç bantları, köşe taşması, dikey denge; 4 ekran oranı. Game/Kadraj.cs saf matematik.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kad.exe tool/unity_test/KadrajTest.cs unity/TennisSmash/Assets/TennisSmash/Game/Kadraj.cs && LANG=C.UTF-8 mono /tmp/ts_kad.exe > /tmp/ts_kad.txt || { grep FAIL /tmp/ts_kad.txt; exit 1; }
 tail -1 /tmp/ts_kad.txt

@@ -5,8 +5,16 @@ Neye bakılır:
 - Sekiz adım bitince Altın raket senin olur. Oyuncum'da raketler arasında görünür, satılmaz.
 - Maç sonunda ödül tablosunun altında sıradaki adım tek satır yazar, adımın ödülü hazırsa görev satırında sayılır. Ana ekrandaki Görevler düğmesinin sayısı da adımı sayar.
 - İlk galibiyetine kadar, en çok ilk üç Dünya turu maçında ve yalnız Yardımlı'da rakip biraz daha çok hata yapar ve biraz geç koşar. İlk galibiyetten sonra bu biter.
-- Daha önce oynadıysan yaptığın adımlar hemen hazır görünür, ödüllerini sırayla toplayabilirsin.
+- Daha önce oynadıysan yaptığın adımlar hemen hazır görünür, ödüllerini sırayla toplayabilirsin. İki telefonda oynarsan iCloud ile alınan adımlar ikisinde de görünür, ödül iki kez gelmez.
 - Yol sana kaç maçta bitti, bir adım çok kolay ya da zor mu, kart küçük telefonda sığıyor mu, ilk maç fazla mı kolay geldi, yaz.
+
+Bu sürümde ilerlemen iCloud'a da kaydediliyor (Apple hesabında iCloud yetkisi açıldıysa).
+
+Neye bakılır:
+- Kayıt telefonda durmaya devam eder; aynısı iCloud'a da yazılır. Aynı Apple hesabıyla ikinci bir cihazda oyunu açınca seviye, Top, yetenekler, parçalar, kupalar, görevler ve antrenman rekorların gelmeli. Gelmesi birkaç saniye ile birkaç dakika sürebilir; menüdeyken gelir, maç ortasında gelmez.
+- İki cihazda da oynarsan hiçbir şey geri gitmez: seviye ve kupalarda büyüğü kalır, alınan parçalar ikisinde de olur, iki cihazda kazanılan Top toplanır, harcanan Top geri gelmez.
+- Telefonda iCloud kapalıysa ya da bu build'de iCloud yetkisi yoksa oyun eskisi gibi yalnız telefona kaydeder.
+- Bir cihazdaki ilerleme öbürüne gelmiyorsa ya da bir şey kaybolduysa yaz.
 
 Bu sürümde Dünya turu yedi turnuvaya çıktı ve sıralama geldi.
 
