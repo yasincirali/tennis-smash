@@ -610,17 +610,22 @@ namespace TennisSmash.Core
                 else { int k = Yet(bh ? Yetenek.Backhand : Yetenek.Forehand); sapK /= Ilerleme.Carpan(k, Ilerleme.VURUS_SAPMA); hizK *= Ilerleme.Carpan(k, Ilerleme.VURUS_HIZ); }
             }
             float gelenHiz = b.Speed, dvz;
+            // Uzun rallide yorulma (2026-12-20, kural "finaller 3-4 dakikayı aşmasın"; bot ölçümünde uzun ucun bir nedeni 20+
+            // vuruşluk ralliler): rallide YORGUN_ESIK vuruştan sonra İKİ tarafın da sapması her vuruşta YORGUN_ADIM büyür (20
+            // vuruşta 2 kat). İki tarafa birden: yalnız rakip yorulunca bot kazanma oranı %66'dan %71'e çıkıyordu, ikisi yorulunca
+            // %65 (288 maç). Uzun ralli (UZUN_RALLI) yine olur, yalnız sonsuza uzamaz. Antrenmanda yok.
+            float yk = YorgunCarpan(Antrenman ? 0 : ralli);
             if (taraf == 0)
             {   // Tutarlı vuruş (aşağıda "TUTARLI VURUŞ"): zar yok; sapma yalnız koşullardan çıkar.
-                float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip], dx, dy;
+                float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip] * yk, dx, dy;
                 VurusSapma(a, tip, q, bh, zaman, gelenHiz, b.z, out dx, out dy, out dvz);
                 tx += dx * risk; ty += yon * dy * risk; dvz *= risk;
             }
             else
             {
-                float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA;
+                float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA * yk;
                 tx += Gauss() * sig; ty += Gauss() * sig * .5f;
-                dvz = Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA;
+                dvz = Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA * yk;
             }
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
             if (T.aci > 0) Court.AimAci(b.x, b.y, b.z, tx, ty, T.aci, T.top, 0, T.pay, out vx, out vy, out vz, out info);
@@ -680,6 +685,9 @@ namespace TennisSmash.Core
         }
 
         // Vuruştan sonra toparlanma: rakibin açılarının açıortayı (çapraz vurduysan ortaya tam dönmezsin).
+        // Uzun ralli yorgunluğu (2026-12-20, iki taraf, yukarıda Vur içinde): 10 vuruşa kadar 1, sonra vuruş başına +0,1.
+        public const int YORGUN_ESIK = 10; public const float YORGUN_ADIM = .1f;
+        public static float YorgunCarpan(int ralli) { return 1f + YORGUN_ADIM * Math.Max(0, ralli - YORGUN_ESIK); }
         public const float TOPARLAN_GECIKME = .18f;   // sn; gerçek teniste bitiriş + toparlanma adımı ~0,2-0,3 sn
         void Toparlan(int taraf, float tx)
         {

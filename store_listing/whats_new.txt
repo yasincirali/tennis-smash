@@ -1,3 +1,13 @@
+Bu sürümde kariyer finalleri kısaldı ve Dükkan'daki "Günün fırsatları" bölümü "Günün vitrini" oldu.
+
+Neye bakılır:
+- Kariyer finalinde de 40-40'ta altın puan oynanır: sıradaki sayıyı alan oyunu alır, avantaj yok. Turlar eskisi gibi.
+- Çok uzun rallilerde iki oyuncu da yorulur: 10 vuruştan sonra iki tarafın da hata payı yavaş yavaş artar. Uzun ralli ödülü ve kamera yakınlaşması aynen duruyor.
+- Finaller ve turlar çoğunlukla 3-4 dakikada bitmeli. Çok uzun süren ya da rallilerin erken bittiğini hissettiğin bir maç olursa yaz.
+- Vitrinde her gün üç parça öne çıkar, artık indirim yok: fiyat Oyuncum'daki fiyatla aynı, kırmızı yüzde etiketi ve üstü çizili fiyat kalktı. Bölüm başlığının altında "Öne çıkan parçalar. Hepsi Oyuncum'da da aynı fiyata." yazar.
+- Vitrindeki bir parçaya dokununca yine oyuncunun üstünde denenir, Satın al ile alınır ve giyilir.
+- Yazı sığmıyor ya da bir şey üst üste biniyorsa yaz.
+
 Bu sürümde yeni oyuncular için İlk adımlar yolu var.
 
 Neye bakılır:

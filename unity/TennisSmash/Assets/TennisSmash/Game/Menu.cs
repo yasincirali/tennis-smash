@@ -52,10 +52,10 @@ namespace TennisSmash.Game
             KREM = Kit.Hex("#F4EEDF"), SOLUK = Kit.Hex("#B9C4BD"), CUBUK = Kit.Hex("#24573F"), SEKME = Kit.Hex("#0A2A1E"),
             MOR = Kit.Hex("#4F1C7E"), ALTIN_KOYU = Kit.Hex("#9A7A2E"), GRI_YESIL = Kit.Hex("#4D5E55");
         // 2026-12-16 (GPT tasarımı, renkler görselden örneklendi): limon birincil, krem ikincil, koyu panel, parlak altın seçim,
-        // kurdele kırmızısı ve indirim kırmızısı, pasif gri. Karşıtlık: LIMON_YAZI/LIMON 9:1, ORMAN/KREM_D 9,4:1, ORMAN/ALTIN_P
+        // kurdele kırmızısı, pasif gri. Karşıtlık: LIMON_YAZI/LIMON 9:1, ORMAN/KREM_D 9,4:1, ORMAN/ALTIN_P
         // 7,5:1, PASIF_YAZI/PASIF 6,6:1, KREM/KIRMIZI 6,8:1, KREM/MOR 11:1.
         static readonly Color LIMON = Kit.Hex("#B8E62A"), LIMON_YAZI = Kit.Hex("#10331F"), KREM_D = Kit.Hex("#ECE6CF"), PANEL = Kit.Hex("#0B3523"),
-            SEKME_ZEMIN = Kit.Hex("#08301F"), ALTIN_P = Kit.Hex("#EBCB5C"), KIRMIZI = Kit.Hex("#A3262A"), INDIRIM = Kit.Hex("#C62A32"),
+            SEKME_ZEMIN = Kit.Hex("#08301F"), ALTIN_P = Kit.Hex("#EBCB5C"), KIRMIZI = Kit.Hex("#A3262A"),
             PASIF = Kit.Hex("#BFC6C1"), PASIF_YAZI = Kit.Hex("#34433A"), BRONZ = Kit.Hex("#C98A4B"), GUMUS = Kit.Hex("#C9CED3");
         static readonly Color CERCEVE = new Color(.92f, .80f, .36f, .42f);   // kart çerçevesi: soluk altın
         static readonly string[] YET_SIMGE = { "simge_servis", "simge_forehand", "simge_backhand", "simge_ayakkabi", "simge_file" };
@@ -249,7 +249,7 @@ namespace TennisSmash.Game
             l.style.textShadow = new TextShadow { offset = new Vector2(0f, Pt(2.5f)), blurRadius = Pt(2f), color = new Color(0f, 0f, 0f, .55f) };
             return l;
         }
-        // Bölüm başlığı: altın simge + kalın krem başlık (Dükkan, Dünya turu, Ayarlar, Günün fırsatları).
+        // Bölüm başlığı: altın simge + kalın krem başlık (Dükkan, Dünya turu, Ayarlar, Günün vitrini).
         static VisualElement BolumBaslik(string simge, string s, float pt = Y_BASLIK2)
         {
             var b = Kutu(true); var sm = Simge(simge, pt * 1.1f, ALTIN_P); sm.style.marginRight = Pt(10); b.Add(sm);
@@ -522,7 +522,7 @@ namespace TennisSmash.Game
             // Kök güvenli alan dolgusu taşır; çubuk zemini ekran kenarına kadar uzansın (çentikli telefonda alt boşluk da koyu).
             dis.style.marginLeft = -Hud.Guvenli.xMin; dis.style.marginRight = -(Screen.width - Hud.Guvenli.xMax);
             var cb = Kutu(true); cb.style.paddingLeft = cb.style.paddingRight = Mathf.Max(Pt(4), Hud.Guvenli.xMin); dis.Add(cb);
-            // 2026-12-12: dördüncü sekme Dükkan (günlük hediye + günün fırsatları). Hediye hazırsa simgenin yanında altın nokta;
+            // 2026-12-12: dördüncü sekme Dükkan (günlük hediye + günün vitrini). Hediye hazırsa simgenin yanında altın nokta;
             // aynı bilgi Dükkan'da yazıyla durur (yalnız renkle anlam yok).
             string[] ad = { "Oyna", "Oyuncum", "Dükkan", "Ayarlar" }, sm = { "simge_oyna", "simge_oyuncum", "simge_dukkan", "simge_ayarlar" }; Ekran[] ek = { Ekran.Ana, Ekran.Oyuncum, Ekran.Dukkan, Ekran.Ayarlar };
             bool hediye = Kayit.I.HediyeHazir(Kayit.Gun());
@@ -826,7 +826,7 @@ namespace TennisSmash.Game
             if (TikSes != null && secili != i) TikSes();
             secili = i; OnizleSifirla(); onizle[(int)p.kat] = i; root.Giydir(onizle);
             if (!kartlar.ContainsKey(i) || eylemEl == null || eylemEl.parent == null) { Kur(); return; }
-            System.Action<VisualElement, int> stil = Durum == Ekran.Dukkan ? FirsatStil : (System.Action<VisualElement, int>)KartStil;
+            System.Action<VisualElement, int> stil = Durum == Ekran.Dukkan ? VitrinStil : (System.Action<VisualElement, int>)KartStil;
             if (eski >= 0 && kartlar.TryGetValue(eski, out var ke)) stil(ke, eski);
             stil(kartlar[i], i);
             if (Durum == Ekran.Oyuncum)
@@ -837,7 +837,7 @@ namespace TennisSmash.Game
             else if (Durum == Ekran.Dukkan)
             {
                 if (dukkanAlt != null) dukkanAlt.text = Dil.T(DukkanAlt());
-                var ust = eylemEl.parent; int sira = ust.IndexOf(eylemEl); ust.RemoveAt(sira); eylemEl = FirsatCubugu(i, Kayit.Gun()); ust.Insert(sira, eylemEl);
+                var ust = eylemEl.parent; int sira = ust.IndexOf(eylemEl); ust.RemoveAt(sira); eylemEl = VitrinCubugu(i); ust.Insert(sira, eylemEl);
             }
         }
 
@@ -913,10 +913,10 @@ namespace TennisSmash.Game
         }
 
         // ---------- dükkan (2026-12-12, yasin: "menü, level gelişimi, coin kazanımı, market, customize ekranlarını geliştir") ----------
-        // Birdie'deki Dükkan'ın Top'la çalışan kısmı: günlük hediye, günün fırsatları ve Top'un nereden geldiği. Gerçek parayla
-        // Top paketi YOK: mağaza ürünleri (IAP) açılmadan satılmayan bir şey gösterilmez. Fırsat kartına dokununca parça oyuncunun
+        // Birdie'deki Dükkan'ın Top'la çalışan kısmı: günlük hediye, günün vitrini ve Top'un nereden geldiği. Gerçek parayla
+        // Top paketi YOK: mağaza ürünleri (IAP) açılmadan satılmayan bir şey gösterilmez. Vitrin kartına dokununca parça oyuncunun
         // üstünde önizlenir; tek eylem alttaki çubukta (Satın al / neden alınamadığı).
-        readonly int[] firsat = new int[Kayit.FIRSAT_N];
+        readonly int[] vitrin = new int[Kayit.VITRIN_N];
         void DukkanKur()
         {
             var I = Kayit.I; int gun = Kayit.Gun();
@@ -959,15 +959,16 @@ namespace TennisSmash.Game
             else hd = SagSimge(Pasif("Alındı", D_ORTA, null, Y_GOVDE), "simge_onay", PASIF_YAZI, 18);
             hd.style.marginTop = Pt(8); hd.style.flexShrink = 0; hk.Add(hd); sv.Add(hk);
 
-            // Günün fırsatları
-            int n = Kayit.Firsatlar(gun, firsat);
-            var fb = BolumBaslik("simge_dukkan", "Günün fırsatları", Y_BASLIK3); fb.style.marginTop = Pt(16); sv.Add(fb);
-            var fa = Yazi(Dil.F("%{0} indirim, her gün yenilenir", Mathf.RoundToInt(Kayit.FIRSAT_INDIRIM * 100)), Y_DIP, SOLUK); fa.style.marginTop = Pt(2); sv.Add(fa);
+            // Günün vitrini (2026-12-20): indirim ve "yenilenir" dili yok (süreli teklif kuralı); alt yazı parçanın Oyuncum'da da
+            // aynı fiyata olduğunu söyler, gün bitince bir şey kaçmaz.
+            int n = Kayit.Vitrin(gun, vitrin);
+            var fb = BolumBaslik("simge_dukkan", "Günün vitrini", Y_BASLIK3); fb.style.marginTop = Pt(16); sv.Add(fb);
+            var fa = Yazi("Öne çıkan parçalar. Hepsi Oyuncum'da da aynı fiyata.", Y_DIP, SOLUK); fa.style.marginTop = Pt(2); fa.style.whiteSpace = WhiteSpace.Normal; sv.Add(fa);
             if (n == 0) { var tm = Yazi("Satılan tüm parçalar sende. Seviye atladıkça yenileri açılır.", Y_YARDIM, SOLUK); tm.style.marginTop = Pt(6); tm.style.whiteSpace = WhiteSpace.Normal; sv.Add(tm); }
             else
             {
                 var iz = Kutu(true); iz.style.marginTop = Pt(6); iz.style.marginLeft = iz.style.marginRight = Pt(-4); iz.style.alignItems = Align.FlexStart;
-                for (int k = 0; k < n; k++) iz.Add(FirsatKart(firsat[k]));
+                for (int k = 0; k < n; k++) iz.Add(VitrinKart(vitrin[k]));
                 sv.Add(iz);
             }
 
@@ -992,7 +993,7 @@ namespace TennisSmash.Game
             sv.Add(ys); sv.Add(liste);
             var son = Kutu(); son.style.height = Pt(8); sv.Add(son);
             gv.Add(sv);
-            if (secili >= 0) { eylemEl = FirsatCubugu(secili, gun); gv.Add(eylemEl); }
+            if (secili >= 0) { eylemEl = VitrinCubugu(secili); gv.Add(eylemEl); }
             else { eylemEl = Kutu(); gv.Add(eylemEl); }   // boş yer tutucu: ilk dokunuşta çubuk buraya girer
             kok.Add(gv);
         }
@@ -1012,35 +1013,30 @@ namespace TennisSmash.Game
             var a = Yazi(ad, Y_YARDIM, KREM); a.style.flexShrink = 1; a.style.marginRight = Pt(8); s.Add(a);
             var r = Kutu(true); r.style.flexShrink = 0; r.Add(TopSimge(14)); r.Add(Yazi(deger, Y_YARDIM, ALTIN_P, true)); s.Add(r); sv.Add(s);
         }
-        // Fırsat kartı (2026-12-16): sağ üstte kırmızı indirim etiketi, resim, ad ve tür, eski fiyat üstü çizili, yeni fiyat top ile.
-        VisualElement FirsatKart(int i)
+        // Vitrin kartı (2026-12-16, 2026-12-20 indirimsiz): resim, ad ve tür, fiyat top ile. Eskiden sağ üstte kırmızı yüzde
+        // etiketi ve üstü çizili eski fiyat vardı (süreli indirim; kaldırıldı).
+        VisualElement VitrinKart(int i)
         {
             var p = Kayit.P[i];
             var dis = Kutu(); dis.style.width = Length.Percent(33.333f); Dolgu(dis, 0, 4);
             var k = new VisualElement(); k.pickingMode = PickingMode.Position; Kose(k, 14); Dolgu(k, 6, 6);
-            FirsatStil(k, i); kartlar[i] = k;
+            VitrinStil(k, i); kartlar[i] = k;
             var gr = Doku("esya_" + i); var or = Kutu(); or.style.height = Pt(gr != null ? 74 : 40); Kose(or, 10); or.style.overflow = Overflow.Hidden;
             if (gr != null) { or.style.backgroundImage = new StyleBackground(gr); or.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else or.style.backgroundColor = Kit.Hex(p.renk);
             if (gr == null && Sev(i)) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
             k.Add(or);
-            var iet = Yazi(Dil.F("%{0}", Mathf.RoundToInt(Kayit.FIRSAT_INDIRIM * 100)), Y_DIP, KREM, true); iet.style.position = Position.Absolute; iet.style.right = Pt(2); iet.style.top = Pt(2); iet.style.backgroundColor = INDIRIM; Kose(iet, 7); Dolgu(iet, 2, 6); k.Add(iet);
             var ad = Yazi(p.ad, Y_YARDIM, KREM, true); ad.style.marginTop = Pt(5); k.Add(ad);
             k.Add(Yazi(Kayit.KAT_AD[(int)p.kat], Y_DIP, SOLUK));
-            // Eski fiyat: soluk yazı ve üstünden geçen çizgi (UI Toolkit'te üstü çizili yazı stili yok; ince kutu çizilir).
-            var es = Kutu(true); es.style.alignSelf = Align.FlexStart; es.style.marginTop = Pt(2);
-            es.Add(Yazi(Bin(p.fiyat), Y_DIP, SOLUK));
-            var cz = Kutu(); cz.style.position = Position.Absolute; cz.style.left = Pt(-2); cz.style.right = Pt(-2); cz.style.top = Length.Percent(52); cz.style.height = Pt(1.5f); cz.style.backgroundColor = SOLUK; es.Add(cz);
-            k.Add(es);
-            var fr = Kutu(true); fr.style.marginTop = Pt(1);
-            fr.Add(TopSimge(16)); fr.Add(Yazi(Bin(Kayit.FirsatFiyat(i)), Y_GOVDE, KREM, true));
+            var fr = Kutu(true); fr.style.marginTop = Pt(3);
+            fr.Add(TopSimge(16)); fr.Add(Yazi(Bin(p.fiyat), Y_GOVDE, KREM, true));
             k.Add(fr);
             k.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); KartSec(i); });
             dis.Add(k); return dis;
         }
-        void FirsatStil(VisualElement k, int i) { bool bak = secili == i; k.style.backgroundColor = bak ? KART_SEC : KART; Cerceve(k, bak ? 2.5f : 1.5f, bak ? KREM : CERCEVE); }
-        VisualElement FirsatCubugu(int i, int gun)
+        void VitrinStil(VisualElement k, int i) { bool bak = secili == i; k.style.backgroundColor = bak ? KART_SEC : KART; Cerceve(k, bak ? 2.5f : 1.5f, bak ? KREM : CERCEVE); }
+        VisualElement VitrinCubugu(int i)
         {
-            var p = Kayit.P[i]; var I = Kayit.I; int fiyat = Kayit.FirsatFiyat(i);
+            var p = Kayit.P[i]; var I = Kayit.I; int fiyat = p.fiyat;
             var cb = Kutu(true); cb.style.paddingTop = Pt(8); cb.style.paddingBottom = Pt(10); cb.style.borderTopWidth = Pt(1); cb.style.borderTopColor = new Color(1, 1, 1, .08f);
             var bil = Kutu(); bil.style.flexGrow = 1; bil.style.flexShrink = 1; bil.style.flexBasis = 0; bil.style.marginRight = Pt(10);
             bil.Add(Yazi(ParcaAd(i), Y_GOVDE, KREM, true));
@@ -1050,7 +1046,7 @@ namespace TennisSmash.Game
             else
             {
                 alt = Dil.F(Sev(i) ? "Alınca seçilir, {0} topun kalır" : "Alınca giyersin, {0} topun kalır", Bin(I.top - fiyat));
-                dg = Birincil(Dil.F("{0} · Satın al", Bin(fiyat)), D_ORTA, "top", () => { if (Kayit.FirsatAl(i, gun)) { Kayit.Giy(i); secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.His_Satin(); Kur(); } });
+                dg = Birincil(Dil.F("{0} · Satın al", Bin(fiyat)), D_ORTA, "top", () => { if (Kayit.SatinAl(i)) { Kayit.Giy(i); secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); root.His_Satin(); Kur(); } });
             }
             bil.Add(Yazi(alt, Y_YARDIM, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; cb.Add(dg);
             return cb;
