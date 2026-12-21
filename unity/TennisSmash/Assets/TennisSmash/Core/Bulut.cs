@@ -81,11 +81,11 @@ namespace TennisSmash.Core
     {
         public const string SURUM = "1";
         public long zaman;
-        public string ilerleme = "", dolap = "", kariyer = "", gorev = "", cuzdan = "", antrenman = "";
+        public string ilerleme = "", dolap = "", kariyer = "", gorev = "", cuzdan = "", antrenman = "", ilk = "";   // ilk: ilk adımlar (2026-12-20, Core/IlkAdim.cs; eski sürüm "l" satırını yok sayar)
 
         public string Yaz()
         {
-            return "v=" + SURUM + "\nz=" + zaman + "\ni=" + ilerleme + "\nd=" + dolap + "\nk=" + kariyer + "\ng=" + gorev + "\nc=" + cuzdan + "\na=" + antrenman;
+            return "v=" + SURUM + "\nz=" + zaman + "\ni=" + ilerleme + "\nd=" + dolap + "\nk=" + kariyer + "\ng=" + gorev + "\nc=" + cuzdan + "\na=" + antrenman + "\nl=" + ilk;
         }
         // Boş, bozuk ya da bilinmeyen sürüm: null (bulutta kayıt yok sayılır; yerel kayıt aynen kalır).
         public static BulutPaket Oku(string s)
@@ -106,6 +106,7 @@ namespace TennisSmash.Core
                     case "g": p.gorev = v; break;
                     case "c": p.cuzdan = v; break;
                     case "a": p.antrenman = v; break;
+                    case "l": p.ilk = v; break;
                 }
             }
             return surum ? p : null;
@@ -113,7 +114,7 @@ namespace TennisSmash.Core
         // Yazma zamanı dışında aynı mı (zaman tek başına değiştiyse yeniden yazmaya gerek yok).
         public bool Ayni(BulutPaket o)
         {
-            return o != null && ilerleme == o.ilerleme && dolap == o.dolap && kariyer == o.kariyer && gorev == o.gorev && cuzdan == o.cuzdan && antrenman == o.antrenman;
+            return o != null && ilerleme == o.ilerleme && dolap == o.dolap && kariyer == o.kariyer && gorev == o.gorev && cuzdan == o.cuzdan && antrenman == o.antrenman && ilk == o.ilk;
         }
     }
 
@@ -136,6 +137,7 @@ namespace TennisSmash.Core
             r.gorev = GorevBirlestir(on.gorev, arka.gorev);
             r.dolap = DolapBirlestir(on.dolap, arka.dolap);
             r.antrenman = AntrenmanBirlestir(a.antrenman, b.antrenman);
+            r.ilk = IlkAdim.Birlestir(a.ilk, b.ilk);
             return r;
         }
 

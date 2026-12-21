@@ -1,3 +1,13 @@
+Bu sürümde yeni oyuncular için İlk adımlar yolu var.
+
+Neye bakılır:
+- Görev defterinin en üstünde İlk adımlar kartı var: sekiz küçük hedef sırayla gelir (ilk maçını kazan, bir ace at, bir yeteneğini geliştir, uzun bir ralli kazan, bir görev ödülü topla, yeni bir parça giy, Kulüp turnuvasını kazan, Şehir açıkta iki maç kazan). Kartta sıradaki hedef, nasıl yapılacağı ve ödülü yazar. Süresi yok; hedefe ulaşınca ödül sen Topla'ya basana kadar bekler.
+- Sekiz adım bitince Altın raket senin olur. Oyuncum'da raketler arasında görünür, satılmaz.
+- Maç sonunda ödül tablosunun altında sıradaki adım tek satır yazar, adımın ödülü hazırsa görev satırında sayılır. Ana ekrandaki Görevler düğmesinin sayısı da adımı sayar.
+- İlk galibiyetine kadar, en çok ilk üç Dünya turu maçında ve yalnız Yardımlı'da rakip biraz daha çok hata yapar ve biraz geç koşar. İlk galibiyetten sonra bu biter.
+- Daha önce oynadıysan yaptığın adımlar hemen hazır görünür, ödüllerini sırayla toplayabilirsin. İki telefonda oynarsan iCloud ile alınan adımlar ikisinde de görünür, ödül iki kez gelmez.
+- Yol sana kaç maçta bitti, bir adım çok kolay ya da zor mu, kart küçük telefonda sığıyor mu, ilk maç fazla mı kolay geldi, yaz.
+
 Bu sürümde maç sonunda maçın istatistiği var.
 
 Neye bakılır:

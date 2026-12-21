@@ -124,6 +124,16 @@ public static class BulutTest
         var g1 = new BulutPaket { gorev = "" }; var g2 = new BulutPaket { gorev = "" };
         Kontrol("Görev iki tarafta da yoksa boş", Bulut.Birlestir(g1, g2).gorev == "", "");
 
+        // İlk adımlar (2026-12-20, Core/IlkAdim.cs): iki telefonda alınan adım geri gitmez, işaretler birleşir, ödül iki kez alınmaz;
+        // paketin "l" satırı yaz/oku ile gelir, eski paket (satırsız) okunur.
+        {
+            string ilIa = "1;3;15", ilIb = "1;5;96"; var ilPa = new BulutPaket { zaman = 5, ilk = ilIa }; var ilPb = new BulutPaket { zaman = 9, ilk = ilIb };
+            var ilRr = Bulut.Birlestir(ilPa, ilPb); var ilRr2 = Bulut.Birlestir(ilPb, ilPa); var ilPo = BulutPaket.Oku(ilPa.Yaz());
+            var ilEski = BulutPaket.Oku("v=1\nz=3\ni=\nd=\nk=\ng=\nc=\na=");
+            Kontrol("İlk adımlar: alınan geri gitmez, işaretler birleşir, sıradan bağımsız", ilRr.ilk == "1;5;111" && ilRr2.ilk == ilRr.ilk && IlkAdim.Birlestir("", ilIa) == ilIa && IlkAdim.Birlestir(ilIa, "bozuk") == ilIa,
+                ilRr.ilk + " / " + ilRr2.ilk);
+            Kontrol("İlk adımlar: paket satırı gidip gelir, eski paket okunur", ilPo != null && ilPo.ilk == ilIa && ilPo.Ayni(ilPa) && ilEski != null && ilEski.ilk == "", ilPo == null ? "okunmadı" : ilPo.ilk);
+        }
         Console.WriteLine(hata == 0 ? "BULUT OK (" + adet + " kontrol)" : "BULUT FAIL " + hata + "/" + adet);
         return hata == 0 ? 0 : 1;
     }
