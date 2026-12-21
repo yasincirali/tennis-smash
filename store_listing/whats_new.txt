@@ -8,6 +8,17 @@ Neye bakılır:
 - Vitrindeki bir parçaya dokununca yine oyuncunun üstünde denenir, Satın al ile alınır ve giyilir.
 - Yazı sığmıyor ya da bir şey üst üste biniyorsa yaz.
 
+Bu sürümde Dünya turu yedi turnuvaya çıktı ve sıralama geldi.
+
+Neye bakılır:
+- Üç yeni turnuva var: İstanbul kupası (toprak, Şehir açıktan sonra), Gece kupası (sert, ışıklar altında, Çim kupasından sonra) ve Salon şampiyonası (kapalı salonda sert kort, Dünya finalinden önce). Her birinde üç yeni adlı rakip var.
+- Yeni kortlar farklı görünür: İstanbul'da öğle güneşi, kırmızı branda ve kırmızı-beyaz tribün; Gece kupasında karanlık çevre, kortun üstünde projektör ışığı ve yanan ışık direkleri; Salonda siyaha yakın çevre, petrol mavisi kort ve tepeden düz ışık. Top, çizgiler ve oyuncular iki kamera açısında rahat görünüyor mu, bak.
+- Dünya turu ekranında kupa rafı iki sıra oldu. Turnuva kartlarının altında Sıralama var: sıran, puanın ve çevrendeki rakipler. Her turnuvada ulaştığın en iyi tur puan verir. Aynı kupayı tekrar almak puan eklemez, elenmek puanı silmez. Zirveye Dünya finalinin kupasıyla çıkılır.
+- Maç sonunda sıralama puanın arttıysa kurdelenin altında tek satır yazar.
+- Önceki ilerlemen korunur: kupaların ve açık turnuvan yerinde kalır. Dünya finaline kadar açtıysan yeni turnuvalar da açık gelir.
+- Kupa alınca yazı artık "Kupa senin: Çim kupası" biçiminde. Önce "Çim kupası kupası" diye tekrar ediyordu.
+- Yeni rakipler çok kolay ya da çok zor geliyorsa, bir yazı sığmıyorsa ya da gece kortu fazla karanlıksa yaz.
+
 Bu sürümde Dünya turunda 12 adlı rakip var ve her biriyle karşılaşma geçmişin tutuluyor.
 
 Neye bakılır:
