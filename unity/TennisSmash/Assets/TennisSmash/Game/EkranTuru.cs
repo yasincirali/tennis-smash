@@ -136,6 +136,29 @@ namespace TennisSmash.Game
             Hud.PtZorla = 1f; Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40h_ana_se_bas_rakip");
             root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49f_rakipler_se");
             Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            // 2026-12-20 (yol haritası madde 6): yedi turnuvalı Dünya turu ve Sıralama. Kayıt sürüm 2: ilk dört turnuva kazanılmış (Çim Pro),
+            // Gece kupası yarı finalde. Kupa rafı iki sıra; Sıralama bölümü kaydırılmış kare; 390, SE ve 320 pt. Maç sonu sıralama satırı
+            // (Gece kupası şampiyonluğu, 10. sıradan 7.'ye) 390 ve SE'de. Her karede menü taşma/kesişme ölçümü rapora.
+            {
+                const string DERIN_TUR = "2;4;1;4;4;1,1,1,1,0,0,0;p=0,0,0,1,0,0,0;r=0;e=3,3,3,3,1,0,0";
+                int[] dW = { 390, 375, 320 }, dH = { 845, 667, 568 }; string[] dAd = { "", "_se", "_320" };
+                for (int b = 0; b < 3; b++)
+                {
+                    Kayit.K.Yukle(DERIN_TUR); Screen.SetResolution(dW[b], dH[b], false); yield return Bekle(1f);
+                    root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49i_kariyer_yedi" + dAd[b]); rap.AppendLine("menu_cakisma 49i_kariyer_yedi" + dAd[b] + " " + root.Men.TurCakisma());
+                    root.Men.TurSiralamayaKaydir(); yield return Bekle(.5f); yield return Cek("49j_siralama" + dAd[b]); rap.AppendLine("menu_cakisma 49j_siralama" + dAd[b] + " " + root.Men.TurCakisma());
+                    if (b < 2)
+                    {
+                        root.Men.odulTurnuva = "Gece kupası"; root.Men.odulTur = "Final";
+                        root.Men.kariyer = new Kariyer.Sonuc { kupaAldi = true, sonrakiAcildi = true, ekTop = Kariyer.TurTop(4) + Kariyer.T[4].kupaTop, puanArti = 400, siraOnce = 10, siraSonra = 7 };
+                        var od = Kayit.I.Hesapla(true, 28, 1, 9, 7, 20261220); Kayit.I.Uygula(ref od, 20261220); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.5f);
+                        yield return Cek("44e_mac_sonu_siralama" + dAd[b]); rap.AppendLine("menu_cakisma 44e_mac_sonu_siralama" + dAd[b] + " " + root.Men.TurCakisma());
+                        root.Men.kariyer = new Kariyer.Sonuc(); root.Men.odulTurnuva = ""; root.Men.odulTur = "";
+                    }
+                }
+                rap.AppendLine("siralama puan " + Kayit.K.Puan + " sira " + Kayit.K.SiraNo + "/" + Kariyer.SiraKisi + " (DERIN_TUR: 1000+100 → 10. olmalı)");
+                Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            }
             // Turun geri kalanı eskisi gibi kulüp turnuvasının ilk rakibiyle (Ilgaz, Duvar tipi) sürer. Pro kupası satırı (#54) 49_kariyer karesinde.
             Kayit.K.Yukle("1;0;0;0;0;0,0,0,0"); root.KariyerSec(0); yield return Bekle(.6f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
@@ -318,6 +341,32 @@ namespace TennisSmash.Game
                     Screen.SetResolution(390, 845, false); yield return Bekle(1.2f);
                     Kamera.AciAyarla(a0); yield return Bekle(.6f);
                 }
+            }
+            // Yeni turnuva kortları (2026-12-20, yol haritası madde 17 "Yeni kort görselleri ve gece ışığı"; kural: görseli iki kamerada,
+            // farklı ekran boylarında ölç). İstanbul, Gece ve Salon: Geniş ve Yayın × 390x845, SE 375x667, Pro Max 430x932, ralli ortası
+            // (rakip vurdu, top bana geliyor). Her karede top/oyuncu ekran dışı kare sayısı ve HUD çakışması rapora. Maç biterse aynı
+            // turnuvada yeni maç. Sonra eski akışa dönmek için toprak kortta yeni maç (aşağıdaki taraf değişimi bölümü öyle başlıyordu).
+            {
+                int a0t = Kamera.Aci; string[] ek = { "genis", "yayin" }; int[] W = { 390, 375, 430 }, H = { 845, 667, 932 }; string[] bAd = { "", "_se", "_promax" };
+                var hudT = FindFirstObjectByType<Hud>();
+                for (int t = 0; t < Kariyer.T.Length; t++)
+                {
+                    if (Kariyer.T[t].sahne == Sahne.Zemin) continue;
+                    string tAd = Kariyer.T[t].sahne.ToString().ToLowerInvariant(); int tt = t;
+                    root.TurnuvaSahne(t); yield return Bekle(.6f);
+                    for (int i = 0; i < Kadraj.ACILAR.Length && i < ek.Length; i++)
+                        for (int b = 0; b < 3; b++)
+                        {
+                            Kamera.AciAyarla(i); Screen.SetResolution(W[b], H[b], false); yield return Bekle(1.2f);
+                            if (root.Mac.faz == Faz.Bitti) { root.TurnuvaSahne(tt); yield return Bekle(.6f); }
+                            int r0 = ralliKare, dk0 = disKare;
+                            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                            string ad = "18_turnuva_" + tAd + "_" + ek[i] + bAd[b];
+                            yield return KamCek(ad);
+                            rap.AppendLine("turnuva_kare " + ad + " ralli_kare " + (ralliKare - r0) + " disarida " + (disKare - dk0) + (hudT != null ? " hud " + hudT.CakismaRaporu() : ""));
+                        }
+                }
+                Screen.SetResolution(390, 845, false); Kamera.AciAyarla(a0t); root.ZeminSec(0); yield return Bekle(.8f);
             }
             // Taraf değişimi kartı (2026-12-17, yasin: "tek oyunlardan sonra taraf değiştirmede kısa bir ara: skor özeti ve koç
             // ipucu"; "farklı kameralarda ekran ölçümüyle doğrula"): her kamera açısında (Geniş, Yayın) maç sürerken sıradaki değişim
