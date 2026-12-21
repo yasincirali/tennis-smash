@@ -406,6 +406,7 @@ namespace TennisSmash.Game
                 Kamera.AciAyarla(a0k); Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
             }
             yield return KlipTur();
+            yield return IstatTur();   // 2026-12-20 maç sonu istatistiği
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
             rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " (top " + disTop + ", ben " + disBen + ", rakip " + disRak + ") takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
@@ -520,6 +521,43 @@ namespace TennisSmash.Game
                 var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261219); root.HudG.Goster(false); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.6f);   // gerçek akıştaki gibi HUD gizli
                 yield return Cek("44e_mac_sonu_klip" + bAd[b]); root.Men.Kapat(); root.HudG.Goster(true);
             }
+            Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+        }
+
+        // Maç sonu istatistiği (2026-12-20, Game/Menu.Istatistik.cs; yasin kuralı: görseli Geniş ve Yayın kamerasında ve farklı ekran
+        // boylarında ölç). Önce az önce oynanan maçın gerçek sayıları (390, Yayın), sonra dolu bir maç örneği: iki açı × 390, SE, 320,
+        // Pro Max; her boyda maç sonu paneli (istatistik satırı), istatistik paneli ve panelin en altı. Her karede kesişen kardeş ve
+        // taşan yazı sayısı (TurCakisma) ve satırın kaydırmadan görünüp görünmediği (TurOdulOlcum) rapor.txt'ye.
+        IEnumerator IstatTur()
+        {
+            int a0 = Kamera.Aci; var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261220);
+            Screen.SetResolution(390, 845, false); Kamera.AciAyarla(1); yield return Bekle(1f);
+            root.HudG.Goster(false); root.Men.istat = MacIstat.Al(root.Mac); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.5f);
+            root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return KamCek("56_istat_gercek_yayin");
+            rap.AppendLine("istat_gercek ilk servis %" + root.Men.istat.IlkYuzde(0) + " vuruş " + root.Men.istat.VurusToplam + " hata " + root.Men.istat.HataToplam + " cakisma " + root.Men.TurCakisma());
+            var o = new MacIstat();
+            o.ilkAtilan[0] = 21; o.ilkIceri[0] = 14; o.ilkAtilan[1] = 19; o.ilkIceri[1] = 11; o.ace[0] = 2; o.ace[1] = 1; o.ciftHata[0] = 1; o.ciftHata[1] = 2;
+            o.kazanan[0] = 6; o.kazanan[1] = 4; o.hata[0] = 7; o.hata[1] = 9; o.sayi[0] = 20; o.sayi[1] = 16; o.enUzunRalli = 17;
+            int[] dv = { 38, 29, 5, 2 }, dk = { 3, 1, 1, 1 }, dh = { 4, 3, 0, 0 }; for (int d = 0; d < Match.DARBE_N; d++) { o.darbe[d] = dv[d]; o.darbeKazanan[d] = dk[d]; o.darbeHata[d] = dh[d]; }
+            o.hataFile = 3; o.hataAut = 4; o.neden[1] = 2; o.neden[2] = 2; o.neden[6] = 3;   // Geç, Uzandın, Zorlandın
+            root.Men.istat = o;
+            int[] gw = { 390, 375, 320, 440 }, gh = { 845, 667, 568, 956 }; string[] gs = { "", "_se", "_320", "_promax" }, aAd = { "genis", "yayin" };
+            Hud.PtZorla = 1f;
+            for (int i = 0; i < aAd.Length; i++)
+                for (int b = 0; b < gw.Length; b++)
+                {
+                    Kamera.AciAyarla(i); Screen.SetResolution(gw[b], gh[b], false); yield return Bekle(1f);
+                    string ek = "_" + aAd[i] + gs[b];
+                    root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.5f); yield return KamCek("56a_mac_sonu_istat" + ek);
+                    rap.AppendLine("istat_satir 56a" + ek + ": " + root.Men.TurOdulOlcum() + " cakisma " + root.Men.TurCakisma());
+                    root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return Cek("56b_istat" + ek); rap.AppendLine("istat_cakisma 56b" + ek + " " + root.Men.TurCakisma());
+                    root.Men.TurKaydirAlt(); yield return Bekle(.4f); yield return Cek("56c_istat_alt" + ek); rap.AppendLine("istat_cakisma 56c" + ek + " " + root.Men.TurCakisma());
+                }
+            // Boş maç: hiç hata yok, nedensiz hata (yazılar ve tire).
+            var bos = new MacIstat(); bos.darbe[0] = 3; bos.sayi[0] = 4; root.Men.istat = bos; Screen.SetResolution(375, 667, false); yield return Bekle(1f);
+            root.Men.OdulGoster(od, "1 – 0"); yield return Bekle(.3f); root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return Cek("56d_istat_bos_se"); rap.AppendLine("istat_cakisma 56d_bos " + root.Men.TurCakisma());
+            bos.hataAut = 2; root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return Cek("56e_istat_nedensiz_se"); rap.AppendLine("istat_cakisma 56e_nedensiz " + root.Men.TurCakisma());
+            Hud.PtZorla = 0f; root.Men.Kapat(); root.Men.istat = null; root.HudG.Goster(true); Kamera.AciAyarla(a0);
             Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
         }
 

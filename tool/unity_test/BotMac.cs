@@ -1143,6 +1143,43 @@ public static class BotMac
             Kontrol("Görev tanımları: hedefler artar, cümlede sayı yeri var, başarım kimliği tek", goTanim && Gorev.N == 9, Gorev.N + " zincir");
         }
 
+        // 10) Maç sonu istatistiği (2026-12-20, Core/MacIstat.cs; yol haritası madde 14): 24 bot maçı (üç rakip tipi, üç zemin).
+        //     Sayaçlar kendi içinde tutarlı (vuruş = Ev.Vurus, hata türü ve vuruş türü toplamı = hataSayi, kazanılan sayı =
+        //     kazanan vuruş + ace + rakibin hatası + rakibin çift hatası), ilk servis yüzdesi gerçek tenis aralığında ve her
+        //     vuruş türü sahada görülür. Ölçüm satırı CI günlüğünde.
+        {
+            Surface[] isZ = { Surface.Toprak, Surface.Sert, Surface.Cim }; int isN = 0, isVurusEsit = 0, isHataEsit = 0, isSayiEsit = 0, isSayiFark = 0, isIlkEsit = 0, isAlEsit = 0, isSiraBozuk = 0;
+            long isIlkA = 0, isIlkI = 0, isRakA = 0, isRakI = 0, isHata = 0, isNedenli = 0; var isDarbe = new long[Match.DARBE_N]; var isNeden = new long[MacIstat.NEDEN_N];
+            for (int ig = 0; ig < 24; ig++)
+            {
+                var ir = Oyna(9300 + ig, Style.Rakipler[ig % 3], isZ[(ig / 3) % 3], Kip.Yardimli, .03f); var M = ir.M; if (!ir.bitti) continue; isN++;
+                int dS = 0; for (int d = 0; d < Match.DARBE_N; d++) { dS += M.darbe[0, d]; isDarbe[d] += M.darbe[0, d]; }
+                if (dS == ir.vurusBen) isVurusEsit++;
+                bool hOk = true;
+                for (int t = 0; t < 2; t++) { int dh = 0; for (int d = 0; d < Match.DARBE_N; d++) dh += M.darbeHata[t, d]; if (dh != M.hataSayi[t] || M.hataFile[t] + M.hataAut[t] != M.hataSayi[t]) hOk = false; }
+                int nS = 0; for (int i = 0; i < MacIstat.NEDEN_N; i++) { nS += M.hataNeden[i]; isNeden[i] += M.hataNeden[i]; }
+                if (nS > M.hataSayi[0]) hOk = false; if (hOk) isHataEsit++; isHata += M.hataSayi[0]; isNedenli += nS;
+                var st = MacIstat.Al(M); bool sOk = true;
+                for (int t = 0; t < 2; t++) { int fark = M.kazanan[t] - (st.kazanan[t] + M.ace[t] + M.hataSayi[1 - t] + M.ciftHata[1 - t]); if (fark < 0) sOk = false; isSayiFark += fark; }
+                if (sOk) isSayiEsit++;
+                if (M.ilkAtilan[0] + M.ilkAtilan[1] <= M.ilkServisAtilan && M.ilkIceri[0] + M.ilkIceri[1] == M.ilkServisIceri && M.ilkIceri[0] <= M.ilkAtilan[0] && M.ilkIceri[1] <= M.ilkAtilan[1]) isIlkEsit++;
+                isIlkA += M.ilkAtilan[0]; isIlkI += M.ilkIceri[0]; isRakA += M.ilkAtilan[1]; isRakI += M.ilkIceri[1];
+                if (st.HataToplam == M.hataSayi[0] + M.ciftHata[0] && st.VurusToplam == dS && st.sayi[0] == M.kazanan[0] && st.IlkYuzde(0) == MacIstat.Yuzde(M.ilkIceri[0], M.ilkAtilan[0])) isAlEsit++;
+                var en = st.EnSikNeden(3); for (int i = 1; i < en.Length; i++) if (st.neden[en[i]] > st.neden[en[i - 1]]) isSiraBozuk++; foreach (int e in en) if (st.neden[e] <= 0) isSiraBozuk++;
+            }
+            double isBenY = 100.0 * isIlkI / Math.Max(1, isIlkA), isRakY = 100.0 * isRakI / Math.Max(1, isRakA); long isDT = isDarbe.Sum();
+            string isDz = ""; for (int d = 0; d < Match.DARBE_N; d++) isDz += MacIstat.DARBE_AD[d] + " " + (100.0 * isDarbe[d] / Math.Max(1, isDT)).ToString("0") + "%  ";
+            string isNz = ""; for (int i = 0; i < MacIstat.NEDEN_N; i++) isNz += MacIstat.NEDEN_AD[i] + " " + isNeden[i] + "  ";
+            Console.WriteLine("     istatistik (24 maç): ilk servis ben %" + isBenY.ToString("0") + " rakip %" + isRakY.ToString("0") + "; vuruş " + isDz + "; hata " + isHata + " (nedenli " + isNedenli + "): " + isNz + "; sayı farkı (zaman aşımı) " + isSayiFark);
+            Kontrol("İstatistik: sayaçlar tutarlı (vuruş, hata türü, ilk servis, anlık görüntü)", isN == 24 && isVurusEsit == isN && isHataEsit == isN && isIlkEsit == isN && isAlEsit == isN && isSiraBozuk == 0,
+                isN + " maç; vuruş " + isVurusEsit + ", hata " + isHataEsit + ", ilk servis " + isIlkEsit + ", görüntü " + isAlEsit + ", sıra bozuk " + isSiraBozuk);
+            Kontrol("İstatistik: kazanılan sayı = kazanan vuruş + ace + rakibin hatası + çift hatası", isSayiEsit == isN && isSayiFark <= isN, isSayiEsit + "/" + isN + " maç, zaman aşımı farkı " + isSayiFark);
+            Kontrol("İstatistik: ilk servis yüzdesi gerçek tenis aralığında (%45–%85), dört vuruş türü de görülür, hataların bir kısmı nedenli",
+                isBenY >= 45 && isBenY <= 85 && isRakY >= 45 && isRakY <= 85 && isDarbe.All(v => v > 0) && isNedenli > 0, "ben %" + isBenY.ToString("0") + ", rakip %" + isRakY.ToString("0") + ", " + isDz);
+            // Let: tekrar edilen ilk servis atış sayılmaz; anlık görüntü yüzdesi yuvarlak, payda 0 ise -1.
+            Kontrol("İstatistik: yüzde yuvarlar, servis yoksa tire", MacIstat.Yuzde(2, 3) == 67 && MacIstat.Yuzde(1, 8) == 13 && MacIstat.Yuzde(0, 0) == -1 && new MacIstat().IlkYuzde(0) == -1, "2/3 %" + MacIstat.Yuzde(2, 3) + ", 1/8 %" + MacIstat.Yuzde(1, 8));
+        }
+
         // 4) Belirlenim: aynı tohum aynı maç
         var a1 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f); var a2 = Oyna(42, orta, Surface.Sert, Kip.Yardimli, .03f);
         // Taraf değişimi arası: kapalıyken (online maç oyunu durdurmasın) hiç yok; karta dokunan DEGISIM_GEC_MIN sonra geçer.

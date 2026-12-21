@@ -581,6 +581,23 @@ namespace TennisSmash.Core
             { "Maç puanı kurtarıldı", "Match point saved" },
             { "Uzun ralli · +{0} top", "Long rally · +{0} ball|Long rally · +{0} balls" },
             { "Uzun ralli × {0}", "Long rally × {0}" },
+            // Maç sonu istatistiği (2026-12-20, Game/Menu.Istatistik.cs)
+            { "Maç istatistiği", "Match stats" },
+            { "İlk servis", "First serve" },
+            { "{0} hata", "{0} error|{0} errors" },
+            { "{0} kazanan", "{0} winner|{0} winners" },
+            { "Servis ve sayılar", "Serve and points" },
+            { "Kazanan vuruş", "Winners" },
+            { "Ralli hatası", "Rally errors" },
+            { "Kazanılan sayı", "Points won" },
+            { "En uzun ralli: {0} vuruş", "Longest rally: {0} shot|Longest rally: {0} shots" },
+            { "Vuruşların", "Your shots" },
+            { "Bu maçta ralli vuruşun yok.", "You hit no rally shots this match." },
+            { "Hataların", "Your errors" },
+            { "Hiç hata yapmadın.", "You made no errors." },
+            { "Hatalarında belirgin bir neden yok.", "No clear cause behind your errors." },
+            { "Nedenleri", "Causes" },
+            { "Maç sonuna dön", "Back to results" },
         };
     }
 }
