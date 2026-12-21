@@ -45,12 +45,14 @@ public static class BulutTest
         t.K.acik = r.Next(0, Kariyer.T.Length); t.K.turnuva = r.Next(0, t.K.acik + 1); t.K.tur = r.Next(0, Kariyer.TUR_N);
         int kupa = 0; for (int i = 0; i < Kariyer.T.Length; i++) { t.K.kupaT[i] = r.Next(0, 4); t.K.proKupaT[i] = r.Next(0, t.K.kupaT[i] + 1); kupa += t.K.kupaT[i]; t.K.deneme[i] = r.Next(0, Kadro.TURNUVA_BASI); }
         t.K.kupa = kupa;
+        for (int i = 0; i < Kariyer.T.Length; i++) t.K.enIyi[i] = r.Next(0, Kariyer.ASAMA.Length);
         for (int i = 0; i < Kadro.N; i++) { t.K.gal[i] = r.Next(0, 9); t.K.yen[i] = r.Next(0, 9); t.K.sonBen[i] = r.Next(-1, 3); t.K.sonO[i] = r.Next(-1, 3); }
         for (int i = 0; i < Gorev.T.Length; i++) { t.G.sayac[i] = r.Next(0, 300); t.G.alinan[i] = r.Next(0, Gorev.KADEME + 1); }
         t.G.enUzunRalli = r.Next(0, 40);
         for (int i = 0; i < 30; i++) if (r.Next(3) == 0) t.sahip.Add(i);
         t.giyili = r.Next(0, 6) + ",6,10,14,18,24";
         if (r.Next(2) == 0) t.ant["karisik"] = r.Next(0, 50); for (int v = 0; v < 9; v++) if (r.Next(2) == 0) t.ant[v.ToString()] = r.Next(0, 50);
+        t.K.Yukle(t.K.Kaydet());   // Kariyer'in kendi kuralları (kupa → en iyi aşama vb.) uygulansın: telefondaki gerçek hali
         return t;
     }
 
@@ -133,7 +135,8 @@ public static class BulutTest
         if (x.I.Seviye < t.I.Seviye) return "seviye"; if (x.I.sonGun < t.I.sonGun) return "sonGun"; if (x.I.hediyeGun < t.I.hediyeGun) return "hediyeGun";
         for (int i = 0; i < Ilerleme.YETENEK_N; i++) if (x.I.kademe[i] < t.I.kademe[i]) return "yetenek " + i;
         if (x.K.acik < t.K.acik) return "açık turnuva"; if (x.K.kupa < t.K.kupa) return "kupa";
-        for (int i = 0; i < Kariyer.T.Length; i++) { if (x.K.kupaT[i] < t.K.kupaT[i]) return "kupaT " + i; if (x.K.proKupaT[i] < t.K.proKupaT[i]) return "proKupaT " + i; }
+        for (int i = 0; i < Kariyer.T.Length; i++) { if (x.K.kupaT[i] < t.K.kupaT[i]) return "kupaT " + i; if (x.K.proKupaT[i] < t.K.proKupaT[i]) return "proKupaT " + i; if (x.K.enIyi[i] < t.K.enIyi[i]) return "en iyi aşama " + i; }
+        if (x.K.Puan < t.K.Puan) return "sıralama puanı";
         for (int i = 0; i < Kadro.N; i++) { if (x.K.gal[i] < t.K.gal[i]) return "rakip galibiyet " + i; if (x.K.yen[i] < t.K.yen[i]) return "rakip yenilgi " + i; }
         for (int i = 0; i < Gorev.T.Length; i++) { if (x.G.sayac[i] < t.G.sayac[i]) return "görev sayaç " + i; if (x.G.alinan[i] < t.G.alinan[i]) return "görev kademe " + i; }
         if (x.G.enUzunRalli < t.G.enUzunRalli) return "en uzun ralli";

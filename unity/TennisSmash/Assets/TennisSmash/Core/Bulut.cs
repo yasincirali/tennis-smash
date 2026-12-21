@@ -3,6 +3,7 @@
 // iOS köprüsü Game/BulutKopru.cs + Plugins/iOS/TenisBulut.mm (iCloud anahtar-değer deposu), bağlantı Game/Kayit.cs.
 // Çakışma kuralı: birleşen kayıt hiçbir alanda iki taraftan birinin gerisinde kalmaz (ilerleme asla geri gitmez).
 //  • Yalnız artan alanlar: iki taraftan büyüğü. XP, maç, galibiyet, yetenek kademesi, açık turnuva, kupalar (turnuva ve Pro),
+//    turnuvada ulaşılan en iyi aşama (sıralama puanı),
 //    rakip başına galibiyet / yenilgi, görev sayaçları ve alınan görev kademeleri, en uzun ralli, antrenman rekorları, son hediye
 //    günü ve günün ilk galibiyeti günü (büyüğü = daha yeni gün).
 //  • Sahip olunan görünüm parçaları: birleşim (bir telefonda alınan öbüründe de sende).
@@ -161,6 +162,7 @@ namespace TennisSmash.Core
             for (int t = 0; t < Kariyer.T.Length; t++)
             {
                 r.kupaT[t] = Math.Max(r.kupaT[t], o.kupaT[t]); r.proKupaT[t] = Math.Max(r.proKupaT[t], o.proKupaT[t]); toplam += r.kupaT[t];
+                r.enIyi[t] = Math.Max(r.enIyi[t], o.enIyi[t]);   // sıralama puanı (2026-12-20, #63): ulaşılan en iyi aşama hiç düşmez
             }
             // Toplam kupa turnuva kupalarının toplamıyla eşit tutulur (Kariyer.kupaT notu); eski kayıtta toplam daha büyükse o kalır.
             r.kupa = Math.Max(Math.Max(r.kupa, o.kupa), toplam);

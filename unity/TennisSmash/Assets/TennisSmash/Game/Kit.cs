@@ -56,6 +56,15 @@ namespace TennisSmash.Game
             { float d = Mathf.Sqrt((x - h) * (x - h) + (y - h) * (y - h)) / h, a = Mathf.Clamp01(1f - d); px[y * n + x] = new Color32(255, 255, 255, (byte)(a * a * 255)); }
             t.SetPixels32(px); t.Apply(false, true); return t;
         }
+        // Kenar karartması (2026-12-20, gece ve salon kortu): ortası saydam, iç yarıçaptan dışa doğru koyulaşan doku (alfa = karanlık).
+        public static Texture2D KenarTex(int n = 64, float ic = .45f)
+        {
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false); t.wrapMode = TextureWrapMode.Clamp;
+            var px = new Color32[n * n]; float h = (n - 1) * .5f;
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            { float d = Mathf.Sqrt((x - h) * (x - h) + (y - h) * (y - h)) / h, a = Mathf.Clamp01((d - ic) / (1f - ic)); a = a * a * (3f - 2f * a); px[y * n + x] = new Color32(0, 0, 0, (byte)(a * 255)); }
+            t.SetPixels32(px); t.Apply(false, true); return t;
+        }
         public static Texture2D RingTex(int n, float kalin)
         {
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false); t.wrapMode = TextureWrapMode.Clamp;

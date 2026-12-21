@@ -18,8 +18,28 @@ namespace TennisSmash.Game
 
         sealed class Yigin { public readonly List<Vector3> v = new List<Vector3>(); public readonly List<int> ix = new List<int>(); }
 
-        public static void Kur(Transform parent)
+        // Sahne paleti (2026-12-20, yol haritası madde 17 "Yeni kort görselleri ve gece ışığı"; Core/Kariyer.cs Sahne). Kamera çevreden
+        // çoğunlukla çit, uzak tribün ve zemin payını görür (gök neredeyse hiç görünmez), bu yüzden fark renk ve ışıktan gelir:
+        //  • İstanbul: kırmızı rüzgâr brandası, beyaz şerit; tribün kırmızı-beyaz ağırlıklı (seyirci aynı dört renkten).
+        //  • Gece: koyu lacivert çit; ağaç yok (gece gölgesi düşürmez); direklerin lambaları yanar, lamba başlarında ve uzak tribünün
+        //    üstünde ışık halesi (toplamalı saydam kart; gerçek ışık kaynağı eklenmez, maliyet tek çizim çağrısı).
+        //  • Salon: kapalı salon; koyu duvar, mavi tabela şeridi, ağaç ve ışık direği yok (tavan kameraya girmez).
+        // Mevcut üç kort (Sahne.Zemin) eskisi gibi: renkler ve nesneler aynı.
+        struct Palet { public string cit, tribun, beyaz, turuncu, sari; public bool agac, direk, hale; }
+        static Palet Pal(Sahne s)
         {
+            switch (s)
+            {
+                case Sahne.Istanbul: return new Palet { cit = "#8E1B2A", tribun = "#3e3036", beyaz = "#F6F1E7", turuncu = "#F6F1E7", sari = "#D7F23C", agac = true, direk = true };
+                case Sahne.Gece: return new Palet { cit = "#0E1626", tribun = "#1d1a24", beyaz = "#F6F1E7", turuncu = "#E2703A", sari = "#D7F23C", agac = false, direk = true, hale = true };
+                case Sahne.Salon: return new Palet { cit = "#1C1F25", tribun = "#26272d", beyaz = "#D9D6CF", turuncu = "#3A8FB7", sari = "#D7F23C", agac = false, direk = false };
+                default: return new Palet { cit = "#14213D", tribun = "#3a2f3a", beyaz = "#F6F1E7", turuncu = "#E2703A", sari = "#D7F23C", agac = true, direk = true };
+            }
+        }
+
+        public static void Kur(Transform parent, Sahne sahne = Sahne.Zemin)
+        {
+            var pal = Pal(sahne);
             var root = new GameObject("cevre_sus").transform; root.SetParent(parent, false);
             Yigin lacivert = new Yigin(), beton = new Yigin(), beyaz = new Yigin(), turuncu = new Yigin(), sari = new Yigin(), lamba = new Yigin();
             float L = Court.L, CW = Court.CW, N = Court.NET;
@@ -64,15 +84,18 @@ namespace TennisSmash.Game
             }
 
             // Aydınlatma direkleri (dört köşe, çitin dışında) ve lamba kutuları (ışık vermez, yalnız parlak yüzey).
-            for (int i = 0; i < 4; i++)
-            {
-                float x = i % 2 == 0 ? -CIT_X - 1f : CW + CIT_X + 1f, y = i < 2 ? -CIT_Y - 1f : L + 5f;
-                Kutu(lacivert, x - .12f, x + .12f, y - .12f, y + .12f, 0, 11f); Kutu(lamba, x - .9f, x + .9f, y - .25f, y + .25f, 11f, 11.9f);
-            }
+            if (pal.direk)
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = i % 2 == 0 ? -CIT_X - 1f : CW + CIT_X + 1f, y = i < 2 ? -CIT_Y - 1f : L + 5f;
+                    Kutu(lacivert, x - .12f, x + .12f, y - .12f, y + .12f, 0, 11f); Kutu(lamba, x - .9f, x + .9f, y - .25f, y + .25f, 11f, 11.9f);
+                }
 
-            Ekle(root, "cit", lacivert, Kit.Lit(Kit.Hex("#14213D"), .1f)); Ekle(root, "tribun", beton, Kit.Lit(Kit.Hex("#3a2f3a"), .05f));
-            Ekle(root, "beyaz", beyaz, Kit.Lit(Kit.Hex("#F6F1E7"), .1f)); Ekle(root, "turuncu", turuncu, Kit.Lit(Kit.Hex("#E2703A"), .1f));
-            Ekle(root, "sari", sari, Kit.Lit(Kit.Hex("#D7F23C"), .1f)); Ekle(root, "lamba", lamba, Kit.Unlit(Kit.Hex("#FFE9B8")), false);
+            Ekle(root, "cit", lacivert, Kit.Lit(Kit.Hex(pal.cit), .1f)); Ekle(root, "tribun", beton, Kit.Lit(Kit.Hex(pal.tribun), .05f));
+            Ekle(root, "beyaz", beyaz, Kit.Lit(Kit.Hex(pal.beyaz), .1f)); Ekle(root, "turuncu", turuncu, Kit.Lit(Kit.Hex(pal.turuncu), .1f));
+            Ekle(root, "sari", sari, Kit.Lit(Kit.Hex(pal.sari), .1f)); Ekle(root, "lamba", lamba, Kit.Unlit(Kit.Hex(pal.hale ? "#FFFDF2" : "#FFE9B8")), false);
+            if (pal.hale) Hale(root);
+            if (!pal.agac) return;
 
             // Ağaçlar: sol dışta (tribünün arkasında) sıra; alçak güneşte gölgeleri korta doğru uzar (açılış görselindeki çizgiler).
             var kure = Kit.Sphere(12, 8); var yesil = Kit.Lit(Kit.Hex("#1f3a2c"), 0f);
@@ -82,6 +105,25 @@ namespace TennisSmash.Game
                 // uzaklaştı: gölge sol payı ve sol yan çizgiyi yalar, oyun alanının ortası güneşte kalır.
                 var g = Kit.MeshObj("agac", root, kure, yesil, true); float r = 4.2f + (i * 37 % 5) * .35f;
                 g.transform.localPosition = Kit.W(-CIT_X - 12f - (i % 2) * 2f, -4f + i * 7.5f, 6.2f + (i % 3) * .6f); g.transform.localScale = new Vector3(r, r * 1.25f, r);
+            }
+        }
+
+        // Gece ışık halesi: dört lamba başında büyük, uzak tribünün üstünde (ışık rampası) beş küçük toplamalı kart. Kartlar kameraya
+        // dönük (kamera kortun gerisinden ~40° aşağı bakar). Tek doku, tek malzeme, kurulumda bir kez; karede iş yok.
+        static void Hale(Transform root)
+        {
+            var duz = Kit.FlatQuad(); var m = Kit.Additive(new Color(1f, .96f, .84f, .55f), Kit.RadialTex());
+            float L = Court.L, CW = Court.CW;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = i % 2 == 0 ? -CIT_X - 1f : CW + CIT_X + 1f, y = i < 2 ? -CIT_Y - 1f : L + 5f;
+                var g = Kit.MeshObj("hale", root, duz, m); g.transform.localPosition = Kit.W(x, y, 11.45f); g.transform.localRotation = Quaternion.Euler(-55f, 0f, 0f); g.transform.localScale = new Vector3(4.2f, 1f, 4.2f);
+            }
+            float zr = CIT_H - .4f + 5 * .75f + 1.2f, yr = -CIT_Y - .6f - 5 * 1.3f;
+            for (int k = 0; k < 5; k++)
+            {
+                var g = Kit.MeshObj("hale_rampa", root, duz, m); g.transform.localPosition = Kit.W(-CIT_X + (CW + 2f * CIT_X) * (k + .5f) / 5f, yr, zr);
+                g.transform.localRotation = Quaternion.Euler(-55f, 0f, 0f); g.transform.localScale = new Vector3(3.2f, 1f, 1.6f);
             }
         }
 
