@@ -412,7 +412,7 @@ namespace TennisSmash.Core
             Court.Aim(b.x, b.y, b.z, tx, ty, v, top, yan, ikinci ? .25f : .06f, out vx, out vy, out vz, out info);
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
             faz = Faz.Ralli; topCanli = true; servis = true; sekme = 0; sonVuran = sv; sonVurus = Vurus.Servis; vurusT = t; letAday = false;
-            if (!ikinci) ilkServisAtilan++;
+            if (!ikinci) { ilkServisAtilan++; ilkAtilan[sv]++; }   // taraf ayrımlı sayaç: Core/MacIstat.cs
             s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0;
             bool svVole = sv == 1 && !ikinci && FileTaktik && Rnd() < TAKTIK_SV * TaktikGuc;   // servis-vole (RakipTaktik.cs); zar yalnız File taktiğinde
             if (svVole) { s.file = true; fileCikis[1]++; taktikFile[(int)RakipTaktik]++; }
@@ -634,6 +634,7 @@ namespace TennisSmash.Core
             // öteki yer vuruşları iki el drive; sekmeden drop/lob (drop vole, lob vole) vole klibi. Adlar atlet_clips.json'daki
             // set (docs/hareket_sartnamesi.md); yeni ad eklenmez.
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
+            IstatVurus(taraf, tip, bh, havada, muk, zaman, q);   // maç sonu istatistiği (Core/MacIstat.cs)
             if (taraf == 1) { rakipNeden = q < NEDEN_Q ? NedenNo(kaliteNeden) : -1; rakipBh = bh; if (bh) rakipBhVurus++; else rakipFhVurus++; }
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
@@ -834,7 +835,7 @@ namespace TennisSmash.Core
             // yükselişle fileye geri gelmiş. Kural 24 (iki sekme) ve 25 (top fileye geri dönerse): top oyunda kalır, vuranın hatası
             // değil; karşılayanın yarısında ikinci kez sekerse sayı vuranındır. Önceden sayı karşılayana veriliyordu (yanlış).
             if (e.Has(TopOlay.FileyeTakildi) && sekme >= 1) { int n2 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n2, e); return; }
-            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Sayi); } return; }
+            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; IstatHata(v, true); if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Sayi); } return; }
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
             float cz = float.NaN;
@@ -849,15 +850,15 @@ namespace TennisSmash.Core
                 {
                     bool kare = !yanlis && Court.InServiceBox(e.sx, e.sy, v == 0, Sagdan);
                     if (!kare) { ServisHatasi(e.disari ? "Aut" : "Kare dışı"); return; }
-                    if (letAday) { Emit(Ev.Let, v, e.sx, e.sy, 0); sonNeden = "Let"; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; return; }   // Kural 22: tekrar, hak yanmaz
-                    if (servisHata == 0) ilkServisIceri++;
+                    if (letAday) { if (servisHata == 0) ilkAtilan[v]--; Emit(Ev.Let, v, e.sx, e.sy, 0); sonNeden = "Let"; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; return; }   // Kural 22: tekrar, hak yanmaz
+                    if (servisHata == 0) { ilkServisIceri++; ilkIceri[v]++; }
                 }
-                else if (yanlis) { hataSayi[v]++; if (v == 1) RakipHata(); Sayi(1 - v, e.disari ? "Aut" : "File", Ev.Disari); }
+                else if (yanlis) { hataSayi[v]++; IstatHata(v, !e.disari); if (v == 1) RakipHata(); Sayi(1 - v, e.disari ? "Aut" : "File", Ev.Disari); }
             }
             else
             {   // ikinci sekme: sayı vuranın. Karşılayan hiç dokunamadıysa servis ace'tir.
                 if (servis) { ace[v]++; Sayi(v, "Ace", Ev.Ace); }
-                else { if (v == 0) zaaf[sonVurus == Vurus.Kisa ? Z_KISA : Z_KOSE]++; Sayi(v, "Yetişemedi", Ev.Yetisemedi); }
+                else { if (v == 0) zaaf[sonVurus == Vurus.Kisa ? Z_KISA : Z_KOSE]++; IstatKazanan(v); Sayi(v, "Yetişemedi", Ev.Yetisemedi); }
             }
         }
 

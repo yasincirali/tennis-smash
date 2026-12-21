@@ -8,6 +8,15 @@ Neye bakılır:
 - Daha önce oynadıysan yaptığın adımlar hemen hazır görünür, ödüllerini sırayla toplayabilirsin. İki telefonda oynarsan iCloud ile alınan adımlar ikisinde de görünür, ödül iki kez gelmez.
 - Yol sana kaç maçta bitti, bir adım çok kolay ya da zor mu, kart küçük telefonda sığıyor mu, ilk maç fazla mı kolay geldi, yaz.
 
+Bu sürümde maç sonunda maçın istatistiği var.
+
+Neye bakılır:
+- Maç sonu ekranında ödül tablosunun altında "Maç istatistiği" satırı var; altında ilk servis yüzden ve kaç hata yaptığın yazar. Dokununca ayrı bir ekran açılır, "Maç sonuna dön" ile geri gelirsin.
+- Servis ve sayılar: ilk servis yüzdesi, ace, çift hata, kazanan vuruş, ralli hatası ve kazanılan sayı, senin ve rakibin için yan yana.
+- Vuruşların: forehand, backhand, vole ve smaç kaç kez vurduğun, her birinden kaç kazanan ve kaç hata çıktığı.
+- Hataların: kaçı fileye, kaçı auta gitti, kaç çift hata yaptın ve en sık nedenleri (maçta vuruşun üstünde gördüğün Erken, Geç, Uzandın, Zorlandın gibi yazılar).
+- Sayılar maçta olanla uyuşuyor mu (ör. ace sayısı), küçük telefonda bir şey taşıyor ya da üst üste biniyor mu, yaz.
+
 Bu sürümde ilerlemen iCloud'a da kaydediliyor (Apple hesabında iCloud yetkisi açıldıysa).
 
 Neye bakılır:
