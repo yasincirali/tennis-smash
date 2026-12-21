@@ -4,8 +4,8 @@ require "fileutils"
 default_platform(:ios)
 
 # Birdie Smash `ios/fastlane/Fastfile`'ından uyarlandı (2026-12-09, yasin: "Tf de göreyim oyunu"). Yalnız Unity yolu:
-# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: CocoaPods (reklam paketi yok), iCloud yetkisi (Game Center 2026-12-19'da geldi),
-# ikon seti kopyalama (Unity 1024'lük alfasız simgeden üretir). Gerekince Birdie'deki aynı bloklar taşınır.
+# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: CocoaPods (reklam paketi yok), ikon seti kopyalama (Unity 1024'lük alfasız
+# simgeden üretir). Game Center 2026-12-19'da, iCloud anahtar-değer deposu 2026-12-20'de geldi (beta_unity yetki bloğu).
 
 # Tek yer: Unity tarafındaki karşılığı Editor/CiBuild.cs `Bundle`; Matchfile ve Appfile de aynı değeri taşır.
 BUNDLE_ID = "com.tennissmash.app"
@@ -161,27 +161,33 @@ platform :ios do
     profil_metin = !profil_yolu.empty? && File.exist?(profil_yolu) ? sh("security cms -D -i #{profil_yolu.shellescape}", log: false) : ""
     profil_gc = profil_metin.include?("com.apple.developer.game-center")
     UI.important("Profil Game Center yetkisi taşımıyor: Game Center bu build'de kapalı") unless profil_gc
+    # iCloud kaydı (2026-12-20, yol haritası madde 9; Plugins/iOS/TenisBulut.mm): aynı kural. Profil iCloud anahtar-değer yetkisini
+    # taşımıyorsa yetki yazılmaz, build durmaz; oyunda synchronize NO döner ve kayıt yalnız telefonda kalır (bugünkü gibi).
+    # Değer Xcode'un varsayılanı: derlemede TAKIM.com.tennissmash.app olur, profildeki TAKIM.* ya da aynı değerle eşleşir.
+    profil_kv = profil_metin.include?("com.apple.developer.ubiquity-kvstore-identifier")
+    UI.important("Profil iCloud anahtar-değer yetkisi taşımıyor: iCloud kaydı bu build'de kapalı") unless profil_kv
     begin
-      raise "profil Game Center taşımıyor" unless profil_gc
+      raise "profil Game Center da iCloud da taşımıyor" unless profil_gc || profil_kv
       require "xcodeproj"
       ent_ad = "TennisSmash.entitlements"
+      yetki = ""
+      yetki += "\t<key>com.apple.developer.game-center</key>\n\t<true/>\n" if profil_gc
+      yetki += "\t<key>com.apple.developer.ubiquity-kvstore-identifier</key>\n\t<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>\n" if profil_kv
       File.write(File.join(dir, ent_ad), <<~PLIST)
         <?xml version="1.0" encoding="UTF-8"?>
         <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
         <plist version="1.0">
         <dict>
-        \t<key>com.apple.developer.game-center</key>
-        \t<true/>
-        </dict>
+        #{yetki}</dict>
         </plist>
       PLIST
       proj = Xcodeproj::Project.open(xcodeproj)
       hedef = proj.targets.find { |t| t.name == "Unity-iPhone" }
       hedef.build_configurations.each { |c| c.build_settings["CODE_SIGN_ENTITLEMENTS"] = File.expand_path(File.join(dir, ent_ad)) }
       proj.save
-      UI.message("Game Center yetkisi eklendi (#{ent_ad})")
+      UI.message("Yetki dosyası eklendi (#{ent_ad}): Game Center #{profil_gc ? 'açık' : 'kapalı'}, iCloud #{profil_kv ? 'açık' : 'kapalı'}")
     rescue => e
-      UI.important("Yetki dosyası eklenmedi (Game Center çalışmaz): #{e.message}")
+      UI.important("Yetki dosyası eklenmedi (Game Center ve iCloud çalışmaz): #{e.message}")
       begin
         require "xcodeproj"
         proj = Xcodeproj::Project.open(xcodeproj)
