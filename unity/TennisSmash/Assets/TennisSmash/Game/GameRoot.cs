@@ -153,7 +153,10 @@ namespace TennisSmash.Game
             if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); Kayit.Kaydet(); }
             gorevYazildi = false;
             odulVerildi = false; uzunYazilan = 0;
-            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = stil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
+            // 2026-12-20 İlk galibiyet desteği (Core/IlkAdim.Destek): ilk galibiyete kadar, ilk 3 kariyer maçında, yalnız Yardımlı'da.
+            bool kariyerMaci = antAyar == null && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
+            var mStil = IlkAdim.Destek(stil, Kayit.I.mac, Kayit.I.galibiyet, Zorluk.Kip, kariyerMaci);
+            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
             antSet = 0;
             if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
