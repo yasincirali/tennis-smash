@@ -34,11 +34,11 @@ namespace TennisSmash.Game
 {
     public partial class Menu : MonoBehaviour   // 2026-12-19: Görev defteri ekranı Game/MenuGorev.cs'te
     {
-        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman, Gorev }
+        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman, Gorev, Istatistik }
         public Ekran Durum { get; private set; }
         public bool Acik { get { return Durum != Ekran.Kapali; } }
         public System.Action OynaIstendi, DevamIstendi, SurdurIstendi, YenidenIstendi, CikIstendi;
-        public bool Katman { get { return Durum == Ekran.Odul || Durum == Ekran.Duraklat || (Durum == Ekran.Rehber && rehberGeri == Ekran.Duraklat); } }   // maçın üstüne açılan panel: kamera maçta kalır, sekme yok
+        public bool Katman { get { return Durum == Ekran.Odul || Durum == Ekran.Istatistik || Durum == Ekran.Duraklat || (Durum == Ekran.Rehber && rehberGeri == Ekran.Duraklat); } }   // maçın üstüne açılan panel: kamera maçta kalır, sekme yok
         public string duraklatSkor = "";
         public bool duraklatAnt;   // antrenman duraklatıldı: ödül uyarısı yok, düğmeler "antrenman" der
         public string siradaki = "";   // "Duvar · Toprak kort" (GameRoot yazar)
@@ -447,6 +447,7 @@ namespace TennisSmash.Game
             if (Durum == Ekran.Ana) r.Add(UstGolge(Pt(210) + (Screen.height - s.yMax)));   // kulüp gölgesi: kökün arkasında (önce eklenen altta çizilir)
             r.Add(kok); kuruldu = true; govde = null; kartlar.Clear(); sahneEl = eylemEl = null; dukkanAlt = null;
             if (Durum == Ekran.Odul) { OdulKur(); GovdeBasla(); return; }
+            if (Durum == Ekran.Istatistik) { IstatKur(); GovdeBasla(); return; }   // 2026-12-20: maç sonu istatistiği (Menu.Istatistik.cs)
             if (Durum == Ekran.Duraklat) { DuraklatKur(); GovdeBasla(); return; }
             if (Durum == Ekran.Rehber) { kok.style.paddingBottom = s.yMin; RehberKur(); GovdeBasla(); return; }
             r.Insert(0, Fon());
@@ -1612,6 +1613,7 @@ namespace TennisSmash.Game
             var tpx = Baslik(o.xp + " XP", Y_BASLIK3, ORMAN); tpx.style.width = Pt(60); tpx.style.unityTextAlign = TextAnchor.MiddleRight; tpx.style.whiteSpace = WhiteSpace.NoWrap; tp.Add(tpx);
             tb.Add(tp); kt.Add(tb);
             OdulGorevSatiri(kt);   // 2026-12-19: bu maçla tamamlanan görev varsa tek satır (Game/MenuGorev.cs)
+            OdulIstatSatiri(kt);   // 2026-12-20: maç istatistiği satırı, dokununca ayrı panel (Game/Menu.Istatistik.cs)
             // Seviye çubuğu: önceki doluluktan bugünkü doluluğa dolar (.8 sn; Hareketi azalt'ta doğrudan son hali).
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
             var svs = Kutu(true); svs.style.justifyContent = Justify.SpaceBetween; svs.style.marginTop = Pt(12);
