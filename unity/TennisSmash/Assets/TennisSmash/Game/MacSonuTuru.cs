@@ -18,7 +18,8 @@ namespace TennisSmash.Game
 {
     public class MacSonuTuru : MonoBehaviour
     {
-        struct Sahnem { public string ad; public int zemin, turnuva, tur, w, h, aci; public bool kazan, final, video, once, azalt; }
+        struct Sahnem { public string ad; public int zemin, turnuva, tur, w, h, aci; public bool kazan, final, video, once, azalt; public int takim; }
+        // takim > 0: Dükkan takımı (Core/Katalog.cs T sırası) giyilir; desenli kumaş yakın çekimde de doğru dursun.
         // turnuva ≥ 0: o turnuvanın kortu (4 İstanbul/Gece/Salon sırası Kariyer.T'den); yoksa zemin (0 toprak, 1 sert, 2 çim).
         static readonly Sahnem[] S =
         {
@@ -28,10 +29,10 @@ namespace TennisSmash.Game
             new Sahnem { ad = "c_kayip", zemin = 1, turnuva = -1, tur = 0, w = 390, h = 845, aci = 1, kazan = false, video = true },
             new Sahnem { ad = "c_kayip_once", zemin = 1, turnuva = -1, tur = 0, w = 390, h = 845, aci = 1, kazan = false, once = true },
             new Sahnem { ad = "d_se_galibiyet", zemin = 2, turnuva = -1, tur = 5, w = 375, h = 667, aci = 0, kazan = true },
-            new Sahnem { ad = "e_se_kayip", zemin = 2, turnuva = -1, tur = 0, w = 375, h = 667, aci = 1, kazan = false },
-            new Sahnem { ad = "f_promax_final", zemin = 0, turnuva = -3, tur = 2, w = 440, h = 956, aci = 0, kazan = true, final = true },
+            new Sahnem { ad = "e_se_kayip", zemin = 2, turnuva = -1, tur = 0, w = 375, h = 667, aci = 1, kazan = false, takim = 3 },
+            new Sahnem { ad = "f_promax_final", zemin = 0, turnuva = -3, tur = 2, w = 440, h = 956, aci = 0, kazan = true, final = true, takim = 5 },
             new Sahnem { ad = "g_ipad_final", zemin = 0, turnuva = -4, tur = 1, w = 768, h = 1024, aci = 1, kazan = true, final = true },
-            new Sahnem { ad = "h_raket_cevirme", zemin = 1, turnuva = -1, tur = 4, w = 390, h = 845, aci = 0, kazan = true },
+            new Sahnem { ad = "h_raket_cevirme", zemin = 1, turnuva = -1, tur = 4, w = 390, h = 845, aci = 0, kazan = true, takim = 3 },
             new Sahnem { ad = "i_promax_kayip", zemin = 0, turnuva = -1, tur = 0, w = 440, h = 956, aci = 0, kazan = false },
             new Sahnem { ad = "j_hareket_azalt", zemin = 0, turnuva = -1, tur = 0, w = 390, h = 845, aci = 1, kazan = true, azalt = true },
         };
@@ -73,7 +74,8 @@ namespace TennisSmash.Game
         {
             sahne = s.ad; kare = no = 0; SonCekim.Kapali = s.once; Kamera.AciAyarla(s.aci); Kamera.HareketAzaltAyarla(s.azalt); Screen.SetResolution(s.w, s.h, false); yield return Gec(.3f);
             int n = 0; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Sevinc && n++ == s.tur) Kayit.giyili[(int)Kategori.Sevinc] = i;
-            root.Giydir(Kayit.giyili); int kim = s.kazan ? 0 : 1; Match M = null;
+            var giyim = (int[])Kayit.giyili.Clone(); if (s.takim > 0) for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].takim == s.takim) giyim[(int)Kayit.P[i].kat] = i;
+            root.Giydir(giyim); int kim = s.kazan ? 0 : 1; Match M = null;
             for (int d = 0; d < 8; d++)
             {
                 if (s.turnuva < -1) root.TurnuvaSahne(Turnuva(s.turnuva)); else root.ZeminSec(s.zemin);

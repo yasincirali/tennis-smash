@@ -14,64 +14,18 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant, Sevinc }
-
-    public struct Parca
-    {
-        public Kategori kat; public string ad, renk; public int fiyat, seviye; public bool bastan;
-        public Parca(Kategori k, string ad, string renk, int fiyat, int seviye, bool bastan = false) { kat = k; this.ad = ad; this.renk = renk; this.fiyat = fiyat; this.seviye = seviye; this.bastan = bastan; }
-    }
-
     public static class Kayit
     {
         const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer", K_GOREV = "ts_gorev", K_ILK = "ts_ilkadim";
         // iCloud (2026-12-20): cihaz kimliği (cüzdan defterinde bu telefonun satırı), Top defteri, son yerel kayıt zamanı, bulut anahtarı.
         const string K_CIHAZ = "ts_cihaz", K_CUZDAN = "ts_cuzdan", K_ZAMAN = "ts_kayit_zaman", K_BULUT = "ts_bulut";
-        public const int KATEGORI_N = 6;
-        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant", "Sevinç" };
-        // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
-        public static readonly Parca[] P = {
-            new Parca(Kategori.Forma, "Klasik beyaz", "#F6F1E7", 0, 0, true),
-            new Parca(Kategori.Forma, "Toprak", "#E2703A", 400, 0),
-            new Parca(Kategori.Forma, "Gece", "#1B2A52", 300, 0),
-            new Parca(Kategori.Forma, "Çim kulübü", "#2F7D4F", 0, 6),
-            new Parca(Kategori.Forma, "Kaptan", "#B3262E", 900, 0),
-            new Parca(Kategori.Forma, "Şampiyon", "#D7F23C", 0, 12),
-            new Parca(Kategori.Sort, "Lacivert", "#14213D", 0, 0, true),
-            new Parca(Kategori.Sort, "Beyaz", "#F6F1E7", 250, 0),
-            new Parca(Kategori.Sort, "Toprak", "#C25A2B", 350, 0),
-            new Parca(Kategori.Sort, "Kömür", "#2B2F36", 0, 4),
-            new Parca(Kategori.Raket, "Klasik", "#14213D", 0, 0, true),
-            new Parca(Kategori.Raket, "Toprak", "#E2703A", 500, 0),
-            new Parca(Kategori.Raket, "Neon", "#D7F23C", 650, 0),
-            new Parca(Kategori.Raket, "Beyaz", "#F6F1E7", 0, 8),
-            new Parca(Kategori.Ayakkabi, "Beyaz", "#F6F1E7", 0, 0, true),
-            new Parca(Kategori.Ayakkabi, "Kırmızı", "#D0342C", 300, 0),
-            new Parca(Kategori.Ayakkabi, "Neon", "#D7F23C", 300, 0),
-            new Parca(Kategori.Ayakkabi, "Lacivert", "#14213D", 0, 3),
-            // 2026-12-13 (yasin: "customize ekranlarını da geliştir"): saç bandı ve bileklikler tek parça (modelde zaten ayrı ağ:
-            // "__bant", "__bilek"; yeni model işi gerekmez). Beyaz baştan sende (önceki görünüm), ikisi satılır, ikisi seviyeyle.
-            new Parca(Kategori.Bant, "Beyaz", "#F6F1E7", 0, 0, true),
-            new Parca(Kategori.Bant, "Limon", "#D7F23C", 200, 0),
-            new Parca(Kategori.Bant, "Toprak", "#E2703A", 200, 0),
-            new Parca(Kategori.Bant, "Lacivert", "#14213D", 0, 5),
-            new Parca(Kategori.Bant, "Kırmızı", "#D0342C", 350, 0),
-            new Parca(Kategori.Bant, "Siyah", "#22252B", 0, 10),
-            // Sevinç hareketleri (2026-12-17, yasin: "sayı olduktan sonra yine sevinç hareketi olsun ve bunu coinle alabilsin"):
-            // sayı kazanınca oyuncum bunu yapar (SporcuView.Sevinc; sıra = hareket, SevincSira). Yumruk baştan; diğerleri Top'la,
-            // fiyatlar forma ile raket arasında (300–800: bir iki maçlık kazanç), en gösterişlisi en pahalı. Kimlikler 24'ten
-            // başlar, eklenirken sona eklenir (kayıt kimlikle tutulur). Günün vitrinine de girer (fiyatlı, seviyesiz).
-            new Parca(Kategori.Sevinc, "Yumruk", "#D8B75E", 0, 0, true),
-            new Parca(Kategori.Sevinc, "Selam", "#4D8F6A", 300, 0),
-            new Parca(Kategori.Sevinc, "Raket selamı", "#2F6E8F", 400, 0),
-            new Parca(Kategori.Sevinc, "Hadi!", "#C25A2B", 500, 0),
-            new Parca(Kategori.Sevinc, "Raket çevirme", "#7A4E9E", 650, 0),
-            new Parca(Kategori.Sevinc, "Zafer", "#B3262E", 800, 0),
-            // İlk adımlar ödülü (2026-12-20, Core/IlkAdim.cs): sekiz adımın sonunda verilir; satılmaz (fiyat 0), seviyeyle açılmaz,
-            // fırsatlara girmez. Kulüp altını (menü paletinin ALTIN rengi). Görünüm parçası: güç vermez, yalnız raket rengi.
-            new Parca(Kategori.Raket, "Altın", "#D8B75E", 0, 0),
-        };
-        public const int ALTIN_RAKET = 30;   // P içindeki sırası (kimlik); IlkAl verir
+        // Katalog Core'da (2026-12-22, Core/Katalog.cs): parçalar, desenler, takımlar. Buradaki adlar eski çağıranlar içindir.
+        public const int KATEGORI_N = Katalog.KATEGORI_N;
+        public static readonly string[] KAT_AD = Katalog.KAT_AD;
+        public static readonly Parca[] P = Katalog.P;
+        public const int ALTIN_RAKET = Katalog.ALTIN_RAKET;
+        // Takım ödülü alınanlar (bit t = Katalog.T[t]; 2026-12-22). Dolap kaydının üçüncü alanı "t=<maske>", iCloud'da birleşir (OR).
+        public static int takimAlinan;
 
         public static readonly Ilerleme I = new Ilerleme();
         public static readonly Kariyer K = new Kariyer();
@@ -101,6 +55,7 @@ namespace TennisSmash.Game
         {
             for (int i = 0; i < P.Length; i++) sahip[i] = P[i].bastan;
             for (int k = 0; k < KATEGORI_N; k++) giyili[k] = Ilk(k);
+            takimAlinan = 0;
             A.Sifirla();
         }
         static void YukleMetin(string ilerleme, string dolap, string kariyer, string gorev, string ilk)
@@ -115,6 +70,7 @@ namespace TennisSmash.Game
                 foreach (string s in b[0].Split(',')) { int v; if (int.TryParse(s, out v) && v >= 0 && v < P.Length) sahip[v] = true; }
                 string[] g = b[1].Split(',');
                 for (int k = 0; k < KATEGORI_N && k < g.Length; k++) { int v; if (int.TryParse(g[k], out v) && v >= 0 && v < P.Length && (int)P[v].kat == k && Acik(v)) giyili[k] = v; }
+                takimAlinan = Bulut.DolapTakim(dolap) & ((1 << Katalog.T.Length) - 1);
             }
             if (A.Bitti) sahip[ALTIN_RAKET] = true;   // kayıt dolaptan bağımsız da tutarlı kalsın
             A.Guncelle(IlkDurumu());
@@ -124,6 +80,7 @@ namespace TennisSmash.Game
             var sb = new System.Text.StringBuilder(64);
             for (int i = 0; i < P.Length; i++) if (sahip[i]) { if (sb.Length > 0) sb.Append(','); sb.Append(i); }
             sb.Append(';'); for (int k = 0; k < KATEGORI_N; k++) { if (k > 0) sb.Append(','); sb.Append(giyili[k]); }
+            if (takimAlinan != 0) sb.Append(";t=").Append(takimAlinan);   // 2026-12-22: eski sürüm üçüncü alanı yok sayar
             return sb.ToString();
         }
         static long SimdiMs() { return (long)(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMilliseconds; }
@@ -195,7 +152,7 @@ namespace TennisSmash.Game
         // kaçmaz. Aynı gün hep aynı üçlü (gün tohumlu, kayıt gerekmez); alınan parça düşer, yerine yenisi gelmez. Seviyeyle açılan
         // parça satılmaz, vitrine de girmez (Birdie kuralı). Alım Kayit.SatinAl ile (ayrı fiyat yolu yok).
         public const int VITRIN_N = 3;
-        static readonly int[] vitrinTmp = new int[32];
+        static readonly int[] vitrinTmp = new int[128];
         public static int Vitrin(int gun, int[] cikti)
         {
             int n = 0;
@@ -229,6 +186,16 @@ namespace TennisSmash.Game
             A.Guncelle(IlkDurumu()); int t = A.Al(I);
             if (t > 0) { if (A.Bitti) sahip[ALTIN_RAKET] = true; Kaydet(); }
             return t;
+        }
+        // Takım ödülü (2026-12-22, Core/Katalog.cs): beş parça da açıkken bir kez; süresiz bekler. Dönen: verilen Top (0 = hazır değil).
+        public static bool TakimTamam(int t) { return Katalog.TakimTamam(t, Acik); }
+        public static bool TakimAlindi(int t) { return (takimAlinan & (1 << t)) != 0; }
+        public static bool TakimHazir(int t) { return !TakimAlindi(t) && TakimTamam(t); }
+        public static int TakimHazirAdet { get { int n = 0; for (int t = 0; t < Katalog.T.Length; t++) if (TakimHazir(t)) n++; return n; } }
+        public static int TakimAl(int t)
+        {
+            if (t < 0 || t >= Katalog.T.Length || !TakimHazir(t)) return 0;
+            int o = Katalog.T[t].odul; I.top += o; takimAlinan |= 1 << t; Kaydet(); return o;
         }
         public static int HediyeAl() { int t = I.HediyeAl(Gun()); if (t > 0) Kaydet(); return t; }
 

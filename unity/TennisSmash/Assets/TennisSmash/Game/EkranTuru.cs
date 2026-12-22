@@ -212,6 +212,7 @@ namespace TennisSmash.Game
                 Hud.PtZorla = 0f; Kayit.A.alinan = aAl; Kayit.A.gordu = aGor; Kayit.sahip[Kayit.ALTIN_RAKET] = false;
             }
             OyunMerkezi.TurZorla = false;
+            yield return TakimKareleri();   // 2026-12-22: Dükkan takımları, desenli skinler; maç Boğaz takımıyla oynanır (desen_olcum)
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
@@ -638,6 +639,61 @@ namespace TennisSmash.Game
             kam.transform.position = p + new Vector3(1.6f * yon, 1.5f, 3.4f * yon); kam.transform.LookAt(p + new Vector3(0f, 1f, 0f)); kam.fieldOfView = 40f;
         }
 
+        // Dükkan takımları ve desenli skinler (2026-12-22, Core/Katalog.cs, Game/Menu.Takim.cs). Kulüp takımının dördü, Boğaz takımının
+        // beşi sende (ödül hazır), Boğaz açık; dört ekran boyunda çakışma raporu. Sonra Oyuncum'da desenli forma, şort ve raket.
+        // Maç Boğaz takımıyla (lacivert-kırmızı çizgili forma) oynanır: her karede forma alanında kırmızı ve lacivert payı ölçülür.
+        IEnumerator TakimKareleri()
+        {
+            Kayit.I.top = 5200; int[] kulup = { 31, 32, 33, 34 }, bogaz = { 46, 47, 48, 49, 50 };
+            foreach (int i in kulup) Kayit.sahip[i] = true; foreach (int i in bogaz) Kayit.sahip[i] = true;
+            rap.AppendLine("takim bogaz_hazir=" + Kayit.TakimHazir(3) + " kulup_hazir=" + Kayit.TakimHazir(0) + " katalog=" + Kayit.P.Length);
+            Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            root.Men.TurTakim(3); yield return Bekle(.8f); yield return Cek("47g_dukkan_takim"); rap.AppendLine("takim_cakisma 47g " + root.Men.TurCakisma());
+            root.Men.TurTakim(5); yield return Bekle(.8f); yield return Cek("47k_dukkan_takim_lav"); rap.AppendLine("takim_cakisma 47k " + root.Men.TurCakisma());
+            Hud.PtZorla = 1f;
+            Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.TurTakim(3); yield return Bekle(.8f); yield return Cek("47h_dukkan_takim_se"); rap.AppendLine("takim_cakisma 47h " + root.Men.TurCakisma());
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.TurTakim(3); yield return Bekle(.8f); yield return Cek("47i_dukkan_takim_320"); rap.AppendLine("takim_cakisma 47i " + root.Men.TurCakisma());
+            Screen.SetResolution(440, 956, false); yield return Bekle(1f); root.Men.TurTakim(0); yield return Bekle(.8f); yield return Cek("47j_dukkan_takim_promax"); rap.AppendLine("takim_cakisma 47j " + root.Men.TurCakisma());
+            Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            root.Men.TurAc(false, 0, 46); yield return Bekle(.6f); yield return Cek("41c_oyuncum_desen");
+            root.Men.TurAc(false, 0, 56); yield return Bekle(.5f); yield return Cek("41d_oyuncum_lav");
+            root.Men.TurAc(false, 1, 52); yield return Bekle(.5f); yield return Cek("42f_oyuncum_sort_retro");
+            root.Men.TurAc(false, 2, 58); yield return Bekle(.5f); yield return Cek("42e_oyuncum_raket_lav");
+            Kayit.giyili[(int)Kategori.Forma] = 46; Kayit.giyili[(int)Kategori.Sort] = 47; Kayit.giyili[(int)Kategori.Raket] = 48; Kayit.giyili[(int)Kategori.Ayakkabi] = 49; Kayit.giyili[(int)Kategori.Bant] = 50;
+            root.Men.Ac(Menu.Ekran.Ana); root.Giydir(Kayit.giyili); yield return Bekle(.6f); desenOlc = true; yield return Cek("40h_ana_bogaz");
+            foreach (var r in root.Ben.GetComponentsInChildren<Renderer>(true)) if (r.name.EndsWith("__forma") || r.name.EndsWith("__sort"))
+                rap.AppendLine("desen_ag " + r.name + " malzeme " + r.sharedMaterials.Length + " doku " + (r.sharedMaterial != null && r.sharedMaterial.mainTexture != null ? r.sharedMaterial.mainTexture.name : "yok"));
+        }
+
+        // Desen ölçümü (2026-12-22): formanın ekran dikdörtgeninde Boğaz kırmızısı (#B3262E) ve lacivertine (#14213D) yakın piksel payı.
+        // Desen görünüyorsa iki pay da belirgin (kırmızı ≥ %8); desen yoksa ya da uv bozuksa kırmızı ~0. Alan küçükse (uzak kamera) yazar.
+        bool desenOlc;
+        void DesenOlc(string ad, Texture2D tex)
+        {
+            var cam = root.Cam; if (cam == null || root.Ben == null) return; Renderer f = null;
+            foreach (var r in root.Ben.GetComponentsInChildren<Renderer>(true)) if (r.name.EndsWith("__forma")) { f = r; break; }
+            if (f == null) { rap.AppendLine("desen_olcum " + ad + ": forma yok"); return; }
+            var b = f.bounds; float x0 = 1e9f, y0 = 1e9f, x1 = -1e9f, y1 = -1e9f; bool on = false;
+            for (int k = 0; k < 8; k++)
+            {
+                var c = b.center + Vector3.Scale(b.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+                var sp = cam.WorldToScreenPoint(c); if (sp.z <= 0f) continue; on = true;
+                x0 = Mathf.Min(x0, sp.x); x1 = Mathf.Max(x1, sp.x); y0 = Mathf.Min(y0, sp.y); y1 = Mathf.Max(y1, sp.y);
+            }
+            int ax = Mathf.Clamp((int)x0, 0, tex.width - 1), bx = Mathf.Clamp((int)x1, 0, tex.width - 1), ay = Mathf.Clamp((int)y0, 0, tex.height - 1), by = Mathf.Clamp((int)y1, 0, tex.height - 1);
+            if (!on || bx <= ax || by <= ay) { rap.AppendLine("desen_olcum " + ad + ": ekranda değil"); return; }
+            Color kr = Kit.Hex("#B3262E"), la = Kit.Hex("#14213D"); int n = 0, nk = 0, nl = 0;
+            for (int y = ay; y <= by; y++) for (int x = ax; x <= bx; x++)
+            {
+                var p = tex.GetPixel(x, y); n++;
+                // Işık tonu değiştirir: renk yönüne bakılır (kırmızı baskın, lacivert koyu ve mavi baskın).
+                if (p.r > .28f && p.r > p.g * 1.8f && p.r > p.b * 1.6f) nk++;
+                else if (p.b > p.r * 1.2f && p.b > p.g * 1.05f && p.r + p.g + p.b < 1.1f) nl++;
+            }
+            rap.AppendLine("desen_olcum " + ad + ": forma alanı " + (bx - ax + 1) + "x" + (by - ay + 1) + " px, kırmızı %" + (100f * nk / n).ToString("0.0") + ", lacivert %" + (100f * nl / n).ToString("0.0")
+                + " (ekran " + Screen.width + "x" + Screen.height + ", açı " + Kadraj.ACILAR[Kamera.Aci].ad + ")");
+        }
+
         // Kamera karesi: önce durum satırı (kare çekilmeden önceki değer), sonra PNG.
         IEnumerator KamCek(string ad)
         {
@@ -659,7 +715,7 @@ namespace TennisSmash.Game
             yield return new WaitForEndOfFrame();
             var tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); tex.Apply();
-            File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG()); Destroy(tex); kare++;
+            File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG()); if (desenOlc) DesenOlc(ad, tex); Destroy(tex); kare++;
             Debug.Log("EkranTuru kare " + ad);
         }
     }

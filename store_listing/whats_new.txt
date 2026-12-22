@@ -9,6 +9,16 @@ Neye bakılır:
 - Ayarlar'da Hareketi azalt açıksa kamera açı değiştirir ama yaklaşma ve kayma olmaz.
 - Yakından bakınca raket ya da kol vücudun içinden geçiyor mu, yüz karanlıkta kalıyor mu, süre uzun mu geldi, yaz.
 
+Bu sürümde Dükkan doldu: desenli formalar ve şortlar, üç renkli raketler, takımlar ve uzun bir seviye yolu geldi.
+
+Neye bakılır:
+- 51 yeni parça var. Formada ve şortta desen: göğüs bandı, çizgi, ince çizgi, omuz paneli, yan şerit, renk geçişi ve göğüste V. Raketlerde çerçeve, boğaz ve kordaj ayrı renk. Parçalar Klasik, Nadir ve Efsane sınıfında; Nadir ve Efsane kartın resminde yazar, Efsane kumaş biraz parlar.
+- Dükkan'da Günün vitrininin altında Takımlar var: sekiz takım, her birinde forma, şort, raket, ayakkabı ve bant. Takıma dokununca oyuncun beşini birden giyer ve parçalar altta çıkar; parçaya dokunup alttaki çubuktan alırsın. Beşi de sende olunca takım ödülünü bir kez alırsın (150 ile 1.500 top arası); süresi yok.
+- Buz ve Altın kuşak takımları satılmaz, seviye yolunda parça parça açılır. Artık 2'den 30'a her seviyede bir parça ya da yetenek kademesi açılıyor; 5, 10, 15 gibi seviyelerde seviye ödülü 100 top fazla. 16. seviyeden sonra her seviye aynı XP'yi ister, geç seviyeler daha çabuk gelir. Seviyen hiç düşmez.
+- Yarı yardımlı ya da Pro oynarsan maç topu %25 ya da %50 fazla gelir; maç sonu tablosunda ayrı satırda yazar. XP aynı.
+- Desen maçta iki kamera açısında (Yayın ve Geniş) formada görünüyor mu, kollar ya da yaka garip mi, renkler fazla mı soluk, bak. Rakip eskisi gibi düz renk.
+- Fiyatlar uzun vadeye yayıldı: hepsini almak yüzlerce maç sürer, ilk takım bir iki günde gelir. Fiyatlar ve takım ödülü sana nasıl geliyor, bir kart ya da yazı sığmıyor mu, yaz.
+
 Bu sürümde kariyer finalleri kısaldı ve Dükkan'daki "Günün fırsatları" bölümü "Günün vitrini" oldu.
 
 Neye bakılır:
