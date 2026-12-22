@@ -13,6 +13,9 @@ grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli|Yarı yardımlı|Pro|[
 # Sayı klibi (2026-12-19): kaydedilen maç kare kare aynı tekrar oynar, en iyi sayı ve klip sınırları (Core/SayiKlibi.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_tekrar.exe tool/unity_test/TekrarTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_tekrar.exe > /tmp/ts_tekrar.txt || { grep FAIL /tmp/ts_tekrar.txt; exit 1; }
 tail -1 /tmp/ts_tekrar.txt
+# Katalog ve ekonomi (2026-12-22): eski parçalar, seviye yolu, takımlar, fiyat bantları, XP eğrisi, zorluk payı (Core/Katalog.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_katalog.exe tool/unity_test/KatalogTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_katalog.exe > /tmp/ts_katalog.txt || { grep FAIL /tmp/ts_katalog.txt; exit 1; }
+grep -E "Harcama|Seviye eğrisi|Takımlar" /tmp/ts_katalog.txt; tail -1 /tmp/ts_katalog.txt
 # iCloud kaydı (2026-12-20): paket biçimi, ilerleme asla geri gitmez, Top cüzdanı (Core/Bulut.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bulut.exe tool/unity_test/BulutTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_bulut.exe > /tmp/ts_bulut.txt || { grep FAIL /tmp/ts_bulut.txt; exit 1; }
 tail -1 /tmp/ts_bulut.txt

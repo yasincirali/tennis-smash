@@ -28,6 +28,13 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
+    // Giyilen görünüm (2026-12-22): Kayit'taki parçaların çözülmüş renkleri ve desenleri (GameRoot.Giydir kurar).
+    public struct Gorunus
+    {
+        public Color forma, forma2, forma3, sort, sort2, sort3, ayakkabi, cerceve, bogaz, kordaj, bant;
+        public Desen formaDesen, sortDesen; public bool formaParlak, sortParlak, raketParlak;
+    }
+
     public class SporcuView : MonoBehaviour
     {
         [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; public float adim; }
@@ -144,15 +151,37 @@ namespace TennisSmash.Game
 
         // Görünüm parçaları (2026-12-10, Oyuncum ekranı): forma, şort, ayakkabı ve raket çerçevesi rengi. Yalnız menüde ve maç
         // başında çağrılır (malzeme rengi yazar; karede değil). Raket koddan kurulduğu için çerçeve adından bulunur.
-        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve, Color bant)
+        // 2026-12-22 (desenli skinler, Core/Katalog.cs): forma ve şort desen dokusu alır (aynı ağ, aynı malzeme: dokusu ve rengi
+        // değişir; düz desende doku kalkar, eski görünüş birebir). Raket üç renk: çerçeve, boğaz ve sap ("bogaz"), kordaj.
+        // Efsane parça biraz parlak kumaş (PARLAK); diğerleri eski parlaklık. Rakip de aynı ağları ve adları taşır (ek katman yok).
+        public const float PARLAK = .5f;
+        public void Giy(Gorunus g)
         {
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
-                if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort; else if (et == "taban" || et == "ayakkabi") r.material.color = ayakkabi;   // ayakkabı: yuva 0 = saya
-                else if (ad == "cerceve") r.material.color = cerceve;
-                else if (et == "bant" || et == "bilek") r.material.color = bant;
+                if (et == "forma") Kumas(r, g.formaDesen, false, g.forma, g.forma2, g.forma3, g.formaParlak);
+                else if (et == "sort") Kumas(r, g.sortDesen, true, g.sort, g.sort2, g.sort3, g.sortParlak);
+                else if (et == "taban" || et == "ayakkabi") r.material.color = g.ayakkabi;   // ayakkabı: yuva 0 = saya
+                else if (ad == "cerceve") { r.material.color = g.cerceve; Parla(r.material, g.raketParlak ? .7f : .5f); }
+                else if (ad == "bogaz") r.material.color = g.bogaz;
+                else if (ad == "kordaj") r.material.color = new Color(g.kordaj.r, g.kordaj.g, g.kordaj.b, .7f);
+                else if (et == "bant" || et == "bilek") r.material.color = g.bant;
             }
+        }
+        static void Kumas(Renderer r, Desen d, bool sort, Color a, Color b, Color c, bool parlak)
+        {
+            var m = r.material; var tx = DesenDoku.Doku(d, sort, a, b, c);
+            if (tx != null) { m.mainTexture = tx; m.color = Color.white; } else { m.mainTexture = null; m.color = a; }
+            Parla(m, parlak ? PARLAK : -1f);
+        }
+        // Parlaklık: ilk çağrıda malzemenin FBX'ten gelen değeri saklanır, -1 onu geri yükler.
+        static readonly Dictionary<Material, float> parlak0 = new Dictionary<Material, float>();
+        static void Parla(Material m, float g)
+        {
+            if (!m.HasProperty("_Glossiness")) return; float o;
+            if (!parlak0.TryGetValue(m, out o)) { o = m.GetFloat("_Glossiness"); parlak0[m] = o; }
+            m.SetFloat("_Glossiness", g < 0f ? o : g);
         }
 
         // Parça adı "<ad>__<etiket>": forma/şort/bant takım rengine boyanır, ten ve saç FBX'in kendi rengini korur.
@@ -210,15 +239,16 @@ namespace TennisSmash.Game
             raketKok = kok; raketRot = kok.localRotation;
             float ls = pivot.lossyScale.x; kok.localScale = Vector3.one / (Mathf.Abs(ls) > 1e-6f ? ls : 1f);   // parçalar dünya metresinde
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); var cyl = Kit.Cylinder(8);
-            Cubuk(kok, cyl, tutus, new Vector3(0, 0, -.10f), new Vector3(0, 0, .10f), .034f);   // tutuş bandı
-            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .10f), new Vector3(0, 0, .26f), .026f);
-            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(.075f, 0, .375f), .018f); Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(-.075f, 0, .375f), .018f);
+            // 2026-12-22: çubuklar adlı ("tutus", "bogaz"): raket skini boğaz ve sap rengini Giy'de adından bulur. Malzeme aynı.
+            Cubuk(kok, cyl, tutus, new Vector3(0, 0, -.10f), new Vector3(0, 0, .10f), .034f, "tutus");   // tutuş bandı
+            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .10f), new Vector3(0, 0, .26f), .026f, "bogaz");
+            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(.075f, 0, .375f), .018f, "bogaz"); Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(-.075f, 0, .375f), .018f, "bogaz");
             Kit.MeshObj("cerceve", kok, Halka(.13f, .165f, .011f), koyu, true).transform.localPosition = new Vector3(0, 0, .52f);
             Kit.MeshObj("kordaj", kok, Disk(.122f, .157f), Kit.Clear(new Color(1f, 1f, 1f, .7f), Kit.NetTex())).transform.localPosition = new Vector3(0, 0, .52f);
         }
-        static void Cubuk(Transform p, Mesh cyl, Material m, Vector3 a, Vector3 b, float cap)
+        static void Cubuk(Transform p, Mesh cyl, Material m, Vector3 a, Vector3 b, float cap, string ad = "cubuk")
         {
-            var g = Kit.MeshObj("cubuk", p, cyl, m, true); Vector3 d = b - a; g.transform.localPosition = a;
+            var g = Kit.MeshObj(ad, p, cyl, m, true); Vector3 d = b - a; g.transform.localPosition = a;
             g.transform.localRotation = Quaternion.FromToRotation(Vector3.up, d.normalized); g.transform.localScale = new Vector3(cap * .5f, d.magnitude, cap * .5f);
         }
         // Oval boru (xz düzleminde elips, yarı eksenler a = x, b = z; boru yarıçapı r).

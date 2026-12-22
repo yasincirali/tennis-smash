@@ -65,6 +65,10 @@ public static class BulutTest
         var p0c = BulutPaket.Oku(p0.Yaz() + "\nyeni=alan");
         Kontrol("Bilinmeyen satır atlanır (yeni alan eski build'i bozmaz)", p0c != null && p0c.Ayni(p0), "");
 
+        // 1b. Takım ödülleri (2026-12-22, Core/Katalog.cs): dolabın "t=" alanı iki cihazda birleşir (OR), eski iki alanlı dolap aynen kalır.
+        string dt = Bulut.DolapBirlestir("1,31;0,6,10,14,18,24;t=5", "2,40;1,6,10,14,18,24;t=2"), d2 = Bulut.DolapBirlestir("1,2;0,6,10,14,18,24", "3;0,6,10,14,18,24");
+        Kontrol("Dolap: takım ödülü alanı birleşir, eski biçim değişmez", dt == "1,2,31,40;0,6,10,14,18,24;t=7" && Bulut.DolapTakim(dt) == 7 && d2 == "1,2,3;0,6,10,14,18,24" && Bulut.DolapTakim(d2) == 0 && Bulut.DolapTakim("1;0;t=x") == 0, dt + " | " + d2);
+
         // 2. Telefon değişimi: yeni telefon boş (kayıt yok, zaman 0), buluttaki eski telefonun kaydı.
         var eski = Rastgele(new Random(2), "eski"); var bulut = eski.Paket();
         var yeni = new Tel("yeni"); var bos = yeni.Paket(); bos.zaman = 0; bos.ilerleme = ""; bos.kariyer = ""; bos.gorev = ""; bos.dolap = ""; bos.antrenman = "";
