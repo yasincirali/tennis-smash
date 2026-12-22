@@ -665,7 +665,7 @@ namespace TennisSmash.Game
             yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
             servisBekle = false; Kamera.AciAyarla(1); yield return Bekle(.3f);
             yield return Kadar(() => !float.IsNaN(root.Mac.RakipSektir) && root.Mac.RakipSektir < .1f, 150);
-            if (!float.IsNaN(root.Mac.RakipSektir)) yield return Dizi("rakip_yayin", rak, 30);
+            if (!float.IsNaN(root.Mac.RakipSektir)) yield return Dizi("rakip_yayin", rak, 45);
             Kamera.AciAyarla(a0); yield break;
             for (int i = 0; i < 2 && i < Kadraj.ACILAR.Length; i++)
             {
@@ -727,7 +727,7 @@ namespace TennisSmash.Game
             string d = Path.Combine(dir, "seq_" + ad); Directory.CreateDirectory(d);
             var csv = new StringBuilder("kare,u,top_x,top_y,avuc_x,avuc_y,uzaklik_px,yaricap_px,gorunur\n");
             int serbestN = 0, gorN = 0, ayriN = 0; float uzMax = 0f;
-            int fr0 = Time.captureFramerate; Time.captureFramerate = Dizi_FPS;
+            int fr0 = Time.captureFramerate; Time.captureFramerate = Dizi_FPS; bool sabit0 = Saat.Sabit; Saat.Sabit = true;
             var cam = root.Cam != null ? root.Cam : FindFirstObjectByType<Camera>();
             for (int i = 0; i < n; i++)
             {
@@ -747,7 +747,7 @@ namespace TennisSmash.Game
                 }
                 Destroy(tex);
             }
-            Time.captureFramerate = fr0;
+            Time.captureFramerate = fr0; Saat.Sabit = sabit0;
             File.WriteAllText(Path.Combine(d, "olcum.csv"), csv.ToString());
             rap.AppendLine("servis_rutini dizi " + ad + ": kare " + n + " ekran " + Screen.width + "x" + Screen.height + " aci " + Kadraj.ACILAR[Kamera.Aci].ad + ", serbest kare " + serbestN + ", görünür " + gorN + ", elden ayrı " + ayriN + ", en uzak " + uzMax.ToString("0") + " px");
             kare++;
@@ -759,7 +759,7 @@ namespace TennisSmash.Game
             {
                 int x = Mathf.RoundToInt(sp.x) + dx, y = Mathf.RoundToInt(sp.y) + dy; if (x < 0 || y < 0 || x >= tex.width || y >= tex.height) continue;
                 var c = tex.GetPixel(x, y); n++;
-                if (c.g > .35f && c.r > .55f * c.g && c.b < .6f * c.g && Mathf.Abs(c.r - c.g) < .3f) m++;
+                if (c.g > .18f && c.r >= .5f * c.g && c.r <= 1.2f * c.g && c.b < .55f * c.g) m++;
             }
             return n > 0 ? m / (float)n : 0f;
         }
