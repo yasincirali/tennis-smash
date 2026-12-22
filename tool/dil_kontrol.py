@@ -11,8 +11,8 @@ import re, sys, os
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'unity', 'TennisSmash', 'Assets', 'TennisSmash')
 DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'Game/AntrenmanView.cs', 'Game/Kadraj.cs',
             'Game/Kayit.cs', 'Game/VurusOnizle.cs', 'Game/Acilis.cs', 'Game/Zorluk.cs', 'Game/Menu.Klip.cs', 'Game/GameRoot.Klip.cs', 'Game/KlipKayit.cs',
-            'Game/MenuGorev.cs', 'Game/OyunMerkezi.cs', 'Core/Gorev.cs', 'Core/IlkAdim.cs', 'Game/Menu.Istatistik.cs', 'Core/MacIstat.cs',
-            'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs']
+            'Game/MenuGorev.cs', 'Game/OyunMerkezi.cs', 'Core/Gorev.cs', 'Core/IlkAdim.cs', 'Game/Menu.Istatistik.cs', 'Core/MacIstat.cs', 'Game/Menu.Takim.cs',
+            'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs', 'Core/Katalog.cs']
 # Oyuncuya görünmeyen ya da çevrilmeyen dizgeler (dosya: dizge). Çevrilmeyenin nedeni yanında.
 YOK = {
     'Game/Hud.cs': {'kurulmadı', 'tablo', 'duraklat', 'baskı', 'ralli', 'alt yazı', 'güç', 'skor bandı',
