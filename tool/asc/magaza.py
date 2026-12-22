@@ -2,7 +2,8 @@
 """Tennis Smash mağaza sayfasını App Store Connect'teki düzenlenebilir sürüme yazar (2026-12-19).
 
 yasin: "tennis için oyun içi görseller ve oluşturduğun tanıtım videosunu yükle appstore connecte mağaza metinlerini de doldur".
-- Metinler: store_listing/<tr|en>/{name,subtitle,keywords,promotional_text,description}.txt. Ad ve alt başlık uygulama bilgisine
+- Metinler: store_listing/<tr|en>/{name,subtitle,keywords,promotional_text_*,description}.txt; reklam / satın alma sözünün hali
+  store_listing/odeme.txt'ten (metin.py). Ad ve alt başlık uygulama bilgisine
   (appInfo), diğerleri sürüme. Dil yoksa eklenir (tr). Gizlilik ve destek adresine DOKUNMAZ (repoda yok, yasin'in kararı).
 - Görseller: store_listing/gorsel/<tr|en>/{iphone69,ipad13}/*.jpg -> APP_IPHONE_67 (1320x2868), APP_IPAD_PRO_3GEN_129 (2064x2752).
   Var olan görseller SİLİNMEZ; aynı adlı dosya varsa atlanır, sette 10'dan fazla olacaksa o set hiç yüklenmez.
@@ -21,17 +22,13 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asc import Asc, DUZENLENEBILIR, durum_of  # noqa: E402
+from metin import SINIR, denetle, hal, oku  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[2] / "store_listing"
 DIL = {"tr": "tr", "en": "en-US"}
-SINIR = {"name": 30, "subtitle": 30, "keywords": 100, "promotional_text": 170, "description": 4000}
 GORSEL = {"iphone69": ("APP_IPHONE_67", (1320, 2868)), "ipad13": ("APP_IPAD_PRO_3GEN_129", (2064, 2752))}
 ONIZLEME_TIP = "IPHONE_67"
 POSTER = os.environ.get("POSTER", "00:00:01:00")
-
-
-def oku(d, ad):
-    return (KOK / d / f"{ad}.txt").read_text(encoding="utf-8").strip()
 
 
 def parca_yukle(ops, b, ne):
@@ -53,6 +50,9 @@ def main():
     from PIL import Image
 
     # Yerel her şeyi baştan doğrula.
+    if denetle():
+        raise SystemExit("Mağaza metni hatalı: " + "; ".join(denetle()))
+    print("Reklam ve satın alma sözü:", hal())
     metin, gorsel, video = {}, {}, {}
     for d in DIL:
         m = {k: oku(d, k) for k in SINIR}
