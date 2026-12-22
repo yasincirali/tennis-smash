@@ -1,0 +1,66 @@
+SEVINC erkek_anime_0 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_1 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_2 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_3 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_4 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_5 kare 54 içten 0 saç×forma 0
+MAC erkek_genis vuruş 11, raket kafası–top uzaklığı ort 1.24 en çok 1.85 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 99 içten 7 (en çok 5: sağ kol×oy_forma__forma 1 [upperarm_r 9 cm] sağ kol×oy_govde__govde 4 [hand_r 13 cm] <bh2_drive@0.78>) saç×forma 0
+  bh_stretch kare 191 içten 3 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 4 cm] <bh_stretch@0.60>) saç×forma 0
+  fh_stretch kare 122 içten 4 (en çok 2: sol kol×oy_forma__forma 2 [thumb_03_r 9 cm] <bh2_drive@0.17>) saç×forma 0
+  fh_topspin kare 104 içten 10 (en çok 4: sağ kol×oy_forma__forma 2 [hand_r 5 cm] sağ kol×oy_govde__govde 2 [lowerarm_r 16 cm] <fh_topspin@0.76>) saç×forma 0
+  serve_flat kare 148 içten 4 (en çok 3: sağ kol×oy_govde__govde 3 [head 7 cm] <serve_flat@1.38>) saç×forma 13
+  serve_setup kare 38 içten 5 (en çok 12: tel×oy_govde__govde 6 [calf_r 20 cm] çerçeve×oy_sort__sort 6 [thigh_r 27 cm] <serve_flat@0.63>) saç×forma 7
+MAC erkek_yayin vuruş 12, raket kafası–top uzaklığı ort 1.20 en çok 1.64 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 118 içten 11 (en çok 3: sağ kol×oy_forma__forma 2 [lowerarm_r 13 cm] sol kol×oy_govde__govde 1 [hand_l 8 cm] <bh2_drive@0.76>) saç×forma 0
+  bh_stretch kare 191 içten 3 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 4 cm] <bh_stretch@0.60>) saç×forma 0
+  fh_stretch kare 89 içten 3 (en çok 2: sol kol×oy_forma__forma 2 [thumb_03_r 9 cm] <bh2_drive@0.17>) saç×forma 0
+  fh_topspin kare 93 içten 1 (en çok 1: boğaz×oy_govde__govde 1 [upperarm_l 18 cm] <fh_topspin@1.02>) saç×forma 0
+  fh_volley kare 65 içten 1 (en çok 1: sol kol×oy_govde__govde 1 [clavicle_l 7 cm] <bh2_drive@0.13>) saç×forma 0
+  serve_flat kare 136 içten 4 (en çok 2: sol kol×oy_forma__forma 2 [hand_l 7 cm] <bh2_drive@0.17>) saç×forma 7
+  serve_setup kare 29 içten 5 (en çok 12: tel×oy_govde__govde 6 [calf_r 20 cm] çerçeve×oy_sort__sort 6 [thigh_r 27 cm] <serve_flat@0.63>) saç×forma 7
+MAC kadin_genis vuruş 13, raket kafası–top uzaklığı ort 1.06 en çok 1.49 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 133 içten 9 (en çok 6: sol kol×oy_govde__govde 6 [hand_l 3 cm] <bh2_drive@0.81>) saç×forma 0
+  bh_stretch kare 151 içten 0 saç×forma 0
+  fh_stretch kare 250 içten 2 (en çok 1: sol kol×oy_govde__govde 1 [neck_01 9 cm] <bh2_drive@0.13>) saç×forma 0
+  fh_topspin kare 95 içten 8 (en çok 2: sağ kol×oy_govde__govde 2 [head 3 cm] <fh_topspin@0.81>) saç×forma 0
+  serve_flat kare 89 içten 1 (en çok 2: sağ kol×oy_govde__govde 2 [head 4 cm] <serve_flat@1.38>) saç×forma 9
+  serve_setup kare 18 içten 2 (en çok 4: tel×oy_sort__sort 4 [calf_r 24 cm] <serve_flat@0.65>) saç×forma 0
+MAC kadin_yayin vuruş 12, raket kafası–top uzaklığı ort 1.12 en çok 1.54 m
+  ara_sevinc0 kare 17 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 117 içten 4 (en çok 6: sol kol×oy_govde__govde 6 [hand_l 3 cm] <bh2_drive@0.81>) saç×forma 0
+  bh_stretch kare 208 içten 0 saç×forma 0
+  fh_stretch kare 133 içten 1 (en çok 1: sol kol×oy_govde__govde 1 [neck_01 9 cm] <bh2_drive@0.13>) saç×forma 0
+  fh_topspin kare 128 içten 13 (en çok 3: sağ kol×oy_govde__govde 3 [head 11 cm] <fh_topspin@0.86>) saç×forma 0
+  serve_flat kare 103 içten 1 (en çok 2: sağ kol×oy_govde__govde 2 [head 6 cm] <serve_flat@1.38>) saç×forma 4
+  serve_setup kare 28 içten 4 (en çok 6: tel×oy_govde__govde 1 [calf_l 21 cm] çerçeve×oy_sort__sort 5 [thigh_l 19 cm] <serve_flat@0.54 ← serve_setup@0.03 karışım 0.05>) saç×forma 0
+SERVIS servis_erkek_genis | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 2 (en çok 12: tel×oy_govde__govde 5 [calf_r 17 cm] boğaz×oy_sort__sort 7 [thigh_r 24 cm] <serve_flat@0.63>) saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 23.3 kol 25.5 top 21.3; cep el 3.1 kol 4.4
+SERVIS servis_erkek_yayin | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 2 (en çok 12: tel×oy_govde__govde 5 [calf_r 17 cm] boğaz×oy_sort__sort 7 [thigh_r 24 cm] <serve_flat@0.63>) saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 55.9 kol 44.9 top 20.8; cep el 3.6 kol 4.4
+SERVIS servis_kadin_genis | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 3 (en çok 8: tel×oy_govde__govde 2 [calf_l 25 cm] çerçeve×oy_sort__sort 6 [thigh_l 18 cm] <serve_flat@0.54 ← serve_setup@0.47 karışım 0.05>) saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 44.9 kol 35.2 top 17.7; cep el 2.0 kol 5.4
+SERVIS servis_kadin_yayin | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 3 (en çok 6: tel×oy_govde__govde 1 [calf_l 23 cm] çerçeve×oy_sort__sort 5 [thigh_l 18 cm] <serve_flat@0.54 ← serve_setup@0.60 karışım 0.05>) saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 44.7 kol 35.1 top 17.2; cep el 1.8 kol 5.4
+kisi bitti
