@@ -106,20 +106,20 @@ namespace TennisSmash.Game
                 var hud = root.HudG; var b = hud.BantAlan;
                 if (hud.BantT >= 0f && b.height > 1f) { var bas = Bas(sv, s.w, s.h); if (bas.Overlaps(b)) o.bant++; o.bantAlt = Mathf.Max(o.bantAlt, b.yMax); o.basUst = Mathf.Min(o.basUst, bas.yMin); }
                 if (plan != SonPlan.Genel) o.hud = Mathf.Min(o.hud, hud.Yalin);
-                if (an < ANLAR.Length && t >= ANLAR[an] && !panel) { while (an < ANLAR.Length && t >= ANLAR[an]) an++; Png(s.ad + "_" + (no++).ToString("00") + "_" + plan + "_" + (t * 100f).ToString("000")); }
+                if (an < ANLAR.Length && t >= ANLAR[an] && !panel) { while (an < ANLAR.Length && t >= ANLAR[an]) an++; float isik = Yuz(sv, s.w, s.h); if (plan != SonPlan.Genel && isik >= 0f) o.isik = Mathf.Min(o.isik, isik); Png(s.ad + "_" + (no++).ToString("00") + "_" + plan + "_" + (t * 100f).ToString("000")); }
                 if (bitti >= 1.2f) { Png(s.ad + "_" + (no++).ToString("00") + "_panel"); break; }
                 oncekiT = t; yield return null;
             }
             Yaz(plan, o, s); yaz = false; Kamera.HareketAzaltAyarla(false); SonCekim.Kapali = false; yield return Gec(.2f);
         }
 
-        class Olcum { public int n, icKare, ic, bant; public float ust = -9, alt = 9, sol = 9, sag = -9, boy, boyAz = 9, rust = -9, rsol = 9, rsag = -9, hud = 1, bantAlt, basUst = 9999; public string icNerede = ""; }
+        class Olcum { public int n, icKare, ic, bant; public float ust = -9, alt = 9, sol = 9, sag = -9, boy, boyAz = 9, rust = -9, rsol = 9, rsag = -9, hud = 1, bantAlt, basUst = 9999, isik = 9999; public string icNerede = ""; }
         void Yaz(SonPlan p, Olcum o, Sahnem s)
         {
             if (o.n == 0) return;
             rap.AppendLine("  plan " + p + " kare " + o.n + " gövde boyu %" + (o.boyAz * 100).ToString("0") + "–" + (o.boy * 100).ToString("0") + " üst " + o.ust.ToString("0.00") + " alt " + o.alt.ToString("0.00") + " yan " + o.sol.ToString("0.00") + ".." + o.sag.ToString("0.00")
                 + " raket üst " + o.rust.ToString("0.00") + " yan " + o.rsol.ToString("0.00") + ".." + o.rsag.ToString("0.00") + " | içten " + (o.icKare == 0 ? "yok" : o.icKare + " kare, en çok " + o.ic + " (" + o.icNerede.Trim() + ")")
-                + " | bant×yüz " + (o.bantAlt <= 0 ? "bant yok" : (o.bant == 0 ? "yok" : o.bant + " KARE") + " (bant altı " + o.bantAlt.ToString("0") + ", baş üstü " + o.basUst.ToString("0") + ")") + (p != SonPlan.Genel ? " hud sönük ≥" + o.hud.ToString("0.0") : ""));
+                + " | bant×yüz " + (o.bantAlt <= 0 ? "bant yok" : (o.bant == 0 ? "yok" : o.bant + " KARE") + " (bant altı " + o.bantAlt.ToString("0") + ", baş üstü " + o.basUst.ToString("0") + ")") + (p != SonPlan.Genel ? " hud sönük ≥" + o.hud.ToString("0.0") : "") + (o.isik < 999f ? " | yüz ışığı ≥" + o.isik.ToString("0") + "/255" : ""));
         }
         // Yüz kutusu (panel pikseli, y aşağı): baş kemiğinin çevresi, saç dahil.
         Rect Bas(SporcuView sv, int w, int h)
@@ -127,6 +127,16 @@ namespace TennisSmash.Game
             Transform b = null; foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "head") { b = t; break; }
             if (b == null) return Rect.zero; var c = root.Cam; Vector3 m = b.position, r = c.transform.right * .13f; Vector3 u = c.WorldToScreenPoint(m + Vector3.up * .24f), a = c.WorldToScreenPoint(m - Vector3.up * .06f), l = c.WorldToScreenPoint(m - r), g = c.WorldToScreenPoint(m + r);
             return Rect.MinMaxRect(l.x, h - u.y, g.x, h - a.y);
+        }
+
+        // Yüzün parlaklığı: yüz kutusunun alt-orta bölümündeki (saç ve bant dışarıda) piksellerin ortancası, 0–255. Oyuncu kameraya sırtını
+        // dönükse −1. Yalnız kare çekilirken okunur; değer plan başına en karanlık karedir.
+        float Yuz(SporcuView sv, int w, int h)
+        {
+            if (Vector3.Dot(sv.Model.forward, root.Cam.transform.position - sv.Model.position) <= 0f) return -1f;
+            var b = Bas(sv, w, h); Oku(); int x0 = Mathf.RoundToInt(b.x + b.width * .3f), x1 = Mathf.RoundToInt(b.xMax - b.width * .3f), y0 = Mathf.RoundToInt(b.y + b.height * .55f), y1 = Mathf.RoundToInt(b.y + b.height * .85f);
+            var l = new List<float>(); for (int y = Mathf.Max(0, y0); y < Mathf.Min(h, y1); y++) for (int x = Mathf.Max(0, x0); x < Mathf.Min(w, x1); x++) l.Add(tex.GetPixel(x, h - 1 - y).grayscale * 255f);
+            if (l.Count == 0) return -1f; l.Sort(); return l[l.Count / 2];
         }
 
         void Oku() { if (tex == null || tex.width != Screen.width || tex.height != Screen.height) { if (tex != null) Destroy(tex); tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); } tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); tex.Apply(); }
