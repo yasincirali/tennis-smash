@@ -28,7 +28,10 @@ namespace TennisSmash.Game
         // Kurgu (oyun sn, maçı bitiren sayıdan). SEV: bir sevinç hareketinin boyu (SporcuView.SEVINC_SURE); ikinci plan ikinci hareketle
         // aynı karede başlar, iki hareket arasındaki kol inişi kesmenin altında kalır.
         public const float KES = .22f, SEV = 1.1f, SELAM = 2.5f, KAYBEDEN = 1.9f;
-        public const float BOY = 1.85f, KAFA = .38f, RAKET_TEPE = 3.05f;
+        public const float BOY = 2f, KAFA = .36f, RAKET_TEPE = 3.05f;   // BOY: saçın tepesi (ölçüldü)
+        // Baş payı: yakın plan "MAÇ" bandı açıkken başlar; band küçük ekranda daha aşağı iner (ekran turu: 845'te %33, SE 667'de %42).
+        // bantAlt: bandın alt kenarı / ekran boyu (kapalıysa ≤ 0). Kamera plan başında bir kez sorar, plan içinde değişmez.
+        public static float Kafa(float bantAlt) { float f = bantAlt + .03f; return f < KAFA ? KAFA : f > .48f ? .48f : f; }
         const float D2R = (float)(Math.PI / 180.0);
 
         public static SonPlan Plan(float t, bool kazandim, bool final)
@@ -70,7 +73,7 @@ namespace TennisSmash.Game
 
         // p planının t anındaki pozu. sx, sz: çekilen oyuncunun şimdiki yeri; sx0, sz0: plan başladığında durduğu yer (yan ve file
         // kararı plan içinde değişmesin, kamera sıçramasın); oran: ekran en/boy; tur: ilk sevinç hareketi.
-        public static SonPoz Poz(SonPlan p, float t, float sx, float sz, float sx0, float sz0, float oran, int tur, bool azalt)
+        public static SonPoz Poz(SonPlan p, float t, float sx, float sz, float sx0, float sz0, float oran, int tur, bool azalt, float kafa = KAFA)
         {
             var o = new SonPoz(); float az, d, yk, v, yon = -1f, u, h;
             float iceri = sx0 > 0f ? -1f : 1f;   // rakibin planı kortun ortasından açılır (hakem kulesi ve banklar arada kalmaz)
@@ -80,7 +83,7 @@ namespace TennisSmash.Game
                 {
                     u = azalt ? 1f : Yumusak((t - KES) / (SEV - KES)); d = 6.4f; yk = 1.35f; az = Ara(7f, 15f, u);
                     h = Ara(SonBoy(tur, oran) * 1.45f, SonBoy(tur, oran), u); v = 2f * (float)Math.Atan(h * .5f / d);
-                    o.pitch = BasEgim(yk, d, v, KAFA); break;
+                    o.pitch = BasEgim(yk, d, v, kafa); break;
                 }
                 case SonPlan.RakipYakin:
                 {
@@ -89,7 +92,7 @@ namespace TennisSmash.Game
                     float kz = sz0 - d; if (Math.Abs(kz) < 1.4f) { d += 1.45f + kz; kz = -1.45f; }   // uzaklık plan boyunca sabit
                     if (kz < 0f) yk = 1.95f;
                     h = Ara(SonBoy(5, oran) * 1.4f, SonBoy(5, oran), u); v = 2f * (float)Math.Atan(h * .5f / d);
-                    o.pitch = BasEgim(yk, d, v, KAFA); break;
+                    o.pitch = BasEgim(yk, d, v, kafa); break;
                 }
                 case SonPlan.Kahraman:
                 {

@@ -473,6 +473,11 @@ namespace TennisSmash.Game
         bool Donuk(Match M) { return taraf == 0 && sevincDongu < 0 && (sevT >= 0f && M.faz == Faz.Ara || macSonu && M.faz == Faz.Bitti && M.skor.MacKazanan == 0); }
         void Tepki(Match M, Athlete a, float dt)
         {
+            if (macSonu && M.MacSonuT >= 0f)
+            {   // maç sonu: hareketin saati çekiminkiyle aynı (kesme ile hareket değişimi aynı karede); geçilirse kaldığı hareket biter
+                if (M.faz == Faz.Bitti && sonSure > M.MacSonuT) sonSure = M.MacSonuT;
+                if (sevT >= 0f && M.faz == Faz.Ara) sevT = M.MacSonuT - dt;
+            }
             if (sevT >= 0f) { sevT += dt; if (sevT > (macSonu ? sonSure + SON_INIS : SEVINC_SURE)) sevT = -1f; }
             if (uzgunT > 0f) uzgunT -= dt;
             if (M.Kesme != sonKesme) { sonKesme = M.Kesme; sevT = -1f; uzgunT = 0f; yuruYaw = 0f; macSonu = false; }   // servis kesmesi: hareket biter, fileye dönük
@@ -501,7 +506,7 @@ namespace TennisSmash.Game
         void Sevinc(float dtGercek)
         {
             sevBasW = 0f;
-            int tur; float t, sure = SEVINC_SURE;
+            int tur; float t, sure = SEVINC_SURE; bool kesik = false, atla = false;
             if (sevincDongu >= 0)
             {
                 if (sevincDongu != sonDongu) { sonDongu = sevincDongu; donguT = 0f; }
@@ -513,15 +518,18 @@ namespace TennisSmash.Game
                 sonDongu = -1; if (sevT < 0f) return; tur = sevTur; t = sevT;
                 if (macSonu)
                 {   // maç sonu: kendi hareketi, Zafer, finalde selam; sınırlar çekim planlarıyla aynı
-                    int sira = t < SEVINC_SURE ? 0 : sonFinal && t >= SonCekim.SELAM ? 2 : 1; float bas0 = sira == 0 ? 0f : sira == 1 ? SEVINC_SURE : SonCekim.SELAM;
-                    sure = (sira == 0 ? SEVINC_SURE : sira == 1 && sonFinal ? SonCekim.SELAM : sonSure + SON_INIS) - bas0;
+                    bool selam = sonFinal && sonSure >= SonCekim.SELAM; int sira = t < SEVINC_SURE ? 0 : selam && t >= SonCekim.SELAM ? 2 : 1; float bas0 = sira == 0 ? 0f : sira == 1 ? SEVINC_SURE : SonCekim.SELAM;
+                    sure = (sira == 0 ? SEVINC_SURE : sira == 1 && selam ? SonCekim.SELAM : sonSure + SON_INIS) - bas0;
+                    kesik = taraf == 0 && sira < (selam ? 2 : 1); atla = taraf == 0 && sira > 0;   // rakibin iki hareketi aynı planda: orada yumuşak geçiş kalır
                     tur = SonCekim.Hareket(sevTur, sira); t -= bas0;
                 }
             }
             KemikBul();
             if (ustL == null || onL == null || elL == null) return;
             bool sagVar = ustR != null && onR != null && elR != null;
-            float w = Mathf.Min(Duz(0f, .18f, t), 1f - Duz(sure - .3f, sure, t));
+            // Maç sonunda hareketler kesmede değişir: inen kol ve raket yüzün önünden geçiyordu (ekran turu r180: raket boğazı gövdeye
+            // değdi, SE 1,05 sn). Kesmeye giden hareket inmez, kesmeden sonraki ilk karede yeni pozdadır; aradaki yol ekranda yoktur.
+            float w = Mathf.Min(atla ? 1f : Duz(0f, .18f, t), kesik ? 1f : 1f - Duz(sure - .3f, sure, t));
             float ti = t * SEVINC_SURE / sure;   // uzun tutulan selamda sallama aynı sayıda, daha ağır
             Vector3 f = transform.forward, r = transform.right, u = Vector3.up;
             sevBasW = w;

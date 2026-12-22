@@ -1,6 +1,6 @@
 // Maç sonu çekimi ölçümü (2026-12-22, Game/SonCekim.cs; yasin kuralı: farklı ekranlarda ölç, üst üste binen gösterge yok, maç sonu
 // kısa). Unity'siz: dört ekran oranı × oyuncunun durabileceği yerler (iki yarı, kenarlar, file önü) × bütün planlar, zamanda taranır.
-//  • Kadraj: baş ekranda; yakın planlarda "MAÇ" bandının altında (ekran turunda ölçülen alt kenar 232 pt); bütün boy planlarında
+//  • Kadraj: baş ekranda; yakın planlarda "MAÇ" bandının altında (ekran turunda ölçülen alt kenar 283 pt); bütün boy planlarında
 //    ayak ve göğe kalkan raket ekranda.
 //  • Kamera zeminin üstünde, file düzleminden ve yan çitlerden uzak; plan içinde sıçramıyor (oyuncu kayarken de).
 //  • Kurgu: her plan en az 1 sn; süreler Core sabitleriyle uyumlu; Hareketi azalt'ta plan içinde hareket yok.
@@ -19,10 +19,10 @@ public static class SonCekimTest
         float[] xs = { -7.4f, -3f, 0f, 3f, 7.4f }, zs = { .7f, 2.5f, 5f, 6.4f, 7.3f, 9f, 12f, 16.5f };
         SonPlan[] pl = { SonPlan.Yakin, SonPlan.Kahraman, SonPlan.Selam, SonPlan.RakipYakin, SonPlan.Kaybeden };
         float[] bas = { SonCekim.KES, SonCekim.SEV, SonCekim.SELAM, SonCekim.KES, SonCekim.KAYBEDEN }, son = { SonCekim.SEV, Match.MAC_SONU_SURE, Match.MAC_SONU_FINAL, SonCekim.KAYBEDEN, Match.MAC_SONU_KAYIP };
-        const float BANT_ALT = 232f, FILE_PAY = .8f, CIT_X = 8.23f * .5f + 7f;
+        const float BANT_ALT = 283f, FILE_PAY = .8f, CIT_X = 8.23f * .5f + 7f;
         for (int e = 0; e < W.Length; e++)
         {
-            float oran = W[e] / H[e];
+            float oran = W[e] / H[e], kafa = SonCekim.Kafa(BANT_ALT / H[e]);
             for (int p = 0; p < pl.Length; p++)
             {
                 bool rakip = pl[p] == SonPlan.RakipYakin; float basUst = 9, basAlt = -9, ayak = 9, raket = -9, yan = 0, yEn = 99, file = 99, xEn = 0, sic = 0, eg = 0, enBuyuk = 99, enKucuk = 0;
@@ -33,7 +33,7 @@ public static class SonCekimTest
                     for (float t = bas[p]; t <= son[p] + 1e-4f; t += 1f / 60f)
                     {
                         float kay = .35f * (1f - (float)Math.Exp(-6 * (t - bas[p]))), x = x0 + kay, zz = z0 + kay * (rakip ? 1f : -1f);   // sayıdan sonra yavaşlayıp duran oyuncu
-                        var k = SonCekim.Poz(pl[p], t, x, zz, x0, z0, oran, tur, false); float nx, ny;
+                        var k = SonCekim.Poz(pl[p], t, x, zz, x0, z0, oran, tur, false, kafa); float nx, ny;
                         SonCekim.Izdus(k, oran, x, SonCekim.BOY, zz, out nx, out ny); basUst = Math.Min(basUst, 1f - ny); basAlt = Math.Max(basAlt, 1f - ny); yan = Math.Max(yan, Math.Abs(nx));
                         SonCekim.Izdus(k, oran, x, 0f, zz, out nx, out ny); ayak = Math.Min(ayak, ny);
                         SonCekim.Izdus(k, oran, x - .45f, SonCekim.RAKET_TEPE, zz, out nx, out ny); raket = Math.Max(raket, ny);

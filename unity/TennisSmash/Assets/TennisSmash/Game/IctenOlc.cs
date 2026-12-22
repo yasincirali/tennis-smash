@@ -18,6 +18,13 @@ namespace TennisSmash.Game
 
         static Transform Bul(Transform m, string ad) { foreach (var t in m.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t; return null; }
 
+        // Kesişen üçgene en yakın kemik: iki elle tutulan raketin sol eli (bilerek değen yer) gerçek içten geçmeden ayrılsın.
+        static string Yakin(Transform model, Vector3 p)
+        {
+            string en = "?"; float d = 9f; foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("raket", System.StringComparison.Ordinal) || t.GetComponent<Renderer>() != null || t.IsChildOf(Bul(model, "raket_pivot"))) continue; float m = (t.position - p).magnitude; if (m < d) { d = m; en = t.name; } }
+            return en + " " + (d * 100f).ToString("0") + " cm";
+        }
+
         static void Raket(Transform model)
         {
             var k = Bul(model, "tenis_raketi"); if (k == null) return;
@@ -57,7 +64,7 @@ namespace TennisSmash.Game
                 r.BakeMesh(pis, true); pis.GetVertices(vs); var m = r.transform.localToWorldMatrix;
                 for (int i = 0; i < vs.Count; i++) { vs[i] = m.MultiplyPoint3x4(vs[i]); var v = cam.WorldToViewportPoint(vs[i]); g0 = Vector3.Min(g0, v); g1 = Vector3.Max(g1, v); }
                 bool giysi = ad.EndsWith("__forma", System.StringComparison.Ordinal) || ad.EndsWith("__sort", System.StringComparison.Ordinal), bilek = ad.EndsWith("__bilek", System.StringComparison.Ordinal);
-                int n = 0; string kim = null;
+                int n = 0; string kim = null; Vector3 yer = Vector3.zero;
                 for (int s = 0; s < pis.subMeshCount; s++)
                 {
                     pis.GetTriangles(ix, s);
@@ -70,11 +77,11 @@ namespace TennisSmash.Game
                         {
                             if (z.kol && (bilek || !giysi && !z.orta)) continue;
                             if (Mathf.Max(z.a.x, z.b.x) < lo.x || Mathf.Min(z.a.x, z.b.x) > hi.x || Mathf.Max(z.a.y, z.b.y) < lo.y || Mathf.Min(z.a.y, z.b.y) > hi.y || Mathf.Max(z.a.z, z.b.z) < lo.z || Mathf.Min(z.a.z, z.b.z) > hi.z) continue;
-                            if (Keser(z.a, z.b, a, b, c)) { n++; kim = z.ad; }
+                            if (Keser(z.a, z.b, a, b, c)) { n++; kim = z.ad; yer = (a + b + c) / 3f; }
                         }
                     }
                 }
-                if (n > 0) { top += n; nerede.Append(kim).Append('×').Append(ad).Append(' ').Append(n).Append(' '); }
+                if (n > 0) { top += n; nerede.Append(kim).Append('×').Append(ad).Append(' ').Append(n).Append(" [").Append(Yakin(model, yer)).Append("] "); }
             }
             govde = Rect.MinMaxRect(g0.x, g0.y, g1.x, g1.y); raket = Rect.MinMaxRect(r0.x, r0.y, r1.x, r1.y);
             return top;
