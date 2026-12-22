@@ -54,6 +54,7 @@ namespace TennisSmash.Game
         static Meta meta;
 
         int taraf; float yaw0; Animation anim; Transform model;
+        public Transform Model { get { return model; } }   // ekran turu ölçümleri (IctenOlc)
         readonly Dictionary<string, AnimationState> durum = new Dictionary<string, AnimationState>(); readonly Dictionary<string, Klip> klip = new Dictionary<string, Klip>();
         // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
         // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).
@@ -215,6 +216,7 @@ namespace TennisSmash.Game
 
         // Tenis raketi (68,5 cm): sap + iki boyun çubuğu + oval çerçeve + kordaj. Eksen ve yüz normali badminton raketinin
         // parçalarından okunur (sap merkezi → kafa merkezi; kafa ağının en ince ekseni), el kemiğine bağlı raket_pivot altında kurulur.
+        Transform raketKok; Quaternion raketRot;
         void RaketKur()
         {
             Transform pivot = Bul("raket_pivot"); if (pivot == null) { Debug.LogWarning("Tennis Smash: raket_pivot yok; raket kurulmadı"); return; }
@@ -234,6 +236,7 @@ namespace TennisSmash.Game
             }
             var kok = new GameObject("tenis_raketi").transform; kok.SetParent(pivot, false);
             kok.localPosition = merkez; kok.localRotation = Quaternion.LookRotation(eksen, normal);   // yerel z = sap ekseni, y = yüz normali
+            raketKok = kok; raketRot = kok.localRotation;
             float ls = pivot.lossyScale.x; kok.localScale = Vector3.one / (Mathf.Abs(ls) > 1e-6f ? ls : 1f);   // parçalar dünya metresinde
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); var cyl = Kit.Cylinder(8);
             // 2026-12-22: çubuklar adlı ("tutus", "bogaz"): raket skini boğaz ve sap rengini Giy'de adından bulur. Malzeme aynı.
@@ -439,7 +442,7 @@ namespace TennisSmash.Game
             if (st != null) Kaynak(false, st, t);
             else
             {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
-                string ad = M.faz == Faz.Servis && k == "ready_return" ? karsiAd : bekleAd;
+                string ad = M.faz == Faz.Servis && k == "ready_return" ? karsiAd : macSonu && M.MacSonuT >= 0f && durum.ContainsKey("bekle_dik") ? "bekle_dik" : bekleAd;
                 // Split step (2026-12-12, klip taraması + yasin'in ATP videosu): rakip vururken (Core a.split 1 → 0, 1/3 sn) oyuncu
                 // yerindeyse split klibi oynar: küçük sıçrama, geniş iniş. Eskiden klip hiç oynamıyor, yalnız gövde 10 cm zıplıyordu.
                 if (a.split > 0f && sur < SPLIT_HIZ && durum.TryGetValue("split", out st)) Kaynak(false, st, (1f - Mathf.Clamp01(a.split)) * st.length);
@@ -460,7 +463,7 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
-            if (!vitrin) { Sevinc(dtGercek); BasTakip(M, a, dtGercek); }
+            if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }
         }
 
         // Baş topu izler (2026-12-13, yasin: "oynanış hareketler vuruşlar animasyonlar tenis ... uygun olmalı"): klipler başı
@@ -488,6 +491,10 @@ namespace TennisSmash.Game
         // Maç sonu (2026-12-17, yasin: "maç sonunda da bir sevinç olacak"): maçı bitiren sayıda (Ev.MacSonu) kazanan önce kendi
         // hareketini (SEVINC_SURE), ardından Zafer'i (iki kol V, sıçrayış) yapar; Core arayı Match.MAC_SONU_SURE tutar. Kaybeden
         // aynı süre başı önde kalır. Maç bitince (Faz.Bitti) benimki kameraya dönük kalır.
+        // Maç sonu çekimi (2026-12-22, Game/SonCekim.cs): kamera artık yakından bakar. (1) İkisi de "dik" bekleme duruşuna geçer: alçak
+        // hazır duruşta (dizler bükük) kollar havada yakından garip dururdu. (2) İkinci hareket çekim planıyla birlikte başlar ve maç
+        // sonu ekranı gelene kadar sürer (kollar inip kalmaz); kariyer finalinde üçüncü hareket seyirciye selamdır
+        // (SonCekim.Hareket). (3) Kaybeden, maç sonu ekranı açıkken de başı ve göğsü önde kalır; kaybettiysem kameraya dönmem.
         // Menü önizlemesi: sevincDongu ≥ 0 iken o hareket döngüde (arada DONGU_ARA sn duruş), oyuncu dönmez.
         // Yürüyüş: YURU_DON m/s üstü gidişte dönülür; yön farkı YURU_ESIK'in altındaysa (fileye doğru kısa adım) dönülmez.
         const float YURU_DON = .7f, YURU_ESIK = 35f, YURU_DON_HIZ = 300f, UZGUN_SURE = 1.3f;
@@ -495,10 +502,15 @@ namespace TennisSmash.Game
         public int sevinc, sevincDongu = -1;
         bool macSonu; float yuruYaw, uzgunT, sevT = -1f, donguT, sevBas, sevBasW, sonT = -1f; int sevTur, sonKesme = -1, sonDongu = -1;
         bool kolArandi; Transform ustL, onL, elL, ustR, onR, elR, gogus;
-        bool Donuk(Match M) { return taraf == 0 && sevincDongu < 0 && (sevT >= 0f && M.faz == Faz.Ara || macSonu && M.faz == Faz.Bitti); }
+        bool Donuk(Match M) { return taraf == 0 && sevincDongu < 0 && (sevT >= 0f && M.faz == Faz.Ara || macSonu && M.faz == Faz.Bitti && M.skor.MacKazanan == 0); }
         void Tepki(Match M, Athlete a, float dt)
         {
-            if (sevT >= 0f) { sevT += dt; if (sevT > (macSonu ? 2f * SEVINC_SURE : SEVINC_SURE)) sevT = -1f; }
+            if (macSonu && M.MacSonuT >= 0f)
+            {   // maç sonu: hareketin saati çekiminkiyle aynı (kesme ile hareket değişimi aynı karede); geçilirse kaldığı hareket biter
+                if (M.faz == Faz.Bitti && sonSure > M.MacSonuT) sonSure = M.MacSonuT;
+                if (sevT >= 0f && M.faz == Faz.Ara) sevT = M.MacSonuT - dt;
+            }
+            if (sevT >= 0f) { sevT += dt; if (sevT > (macSonu ? sonSure + SON_INIS : SEVINC_SURE)) sevT = -1f; }
             if (uzgunT > 0f) uzgunT -= dt;
             if (M.Kesme != sonKesme) { sonKesme = M.Kesme; sevT = -1f; uzgunT = 0f; yuruYaw = 0f; macSonu = false; }   // servis kesmesi: hareket biter, fileye dönük
             if (M.t == sonT) return;   // maç durmuşken (menü) aynı olay tamponu her karede yeniden işlenmesin
@@ -506,14 +518,27 @@ namespace TennisSmash.Game
             bool sayi = false, mac = false; int kim = -1;
             for (int i = 0; i < M.evN; i++) { if (M.ev[i].tip == Ev.Sayi) { sayi = true; kim = M.ev[i].taraf; } else if (M.ev[i].tip == Ev.MacSonu) mac = true; }
             if (!sayi) return;
-            macSonu = mac;
+            macSonu = mac; if (mac) { sonSure = M.MacSonuSure; sonFinal = M.o.final && kim == 0; }
             if (kim == taraf) { sevT = 0f; sevTur = taraf == 0 ? Mathf.Clamp(sevinc, 0, SEVINC_N - 1) : 0; }
-            else uzgunT = mac ? Match.MAC_SONU_SURE : UZGUN_SURE;
+            else uzgunT = mac ? 600f : UZGUN_SURE;   // maç sonunda servis kesmesine (yeni maç) kadar
+        }
+        const float SON_INIS = .3f;   // maç sonu ekranı açılırken kollar iner
+        float sonSure, uzgunW; bool sonFinal;
+        void KemikBul()
+        {
+            if (kolArandi) return;
+            kolArandi = true; ustL = Bul("upperarm_l"); onL = Bul("lowerarm_l"); elL = Bul("hand_l"); ustR = Bul("upperarm_r"); onR = Bul("lowerarm_r"); elR = Bul("hand_r");
+            gogus = Bul("spine_03"); if (gogus == null) gogus = Bul("spine_02");
+        }
+        void Uzgun(float dt)
+        {   // maçı kaybeden: göğüs 9° öne düşer (baş BasTakip'te)
+            uzgunW = macSonu && uzgunT > 0f ? Mathf.Min(1f, uzgunW + dt * 1.6f) : 0f; if (uzgunW <= 0f) return;
+            KemikBul(); if (gogus != null) gogus.rotation = Quaternion.AngleAxis(9f * Duz(0f, 1f, uzgunW), transform.right) * gogus.rotation;
         }
         void Sevinc(float dtGercek)
         {
-            sevBasW = 0f;
-            int tur; float t;
+            sevBasW = 0f; if (raketKok != null) raketKok.localRotation = raketRot;
+            int tur; float t, sure = SEVINC_SURE; bool kesik = false, atla = false;
             if (sevincDongu >= 0)
             {
                 if (sevincDongu != sonDongu) { sonDongu = sevincDongu; donguT = 0f; }
@@ -523,23 +548,28 @@ namespace TennisSmash.Game
             else
             {
                 sonDongu = -1; if (sevT < 0f) return; tur = sevTur; t = sevT;
-                if (macSonu && t > SEVINC_SURE) { tur = 5; t -= SEVINC_SURE; }   // maç sonu: kendi hareketinden sonra Zafer
+                if (macSonu)
+                {   // maç sonu: kendi hareketi, Zafer, finalde selam; sınırlar çekim planlarıyla aynı
+                    bool selam = sonFinal && sonSure >= SonCekim.SELAM; int sira = t < SEVINC_SURE ? 0 : selam && t >= SonCekim.SELAM ? 2 : 1; float bas0 = sira == 0 ? 0f : sira == 1 ? SEVINC_SURE : SonCekim.SELAM;
+                    sure = (sira == 0 ? SEVINC_SURE : sira == 1 && selam ? SonCekim.SELAM : sonSure + SON_INIS) - bas0;
+                    kesik = taraf == 0 && sira < (selam ? 2 : 1); atla = taraf == 0 && sira > 0;   // rakibin iki hareketi aynı planda: orada yumuşak geçiş kalır
+                    tur = SonCekim.Hareket(sevTur, sira); t -= bas0;
+                }
             }
-            if (!kolArandi)
-            {
-                kolArandi = true; ustL = Bul("upperarm_l"); onL = Bul("lowerarm_l"); elL = Bul("hand_l"); ustR = Bul("upperarm_r"); onR = Bul("lowerarm_r"); elR = Bul("hand_r");
-                gogus = Bul("spine_03"); if (gogus == null) gogus = Bul("spine_02");
-            }
+            KemikBul();
             if (ustL == null || onL == null || elL == null) return;
             bool sagVar = ustR != null && onR != null && elR != null;
-            float w = Mathf.Min(Duz(0f, .18f, t), 1f - Duz(SEVINC_SURE - .3f, SEVINC_SURE, t));
+            // Maç sonunda hareketler kesmede değişir: inen kol ve raket yüzün önünden geçiyordu (ekran turu r180: raket boğazı gövdeye
+            // değdi, SE 1,05 sn). Kesmeye giden hareket inmez, kesmeden sonraki ilk karede yeni pozdadır; aradaki yol ekranda yoktur.
+            float w = Mathf.Min(atla ? 1f : Duz(0f, .18f, t), kesik ? 1f : 1f - Duz(sure - .3f, sure, t));
+            float ti = t * SEVINC_SURE / sure;   // uzun tutulan selamda sallama aynı sayıda, daha ağır
             Vector3 f = transform.forward, r = transform.right, u = Vector3.up;
             sevBasW = w;
             switch (tur)
             {
                 case 1:   // selam: kol yanda yukarıda, ön kol tribüne sallanır
                 {
-                    float dalga = Mathf.Sin(Mathf.Clamp01((t - .15f) / .8f) * Mathf.PI * 5f) * 28f;
+                    float dalga = Mathf.Sin(Mathf.Clamp01((ti - .15f) / .8f) * Mathf.PI * 5f) * 28f;
                     KemikYon(ustL, onL, (-r * .8f + u * .5f + f * .3f).normalized, w);
                     KemikYon(onL, elL, Quaternion.AngleAxis(dalga, f) * (u * .95f - r * .1f + f * .2f).normalized, w);
                     sevBas = 12f; break;
@@ -547,7 +577,7 @@ namespace TennisSmash.Game
                 case 2:   // raket selamı: raket kolu başın üstünde, iki kez kaldırır
                 {
                     if (!sagVar) goto default;
-                    float pompa = Mathf.Sin(Mathf.Clamp01((t - .25f) / .6f) * Mathf.PI * 4f) * 10f;
+                    float pompa = Mathf.Sin(Mathf.Clamp01((ti - .25f) / .6f) * Mathf.PI * 4f) * 10f;
                     KemikYon(ustR, onR, Quaternion.AngleAxis(-pompa, r) * (u * .85f + r * .35f + f * .3f).normalized, w);
                     KemikYon(onR, elR, (u * .95f + f * .2f + r * .1f).normalized, w);
                     KemikYon(ustL, onL, (-r * .45f - u * .8f + f * .25f).normalized, w * .6f);
@@ -571,19 +601,21 @@ namespace TennisSmash.Game
                     if (!sagVar) goto default;
                     KemikYon(ustR, onR, (-u * .7f + f * .55f + r * .35f).normalized, w);
                     KemikYon(onR, elR, (f * .92f + u * .3f + r * .1f).normalized, w);
-                    Vector3 eks = elR.position - onR.position;
-                    float tur2 = 720f * Duz(.2f, .9f, t);   // 720 = tam iki tur: iniş başlarken el yine eski açısında (sıçrama yok)
-                    if (eks.sqrMagnitude > 1e-8f) elR.rotation = Quaternion.AngleAxis(tur2, eks.normalized) * elR.rotation;
+                    // Raket gerçekteki gibi gevşeyen elin içinde, sapının ekseninde döner (2026-12-22). Eskiden el kemiği dönüyordu: bilek
+                    // burulup inceliyor, ön kolu kesiyordu (ekran turu r186, .44 sn); uzaktan görünmüyordu, yakın çekimde görünür.
+                    float tur2 = 720f * Duz(.2f, .9f, t);   // 720 = tam iki tur: iniş başlarken raket yine eski açısında (sıçrama yok)
+                    if (raketKok != null) raketKok.localRotation = raketRot * Quaternion.AngleAxis(tur2, Vector3.forward);
                     KemikYon(ustL, onL, (-r * .45f - u * .8f + f * .2f).normalized, w * .5f);
                     sevBas = -12f; break;
                 }
                 case 5:   // zafer: iki kol V, küçük sıçrayış
                 {
-                    KemikYon(ustL, onL, (-r * .5f + u * .85f + f * .15f).normalized, w);
+                    float acil = sure > SEVINC_SURE ? 5f * Mathf.Sin(Mathf.PI * 2f * Mathf.Max(0f, t - .62f)) : 0f;   // uzun tutuşta kollar hafif açılıp kapanır (donuk poz değil)
+                    KemikYon(ustL, onL, Quaternion.AngleAxis(acil, f) * (-r * .5f + u * .85f + f * .15f).normalized, w);
                     KemikYon(onL, elL, (-r * .2f + u * .97f + f * .05f).normalized, w);
                     if (sagVar)
                     {
-                        KemikYon(ustR, onR, (r * .5f + u * .85f + f * .15f).normalized, w);
+                        KemikYon(ustR, onR, Quaternion.AngleAxis(-acil, f) * (r * .5f + u * .85f + f * .15f).normalized, w);
                         KemikYon(onR, elR, (r * .2f + u * .97f + f * .05f).normalized, w);
                     }
                     float zipla = .14f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - .2f) / .42f));
