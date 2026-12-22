@@ -87,3 +87,5 @@ python3 -I tool/karakter/tenis.py -- /tmp/erkek fbx & BS_OY_TIP=tenisci_kadin py
 - **Sap ölçümü:** `ICTEN` artık raketin sapını da ölçer (eli ve ön kolu dışındaki yüzeylere göre, `sap×parça:kemik`). Önceden sayılmıyordu:
   smacın hazırlık geçişinde sap başın, menü duruşunda omuzdaki formanın içindeydi. Düzeltme `tenis_pozlar.py` `SAP_ORTAK`/`SAP_KADIN`;
   `SAP_DENE='{"fh_open":{"10":[0,0.03,-0.04]}}'` tek kareyi denemek için. İki gövdede bütün klipler 0 kesişmeli.
+- **Ara kareler (2026-12-23):** `fbx_icten.py` FBX'i pozların arasında da örnekler; servis atışı, forehand savurması, uzanma ve kick
+  bitişindeki içten geçmeler böyle bulundu (`tenis_pozlar.py` `RAKET_DIS`, deneme: `RAKET_DENE`, tek klip üretimi: `BS_KLIPLER=idle_ready,fh_open`).

@@ -226,6 +226,9 @@ else:
     # ICTEN_KLIP=1: anahtar pozlar yerine her klibin FBX'e giden tüm pozları (TENIS_CLIPS) ölçülür
     for ad, ps in (ns['TENIS_CLIPS'] if E('ICTEN_KLIP') else ns['TENIS_KEYS']).items():
         if SEC and ad not in SEC: continue
+        if E('ICTEN_ARA'):   # FBX'in kurduğu ara kareler de (poz başına 3 kare, unity_fbx.py ARA): iki pozun arasında raket bacaktan geçebilir
+            _b, _s = (int(x) for x in E('ICTEN_ARA').split('-')) if '-' in E('ICTEN_ARA') else (0, len(ps) - 1)
+            ps = [ps[i] if j == 0 else ns['mix'](ps[i], ps[i + 1], j / 3) for i in range(_b, min(_s, len(ps) - 1)) for j in range(3)]
         for j, p in enumerate(ps):
             ns['build'](p); ns['hide_bands'](False); tenis_raketi(p)
             if E('ICTEN'):
