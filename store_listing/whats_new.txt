@@ -1,4 +1,4 @@
-Bu sürümde oyuncunu kendin yaratıyorsun: kadın ya da erkek oyuncu, altı ten, on bir saç seçimi ve sekiz saç rengi.
+Bu sürümde oyuncunu kendin yaratıyorsun: kadın ya da erkek oyuncu, altı ten, sekiz saç biçimi ve sekiz saç rengi.
 
 Neye bakılır:
 - Oyuncum'da yeni Karakter sekmesi var. Üstte Erkek / Kadın, altında ten, saç ve saç rengi. Dokununca hemen uygulanır ve kaydolur; hepsi baştan açık, top istemez ve güç vermez.
