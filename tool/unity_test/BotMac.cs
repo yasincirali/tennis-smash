@@ -73,14 +73,14 @@ public static class BotMac
         int galip = 0, malup = 0, y = 0; string ol = "";
         for (int s = 0; s < 40 && (galip < 4 || malup < 4); s++)
         {
-            bool final = s % 2 == 0, gec = s % 4 >= 2;
+            bool final = s % 2 == 0, gec = s % 4 >= 2, kaybet = s / 4 % 2 == 1;   // kaybet: bot hiç vurmaz
             var M = new Match(9100 + s, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = stil, final = final, skor = Kariyer.Bicim(0, 2) }); var r = new Random(s);
             float son = -1f, dokun = -1f, tepe = 0f; int kare = 0;
             while (M.faz != Faz.Bitti && kare++ < 200000)
             {
                 if (!M.skor.MacBitti && M.MacSonuT >= 0f) y++;
                 if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.atisT >= Match.ATIS_IDEAL) M.SwipeServe(new SwipeInput { dx = 30, dy = -160, speed = 1.4f, dist = 186, ms = 120 }); }
-                if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && M.BenKalan <= .03f && r.NextDouble() < (s % 3 == 0 ? .8 : .3)) M.SwipeShot(new SwipeInput { dx = (float)(r.NextDouble() * 200 - 100), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+                if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && M.BenKalan <= .03f && !kaybet && r.NextDouble() < .8) M.SwipeShot(new SwipeInput { dx = (float)(r.NextDouble() * 200 - 100), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
                 if (M.skor.MacBitti && M.faz == Faz.Ara)
                 {
                     float t = M.MacSonuT; if (t < son) y++; son = t; tepe = t;
