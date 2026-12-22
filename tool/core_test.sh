@@ -19,6 +19,9 @@ grep -E "Harcama|Seviye eğrisi|Takımlar" /tmp/ts_katalog.txt; tail -1 /tmp/ts_
 # Kişi (2026-12-22): gövde, ten, saç; eski kayıt aynı görünür, bozuk alan, iCloud birleşmesi (Core/Kisi.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kisi.exe tool/unity_test/KisiTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kisi.exe > /tmp/ts_kisi.txt || { grep FAIL /tmp/ts_kisi.txt; exit 1; }
 tail -1 /tmp/ts_kisi.txt
+# Tur yolu, ödüllü video, paketler (2026-12-22): Core/TurYolu.cs, Core/OdulluVideo.cs, Core/Paket.cs.
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_yol.exe tool/unity_test/YolTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_yol.exe > /tmp/ts_yol.txt || { cat /tmp/ts_yol.txt; exit 1; }
+grep -E "ara ödül maç|günde 6 maç|YOL OK" /tmp/ts_yol.txt
 # iCloud kaydı (2026-12-20): paket biçimi, ilerleme asla geri gitmez, Top cüzdanı (Core/Bulut.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bulut.exe tool/unity_test/BulutTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_bulut.exe > /tmp/ts_bulut.txt || { grep FAIL /tmp/ts_bulut.txt; exit 1; }
 tail -1 /tmp/ts_bulut.txt
