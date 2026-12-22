@@ -28,6 +28,13 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
+    // Giyilen görünüm (2026-12-22): Kayit'taki parçaların çözülmüş renkleri ve desenleri (GameRoot.Giydir kurar).
+    public struct Gorunus
+    {
+        public Color forma, forma2, forma3, sort, sort2, sort3, ayakkabi, cerceve, bogaz, kordaj, bant;
+        public Desen formaDesen, sortDesen; public bool formaParlak, sortParlak, raketParlak;
+    }
+
     public class SporcuView : MonoBehaviour
     {
         [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; public float adim; }
@@ -143,15 +150,37 @@ namespace TennisSmash.Game
 
         // Görünüm parçaları (2026-12-10, Oyuncum ekranı): forma, şort, ayakkabı ve raket çerçevesi rengi. Yalnız menüde ve maç
         // başında çağrılır (malzeme rengi yazar; karede değil). Raket koddan kurulduğu için çerçeve adından bulunur.
-        public void Giy(Color forma, Color sort, Color ayakkabi, Color cerceve, Color bant)
+        // 2026-12-22 (desenli skinler, Core/Katalog.cs): forma ve şort desen dokusu alır (aynı ağ, aynı malzeme: dokusu ve rengi
+        // değişir; düz desende doku kalkar, eski görünüş birebir). Raket üç renk: çerçeve, boğaz ve sap ("bogaz"), kordaj.
+        // Efsane parça biraz parlak kumaş (PARLAK); diğerleri eski parlaklık. Rakip de aynı ağları ve adları taşır (ek katman yok).
+        public const float PARLAK = .5f;
+        public void Giy(Gorunus g)
         {
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
-                if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort; else if (et == "taban" || et == "ayakkabi") r.material.color = ayakkabi;   // ayakkabı: yuva 0 = saya
-                else if (ad == "cerceve") r.material.color = cerceve;
-                else if (et == "bant" || et == "bilek") r.material.color = bant;
+                if (et == "forma") Kumas(r, g.formaDesen, false, g.forma, g.forma2, g.forma3, g.formaParlak);
+                else if (et == "sort") Kumas(r, g.sortDesen, true, g.sort, g.sort2, g.sort3, g.sortParlak);
+                else if (et == "taban" || et == "ayakkabi") r.material.color = g.ayakkabi;   // ayakkabı: yuva 0 = saya
+                else if (ad == "cerceve") { r.material.color = g.cerceve; Parla(r.material, g.raketParlak ? .7f : .5f); }
+                else if (ad == "bogaz") r.material.color = g.bogaz;
+                else if (ad == "kordaj") r.material.color = new Color(g.kordaj.r, g.kordaj.g, g.kordaj.b, .7f);
+                else if (et == "bant" || et == "bilek") r.material.color = g.bant;
             }
+        }
+        static void Kumas(Renderer r, Desen d, bool sort, Color a, Color b, Color c, bool parlak)
+        {
+            var m = r.material; var tx = DesenDoku.Doku(d, sort, a, b, c);
+            if (tx != null) { m.mainTexture = tx; m.color = Color.white; } else { m.mainTexture = null; m.color = a; }
+            Parla(m, parlak ? PARLAK : -1f);
+        }
+        // Parlaklık: ilk çağrıda malzemenin FBX'ten gelen değeri saklanır, -1 onu geri yükler.
+        static readonly Dictionary<Material, float> parlak0 = new Dictionary<Material, float>();
+        static void Parla(Material m, float g)
+        {
+            if (!m.HasProperty("_Glossiness")) return; float o;
+            if (!parlak0.TryGetValue(m, out o)) { o = m.GetFloat("_Glossiness"); parlak0[m] = o; }
+            m.SetFloat("_Glossiness", g < 0f ? o : g);
         }
 
         // Parça adı "<ad>__<etiket>": forma/şort/bant takım rengine boyanır, ten ve saç FBX'in kendi rengini korur.
@@ -207,15 +236,16 @@ namespace TennisSmash.Game
             kok.localPosition = merkez; kok.localRotation = Quaternion.LookRotation(eksen, normal);   // yerel z = sap ekseni, y = yüz normali
             float ls = pivot.lossyScale.x; kok.localScale = Vector3.one / (Mathf.Abs(ls) > 1e-6f ? ls : 1f);   // parçalar dünya metresinde
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); var cyl = Kit.Cylinder(8);
-            Cubuk(kok, cyl, tutus, new Vector3(0, 0, -.10f), new Vector3(0, 0, .10f), .034f);   // tutuş bandı
-            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .10f), new Vector3(0, 0, .26f), .026f);
-            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(.075f, 0, .375f), .018f); Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(-.075f, 0, .375f), .018f);
+            // 2026-12-22: çubuklar adlı ("tutus", "bogaz"): raket skini boğaz ve sap rengini Giy'de adından bulur. Malzeme aynı.
+            Cubuk(kok, cyl, tutus, new Vector3(0, 0, -.10f), new Vector3(0, 0, .10f), .034f, "tutus");   // tutuş bandı
+            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .10f), new Vector3(0, 0, .26f), .026f, "bogaz");
+            Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(.075f, 0, .375f), .018f, "bogaz"); Cubuk(kok, cyl, koyu, new Vector3(0, 0, .26f), new Vector3(-.075f, 0, .375f), .018f, "bogaz");
             Kit.MeshObj("cerceve", kok, Halka(.13f, .165f, .011f), koyu, true).transform.localPosition = new Vector3(0, 0, .52f);
             Kit.MeshObj("kordaj", kok, Disk(.122f, .157f), Kit.Clear(new Color(1f, 1f, 1f, .7f), Kit.NetTex())).transform.localPosition = new Vector3(0, 0, .52f);
         }
-        static void Cubuk(Transform p, Mesh cyl, Material m, Vector3 a, Vector3 b, float cap)
+        static void Cubuk(Transform p, Mesh cyl, Material m, Vector3 a, Vector3 b, float cap, string ad = "cubuk")
         {
-            var g = Kit.MeshObj("cubuk", p, cyl, m, true); Vector3 d = b - a; g.transform.localPosition = a;
+            var g = Kit.MeshObj(ad, p, cyl, m, true); Vector3 d = b - a; g.transform.localPosition = a;
             g.transform.localRotation = Quaternion.FromToRotation(Vector3.up, d.normalized); g.transform.localScale = new Vector3(cap * .5f, d.magnitude, cap * .5f);
         }
         // Oval boru (xz düzleminde elips, yarı eksenler a = x, b = z; boru yarıçapı r).
@@ -485,13 +515,15 @@ namespace TennisSmash.Game
                 // Cep (2026-12-22, ekran turu r159: el uyluk kapsülüne 5,7 cm giriyordu): sol yan gövdenin kök yönünden (−right), cep
                 // kalça merkezinin 20 cm solunda (uyluk yüzeyi ~17 cm + avuç), 12 cm aşağıda; el cebin dış yüzüne değer, içine girmez.
                 Vector3 sol = -r, on_ = f, P = pelvis != null ? pelvis.position : (thL.position + thR.position) * .5f;
-                Vector3 cebi = P + sol * .20f + on_ * .03f - u * .12f;
+                Vector3 cebi = P + sol * .20f + on_ * .03f - u * .08f;
                 Vector3 one = P + on_ * .32f + sol * .14f + u * .12f;
                 Vector3 h0 = Avuc();
-                Vector3 hedef = c < CP_GIT ? Vector3.Lerp(h0, cebi, Duz(.15f, CP_GIT, c)) : c < .55f ? cebi : Vector3.Lerp(cebi, one, Duz(.55f, 1f, c));
+                // yol düz çizgi değil, dışa yay: önden cebe giden el uyluğun önünden geçmesin (r183: en dar −7,1 cm, uyluk)
+                float g1 = Duz(.15f, CP_GIT, c), g2 = Duz(.55f, 1f, c);
+                Vector3 hedef = c < CP_GIT ? Vector3.Lerp(h0, cebi, g1) + sol * (.12f * Mathf.Sin(Mathf.PI * g1)) : c < .55f ? cebi : Vector3.Lerp(cebi, one, g2) + sol * (.08f * Mathf.Sin(Mathf.PI * g2));
                 KolIK(hedef);
                 if (c >= CP_AL) { CepVar = true; CepPos = Avuc() + sol * .01f + on_ * .02f; }
-                if (EkranOlcum) { string e_; CepIz = "c " + c.ToString("0.00") + " el-hedef " + ((Avuc() - hedef).magnitude * 100f).ToString("0.0") + " cm, el-başlangıç " + ((Avuc() - h0).magnitude * 100f).ToString("0.0") + " cm, boşluk " + (Bosluk(Avuc(), .04f, out e_) * 100f).ToString("0.0") + " cm " + e_; }
+                if (EkranOlcum) { string e_; CepIz = "h0 " + Yerel(h0) + " cep " + Yerel(cebi) + " el " + Yerel(Avuc()) + " c " + c.ToString("0.00") + " el-hedef " + ((Avuc() - hedef).magnitude * 100f).ToString("0.0") + " cm, el-başlangıç " + ((Avuc() - h0).magnitude * 100f).ToString("0.0") + " cm, boşluk " + (Bosluk(Avuc(), .04f, out e_) * 100f).ToString("0.0") + " cm " + e_; }
                 RutinOlc(false, CepVar ? CepPos : Vector3.zero, CepVar);
                 return;
             }
@@ -535,6 +567,7 @@ namespace TennisSmash.Game
             }
         }
 
+        string Yerel(Vector3 w) { var v = transform.InverseTransformPoint(w); return "(" + v.x.ToString("0.00") + "," + v.y.ToString("0.00") + "," + v.z.ToString("0.00") + ")"; }
         void KolBul()
         {
             kolArandi = true; ustL = Bul("upperarm_l"); onL = Bul("lowerarm_l"); elL = Bul("hand_l"); ustR = Bul("upperarm_r"); onR = Bul("lowerarm_r"); elR = Bul("hand_r");

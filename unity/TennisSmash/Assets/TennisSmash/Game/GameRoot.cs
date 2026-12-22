@@ -23,13 +23,27 @@ namespace TennisSmash.Game
         // kamerayı Menu sürer (oyuncumun önü). Ödül maç biter bitmez bir kez hesaplanıp yazılır (Kayit).
         Menu menu; bool odulVerildi, gorevYazildi; int uzunYazilan; public Menu Men { get { return menu; } }
         public Camera Cam { get { return cam; } }
+        public PlayerView Ben { get { return ben; } }   // 2026-12-22: ekran turu desen ölçümü ve parça resmi (EsyaFoto)
         public void Giydir(int[] parca)
         {
             if (ben == null) return;
-            ben.Giy(Kit.Hex(Kayit.P[parca[(int)Kategori.Forma]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Sort]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Raket]].renk), Kit.Hex(Kayit.P[parca[(int)Kategori.Bant]].renk));
+            ben.Giy(Cozumle(parca));
             sevincNo = Kayit.Sira(parca[(int)Kategori.Sevinc]);
         }
         int sevincNo;
+        // Parça kimliklerinden giyilen görünüş (2026-12-22, Core/Katalog.cs): desen, üç renk, Efsane parlaklığı. Rakette boş ikinci ve
+        // üçüncü renk eski görünüşü verir (koyu boğaz #14213D, beyaz kordaj).
+        public static Gorunus Cozumle(int[] parca)
+        {
+            Parca f = Kayit.P[parca[(int)Kategori.Forma]], s = Kayit.P[parca[(int)Kategori.Sort]], r = Kayit.P[parca[(int)Kategori.Raket]];
+            return new Gorunus
+            {
+                forma = Kit.Hex(f.renk), forma2 = Kit.Hex(f.renk2 ?? f.renk), forma3 = Kit.Hex(f.renk3 ?? f.renk2 ?? f.renk), formaDesen = f.desen, formaParlak = f.sinif == Katalog.EFSANE,
+                sort = Kit.Hex(s.renk), sort2 = Kit.Hex(s.renk2 ?? s.renk), sort3 = Kit.Hex(s.renk3 ?? s.renk2 ?? s.renk), sortDesen = s.desen, sortParlak = s.sinif == Katalog.EFSANE,
+                ayakkabi = Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), bant = Kit.Hex(Kayit.P[parca[(int)Kategori.Bant]].renk),
+                cerceve = Kit.Hex(r.renk), bogaz = Kit.Hex(r.renk2 ?? "#14213D"), kordaj = Kit.Hex(r.renk3 ?? "#FFFFFF"), raketParlak = r.sinif == Katalog.EFSANE,
+            };
+        }
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
         // 2026-12-19 (adlı kadro): menüde tam ad ve karşılaşma geçmişi; kariyer dışı (ZeminSec) maçta kadro sırası -1.
