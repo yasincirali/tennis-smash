@@ -1,3 +1,11 @@
+Bu sürümde Dünya turunda iki turnuvanın adı değişti.
+
+Neye bakılır:
+- "İstanbul kupası" artık "Toprak kupası" (İngilizcede Clay Cup). Kortu, rakipleri ve ödülü aynı; kort satırında yine İstanbul yazar.
+- "Şehir açık" Türkçede aynı kaldı, İngilizcede Downtown Cup oldu.
+- Kupaların, sıralama puanın ve rakiplerle geçmişin aynen duruyor olmalı. Eksilen bir şey görürsen yaz.
+- İngilizcede kupa rafındaki "Downtown" yazısı küçük telefonda sığıyor mu, bak.
+
 Bu sürümde servis öncesi daha gerçekçi.
 
 Neye bakılır:
