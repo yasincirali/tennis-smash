@@ -542,11 +542,11 @@ public static class BotMac
 
         // 2b) Kişilikli rakipler (2026-12-10): üçü de yenilebilir ve yenebilir; tarzları ölçülebilir biçimde ayrışır.
         {
-            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18;
+            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18, KES_N = 54;
             int tkMac = 0, tkKural = 0, tkOrta = 0; long[] tkSayi = new long[3], tkKaz = new long[3], tkV = new long[3], tkK = new long[3], tkF = new long[3]; int[] tkPlan = new int[3];
             for (int i = 0; i < 3; i++)
             {
-                long rt = 0, sn = 0, kes = 0, rv = 0, rAce = 0;
+                long rt = 0, sn = 0, kes = 0, rv = 0, rAce = 0, kRv = 0;
                 for (int s = 1; s <= RN; s++)
                 {
                     var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); if (r.kazanan == 0) kazan[i]++;
@@ -554,7 +554,10 @@ public static class BotMac
                     for (int k = 0; k < 3; k++) { tkSayi[k] += r.M.taktikSayi[k]; tkKaz[k] += r.M.taktikKazandi[k]; tkV[k] += r.M.taktikVurus[k]; tkK[k] += r.M.taktikKisa[k]; tkF[k] += r.M.taktikFile[k]; }
                     rt += r.M.ralliToplam; sn += r.M.sayiAdet; kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; rv += r.rakipVurus; rAce += r.rakipTur[(int)Vurus.Sert];
                 }
-                ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
+                // 2026-12-22 (yasin "Çok maçla ölç", Pro satırıyla aynı karar): kesme payı ötekilerde sınıra yakın (main'de Duvar %19,5);
+                // 18 maçta zamanlamayı değiştiren her iş (servis rutini #58: %20,2) satırı çeviriyordu. Pay KES_N maçla ölçülür.
+                for (int s = RN + 1; s <= KES_N; s++) { var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; kRv += r.rakipVurus; }
+                ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv + kRv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
             }
             string ko = "Duvar " + kazan[0] + ", Topçu " + kazan[1] + ", Kesici " + kazan[2] + " / " + RN;
             Kontrol("Üç rakip de yenilir ve yener (her birine 4–15/" + RN + ")", kazan[0] >= 4 && kazan[0] <= 15 && kazan[1] >= 4 && kazan[1] <= 15 && kazan[2] >= 4 && kazan[2] <= 15, ko);
@@ -595,7 +598,7 @@ public static class BotMac
                 Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + PRO_N + ", toplam ≥ %3, Yarı'dan ≥ 5 puan aşağı)", proO <= yO - 5 && proO >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1,
                     "Pro " + proTop + "/" + (3 * PRO_N) + " %" + proO.ToString("0.0") + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + "/" + (3 * RN) + " %" + yO.ToString("0.0"));
             }
-            Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
+            Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20 (rakip başına " + KES_N + " maç)", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0.0") + " / %" + kesmeO[1].ToString("0.0") + " / %" + kesmeO[2].ToString("0.0"));
         }
 
         // 3) Kipler: Yarı ve Pro'da da maç biter, sağlık kontrolleri tutar
