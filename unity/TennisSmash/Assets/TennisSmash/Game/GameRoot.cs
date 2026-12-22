@@ -50,9 +50,10 @@ namespace TennisSmash.Game
         string Siradaki() { menu.rakip = match.stil.TamAd; menu.rakipNo = match.stil.tamAd.Length > 0 && match.stil.tamAd == Kayit.K.SimdiRakip.tamAd ? Kayit.K.SimdiRakipNo : -1; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return Dil.F("{0} · {1} kort", Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
         void Oyna()
         {   // Yetenek menüde değişmiş olabilir: maç aynı kort ve rakiple, güncel kademelerle yeniden kurulur (kort yeniden kurulmaz).
+            Reklam.Hazirla();   // 2026-12-22: maç sonunda teklif edilebilecek video (SDK yokken boş)
             antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
         }
-        void Devam() { YeniMac(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
+        void Devam() { YeniMac(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); if (Kayit.I.mac >= 2) Reklam.Baslat(); }
         // Duraklat (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz"): maç saati durur (menü açıkken Update maçı
         // sürmez), kamera olduğu yerde kalır. Devam: kaldığı yerden. Yeniden başlat: aynı rakip ve kort, sıfırdan. Çık: ana
         // ekran, aynı maç sırada kalır; ikisinde de ödül yazılmaz. Uygulama arka plana gidince de duraklar (telefon çalarsa sayı kaybolmasın).
@@ -117,6 +118,7 @@ namespace TennisSmash.Game
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); Kayit.Degisti = BulutDegisti; menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
+            Magaza.Degisti = menu.MagazaDegisti; Magaza.Verildi = t => His_Satin(); Magaza.Basla();   // 2026-12-22: işlem gözcüsü ve ürün listesi (ürün yoksa Dükkan'da bölüm yok)
             OyunMerkezi.Giris();   // 2026-12-19: en az bir maç bitmişse, perde açıkken (maçta değil); ilk oyuncuya ilk maç sonunda
             KlipKur();   // 2026-12-19: sayı klibi (GameRoot.Klip.cs)
             Kadrajla();
@@ -321,6 +323,7 @@ namespace TennisSmash.Game
             // Başka cihaz iCloud'a yazdı ya da yeni kurulumda ilk eşitleme geldi (2026-12-20): saniyede bir yokla, menüdeyken uygula.
             // Bayrak bu arada inmez; maç bitip menü açılınca yakalanır.
             if (KayitBos && Time.unscaledTime >= bulutYokla) { bulutYokla = Time.unscaledTime + 1f; if (BulutKopru.Degisti()) Kayit.BulutEsitle(true); }
+            if (KayitBos) Magaza.Yokla();   // 2026-12-22: satın alma olayları yalnız menüde işlenir
             float dt = Saat.Dt;
             Kadrajla();
             girdi.Oku();

@@ -3,7 +3,7 @@
 // Takımlar bölümü: her takım bir satır (forma resmi, ad, sınıf, kaç parçası sende, takım ödülü). Satıra dokununca takım açılır:
 // oyuncu beş parçayı birden giyer (önizleme, kayda yazılmaz) ve altında beş parça kartı çıkar; parçaya dokununca o parça seçilir
 // ve alttaki çubuktan alınır (Günün vitrini ile aynı yol, ayrı fiyat yolu yok). Takım ödülü beş parça da sende olunca "Al"
-// düğmesiyle bir kez alınır; süresi yok, düğme kaybolmaz (Kayit.TakimAl). Satılmayan iki takım seviye yolunda açılır.
+// düğmesiyle bir kez alınır; süresi yok, düğme kaybolmaz (Kayit.TakimAl). Satılmayan takımlar tur yolunda açılır.
 // Sınıf etiketi: Nadir ve Efsane parçanın resminin sol üstünde yazıyla (yalnız renkle anlam yok), kart çerçevesi sınıf renginde.
 using TennisSmash.Core;
 using UnityEngine;
@@ -71,7 +71,7 @@ namespace TennisSmash.Game
             var sn = Yazi(Katalog.SINIF_AD[T.sinif], Y_DIP, T.sinif > 0 ? SinifRenk(T.sinif) : SOLUK, true); sn.style.marginRight = Pt(8); sat.Add(sn);
             sat.Add(Yazi(Dil.F("{0}/{1} parça sende", sahip, n), Y_DIP, SOLUK)); orta.Add(sat);
             var od = Kutu(true); od.style.marginTop = Pt(2);
-            if (!T.satilir) od.Add(Yazi("Seviye yolunda açılır", Y_DIP, SOLUK));
+            if (!T.satilir) od.Add(Yazi("Tur yolunda açılır", Y_DIP, SOLUK));
             else { od.Add(Yazi(Dil.F("Takım ödülü +{0}", Bin(T.odul)), Y_DIP, SOLUK)); var ts = TopSimge(13); ts.style.marginLeft = Pt(3); od.Add(ts); }
             orta.Add(od); k.Add(orta);
             // Sağ: ödül hazırsa Al, alındıysa onay, değilse aç/kapa oku.
