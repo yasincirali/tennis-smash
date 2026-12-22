@@ -121,14 +121,18 @@ namespace TennisSmash.Core
 
         // Özet + yetenek kademeleri → mevcut rakip karakteri. Sınırlar kariyer kadrosunun uçlarıdır (Core/Kadro.cs + Kariyer.Rakip gücü):
         // en zayıf arkadaş ilk turnuvanın, en güçlüsü dünya finalinin rakibi kadardır.
-        public const float HIZ_ALT = 4.6f, HIZ_UST = 5.35f, HATA_ALT = .74f, HATA_UST = .96f, HUCUM_UST = .75f, SERVIS_ALT = .38f, SERVIS_UST = 1.04f;
+        public const float HIZ_ALT = 4.6f, HIZ_UST = 5.35f, HATA_ALT = .74f, HATA_UST = 1.02f, HUCUM_UST = .75f, SERVIS_ALT = .38f, SERVIS_UST = 1.04f;
+        // Denge (2026-12-22, ArkadasTest, 60 maçlık ölçüm): hep güvenli vuran arkadaşın rakibi hiç kaçırmıyor (bot 11/60, 4,6 dk), hep sert
+        // vuranınki kolay yeniliyordu (45/60). Hata payı seçilen vuruşların ortalama riskine göre düzeltilir: alışkanlık kalır, güç eşitlenir.
+        public const float RISK_REF = .95f, RISK_US = .8f;
+        public static float Risk(TarzOzet z) { float r = 0f; for (int i = 0; i < TarzOzet.YER; i++) r += z.VurusPay((Vurus)i) * VurusTablo.P[i].sapma; return Math.Max(.5f, r); }
         static int Kad(int[] k, Yetenek y) { return k != null && k.Length > (int)y ? Math.Max(1, Math.Min(Ilerleme.KADEME_MAX, k[(int)y])) - 1 : 0; }   // 0..4
         public static Style StilYap(TarzOzet z, int[] kademe, int seviye, Kip kip, string ad, string tamAd)
         {
             float sv = Sinir((seviye - 1) / 29f, 0f, 1f), kp = kip == Kip.Pro ? 1f : kip == Kip.YariYardimli ? .5f : 0f, sert = z.VurusPay(Vurus.Sert), hp = TarzOzet.Pay(z.hata) / TarzOzet.HATA_KAT;
             var s = new Style { tarz = z, tip = -1, ad = ad, tamAd = tamAd };
             s.hiz = Sinir(4.7f + .1f * Kad(kademe, Yetenek.Ayak) + .2f * sv, HIZ_ALT, HIZ_UST);
-            s.hata = Sinir(.90f - .0125f * (Kad(kademe, Yetenek.Forehand) + Kad(kademe, Yetenek.Backhand)) - .04f * sv - .04f * kp + (hp - .12f) * .8f, HATA_ALT, HATA_UST);
+            s.hata = Sinir((.90f - .0125f * (Kad(kademe, Yetenek.Forehand) + Kad(kademe, Yetenek.Backhand)) - .04f * sv - .04f * kp + (hp - .12f) * .8f) * (float)Math.Pow(RISK_REF / Risk(z), RISK_US), HATA_ALT, HATA_UST);
             s.tepki = Sinir(.225f - .02f * sv - .015f * kp, .18f, .24f);
             s.hucum = Sinir(.08f + 1.3f * sert + .6f * TarzOzet.Pay(z.file) / TarzOzet.FILE_KAT, .08f, HUCUM_UST);
             s.servis = Sinir(.3f + .65f * TarzOzet.Pay(z.servisGuc) + .03f * Kad(kademe, Yetenek.Servis), SERVIS_ALT, SERVIS_UST);
