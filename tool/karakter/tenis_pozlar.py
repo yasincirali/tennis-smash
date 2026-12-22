@@ -252,6 +252,28 @@ VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.1
 vitrin = sample([(0, VT), (0.5, VT_NEFES), (1, VT)], 8, loop=True)
 
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
+# Sap ölçümü (2026-12-22): ICTEN o güne kadar raketin sapını saymıyordu (onu tutan el kesişirdi). El dışındaki yüzeylere göre
+# ölçülünce smacın hazırlık geçişinde sapın başın, menü duruşunda omuzdaki formanın içinden geçtiği görüldü (ORTAK: iki gövde).
+# Kadında boyun ince, omuz dar, baş ele yakın: dört geçiş karesi daha (KADIN). Yalnız bilek uzaklaşır; temas kareleri aynı.
+SAP_ORTAK = {'bh1_slice': {1: (-.03, .04, 0)}, 'overhead': {2: (.05, .03, 0)}, 'vitrin': {i: (0, .032, .004) for i in range(8)}, 'fh_open': {10: (.03, .06, 0)}}
+SAP_KADIN = {'fh_open': {10: (0, .03, -.04)}, 'fh_slice': {1: (.045, .035, 0)}, 'fh_stretch': {1: (.045, .035, 0)}, 'bh2_drive': {10: (.055, .045, 0)}, 'bh1_slice': {1: (-.05, .06, 0)}}
+_ort = __import__('os').environ.get
+SAP_ITME = {**SAP_ORTAK, **(SAP_KADIN if _ort('BS_OY_TIP') == 'tenisci_kadin' else {}),
+            **{k: {int(i): d for i, d in v.items()} for k, v in __import__('json').loads(_ort('SAP_DENE', '{}')).items()}}   # SAP_DENE: tek klibi ortamdan dene
+for _ad, _kareler in SAP_ITME.items():
+    for _i, _d in _kareler.items():
+        _p = globals()[_ad]; _p[_i] = D(_p[_i], wrR=tuple(a + b for a, b in zip(_p[_i]['wrR'], _d)))
+
+# Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
+# Kadın gövdesi (2026-12-22): boyun ince, omuz dar, baş ele daha yakın; dört geçiş karesinde raketin sapı başın içinden geçiyordu
+# (ICTEN ölçümü, sap dahil). Bu karelerde bilek baştan uzağa alınır; anahtar pozlar ve temas kareleri erkekle aynı kalır.
+KADIN_ITME = {'fh_slice': {1: (.045, .035, 0)}, 'fh_stretch': {1: (.045, .035, 0)}, 'bh2_drive': {10: (.055, .045, 0)}, 'bh1_slice': {1: (-.05, .06, 0)}}
+if __import__('os').environ.get('BS_OY_TIP') == 'tenisci_kadin':
+    KADIN_ITME.update({k: {int(i): d for i, d in v.items()} for k, v in __import__('json').loads(__import__('os').environ.get('KADIN_DENE', '{}')).items()})   # deneme: tek klibi ortamdan değiştir
+    for _ad, _kareler in KADIN_ITME.items():
+        for _i, _d in _kareler.items():
+            _p = globals()[_ad]; _p[_i] = D(_p[_i], wrR=tuple(a + b for a, b in zip(_p[_i]['wrR'], _d)))
+
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
                    fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,
                    fh_volley=fh_volley, bh_volley=bh_volley, overhead=overhead, serve_setup=serve_setup, serve_flat=serve_flat,

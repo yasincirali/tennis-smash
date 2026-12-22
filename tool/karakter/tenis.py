@@ -24,14 +24,15 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
     sys.path.insert(0, BURASI)
     import tenis_tip
     os.environ.setdefault('BS_OY_TIP', 'tenisci')
-    for k_, v_ in tenis_tip.ORTAM.items(): os.environ.setdefault(k_, v_)
+    for k_, v_ in {**tenis_tip.ORTAM, **tenis_tip.ORTAM_TIP.get(os.environ['BS_OY_TIP'], {})}.items(): os.environ.setdefault(k_, v_)
     _src = open(os.path.join(KAR, 'oyuncak.py'), encoding='utf-8').read()
     assert "TIP_ID=os.environ.get('BS_OY_TIP','atlet')" in _src, 'Birdie oyuncak.py: tip satırı bulunamadı'
     _src = _src.replace("TIP_ID=os.environ.get('BS_OY_TIP','atlet')", "TIPLER.update(__import__('tenis_tip').TIPLER); TIP_ID=os.environ.get('BS_OY_TIP','atlet')", 1)
     # Renkler atlas pişmeden önce konsepte çekilir (malzeme kurucusu tenis_tip.renk'e sorar). Şort atlasa girmez, ayrı parça
     # kalır ("oy_sort__sort"): Birdie'de şort hep lacivertti, teniste Oyuncum ekranı şortu boyuyor (özelleştirilebilir alan).
     for _e, _y in (("def _mat(n,c,r=.6):\n", "def _mat(n,c,r=.6):\n    c=__import__('tenis_tip').renk(n,c)\n"),
-                   ("AYRI=('forma','bant','bilek')", "AYRI=('forma','bant','bilek','sort')")):
+                   ("AYRI=('forma','bant','bilek')", "AYRI=('forma','bant','bilek','sort')"),
+                   ("egri*c.x*c.x+.0015)/az_", "egri*c.x*c.x+E('BS_OY_DUDZ','.0015'))/az_")):   # dudak rengi ağız çizgisine iner (tenis_tip.ORTAM)
         assert _e in _src, 'Birdie oyuncak.py: beklenen satır yok: ' + _e
         _src = _src.replace(_e, _y, 1)
     _m = types.ModuleType('oyuncak'); _m.__file__ = os.path.join(KAR, 'oyuncak.py'); sys.modules['oyuncak'] = _m
@@ -41,6 +42,7 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
         _oy_kur(s, M) if stil is None else _oy_kur(s, M, stil)
         tenis_tip.sonra(s)
     _m.Oyuncak.__init__ = _oy
+    if os.environ['BS_OY_TIP'] == 'tenisci_kadin': tenis_tip.kadin_saci_kur()
     tenis_tip.el_raket_kur(_m.Oyuncak, _m.insan)
 os.environ.setdefault('BS_SADE_CORAP', '.27')   # çorap bileğin üstünde (konsept)
 if os.environ.get('TS_MODEL', '1') != '0' and os.environ.get('BS_MODEL') == 'sade':
@@ -191,8 +193,24 @@ else:
         govde = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and o not in _bizim and o.get('tag') not in RTAG]
         agac = [(o.name, dunya(o)) for o in govde]
         kes = {}; dar = (9., '')
+        # Sap (2026-12-22): eskiden hiç ölçülmüyordu, çünkü onu tutan el kesişirdi; kadın gövdesinde sapın başın içinden geçtiği
+        # poz bu yüzden sayılmadı. Şimdi sap, eli ve ön kolu dışında kalan yüzeylere (gövde, baş, saç, bant, giysi) göre ölçülür.
+        EL_ = ('hand_', 'thumb', 'index', 'middle', 'ring', 'pinky', 'lowerarm')
+        def elsiz(o):
+            gi = {g.index for g in o.vertex_groups if g.name.startswith(EL_)}
+            el = {v.index for v in o.data.vertices if sum(g.weight for g in v.groups if g.group in gi) > .2}
+            e = o.evaluated_get(dg); m = e.to_mesh(); W = o.matrix_world
+            ps = [tuple(p.vertices) for p in m.polygons if not any(i in el for i in p.vertices)]; t = BVHTree.FromPolygons([W @ v.co for v in m.vertices], ps); e.to_mesh_clear()
+            ad = lambda i: max(o.data.vertices[i].groups, key=lambda g: g.weight, default=None)
+            return t, lambda i: (lambda g: o.vertex_groups[g.group].name if g else '-')(ad(ps[i][0]))   # yüz → en baskın kemik
         for o in _bizim:
-            if o.data.materials and o.data.materials[0].name == 'tr_grip': continue
+            if o.data.materials and o.data.materials[0].name == 'tr_grip':
+                ro = dunya(o)
+                for b in govde:
+                    if b.get('tag') == 'bilek': continue
+                    t_, kemik = elsiz(b)
+                    for _, i_ in ro.overlap(t_): k_ = f'sap×{b.name}:{kemik(i_)}'; kes[k_] = kes.get(k_, 0) + 1
+                continue
             ro = dunya(o)
             for ad_, t_ in agac:
                 k_ = len(ro.overlap(t_))

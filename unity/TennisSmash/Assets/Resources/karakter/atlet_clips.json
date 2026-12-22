@@ -284,7 +284,14 @@
   "raket_sap__grip",
   "raket_tel2__tel2",
   "raket_tel__tel",
-  "sac_anime__sac"
+  "sac_anime__sac",
+  "sac_atkuyrugu__sac",
+  "sac_iki_orgu__sac",
+  "sac_kazima__sac",
+  "sac_kisa__sac",
+  "sac_orgu__sac",
+  "sac_topuz__sac",
+  "sac_yan__sac"
  ],
  "raket": {
   "kemik": "hand_r",
@@ -299,7 +306,35 @@
  },
  "sac": [
   {
+   "id": "kisa",
+   "bant": true
+  },
+  {
+   "id": "kazima",
+   "bant": true
+  },
+  {
+   "id": "yan",
+   "bant": true
+  },
+  {
+   "id": "atkuyrugu",
+   "bant": true
+  },
+  {
+   "id": "topuz",
+   "bant": true
+  },
+  {
    "id": "anime",
+   "bant": true
+  },
+  {
+   "id": "orgu",
+   "bant": true
+  },
+  {
+   "id": "iki_orgu",
    "bant": true
   }
  ],

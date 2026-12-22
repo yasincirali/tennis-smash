@@ -9,8 +9,8 @@ TIPLER = {
     # Kadın oyuncu (2026-12-22, yol haritası 13): aynı MakeHuman ağı ve iskelet, makro cinsiyet 0. Gerçek oran: omuz biraz dar,
     # kalça biraz geniş, boyun ve bilek ince, kas atletik (tenisçi ön kolu ve baldırı belirgin). Baş, el ve ayak büyütmesi
     # erkekten az (telefonda okunur, oyuncaklaşmaz). boy erkekle aynı model biriminde: poz hedefleri ortak; oyundaki 1,76 m
-    # boyu Unity verir (Game/SporcuView BOYLAR). kasK/kirpik: ince kaş, belirgin üst kirpik.
-    'tenisci_kadin': dict(kasK=.52, kirpik=1.25, cins=0., kas=.74, kilo=.40, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=.98, kalca=1.02, sac='atkuyrugu', sacRenk='#5B341F',
+    # boyu Unity verir (Game/SporcuView BOYLAR). kasK: ince kaş.
+    'tenisci_kadin': dict(kasK=.52, kirpik=1.0, cins=0., kas=.74, kilo=.40, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=.98, kalca=1.02, sac='atkuyrugu', sacRenk='#5B341F',
                     boy=1.0, bas=1.15, el=1.06, ayak=1.02, govde=(1., 1.0, 1.0), kalcaR=1., boyun=(1., 1.0), klav=1.02, kol=(1., 1.06), bacak=(1., 1.06),
                     raket=1.0, hacim=1.3),
 }
@@ -18,7 +18,33 @@ TIPLER = {
 # olmalı: uyum yoksa sonra() durur (bant oyunda her saçla takılır).
 SACLAR = ('anime', 'kisa', 'yan', 'kazima', 'orgu', 'topuz', 'atkuyrugu', 'iki_orgu')
 # oyuncak.py ortam ayarları (yalnız verilmemişse): göz bölgesi büyütmesi gerçek oranlı başta daha küçük
-ORTAM = {'BS_OY_GOZ': '1.22'}
+# BS_OY_DUDZ (2026-12-22, maç sonu yüz çekimi): dudak rengi ağız çizgisinin ~7 mm üstünde, burun altında soluk leke gibi duruyordu.
+ORTAM = {'BS_OY_GOZ': '1.22', 'BS_OY_DUDZ': '.0060'}
+# Kadın yüzü: göz biraz iri, dudak dolgun, burun küçük (aynı ağ, aynı yöntem)
+ORTAM_TIP = {'tenisci_kadin': {'BS_OY_GOZ': '1.32', 'BS_OY_DUDYUK': '.0085', 'BS_OY_BURUN': '.45'}}
+
+
+def kadin_saci_kur():
+    """Kadın gövdesinde saç çizgisi (yalnız bellekte; Birdie dosyası değişmez): şakakta aşağı iner, kulak önünden yüzü
+    çerçeveleyen iki ince tutam sarkar. İlk çizimde (2026-12-22) bandın altında şakak çıplaktı, kazınmış baş gibi okunuyordu.
+    Kazıma ve örgüde tutam yok."""
+    import sac_ayk as SA, bmesh
+    from mathutils import Vector
+    _ciz, _kur = SA.cizgi, SA._sac_kur
+    def cizgi(B, alin=.057, sakak=.017, ense=-.075, kulakz=.030, ense_gen=None): return _ciz(B, alin, -.020, ense, .022, ense_gen)
+    def kur(B, sid):
+        o = _kur(B, sid)
+        if sid in ('kazima', 'orgu'): return o
+        nk = o['kabuk_n']; bm = bmesh.new()
+        for sx in (1, -1):
+            for az, uz, r in ((66, -34, .0085), (76, -20, .0075)):
+                yol = []
+                for j in range(7):
+                    u = j / 6; q, n = B.yuzey(B.yon(sx * (az + 6 * u * u), 26 + (uz - 26) * u)); yol.append(q + n * (.0035 + .0025 * u))
+                SA.tup(bm, yol, [r * .9, r, r, r * .95, r * .8, r * .5, 0.], kenar=6)
+        o = SA._birlestir(o, [SA._ek_nesne(bm, 'sac_tutam_ek')]); o['kabuk_n'] = nk
+        return o
+    SA.cizgi, SA._sac_kur = cizgi, kur
 
 
 SRGB = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) / 255 > .04045 else int(h[i:i + 2], 16) / 255 / 12.92 for i in (1, 3, 5))
