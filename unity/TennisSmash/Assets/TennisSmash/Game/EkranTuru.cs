@@ -689,10 +689,11 @@ namespace TennisSmash.Game
             {
                 var p = tex.GetPixel(x, y); n++;
                 // Işık tonu değiştirir: renk yönüne bakılır (kırmızı baskın, lacivert koyu ve mavi baskın).
-                if (p.r > .28f && p.r > p.g * 1.8f && p.r > p.b * 1.6f) nk++;
+                if (p.r > .18f && p.r > p.g * 1.6f && p.r > p.b * 1.3f) nk++;   // r181: uzakta kırmızı koyulaşıyor (~#7A2030), eşik gevşedi
                 else if (p.b > p.r * 1.2f && p.b > p.g * 1.05f && p.r + p.g + p.b < 1.1f) nl++;
             }
-            rap.AppendLine("desen_olcum " + ad + ": forma alanı " + (bx - ax + 1) + "x" + (by - ay + 1) + " px, kırmızı %" + (100f * nk / n).ToString("0.0") + ", lacivert %" + (100f * nl / n).ToString("0.0")
+            // Toprak kortta zemin de kırmızı: o karelerde kırmızı payı desen ölçmez (satırda "toprak" yazar).
+            rap.AppendLine("desen_olcum " + ad + (root.Mac != null && root.Mac.zemin == Surface.Toprak ? " (toprak)" : "") + ": forma alanı " + (bx - ax + 1) + "x" + (by - ay + 1) + " px, kırmızı %" + (100f * nk / n).ToString("0.0") + ", lacivert %" + (100f * nl / n).ToString("0.0")
                 + " (ekran " + Screen.width + "x" + Screen.height + ", açı " + Kadraj.ACILAR[Kamera.Aci].ad + ")");
         }
 

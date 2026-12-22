@@ -776,11 +776,20 @@ namespace TennisSmash.Game
             gv.Add(ray);
 
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-            var iz = Kutu(); iz.style.flexDirection = FlexDirection.Row; iz.style.flexWrap = Wrap.Wrap; iz.style.marginLeft = iz.style.marginRight = Pt(-4);
+            // 2026-12-22: sıra Core/Katalog.Sirala (baştan gelen, sonra Klasik / Nadir / Efsane, erişim bedeli artan). Kartlar üçlü
+            // satırlarda (sarmalı tek satır değil): ekran turu r181'de 18 formalık sarmal satır kaydırmanın içinde boyunu bildirip
+            // paneli şişirdi, sekme seçici ve kategori çipleri üst üste bindi, eylem çubuğu kartların üstüne geldi.
+            sv.style.flexShrink = 1; sv.style.flexBasis = 0; sv.style.minHeight = 0;
             kartlar.Clear();
-            // 2026-12-22: sıra Core/Katalog.Sirala (baştan gelen, sonra Klasik / Nadir / Efsane, erişim bedeli artan).
-            int sn_ = Katalog.Sirala(kategori, siraTmp); for (int j = 0; j < sn_; j++) if (Listelenir(siraTmp[j])) iz.Add(ParcaKart(siraTmp[j]));
-            sv.Add(iz); gv.Add(sv);
+            int tum = Katalog.Sirala(kategori, siraTmp), sn_ = 0;
+            for (int j = 0; j < tum; j++) if (Listelenir(siraTmp[j])) siraTmp[sn_++] = siraTmp[j];   // alınamayan destekçi parçası listelenmez
+            for (int j = 0; j < sn_; j += 3)
+            {
+                var iz = Kutu(); iz.style.flexDirection = FlexDirection.Row; iz.style.marginLeft = iz.style.marginRight = Pt(-4); iz.style.alignItems = Align.FlexStart; iz.style.flexShrink = 0;
+                for (int m = j; m < j + 3 && m < sn_; m++) iz.Add(ParcaKart(siraTmp[m]));
+                sv.Add(iz);
+            }
+            gv.Add(sv);
             eylemEl = EylemCubugu(); gv.Add(eylemEl);
         }
 
@@ -800,7 +809,7 @@ namespace TennisSmash.Game
             if (gr == null && Sev(i) && !kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
             // Kilitliyse resmin ortasında kilit (aynı bilgi altta yazıyla da durur).
             if (kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kilit", 24, KREM)); }
-            SinifEtiket(or, i);
+            if (gr != null) SinifEtiket(or, i);   // resimsiz kutuda (sevinç) etiket simgenin üstüne biniyordu (r197)
             k.Add(or);
             var ad = Yazi(p.ad, Y_YARDIM, kilit ? SOLUK : KREM, true); ad.style.marginTop = Pt(5); ad.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(ad);
             var dr = Kutu(true); dr.style.marginTop = Pt(2); dr.style.flexWrap = Wrap.Wrap; dr.style.justifyContent = Justify.Center;
@@ -1039,10 +1048,10 @@ namespace TennisSmash.Game
             var gr = Resim(i); var or = Kutu(); or.style.height = Pt(gr != null ? 74 : 40); Kose(or, 10); or.style.overflow = Overflow.Hidden;
             if (gr != null) { or.style.backgroundImage = new StyleBackground(gr); or.style.unityBackgroundScaleMode = ScaleMode.ScaleAndCrop; } else or.style.backgroundColor = Kit.Hex(p.renk);
             if (gr == null && Sev(i)) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
-            SinifEtiket(or, i);
+            if (gr != null) SinifEtiket(or, i);   // resimsiz kutuda (sevinç) etiket simgenin üstüne biniyordu (r197)
             k.Add(or);
             var ad = Yazi(p.ad, Y_YARDIM, KREM, true); ad.style.marginTop = Pt(5); k.Add(ad);
-            k.Add(Yazi(Kayit.KAT_AD[(int)p.kat], Y_DIP, SOLUK));
+            k.Add(Yazi(gr == null && p.sinif > 0 ? Dil.F("{0}, {1}", Dil.T(Kayit.KAT_AD[(int)p.kat]), Dil.Kucuk(Dil.T(Katalog.SINIF_AD[p.sinif]))) : Kayit.KAT_AD[(int)p.kat], Y_DIP, SOLUK));
             var fr = Kutu(true); fr.style.marginTop = Pt(3);
             // 2026-12-22: takım satırından gelen kartta parça sende ya da seviyeyle açılıyor olabilir (fiyat yerine durum).
             if (Kayit.Acik(i)) fr.Add(Yazi("Sende var", Y_YARDIM, ALTIN_P, true));

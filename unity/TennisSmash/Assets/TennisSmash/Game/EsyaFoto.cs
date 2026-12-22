@@ -60,25 +60,41 @@ namespace TennisSmash.Game
             Application.Quit(0);
         }
 
-        // Kategorinin dünya sınırı: forma ve şort kendi ağı, ayakkabı iki ayakkabı, bant başı da içine alır, raket çerçeve + kordaj.
+        // Kadraj merkezi ve yarıçapı kemiklerden (2026-12-22, r181): derili ağın sınırı (SkinnedMeshRenderer.bounds) bütün figürü
+        // kapsıyordu (ayakkabı 2,5 m çıktı), resimde oyuncu küçük ve kenarda kalıyordu. Forma göğüs (spine_03 ile boyun arası),
+        // şort leğen, ayakkabı iki ayak, bant baş; raket çerçevenin kendi sınırı (düz ağ, doğru).
+        static Transform Kemik(PlayerView ben, string ad)
+        {
+            foreach (var t in ben.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t;
+            foreach (var t in ben.GetComponentsInChildren<Transform>(true)) if (t.name.EndsWith(ad, System.StringComparison.OrdinalIgnoreCase)) return t;
+            return null;
+        }
         static bool Sinir(PlayerView ben, Kategori k, out Bounds b)
         {
-            b = default(Bounds); bool var_ = false;
-            foreach (var r in ben.GetComponentsInChildren<Renderer>(true))
+            b = default(Bounds);
+            if (k == Kategori.Raket)
             {
-                if (!r.enabled) continue; string ad = r.name; int i = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = i >= 0 ? ad.Substring(i + 2) : "";
-                bool al = k == Kategori.Forma ? et == "forma" : k == Kategori.Sort ? et == "sort" : k == Kategori.Ayakkabi ? et == "ayakkabi" : k == Kategori.Bant ? et == "bant" || et == "sac" : k == Kategori.Raket && (ad == "cerceve" || ad == "kordaj");
-                if (!al) continue; if (!var_) { b = r.bounds; var_ = true; } else b.Encapsulate(r.bounds);
+                bool v = false;
+                foreach (var r in ben.GetComponentsInChildren<Renderer>(true)) if (r.enabled && (r.name == "cerceve" || r.name == "kordaj")) { if (!v) { b = r.bounds; v = true; } else b.Encapsulate(r.bounds); }
+                return v;
             }
-            return var_;
+            Transform a, c; float r_;
+            if (k == Kategori.Forma) { a = Kemik(ben, "spine_02"); c = Kemik(ben, "neck_01"); r_ = .36f; }
+            else if (k == Kategori.Sort) { a = Kemik(ben, "pelvis"); c = Kemik(ben, "thigh_l"); r_ = .32f; }
+            else if (k == Kategori.Ayakkabi) { a = Kemik(ben, "foot_l"); c = Kemik(ben, "foot_r"); r_ = .28f; }
+            else { a = Kemik(ben, "head"); c = a; r_ = .17f; }
+            if (a == null || c == null) return false;
+            Vector3 m = (a.position + c.position) * .5f; if (k == Kategori.Bant) m += Vector3.up * .08f;
+            if (k == Kategori.Sort) m = a.position + Vector3.down * .12f;
+            b = new Bounds(m, Vector3.one * r_ * 2f / 1.732f); return true;
         }
 
         static void Kadrajla(Camera kam, Camera cam0, Bounds b, Kategori k)
         {
             Vector3 c = b.center, d = cam0 != null ? cam0.transform.position - c : Vector3.back; d.y = 0f; if (d.sqrMagnitude < 1e-6f) d = Vector3.back; d.Normalize();
-            float doldur = k == Kategori.Forma ? .95f : k == Kategori.Sort ? 1.05f : k == Kategori.Raket ? .9f : k == Kategori.Ayakkabi ? 1.15f : 1.6f;
-            float yaricap = Mathf.Max(.08f, b.extents.magnitude) * doldur, mesafe = yaricap / Mathf.Sin(kam.fieldOfView * .5f * Mathf.Deg2Rad);
-            float ust = k == Kategori.Ayakkabi ? .45f : .12f;   // ayakkabı biraz yukarıdan (saya görünsün)
+            float yaricap = Mathf.Max(.08f, b.extents.magnitude) * (k == Kategori.Raket ? .75f : 1f);
+            float mesafe = yaricap / Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad);
+            float ust = k == Kategori.Ayakkabi ? .45f : .1f;   // ayakkabı biraz yukarıdan (saya görünsün)
             kam.transform.position = c + d * mesafe + Vector3.up * mesafe * ust; kam.transform.LookAt(c);
         }
     }

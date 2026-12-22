@@ -24,7 +24,7 @@ namespace TennisSmash.Game
             if (videoIzlendi) { kt.Add(VideoSatir(videoEk)); return; }
             if (!Kayit.V.MacUygun(Kayit.Gun(), Kayit.I.galibiyet, videoEk, Reklam.Hazir)) return;
             videoGoruldu = true;
-            var d = Ikincil(Dil.F("Video izle: +{0} top", videoEk), D_KUCUK, "simge_oyna", () => VideoAc(() => { videoIzlendi = true; Kayit.VideoMac(videoEk); }), Y_YARDIM);
+            var d = Ikincil(Dil.F("Video izle: +{0} top", videoEk), D_KUCUK, "simge_video", () => VideoAc(() => { videoIzlendi = true; Kayit.VideoMac(videoEk); }), Y_YARDIM);
             d.name = "video_dugme"; d.style.marginTop = Pt(10); kt.Add(d);
         }
         // Dükkan, günlük hediye kartının altı.
@@ -33,13 +33,13 @@ namespace TennisSmash.Game
             int g = Kayit.Gun(); bool alindi = !Kayit.I.HediyeHazir(g);
             if (Kayit.V.HediyeIzlendi(g)) { hk.Add(VideoSatir(OdulluVideo.HEDIYE_TOP)); return; }
             if (!Kayit.V.HediyeUygun(g, Kayit.I.galibiyet, alindi, Reklam.Hazir)) return;
-            var d = Ikincil(Dil.F("Video izle: +{0} top", OdulluVideo.HEDIYE_TOP), D_KUCUK, "simge_oyna", () => VideoAc(Kayit.VideoHediye), Y_YARDIM);
+            var d = Ikincil(Dil.F("Video izle: +{0} top", OdulluVideo.HEDIYE_TOP), D_KUCUK, "simge_video", () => VideoAc(Kayit.VideoHediye), Y_YARDIM);
             d.name = "video_dugme"; d.style.marginTop = Pt(8); hk.Add(d);
         }
         static VisualElement VideoSatir(int top)
         {
             var s = Kutu(true); s.name = "video_satir"; s.style.marginTop = Pt(10); s.style.backgroundColor = KART_SEC; Kose(s, 12); Dolgu(s, 6, 12); Cerceve(s, 1.5f, LIMON);
-            var sm = Simge("simge_oyna", 18, LIMON); sm.style.marginRight = Pt(8); s.Add(sm);
+            var sm = Simge("simge_video", 18, LIMON); sm.style.marginRight = Pt(8); s.Add(sm);
             var l = Yazi("Video ödülü", Y_YARDIM, KREM, true); l.style.flexGrow = 1; l.style.flexShrink = 1; l.style.flexBasis = 0; s.Add(l);
             s.Add(TopSimge(14)); s.Add(Yazi("+" + top, Y_GOVDE, KREM, true)); return s;
         }
