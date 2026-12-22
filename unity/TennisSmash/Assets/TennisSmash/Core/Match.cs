@@ -68,6 +68,7 @@ namespace TennisSmash.Core
         // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
         // sırası (Rakipler dizisi), -1 = adsız (ölçüm rakipleri).
         public string tamAd = ""; public int tip = -1;
+        public TarzOzet tarz;   // 2026-12-22 arkadaş maçı (Core/Tarz.cs): vuruş, yön ve servis seçimi arkadaşın alışkanlığından; null = kişilikli rakip
         public string TamAd { get { return tamAd.Length > 0 ? tamAd : ad; } }
         public Style Clone() { return (Style)MemberwiseClone(); }
 
@@ -92,7 +93,7 @@ namespace TennisSmash.Core
         public AntAyar ant;     // antrenman (Core/Antrenman.cs); null = maç
         public bool taktik = true;   // rakip maç içinde plan değiştirir (Core/RakipTaktik.cs); false yalnız ölçüm için (BotMac karşılaştırması)
         public bool degisimArasi = true;   // tek oyunlardan sonra taraf değişimi arası (Match.DEGISIM_SURE); ileride online maç false verir
-        // Online maç (2026-12-17): oyunda henüz online kip yok; açılınca Core saati hiç yavaşlamaz ve donmaz (ağır çekim penceresi,
+        // Online maç (2026-12-17; 2026-12-22 arkadaş maçı bununla açılır, GameRoot.Arkadas.cs): Core saati hiç yavaşlamaz ve donmaz (ağır çekim penceresi,
         // hit-stop, önemli sayı ağır çekimi kapalı; zamanK hep 1). Yazılar ve ses kalır, oyunu durdurmaz. BotMac sınar.
         public bool online;
     }
@@ -358,7 +359,7 @@ namespace TennisSmash.Core
             float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : VurusTablo.Serit(sw);
             float zaman = atisDokunma && !sw.tap ? atisT - ATIS_IDEAL : float.NaN;
             bool slice = !sw.tap && Math.Abs(sw.dx) >= SLICE_SERVIS_YAN * Math.Max(1f, Math.Abs(sw.dy)) && Math.Abs(sw.dx) >= SLICE_SERVIS_MIN;
-            tamponT = -9f; ServisAt(0, guc, nisan, zaman, slice);
+            tamponT = -9f; TarzServis(guc, nisan, slice); ServisAt(0, guc, nisan, zaman, slice);
         }
 
         // İki servis hakkı (ITF Kural 15–16): ilk servis düz ve hızlı (38–55 m/s), ikinci kick (30–36 m/s, yoğun üst + yan dönüş):
@@ -535,7 +536,7 @@ namespace TennisSmash.Core
             // Yön standardı (2026-12-15, yasin: "yönlendirme ... çok zor, bir standart getirmeliyiz"): kaydırma açısı 5 sabit
             // şeritten birini seçer (VurusTablo.Serit); eskiden açı sürekliydi ve 5° titreme topu ~0,3 m kaydırıyordu.
             // Dokunma: karşı tarafa iç şerit (güvenli çapraz; eskiden .35).
-            float tx = SeritX(BenNisan(sw));
+            float tx = SeritX(BenNisan(sw)); TarzVur(tip, bh, BenNisan(sw));   // 2026-12-22 tarz kaydı (Core/Tarz.cs)
             float zaman = gelenTaraf == 0 && gelen.gecerli ? tamponT - gelen.t : float.NaN;
             benHedefX = tx; benHedefY = HedefY(0, tip, g); benHedefNo++;   // görünüm: korttaki hedef işareti (sapma öncesi nişan)
             tamponT = -9f; Vur(0, tip, tx, Kalite(0, uzak), bh, zaman, g, VurusTablo.Falsolu(tip) && !sw.tap ? VurusTablo.Falso(sw.egri) : 0f);
@@ -744,20 +745,21 @@ namespace TennisSmash.Core
             else if (b.z > VurusTablo.SMAC_Z_SEKME && q > .5f) tip = Vurus.Smac;   // yüksek sekmeye smaç (2026-12-10)
             else if (q < .45f) tip = r < .5f ? Vurus.Slice : Vurus.Guvenli;
             else if (Math.Abs(me.y - Court.NET) < 4.5f && r < .45f) tip = Vurus.Lob;
-            else if (me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f + stil.kisa) tip = Vurus.Kisa;
+            else if (stil.tarz == null && me.y > Court.L + 1.5f && r < .05f + stil.hucum * .1f + stil.kisa) tip = Vurus.Kisa;
             // Kısa taktiği (RakipTaktik.cs): oyuncu arka çizgide beklerken iyi temasla drop; öne gelirse yukarıdaki lob kuralı işler.
             else if (KisaTaktik && me.y > Court.L + TAKTIK_KISA_Y && q >= TAKTIK_KISA_Q && r < .05f + stil.hucum * .1f + stil.kisa + TAKTIK_KISA_EK * TaktikGuc) tip = Vurus.Kisa;
             // Kısa top cezası (2026-12-12): tutarlı vuruşta oyuncunun hatası çoğunlukla kısa kalan toptur (uzanma, kötü
             // zamanlama). Benim topum servis çizgisinin önüne (KISA_TOP) sekerse ve rakip iyi temas ederse hücum eder; yoksa kısa
             // top bedava kalır, ralli uzar (ölçüm: kuralsız sayı başına 8,2 vuruş).
             else if (Math.Abs(gelen.iy - Court.NET) < KISA_TOP && q > .55f && r < KISA_HUCUM + stil.hucum * KISA_HUCUM_STIL) tip = Vurus.Sert;
+            else if (stil.tarz != null) tip = TarzVurus(q);   // arkadaş maçı (2026-12-22, Core/Tarz.cs): vuruşu arkadaşın alışkanlığı seçer
             else if (stil.kesme > 0f && Rnd() < stil.kesme) tip = Vurus.Slice;   // yalnız kesme eğilimli rakipte ek zar (öbürlerinde rasgele dizi değişmez)
             else if (r < stil.hucum * .5f && q > .6f) tip = Vurus.Sert;
             else tip = r < .6f + stil.hucum * .3f ? Vurus.Topspin : Vurus.Guvenli;
             // File taktiği: dipteki güvenli top yaklaşma vuruşuna döner (alçak slice ya da derin topspin), ardından fileye çıkar (FileKarar).
             if (FileTaktik && !op.file && sekme > 0 && tip == Vurus.Guvenli && q >= TAKTIK_YAKLAS_Q) tip = stil.kesme > 0f && Rnd() < .5f ? Vurus.Slice : Vurus.Topspin;   // kesmesiz rakip topspinle yaklaşır
             taktikVurus[(int)RakipTaktik]++; if (tip == Vurus.Kisa) taktikKisa[(int)RakipTaktik]++;
-            float kenar = 1.1f + stil.hata * .5f, tx = Rnd() < .45f + stil.hucum * .4f ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
+            float kenar = 1.1f + stil.hata * .5f, tx = stil.tarz != null ? TarzHedef(bh) : Rnd() < .45f + stil.hucum * .4f ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
             Vur(1, tip, tx, q, bh);
         }
 
@@ -937,7 +939,7 @@ namespace TennisSmash.Core
                     }
                     else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; }   // top tutuldu: hak yanmaz
                 }
-                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) { float gs = IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), rn = Rnd() * 1.8f - .9f; ServisAt(1, gs, rn, float.NaN, !IkinciServis && stil.kesme > 0f && Math.Abs(rn) > .6f && Rnd() < stil.kesme * RAKIP_SLICE); } }
+                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) { float gs = IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), rn = stil.tarz != null ? TarzServisNisan() : Rnd() * 1.8f - .9f; ServisAt(1, gs, rn, float.NaN, !IkinciServis && (stil.tarz != null ? Rnd() < TarzOzet.Pay(stil.tarz.servisSlice) : stil.kesme > 0f && Math.Abs(rn) > .6f && Rnd() < stil.kesme * RAKIP_SLICE)); } }
                 return;
             }
             if (topCanli) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }

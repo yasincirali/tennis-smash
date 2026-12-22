@@ -200,6 +200,8 @@ namespace TennisSmash.Game
             if (rakipYazi != null) rakipYazi.text = rakipAd;
         }
         public void Duyuru(string s) { duyuru = s; }
+        // Ekran turu (2026-12-22, arkadaş adları serbest): rakip adının yazı genişliği ve kutusu, panel pikseli.
+        public Vector2 RakipAdOlcu() { return rakipYazi == null ? Vector2.zero : new Vector2(rakipYazi.MeasureTextSize(rakipYazi.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x, rakipYazi.resolvedStyle.width); }
         // Antrenman: başlık (kip ve vuruş) ve drill rekoru GameRoot'tan; sayaç satırı yalnız sayılar değişince yazılır.
         VisualElement antKutu; Label antBaslik, antSatir; string antAd = ""; int cAnt = -1, cAntSonuc = -1; bool cAntAcik;
         public int antRekor = -1;

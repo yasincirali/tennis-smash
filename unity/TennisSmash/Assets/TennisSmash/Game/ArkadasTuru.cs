@@ -1,0 +1,120 @@
+// Arkadaş maçı turu (2026-12-22, Game/Menu.Arkadas.cs, GameRoot.Arkadas.cs). Uzun ekran turundan ayrı ve kısa: `-tsarkadas <klasör>`.
+// Saat kareye kilitli (MacSonuTuru / VideoTuru yöntemi: 30 kare/sn), yazılım GL yavaş olsa da maç oyun hızında akar.
+//  • Menü kareleri: ana ekran (üç düğme) ve Arkadaş ekranı beş boyda, iki dilde; boş liste, dolu liste, hata iletisi, silme sorusu.
+//    Her karede Menu.TurCakisma: taşan yazı ve kesişen kardeş öğe sayısı 0 olmalı.
+//  • Maç kareleri: iki kamera açısı, dört boy; Hud.CakismaRaporu, rakip adının skor kutusuna sığması, rakibin ekrandaki yeri.
+//  • Online kuralı: maç boyunca saat hiç yavaşlamaz ve donmaz, taraf değişimi arası çıkmaz (kare sayılır). Maç sonu paneli ve
+//    arkadaş ekranına dönüş; dönünce kariyer (turnuva, tur, geçmiş) değişmemiş olmalı.
+// Yalnız argümanla açılır; mağaza derlemesinde hiç çalışmaz, kalıcı kayda dokunmaz (Kayit.gecici).
+using System.Collections;
+using System.IO;
+using System.Text;
+using TennisSmash.Core;
+using UnityEngine;
+
+namespace TennisSmash.Game
+{
+    public class ArkadasTuru : MonoBehaviour
+    {
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(5); int bulgu, macKare, yavasKare, araKare;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tsarkadas") d = a[i + 1];
+            if (d == null) return; var g = new GameObject("arkadas_turu"); g.AddComponent<ArkadasTuru>().dir = d; DontDestroyOnLoad(g);
+        }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+
+        void Bot(Match M)
+        {
+            if (M.o.online) { macKare++; if (M.zamanK != 1f || M.Donma > 0f) yavasKare++; if (M.Degisim) araKare++; }
+            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
+            if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+        }
+
+        static ArkadasKod Kod(int kimlik, string ad, int seviye, int takim, int sevinc, Vurus cok, int pay, int file)
+        {
+            var k = new ArkadasKod { kimlik = kimlik, mac = 9, ad = ad, seviye = seviye, tarz = new TarzSayac().Ozet() }; k.tarz.vurus[(int)cok] = pay; k.tarz.file = file; k.tarz.serit[0, 0] = 20; k.tarz.servisYon[0] = 20;
+            for (int i = 0; i < 6; i++) for (int j = 0; j < Kayit.P.Length; j++) if ((int)Kayit.P[j].kat == i && Kayit.P[j].bastan) { k.giyili[i] = j; break; }
+            for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].takim == takim) k.giyili[(int)Kayit.P[i].kat] = i;
+            return k;
+        }
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(dir);
+            yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
+            GameRoot.Bot = Bot; Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.mac = 7; Kayit.G.Tohum(7, 4, 0); Hud.PtZorla = 1f;
+            root.AcilisKapat(); yield return Gec(1f); int a0 = Kamera.Aci; var D = Kayit.D;
+
+            // Boş liste ve tarzsız oyuncu.
+            yield return Ekran("390_bos_tr", 390, 845, Lisan.Turkce, 0f);
+            // Dolu liste: kısa, uzun ve boşluklu adlar; aradaki skorlar.
+            D.ad = "Yasin"; D.kimlik = 4242; var ts = new TarzSayac(); for (int i = 0; i < 60; i++) ts.Vurdu(i % 3 == 0 ? Vurus.Sert : Vurus.Topspin, i % 2 == 0, i % 2 == 0 ? -.8f : .45f, -1f); for (int i = 0; i < 12; i++) ts.Servis(.7f, .5f, false); D.tarz.MacEkle(ts);
+            var kodlar = new[] { Kod(1, "Muhammed A", 14, 3, 0, Vurus.Slice, 26, 6), Kod(2, "Ece", 5, 1, 0, Vurus.Kisa, 9, 4), Kod(3, "Wolfgang W", 28, 5, 0, Vurus.Sert, 24, 14) };
+            Arkadas k; foreach (var c in kodlar) ArkadasKayit.Ekle("Merhaba\n" + c.Yaz(), out k);
+            ArkadasDefter.MacYaz(D.Bul(1), true, 2, 1); ArkadasDefter.MacYaz(D.Bul(1), false, 0, 2); ArkadasDefter.MacYaz(D.Bul(3), false, 1, 2);
+            rap.AppendLine("mesaj: " + ArkadasKayit.Mesaj().Replace("\n", " / "));
+            int[,] boy = { { 390, 845 }, { 375, 667 }, { 440, 956 }, { 320, 568 }, { 768, 1024 } };
+            foreach (var dil in new[] { Lisan.Turkce, Lisan.Ingilizce })
+                for (int b = 0; b < boy.GetLength(0); b++)
+                {
+                    string et = boy[b, 0] + (dil == Lisan.Turkce ? "_tr" : "_en"); Dil.Secili = dil; Screen.SetResolution(boy[b, 0], boy[b, 1], false); yield return Gec(.4f);
+                    root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.4f); yield return MenuCek("ana_" + et);
+                    root.Men.Ac(Menu.Ekran.Arkadas); yield return Gec(.4f); yield return MenuCek("arkadas_" + et);
+                    root.Men.TurArkadasKaydir(260f); yield return Gec(.2f); yield return MenuCek("arkadas_liste_" + et);
+                }
+            Dil.Secili = Lisan.Turkce; Screen.SetResolution(390, 845, false); yield return Gec(.4f); root.Men.Ac(Menu.Ekran.Arkadas); yield return Gec(.3f);
+            root.Men.TurKodEkle("Akşam maç var mı?"); yield return Gec(.2f); yield return MenuCek("ileti_kod_yok");
+            root.Men.TurKodEkle(kodlar[0].Yaz().Substring(0, 30)); yield return Gec(.2f); yield return MenuCek("ileti_eksik");
+            root.Men.TurKodEkle(Kod(8, "Deniz", 9, 2, 0, Vurus.Topspin, 20, 5).Yaz()); yield return Gec(.2f); yield return MenuCek("ileti_eklendi");
+
+            // Maç: iki kamera, dört boy, üç arkadaş.
+            string kar0 = Kayit.K.Kaydet(); int gal0 = D.Bul(1).Oynanan;
+            int[,] mb = { { 390, 845, 1 }, { 390, 845, 0 }, { 375, 667, 1 }, { 440, 956, 0 }, { 768, 1024, 1 }, { 320, 568, 1 } };
+            for (int i = 0; i < mb.GetLength(0); i++)
+            {
+                Kamera.AciAyarla(mb[i, 2]); Screen.SetResolution(mb[i, 0], mb[i, 1], false); yield return Gec(.3f);
+                var ar = D.Bul(1 + i % 3); root.ArkadasOyna(ar, i % 3, false); yield return Gec(.4f); string et = mb[i, 0] + (mb[i, 2] == 1 ? "_yayin_" : "_genis_") + (i + 1);
+                yield return MacCek("mac_servis_" + et);
+                for (float t = 0; t < 12f && !(root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2); t += 1f / 30f) yield return null;
+                yield return MacCek("mac_ralli_" + et);
+            }
+            // Son maçı bitir: sayı arasında skor maç sayısına getirilir, bot oynar. Panel, rövanş ve dönüş.
+            Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ArkadasOyna(D.Bul(1), 1, false);
+            for (int m = 0; m < 2; m++)
+            {
+                var M = root.Mac; int kim = m == 0 ? 0 : 1;
+                for (float t = 0; t < 150f && M.faz != Faz.Bitti; t += 1f / 30f)
+                { if (M.faz == Faz.Ara && !M.skor.MacBitti && (M.skor.MacNoktaMaske & (1 << kim)) == 0) for (int i = 0; i < 40 && !M.skor.MacBitti && (M.skor.MacNoktaMaske & (1 << kim)) == 0; i++) M.skor.SayiVer(kim); yield return null; }
+                yield return Gec(1.2f); yield return MenuCek("mac_sonu_" + (m + 1)); rap.AppendLine("maç sonu " + (m + 1) + ": bitti " + (M.faz == Faz.Bitti) + ", kazanan " + M.skor.MacKazanan + ", kurdele '" + root.Men.odulArkadas + "'");
+                if (m == 0) { root.Men.YenidenIstendi(); yield return Gec(.4f); rap.AppendLine("rövanş: arkadaş maçı " + root.ArkadasMaci + ", online " + root.Mac.o.online); }
+            }
+            root.Men.DevamIstendi(); yield return Gec(.5f); yield return MenuCek("donus_arkadas");
+            Say(Kayit.K.Kaydet() == kar0 && !root.ArkadasMaci && D.Bul(1).Oynanan == gal0 + 2 && !root.Mac.o.online, "kariyer değişmedi, iki maç arkadaşa yazıldı (" + gal0 + " → " + D.Bul(1).Oynanan + "), sıradaki maç kariyer");
+            root.MacaGir(); yield return Gec(.6f); yield return MacCek("kariyer_rakibi");
+            Say(yavasKare == 0 && araKare == 0 && macKare > 300, "online: " + macKare + " kare, yavaş " + yavasKare + ", taraf arası " + araKare);
+            foreach (var e in Dil.Eksik) { bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
+            Kamera.AciAyarla(a0); rap.AppendLine("arkadas bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
+        }
+
+        IEnumerator Ekran(string ad, int w, int h, Lisan dil, float y)
+        { Dil.Secili = dil; Screen.SetResolution(w, h, false); yield return Gec(.4f); root.Men.Ac(Menu.Ekran.Arkadas); yield return Gec(.4f); if (y > 0f) root.Men.TurArkadasKaydir(y); yield return Gec(.2f); yield return MenuCek("arkadas_" + ad); }
+        IEnumerator MenuCek(string ad) { yield return Cek(ad); string c = root.Men.TurCakisma(); Say(c == "taşma yok", ad + ": " + c); }
+        IEnumerator MacCek(string ad)
+        {
+            yield return Cek(ad); var o = root.HudG.RakipAdOlcu(); string c = root.HudG.CakismaRaporu(); var M = root.Mac;
+            Vector3 b = root.Cam.WorldToScreenPoint(Kit.W(M.op.gx, M.op.gy, 1.8f)), a = root.Cam.WorldToScreenPoint(Kit.W(M.op.gx, M.op.gy, 0f)); bool ic = b.x > 0 && b.x < Screen.width && a.y > 0 && b.y < Screen.height;
+            Say(c.StartsWith("çakışma yok") && o.x <= o.y + 1f && ic, ad + ": ad '" + M.stil.ad + "' " + o.x.ToString("0") + "/" + o.y.ToString("0") + " pt, rakip boyu " + (b.y - a.y).ToString("0") + " px, ekranda " + ic + ", " + c);
+        }
+        void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
+        void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
+        IEnumerator Gec(float sn) { for (int i = 0, n = Mathf.CeilToInt(sn * 30f); i < n; i++) yield return null; }
+        IEnumerator Cek(string ad)
+        {
+            yield return new WaitForEndOfFrame(); var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+            File.WriteAllBytes(Path.Combine(dir, ad + ".png"), t.EncodeToPNG()); Destroy(t);
+        }
+    }
+}

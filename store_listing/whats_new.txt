@@ -1,3 +1,14 @@
+Bu sürümde arkadaşına karşı maç geldi: onun kayıtlı oyun tarzına karşı oynarsın, aynı anda oyunda olmanız gerekmez.
+
+Neye bakılır:
+- Ana ekranda Antrenman ile Görevler arasında Arkadaş düğmesi var. İlk maçından sonra tarzın kaydedilir: en çok kullandığın vuruş, forehand ve backhand yönün, servisin.
+- Adını yaz, "Kodumu gönder"e dokun: paylaşım sayfası açılır, mesajı istediğin kişiye yolla. Arkadaşın mesajı kopyalar ve kendi oyununda "Kodu yapıştır"a dokunur. Telefon panoyu okumak için izin sorabilir.
+- Arkadaş kartında tarzı, seviyesi ve aranızdaki skor yazar. Kortu sen seçersin. Rakip onun formasını ve raketini taşır, onun gibi vurur ve servis atar.
+- Tek telefonla denemek için "Tarzını dene"ye dokun: kendi tarzına karşı oynarsın.
+- Bu maçta oyun hiç yavaşlamaz: ağır çekim ve taraf değişimi arası yok. Vuruş zamanlaması sana daha zor geliyor mu, yaz.
+- Top, XP ve görevler her maçtaki gibi gelir. Dünya turundaki yerin değişmez. Maç sonunda Rövanş var.
+- Rakip gerçekten arkadaşın gibi oynuyor mu, çok kolay ya da çok zor mu, bir yazı sığmıyor mu, yaz.
+
 Bu sürümde Dükkan doldu: desenli formalar ve şortlar, üç renkli raketler, takımlar ve uzun bir seviye yolu geldi.
 
 Neye bakılır:

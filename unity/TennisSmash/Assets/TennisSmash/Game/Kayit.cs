@@ -16,7 +16,7 @@ namespace TennisSmash.Game
 {
     public static class Kayit
     {
-        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer", K_GOREV = "ts_gorev", K_ILK = "ts_ilkadim";
+        const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer", K_GOREV = "ts_gorev", K_ILK = "ts_ilkadim", K_ARKADAS = "ts_arkadas";
         // iCloud (2026-12-20): cihaz kimliği (cüzdan defterinde bu telefonun satırı), Top defteri, son yerel kayıt zamanı, bulut anahtarı.
         const string K_CIHAZ = "ts_cihaz", K_CUZDAN = "ts_cuzdan", K_ZAMAN = "ts_kayit_zaman", K_BULUT = "ts_bulut";
         // Katalog Core'da (2026-12-22, Core/Katalog.cs): parçalar, desenler, takımlar. Buradaki adlar eski çağıranlar içindir.
@@ -32,6 +32,7 @@ namespace TennisSmash.Game
         public static readonly Gorev G = new Gorev();   // görev defteri (2026-12-19, Core/Gorev.cs)
         public static readonly IlkAdim A = new IlkAdim();   // ilk adımlar (2026-12-20, Core/IlkAdim.cs)
         public static readonly Cuzdan C = new Cuzdan();   // Top defteri (2026-12-20, Core/Bulut.cs): iki telefonda kazanılan Top toplanır
+        public static readonly ArkadasDefter D = new ArkadasDefter();   // arkadaş maçı (2026-12-22, Core/Arkadas.cs)
         static string cihaz;
         public static System.Action Degisti;   // iCloud'dan gelen kayıt uygulandı: menü ve giyili görünüm yenilensin (GameRoot bağlar)
         public static readonly bool[] sahip = new bool[P.Length];
@@ -42,8 +43,9 @@ namespace TennisSmash.Game
 
         public static void Yukle()
         {
-            Varsayilan();
+            Varsayilan(); D.Yukle("");
             if (gecici) return;
+            D.Yukle(PlayerPrefs.GetString(K_ARKADAS, ""));
             YukleMetin(PlayerPrefs.GetString(K_ILERLEME, ""), PlayerPrefs.GetString(K_DOLAP, ""), PlayerPrefs.GetString(K_KARIYER, ""), PlayerPrefs.GetString(K_GOREV, ""), PlayerPrefs.GetString(K_ILK, ""));
             C.Yukle(PlayerPrefs.GetString(K_CUZDAN, ""));
             // Cihaz kimliği hemen diske: bulutta bu kimlikle satır varken telefonda kimlik kaybolursa aynı Top iki kez sayılırdı.
@@ -89,7 +91,7 @@ namespace TennisSmash.Game
         {
             if (cihaz != null) C.Hesapla(cihaz, I.top);
             PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, DolapMetin()); PlayerPrefs.SetString(K_KARIYER, K.Kaydet()); PlayerPrefs.SetString(K_GOREV, G.Kaydet()); PlayerPrefs.SetString(K_ILK, A.Kaydet());
-            PlayerPrefs.SetString(K_CUZDAN, C.Kaydet());
+            PlayerPrefs.SetString(K_CUZDAN, C.Kaydet()); PlayerPrefs.SetString(K_ARKADAS, D.Kaydet());
         }
 
         public static void Kaydet()
@@ -119,14 +121,14 @@ namespace TennisSmash.Game
             if (gecici || cihaz == null || !BulutKopru.Hazir) return false;
             C.Hesapla(cihaz, I.top);
             long z; long.TryParse(PlayerPrefs.GetString(K_ZAMAN, "0"), out z);
-            var yerel = new BulutPaket { zaman = z, ilerleme = I.Kaydet(), dolap = DolapMetin(), kariyer = K.Kaydet(), gorev = G.Kaydet(), cuzdan = C.Kaydet(), antrenman = AntKayit.Metin(), ilk = A.Kaydet() };
+            var yerel = new BulutPaket { zaman = z, ilerleme = I.Kaydet(), dolap = DolapMetin(), kariyer = K.Kaydet(), gorev = G.Kaydet(), cuzdan = C.Kaydet(), antrenman = AntKayit.Metin(), ilk = A.Kaydet(), arkadas = D.Kaydet() };
             var uzak = BulutPaket.Oku(BulutKopru.Oku(K_BULUT));
             var son = Bulut.Birlestir(yerel, uzak);
             bool degisti = uygula && !son.Ayni(yerel);
             if (degisti)
             {
                 Varsayilan(); YukleMetin(son.ilerleme, son.dolap, son.kariyer, son.gorev, son.ilk);
-                C.Yukle(son.cuzdan); I.top = C.Bakiye; AntKayit.Birlestir(son.antrenman);
+                C.Yukle(son.cuzdan); I.top = C.Bakiye; AntKayit.Birlestir(son.antrenman); D.Yukle(son.arkadas);
                 PlayerPrefs.SetString(K_ZAMAN, son.zaman.ToString());
             }
             // Önce telefon: buluttaki defter satırları telefonda da olsun (yarım kalan yazımda Top iki kez sayılmasın).

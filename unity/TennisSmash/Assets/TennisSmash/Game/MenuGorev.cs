@@ -22,9 +22,12 @@ namespace TennisSmash.Game
         VisualElement AntrenmanGorevSatiri()
         {
             var sat = Kutu(true); sat.style.marginTop = Pt(kisa ? 8 : 10); sat.style.alignSelf = Align.Stretch;
-            var an = Ikincil("Antrenman", D_KUCUK, "simge_raket", () => Ac(Ekran.Antrenman), Y_YARDIM);
-            an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(8); sat.Add(an);
-            var gr = Ikincil("Görevler", D_KUCUK, "simge_onay", () => Ac(Ekran.Gorev), Y_YARDIM);
+            // 2026-12-22 (arkadaş maçı): üç düğme; simgeler kalktı, adlar tek satırda sığsın (320 pt ekran dahil).
+            float yb = dar ? Y_DIP : Y_YARDIM;
+            var an = Ikincil("Antrenman", D_KUCUK, null, () => Ac(Ekran.Antrenman), yb); Dolgu(an, 0, 4);
+            an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(6); sat.Add(an);
+            var ar = ArkadasDugmesi(); Dolgu(ar, 0, 4); ar.style.flexGrow = 1; ar.style.flexBasis = 0; ar.style.flexShrink = 1; ar.style.marginRight = Pt(6); sat.Add(ar);
+            var gr = Ikincil("Görevler", D_KUCUK, null, () => Ac(Ekran.Gorev), yb); Dolgu(gr, 0, 4);
             gr.style.flexGrow = 1; gr.style.flexBasis = 0; gr.style.flexShrink = 1;
             int hazir = Kayit.G.HazirAdet + Kayit.A.HazirAdet;   // 2026-12-20: ilk adımın ödülü de sayılır
             if (hazir > 0)
