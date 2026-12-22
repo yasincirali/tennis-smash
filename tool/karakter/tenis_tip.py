@@ -6,7 +6,17 @@ TIPLER = {
     'tenisci': dict(cins=1., kas=.82, kilo=.38, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=1.04, kalca=.98, sac='anime', sacRenk='#5B341F',
                     boy=1.0, bas=1.16, el=1.10, ayak=1.06, govde=(1., 1.04, 1.02), kalcaR=1., boyun=(1., 1.06), klav=1.08, kol=(1., 1.12), bacak=(1., 1.10),
                     raket=1.0, hacim=1.3),
+    # Kadın oyuncu (2026-12-22, yol haritası 13): aynı MakeHuman ağı ve iskelet, makro cinsiyet 0. Gerçek oran: omuz biraz dar,
+    # kalça biraz geniş, boyun ve bilek ince, kas atletik (tenisçi ön kolu ve baldırı belirgin). Baş, el ve ayak büyütmesi
+    # erkekten az (telefonda okunur, oyuncaklaşmaz). boy erkekle aynı model biriminde: poz hedefleri ortak; oyundaki 1,76 m
+    # boyu Unity verir (Game/SporcuView BOYLAR). kasK/kirpik: ince kaş, belirgin üst kirpik.
+    'tenisci_kadin': dict(kasK=.52, kirpik=1.25, cins=0., kas=.74, kilo=.40, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=.98, kalca=1.02, sac='atkuyrugu', sacRenk='#5B341F',
+                    boy=1.0, bas=1.15, el=1.06, ayak=1.02, govde=(1., 1.0, 1.0), kalcaR=1., boyun=(1., 1.0), klav=1.02, kol=(1., 1.06), bacak=(1., 1.06),
+                    raket=1.0, hacim=1.3),
 }
+# FBX'te kalan saç biçimleri (Birdie sac_ayk.SAC_IDS'ten; oyundaki sıra ve adlar Core/Kisi.cs SAC). Hepsi bandın altına oturanlar
+# olmalı: uyum yoksa sonra() durur (bant oyunda her saçla takılır).
+SACLAR = ('anime', 'kisa', 'yan', 'kazima', 'orgu', 'topuz', 'atkuyrugu', 'iki_orgu')
 # oyuncak.py ortam ayarları (yalnız verilmemişse): göz bölgesi büyütmesi gerçek oranlı başta daha küçük
 ORTAM = {'BS_OY_GOZ': '1.22'}
 
@@ -23,17 +33,19 @@ def renk(ad, c):
 
 
 def sonra(s):
-    """Oyuncak kurulduktan sonra: yalnız seçili saç ve ayakkabı kalır (Birdie 16 saç ve 5 ayakkabıyı FBX'e koyar; teniste
-    çeşit yok, dosya küçük kalsın). Ayakkabı sayası (ayk_ust) ve tabanı konsept rengini alır."""
+    """Oyuncak kurulduktan sonra: SACLAR ve seçili ayakkabı kalır (Birdie 16 saç ve 5 ayakkabıyı FBX'e koyar; dosya küçük
+    kalsın). 2026-12-22'ye kadar yalnız tek saç kalıyordu. Ayakkabı sayası (ayk_ust) ve tabanı konsept rengini alır."""
     import bpy
-    for ad, sec in (('saclar', s.sac_sec), ('ayakkabilar', s.ayk_sec)):
+    uyumsuz = [k for k in SACLAR if not s.sac_bant.get(k)]
+    if uyumsuz: raise SystemExit('tenis_tip: bandın altına oturmayan saç: ' + ', '.join(uyumsuz))
+    for ad, sec in (('saclar', SACLAR), ('ayakkabilar', (s.ayk_sec,))):
         d = getattr(s, ad)
-        for k in [k for k in d if k != sec]:
+        for k in [k for k in d if k not in sec]:
             o = d.pop(k)
             if o in s.kalici: s.kalici.remove(o)
             bpy.data.objects.remove(o)
-    if hasattr(s, 'sac_bant'): s.sac_bant = {k: v for k, v in s.sac_bant.items() if k == s.sac_sec}
-    if hasattr(s, 'meta_ek'): s.meta_ek['sac'] = [x for x in s.meta_ek['sac'] if x['id'] == s.sac_sec]; s.meta_ek['ayakkabi'] = [x for x in s.meta_ek['ayakkabi'] if x['id'] == s.ayk_sec]
+    if hasattr(s, 'sac_bant'): s.sac_bant = {k: v for k, v in s.sac_bant.items() if k in SACLAR}
+    if hasattr(s, 'meta_ek'): s.meta_ek['sac'] = [x for x in s.meta_ek['sac'] if x['id'] in SACLAR]; s.meta_ek['ayakkabi'] = [x for x in s.meta_ek['ayakkabi'] if x['id'] == s.ayk_sec]
     for o in s.ayakkabilar.values():
         for m in o.data.materials:
             if m and m.name == 'ayk_ust': m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*SRGB(RENK['oy_ayakkabi']), 1); m.diffuse_color = (*SRGB(RENK['oy_ayakkabi']), 1)

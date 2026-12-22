@@ -27,7 +27,7 @@ namespace TennisSmash.Game
         public void Giydir(int[] parca)
         {
             if (ben == null) return;
-            ben.Giy(Cozumle(parca));
+            ben.KisiKur(Kayit.kisi); ben.Giy(Cozumle(parca));   // gövde kıyafetten önce: yeni model boyasız gelir
             sevincNo = Kayit.Sira(parca[(int)Kategori.Sevinc]);
         }
         int sevincNo;

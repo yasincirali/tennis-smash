@@ -16,6 +16,9 @@ tail -1 /tmp/ts_tekrar.txt
 # Katalog ve ekonomi (2026-12-22): eski parçalar, seviye yolu, takımlar, fiyat bantları, XP eğrisi, zorluk payı (Core/Katalog.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_katalog.exe tool/unity_test/KatalogTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_katalog.exe > /tmp/ts_katalog.txt || { grep FAIL /tmp/ts_katalog.txt; exit 1; }
 grep -E "Harcama|Seviye eğrisi|Takımlar" /tmp/ts_katalog.txt; tail -1 /tmp/ts_katalog.txt
+# Kişi (2026-12-22): gövde, ten, saç; eski kayıt aynı görünür, bozuk alan, iCloud birleşmesi (Core/Kisi.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kisi.exe tool/unity_test/KisiTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kisi.exe > /tmp/ts_kisi.txt || { grep FAIL /tmp/ts_kisi.txt; exit 1; }
+tail -1 /tmp/ts_kisi.txt
 # iCloud kaydı (2026-12-20): paket biçimi, ilerleme asla geri gitmez, Top cüzdanı (Core/Bulut.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bulut.exe tool/unity_test/BulutTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_bulut.exe > /tmp/ts_bulut.txt || { grep FAIL /tmp/ts_bulut.txt; exit 1; }
 tail -1 /tmp/ts_bulut.txt

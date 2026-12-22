@@ -183,7 +183,7 @@ namespace TennisSmash.Core
             return r.Kaydet();
         }
 
-        // Dolap: "sahip;giyili[;t=maske]". Sahipler birleşir (sıralı), giyili öndekinden (yoksa öbüründen). Geçerlilik (kimlik sınırı, açık mı)
+        // Dolap: "sahip;giyili[;t=maske][;b=kişi]". Sahipler birleşir (sıralı), giyili öndekinden (yoksa öbüründen). Geçerlilik (kimlik sınırı, açık mı)
         // Game/Kayit yüklerken denetlenir.
         public static string DolapBirlestir(string on, string arka)
         {
@@ -193,7 +193,9 @@ namespace TennisSmash.Core
             string giyili = a.Length >= 2 ? a[1] : b.Length >= 2 ? b[1] : null;
             if (giyili == null) return string.IsNullOrEmpty(on) ? (arka ?? "") : on;
             int t = DolapTakim(on) | DolapTakim(arka);   // 2026-12-22: alınan takım ödülleri birleşir (bir cihazda alınan ikinci kez alınmaz)
-            return string.Join(",", new List<int>(sahip).ConvertAll(v => v.ToString()).ToArray()) + ";" + giyili + (t != 0 ? ";t=" + t : "");
+            // 2026-12-22 (Core/Kisi.cs): kişi, giyilenler gibi öndekinden; önde alan yoksa (eski sürüm ya da hiç seçilmemiş) öbüründen.
+            string kisi = Kisi.DolapAlani(on) ?? Kisi.DolapAlani(arka);
+            return string.Join(",", new List<int>(sahip).ConvertAll(v => v.ToString()).ToArray()) + ";" + giyili + (t != 0 ? ";t=" + t : "") + (kisi != null ? ";b=" + kisi : "");
         }
         // Dolabın "t=<maske>" alanı (takım ödülleri, Core/Katalog.cs). Yoksa ya da okunamazsa 0.
         public static int DolapTakim(string dolap)

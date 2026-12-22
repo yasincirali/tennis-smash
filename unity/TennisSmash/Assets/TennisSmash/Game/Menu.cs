@@ -332,7 +332,7 @@ namespace TennisSmash.Game
         public int KapaliKalinti { get { return doc != null && doc.rootVisualElement != null ? doc.rootVisualElement.childCount : 0; } }
         public void OdulGoster(MacOdul o, string skor) { odul = o; odulSkor = skor; Ac(Ekran.Odul); }
         // Ekran turu: belirli bir alt durumu doğrudan aç.
-        public void TurAc(bool yetenek, int kat, int sec) { yetenekSekme = yetenek; kategori = kat; sevincSekme = !yetenek && kat == (int)Kategori.Sevinc; Durum = Ekran.Oyuncum; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
+        public void TurAc(bool yetenek, int kat, int sec) { yetenekSekme = yetenek; karakterSekme = false; kategori = kat; sevincSekme = !yetenek && kat == (int)Kategori.Sevinc; Durum = Ekran.Oyuncum; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
 
         // Ekran turu: kart dokunuşunun yeni yolunu (KartSec) sürer ve süresini döndürür (ms).
         public float TurKartSec(int i) { var sw = System.Diagnostics.Stopwatch.StartNew(); KartSec(i); return (float)sw.Elapsed.TotalMilliseconds; }
@@ -377,7 +377,7 @@ namespace TennisSmash.Game
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
         float belir = 1f; VisualElement govde, oynaEl;
-        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, ANA_GOZ = 1.05f;
+        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, ANA_GOZ = 1.05f, KAR_BEL = .50f, KAR_X = .74f;
         VisualElement armaEl;
         float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
         void BandOlc(VisualElement ust, VisualElement alt)
@@ -403,6 +403,9 @@ namespace TennisSmash.Game
             {
                 float yuk = (bandAlt - bandUst) / H; f = Mathf.Min(yuk * BAND_DOLU, dar ? .30f : .46f); c = (bandUst + bandAlt) * .5f / H + f * .02f;
                 x = dar ? BAND_SAG : .5f;
+                // Karakter sekmesi (2026-12-22): yüz ve saç seçilirken bütün boy banda sığınca baş ~20 px kalıyordu; ana ekrandaki gibi
+                // belden yukarısı, bandın sağında. Bacaklar panelin arkasında.
+                if (Durum == Ekran.Oyuncum && karakterSekme) { float ust = bandUst / H + .02f; f = Mathf.Clamp((bandAlt / H - ust) / KAR_BEL, .12f, .70f); c = ust + f * .5f; x = KAR_X; }
                 // Ana ekran (2026-12-17, yasin: "Önce oyuncuyu görünür yap"; ekran turu r71): bütün boy banda sığdırılınca gerçek
                 // telefonda (çentik ve ev çubuğu payıyla bant ~125 pt) oyuncu ya çok küçük kalıyor ya kartın arkasına düşüyordu.
                 // GPT tasarımındaki gibi belden yukarısı görünür: raket ucu bandın üstünde, bel kartın üst kenarında; bacaklar
@@ -715,20 +718,23 @@ namespace TennisSmash.Game
             var gv = Panel(yetenekSekme ? 58f : 56f); gv.style.paddingTop = Pt(12);
             // Bölümlü denetim (2026-12-16, GPT tasarımı): seçili sekme dolu parlak altın ve kalın orman yazı.
             var seg = Kutu(true); seg.style.backgroundColor = KOYU; Kose(seg, 14); Dolgu(seg, 3, 3); Cerceve(seg, 1, CERCEVE);
-            int simdi = yetenekSekme ? 2 : sevincSekme ? 1 : 0;
-            for (int i = 0; i < 3; i++)
+            // 2026-12-22 (Menu.Karakter.cs): dördüncü sekme "Karakter". Dört ad sığsın diye yazı bir kademe küçük, genişlik eşit değil
+            // yazıya göre (artan yer eşit paylaşılır), düğmenin yan boşluğu 14 → 4 pt.
+            string[] sekme = { "Karakter", "Görünüm", "Sevinç", "Yetenek" };
+            int simdi = yetenekSekme ? 3 : sevincSekme ? 2 : karakterSekme ? 0 : 1;
+            for (int i = 0; i < sekme.Length; i++)
             {
                 int ii = i; bool sec = i == simdi;
-                var d = SimgeDugme(i == 2 ? "Yetenek" : i == 1 ? "Sevinç" : "Görünüm", D_KUCUK - 4, null, sec ? ALTIN_P : new Color(0, 0, 0, 0), sec ? ORMAN : SOLUK, sec ? (System.Action)null : () =>
+                var d = SimgeDugme(sekme[i], D_KUCUK - 4, null, sec ? ALTIN_P : new Color(0, 0, 0, 0), sec ? ORMAN : SOLUK, sec ? (System.Action)null : () =>
                 {
-                    yetenekSekme = ii == 2; sevincSekme = ii == 1;
+                    yetenekSekme = ii == 3; sevincSekme = ii == 2; karakterSekme = ii == 0;
                     kategori = sevincSekme ? (int)Kategori.Sevinc : kategori == (int)Kategori.Sevinc ? 0 : kategori;
                     secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); Kur();
-                }, Y_GOVDE);
-                d.style.flexGrow = 1; d.style.flexBasis = 0; d.style.flexShrink = 1; Kose(d, 11); seg.Add(d);
+                }, dar ? Y_DIP : Y_YARDIM);
+                d.style.flexGrow = 1; d.style.flexShrink = 1; Dolgu(d, 0, 4); Kose(d, 11); seg.Add(d);
             }
             gv.Add(seg);
-            if (yetenekSekme) YetenekKur(gv); else GorunumKur(gv);
+            if (yetenekSekme) YetenekKur(gv); else if (karakterSekme) KarakterKur(gv); else GorunumKur(gv);
             kok.Add(gv);
         }
 
@@ -741,6 +747,11 @@ namespace TennisSmash.Game
             bas.Add(Defne(30, ALTIN_P, false));
             bas.Add(Parlak("Oyuncum", Y_BASLIK2, KREM, 1.5f)); sahne.Add(bas);
             if (yetenekSekme) { var yn = Yazi("Maçla gelişen beş yetenek", Y_YARDIM, KREM); yn.style.marginTop = Pt(4); sahne.Add(yn); return; }
+            if (karakterSekme)
+            {
+                var ks = Baslik(Kayit.kisi.beden == Kisi.KADIN ? "Kadın oyuncu" : "Erkek oyuncu", Y_GOVDE, KREM); ks.style.marginTop = Pt(6); sahne.Add(ks);
+                sahne.Add(Yazi("Yalnız görünüşü değiştirir", Y_YARDIM, KREM)); return;
+            }
             bool oniz = secili >= 0 && Kayit.giyili[(int)Kayit.P[secili].kat] != secili;
             if (sevincSekme)
             {

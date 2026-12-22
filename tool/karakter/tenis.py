@@ -74,7 +74,8 @@ if KIP == 'fbx':
     # = basılı iki poz arasında EN AZ yer değiştiren kemiğin yolu (dönüşü kayma saymaz).
     src = yama(src, "adim_iz.setdefault(fklip[f], []).append((z, xy))",
                "adim_iz.setdefault(fklip[f], []).append((z, xy)); tenis_iz.setdefault(fklip[f], []).append((z, {k: [(mw_ @ b.head).xy.copy() for b in AYAK[k]] for k in 'rl'}))")
-    sys.argv = [sys.argv[0], '--', OUT, 'atlet']
+    AD_ = 'atlet_kadin' if os.environ.get('BS_OY_TIP') == 'tenisci_kadin' else 'atlet'   # 2026-12-22: iki gövde, iki FBX (Game/SporcuView KAYNAK)
+    sys.argv = [sys.argv[0], '--', OUT, AD_]
     g = {'__name__': '__main__', '__file__': os.path.join(KAR, 'unity_fbx.py'), 'POZ': POZ, 'TENIS_LOOP_YER': None, 'tenis_iz': {}}
     exec(compile(src, 'unity_fbx.py', 'exec'), g)
     from mathutils import Vector
@@ -85,7 +86,7 @@ if KIP == 'fbx':
     boy = ((mw @ pb['head'].head).z - (mw @ pb['ball_l'].head).z) / .90
     M = lambda u: u / boy * 1.85   # model birimi → oyun metresi
     # Unity JsonUtility null int okumaz: hitK yoksa -1, hold yoksa 0; drop alanı kullanılmıyor
-    yol = os.path.join(OUT, 'atlet_clips.json'); j = json.load(open(yol, encoding='utf-8'))
+    yol = os.path.join(OUT, AD_ + '_clips.json'); j = json.load(open(yol, encoding='utf-8'))
     j['boy'] = round(boy, 4)
     print('boy', round(boy, 4), 'model birimi = 1,85 m')
     for c in j['clips']:

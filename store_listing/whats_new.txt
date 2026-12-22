@@ -1,3 +1,11 @@
+Bu sürümde oyuncunu kendin yaratıyorsun: kadın ya da erkek oyuncu, altı ten, on bir saç seçimi ve sekiz saç rengi.
+
+Neye bakılır:
+- Oyuncum'da yeni Karakter sekmesi var. Üstte Erkek / Kadın, altında ten, saç ve saç rengi. Dokununca hemen uygulanır ve kaydolur; hepsi baştan açık, top istemez ve güç vermez.
+- Bütün formalar, şortlar, raketler, ayakkabılar, bantlar ve sevinçler iki oyuncuda da aynı. Desenli bir takımı kadın oyuncuda önden ve arkadan incele.
+- Daha önce oynadıysan oyuncun aynı kalır, sen değiştirene kadar bir şey değişmez. Seçimin iCloud ile öbür telefonuna da gider.
+- Kadın oyuncuyla vuruşlarda raket topa değiyor gibi duruyor mu, saç ya da raket vücudun içine giriyor mu, maç sonunda yakından bakınca yüz nasıl, yaz.
+
 Bu sürümde servis öncesi daha gerçekçi.
 
 Neye bakılır:
