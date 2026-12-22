@@ -112,6 +112,8 @@ namespace TennisSmash.Game
         public void Sevinc(int no, int dongu) { if (sporcu != null) { sporcu.sevinc = no; sporcu.sevincDongu = dongu; } }
         // Bekleme duruşu (2026-12-17): rakip maç başına dört tipten birini rastgele seçer (SporcuView.DURUS); kutu sporcuda yok.
         public void Durus(int tip) { if (sporcu != null) sporcu.DurusSec(tip); }
+        // Servis rutini (2026-12-19): elde / sektirilen / cepten çıkan top SporcuView'dan; kutu sporcuda yok (Core konumu çizilir).
+        public SporcuView Sporcu { get { return sporcu; } }
 
         public void Sync(Match M, float dtGercek)
         {

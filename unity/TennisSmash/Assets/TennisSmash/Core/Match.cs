@@ -278,6 +278,25 @@ namespace TennisSmash.Core
         public float MacSonuT { get { return !skor.MacBitti || Antrenman ? -1f : macSonuGec >= 0f ? macSonuGec : faz == Faz.Bitti ? MacSonuSure : faz == Faz.Ara ? Math.Max(0f, MacSonuSure - Math.Max(0f, araT)) : -1f; } }
         float macSonuGec = -1f;   // oyuncu sevinci geçtiyse o andaki MacSonuT: kamera olduğu planda kalır, sonraki plana sıçramaz
 
+        // Servis rutini (2026-12-19, yasin: "tennise cepten top çıkarma veya kenardan top isteme sahneleri eklensin mi bu hızı biraz
+        // düşürebilir, bir de servis sahnesinde de hazırlık ve servis anına kadar olan kısmı tekrardan değerlendirelim"; seçim
+        // "Önerilen paket"). Eskiden servisçi kesmeden hemen sonra kupa pozunda donup bekliyor, top sağ kalçanın yanında duruyordu;
+        // atış kolu ve ağırlık sallanması maçta hiç oynamıyordu. Gerçek teniste sağ elli servisçi topu sol elinde tutar, birkaç kez
+        // sektirir, sonra ağırlığını geri verip sol kolla atar, kupa pozuna top tepedeyken varır; ilk servis hatasından sonra ikinci
+        // topu cebinden (sol şort cebi) çıkarır. Core yalnız zamanı ve durumu verir, hareket görünümdedir (SporcuView prosedürel kol,
+        // BallView elde top):
+        //  - Rakip her servisten önce bir kez sektirir: servis beklemesi SEKTIR_SURE uzar (RakipSektir 0→1). Online'da ve
+        //    antrenmanda yok (Sektirir). Bot ölçümü (BotMac, 2026-12-19): sayı başına +0,28 sn, kariyer maçına ~+4–5 sn.
+        //  - Benim servisimde sektirme yalnız görünümdür: parmağımı beklerken döngüde sektiririm, dokununca atış hemen başlar
+        //    (süre eklemez, girdi gecikmez).
+        //  - Cepten top: ilk servis hatasının arasında (HATA_SURE, süre değişmez) servisçi ikinci topu cebinden alır (CepT).
+        public const float SEKTIR_SURE = .55f;
+        float servisT0; bool cepAra;
+        public bool Sektirir { get { return !o.online && !Antrenman; } }
+        public float RakipSektir { get { if (faz != Faz.Servis || Servisci != 1 || !Sektirir || atisT >= 0f) return float.NaN; float g = servisT0 - servisT; return g < SEKTIR_SURE ? g / SEKTIR_SURE : float.NaN; } }
+        public bool TopElde { get { return faz == Faz.Servis && atisT < 0f; } }
+        public float CepT { get { return cepAra && faz == Faz.Ara ? HATA_SURE - araT : float.NaN; } }
+
         // Taraf değişimi arası (2026-12-17, yasin: "gerçek tenisteki gibi tek oyunlardan sonra taraf değiştirmede kısa bir ara:
         // skor özeti ve rakibin zaafına dair tek satırlık koç ipucu"). Skor tek toplamlı oyun bitince Olay.TarafDegis verir
         // (set sonu ve biten tie-break dahil); o sayının arası sevinçten sonra DEGISIM_SURE uzar, görünüm (Hud) bu sürede skor
@@ -340,7 +359,7 @@ namespace TennisSmash.Core
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             degisim = false; rakipNeden = -1; rakipBh = false;
             benBaski = rakipBaski = 0f;   // baskı sayı içindir; okuma sayılar arası sürer (rakip maç boyunca kalıbını okur)
-            servisT = RAKIP_SERVIS_BEKLE + Rnd() * RAKIP_SERVIS_OYNA; tamponT = -9f; atisT = -1f; atisDokunma = false;
+            servisT = RAKIP_SERVIS_BEKLE + (Sektirir ? SEKTIR_SURE : 0f) + Rnd() * RAKIP_SERVIS_OYNA; servisT0 = servisT; cepAra = false; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
         }
 
@@ -846,7 +865,7 @@ namespace TennisSmash.Core
             if (Antrenman) { AntServisHatasi(neden); return; }
             int sv = sonVuran; servisHata++; Emit(Ev.Hata, sv, b.x, b.y, b.z);
             if (servisHata >= 2) { ciftHata[sv]++; Sayi(1 - sv, "Çift hata", Ev.CiftHata); return; }
-            sonNeden = neden; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1;
+            sonNeden = neden; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; cepAra = true;   // ikinci top cepten (servis rutini)
         }
 
         void TopOlayi(BallEv e)
