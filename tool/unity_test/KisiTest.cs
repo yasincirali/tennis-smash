@@ -21,6 +21,12 @@ static class KisiTest
         { var k = Kisi.Ilk; k.beden = b; k.ten = t; k.renk = r; k = k.SacSec(s); var o = Kisi.Oku(k.Yaz()); n++; if (!o.AyniGorunus(k) || o.sacE != k.sacE || o.sacK != k.sacK || !o.secildi) gd = false; }
         Kontrol("Kayıt gidiş dönüşü (bütün seçimler)", gd, n + " kişi");
 
+        bool ko = i.Kod() == 0 && Kisi.KodOku(0).AyniGorunus(i); var gor = new HashSet<int>(); int nk = 0;
+        for (int b = 0; b < 2; b++) foreach (int s in Kisi.Saclar(b)) for (int t = 0; t < Kisi.TEN.Length; t++) for (int r = 0; r < Kisi.RENK.Length; r++)
+        { var k = Kisi.Ilk; k.beden = b; k.ten = t; k.renk = r; k = k.SacSec(s); int v = k.Kod(); nk++; if (v < 0 || v > 4095 || !gor.Add(v) || !Kisi.KodOku(v).AyniGorunus(k)) ko = false; }
+        for (int v = 0; v < 4096; v++) { var k = Kisi.KodOku(v); if (k.ten < 0 || k.ten >= Kisi.TEN.Length || k.renk < 0 || k.renk >= Kisi.RENK.Length || Array.IndexOf(Kisi.Saclar(k.beden), k.Sac) < 0) ko = false; }
+        Kontrol("Arkadaş kodu: 12 bitte gidiş dönüş, 0 = varsayılan, bilinmeyen değer geçerli kişiye döner", ko, nk + " kişi");
+
         var kd = Kisi.Ilk; kd.beden = Kisi.KADIN; var e2 = kd.SacSec(5); e2.beden = Kisi.ERKEK;
         Kontrol("Her gövde kendi saçını hatırlar", e2.Sac == Kisi.Ilk.Sac && kd.Sac == Kisi.Saclar(Kisi.KADIN)[0] && e2.sacK == 5, Kisi.SAC[kd.Sac]);
 

@@ -52,6 +52,8 @@ namespace TennisSmash.Core
             if (En) { int c = k.IndexOf('|'); if (c >= 0) k = a.Length > 0 && Bir(a[0]) ? k.Substring(0, c) : k.Substring(c + 1); }
             return Isaret(string.Format(CultureInfo.InvariantCulture, k, a));
         }
+        // Kişi adı (arkadaş maçı, 2026-12-22): çevrilmez, eksik çeviri de sayılmaz.
+        public static string Ad(string s) { return s == null ? "" : Isaret(s); }
         // Zemin adı ("Sert", "Toprak", "Çim"): vuruş "Sert" (Flat) ile karışmasın diye bağlamlı anahtar.
         public static string Zemin(string ad) { return T("zemin|" + ad); }
         // Büyük/küçük harfe çevrilmiş İngilizce metin de "zaten İngilizce" sayılır (ekran turu: "WALL" eksik sanılmasın, 2026-12-18).
@@ -728,6 +730,56 @@ namespace TennisSmash.Core
             { "Satın alımların geri yüklendi.", "Your purchases were restored." },
             { "Geri yüklenecek satın alma yok.", "There are no purchases to restore." },
             { "Geri yükleme tamamlanmadı.", "Restoring didn't finish." },
+            // Arkadaş maçı (2026-12-22, Core/Tarz.cs, Game/Menu.Arkadas.cs)
+            { "Arkadaş", "Friends" },
+            { "Arkadaş maçı", "Friend match" },
+            { "Arkadaşlar", "Friends list" },
+            { "Arkadaşların", "Your friends" },
+            { "Arkadaşının kayıtlı oyun tarzına karşı oynarsın. Onun o an oyunda olması gerekmez.", "You play against your friend's recorded style. They don't need to be online." },
+            { "Kodu yapıştır", "Paste code" },
+            { "Arkadaşının mesajını kopyala, sonra buraya dokun.", "Copy your friend's message, then tap here." },
+            { "Henüz arkadaşın yok. Kodunu gönder, onunkini iste.", "No friends yet. Send your code and ask for theirs." },
+            { "Senin tarzın", "Your style" },
+            { "Tarzın ilk maçından sonra kaydedilir.", "Your style is recorded after your first match." },
+            { "Adını yaz", "Add name" },
+            { "Adı değiştir", "Edit name" },
+            { "Adın", "Your name" },
+            { "Kort", "Court" },
+            { "Kodumu gönder", "Send my code" },
+            { "Tarzını dene", "Try my style" },
+            { "Önce adını yaz, arkadaşın seni tanısın.", "Add your name first so your friend knows it's you." },
+            { "Sil", "Remove" },
+            { "Emin misin?", "Are you sure?" },
+            { "{0} eklendi. Hazır olunca Oyna'ya dokun.", "{0} added. Tap Play when you're ready." },
+            { "{0} için yeni tarz kaydedildi.", "New style saved for {0}." },
+            { "{0} zaten listende.", "{0} is already on your list." },
+            { "{0} için daha yeni bir kod kayıtlı.", "A newer code is already saved for {0}." },
+            { "Bu senin kodun. Arkadaşının gönderdiğini kopyala.", "This is your own code. Copy the one your friend sent." },
+            { "Kod eksik ya da değişmiş. Mesajın tamamını kopyala.", "The code is incomplete or changed. Copy the whole message." },
+            { "Bu kod oyunun daha yeni sürümünden. Oyunu güncelle.", "This code is from a newer version. Please update the game." },
+            { "Listen dolu. Yer açmak için bir arkadaşını sil.", "Your list is full. Remove a friend to make room." },
+            { "Kopyaladığın metinde kod yok.", "No code found in the text you copied." },
+            { "En çok {0} (%{1})", "Mostly {0} ({1}%)" },
+            { "Forehand {0}, backhand {1}, servis {2}", "Forehand {0}, backhand {1}, serve {2}" },
+            { "çapraz", "cross-court" },
+            { "paralel", "down the line" },
+            { "iki yana", "both ways" },
+            { "dışa", "wide" },
+            { "gövdeye", "to the body" },
+            { "T'ye", "down the T" },
+            { "her yöne", "mixed" },
+            { "RÖVANŞ", "REMATCH" },
+            { "{0} ile aranızda {1}–{2}", "You vs {0}: {1}–{2}" },
+            { "Kendi tarzını yendin", "You beat your own style" },
+            { "Kendi tarzın seni yendi", "Your own style beat you" },
+            { "{0} seni Tennis Smash'te maça çağırıyor. Bu mesajı kopyala, oyunda Arkadaş ekranında Kodu yapıştır'a dokun.", "{0} challenges you to a match in Tennis Smash. Copy this message, then tap Paste code on the Friends screen in the game." },
+            { "Sık sık kısa top atıyor. Öne hazır bekle, kısa topu derine it.", "Plays lots of drop shots. Be ready to move in and push them deep." },
+            { "Çok kesiyor, top alçak gelir. Dizlerini kır, topu kaldır.", "Slices a lot, so the ball stays low. Bend your knees and lift it." },
+            { "Sert vuruyor. Derin oyna, hata yapmasını bekle.", "Hits hard. Play deep and wait for the error." },
+            { "Fileye sık geliyor. Lobla üstünden geç ya da yanından pas at.", "Comes to the net often. Lob over or pass down the side." },
+            { "Topu yükseltip zaman kazanıyor. Kısa kalan lobu smaçla bitir.", "Lobs to buy time. Smash the short ones." },
+            { "Topspinle sabırlı oynuyor. Köşeleri aç, onu koştur.", "Patient with topspin. Open the corners and make them run." },
+            { "{0} / {1}", "{0} / {1}" },
         };
     }
 }

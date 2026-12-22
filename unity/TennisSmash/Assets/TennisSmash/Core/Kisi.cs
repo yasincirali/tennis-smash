@@ -9,7 +9,8 @@
 //  • Sıralar kimliktir: sona eklenir, araya eklenmez, silinmez (kayıt sırayla tutulur; KisiTest denetler).
 //  • Saç biçimleri iki gövdenin FBX'inde de vardır ("sac_<id>__sac"), hepsi bandın altına oturur. Her gövde kendi saç
 //    seçimini hatırlar: gövde değişince öbürünün saçı kaybolmaz.
-//  • Rakip aynı görünüm yolundan geçer (SporcuView), ek katman almaz; bugün hep varsayılan kişidir.
+//  • Rakip aynı görünüm yolundan geçer (SporcuView), ek katman almaz. Kariyer rakibi varsayılan kişidir, arkadaş
+//    maçında rakip arkadaşın kodundaki kişidir (Kod, KodOku).
 using System;
 
 namespace TennisSmash.Core
@@ -46,6 +47,14 @@ namespace TennisSmash.Core
             k.secildi = true; k.beden = Al(p[0], BEDEN_AD.Length, k.beden); k.ten = Al(p[1], TEN.Length, k.ten);
             int e = Al(p[2], SAC.Length, k.sacE), d = Al(p[3], SAC.Length, k.sacK); if (Array.IndexOf(SAC_E, e) >= 0) k.sacE = e; if (Array.IndexOf(SAC_K, d) >= 0) k.sacK = d;
             k.renk = Al(p[4], RENK.Length, k.renk); return k;
+        }
+        // Arkadaş kodundaki 12 bit (Core/ArkadasKod.cs "kisi"): beden 1, ten 3, görünen saç 4, renk 4. Ten varsayılandan sayılır, böylece
+        // 0 = varsayılan kişi: kişi seçimi olmayan sürümün kodu bugünkü rakip gibi görünür. Bilinmeyen değer varsayılana döner.
+        public int Kod() { return beden << 11 | ((ten - TEN_ILK) & 7) << 8 | (Sac & 15) << 4 | (renk & 15); }
+        public static Kisi KodOku(int v)
+        {
+            var k = Ilk; k.beden = (v >> 11) & 1; int t = (((v >> 8) & 7) + TEN_ILK) & 7, s = (v >> 4) & 15, r = v & 15;
+            if (t < TEN.Length) k.ten = t; if (Array.IndexOf(Saclar(k.beden), s) >= 0) k = k.SacSec(s); if (r < RENK.Length) k.renk = r; return k;
         }
         static int Al(string s, int n, int yoksa) { int v; return int.TryParse(s, out v) && v >= 0 && v < n ? v : yoksa; }
 
