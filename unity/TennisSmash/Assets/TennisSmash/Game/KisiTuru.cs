@@ -4,7 +4,8 @@
 //  • Maç: iki gövde × iki kamera açısı, bot oynar, altı sevinç sırayla. Her ikinci karede içten geçme (IctenOlc: raket ve ön kol;
 //    saçın sarkan ucu formaya), klip başına toplanır; benim vuruşumda raket kafası ile topun uzaklığı (kısa gövde topa yetişiyor
 //    mu, erkekle karşılaştırmalı). Saat kareye kilitli (MacSonuTuru yöntemi).
-//  • Sevinç: altı hareketin her karesi, kadında sarkan üç saçla. Maç sonu: kadın oyuncuyla iki galibiyet çekimi.
+//  • Sevinç: altı hareketin her karesi, kadında sarkan üç saçla. Maç sonu: kadın oyuncuyla iki galibiyet
+//    çekimi, iki kamerada, kadrajla. Servis: sektirme, atış ve cepten ikinci top iki gövdede.
 // Yalnız argümanla açılır; mağaza derlemesinde hiç çalışmaz, kalıcı kayda dokunmaz (Kayit.gecici).
 using System.Collections;
 using System.Collections.Generic;
@@ -32,9 +33,10 @@ namespace TennisSmash.Game
 
         static Kisi K(int beden, int ten = Kisi.TEN_ILK, int sac = -1, int renk = 0) { var k = Kisi.Ilk; k.beden = beden; k.ten = ten; k.renk = renk; return sac >= 0 ? k.SacSec(sac) : k; }
 
+        bool servisTut;   // Servis(): vuruşu tur kendi yapar
         void Bot(Match M)
         {
-            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
+            if (!servisTut && M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
             if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
         }
 
@@ -46,7 +48,8 @@ namespace TennisSmash.Game
             yield return Menuler(); Kaydet(); yield return Foyler(); Kaydet(); yield return Sevincler(); Kaydet();
             int a0 = Kamera.Aci;
             for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Mac(b, aci); Kaydet(); }
-            yield return MacSonu(6, 0, false); Kaydet(); yield return MacSonu(7, 3, true); Kaydet();
+            for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Servis(b, aci); Kaydet(); }
+            for (int aci = 0; aci < 2; aci++) { yield return MacSonu(6, 0, false, aci); Kaydet(); yield return MacSonu(7, 3, true, aci); Kaydet(); }
             Kamera.AciAyarla(a0); rap.AppendLine("kisi bitti"); Kaydet(); Application.Quit(0);
         }
 
@@ -128,17 +131,47 @@ namespace TennisSmash.Game
                 rap.AppendLine("SEVINC " + ad + " " + Ozet(o));
             }
         }
+        Rect govde, raket;   // son ölçülen karede ekrandaki yer (0–1)
         void Olc(SporcuView sv, Klp k)
         {
-            var nr = new StringBuilder(); Rect g, r; int ic = IctenOlc.Olc(sv, root.Cam, nr, out g, out r); k.n++; if (ic > 0) { k.ic++; if (ic > k.en) { k.en = ic; k.nerede = nr.ToString().Trim(); } }
+            var nr = new StringBuilder(); int ic = IctenOlc.Olc(sv, root.Cam, nr, out govde, out raket); k.n++; if (ic > 0) { k.ic++; if (ic > k.en) { k.en = ic; k.nerede = nr.ToString().Trim(); } }
             int sc = IctenOlc.SacForma(sv); if (sc > k.sac) k.sac = sc;
         }
         static string Ozet(Klp k) { return "kare " + k.n + " içten " + k.ic + (k.ic > 0 ? " (en çok " + k.en + ": " + k.nerede + ")" : "") + " saç×forma " + k.sac; }
 
-        // Maç sonu çekimi (Core/SonCekim.cs) kadın oyuncuyla: yakın planda yüz, kol ve sarkan saç. Yöntem MacSonuTuru.Oyna'nın aynısı.
-        IEnumerator MacSonu(int sac, int sevinc, bool final)
+        // Servis rutini (SporcuView.Rutin: sektirme, atış, cepten ikinci top) iki gövdede ve iki kamerada, her karede: IctenOlc (kol ve
+        // raket, gerçek ağa karşı) ve rutinin kendi kapsül ölçümü (en dar boşluk, cm). Yakın kareler ayrı kamerayla sol önden.
+        IEnumerator Servis(int beden, int aci)
         {
-            string ad = "macsonu_kadin_" + Kisi.SAC[sac]; Kamera.AciAyarla(1); Kayit.kisi = K(1, Kisi.TEN_ILK, sac); Kayit.giyili[(int)Kategori.Sevinc] = SevincParca(sevinc); Match M = null;
+            string ad = "servis_" + (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); servisTut = true; SporcuView.EkranOlcum = true;
+            SporcuView.SkEl = SporcuView.SkKol = SporcuView.SkTop = SporcuView.CpEl = SporcuView.CpKol = 9f; SporcuView.SkEn = SporcuView.CpEn = "";
+            root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; Match M = root.Mac; root.Giydir(Kayit.giyili); Klp sk = new Klp(), at = new Klp(), cp = new Klp();
+            for (int d = 0; d < 8 && cp.n == 0; d++)
+            {
+                for (int f = 0; f < 1200 && !(M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && M.atisT < 0f); f++) yield return null;
+                if (M.faz != Faz.Servis || M.Servisci != 0) break;
+                var sv = root.Ben.GetComponentInChildren<SporcuView>(); bool ilk = d == 0;
+                for (int f = 0; f < (ilk ? 66 : 6); f++) { yield return new WaitForEndOfFrame(); Olc(sv, sk); if (ilk && f < 33 && f % 4 == 1) Yakin(ad + "_sektirme_" + f.ToString("00")); if (ilk && (f == 10 || f == 20)) Png(ad + "_oyun_" + f.ToString("00")); yield return null; }
+                M.OnTouchDown(); for (int f = 0; f < 90 && M.faz == Faz.Servis && M.atisT < .95f; f++) { yield return new WaitForEndOfFrame(); Olc(sv, at); if (ilk && f % 6 == 2) Yakin(ad + "_atis_" + f.ToString("00")); yield return null; }
+                M.SwipeServe(new SwipeInput { dx = 150f, dy = -160, speed = 3f, dist = 220, ms = 60 });   // geç, sert, geniş: hata olasılığı yüksek
+                for (int f = 0; f < 240 && float.IsNaN(M.CepT) && !(M.faz == Faz.Ara && M.servisHata == 0); f++) yield return null;
+                for (int f = 0; f < 60 && !float.IsNaN(M.CepT); f++) { yield return new WaitForEndOfFrame(); Olc(sv, cp); if (f % 4 == 1) Yakin(ad + "_cep_" + f.ToString("00")); yield return null; }
+            }
+            servisTut = false; System.Func<float, string> cm = v => (v * 100f).ToString("0.0");
+            rap.AppendLine("SERVIS " + ad + " | sektirme " + Ozet(sk) + " | atış " + Ozet(at) + " | cep " + Ozet(cp) + " | kapsül cm: sektirme el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop) + "; cep el " + cm(SporcuView.CpEl) + " kol " + cm(SporcuView.CpKol));
+        }
+        Camera yk; RenderTexture yrt; Texture2D yt;
+        void Yakin(string ad)
+        {
+            if (yk == null) { yk = new GameObject("servis_kamera").AddComponent<Camera>(); yk.enabled = false; yk.fieldOfView = 34f; yrt = new RenderTexture(EN, BOY, 24) { antiAliasing = 4 }; yk.targetTexture = yrt; yt = new Texture2D(EN, BOY, TextureFormat.RGB24, false); yk.cullingMask = ~0; }
+            var a = root.Mac.me; Vector3 p = Kit.W(a.x, a.y, 0f); yk.transform.position = p + new Vector3(-2.1f, 1.4f, 2.9f); yk.transform.LookAt(p + new Vector3(0f, .95f, 0f)); yk.Render();
+            var once = RenderTexture.active; RenderTexture.active = yrt; yt.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0); yt.Apply(); RenderTexture.active = once; File.WriteAllBytes(Path.Combine(dir, ad + ".png"), yt.EncodeToPNG());
+        }
+
+        // Maç sonu çekimi (Core/SonCekim.cs) kadın oyuncuyla: yakın planda yüz, kol ve sarkan saç. Yöntem MacSonuTuru.Oyna'nın aynısı.
+        IEnumerator MacSonu(int sac, int sevinc, bool final, int aci)
+        {
+            string ad = "macsonu_kadin_" + Kisi.SAC[sac] + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(1, Kisi.TEN_ILK, sac); Kayit.giyili[(int)Kategori.Sevinc] = SevincParca(sevinc); Match M = null;
             for (int d = 0; d < 8 && (M == null || !M.skor.MacBitti || M.skor.MacKazanan != 0); d++)
             {
                 root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); M.o.final = final; M.TurMacSayisi(0); yield return Gec(.5f);
@@ -149,8 +182,19 @@ namespace TennisSmash.Game
                 }
             }
             if (M == null || !M.skor.MacBitti || M.skor.MacKazanan != 0) { rap.AppendLine("MACSONU " + ad + ": yakalanamadı"); yield break; }
-            var o = new Klp(); for (int f = 0; f < 240 && M.faz != Faz.Bitti; f++) { yield return new WaitForEndOfFrame(); Olc(root.Ben.GetComponentInChildren<SporcuView>(), o); if (f % 12 == 6) Png(ad + "_" + f.ToString("000")); yield return null; }
-            rap.AppendLine("MACSONU " + ad + " " + Ozet(o));
+            var o = new Klp(); int yakin = 0, bant = 0; float ust = -9f, alt = 9f, sol = 9f, sag = -9f, rust = -9f, rsol = 9f, rsag = -9f;
+            for (int f = 0; f < 240 && M.faz != Faz.Bitti; f++)
+            {
+                yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); Olc(sv, o); if (f % 12 == 6) Png(ad + "_" + f.ToString("000"));
+                if (SonCekim.Plan(M) != SonPlan.Genel)
+                {   // kadraj (MacSonuTuru ile aynı ölçü): gövde ve raketin ekrandaki yeri 0–1, "MAÇ" bandı yüzün üstüne geliyor mu
+                    yakin++; ust = Mathf.Max(ust, govde.yMax); alt = Mathf.Min(alt, govde.yMin); sol = Mathf.Min(sol, govde.xMin); sag = Mathf.Max(sag, govde.xMax); rust = Mathf.Max(rust, raket.yMax); rsol = Mathf.Min(rsol, raket.xMin); rsag = Mathf.Max(rsag, raket.xMax);
+                    var hud = root.HudG; var b = hud.BantAlan; Transform bas = null; foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "head") { bas = t; break; }
+                    if (bas != null && hud.BantT >= 0f && b.height > 1f && Screen.height - root.Cam.WorldToScreenPoint(bas.position + Vector3.up * .24f).y < b.yMax) bant++;
+                }
+                yield return null;
+            }
+            rap.AppendLine("MACSONU " + ad + " " + Ozet(o) + " | yakın kare " + yakin + " gövde üst " + ust.ToString("0.00") + " alt " + alt.ToString("0.00") + " yan " + sol.ToString("0.00") + ".." + sag.ToString("0.00") + " raket üst " + rust.ToString("0.00") + " yan " + rsol.ToString("0.00") + ".." + rsag.ToString("0.00") + " bant×yüz " + bant);
         }
 
         // ---------- maç ----------
