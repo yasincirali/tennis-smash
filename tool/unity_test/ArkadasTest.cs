@@ -65,8 +65,8 @@ public static class ArkadasTest
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i]; if (e.taraf != 1) continue;
-                if (e.tip == Ev.Vurus) { S.rakip[(int)e.vurus]++; if ((int)e.vurus < TarzOzet.YER && Math.Abs(e.vx) > 1.5f) { bool capraz = (e.vx > 0f) != M.op.bh; if (capraz) S.rakipCapraz++; else S.rakipParalel++; } }   // rakibin sağı −x: forehand çaprazı kendi soluna, yani +x
-                if (e.tip == Ev.Servis && e.servisK != 1) { float dis = (M.skor.ServisSagdan ? 1f : -1f) * e.vx; if (dis > 0f) S.rakipDis++; else S.rakipT++; }
+                if (e.tip == Ev.Vurus) { S.rakip[(int)e.vurus]++; var sim = Court.Simulate(M.b, M.zemin, true); if ((int)e.vurus < TarzOzet.YER && sim.sekti && Math.Abs(sim.x - Court.MID) > .8f) { bool capraz = (sim.x > Court.MID) != M.op.bh; if (capraz) S.rakipCapraz++; else S.rakipParalel++; } }   // rakibin sağı −x: forehand çaprazı kendi soluna, yani +x tarafına düşer
+                if (e.tip == Ev.Servis && e.servisK != 1) { var sim = Court.Simulate(M.b, M.zemin, true); bool sg = M.skor.ServisSagdan; float dis = (sg ? 1f : -1f) * (sim.x - Court.MID * (sg ? 1.5f : .5f)); if (dis > 0f) S.rakipDis++; else S.rakipT++; }
             }
         }
         S.bitti = M.faz == Faz.Bitti; return S;
@@ -90,6 +90,7 @@ public static class ArkadasTest
             for (int j = r.Next(1, 14); j > 0; j--) k.ad += ArkadasKod.ABECE[r.Next(ArkadasKod.ABECE.Length)];
             for (int j = 0; j < 5; j++) k.kademe[j] = r.Next(1, 6); for (int j = 0; j < TarzOzet.YER; j++) k.tarz.vurus[j] = r.Next(32);
             for (int e = 0; e < 2; e++) for (int j = 0; j < TarzOzet.SERIT; j++) k.tarz.serit[e, j] = r.Next(32); for (int j = 0; j < 3; j++) k.tarz.servisYon[j] = r.Next(32);
+            for (int j = 0; j < 6; j++) { int v; do v = r.Next(Katalog.P.Length); while ((int)Katalog.P[v].kat != j); k.giyili[j] = v; }
             k.tarz.acik = r.Next(32); k.tarz.servisGuc = r.Next(32); k.tarz.servisSlice = r.Next(32); k.tarz.file = r.Next(32); k.tarz.hata = r.Next(32);
             string s = k.Yaz(); ornek = s; ArkadasKod o;
             if (ArkadasKod.Bul(s, out o) == ArkadasKod.Sonuc.Tamam && o.Yaz() == s && o.tarz.Ayni(k.tarz) && o.ad == ArkadasKod.Temizle(k.ad) && o.kimlik == k.kimlik && o.kisi == k.kisi && o.seviye == k.seviye) tam++;
@@ -124,6 +125,7 @@ public static class ArkadasTest
         var pk = new BulutPaket { zaman = 1, arkadas = b1 }; var po = BulutPaket.Oku(pk.Yaz()); Kontrol("iCloud paketi arkadaş satırını taşır, eski paket okunur", po != null && po.arkadas == b1 && BulutPaket.Oku("v=1\nz=5\ni=") != null, "");
 
         // ---------- tarz taşınır mı, denge ----------
+        if (arg.Length > 1) { for (int t = 0; t < 7; t += 2) for (int tur = 0; tur < 3; tur++) { int w = 0, w2 = 0, m = int.Parse(arg[0]); for (int s = 0; s < m; s++) { if (Oyna(100 + s, Kariyer.Rakip(t, tur), Dengeli, true).M.skor.MacKazanan == 0) w++; if (Oyna(100 + s, Kariyer.Rakip(t, tur), Dengeli, false).M.skor.MacKazanan == 0) w2++; } Console.WriteLine("      kariyer " + t + "/" + tur + " online " + w + "/" + m + ", normal " + w2 + "/" + m); } }
         int N = arg.Length > 0 ? int.Parse(arg[0]) : 24; int[] bir = { 1, 1, 1, 1, 1 }, bes = { 4, 4, 4, 4, 4 };
         var kodlar = new ArkadasKod[PR.Length]; var ols = new Sonuc[PR.Length][];
         for (int p = 0; p < PR.Length; p++) { kodlar[p] = Kodla(PR[p], 5, bir, 5, Kip.Yardimli); ols[p] = new Sonuc[N]; for (int s = 0; s < N; s++) ols[p][s] = Oyna(100 + s, kodlar[p].Stil(), Dengeli, true); }

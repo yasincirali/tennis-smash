@@ -81,7 +81,7 @@ namespace TennisSmash.Core
                 }
                 if (metin[i + 2] != SURUM[0]) { if (n >= 20 && metin[i + 2] > SURUM[0]) s = Sonuc.YeniSurum; continue; }
                 if (n < UZUN) { if (n >= 8) s = Sonuc.Bozuk; continue; }
-                g.n = BIT; if (g.X(0, SAGLAMA) != Ozet(g.b, BIT)) { s = Sonuc.Bozuk; continue; }
+                g.n = BIT; if (g.X(0, SAGLAMA) != Ozet(g.b, BIT) || g.X(0, UZUN * 5 - BIT - SAGLAMA) != 0) { s = Sonuc.Bozuk; continue; }
                 g.n = 0; kod = new ArkadasKod(); kod.Gez(g); return Sonuc.Tamam;
             }
             return s;
