@@ -10,7 +10,7 @@ TIPLER = {
     # kalça biraz geniş, boyun ve bilek ince, kas atletik (tenisçi ön kolu ve baldırı belirgin). Baş, el ve ayak büyütmesi
     # erkekten az (telefonda okunur, oyuncaklaşmaz). boy erkekle aynı model biriminde: poz hedefleri ortak; oyundaki 1,76 m
     # boyu Unity verir (Game/SporcuView BOYLAR). kasK: ince kaş.
-    'tenisci_kadin': dict(kasK=.52, kirpik=1.0, cins=0., kas=.74, kilo=.40, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=.98, kalca=1.02, sac='atkuyrugu', sacRenk='#5B341F',
+    'tenisci_kadin': dict(dudak=1.25, kasK=.52, kirpik=1.0, cins=0., kas=.74, kilo=.40, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=.98, kalca=1.02, sac='atkuyrugu', sacRenk='#5B341F',
                     boy=1.0, bas=1.15, el=1.06, ayak=1.02, govde=(1., 1.0, 1.0), kalcaR=1., boyun=(1., 1.0), klav=1.02, kol=(1., 1.06), bacak=(1., 1.06),
                     raket=1.0, hacim=1.3),
 }
@@ -18,10 +18,21 @@ TIPLER = {
 # olmalı: uyum yoksa sonra() durur (bant oyunda her saçla takılır).
 SACLAR = ('anime', 'kisa', 'yan', 'kazima', 'orgu', 'topuz', 'atkuyrugu', 'iki_orgu')
 # oyuncak.py ortam ayarları (yalnız verilmemişse): göz bölgesi büyütmesi gerçek oranlı başta daha küçük
-# BS_OY_DUDZ (2026-12-22, maç sonu yüz çekimi): dudak rengi ağız çizgisinin ~7 mm üstünde, burun altında soluk leke gibi duruyordu.
-ORTAM = {'BS_OY_GOZ': '1.22', 'BS_OY_DUDZ': '.0060'}
-# Kadın yüzü: göz biraz iri, dudak dolgun, burun küçük (aynı ağ, aynı yöntem)
-ORTAM_TIP = {'tenisci_kadin': {'BS_OY_GOZ': '1.32', 'BS_OY_DUDYUK': '.0085', 'BS_OY_BURUN': '.45'}}
+# Dudak (2026-12-22, maç sonu yüz çekimi): Birdie ağızda bir elipsi deriden kesip boyar; gerçek oranlı yüzde leke ağız çizgisinin
+# 6 mm üstünde, burun altında ve gri duruyordu. Kesim kapatıldı (DUDYUK ~0), yerine yüze oturan iki ince şerit (dudaklar()).
+ORTAM = {'BS_OY_GOZ': '1.22', 'BS_OY_DUDYUK': '.00005'}
+ORTAM_TIP = {'tenisci_kadin': {'BS_OY_GOZ': '1.26'}}   # kadın yüzü: göz biraz iri (aynı ağ, aynı yöntem)
+
+
+def dudaklar(serit, hb, J, gm, mat, tip):
+    """Üst ve alt dudak: kaş ve kirpikle aynı yöntem (yüze ışınla oturan şerit), ağız çizgisinin iki yanında."""
+    a, b = J['oris03.L____head'], J['oris03.R____head']; k = tip.get('dudak', 1.); zm = (a.z + b.z) / 2 - .0141; w = .0170; out = []
+    # (u: ortadan köşeye −1…1, çizgiden uzaklık, yarı kalınlık); üstte ortada küçük çentik
+    ust = [(-1, .0002, .0003), (-.6, .0018, .0015), (-.22, .0031, .0027), (0, .0026, .0022), (.22, .0031, .0027), (.6, .0018, .0015), (1, .0002, .0003)]
+    alt = [(-.86, -.0006, .0003), (-.5, -.0028, .0020), (0, -.0038, .0030), (.5, -.0028, .0020), (.86, -.0006, .0003)]
+    for ad, yol in (('oy_dudak_ust', ust), ('oy_dudak_alt', alt)):
+        out.append(serit(hb, [(u * w, zm + z * k + .0010 * u * u) for u, z, g in yol], [g * k for u, z, g in yol], .0014, ad, mat, 'kas', ymin=gm.y - .02))
+    return out
 
 
 def kadin_saci_kur():
@@ -49,7 +60,7 @@ def kadin_saci_kur():
 
 SRGB = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(h[i:i + 2], 16) / 255 > .04045 else int(h[i:i + 2], 16) / 255 / 12.92 for i in (1, 3, 5))
 # Konsept renkleri (FBX'in taşıdığı varsayılanlar; oyun forma, şort ve ayakkabıyı yine kendi boyar)
-RENK = {'oy_sort': '#14213D', 'oy_ayakkabi': '#F6F1E7', 'oy_orta_taban': '#F6F1E7', 'oy_taban': '#D7F23C', 'oy_ten': '#D9996B', 'oy_corap': '#F6F1E7',
+RENK = {'oy_sort': '#14213D', 'oy_ayakkabi': '#F6F1E7', 'oy_orta_taban': '#F6F1E7', 'oy_taban': '#D7F23C', 'oy_ten': '#D9996B', 'oy_dudak': '#B9674F', 'oy_corap': '#F6F1E7',
         'ayk_ust': '#F6F1E7', 'ayk_klasik_orta': '#F6F1E7', 'ayk_klasik_dis': '#D7F23C', 'ayk_klasik_vurgu': '#D7F23C', 'ayk_klasik_plaka': '#D7F23C'}
 
 

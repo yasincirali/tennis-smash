@@ -32,7 +32,10 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
     # kalır ("oy_sort__sort"): Birdie'de şort hep lacivertti, teniste Oyuncum ekranı şortu boyuyor (özelleştirilebilir alan).
     for _e, _y in (("def _mat(n,c,r=.6):\n", "def _mat(n,c,r=.6):\n    c=__import__('tenis_tip').renk(n,c)\n"),
                    ("AYRI=('forma','bant','bilek')", "AYRI=('forma','bant','bilek','sort')"),
-                   ("egri*c.x*c.x+.0015)/az_", "egri*c.x*c.x+E('BS_OY_DUDZ','.0015'))/az_")):   # dudak rengi ağız çizgisine iner (tenis_tip.ORTAM)
+                   ("        # saç, bant, ayakkabı çeşitleri (sac_ayk.py", "        parca+=__import__('tenis_tip').dudaklar(_serit,hb,J,gm,mats['dudak'],TIP)\n        # saç, bant, ayakkabı çeşitleri (sac_ayk.py"),
+                   # Şerit kalınlığı normal yönünde büyür; yol soldan sağa çizilince normal içe bakıyor, sağ gözün kirpiği ve dudak
+                   # derinin içine kalınlaşıyordu (yakın planda delik kirpik). Yol hep aynı yönde çizilir.
+                   ("    for (x,z),g in zip(yol,gen):\n        hs=[]", "    for (x,z),g in sorted(zip(yol,gen),key=lambda q:-q[0][0]):\n        hs=[]")):
         assert _e in _src, 'Birdie oyuncak.py: beklenen satır yok: ' + _e
         _src = _src.replace(_e, _y, 1)
     _m = types.ModuleType('oyuncak'); _m.__file__ = os.path.join(KAR, 'oyuncak.py'); sys.modules['oyuncak'] = _m

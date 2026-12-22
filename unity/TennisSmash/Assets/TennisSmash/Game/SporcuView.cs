@@ -203,7 +203,7 @@ namespace TennisSmash.Game
         // Dudak, varsayılan dudağın tene oranıyla yeni tenden; kaş saç renginden biraz koyu.
         static readonly Dictionary<int, Material> govdeM = new Dictionary<int, Material>();
         const string GOVDE_AD = "atlet_govde"; const int ATLAS_N = 8;
-        static readonly Color TEN0 = Kit.Hex("#D9996B"), DUDAK0 = Kit.Hex("#D19F8F"), KAS0 = Kit.Hex("#59483C");
+        static readonly Color TEN0 = Kit.Hex("#D9996B"), DUDAK0 = Kit.Hex("#B9674F"), KAS0 = Kit.Hex("#59483C");
         static Material GovdeMalzeme(int beden, int ten, int renk)
         {
             int an = beden * 10000 + ten * 100 + renk; Material m; if (govdeM.TryGetValue(an, out m) && m != null) return m;

@@ -4,6 +4,7 @@
 //  • Maç: iki gövde × iki kamera açısı, bot oynar, altı sevinç sırayla. Her ikinci karede içten geçme (IctenOlc: raket ve ön kol;
 //    saçın sarkan ucu formaya), klip başına toplanır; benim vuruşumda raket kafası ile topun uzaklığı (kısa gövde topa yetişiyor
 //    mu, erkekle karşılaştırmalı). Saat kareye kilitli (MacSonuTuru yöntemi).
+//  • Sevinç: altı hareketin her karesi, kadında sarkan üç saçla. Maç sonu: kadın oyuncuyla iki galibiyet çekimi.
 // Yalnız argümanla açılır; mağaza derlemesinde hiç çalışmaz, kalıcı kayda dokunmaz (Kayit.gecici).
 using System.Collections;
 using System.Collections.Generic;
@@ -42,9 +43,10 @@ namespace TennisSmash.Game
             Directory.CreateDirectory(dir); yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { rap.AppendLine("GameRoot yok"); Kaydet(); Application.Quit(1); yield break; }
             GameRoot.Bot = Bot; rng = new System.Random(7); Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Hud.PtZorla = 1f;
             root.AcilisKapat(); yield return Gec(1f);
-            yield return Menuler(); Kaydet(); yield return Foyler(); Kaydet();
+            yield return Menuler(); Kaydet(); yield return Foyler(); Kaydet(); yield return Sevincler(); Kaydet();
             int a0 = Kamera.Aci;
             for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Mac(b, aci); Kaydet(); }
+            yield return MacSonu(6, 0, false); Kaydet(); yield return MacSonu(7, 3, true); Kaydet();
             Kamera.AciAyarla(a0); rap.AppendLine("kisi bitti"); Kaydet(); Application.Quit(0);
         }
 
@@ -109,6 +111,48 @@ namespace TennisSmash.Game
             foreach (var t in root.Ben.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0; Destroy(go);
         }
 
+        // ---------- sevinç ----------
+        // Altı sevincin her karesi, menü önizleme döngüsünde (oyundaki SporcuView.Sevinc yolu): erkek varsayılan saç, kadın sarkan üç saç.
+        static int SevincParca(int no) { int n = 0; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Sevinc && n++ == no) return i; return -1; }
+        IEnumerator Sevincler()
+        {
+            int[,] ks = { { 0, 0 }, { 1, 6 }, { 1, 5 }, { 1, 7 } };
+            for (int k = 0; k < 4; k++) for (int no = 0; no < SporcuView.SEVINC_N; no++)
+            {
+                Kayit.kisi = K(ks[k, 0], Kisi.TEN_ILK, ks[k, 1]); root.Men.TurAc(false, (int)Kategori.Sevinc, SevincParca(no)); yield return Gec(.4f);
+                var o = new Klp(); string ad = (ks[k, 0] == 1 ? "kadin_" : "erkek_") + Kisi.SAC[ks[k, 1]] + "_" + no;
+                for (int f = 0; f < 54; f++)
+                {
+                    yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); Olc(sv, o); if (k == 1 && f % 18 == 6) Png("sevinc_" + ad + "_" + f.ToString("00")); yield return null;
+                }
+                rap.AppendLine("SEVINC " + ad + " " + Ozet(o));
+            }
+        }
+        void Olc(SporcuView sv, Klp k)
+        {
+            var nr = new StringBuilder(); Rect g, r; int ic = IctenOlc.Olc(sv, root.Cam, nr, out g, out r); k.n++; if (ic > 0) { k.ic++; if (ic > k.en) { k.en = ic; k.nerede = nr.ToString().Trim(); } }
+            int sc = IctenOlc.SacForma(sv); if (sc > k.sac) k.sac = sc;
+        }
+        static string Ozet(Klp k) { return "kare " + k.n + " içten " + k.ic + (k.ic > 0 ? " (en çok " + k.en + ": " + k.nerede + ")" : "") + " saç×forma " + k.sac; }
+
+        // Maç sonu çekimi (Core/SonCekim.cs) kadın oyuncuyla: yakın planda yüz, kol ve sarkan saç. Yöntem MacSonuTuru.Oyna'nın aynısı.
+        IEnumerator MacSonu(int sac, int sevinc, bool final)
+        {
+            string ad = "macsonu_kadin_" + Kisi.SAC[sac]; Kamera.AciAyarla(1); Kayit.kisi = K(1, Kisi.TEN_ILK, sac); Kayit.giyili[(int)Kategori.Sevinc] = SevincParca(sevinc); Match M = null;
+            for (int d = 0; d < 8 && (M == null || !M.skor.MacBitti || M.skor.MacKazanan != 0); d++)
+            {
+                root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); M.o.final = final; M.TurMacSayisi(0); yield return Gec(.5f);
+                for (float t = 0; t < 40f && !M.skor.MacBitti; t += 1f / 30f)
+                {
+                    if (M.faz == Faz.Ralli && M.ralli >= 3 && M.sonVuran == 0 && M.b.y < 1.5f) M.TurSayi(0); if (M.skor.MacBitti) break;
+                    if (M.faz == Faz.Servis && (M.skor.MacNoktaMaske & 1) == 0) M.TurMacSayisi(0); yield return null;
+                }
+            }
+            if (M == null || !M.skor.MacBitti || M.skor.MacKazanan != 0) { rap.AppendLine("MACSONU " + ad + ": yakalanamadı"); yield break; }
+            var o = new Klp(); for (int f = 0; f < 240 && M.faz != Faz.Bitti; f++) { yield return new WaitForEndOfFrame(); Olc(root.Ben.GetComponentInChildren<SporcuView>(), o); if (f % 12 == 6) Png(ad + "_" + f.ToString("000")); yield return null; }
+            rap.AppendLine("MACSONU " + ad + " " + Ozet(o));
+        }
+
         // ---------- maç ----------
         class Klp { public int n, ic, en, sac; public string nerede = ""; }
         IEnumerator Mac(int beden, int aci)
@@ -126,8 +170,7 @@ namespace TennisSmash.Game
                 if ((Time.frameCount & 1) == 0 || vurdu)
                 {
                     string ad = sevinc ? "ara_sevinc" + (sev + 5) % 6 : M.me.klip ?? "?"; Klp k; if (!kl.TryGetValue(ad, out k)) kl[ad] = k = new Klp();
-                    var nr = new StringBuilder(); Rect g, r; int ic = IctenOlc.Olc(sv, root.Cam, nr, out g, out r); k.n++; if (ic > 0) { k.ic++; if (ic > k.en) { k.en = ic; k.nerede = nr.ToString().Trim(); } }
-                    int sc = IctenOlc.SacForma(sv); if (sc > k.sac) k.sac = sc;
+                    Olc(sv, k);
                 }
                 if (sevinc) { if (++sevKare % 14 == 0 && png < 40) { Png("mac_" + et + "_" + (png++).ToString("00") + "_sevinc" + (sev + 5) % 6); } }
                 else if (vurdu && t - pngT > 2.5f && png < 40) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_" + M.me.klip); }
@@ -135,7 +178,7 @@ namespace TennisSmash.Game
             }
             float ort = 0f, enb = 0f; foreach (var u in uz) { ort += u; enb = Mathf.Max(enb, u); }
             rap.AppendLine("MAC " + et + " vuruş " + uz.Count + ", raket kafası–top uzaklığı ort " + (uz.Count > 0 ? ort / uz.Count : 0f).ToString("0.00") + " en çok " + enb.ToString("0.00") + " m");
-            foreach (var kv in kl) rap.AppendLine("  " + kv.Key + " kare " + kv.Value.n + " içten " + kv.Value.ic + (kv.Value.ic > 0 ? " (en çok " + kv.Value.en + ": " + kv.Value.nerede + ")" : "") + " saç×forma " + kv.Value.sac);
+            foreach (var kv in kl) rap.AppendLine("  " + kv.Key + " " + Ozet(kv.Value));
         }
         static Transform Raket(SporcuView sv) { foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "cerceve") return t; return null; }
 

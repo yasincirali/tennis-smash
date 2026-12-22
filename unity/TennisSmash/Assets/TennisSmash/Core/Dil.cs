@@ -671,7 +671,7 @@ namespace TennisSmash.Core
             { "Kadın", "Female" },
             { "Erkek oyuncu", "Male player" },
             { "Kadın oyuncu", "Female player" },
-            { "Yalnız görünüşü değiştirir", "Changes looks only" },
+            { "Sadece görünüş", "Looks only" },
             { "Ten", "Skin" },
             { "{0}. ton", "Tone {0}" },
             { "Saç", "Hair" },

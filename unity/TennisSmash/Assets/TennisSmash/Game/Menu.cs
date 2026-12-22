@@ -750,7 +750,7 @@ namespace TennisSmash.Game
             if (karakterSekme)
             {
                 var ks = Baslik(Kayit.kisi.beden == Kisi.KADIN ? "Kadın oyuncu" : "Erkek oyuncu", Y_GOVDE, KREM); ks.style.marginTop = Pt(6); sahne.Add(ks);
-                sahne.Add(Yazi("Yalnız görünüşü değiştirir", Y_YARDIM, KREM)); return;
+                sahne.Add(Yazi("Sadece görünüş", Y_YARDIM, KREM)); return;
             }
             bool oniz = secili >= 0 && Kayit.giyili[(int)Kayit.P[secili].kat] != secili;
             if (sevincSekme)
