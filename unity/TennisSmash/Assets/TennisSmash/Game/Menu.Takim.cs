@@ -63,8 +63,11 @@ namespace TennisSmash.Game
         VisualElement TakimSatir(int t)
         {
             var T = Katalog.T[t]; int n = Katalog.TakimParca(t, takimTmp), sahip = Katalog.TakimSahip(t, Kayit.Acik); bool acik = t == takimAcik;
-            var k = new VisualElement(); k.pickingMode = PickingMode.Position; k.style.flexDirection = FlexDirection.Row; k.style.alignItems = Align.Center; k.style.marginTop = Pt(8);
-            k.style.backgroundColor = acik ? KART_SEC : KART; Kose(k, 14); Dolgu(k, 6, 8); Cerceve(k, acik ? 2.5f : 1.5f, acik ? KREM : SinifRenk(T.sinif));
+            // Kart: üstte satır (resim, bilgi, ok), ödül hazırsa altında tam genişlik Al düğmesi (r197: düğme satırın sağındayken 320 pt ve
+            // İngilizcede takım adı sözcük ortasından bölünüyordu).
+            var kart = new VisualElement(); kart.pickingMode = PickingMode.Position; kart.style.marginTop = Pt(8);
+            kart.style.backgroundColor = acik ? KART_SEC : KART; Kose(kart, 14); Dolgu(kart, 6, 8); Cerceve(kart, acik ? 2.5f : 1.5f, acik ? KREM : SinifRenk(T.sinif));
+            var k = Kutu(true); k.style.alignItems = Align.Center; kart.Add(k);
             // Resim: takımın forması (ilk parça); resim de desen de yoksa forma rengi.
             var or = Kutu(); or.style.width = Pt(64); or.style.height = Pt(56); or.style.flexShrink = 0; Kose(or, 10); or.style.overflow = Overflow.Hidden; or.style.marginRight = Pt(10);
             var gr = n > 0 ? Resim(takimTmp[0]) : null;
@@ -82,19 +85,19 @@ namespace TennisSmash.Game
             // Sağ: ödül hazırsa Al, alındıysa onay, değilse aç/kapa oku.
             if (Kayit.TakimHazir(t))
             {
-                var al = Birincil(Dil.F("Al · +{0}", Bin(T.odul)), D_KUCUK, "top", () => { if (Kayit.TakimAl(t) > 0) { root.His_Satin(); Kur(); } }, Y_YARDIM);
-                al.style.flexShrink = 0; k.Add(al);
+                var al = Birincil(Dil.F("Al · +{0}", Bin(T.odul)), D_KUCUK, "top", () => { if (Kayit.TakimAl(t) > 0) { root.His_Satin(); Kur(); } }, Y_GOVDE);
+                al.style.marginTop = Pt(8); kart.Add(al);
             }
             else if (Kayit.TakimAlindi(t)) { var ar = Kutu(true); ar.style.flexShrink = 0; ar.Add(Yazi("Alındı", Y_DIP, ALTIN_P, true)); k.Add(SagSimge(ar, "simge_onay", ALTIN_P, 16)); }
             else { var ok = Simge("simge_ileri", 18, ALTIN_P); if (acik) ok.style.rotate = new Rotate(new Angle(90f, AngleUnit.Degree)); k.Add(ok); }
-            k.RegisterCallback<ClickEvent>(e =>
+            kart.RegisterCallback<ClickEvent>(e =>
             {
                 e.StopPropagation(); if (TikSes != null) TikSes();
                 takimAcik = acik ? -1 : t; secili = -1; OnizleSifirla();
                 if (takimAcik >= 0) { int m = Katalog.TakimParca(takimAcik, takimTmp); for (int j = 0; j < m; j++) onizle[(int)Kayit.P[takimTmp[j]].kat] = takimTmp[j]; }
                 Kur(); root.Giydir(onizle);
             });
-            return k;
+            return kart;
         }
     }
 }
