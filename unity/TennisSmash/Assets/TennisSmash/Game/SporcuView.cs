@@ -515,7 +515,7 @@ namespace TennisSmash.Game
                 // Cep (2026-12-22, ekran turu r159: el uyluk kapsülüne 5,7 cm giriyordu): sol yan gövdenin kök yönünden (−right), cep
                 // kalça merkezinin 20 cm solunda (uyluk yüzeyi ~17 cm + avuç), 12 cm aşağıda; el cebin dış yüzüne değer, içine girmez.
                 Vector3 sol = -r, on_ = f, P = pelvis != null ? pelvis.position : (thL.position + thR.position) * .5f;
-                Vector3 cebi = P + sol * .20f + on_ * .03f - u * .08f;
+                Vector3 cebi = P + sol * .23f + on_ * .03f - u * .08f;   // r203: .20 ile tur boyunca en dar −1,3 cm (yaklaşık kapsül), .23 pay bırakır
                 Vector3 one = P + on_ * .32f + sol * .14f + u * .12f;
                 Vector3 h0 = Avuc();
                 // yol düz çizgi değil, dışa yay: önden cebe giden el uyluğun önünden geçmesin (r183: en dar −7,1 cm, uyluk)
