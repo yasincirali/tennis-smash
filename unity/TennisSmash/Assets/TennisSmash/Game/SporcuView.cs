@@ -65,7 +65,8 @@ namespace TennisSmash.Game
         readonly Dictionary<string, AnimationState> durum = new Dictionary<string, AnimationState>(); readonly Dictionary<string, Klip> klip = new Dictionary<string, Klip>();
         // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
         // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).
-        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; Vector3 egim;
+        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; bool kesme; Vector3 egim;
+        public string KaynakIz { get { return (sSerbest ? "serbest:" : "") + (sSt != null ? sSt.name : "-") + "@" + sT.ToString("0.00") + (karisim > 0f ? " ← " + (oSerbest ? "serbest:" : "") + (oSt != null ? oSt.name : "-") + "@" + oT.ToString("0.00") + " karışım " + karisim.ToString("0.00") : ""); } }   // ekran turu tanısı
         readonly AnimationState[] lTam = new AnimationState[NL], lAlt = new AnimationState[NL]; readonly float[] lAdim = new float[NL], lW = new float[NL];
         readonly AnimationState[] acik = new AnimationState[24]; int acikN;
         float faz, ayakW, px, py, hazirT; Vector2 sv; bool ilk = true, bacakKatmani; AnimationState hazirSt;
@@ -396,7 +397,7 @@ namespace TennisSmash.Game
             float dx = a.gx - px, dy = a.gy - py; px = a.gx; py = a.gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
             var dL3 = Quaternion.Euler(0, -(yaw0 + yuruYaw), 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = gövdenin baktığı yön (yürürken döner)
             var d = new Vector2(dL3.x, dL3.z);
-            if (d.magnitude > ISINLA * dt) { d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
+            if (d.magnitude > ISINLA * dt) { kesme = true; d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
             float vAn = d.magnitude / dt;
             sv += (d / dt - sv) * (1f - Mathf.Exp(-dt / .12f));
             ayakW += (Duz(M0, M1, vAn) - ayakW) * (1f - Mathf.Exp(-dt / .06f));
@@ -451,12 +452,14 @@ namespace TennisSmash.Game
             AnimationState st = null; float t = 0f; bool hazirlik = false;
 
             // Sevinç önizlemesi (Oyuncum > Sevinç) açıkken vitrin duruşu bırakılır, hareket hazır duruştan oynar (2026-12-17).
-            bool vitrin = Vitrin && taraf == 0 && sevincDongu < 0 && durum.ContainsKey("vitrin");
+            // 2026-12-23: servis rutininden (#58) sonra önizleme servis duruşuna düşüyordu (oyuncu servisçi, maç saati duruyor): raket yüzün
+            // önündeyken "Hadi!" raketin boğazını saç bandından geçiriyordu (ekran turu r210). Önizleme maçtaki gibi bekleme duruşundan oynar.
+            bool vitrin = Vitrin && taraf == 0 && sevincDongu < 0 && durum.ContainsKey("vitrin"), sevincOniz = taraf == 0 && sevincDongu >= 0;
             if (vitrin)
             {   // menü: vitrin duruşu (yukarıdaki not), ayak işi ve vuruş dalları atlanır
                 st = durum["vitrin"]; t = (zaman * VITRIN_HIZ) % Mathf.Max(.1f, st.length);
             }
-            else if (bekliyor)
+            else if (bekliyor && !sevincOniz)
             {   // Servis bekleyişi (2026-12-19, servis rutini, Core/Match.cs SEKTIR_SURE notu): eskiden hazır olur olmaz kupa pozunda
                 // (serve_flat hold karesi) donup beklerdi; atış kolu ve ağırlık sallanması hiç oynamazdı. Şimdi top elde iken servis
                 // duruşu (sektirme Rutin'de, kolun üstüne), atış başlayınca klip atış kolunun kalkışından (ATIS_KARE, bırakmadan hemen
@@ -507,6 +510,7 @@ namespace TennisSmash.Game
                     Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
                 }
             }
+            if (kesme) { karisim = 0f; kesme = false; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             Ornekle();
 
@@ -518,7 +522,7 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
-            if (vitrin) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
+            if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }
         }
 
