@@ -557,8 +557,8 @@ namespace TennisSmash.Game
                 yield return Kadar(() => !float.IsNaN(root.Mac.CepT) || root.Mac.faz == Faz.Ara && float.IsNaN(root.Mac.CepT) && root.Mac.servisHata == 0, 8);
                 if (float.IsNaN(root.Mac.CepT)) { yield return Kadar(() => root.Mac.faz == Faz.Servis, 30); continue; }
                 cepOldu = true;
-                yield return Kadar(() => root.Mac.CepT >= .30f, 2); yield return Cek("18j_rutin_cep_yakin_ben_cepte");
-                yield return Kadar(() => root.Mac.CepT >= .62f, 2); yield return Cek("18k_rutin_cep_yakin_ben_onde");
+                yield return Kadar(() => root.Mac.CepT >= .30f, 2); rap.AppendLine("servis_rutini cep cepte CepT " + root.Mac.CepT.ToString("0.00") + " " + ben.CepIz); yield return Cek("18j_rutin_cep_yakin_ben_cepte");
+                yield return Kadar(() => root.Mac.CepT >= .62f, 2); rap.AppendLine("servis_rutini cep onde CepT " + root.Mac.CepT.ToString("0.00") + " " + ben.CepIz); yield return Cek("18k_rutin_cep_yakin_ben_onde");
             }
             if (!cepOldu) rap.AppendLine("servis_rutini: 6 denemede servis hatası olmadı, cep karesi yok");
             yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
@@ -568,7 +568,7 @@ namespace TennisSmash.Game
             {
                 if (root.Mac.skor.MacBitti || root.Mac.faz == Faz.Bitti) { root.ZeminSec(1); yield return Bekle(.8f); }
                 if (k == 0) yakin = 1;
-                yield return Kadar(() => !float.IsNaN(root.Mac.RakipSektir) && root.Mac.RakipSektir > .30f && root.Mac.RakipSektir < .62f, 60);
+                yield return Kadar(() => !float.IsNaN(root.Mac.RakipSektir) && root.Mac.RakipSektir > .30f && root.Mac.RakipSektir < .62f, 150);
                 if (!float.IsNaN(root.Mac.RakipSektir)) { if (k == 0) yield return Cek("18h_rutin_rakip_yakin_yerde"); else yield return KamCek("18i_rutin_rakip_yayin_yerde"); }
                 else rap.AppendLine("servis_rutini: rakip sektirmesi görülmedi (" + k + ")");
                 yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;

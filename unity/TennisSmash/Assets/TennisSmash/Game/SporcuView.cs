@@ -459,14 +459,14 @@ namespace TennisSmash.Game
         public bool CepVar { get; private set; }
         public Vector3 CepPos { get; private set; }
         public static float SkEl = 9f, SkKol = 9f, SkTop = 9f, CpEl = 9f, CpKol = 9f;   // en dar boşluk (m), ekran turu sıfırlar ve okur
-        public static string SkEn = "", CpEn = "";
+        public static string SkEn = "", CpEn = ""; public string CepIz = "";
         float sektirT; Transform pelvis, sp3, boyun, thL, thR, clL, clR, ftL, ftR; bool rutinArandi;
 
         Vector3 Avuc() { return elL.position + (elL.position - onL.position).normalized * .07f; }
 
         void Rutin(Match M, float dt)
         {
-            TopMod = 0; CepVar = false; SektirU = float.NaN;
+            TopMod = 0; CepVar = false; SektirU = float.NaN; if (EkranOlcum) CepIz = "dal yok (faz " + M.faz + ", servisci " + M.Servisci + ", CepT " + M.CepT.ToString("0.00") + ")";
             if (!kolArandi) KolBul();
             if (ustL == null || onL == null || elL == null) return;
             if (!rutinArandi)
@@ -482,14 +482,16 @@ namespace TennisSmash.Game
             if (servisci && !float.IsNaN(cep) && thL != null && thR != null)
             {
                 float c = Mathf.Clamp01(cep / Match.HATA_SURE);
-                Vector3 sol = thL.position - thR.position; sol.y = 0f; sol = sol.sqrMagnitude > 1e-6f ? sol.normalized : -r;
-                Vector3 on_ = Vector3.Cross(u, sol);   // sol yanın dikinde, gövdenin önü
-                Vector3 cebi = thL.position + sol * .09f + on_ * .04f - u * .10f;
-                Vector3 one = (pelvis != null ? pelvis.position : thL.position) + on_ * .30f + sol * .16f + u * .10f;
+                // Cep (2026-12-22, ekran turu r159: el uyluk kapsülüne 5,7 cm giriyordu): sol yan gövdenin kök yönünden (−right), cep
+                // kalça merkezinin 20 cm solunda (uyluk yüzeyi ~17 cm + avuç), 12 cm aşağıda; el cebin dış yüzüne değer, içine girmez.
+                Vector3 sol = -r, on_ = f, P = pelvis != null ? pelvis.position : (thL.position + thR.position) * .5f;
+                Vector3 cebi = P + sol * .20f + on_ * .03f - u * .12f;
+                Vector3 one = P + on_ * .32f + sol * .14f + u * .12f;
                 Vector3 h0 = Avuc();
                 Vector3 hedef = c < CP_GIT ? Vector3.Lerp(h0, cebi, Duz(.15f, CP_GIT, c)) : c < .55f ? cebi : Vector3.Lerp(cebi, one, Duz(.55f, 1f, c));
                 KolIK(hedef);
-                if (c >= CP_AL) { CepVar = true; CepPos = Avuc() - sol * .02f + on_ * .02f; }
+                if (c >= CP_AL) { CepVar = true; CepPos = Avuc() + sol * .01f + on_ * .02f; }
+                if (EkranOlcum) { string e_; CepIz = "c " + c.ToString("0.00") + " el-hedef " + ((Avuc() - hedef).magnitude * 100f).ToString("0.0") + " cm, el-başlangıç " + ((Avuc() - h0).magnitude * 100f).ToString("0.0") + " cm, boşluk " + (Bosluk(Avuc(), .04f, out e_) * 100f).ToString("0.0") + " cm " + e_; }
                 RutinOlc(false, CepVar ? CepPos : Vector3.zero, CepVar);
                 return;
             }
