@@ -20,8 +20,7 @@ namespace TennisSmash.Game
         // Tekrar bitti: maç sonu paneli geri gelir; seviye çubuğu yeniden dolmaz (ödül bir kez verildi).
         public void OdulDon()
         {
-            Ac(Ekran.Odul); odulT = 1f;
-            if (odulCubuk != null) odulCubuk.style.width = Length.Percent(Mathf.Clamp01(odulHedef) * 100f);
+            Ac(Ekran.Odul); OdulCubukDolu();
         }
 
         void KlipDugmesi(VisualElement kt)

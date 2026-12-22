@@ -81,11 +81,11 @@ namespace TennisSmash.Core
     {
         public const string SURUM = "1";
         public long zaman;
-        public string ilerleme = "", dolap = "", kariyer = "", gorev = "", cuzdan = "", antrenman = "", ilk = "", arkadas = "";   // ilk: ilk adımlar (2026-12-20, Core/IlkAdim.cs; eski sürüm "l" satırını yok sayar); arkadas ("f", 2026-12-22, Core/Arkadas.cs)
+        public string ilerleme = "", dolap = "", kariyer = "", gorev = "", cuzdan = "", antrenman = "", ilk = "", yol = "", paket = "", arkadas = "";   // ilk: ilk adımlar (2026-12-20, Core/IlkAdim.cs; eski sürüm "l" satırını yok sayar); yol ("y") ve paket ("p") 2026-12-22, Core/TurYolu.cs ve Core/Paket.cs; arkadas ("f") Core/Arkadas.cs
 
         public string Yaz()
         {
-            return "v=" + SURUM + "\nz=" + zaman + "\ni=" + ilerleme + "\nd=" + dolap + "\nk=" + kariyer + "\ng=" + gorev + "\nc=" + cuzdan + "\na=" + antrenman + "\nl=" + ilk + "\nf=" + arkadas;
+            return "v=" + SURUM + "\nz=" + zaman + "\ni=" + ilerleme + "\nd=" + dolap + "\nk=" + kariyer + "\ng=" + gorev + "\nc=" + cuzdan + "\na=" + antrenman + "\nl=" + ilk + "\ny=" + yol + "\np=" + paket + "\nf=" + arkadas;
         }
         // Boş, bozuk ya da bilinmeyen sürüm: null (bulutta kayıt yok sayılır; yerel kayıt aynen kalır).
         public static BulutPaket Oku(string s)
@@ -107,6 +107,8 @@ namespace TennisSmash.Core
                     case "c": p.cuzdan = v; break;
                     case "a": p.antrenman = v; break;
                     case "l": p.ilk = v; break;
+                    case "y": p.yol = v; break;
+                    case "p": p.paket = v; break;
                     case "f": p.arkadas = v; break;
                 }
             }
@@ -115,7 +117,7 @@ namespace TennisSmash.Core
         // Yazma zamanı dışında aynı mı (zaman tek başına değiştiyse yeniden yazmaya gerek yok).
         public bool Ayni(BulutPaket o)
         {
-            return o != null && ilerleme == o.ilerleme && dolap == o.dolap && kariyer == o.kariyer && gorev == o.gorev && cuzdan == o.cuzdan && antrenman == o.antrenman && ilk == o.ilk && arkadas == o.arkadas;
+            return o != null && ilerleme == o.ilerleme && dolap == o.dolap && kariyer == o.kariyer && gorev == o.gorev && cuzdan == o.cuzdan && antrenman == o.antrenman && ilk == o.ilk && yol == o.yol && paket == o.paket && arkadas == o.arkadas;
         }
     }
 
@@ -139,6 +141,7 @@ namespace TennisSmash.Core
             r.dolap = DolapBirlestir(on.dolap, arka.dolap);
             r.antrenman = AntrenmanBirlestir(a.antrenman, b.antrenman);
             r.ilk = IlkAdim.Birlestir(a.ilk, b.ilk);
+            r.yol = TurYolu.Birlestir(a.yol, b.yol); r.paket = PaketDefter.Birlestir(a.paket, b.paket);
             r.arkadas = ArkadasDefter.Birlestir(on.arkadas, arka.arkadas);
             return r;
         }

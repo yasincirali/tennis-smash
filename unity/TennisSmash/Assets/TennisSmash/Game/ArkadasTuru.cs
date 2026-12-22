@@ -46,7 +46,7 @@ namespace TennisSmash.Game
             Directory.CreateDirectory(dir);
             yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
             GameRoot.Bot = Bot; Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.mac = 7; Kayit.G.Tohum(7, 4, 0); Hud.PtZorla = 1f;
-            root.AcilisKapat(); yield return Gec(1f); int a0 = Kamera.Aci; var D = Kayit.D;
+            root.AcilisKapat(); yield return Gec(1f); int a0 = Kamera.Aci; var D = Kayit.AD;
 
             // Boş liste ve tarzsız oyuncu.
             yield return Ekran("390_bos_tr", 390, 845, Lisan.Turkce, 0f);

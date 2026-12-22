@@ -29,10 +29,10 @@ namespace TennisSmash.Game
         {
             if (adKlavye == null) return;
             if (adKlavye.status == TouchScreenKeyboard.Status.Visible) return;
-            if (adKlavye.status == TouchScreenKeyboard.Status.Done) { Kayit.D.ad = ArkadasKod.Temizle(adKlavye.text); Kayit.Kaydet(); arkadasMesaj = ""; }
+            if (adKlavye.status == TouchScreenKeyboard.Status.Done) { Kayit.AD.ad = ArkadasKod.Temizle(adKlavye.text); Kayit.Kaydet(); arkadasMesaj = ""; }
             adKlavye = null; if (Durum == Ekran.Arkadas) ArkadasYenile();
         }
-        void AdYaz() { if (TouchScreenKeyboard.isSupported) adKlavye = TouchScreenKeyboard.Open(Kayit.D.ad, TouchScreenKeyboardType.Default, false, false, false, false, Dil.T("Adın"), ArkadasKod.AD_MAX); }
+        void AdYaz() { if (TouchScreenKeyboard.isSupported) adKlavye = TouchScreenKeyboard.Open(Kayit.AD.ad, TouchScreenKeyboardType.Default, false, false, false, false, Dil.T("Adın"), ArkadasKod.AD_MAX); }
 
         static string TarzSatir(TarzOzet z)
         {
@@ -43,7 +43,7 @@ namespace TennisSmash.Game
 
         void ArkadasKur()
         {
-            var D = Kayit.D; var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
+            var D = Kayit.AD; var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
             var gv = Panel(80f); gv.Add(EkranBasi("simge_sohbet", "Arkadaş maçı"));
             var not = Kutu(true); not.style.marginTop = Pt(4); not.style.marginBottom = Pt(8);
             var bs = Simge("simge_bilgi", 16, ALTIN_P); bs.style.marginRight = Pt(6); not.Add(bs);
@@ -71,7 +71,7 @@ namespace TennisSmash.Game
 
         VisualElement BenimTarzim()
         {
-            var D = Kayit.D; bool var_ = ArkadasKayit.TarzVar, adli = D.ad.Length > 0;
+            var D = Kayit.AD; bool var_ = ArkadasKayit.TarzVar, adli = D.ad.Length > 0;
             var k = KartKutu(16); Dolgu(k, 10, 10); k.style.marginBottom = Pt(10); Cerceve(k, 2f, ALTIN_P);
             var ust = Kutu(true); ust.Add(Madalyon(adli ? Dil.Ust(Dil.Ad(D.ad.Substring(0, 1))) : "?", ORMAN, KREM, 42, true));
             var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0; orta.style.marginLeft = Pt(10);
@@ -84,7 +84,7 @@ namespace TennisSmash.Game
             var kt = Yazi("Kort", Y_YARDIM, KREM, true); kt.style.marginTop = Pt(8); kt.style.marginBottom = Pt(4); k.Add(kt);
             k.Add(Secici(new[] { Dil.Zemin("Toprak"), Dil.Zemin("Sert"), Dil.Zemin("Çim") }, arkadasKort, i => { arkadasKort = i; ArkadasYenile(); }));
             var dg = Kutu(true); dg.style.marginTop = Pt(10);
-            var gn = Ikincil("Kodumu gönder", D_KUCUK, null, () => { if (Kayit.D.ad.Length == 0) { Mesaj("Önce adını yaz, arkadaşın seni tanısın.", false); return; } ArkadasKayit.Gonder(); }, Y_YARDIM);
+            var gn = Ikincil("Kodumu gönder", D_KUCUK, null, () => { if (Kayit.AD.ad.Length == 0) { Mesaj("Önce adını yaz, arkadaşın seni tanısın.", false); return; } ArkadasKayit.Gonder(); }, Y_YARDIM);
             gn.style.flexGrow = 1; gn.style.flexBasis = 0; gn.style.flexShrink = 1; gn.style.marginRight = Pt(8); Dolgu(gn, 0, 6); dg.Add(gn);
             var dn = Ikincil("Tarzını dene", D_KUCUK, null, KendinleOyna, Y_YARDIM); dn.style.flexGrow = 1; dn.style.flexBasis = 0; dn.style.flexShrink = 1; Dolgu(dn, 0, 6); dg.Add(dn);
             k.Add(dg); return k;
@@ -104,7 +104,7 @@ namespace TennisSmash.Game
             var ts = Yazi(TarzSatir(z), Y_DIP, SOLUK); ts.style.marginTop = Pt(6); k.Add(ts); k.Add(Yazi(YonSatir(z), Y_DIP, SOLUK));
             var dg = Kutu(true); dg.style.marginTop = Pt(8); bool sor = silinecek == a.kod.kimlik && silinecek != 0;
             var oy = Birincil("Oyna", D_KUCUK, "simge_oyna", () => root.ArkadasOyna(a, arkadasKort, false), Y_GOVDE); oy.style.flexGrow = 1; oy.style.flexShrink = 1; oy.style.marginRight = Pt(8); dg.Add(oy);
-            var sl = Ikincil(sor ? "Emin misin?" : "Sil", D_KUCUK, null, () => { if (!sor) silinecek = a.kod.kimlik; else { silinecek = 0; Kayit.D.Sil(a); Kayit.Kaydet(); } ArkadasYenile(); }, Y_YARDIM); dg.Add(sl);
+            var sl = Ikincil(sor ? "Emin misin?" : "Sil", D_KUCUK, null, () => { if (!sor) silinecek = a.kod.kimlik; else { silinecek = 0; Kayit.AD.Sil(a); Kayit.Kaydet(); } ArkadasYenile(); }, Y_YARDIM); dg.Add(sl);
             k.Add(dg); return k;
         }
 

@@ -1,0 +1,10 @@
+<!-- 2026-12-22: kod küçültme (Low) reklam eklentisinin yansımayla ve yerel köprüden çağrılan türlerini silmesin (Birdie Smash
+     Assets/link.xml). Eklenti kimlikler girilene kadar derlemede yok: ignoreIfMissing. -->
+<linker>
+  <assembly fullname="GoogleMobileAds" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Common" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.iOS" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="GoogleMobileAds.Ump.iOS" preserve="all" ignoreIfMissing="1"/>
+</linker>
