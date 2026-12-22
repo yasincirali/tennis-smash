@@ -117,7 +117,7 @@ namespace TennisSmash.Game
         public void Isle(Match M)
         {
             M.hitStopKapali = hareketAzalt;   // donma ve ek ağır çekim Core'da; Hareketi Azalt'ta kapalı
-            UgultuHedefle(M);
+            UgultuHedefle(M); CekimSes(M);
             if (hud != null && M.faz == Faz.Ralli && M.ralli >= KOC_RALLI) hud.Koc(4, KOC_DROP);
             for (int i = 0; i < M.evN; i++)
             {
@@ -375,6 +375,18 @@ namespace TennisSmash.Game
         // UGULTU_TAVAN); sayı bitince alkış ve coşku bu rallide en güçlü düzeyden (ALKIS_UZUN, COSKU_UZUN) çalar, uğultu .7 sn'de söner.
         // Kendi kaynağı (döngü) var: vuruş sesleri havuzu (KAYNAK_N) bunu kesmez. Duraklatınca (Isle çağrılmaz) ve antrenmanda susar.
         public const float UGULTU_TABAN = .28f, UGULTU_ADIM = .05f, UGULTU_TAVAN = .6f, UGULTU_YUKSEL = .9f, UGULTU_SON = 1.4f, ALKIS_UZUN = .9f, COSKU_UZUN = .8f;
+        // Maç sonu çekimi (2026-12-22, Game/SonCekim.cs): sesi de plan kurar. Son topta alkış ve coşku zaten çalar (Seyirci); sevinç
+        // sürerken tribün uğultusu altta kalır, kahraman planının kesmesinde ikinci coşku, finalde selamda uzun alkış gelir. Kaybedince
+        // uğultu kısık, kendi oyuncuma kesilince kısa bir saygı alkışı. Kesmede tür / çizgi etiketi kapanır: yüzün üstünde yazı kalmasın.
+        public const float UGULTU_KAZANC = .42f, UGULTU_KAYIP = .18f; SonPlan cekim;
+        void CekimSes(Match M)
+        {
+            var p = SonCekim.Plan(M); if (p == cekim) return; cekim = p; if (p == SonPlan.Genel) return;
+            if (etiketT > 0f) { etiketT = 0f; if (etiketKuruldu) etiketKutu.style.display = DisplayStyle.None; }
+            if (p == SonPlan.Kahraman) { Cal(cCoskun, 1f, 1.05f); Cal(cAlkis, .85f, .97f); titresim.Titret(Tit.Orta); }
+            else if (p == SonPlan.Selam) { Cal(cAlkis, 1f, .93f); Cal(cCoskun, .7f, .92f); }
+            else if (p == SonPlan.Kaybeden) Cal(cAlkis, .35f, .92f);
+        }
         AudioSource ugultuK; AudioClip cUgultu; float ugultuHedef; int ugultuKare = -1;
         // Ekran turu: çizgi/tür etiketi kabının üst kenarı (panel pikseli; etiket gizliyken de yeri sabit, ekranın %34'ü).
         public Rect EtiketAlan { get { return etiketKutu != null && etiketKutu.resolvedStyle.display != DisplayStyle.None ? etiketKutu.worldBound : Rect.zero; } }
@@ -383,7 +395,8 @@ namespace TennisSmash.Game
         void UgultuHedefle(Match M)
         {
             ugultuKare = Time.frameCount;
-            ugultuHedef = !M.Antrenman && M.faz == Faz.Ralli && M.UzunRalli ? Mathf.Min(UGULTU_TAVAN, UGULTU_TABAN + UGULTU_ADIM * (M.ralli - Match.UZUN_RALLI)) : 0f;
+            ugultuHedef = !M.Antrenman && M.faz == Faz.Ralli && M.UzunRalli ? Mathf.Min(UGULTU_TAVAN, UGULTU_TABAN + UGULTU_ADIM * (M.ralli - Match.UZUN_RALLI))
+                : M.faz == Faz.Ara && M.MacSonuT >= 0f ? (M.skor.MacKazanan == 0 ? UGULTU_KAZANC : UGULTU_KAYIP) : 0f;
         }
         void UgultuIlerle(float dt)
         {
