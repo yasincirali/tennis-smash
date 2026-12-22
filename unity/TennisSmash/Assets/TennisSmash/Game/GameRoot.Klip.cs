@@ -91,7 +91,7 @@ namespace TennisSmash.Game
             ben.Sevinc(sevincNo, -1);
             top.Sync(M, d); ben.Sync(M, d); rakip.Sync(M, d);
             his.Isle(M);
-            kamera.sevincTur = sevincNo; kamera.Sync(M, d, his.Sarsinti); CekimIsik();
+            kamera.sevincTur = sevincNo; kamera.bantAlt = -1f; kamera.Sync(M, d, his.Sarsinti); CekimIsik();
         }
 
         void KlipMesaj(string metin)

@@ -834,7 +834,8 @@ namespace TennisSmash.Core
         // Yalnız ekran turu (Game/MacSonuTuru.cs): skoru kim'in maç sayısına getirir, süren sayıyı kim'e yazar.
         public void TurMacSayisi(int kim)
         { for (int i = 0; i < 400 && !skor.MacBitti && (skor.MacNoktaMaske & (1 << kim)) == 0; i++) skor.SayiVer(kim); if (!skor.MacBitti) ServisKur(); }
-        public void TurSayi(int kim) { Sayi(kim, "Yetişemedi", Ev.Yetisemedi); }
+        public void TurSayi(int kim) { turSayi = kim; }   // sonraki Tik'te işlenir: olaylar Update içinde doğar, görünüm onları görür
+        int turSayi = -1;
 
         // Toparlanma süresi (toparT) sürer: vuruşla aynı karede biten sayıda bitiriş adımı yine yerinde kalır; toparlanma hedefi de
         // durduğu yer olur (sayı arasında ortaya yürümez).
@@ -968,6 +969,7 @@ namespace TennisSmash.Core
                 if (skor.MacBitti) { faz = Faz.Bitti; return; }
                 ServisKur(); return;
             }
+            if (turSayi >= 0) { int k = turSayi; turSayi = -1; Sayi(k, "Yetişemedi", Ev.Yetisemedi); }
             if (faz != Faz.Ralli) return;
             float u; bool bh;
             // Benim tamponlu kaydırmam

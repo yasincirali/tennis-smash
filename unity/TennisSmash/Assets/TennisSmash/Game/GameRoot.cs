@@ -355,7 +355,7 @@ namespace TennisSmash.Game
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
             // maç saati durur, olay işlenmez: kamera dt 0 ile taban/servis pozunda bekler.
-            kamera.sevincTur = sevincNo;
+            kamera.sevincTur = sevincNo; { float ba = hud.BantAltY; kamera.bantAlt = ba > 0f ? ba / Mathf.Max(1, Screen.height) : -1f; }   // panel pikseli = ekran pikseli (Hud.GuvenliAlan)
             if (!(men && !menu.Katman)) { kamera.Sync(match, perde ? 0f : dt, his.Sarsinti); CekimIsik(); } else if (dolgu.enabled) dolgu.enabled = false;
         }
     }
