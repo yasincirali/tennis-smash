@@ -553,7 +553,7 @@ namespace TennisSmash.Game
         // Sektirme sütunu gövdenin önünde ve sol ayağın dışında: arkadan bakan oyun kamerasında gövde topu saklamasın.
         // Rakip: Core'un RakipRutinT saati ve rakibin rutini (Kadro). Ben: kaç kez sektireceğim Core'dan (BenSektir: 0 = düz),
         // saati bu görünüm tutar; rutin biter de parmağımı hâlâ beklersem BEN_YENIDEN sn sonra iki kez daha sektiririm.
-        public const float SK_SUTUN_ON = .30f, SK_SUTUN_SOL = .12f, SK_BASTIR = .10f;
+        public const float SK_SUTUN_ON = .30f, SK_SUTUN_SOL = .22f, SK_BASTIR = .10f;   // r216 Yayın: .12'de top yerde sarı ayakkabıyla karışıyordu
         public int SektirK { get; private set; } = -1;          // kaçıncı sektirme (yoksa -1)
         public string SektirEvre { get; private set; } = "";   // itis / inis / cikis / donus / tut (ekran turu)
         public float SerbestU { get; private set; } = float.NaN; // serbest uçuşun 0–1 evresi

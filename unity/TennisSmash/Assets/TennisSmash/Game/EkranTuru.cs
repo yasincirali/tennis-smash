@@ -663,10 +663,10 @@ namespace TennisSmash.Game
             int a0 = Kamera.Aci;
             servisBekle = true;
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir && root.Mac.atisT < 0f, 60);
-            // 1) Yayın (varsayılan), ilk rutin baştan
-            Kamera.AciAyarla(1); yield return Dizi("ben_yayin", ben, 75);
-            // 2) Geniş: parmak beklenirken BEN_YENIDEN sonra yeniden sektirir
-            Kamera.AciAyarla(0); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 12); yield return Dizi("ben_genis", ben, 60);
+            // 1) Yayın (varsayılan) ve 2) Geniş: parmak beklenirken rutin biter, BEN_YENIDEN sn sonra iki kez yeniden sektirir; dizi
+            // o iki sektirmenin başından (ilk rutinin sayısı sayıya göre 0–3, video için sabit iki sektirme).
+            Kamera.AciAyarla(1); yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_yayin", ben, 60);
+            Kamera.AciAyarla(0); yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_genis", ben, 60);
             // 3) Tek kareler: yerde anı Yayın'da, SE ve Pro Max'te
             Kamera.AciAyarla(1);
             string[] boy = { "", "_se", "_promax" }; int[,] wh = { { 390, 845 }, { 375, 667 }, { 430, 932 } };
@@ -679,7 +679,7 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Bekle(.8f);
             // 4) yakın plan dizisi
             yakin = 0; yield return Bekle(.3f);
-            yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 12); yield return Dizi("ben_yakin", ben, 60);
+            yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_yakin", ben, 60);
             yield return Kadar(() => ben.SektirEvre == "tut" && ben.SektirK < 0, 6);
             root.Mac.OnTouchDown(); yield return Kadar(() => root.Mac.atisT >= .08f, 2); yield return Cek("18f_rutin_yakin_atis_erken");
             yield return Kadar(() => root.Mac.atisT >= .4f, 2); yield return Cek("18g_rutin_yakin_atis_kupa");
@@ -713,7 +713,15 @@ namespace TennisSmash.Game
             {
                 if (root.Mac.skor.MacBitti || root.Mac.faz == Faz.Bitti) { root.ZeminSec(1); yield return Bekle(.8f); }
                 if (k == 0) yakin = 1;
-                yield return Kadar(() => !float.IsNaN(root.Mac.RakipRutinT) && root.Mac.RakipRutinT < .25f && root.Mac.RutinSayi(1) > 0, 150);
+                // r207, r216: benim servis oyunum yazılım GL'de 150 sn'ye sığmadı; sayıları bana verip rakibin servisine geç (TurSayi)
+                for (int g = 0; g < 8 && root.Mac.Servisci == 0 && root.Mac.faz != Faz.Bitti; g++)
+                {
+                    yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.ServisHazir, 20);
+                    if (root.Mac.Servisci != 0) break;
+                    int kes0 = root.Mac.Kesme; root.Mac.TurSayi(0); yield return Kadar(() => root.Mac.Kesme != kes0 || root.Mac.faz == Faz.Bitti, 20);
+                }
+                if (root.Mac.skor.MacBitti || root.Mac.faz == Faz.Bitti) { rap.AppendLine("servis_rutini: maç bitti, rakip servisi yok"); break; }
+                yield return Kadar(() => !float.IsNaN(root.Mac.RakipRutinT) && root.Mac.RakipRutinT < .25f && root.Mac.RutinSayi(1) > 0, 90);
                 if (!float.IsNaN(root.Mac.RakipRutinT))
                 {
                     int nk = Mathf.CeilToInt((root.Mac.RakipRutinSure - root.Mac.RakipRutinT + .4f) * Dizi_FPS);
@@ -738,7 +746,7 @@ namespace TennisSmash.Game
             string d = Path.Combine(dir, "seq_" + ad); Directory.CreateDirectory(d);
             var csv = new StringBuilder("kare,evre,k,serbest_u,top_x,top_y,avuc_x,avuc_y,uzaklik_px,yaricap_px,gorunur\n");
             int serbestN = 0, gorN = 0, ayriN = 0; float uzMax = 0f, rMin = 999f;
-            int fr0 = Time.captureFramerate; Time.captureFramerate = Dizi_FPS;
+            int fr0 = Time.captureFramerate; Time.captureFramerate = Dizi_FPS; bool sabit0 = Saat.Sabit; Saat.Sabit = true;   // görünüm saati de kareye kilitli (r216: unscaled dt ~0,05–0,16 sn)
             var cam = root.Cam != null ? root.Cam : FindFirstObjectByType<Camera>();
             for (int i = 0; i < n; i++)
             {
@@ -761,7 +769,7 @@ namespace TennisSmash.Game
                 else csv.Append(i + 1).Append(",yok,,,,,,,,,\n");
                 Destroy(tex);
             }
-            Time.captureFramerate = fr0;
+            Time.captureFramerate = fr0; Saat.Sabit = sabit0;
             File.WriteAllText(Path.Combine(d, "olcum.csv"), csv.ToString());
             rap.AppendLine("servis_rutini dizi " + ad + ": kare " + n + " ekran " + Screen.width + "x" + Screen.height + " aci " + Kadraj.ACILAR[Kamera.Aci].ad + ", serbest kare " + serbestN
                 + " (" + (serbestN / (float)Dizi_FPS).ToString("0.00") + " sn), görünür " + gorN + ", elden ayrı (> 2 yarıçap) " + ayriN + ", en uzak " + uzMax.ToString("0") + " px, top yarıçapı ≥ " + (rMin < 999f ? rMin.ToString("0.0") : "-") + " px");
@@ -775,7 +783,8 @@ namespace TennisSmash.Game
             {
                 int x = Mathf.RoundToInt(sp.x) + dx, y = Mathf.RoundToInt(sp.y) + dy; if (x < 0 || y < 0 || x >= tex.width || y >= tex.height) continue;
                 var c = tex.GetPixel(x, y); n++;
-                if (c.g > .35f && c.r > .55f * c.g && c.b < .6f * c.g && Mathf.Abs(c.r - c.g) < .3f) m++;
+                // r216: gölgedeki top koyu zeytin (g ~0,3) ve eşik kaçırıyordu; ton (sarı-yeşil) ve doygunlukla bakılır
+                if (c.g > .18f && c.r >= .5f * c.g && c.r <= 1.2f * c.g && c.b < .55f * c.g) m++;
             }
             return n > 0 ? m / (float)n : 0f;
         }

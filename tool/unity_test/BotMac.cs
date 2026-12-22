@@ -408,7 +408,7 @@ public static class BotMac
                 var a = Kadro.U[i].Rutin; float su = ServisRutini.Sure(a, false), su2 = ServisRutini.Sure(a, true); top += su; top2 += su2;
                 if (a.sayi == 0) sifir++;
                 if (su > ServisRutini.RUTIN_MAX + 1e-4f || su2 > ServisRutini.RUTIN_MAX + 1e-4f) { uzun++; uzunAd += " " + Kadro.U[i].ad; }
-                for (int j = i + 1; j < Kadro.N; j++) { var b2 = Kadro.U[j].Rutin; if (a.sayi == b2.sayi && a.sayi2 == b2.sayi2 && Math.Abs(a.bel - b2.bel) < .02f && Math.Abs(a.bekle - b2.bekle) < .02f && Math.Abs(a.egil - b2.egil) < 1f) ayni++; }
+                for (int j = i + 1; j < Kadro.N; j++) { var b2 = Kadro.U[j].Rutin; if (a.sayi == b2.sayi && a.sayi2 == b2.sayi2 && Math.Abs(a.bel - b2.bel) < .06f && Math.Abs(a.bekle - b2.bekle) < .12f) ayni++; }   // tempo ya da bakış gözle ayrılmıyorsa aynı
             }
             for (int b0 = 0; b0 < Kadro.N; b0 += Kadro.TURNUVA_BASI)
                 for (int x = 0; x < Kadro.TURNUVA_BASI; x++) for (int y = x + 1; y < Kadro.TURNUVA_BASI; y++)
