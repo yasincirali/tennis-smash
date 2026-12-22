@@ -73,6 +73,30 @@ namespace TennisSmash.Game
             return bv;
         }
 
+        // Servis rutini (2026-12-19, Core/Match.cs SEKTIR_SURE, SporcuView.Rutin): servisçinin elindeki, sektirdiği ya da atışın
+        // başında elden çıkan top sporcunun sol avucunda çizilir (eskiden Core'un servis noktası: sağ kalçanın yanında, havada).
+        // Elde top EL_OLCEK ile küçülür (görsel büyütme ×3 elde kafa boyunda görünüyordu), atışta tam boya döner. Ele geçişte
+        // (tutulan atış, kesme) ELE_GECIS sn yumuşak geçiş. İlk servis hatasının arasında cepten çıkan ikinci top ayrı küre (cep).
+        public const float ELE_GECIS = .15f;
+        Transform cep; float eleT = 1f; bool eldeydi;
+        public void ElTop(Match M, PlayerView ben, PlayerView rakip, float dt)
+        {
+            if (cep == null) { cep = Kit.MeshObj("cep_topu", transform, Kit.Sphere(14, 10), top.GetComponent<Renderer>().sharedMaterial, true).transform; cep.gameObject.SetActive(false); }
+            var pv = M.Servisci == 0 ? ben : rakip; var sv = pv != null ? pv.Sporcu : null;
+            bool cepVar = sv != null && sv.CepVar; if (cep.gameObject.activeSelf != cepVar) cep.gameObject.SetActive(cepVar);
+            if (cepVar) { cep.position = sv.CepPos; cep.localScale = Vector3.one * cap * SporcuView.EL_OLCEK; }
+            bool elde = sv != null && sv.TopMod == 1;
+            if (!elde) { eldeydi = false; return; }
+            if (!eldeydi) { eleT = 0f; eldeydi = true; }
+            Vector3 hedef = sv.TopPos;
+            if (eleT < ELE_GECIS) { eleT += dt; hedef = Vector3.Lerp(top.position, hedef, Mathf.Clamp01(eleT / ELE_GECIS)); }
+            float olcek = M.atisT >= 0f ? Mathf.Lerp(SporcuView.EL_OLCEK, 1f, Mathf.Clamp01(M.atisT / SporcuView.ATIS_KARIS)) : SporcuView.EL_OLCEK;
+            top.position = hedef; top.localRotation = Quaternion.identity; top.localScale = Vector3.one * cap * olcek;
+            float yer = transform.TransformPoint(Vector3.zero).y, yuks = Mathf.Max(0f, hedef.y - yer), k = 1f + yuks * GOLGE_BUYU;
+            golge.position = new Vector3(hedef.x, yer + .006f, hedef.z); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
+            if (zhR.enabled) { zh.position = hedef; zhHedef.position = hedef; }
+        }
+
         public void Sync(Match M, float dt)
         {
             var b = M.b; var p = Kit.W(M.gbx, M.gby, M.gbz);
