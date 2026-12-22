@@ -50,7 +50,7 @@ public static class BotMac
         // Önemli sayı ağır çekimi (2026-12-17): Kritik olay sayısı, alınan, ağır çekimin tabana indiği, izinsiz taban altı (alınmamış
         // ya da sayı arası dışında), skor olayıyla tutarsız tespit; sayı arasının GERÇEK süresi (kare × dt) alınan / normal sayıda.
         public int kritikN, kritikAl, agirTam, agirYanlis, kritikTutarsiz, onlineYavas; public double agirGercek, normalGercek; public int agirGN, normalGN; public float macSonuMin = 1f;   // maçı bitiren alınan maç sayısından sonra en düşük zamanK
-        public double yuruTop, yuruMax, servisHiz, macSonuAra = -1; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
+        public double yuruTop, yuruMax, servisHiz, macSonuAra = 99; public int yuruN; public float araBas = -1f;   // 2026-12-13 sayı arası yürüyüş   // kare başı top adımının beklenenden sapması (görünüm ve ham konum)
     }
 
     // Bot: Yardımlı kipte koşuyu yardım yapar; bot yalnız kaydırır. pIska: vuruşu kaçırma olasılığı (insan hatası).
@@ -66,6 +66,38 @@ public static class BotMac
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
     const double BOT_FALSO = .30;   // 2026-12-17: bot oyuncunun yaylı (falsolu) kaydırma payı
+    // Maç sonu sevinci (2026-12-22): süre türe göre; erken dokunuş (son vuruşun parmağı) geçirmez, MAC_SONU_GEC'ten sonraki geçirir;
+    // MacSonuT maç sürerken −1, sevinçte artar, maç bitince kaldığı yerde durur (çekim son planında kalır).
+    static void MacSonuGec(Style stil)
+    {
+        int galip = 0, malup = 0, y = 0; string ol = "";
+        for (int s = 0; s < 40 && (galip < 4 || malup < 4); s++)
+        {
+            bool final = s % 2 == 0, gec = s % 4 >= 2;
+            var M = new Match(9100 + s, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = stil, final = final, skor = Kariyer.Bicim(0, 2) }); var r = new Random(s);
+            float son = -1f, dokun = -1f, tepe = 0f; int kare = 0;
+            while (M.faz != Faz.Bitti && kare++ < 200000)
+            {
+                if (!M.skor.MacBitti && M.MacSonuT >= 0f) y++;
+                if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.atisT >= Match.ATIS_IDEAL) M.SwipeServe(new SwipeInput { dx = 30, dy = -160, speed = 1.4f, dist = 186, ms = 120 }); }
+                if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && M.BenKalan <= .03f && r.NextDouble() < .8) M.SwipeShot(new SwipeInput { dx = (float)(r.NextDouble() * 200 - 100), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+                if (M.skor.MacBitti && M.faz == Faz.Ara)
+                {
+                    float t = M.MacSonuT; if (t < son) y++; son = t; tepe = t;
+                    if (gec && t > .3f && t < .9f) M.OnTouchDown();
+                    if (gec && t >= Match.MAC_SONU_GEC + .2f && dokun < 0f) { dokun = t; M.OnTouchDown(); }
+                }
+                M.Update(1f / 60f);
+            }
+            if (M.faz != Faz.Bitti) continue;
+            bool k = M.skor.MacKazanan == 0; if (k) galip++; else malup++;
+            float h = k ? final ? Match.MAC_SONU_FINAL : Match.MAC_SONU_SURE : Match.MAC_SONU_KAYIP;
+            if (M.MacSonuSure != h) y++;
+            if (gec ? dokun < 0f || Math.Abs(M.MacSonuT - dokun) > .03f || tepe > dokun + .05f : Math.Abs(tepe - h) > .05f || Math.Abs(M.MacSonuT - h) > 1e-4f) { y++; ol += " s" + s + " tepe " + tepe.ToString("0.00") + " son " + M.MacSonuT.ToString("0.00"); }
+        }
+        Kontrol("Maç sonu: süre türe göre, yalnız geç dokunuş geçirir", galip >= 4 && malup >= 1 && y == 0, galip + " galibiyet, " + malup + " kayıp, tutarsız " + y + ol);
+    }
+
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt, bool online = false)
     {
@@ -226,7 +258,7 @@ public static class BotMac
         }
         S.gercekSn = kare * dt;
         S.bitti = M.faz == Faz.Bitti && M.skor.MacBitti; S.kazanan = M.skor.MacKazanan;
-        if (S.bitti && S.araBas >= 0f) S.macSonuAra = M.t - S.araBas;   // maçı bitiren sayıdan maç sonuna (2026-12-17 maç sonu sevinci)
+        if (S.bitti && S.araBas >= 0f) S.macSonuAra = M.t - S.araBas - M.MacSonuSure;   // hedeften sapma (2026-12-22: galibiyet ve kayıp ayrı süre)   // maçı bitiren sayıdan maç sonuna (2026-12-17 maç sonu sevinci)
         S.skor = S.bitti ? M.skor.SetSkoru(0, 0) + "-" + M.skor.SetSkoru(1, 0) : "?";
         return S;
     }
@@ -271,7 +303,7 @@ public static class BotMac
         int[] fCik = new int[2], fBit = new int[2], fKaz = new int[2];
         var Z = new Sonuc[3]; for (int i = 0; i < 3; i++) Z[i] = new Sonuc();   // zemin başına tür istatistiği toplamı
         int alan = 0, donusT = 0, klipY = 0, donmaU = 0, donmaK = 0, mukN = 0, benV = 0, topar = 0; int[] turT = new int[9];
-        double yuruT = 0, yuruM = 0, svHiz = 0, msEnAz = 99, msEnCok = -1; int yuruN = 0;
+        double yuruT = 0, yuruM = 0, svHiz = 0, msEnAz = 99, msEnCok = -99; int yuruN = 0;
         int degN = 0, degY = 0, kocB = 0, kocV = 0; double degEnAz = 99, degEnCok = -1;
         int krN = 0, krAl = 0, agTam = 0, agY = 0, krT = 0, agGN = 0, nGN = 0; double agG = 0, nG = 0;   // 2026-12-17 önemli sayı
         for (int z = 0; z < 3; z++)
@@ -289,7 +321,7 @@ public static class BotMac
                 yuruT += r.yuruTop; yuruN += r.yuruN; yuruM = Math.Max(yuruM, r.yuruMax); svHiz = Math.Max(svHiz, r.servisHiz);
                 degN += r.degN; degY += r.degYanlis; kocB += r.kocBos; kocV += r.kocVeri; if (r.degN > 0) { degEnAz = Math.Min(degEnAz, r.degMin); degEnCok = Math.Max(degEnCok, r.degMax); }
                 krN += r.kritikN; krAl += r.kritikAl; agTam += r.agirTam; agY += r.agirYanlis; krT += r.kritikTutarsiz; agG += r.agirGercek; agGN += r.agirGN; nG += r.normalGercek; nGN += r.normalGN;
-                if (r.macSonuAra >= 0) { msEnAz = Math.Min(msEnAz, r.macSonuAra); msEnCok = Math.Max(msEnCok, r.macSonuAra); }
+                if (r.macSonuAra < 90) { msEnAz = Math.Min(msEnAz, r.macSonuAra); msEnCok = Math.Max(msEnCok, r.macSonuAra); }
                 Z[z].fileN += r.fileN; Z[z].bantDonus += r.bantDonus; Z[z].fileGecti += r.fileGecti; Z[z].sekmeFile += r.sekmeFile; Z[z].sekmeFileYanlis += r.sekmeFileYanlis;
                 if (r.alanBozuk) alan++; donusT += r.donusTers; klipY += r.klipYanlis; if (r.donmaUzun) donmaU++; donmaK += r.donmaKare; topar += r.toparYok; mukN += r.mukemmel; benV += r.vurusBen;
             }
@@ -316,7 +348,9 @@ public static class BotMac
         Kontrol("Taraf değişimi: ara süresi SEVINC_SURE + DEGISIM_SURE", degN > 0 && degEnAz >= Match.SEVINC_SURE + Match.DEGISIM_SURE - .03 && degEnCok <= Match.SEVINC_SURE + Match.DEGISIM_SURE + .03, degEnAz.ToString("0.00") + "–" + degEnCok.ToString("0.00") + " sn (hedef " + (Match.SEVINC_SURE + Match.DEGISIM_SURE).ToString("0.0") + ")");
         Kontrol("Taraf değişimi: koç ipucu her arada dolu, çoğu maç verisinden", kocB == 0 && kocV * 2 >= degN, "boş " + kocB + ", veriden " + kocV + "/" + degN);
         // 2026-12-17 (yasin: "maç sonunda da bir sevinç olacak"): maçı bitiren sayıdan sonra MAC_SONU_SURE sevinç, sonra maç sonu.
-        Kontrol("Maç sonu: büyük sevinç süresi kadar beklenir (MAC_SONU_SURE)", msEnCok >= 0 && msEnAz >= Match.MAC_SONU_SURE - .06 && msEnCok <= Match.MAC_SONU_SURE + .03, msEnAz.ToString("0.00") + "–" + msEnCok.ToString("0.00") + " sn (hedef " + Match.MAC_SONU_SURE.ToString("0.0") + ")");
+        // 2026-12-22 maç sonu çekimi: galibiyet, final galibiyeti ve kayıp ayrı süre (Match.MacSonuSure); ölçülen, hedeften sapma.
+        Kontrol("Maç sonu: büyük sevinç süresi kadar beklenir (MacSonuSure)", msEnCok > -90 && msEnAz >= -.06 && msEnCok <= .03, "sapma " + msEnAz.ToString("0.00") + ".." + msEnCok.ToString("0.00") + " sn");
+        MacSonuGec(orta);
         // 2026-12-17 (yasin: "Break, set ve maç sayısında kısa ağır çekim ve yazı. Online maçta oyunu durduran bir şey olmasın"):
         // önemli sayı Skor maskelerinden okunur ve skor olaylarıyla tutarlıdır; ağır çekim yalnız alınan önemli sayının arasında,
         // tabana (AGIR_TABAN) iner; sayı arası gerçek sürede kısa kalır (alınan ≤ 2,3 sn, normal ≤ SEVINC_SURE + 0,1). Maç sonu

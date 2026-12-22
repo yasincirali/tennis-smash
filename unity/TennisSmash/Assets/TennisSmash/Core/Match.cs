@@ -95,6 +95,7 @@ namespace TennisSmash.Core
         // Online maç (2026-12-17): oyunda henüz online kip yok; açılınca Core saati hiç yavaşlamaz ve donmaz (ağır çekim penceresi,
         // hit-stop, önemli sayı ağır çekimi kapalı; zamanK hep 1). Yazılar ve ses kalır, oyunu durdurmaz. BotMac sınar.
         public bool online;
+        public bool final;   // kariyer finali (GameRoot): kazanılınca maç sonu sevinci uzar (Match.MAC_SONU_FINAL)
     }
 
     // Karşılayanın topu nerede karşılayacağı: vuruş anında bir kez hesaplanır (tahmin = canlı uçuş).
@@ -266,8 +267,16 @@ namespace TennisSmash.Core
         // odak kaybı olmaması lazım"): sayı arası sevinç kısa kaldı; maçı bitiren sayıdan sonra MAC_SONU_SURE boyunca büyük
         // sevinç (görünüm: SporcuView), sonra maç sonu ekranı. Rakibin servis beklemesi 0,8–1,1 sn yerine 0,7–0,9 sn (atış
         // ATIS_IDEAL = 0,62 sn hâlâ sığar, rakip atıştan önce 0,1–0,3 sn durur).
-        public const float SEVINC_SURE = 1.2f, MAC_SONU_SURE = 2.6f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .7f, RAKIP_SERVIS_OYNA = .2f;
+        // 2026-12-22 maç sonu çekimi (yasin: "Maç sonu sevinç için sevince yaklaşan bir plan"; Game/SonCekim.cs): kamera kazanana
+        // kesip yaklaştığı için sevinç okunacak kadar uzar: galibiyet 2,6 → 3,2 sn, kariyer finali galibiyeti 4,6 (raket selamı ve
+        // kortun açılışı), kayıp 3,0. Oyun sn; maç sayısının ağır çekimi üstüne ~0,6 gerçek sn ekler. Oyuncu MAC_SONU_GEC'ten
+        // sonra dokunursa sevinç biter, maç sonu ekranı gelir (kart ya da yazı yok; son vuruşun parmağı erken geçirmesin diye beklenir).
+        public const float SEVINC_SURE = 1.2f, MAC_SONU_SURE = 3.2f, MAC_SONU_FINAL = 4.6f, MAC_SONU_KAYIP = 3.0f, MAC_SONU_GEC = 1.3f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .7f, RAKIP_SERVIS_OYNA = .2f;
         public int Kesme { get; private set; }
+        public float MacSonuSure { get { return skor.MacKazanan == 0 ? o.final ? MAC_SONU_FINAL : MAC_SONU_SURE : MAC_SONU_KAYIP; } }
+        // Maçı bitiren sayıdan beri geçen oyun sn (sevinç bitince MacSonuSure'de kalır); maç sürerken −1. Çekim, sevinç ve HUD okur.
+        public float MacSonuT { get { return !skor.MacBitti || Antrenman ? -1f : macSonuGec >= 0f ? macSonuGec : faz == Faz.Bitti ? MacSonuSure : faz == Faz.Ara ? Math.Max(0f, MacSonuSure - Math.Max(0f, araT)) : -1f; } }
+        float macSonuGec = -1f;   // oyuncu sevinci geçtiyse o andaki MacSonuT: kamera olduğu planda kalır, sonraki plana sıçramaz
 
         // Taraf değişimi arası (2026-12-17, yasin: "gerçek tenisteki gibi tek oyunlardan sonra taraf değiştirmede kısa bir ara:
         // skor özeti ve rakibin zaafına dair tek satırlık koç ipucu"). Skor tek toplamlı oyun bitince Olay.TarafDegis verir
@@ -504,6 +513,7 @@ namespace TennisSmash.Core
             if (Kaydi != null && faz != Faz.Bitti) Kaydi.Ekle(new KayitAdim { op = KayitOp.Dokun });
             dokundu = true;
             if (DegisimGoster && DEGISIM_SURE - araT >= DEGISIM_GEC_MIN) araT = 0f;   // karta dokunan arayı geçer
+            if (skor.MacBitti && faz == Faz.Ara && MacSonuT >= MAC_SONU_GEC) { macSonuGec = MacSonuT; araT = 0f; }   // maç sonu sevincini geçer
             if (faz == Faz.Servis && Servisci == 0 && ServisHazir && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
         }
 
@@ -817,7 +827,7 @@ namespace TennisSmash.Core
             if ((ol & Olay.Mac) != 0) Emit(Ev.MacSonu, skor.OlayTaraf, 0, 0, 0);
             degisim = o.degisimArasi && (ol & Olay.TarafDegis) != 0 && (ol & Olay.Oyun) != 0 && !skor.MacBitti;
             if (degisim) { DegisimSayisi++; KocSec(); }
-            servisHata = 0; faz = Faz.Ara; araT = skor.MacBitti ? MAC_SONU_SURE : SEVINC_SURE + (degisim ? DEGISIM_SURE : 0f); gelenTaraf = -1; me.prepT = op.prepT = float.NaN;
+            servisHata = 0; faz = Faz.Ara; araT = skor.MacBitti ? MacSonuSure : SEVINC_SURE + (degisim ? DEGISIM_SURE : 0f); gelenTaraf = -1; me.prepT = op.prepT = float.NaN;
             Dur(me); Dur(op);   // sayı bitti: oyuncu olduğu yerde yavaşlayıp durur (koşu hedefi ralliden kalmasın)
         }
 

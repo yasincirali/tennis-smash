@@ -62,6 +62,8 @@ namespace TennisSmash.Game
         bool KayitBos { get { return menu != null && menu.Acik && !menu.Katman; } }
         float bulutYokla;
         void BulutDegisti() { if (menu != null) menu.Yenile(); Giydir(Kayit.giyili); OyunMerkezi.Gonder(); }
+        const float DOLGU = .45f; Light dolgu;
+        void CekimIsik() { bool a = kamera.Cekim != SonPlan.Genel; if (dolgu.enabled != a) dolgu.enabled = a; if (a) dolgu.transform.rotation = cam.transform.rotation * Quaternion.Euler(22f, -28f, 0f); }   // kameranın sağ üstünden
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         int sonAci = -1;   // 2026-12-17: son kurulan kamera açısı (Kadrajla)
         public Kamera Kam { get { return kamera; } }
@@ -85,6 +87,10 @@ namespace TennisSmash.Game
             His.hareketAzalt = Kamera.HareketAzalt; kamera = Kamera.Kur(cam);
             // Tek yönlü ışık: önden-yandan, gölge yumuşak; oyuncunun gölgesi sağa-arkaya düşer, vuruş yayı okunur.
             var lg = new GameObject("isik"); lg.transform.SetParent(transform, false); var sun = lg.AddComponent<Light>(); sun.type = LightType.Directional; gunes = sun;
+            // Maç sonu çekiminin dolgu ışığı (2026-12-22, Game/SonCekim.cs): güneş çoğu kortta oyuncunun arkasından gelir, yakın planda
+            // yüz gölgede kalırdı. Yalnız çekim açıkken yanar; ForceVertex: ek çizim geçişi ve gölge yok (küresel harmoniğe katılır).
+            var dg = new GameObject("dolgu_isigi"); dg.transform.SetParent(transform, false); dolgu = dg.AddComponent<Light>(); dolgu.type = LightType.Directional;
+            dolgu.renderMode = LightRenderMode.ForceVertex; dolgu.shadows = LightShadows.None; dolgu.color = new Color(1f, .95f, .88f); dolgu.intensity = DOLGU; dolgu.enabled = false;
             // Gün batımı ışığı (2026-12-08, yasin: atmosfer; açılış görseli): güneş solda ve alçakta (28°), sıcak renk; gölgeler sağa ve
             // kameraya doğru uzar. Ortam ışığı soğuk mor-lacivert: gölgeler siyaha değil akşam mavisine döner. İlk turda (r3) düz beyaz
             // ışık + yüksek ortam toprağı soluk pembe gösteriyordu (yayılan > 1). Top gölgesi ışıktan bağımsızdır (BallView lekesi, dik iner).
@@ -156,7 +162,7 @@ namespace TennisSmash.Game
             // 2026-12-20 İlk galibiyet desteği (Core/IlkAdim.Destek): ilk galibiyete kadar, ilk 3 kariyer maçında, yalnız Yardımlı'da.
             bool kariyerMaci = antAyar == null && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
             var mStil = IlkAdim.Destek(stil, Kayit.I.mac, Kayit.I.galibiyet, Zorluk.Kip, kariyerMaci);
-            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
+            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar, final = kariyerMaci && Kariyer.FinalMi(Kayit.K.tur) });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
             antSet = 0;
             if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
@@ -349,7 +355,8 @@ namespace TennisSmash.Game
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
             // maç saati durur, olay işlenmez: kamera dt 0 ile taban/servis pozunda bekler.
-            if (!(men && !menu.Katman)) kamera.Sync(match, perde ? 0f : dt, his.Sarsinti);
+            kamera.sevincTur = sevincNo;
+            if (!(men && !menu.Katman)) { kamera.Sync(match, perde ? 0f : dt, his.Sarsinti); CekimIsik(); } else if (dolgu.enabled) dolgu.enabled = false;
         }
     }
 }
