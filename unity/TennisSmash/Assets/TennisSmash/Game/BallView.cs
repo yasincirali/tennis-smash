@@ -18,6 +18,7 @@ namespace TennisSmash.Game
         // Görsel büyütme (2026-12-08): gerçek top (Ball.R = 3,35 cm) portre ekranda uzak yarıda 2–3 px kalıyor, okunmuyor.
         // ×1,8 yakın yarıda hâlâ top boyunda görünür, uzakta seçilir. Fizik (Core) gerçek yarıçapla kalır.
         public const float GORSEL_K = 3f;   // 1,8 ilk ekran turunda (r2) telefonda ~4 px kaldı, top seçilmiyordu
+        public const float YAKIN_K = 1.2f;   // 2026-12-22 maç sonu çekimi: ×3 top oyuncunun yanında kavun boyunda duruyordu (hesap: 20 cm)
         const int IZ_HIZ_N = 16;   // hızdan iz: en uzun ~0,27 sn (60 fps); 2026-12-08'de sabit 10'du
         // Kavisli iz (2026-12-17, yasin "İkisi de": "kavisi görünür yap"): oyun kamerası topun gittiği yöne baktığı için 23 m'lik
         // yol ekranda ~290 pt, topspin kavisi ise yalnız 5–16 pt bombe yapıyordu (Kadraj.Geniş ölçümü); 0,1–0,27 sn'lik iz yayın
@@ -99,6 +100,7 @@ namespace TennisSmash.Game
         public void Sync(Match M, float dt)
         {
             var b = M.b; var p = Kit.W(M.gbx, M.gby, M.gbz);
+            cap = Ball.R * 2f * (SonCekim.Plan(M) != SonPlan.Genel ? YAKIN_K : GORSEL_K);   // maç sonu yakın planında top gerçek boyuna yakın
             top.localPosition = p;
             // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
             for (int i = 0; i < M.evN; i++)

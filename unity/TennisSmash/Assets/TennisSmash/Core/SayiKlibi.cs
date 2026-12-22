@@ -40,7 +40,7 @@ namespace TennisSmash.Core
 
     public sealed class MacKaydi
     {
-        public const float KLIP_ONCE = .45f, KLIP_SEVINC = 1.9f, KLIP_MAC_SONU = 3.3f, KLIP_EN_UZUN = 20f;
+        public const float KLIP_ONCE = .45f, KLIP_SEVINC = 1.9f, KLIP_MAC_SONU = 6.5f, KLIP_EN_UZUN = 20f;
         public readonly int tohum; public readonly MatchOptions secenek;
         public readonly List<KayitAdim> adim = new List<KayitAdim>(8192);
         // Kare k: adim listesinde k. Guncelle'nin yeri ve o kareye kadar biriken gerçek süre (sn, Update'in .05 sınırıyla).

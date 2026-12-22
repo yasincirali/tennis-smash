@@ -22,3 +22,6 @@ tail -1 /tmp/ts_bulut.txt
 # Kadraj (2026-12-13): skor ve Güç bantları, köşe taşması, dikey denge; 4 ekran oranı. Game/Kadraj.cs saf matematik.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kad.exe tool/unity_test/KadrajTest.cs unity/TennisSmash/Assets/TennisSmash/Game/Kadraj.cs && LANG=C.UTF-8 mono /tmp/ts_kad.exe > /tmp/ts_kad.txt || { grep FAIL /tmp/ts_kad.txt; exit 1; }
 tail -1 /tmp/ts_kad.txt
+# Maç sonu çekimi (2026-12-22): planların kadrajı, file ve zemin payı, sıçrama, plan süreleri; 4 ekran oranı (Game/SonCekim.cs saf matematik).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_son.exe tool/unity_test/SonCekimTest.cs unity/TennisSmash/Assets/TennisSmash/Game/SonCekim.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_son.exe > /tmp/ts_son.txt || { grep FAIL /tmp/ts_son.txt; exit 1; }
+tail -1 /tmp/ts_son.txt

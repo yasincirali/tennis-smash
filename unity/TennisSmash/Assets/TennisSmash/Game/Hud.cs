@@ -34,7 +34,7 @@ namespace TennisSmash.Game
         // Duraklat düğmesinin dokunma alanı (ekran pikseli, y yukarı): düğme + 6 pt pay. GameRoot basışı bununla sınar.
         public bool DuraklatIcinde(Vector2 ekran)
         {
-            if (!kuruldu || kok == null || kok.style.display == DisplayStyle.None) return false;
+            if (!kuruldu || kok == null || kok.style.display == DisplayStyle.None || yalin > .5f) return false;
             var s = Screen.safeArea; float k = Pt(44), pay = Pt(6), sag = s.xMax - Pt(12), ust = s.yMax - Pt(12);
             return ekran.x >= sag - k - pay && ekran.x <= sag + pay && ekran.y >= ust - k - pay && ekran.y <= ust + pay;
         }
@@ -118,7 +118,7 @@ namespace TennisSmash.Game
             var sagSut = new VisualElement(); sagSut.pickingMode = PickingMode.Ignore; sagSut.style.position = Position.Absolute; sagSut.style.right = Pt(12); sagSut.style.top = Pt(64); sagSut.style.alignItems = Align.FlexEnd;
             servisYazi = Yazi(17, FontStyle.Bold); Hap(servisYazi); sagSut.Add(servisYazi);
             baskiYazi = Yazi(17, FontStyle.Bold); Hap(baskiYazi); baskiYazi.style.display = DisplayStyle.None; sagSut.Add(baskiYazi);
-            kok.Add(sagSut);
+            kok.Add(sagSut); sagSutK = sagSut;
 
             // Sayı nedeni ve duyurular (2026-12-13): eskiden tablonun hemen altında, uzak oyuncunun üstündeydi ("Aut" onu örtüyordu).
             // Şimdi Güç çubuğunun üstünde alt yazı gibi: vuruş etiketi (His, üst üçte bir) ile çakışmaz, rakibi örtmez.
@@ -146,7 +146,7 @@ namespace TennisSmash.Game
             gucDolu = new VisualElement(); gucDolu.pickingMode = PickingMode.Ignore; gucDolu.style.height = Pt(6); gucDolu.style.width = Length.Percent(0); gucDolu.style.backgroundColor = Kit.Hex("#d9f03a"); Kose(gucDolu, Pt(3)); giz.Add(gucDolu);
             gucKutu.Add(giz);
             var altSar = new VisualElement(); altSar.pickingMode = PickingMode.Ignore; altSar.style.position = Position.Absolute; altSar.style.left = 0f; altSar.style.right = 0f; altSar.style.bottom = Pt(20); altSar.style.alignItems = Align.Center;
-            altSar.Add(gucKutu); kok.Add(altSar);
+            altSar.Add(gucKutu); kok.Add(altSar); altSarK = altSar; nedenSarK = nedenSar;
             ralliYazi = Yazi(17, FontStyle.Bold); Hap(ralliYazi); ralliYazi.style.display = DisplayStyle.None; sagSut.Add(ralliYazi);
 
             bitis = new VisualElement(); bitis.pickingMode = PickingMode.Ignore; bitis.style.position = Position.Absolute;
@@ -167,7 +167,7 @@ namespace TennisSmash.Game
             bantOdul.text = UZUN_ODUL; bantOdul.style.display = DisplayStyle.None; bant.Add(bantOdul);
             bant.style.display = DisplayStyle.None; bantSar.Add(bant); kok.Add(bantSar); bantT = -1f;
             DegisimKur();
-            kuruldu = true; cDurum = -1; sonW = 0; dilSurum = Dil.Surum;
+            kuruldu = true; yalin = 0f; cDurum = -1; sonW = 0; dilSurum = Dil.Surum;
         }
         // Dil değişti (Ayarlar): kurulumda bir kez yazılan etiketler ve önbellekler yeni dilde yeniden kurulur.
         int dilSurum; Label senYazi;
@@ -258,6 +258,17 @@ namespace TennisSmash.Game
         // Menü açıkken HUD gizlenir (2026-12-10): belge kapatılmaz (kök yeniden kurulurdu), yalnız görünürlük.
         public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
         public void Vurgu() { vurguT = .25f; }
+
+        // Maç sonu çekimi (2026-12-22, Game/SonCekim.cs): yayında kahraman planında ekran temizlenir. İlk kesmeyle birlikte skor
+        // tablosu, duraklat, sağ haplar, alt yazı ve Güç YALIN_SURE'de söner; ortadaki "MAÇ" bandı süresini doldurup yerinde söner
+        // (kayacağı tablo artık yok). Maç sonu paneli skoru yeniden gösterir. Sönükken duraklat düğmesi dokunuş almaz.
+        public const float YALIN_SURE = .15f; float yalin; VisualElement sagSutK, altSarK, nedenSarK;
+        public float Yalin { get { return yalin; } }
+        void YalinIlerle(bool acik, float dt)
+        {
+            float y = acik ? Mathf.Min(1f, yalin + dt / YALIN_SURE) : 0f; if (y == yalin) return; yalin = y;
+            tablo.style.opacity = dur.style.opacity = sagSutK.style.opacity = altSarK.style.opacity = nedenSarK.style.opacity = 1f - y;
+        }
 
         // Skor bandı (2026-12-17, yasin: "sayı sonrası servise sahne geçişi ... çok sessiz oluyor sıkıcı olabilir"; seçim: "Seyirci ve skor bandı").
         // Yayındaki gibi: sayı biter bitmez yeni skor ekranın üst ortasında büyük çıkar (.12 sn), ~.8 sn kalır, sonra küçülerek sol üstteki
@@ -397,7 +408,7 @@ namespace TennisSmash.Game
             // Köşeye kayış: bandın merkezinden tablonun merkezine (ikisi de çizilmiş; worldBound panel pikseli).
             float q = Mathf.Clamp01((u - bantKal) / (bantSure - bantKal)), e = q * q * (3f - 2f * q);
             bant.style.opacity = 1f - e * e;
-            if (!az)
+            if (!az && yalin <= 0f)
             {
                 // Hedef kayışın ilk karesinde bir kez ölçülür: o an bant dönüşümsüz (öteleme 0, ölçek 1); worldBound dönüşümü içerir.
                 if (!bantDHazir) { bantDHazir = true; bantD = tablo.worldBound.center - bant.worldBound.center; }
@@ -553,6 +564,7 @@ namespace TennisSmash.Game
             int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
             if (duyuru != null) { NedenBoy(true); neden.text = Dil.T(duyuru); nedenT = DUYURU_SURE; duyuru = null; }
             float dt = Saat.Dt;
+            YalinIlerle(SonCekim.Plan(M) != SonPlan.Genel, dt);
             BantIlerle(dt, bitti || M.Antrenman);
             DegisimIlerle(M, dt);
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti && !degAcik ? DisplayStyle.Flex : DisplayStyle.None; }
