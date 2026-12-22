@@ -16,11 +16,12 @@ namespace TennisSmash.Game
         static int arkadasKort = 1; int silinecek; string arkadasMesaj = ""; bool arkadasIyi; float arkadasKaydir = -1f; ScrollView arkadasSv; TouchScreenKeyboard adKlavye;
 
         // Ana ekran satırı: Antrenman, Arkadaş, Görevler eşit genişlikte (Game/MenuGorev.cs çağırır).
-        VisualElement ArkadasDugmesi()
+        VisualElement ArkadasDugmesi(float yb)
         {
-            var a = Ikincil("Arkadaş", D_KUCUK, null, () => { arkadasMesaj = ""; silinecek = 0; Ac(Ekran.Arkadas); }, Y_YARDIM); return a;
+            var a = Ikincil("Arkadaş", D_KUCUK, null, () => { arkadasMesaj = ""; silinecek = 0; Ac(Ekran.Arkadas); }, yb); return a;
         }
 
+        public void ArkadasTemizle() { arkadasMesaj = ""; silinecek = 0; }   // maçtan dönüş: eski ileti kalmasın
         void ArkadasYenile() { if (arkadasSv != null) arkadasKaydir = arkadasSv.scrollOffset.y; Kur(); }
 
         // Update'ten: klavye kapanınca ad yazılır.

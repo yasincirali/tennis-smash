@@ -27,7 +27,7 @@ namespace TennisSmash.Game
         {
             arkadas = null; arkadasKendin = false;
             if (rakip != null) { Destroy(rakip.gameObject); rakip = PlayerView.Build(transform, 1, RAKIP_FORMA); }   // ilk kurulan rakibin aynısı; menüde bir kez
-            KariyerUygula(true); menu.siradaki = Siradaki(); menu.odulArkadas = ""; menu.Ac(Menu.Ekran.Arkadas); hud.Goster(false);
+            KariyerUygula(true); menu.siradaki = Siradaki(); menu.odulArkadas = ""; menu.ArkadasTemizle(); menu.Ac(Menu.Ekran.Arkadas); hud.Goster(false);
         }
 
         // Maç bitti: aradaki skor. Ödül panelinin kurdelesi kariyer cümlesi yerine bunu yazar.

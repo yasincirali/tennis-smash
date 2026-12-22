@@ -26,7 +26,7 @@ namespace TennisSmash.Game
             float yb = dar ? Y_DIP : Y_YARDIM;
             var an = Ikincil("Antrenman", D_KUCUK, null, () => Ac(Ekran.Antrenman), yb); Dolgu(an, 0, 4);
             an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(6); sat.Add(an);
-            var ar = ArkadasDugmesi(); Dolgu(ar, 0, 4); ar.style.flexGrow = 1; ar.style.flexBasis = 0; ar.style.flexShrink = 1; ar.style.marginRight = Pt(6); sat.Add(ar);
+            var ar = ArkadasDugmesi(yb); Dolgu(ar, 0, 4); ar.style.flexGrow = 1; ar.style.flexBasis = 0; ar.style.flexShrink = 1; ar.style.marginRight = Pt(6); sat.Add(ar);
             var gr = Ikincil("Görevler", D_KUCUK, null, () => Ac(Ekran.Gorev), yb); Dolgu(gr, 0, 4);
             gr.style.flexGrow = 1; gr.style.flexBasis = 0; gr.style.flexShrink = 1;
             int hazir = Kayit.G.HazirAdet + Kayit.A.HazirAdet;   // 2026-12-20: ilk adımın ödülü de sayılır
