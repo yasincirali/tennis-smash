@@ -53,7 +53,7 @@ namespace TennisSmash.Game
             Reklam.Hazirla();   // 2026-12-22: maç sonunda teklif edilebilecek video (SDK yokken boş)
             antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
         }
-        void Devam() { YeniMac(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); if (Kayit.I.mac >= 2) Reklam.Baslat(); }
+        void Devam() { if (arkadas != null) { ArkadasBitir(); return; } YeniMac(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); if (Kayit.I.mac >= 2) Reklam.Baslat(); }
         // Duraklat (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz"): maç saati durur (menü açıkken Update maçı
         // sürmez), kamera olduğu yerde kalır. Devam: kaldığı yerden. Yeniden başlat: aynı rakip ve kort, sıfırdan. Çık: ana
         // ekran, aynı maç sırada kalır; ikisinde de ödül yazılmaz. Uygulama arka plana gidince de duraklar (telefon çalarsa sayı kaybolmasın).
@@ -69,7 +69,7 @@ namespace TennisSmash.Game
         }
         void Surdur() { menu.Kapat(); }
         void Yeniden() { MacKur(); menu.Kapat(); hud.Goster(true); hud.Duyuru(antAyar != null ? AntDuyuru(antAyar) : match.stil.ipucu); }
-        void Cik() { bool ant = antAyar != null; antAyar = null; MacKur(); if (ant) { menu.Ac(Menu.Ekran.Antrenman); hud.Goster(false); return; } menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
+        void Cik() { if (arkadas != null) { MacKur(); ArkadasBitir(); return; } bool ant = antAyar != null; antAyar = null; MacKur(); if (ant) { menu.Ac(Menu.Ekran.Antrenman); hud.Goster(false); return; } menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
         void OnApplicationPause(bool durdu) { if (durdu) { if (kfaz == KlipFaz.Oynuyor) KlipIptal(); Duraklat(); Kayit.DiskeYaz(KayitBos); } }
         void OnApplicationQuit() { Kayit.DiskeYaz(false); }
         // iCloud'dan gelen kaydın uygulanabileceği an (2026-12-20): menü açık ve maçın üstüne açılan bir panel değil (duraklat, maç
@@ -174,13 +174,13 @@ namespace TennisSmash.Game
         {
             // Görev defteri: bitmeden bırakılan maçın (Çık, Yeniden başlat) becerileri de sayılır, "kaçırılınca giden" olmasın;
             // maç ve galibiyet sayılmaz (maç sonu ödülüyle aynı kural). Antrenman ve hiç sayı oynanmamış maç sayılmaz.
-            if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); Kayit.Kaydet(); }
+            if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); ArkadasKayit.TarzEkle(match); Kayit.Kaydet(); }
             gorevYazildi = false;
             odulVerildi = false; uzunYazilan = 0;
             // 2026-12-20 İlk galibiyet desteği (Core/IlkAdim.Destek): ilk galibiyete kadar, ilk 3 kariyer maçında, yalnız Yardımlı'da.
-            bool kariyerMaci = antAyar == null && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
+            bool kariyerMaci = antAyar == null && arkadas == null && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
             var mStil = IlkAdim.Destek(stil, Kayit.I.mac, Kayit.I.galibiyet, Zorluk.Kip, kariyerMaci);
-            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar, final = kariyerMaci && Kariyer.FinalMi(Kayit.K.tur) });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
+            match = new Match(System.Environment.TickCount, new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar, final = kariyerMaci && Kariyer.FinalMi(Kayit.K.tur), online = arkadas != null, degisimArasi = arkadas == null });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
             antSet = 0;
             if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok
@@ -350,10 +350,13 @@ namespace TennisSmash.Game
             {
                 odulVerildi = true; int gun = Kayit.Gun(); var od = Kayit.I.Hesapla(match, gun); Kayit.I.Uygula(ref od, gun);
                 // Kariyer: tur galibiyeti/kupa ek Top'u, elenme. Ödül paneli turnuva satırını gösterir (önceki turnuva/tur adıyla).
+                if (arkadas != null) { int asn = match.skor.TamamlananSet - 1; ArkadasMacBitti(od.kazandi, asn >= 0 ? match.skor.SetSkoru(0, asn) : -1, asn >= 0 ? match.skor.SetSkoru(1, asn) : -1); }   // 2026-12-22: kariyere yazılmaz (GameRoot.Arkadas.cs)
+                else {
                 menu.odulTurnuva = Kayit.K.Simdi.ad; menu.odulTur = Kariyer.TUR_AD[Kayit.K.tur];
                 Kayit.K.proMac = match.o.kip == Kip.Pro;   // Pro kupası: üç tur da Pro'da (Kariyer.proSeri)
                 int msn = match.skor.TamamlananSet - 1;
-                menu.kariyer = msn >= 0 ? Kayit.K.MacBitti(od.kazandi, match.skor.SetSkoru(0, msn), match.skor.SetSkoru(1, msn)) : Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop;
+                menu.kariyer = msn >= 0 ? Kayit.K.MacBitti(od.kazandi, match.skor.SetSkoru(0, msn), match.skor.SetSkoru(1, msn)) : Kayit.K.MacBitti(od.kazandi); Kayit.I.top += menu.kariyer.ekTop; }
+                ArkadasKayit.TarzEkle(match);   // 2026-12-22: oyun tarzım (Core/Tarz.cs)
                 // Görev defteri (2026-12-19, Core/Gorev.cs): maçın sayaçları; yeni hazır olan görev ödül panelinde tek satır.
                 menu.gorevYeni = Kayit.G.MacEkle(match, true, od.kazandi, menu.kariyer.kupaAldi); gorevYazildi = true; Kayit.Kaydet();
                 OyunMerkezi.Giris(); OyunMerkezi.Gonder();   // eşzamansız; maç bitti, ralli karesi değil

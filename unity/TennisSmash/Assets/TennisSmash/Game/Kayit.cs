@@ -18,7 +18,7 @@ namespace TennisSmash.Game
     {
         const string K_ILERLEME = "ts_ilerleme", K_DOLAP = "ts_dolap", K_KARIYER = "ts_kariyer", K_GOREV = "ts_gorev", K_ILK = "ts_ilkadim";
         // 2026-12-22: tur yolu (Core/TurYolu.cs), paket defteri (Core/Paket.cs), video sayaçları (Core/OdulluVideo.cs; telefona özel).
-        const string K_YOL = "ts_turyolu", K_PAKET = "ts_paket", K_VIDEO = "ts_video";
+        const string K_YOL = "ts_turyolu", K_PAKET = "ts_paket", K_VIDEO = "ts_video", K_ARKADAS = "ts_arkadas";
         // iCloud (2026-12-20): cihaz kimliği (cüzdan defterinde bu telefonun satırı), Top defteri, son yerel kayıt zamanı, bulut anahtarı.
         const string K_CIHAZ = "ts_cihaz", K_CUZDAN = "ts_cuzdan", K_ZAMAN = "ts_kayit_zaman", K_BULUT = "ts_bulut";
         // Katalog Core'da (2026-12-22, Core/Katalog.cs): parçalar, desenler, takımlar. Buradaki adlar eski çağıranlar içindir.
@@ -37,6 +37,7 @@ namespace TennisSmash.Game
         public static readonly TurYolu Y = new TurYolu();
         public static readonly PaketDefter D = new PaketDefter();
         public static readonly OdulluVideo V = new OdulluVideo();
+        public static readonly ArkadasDefter AD = new ArkadasDefter();   // arkadaş maçı (2026-12-22, Core/Arkadas.cs)
         static string cihaz;
         public static System.Action Degisti;   // iCloud'dan gelen kayıt uygulandı: menü ve giyili görünüm yenilensin (GameRoot bağlar)
         public static readonly bool[] sahip = new bool[P.Length];
@@ -47,10 +48,11 @@ namespace TennisSmash.Game
 
         public static void Yukle()
         {
-            Varsayilan();
+            Varsayilan(); AD.Yukle("");
             if (gecici) return;
             YukleMetin(PlayerPrefs.GetString(K_ILERLEME, ""), PlayerPrefs.GetString(K_DOLAP, ""), PlayerPrefs.GetString(K_KARIYER, ""), PlayerPrefs.GetString(K_GOREV, ""), PlayerPrefs.GetString(K_ILK, ""), PlayerPrefs.GetString(K_YOL, ""), PlayerPrefs.GetString(K_PAKET, ""));
             V.Yukle(PlayerPrefs.GetString(K_VIDEO, ""));
+            AD.Yukle(PlayerPrefs.GetString(K_ARKADAS, ""));
             C.Yukle(PlayerPrefs.GetString(K_CUZDAN, ""));
             // Cihaz kimliği hemen diske: bulutta bu kimlikle satır varken telefonda kimlik kaybolursa aynı Top iki kez sayılırdı.
             cihaz = PlayerPrefs.GetString(K_CIHAZ, "");
@@ -98,7 +100,7 @@ namespace TennisSmash.Game
         {
             if (cihaz != null) { C.Hesapla(cihaz, I.top); D.kasa.Hesapla(cihaz, I.paketTop); }
             PlayerPrefs.SetString(K_ILERLEME, I.Kaydet()); PlayerPrefs.SetString(K_DOLAP, DolapMetin()); PlayerPrefs.SetString(K_KARIYER, K.Kaydet()); PlayerPrefs.SetString(K_GOREV, G.Kaydet()); PlayerPrefs.SetString(K_ILK, A.Kaydet());
-            PlayerPrefs.SetString(K_CUZDAN, C.Kaydet()); PlayerPrefs.SetString(K_YOL, Y.Kaydet()); PlayerPrefs.SetString(K_PAKET, D.Kaydet()); PlayerPrefs.SetString(K_VIDEO, V.Kaydet());
+            PlayerPrefs.SetString(K_CUZDAN, C.Kaydet()); PlayerPrefs.SetString(K_YOL, Y.Kaydet()); PlayerPrefs.SetString(K_PAKET, D.Kaydet()); PlayerPrefs.SetString(K_VIDEO, V.Kaydet()); PlayerPrefs.SetString(K_ARKADAS, AD.Kaydet());
         }
 
         public static void Kaydet()
@@ -128,14 +130,14 @@ namespace TennisSmash.Game
             if (gecici || cihaz == null || !BulutKopru.Hazir) return false;
             C.Hesapla(cihaz, I.top); D.kasa.Hesapla(cihaz, I.paketTop);
             long z; long.TryParse(PlayerPrefs.GetString(K_ZAMAN, "0"), out z);
-            var yerel = new BulutPaket { zaman = z, ilerleme = I.Kaydet(), dolap = DolapMetin(), kariyer = K.Kaydet(), gorev = G.Kaydet(), cuzdan = C.Kaydet(), antrenman = AntKayit.Metin(), ilk = A.Kaydet(), yol = Y.Kaydet(), paket = D.Kaydet() };
+            var yerel = new BulutPaket { zaman = z, ilerleme = I.Kaydet(), dolap = DolapMetin(), kariyer = K.Kaydet(), gorev = G.Kaydet(), cuzdan = C.Kaydet(), antrenman = AntKayit.Metin(), ilk = A.Kaydet(), yol = Y.Kaydet(), paket = D.Kaydet(), arkadas = AD.Kaydet() };
             var uzak = BulutPaket.Oku(BulutKopru.Oku(K_BULUT));
             var son = Bulut.Birlestir(yerel, uzak);
             bool degisti = uygula && !son.Ayni(yerel);
             if (degisti)
             {
                 Varsayilan(); YukleMetin(son.ilerleme, son.dolap, son.kariyer, son.gorev, son.ilk, son.yol, son.paket);
-                C.Yukle(son.cuzdan); I.top = C.Bakiye; I.paketTop = Mathf.Min(D.kasa.Bakiye, I.top); AntKayit.Birlestir(son.antrenman);
+                C.Yukle(son.cuzdan); I.top = C.Bakiye; I.paketTop = Mathf.Min(D.kasa.Bakiye, I.top); AntKayit.Birlestir(son.antrenman); AD.Yukle(son.arkadas);
                 PlayerPrefs.SetString(K_ZAMAN, son.zaman.ToString());
             }
             // Önce telefon: buluttaki defter satırları telefonda da olsun (yarım kalan yazımda Top iki kez sayılmasın).
