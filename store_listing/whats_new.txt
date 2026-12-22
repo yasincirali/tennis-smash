@@ -1,3 +1,12 @@
+Bu sürümde servis öncesi daha gerçekçi.
+
+Neye bakılır:
+- Servis sırası sendeyken oyuncun topu sol elinde tutuyor ve sen dokunana kadar arada bir yere sektiriyor. Dokununca sektirme hemen kesilip atış başlamalı; gecikme hissi olursa yaz.
+- Atışta oyuncu önce ağırlığını geri veriyor, sol koluyla topu atıyor ve top tepedeyken kupa pozunda oluyor. Eskiden kupa pozunda donup bekliyordu.
+- Rakip her servisten önce topu bir kez sektiriyor. Bu maça yaklaşık 5 saniye ekliyor; maç yavaş gelirse yaz.
+- İlk servis hatasından sonra servis atan oyuncu ikinci topu cebinden çıkarıyor.
+- Kol ya da top gövdenin içinden geçiyor gibi görünürse, top elde yanlış yerde duruyorsa yaz. Geniş ve Yayın açılarının ikisinde de bak.
+
 Bu sürümde maç bitince kamera televizyondaki gibi sevince yaklaşıyor.
 
 Neye bakılır:

@@ -76,6 +76,14 @@ Karar: tek servis gövde hattı, üç klip. Üç klibin ilk 9 pozu (kurulum, ağ
 | serve_slice | Slice servis (kupaya kadar flat ile aynı) | tek atış | 20 | 1,9 sn | 13 | 5 | 8 | S | P1 |
 | serve_kick | Kick/topspin servis, ikinci servis varsayılanı | tek atış | 22 | 2,0 sn | 14 | 5 | 9 | S | P1 |
 
+Servis rutini (2026-12-19, yasin "Önerilen paket"): `ball_bounce` ve cepten top klibi çizilmedi; ikisi de `SporcuView.Rutin`'de
+prosedüreldir (sevinçlerle aynı yöntem: klip örneklendikten sonra sol kol iki kemikli IK, göğüs hafif öne). Bekleyişte top sol
+avuçta (serve_setup), sektirmede el ~18 cm iter, top sol ayağın önünde seker ve ele döner (SEKTIR_SURE 0,55 sn; rakip servisten
+önce bir kez, ben parmağımı beklerken döngüde; online'da yok). Atış başlayınca serve_flat / serve_kick ağırlık sallanması (poz 3)
+→ kupa (poz 9) atış saatiyle akar, kupaya top tepedeyken varılır. İlk servis hatasının arasında (HATA_SURE) sol el sol şort
+cebinden ikinci topu alır. İçten geçme: ekran turu avuç, ön kol ve topu yaklaşık gövde kapsüllerine ölçer (rapor.txt
+`servis_rutini icten`).
+
 ### 1.5 Sayı arası
 
 | id | Amaç | Tür | n | Süre | El | Ö |

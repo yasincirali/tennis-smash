@@ -363,6 +363,39 @@ public static class BotMac
             int oy = 0, oyB = 0, oyK = 0; for (int s = 1; s <= 4; s++) { var r = Oyna(700 + s, orta, Surface.Sert, Kip.Yardimli, .03f, ZAMAN_SIGMA, false, true); oy += r.onlineYavas; if (r.bitti) oyB++; oyK += r.kritikAl; }
             Kontrol("Online: oyunu durduran ya da yavaşlatan bir şey yok (4 maç)", oy == 0 && oyB == 4 && oyK > 0, "yavaş kare " + oy + ", biten " + oyB + "/4, alınan önemli sayı " + oyK);
         }
+        {   // Servis rutini (2026-12-19, yasin "Önerilen paket"; Core/Match.cs SEKTIR_SURE): rakip her servisten önce bir kez sektirir,
+            // kesmeden servise RAKIP_SERVIS_BEKLE + SEKTIR_SURE (+ en çok RAKIP_SERVIS_OYNA) maç sn; online'da sektirme yok (eski
+            // 0,7–0,9 sn). RakipSektir 0'dan başlar ve geri gitmez. Cepten top (CepT) yalnız ilk servis hatasının arasında görünür.
+            int[] rN = new int[2], rDis = new int[2]; double[] rMin = { 9, 9 }, rMax = { 0, 0 }; int cepN = 0, cepYanlis = 0, cepHata = 0, skBas = 0, skGeri = 0, skN = 0;
+            for (int on = 0; on < 2; on++) for (int sd = 0; sd < 4; sd++)
+            {
+                var M = new Match(9100 + sd + 10 * on, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 }, online = on == 1 });
+                int kes = -1; double kesT = 0; bool skGordu = false; float skSon = -1f; bool araHata = false;
+                for (int k = 0; k < 60 * 60 * 25 && M.faz != Faz.Bitti; k++)
+                {
+                    if (M.Kesme != kes) { kes = M.Kesme; kesT = M.t; skGordu = false; skSon = -1f; }
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 }); }
+                    if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow()) { float bk = M.BenKalan; if (float.IsNaN(bk) || bk <= .03f) M.SwipeShot(new SwipeInput { dx = 0, dy = -146, speed = 1.4f, dist = 200, ms = 150 }); }
+                    float rs = M.RakipSektir;
+                    if (!float.IsNaN(rs)) { if (!skGordu) { skGordu = true; skN++; if (rs > .05f) skBas++; } if (rs + 1e-4f < skSon) skGeri++; skSon = rs; }
+                    bool rakipBekliyor = M.faz == Faz.Servis && M.Servisci == 1; int hata0 = M.servisHata;
+                    M.Update(1f / 60f);
+                    if (rakipBekliyor && M.faz != Faz.Servis && M.sonVurus == Vurus.Servis && M.sonVuran == 1)
+                    {
+                        double g = M.t - kesT, alt = Match.RAKIP_SERVIS_BEKLE + (on == 0 ? Match.SEKTIR_SURE : 0f), tavan = alt + Match.RAKIP_SERVIS_OYNA;
+                        rN[on]++; rMin[on] = Math.Min(rMin[on], g); rMax[on] = Math.Max(rMax[on], g); if (g < alt - .03 || g > tavan + .04) rDis[on]++;
+                    }
+                    bool cep = !float.IsNaN(M.CepT);
+                    if (cep && !(M.faz == Faz.Ara && M.servisHata == 1)) cepYanlis++;
+                    bool yeniHata = M.faz == Faz.Ara && M.servisHata == 1 && hata0 == 0;
+                    if (yeniHata && !araHata) { cepHata++; if (cep) cepN++; }
+                    araHata = M.faz == Faz.Ara && M.servisHata == 1;
+                }
+            }
+            Kontrol("Servis rutini: rakip servisten önce bir kez sektirir (+SEKTIR_SURE), online'da sektirme yok", rN[0] > 20 && rN[1] > 20 && rDis[0] == 0 && rDis[1] == 0 && skN > 20 && skBas == 0 && skGeri == 0,
+                "maç " + rN[0] + " servis " + rMin[0].ToString("0.00") + "–" + rMax[0].ToString("0.00") + " sn, online " + rN[1] + " servis " + rMin[1].ToString("0.00") + "–" + rMax[1].ToString("0.00") + " sn, sınır dışı " + rDis[0] + "/" + rDis[1] + ", sektirme " + skN + " (geç başlayan " + skBas + ", geri giden " + skGeri + ")");
+            Kontrol("Servis rutini: cepten top yalnız ilk servis hatasının arasında", cepHata > 5 && cepN == cepHata && cepYanlis == 0, "ilk servis hatası " + cepHata + ", cepten top " + cepN + ", yanlış kare " + cepYanlis);
+        }
         {   // Kariyer biçimi (2026-12-17; oyundaki her maç Kariyer.Bicim: önce tie-break maçı #46, şimdi mini set #51): set sayısı maç sayısıdır;
             // her biten maç alınan maç sayısıyla biter, o sayının ardından ağır çekim tabana iner. Online'da yine yavaşlama ve donma yok.
             int kB = 0, kA = 0, kT = 0, kTam = 0;
@@ -543,11 +576,11 @@ public static class BotMac
 
         // 2b) Kişilikli rakipler (2026-12-10): üçü de yenilebilir ve yenebilir; tarzları ölçülebilir biçimde ayrışır.
         {
-            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18;
+            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18, KES_N = 54;
             int tkMac = 0, tkKural = 0, tkOrta = 0; long[] tkSayi = new long[3], tkKaz = new long[3], tkV = new long[3], tkK = new long[3], tkF = new long[3]; int[] tkPlan = new int[3];
             for (int i = 0; i < 3; i++)
             {
-                long rt = 0, sn = 0, kes = 0, rv = 0, rAce = 0;
+                long rt = 0, sn = 0, kes = 0, rv = 0, rAce = 0, kRv = 0;
                 for (int s = 1; s <= RN; s++)
                 {
                     var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); if (r.kazanan == 0) kazan[i]++;
@@ -555,7 +588,10 @@ public static class BotMac
                     for (int k = 0; k < 3; k++) { tkSayi[k] += r.M.taktikSayi[k]; tkKaz[k] += r.M.taktikKazandi[k]; tkV[k] += r.M.taktikVurus[k]; tkK[k] += r.M.taktikKisa[k]; tkF[k] += r.M.taktikFile[k]; }
                     rt += r.M.ralliToplam; sn += r.M.sayiAdet; kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; rv += r.rakipVurus; rAce += r.rakipTur[(int)Vurus.Sert];
                 }
-                ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
+                // 2026-12-22 (yasin "Çok maçla ölç", Pro satırıyla aynı karar): kesme payı ötekilerde sınıra yakın (main'de Duvar %19,5);
+                // 18 maçta zamanlamayı değiştiren her iş (servis rutini #58: %20,2) satırı çeviriyordu. Pay KES_N maçla ölçülür.
+                for (int s = RN + 1; s <= KES_N; s++) { var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; kRv += r.rakipVurus; }
+                ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv + kRv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
             }
             string ko = "Duvar " + kazan[0] + ", Topçu " + kazan[1] + ", Kesici " + kazan[2] + " / " + RN;
             Kontrol("Üç rakip de yenilir ve yener (her birine 4–15/" + RN + ")", kazan[0] >= 4 && kazan[0] <= 15 && kazan[1] >= 4 && kazan[1] <= 15 && kazan[2] >= 4 && kazan[2] <= 15, ko);
@@ -586,12 +622,17 @@ public static class BotMac
                 Kontrol("Yarı yardımlı Yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + RN + ", toplam ≥ 6)", yTop <= aTop - 6 && yTop >= 6 && yari[0] >= 1 && yari[1] >= 1 && yari[2] >= 1, "Yarı " + yTop + " (" + yari[0] + "/" + yari[1] + "/" + yari[2] + "), Yardımlı " + aTop + " / " + (3 * RN));
                 // Pro (2026-12-19, yasin: "Koşu otomatik, geç başlar"): Yarı'dan zor ama bot hâlâ ara sıra kazanır. Eski Pro sayıları
                 // (sapma 1, mükemmel .04, servis .05) otomatik koşuyla bile 0/54 veriyordu; .8 / .05 / .06 ile 6/54 (3/1/2).
-                int[] proW = new int[3];
-                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
-                int proTop = proW[0] + proW[1] + proW[2];
-                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1, toplam ≥ 3)", proTop <= yTop - 3 && proTop >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1, "Pro " + proTop + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + " / " + (3 * RN));
+                // 2026-12-19 (yasin: "Çok maçla ölç"): 18 maçlık örneklem şansa bağlı dönüyordu. Botun Pro'daki galibiyet oranı rakip
+                // başına ~%5–14; %5,6'lık rakipte 18 maçta hiç kazanmama olasılığı ~%35, yani zamanlamayı değiştiren her iş (servis
+                // rutini #58: rakip servisten önce 0,55 sn daha bekler, Kesici 0/18) satırı zorluk değişmeden kırmızıya çevirebiliyordu.
+                // Şimdi rakip başına PRO_N maç ve oran: her rakibe en az bir galibiyet, toplam ≥ %3, Pro oranı Yarı'nın en az 5 puan altında.
+                const int PRO_N = 54; int[] proW = new int[3];
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= PRO_N; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Pro, .03f).kazanan == 0) proW[i]++;
+                int proTop = proW[0] + proW[1] + proW[2]; double proO = 100.0 * proTop / (3 * PRO_N), yO = 100.0 * yTop / (3 * RN);
+                Kontrol("Pro Yarı yardımlı'dan zor ama kazanılır (her rakibe ≥ 1/" + PRO_N + ", toplam ≥ %3, Yarı'dan ≥ 5 puan aşağı)", proO <= yO - 5 && proO >= 3 && proW[0] >= 1 && proW[1] >= 1 && proW[2] >= 1,
+                    "Pro " + proTop + "/" + (3 * PRO_N) + " %" + proO.ToString("0.0") + " (" + proW[0] + "/" + proW[1] + "/" + proW[2] + "), Yarı " + yTop + "/" + (3 * RN) + " %" + yO.ToString("0.0"));
             }
-            Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0") + " / %" + kesmeO[1].ToString("0") + " / %" + kesmeO[2].ToString("0"));
+            Kontrol("Kesici'nin vuruşlarının ≥ %30'u slice ya da drop, ötekilerde ≤ %20 (rakip başına " + KES_N + " maç)", kesmeO[2] >= 30 && kesmeO[0] <= 20 && kesmeO[1] <= 20, "%" + kesmeO[0].ToString("0.0") + " / %" + kesmeO[1].ToString("0.0") + " / %" + kesmeO[2].ToString("0.0"));
         }
 
         // 3) Kipler: Yarı ve Pro'da da maç biter, sağlık kontrolleri tutar
