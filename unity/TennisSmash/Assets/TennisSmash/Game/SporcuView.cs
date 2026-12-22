@@ -47,6 +47,7 @@ namespace TennisSmash.Game
         static Meta meta;
 
         int taraf; float yaw0; Animation anim; Transform model;
+        public Transform Model { get { return model; } }   // ekran turu ölçümleri (IctenOlc)
         readonly Dictionary<string, AnimationState> durum = new Dictionary<string, AnimationState>(); readonly Dictionary<string, Klip> klip = new Dictionary<string, Klip>();
         // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
         // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).

@@ -1,3 +1,14 @@
+Bu sürümde maç bitince kamera televizyondaki gibi sevince yaklaşıyor.
+
+Neye bakılır:
+- Kazanınca: son top geniş açıda kısa süre kalır, sonra kamera oyuncunun önüne geçer ve sevinç boyunca yavaşça yaklaşır. Ardından kollar havadayken yere yakın ikinci bir açı gelir, seyirci yeniden coşar.
+- Kariyer finalini kazanınca sevinç biraz daha uzun: seyirciye selam ve yükselen kamera eklenir.
+- Kaybedince önce rakibin sevinci, sonra başı önde senin oyuncun görünür.
+- Bu sırada skor tablosu, duraklat düğmesi ve Güç çubuğu ekrandan çekilir. Sevinç biraz sürdükten sonra ekrana dokunursan maç sonu ekranına geçer.
+- Aynı çekim, maçı bitiren sayıyı "En iyi sayını paylaş" ile paylaşınca videoda da olur.
+- Ayarlar'da Hareketi azalt açıksa kamera açı değiştirir ama yaklaşma ve kayma olmaz.
+- Yakından bakınca raket ya da kol vücudun içinden geçiyor mu, yüz karanlıkta kalıyor mu, süre uzun mu geldi, yaz.
+
 Bu sürümde kariyer finalleri kısaldı ve Dükkan'daki "Günün fırsatları" bölümü "Günün vitrini" oldu.
 
 Neye bakılır:

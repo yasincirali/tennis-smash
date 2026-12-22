@@ -40,8 +40,9 @@ namespace TennisSmash.Game
         }
 
         // Maçın şu anki planı: kamera, HUD, ses ve top aynı karede aynı planı okur (kesme her yerde aynı anda).
+        public static bool Kapali;   // yalnız ekran turu: "önce" kareleri
         public static SonPlan Plan(Match M)
-        { float t = M.MacSonuT; return t < 0f ? SonPlan.Genel : Plan(t, M.skor.MacKazanan == 0, M.o.final); }
+        { float t = M.MacSonuT; return t < 0f || Kapali ? SonPlan.Genel : Plan(t, M.skor.MacKazanan == 0, M.o.final); }
 
         // Sevinç sırası (SporcuView numaraları): önce oyuncunun kendi hareketi, sonra Zafer, finalde raket selamı. Kendi hareketi
         // bunlardan biriyse aynısı üst üste gelmesin diye yerine başka hareket geçer.

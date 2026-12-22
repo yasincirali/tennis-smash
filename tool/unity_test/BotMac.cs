@@ -80,7 +80,7 @@ public static class BotMac
             {
                 if (!M.skor.MacBitti && M.MacSonuT >= 0f) y++;
                 if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.atisT >= Match.ATIS_IDEAL) M.SwipeServe(new SwipeInput { dx = 30, dy = -160, speed = 1.4f, dist = 186, ms = 120 }); }
-                if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && M.BenKalan <= .03f && r.NextDouble() < .8) M.SwipeShot(new SwipeInput { dx = (float)(r.NextDouble() * 200 - 100), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+                if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && M.BenKalan <= .03f && r.NextDouble() < (s % 3 == 0 ? .8 : .3)) M.SwipeShot(new SwipeInput { dx = (float)(r.NextDouble() * 200 - 100), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
                 if (M.skor.MacBitti && M.faz == Faz.Ara)
                 {
                     float t = M.MacSonuT; if (t < son) y++; son = t; tepe = t;
@@ -95,7 +95,7 @@ public static class BotMac
             if (M.MacSonuSure != h) y++;
             if (gec ? dokun < 0f || Math.Abs(M.MacSonuT - dokun) > .03f || tepe > dokun + .05f : Math.Abs(tepe - h) > .05f || Math.Abs(M.MacSonuT - h) > 1e-4f) { y++; ol += " s" + s + " tepe " + tepe.ToString("0.00") + " son " + M.MacSonuT.ToString("0.00"); }
         }
-        Kontrol("Maç sonu: süre türe göre, yalnız geç dokunuş geçirir", galip >= 4 && malup >= 1 && y == 0, galip + " galibiyet, " + malup + " kayıp, tutarsız " + y + ol);
+        Kontrol("Maç sonu: süre türe göre, yalnız geç dokunuş geçirir", galip >= 4 && malup >= 4 && y == 0, galip + " galibiyet, " + malup + " kayıp, tutarsız " + y + ol);
     }
 
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }

@@ -243,7 +243,7 @@ namespace TennisSmash.Game
             if (yaz) ses.WriteLine(sahne + "," + sahneKare + "," + ad + "," + vol.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + "," + pitch.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
         }
         static string Temiz(string s) { var b = new StringBuilder(); foreach (char ch in s ?? "klip") b.Append(char.IsLetterOrDigit(ch) ? ch : '_'); return b.Length > 0 ? b.ToString() : "klip"; }
-        static void WavYaz(AudioClip c, string yol)
+        internal static void WavYaz(AudioClip c, string yol)
         {
             int n = c.samples * c.channels; var d = new float[n]; if (!c.GetData(d, 0)) return;
             using (var w = new BinaryWriter(File.Create(yol)))

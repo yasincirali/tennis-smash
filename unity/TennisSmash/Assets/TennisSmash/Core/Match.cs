@@ -831,6 +831,11 @@ namespace TennisSmash.Core
             Dur(me); Dur(op);   // sayı bitti: oyuncu olduğu yerde yavaşlayıp durur (koşu hedefi ralliden kalmasın)
         }
 
+        // Yalnız ekran turu (Game/MacSonuTuru.cs): skoru kim'in maç sayısına getirir, süren sayıyı kim'e yazar.
+        public void TurMacSayisi(int kim)
+        { for (int i = 0; i < 400 && !skor.MacBitti && (skor.MacNoktaMaske & (1 << kim)) == 0; i++) skor.SayiVer(kim); if (!skor.MacBitti) ServisKur(); }
+        public void TurSayi(int kim) { Sayi(kim, "Yetişemedi", Ev.Yetisemedi); }
+
         // Toparlanma süresi (toparT) sürer: vuruşla aynı karede biten sayıda bitiriş adımı yine yerinde kalır; toparlanma hedefi de
         // durduğu yer olur (sayı arasında ortaya yürümez).
         static void Dur(Athlete a) { if (a.toparT <= 0f) { a.hx = a.x + a.vx * .12f; a.hy = a.y + a.vy * .12f; } a.thx = a.hx; a.thy = a.hy; a.manualT = 0; }
