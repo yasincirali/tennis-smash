@@ -109,7 +109,7 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Ayarlar); yield return Bekle(.6f); yield return Cek("45_ayarlar");
             // Dükkan ve Gelişim yolu (2026-12-12): hediye hazır, fırsat önizlemesi, hediye alındı, dar ekran, seviye yolu.
             root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.6f); yield return Cek("47_dukkan");
-            { var fr = new int[Kayit.FIRSAT_N]; if (Kayit.Firsatlar(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
+            { var fr = new int[Kayit.VITRIN_N]; if (Kayit.Vitrin(Kayit.Gun(), fr) > 0) { root.Men.TurDukkan(-1); yield return Bekle(.3f); float ms = root.Men.TurKartSec(fr[0]); rap.AppendLine("menu_kart_sec dukkan ms=" + ms.ToString("0.00")); yield return Bekle(.4f); yield return Cek("47b_dukkan_firsat"); } }
             Kayit.HediyeAl(); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.5f); yield return Cek("47c_hediye_alindi");
             Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.4f); yield return Cek("47d_dukkan_320");
             // Zorluk (2026-12-19): en dar ekranda üç seçenek ve en uzun açıklama (Pro). Seçim sonra Yardımlı'ya döner (turun maçları değişmesin).
@@ -121,7 +121,46 @@ namespace TennisSmash.Game
             Screen.SetResolution(375, 667, false); yield return Bekle(1f);
             { var od = Kayit.I.Hesapla(false, 21, 0, 4, 5, 20261211); Kayit.I.Uygula(ref od, 20261211); root.Men.OdulGoster(od, "3 – 6"); yield return Bekle(.5f); yield return Cek("44b_mac_sonu_kayip_se"); }
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
-            Kayit.K.Yukle("1;1;1;3;1;2,1,0,0;p=1,0,0,0;r=0");   /* Pro kupası (2026-12-19): Kulüp'te 1 */ root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer"); Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320"); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320"); Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            // 2026-12-19 (adlı rakip kadrosu): kariyer karesi karşılaşma geçmişiyle. Sıradaki rakip Şehir yarı finali (Sola) ve baş rakip
+            // (0–2); Rakipler listesi kaydırılmış kare; ana ekranın rakip sütunu (ad + geçmiş satırı) 390, SE ve 320 pt'de.
+            const string KADRO_TUR = "1;1;1;3;1;2,1,0,0;p=1,0,0,0;r=0;d=0,0,0,0;g=2:0:2:0,1:1:2:1,1:0:2:1,1:0:2:0,0:2:1:2,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1,0:0:-1:-1";
+            Kayit.K.Yukle(KADRO_TUR); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49_kariyer");
+            root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49d_rakipler");
+            root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49h_bas_rakip_satir");
+            root.KariyerSec(1); yield return Bekle(.8f); yield return Cek("40g_ana_bas_rakip");
+            rap.AppendLine("kadro sıradaki " + Kayit.K.SimdiRakip.TamAd + " baş " + Kayit.K.BasRakip + " (4 olmalı: Sola)");
+            Screen.SetResolution(320, 568, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); yield return Cek("49b_kariyer_320");
+            root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49e_rakipler_320");
+            root.Men.TurRakiplereKaydir(3); yield return Bekle(.5f); yield return Cek("49g_bas_rakip_satir_320");   // baş rakip (Sola) ve karşılaşılmamış rakipler
+            root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40d_ana_320");
+            Hud.PtZorla = 1f; Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40h_ana_se_bas_rakip");
+            root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.4f); root.Men.TurRakiplereKaydir(); yield return Bekle(.5f); yield return Cek("49f_rakipler_se");
+            Hud.PtZorla = 0f; Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            // 2026-12-20 (yol haritası madde 6): yedi turnuvalı Dünya turu ve Sıralama. Kayıt sürüm 2: ilk dört turnuva kazanılmış (Çim Pro),
+            // Gece kupası yarı finalde. Kupa rafı iki sıra; Sıralama bölümü kaydırılmış kare; 390, SE ve 320 pt. Maç sonu sıralama satırı
+            // (Gece kupası şampiyonluğu, 10. sıradan 7.'ye) 390 ve SE'de. Her karede menü taşma/kesişme ölçümü rapora.
+            {
+                const string DERIN_TUR = "2;4;1;4;4;1,1,1,1,0,0,0;p=0,0,0,1,0,0,0;r=0;e=3,3,3,3,1,0,0";
+                int[] dW = { 390, 375, 320 }, dH = { 845, 667, 568 }; string[] dAd = { "", "_se", "_320" };
+                for (int b = 0; b < 3; b++)
+                {
+                    Kayit.K.Yukle(DERIN_TUR); Screen.SetResolution(dW[b], dH[b], false); yield return Bekle(1f);
+                    root.Men.Ac(Menu.Ekran.Kariyer); yield return Bekle(.6f); yield return Cek("49i_kariyer_yedi" + dAd[b]); rap.AppendLine("menu_cakisma 49i_kariyer_yedi" + dAd[b] + " " + root.Men.TurCakisma());
+                    root.Men.TurSiralamayaKaydir(); yield return Bekle(.5f); yield return Cek("49j_siralama" + dAd[b]); rap.AppendLine("menu_cakisma 49j_siralama" + dAd[b] + " " + root.Men.TurCakisma());
+                    if (b < 2)
+                    {
+                        root.Men.odulTurnuva = "Gece kupası"; root.Men.odulTur = "Final";
+                        root.Men.kariyer = new Kariyer.Sonuc { kupaAldi = true, sonrakiAcildi = true, ekTop = Kariyer.TurTop(4) + Kariyer.T[4].kupaTop, puanArti = 400, siraOnce = 10, siraSonra = 7 };
+                        var od = Kayit.I.Hesapla(true, 28, 1, 9, 7, 20261220); Kayit.I.Uygula(ref od, 20261220); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.5f);
+                        yield return Cek("44e_mac_sonu_siralama" + dAd[b]); rap.AppendLine("menu_cakisma 44e_mac_sonu_siralama" + dAd[b] + " " + root.Men.TurCakisma());
+                        root.Men.kariyer = new Kariyer.Sonuc(); root.Men.odulTurnuva = ""; root.Men.odulTur = "";
+                    }
+                }
+                rap.AppendLine("siralama puan " + Kayit.K.Puan + " sira " + Kayit.K.SiraNo + "/" + Kariyer.SiraKisi + " (DERIN_TUR: 1000+100 → 10. olmalı)");
+                Screen.SetResolution(390, 845, false); yield return Bekle(1f);
+            }
+            // Turun geri kalanı eskisi gibi kulüp turnuvasının ilk rakibiyle (Ilgaz, Duvar tipi) sürer. Pro kupası satırı (#54) 49_kariyer karesinde.
+            Kayit.K.Yukle("1;0;0;0;0;0,0,0,0"); root.KariyerSec(0); yield return Bekle(.6f);
             Kayit.K.acik = 0; Kayit.K.kupa = 0; Kayit.K.turnuva = 0; Kayit.K.tur = 0;
             // 2026-12-17: antrenman ekranı (390 ve 320 pt) ve drill sahnesi (makine + hedef halkası).
             Screen.SetResolution(390, 845, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Antrenman); yield return Bekle(.5f); yield return Cek("52_antrenman");
@@ -144,6 +183,33 @@ namespace TennisSmash.Game
                     yield return Bekle(.5f); yield return Cek("54d_mac_sonu_gorev" + gs[gi]); rap.AppendLine("gorev_cakisma 54d_mac_sonu_gorev" + gs[gi] + " " + root.Men.TurCakisma());
                 }
                 Hud.PtZorla = 0f; root.Men.gorevYeni = 0;
+            }
+            // 2026-12-20 İlk adımlar (Core/IlkAdim.cs; yasin kuralı: üst üste binen gösterge yok, farklı ekran boylarında ölç): Görev
+            // defterinin başındaki kart iki hâlde (ödül hazır: Topla düğmeli; hazır değil: ipucu satırlı), maç sonunda iki satır
+            // (görev tamam + sıradaki adım), yol bitince bir kez görünen kart ve Oyuncum'da kilitli Altın raket. 390, SE, 320, Pro Max.
+            {
+                int[] gw = { 390, 375, 320, 440 }, gh = { 845, 667, 568, 956 }; string[] gs = { "", "_se", "_320", "_promax" };
+                int aAl = Kayit.A.alinan, aGor = Kayit.A.gordu;
+                Hud.PtZorla = 1f;
+                for (int gi = 0; gi < gw.Length; gi++)
+                {
+                    Screen.SetResolution(gw[gi], gh[gi], false); yield return Bekle(1f);
+                    Kayit.A.alinan = 2; Kayit.A.gordu = 7;   // üçüncü adım (yetenek) hazır
+                    root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.6f); yield return Cek("55_ilk_adim_hazir" + gs[gi]); rap.AppendLine("ilk_cakisma 55_ilk_adim_hazir" + gs[gi] + " " + root.Men.TurCakisma());
+                    Kayit.A.alinan = 6; Kayit.A.gordu = 63;   // yedinci adım (Kulüp kupası) sırada, hazır değil (tur durumunda kupa yok)
+                    root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.6f); yield return Cek("55b_ilk_adim_sirada" + gs[gi]); rap.AppendLine("ilk_cakisma 55b_ilk_adim_sirada" + gs[gi] + " " + root.Men.TurCakisma() + " hazir=" + Kayit.A.Hazir);
+                    root.Men.gorevYeni = 1; { var od = Kayit.I.Hesapla(false, 18, 1, 6, 9, 20261220); Kayit.I.Uygula(ref od, 20261220); root.Men.OdulGoster(od, "1 – 2"); }
+                    yield return Bekle(.5f); yield return Cek("55c_mac_sonu_ilk_adim" + gs[gi]); rap.AppendLine("ilk_cakisma 55c_mac_sonu_ilk_adim" + gs[gi] + " " + root.Men.TurCakisma());
+                    root.Men.gorevYeni = 0;
+                    if (gi == 0 || gi == 2)
+                    {
+                        Kayit.A.alinan = 7; Kayit.A.gordu = 255; root.Men.Ac(Menu.Ekran.Gorev); yield return Bekle(.4f); root.Men.TurIlkTopla(); yield return Bekle(.6f);
+                        yield return Cek("55d_ilk_adim_bitti" + gs[gi]); rap.AppendLine("ilk_cakisma 55d_ilk_adim_bitti" + gs[gi] + " " + root.Men.TurCakisma() + " altin_raket=" + Kayit.sahip[Kayit.ALTIN_RAKET]);
+                        Kayit.sahip[Kayit.ALTIN_RAKET] = false; Kayit.A.alinan = 0; Kayit.A.gordu = 0;
+                        root.Men.TurAc(false, 2, Kayit.ALTIN_RAKET); yield return Bekle(.6f); yield return Cek("55e_altin_raket_kilitli" + gs[gi]); rap.AppendLine("ilk_cakisma 55e_altin_raket_kilitli" + gs[gi] + " " + root.Men.TurCakisma());
+                    }
+                }
+                Hud.PtZorla = 0f; Kayit.A.alinan = aAl; Kayit.A.gordu = aGor; Kayit.sahip[Kayit.ALTIN_RAKET] = false;
             }
             OyunMerkezi.TurZorla = false;
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
@@ -277,6 +343,32 @@ namespace TennisSmash.Game
                     Kamera.AciAyarla(a0); yield return Bekle(.6f);
                 }
             }
+            // Yeni turnuva kortları (2026-12-20, yol haritası madde 17 "Yeni kort görselleri ve gece ışığı"; kural: görseli iki kamerada,
+            // farklı ekran boylarında ölç). İstanbul, Gece ve Salon: Geniş ve Yayın × 390x845, SE 375x667, Pro Max 430x932, ralli ortası
+            // (rakip vurdu, top bana geliyor). Her karede top/oyuncu ekran dışı kare sayısı ve HUD çakışması rapora. Maç biterse aynı
+            // turnuvada yeni maç. Sonra eski akışa dönmek için toprak kortta yeni maç (aşağıdaki taraf değişimi bölümü öyle başlıyordu).
+            {
+                int a0t = Kamera.Aci; string[] ek = { "genis", "yayin" }; int[] W = { 390, 375, 430 }, H = { 845, 667, 932 }; string[] bAd = { "", "_se", "_promax" };
+                var hudT = FindFirstObjectByType<Hud>();
+                for (int t = 0; t < Kariyer.T.Length; t++)
+                {
+                    if (Kariyer.T[t].sahne == Sahne.Zemin) continue;
+                    string tAd = Kariyer.T[t].sahne.ToString().ToLowerInvariant(); int tt = t;
+                    root.TurnuvaSahne(t); yield return Bekle(.6f);
+                    for (int i = 0; i < Kadraj.ACILAR.Length && i < ek.Length; i++)
+                        for (int b = 0; b < 3; b++)
+                        {
+                            Kamera.AciAyarla(i); Screen.SetResolution(W[b], H[b], false); yield return Bekle(1.2f);
+                            if (root.Mac.faz == Faz.Bitti) { root.TurnuvaSahne(tt); yield return Bekle(.6f); }
+                            int r0 = ralliKare, dk0 = disKare;
+                            yield return Kadar(() => root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f, 60);
+                            string ad = "18_turnuva_" + tAd + "_" + ek[i] + bAd[b];
+                            yield return KamCek(ad);
+                            rap.AppendLine("turnuva_kare " + ad + " ralli_kare " + (ralliKare - r0) + " disarida " + (disKare - dk0) + (hudT != null ? " hud " + hudT.CakismaRaporu() : ""));
+                        }
+                }
+                Screen.SetResolution(390, 845, false); Kamera.AciAyarla(a0t); root.ZeminSec(0); yield return Bekle(.8f);
+            }
             // Taraf değişimi kartı (2026-12-17, yasin: "tek oyunlardan sonra taraf değiştirmede kısa bir ara: skor özeti ve koç
             // ipucu"; "farklı kameralarda ekran ölçümüyle doğrula"): her kamera açısında (Geniş, Yayın) maç sürerken sıradaki değişim
             // beklenir; önce sevinç anı (kart yok, eski akışla aynı an), sonra kart 390x845, SE ve Pro Max'te. Ekran değişirken
@@ -342,6 +434,7 @@ namespace TennisSmash.Game
                 Kamera.AciAyarla(a0k); Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
             }
             yield return KlipTur();
+            yield return IstatTur();   // 2026-12-20 maç sonu istatistiği
             var M = root.Mac;
             rap.AppendLine("vurus ben " + vurusBen + " rakip " + vurusRakip + " sayi " + sayi + " oyun " + M.skor.SetOyunu(0) + "-" + M.skor.SetOyunu(1) + " mac_saati " + M.t.ToString("0.0"));
             rap.AppendLine("ekranda_tutma ralli_kare " + ralliKare + " disarida " + disKare + " (top " + disTop + ", ben " + disBen + ", rakip " + disRak + ") takip_yan_max " + takipYanMax.ToString("0.00") + " takip_fov_max " + takipFovMax.ToString("0.0"));
@@ -456,6 +549,43 @@ namespace TennisSmash.Game
                 var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261219); root.HudG.Goster(false); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.6f);   // gerçek akıştaki gibi HUD gizli
                 yield return Cek("44e_mac_sonu_klip" + bAd[b]); root.Men.Kapat(); root.HudG.Goster(true);
             }
+            Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
+        }
+
+        // Maç sonu istatistiği (2026-12-20, Game/Menu.Istatistik.cs; yasin kuralı: görseli Geniş ve Yayın kamerasında ve farklı ekran
+        // boylarında ölç). Önce az önce oynanan maçın gerçek sayıları (390, Yayın), sonra dolu bir maç örneği: iki açı × 390, SE, 320,
+        // Pro Max; her boyda maç sonu paneli (istatistik satırı), istatistik paneli ve panelin en altı. Her karede kesişen kardeş ve
+        // taşan yazı sayısı (TurCakisma) ve satırın kaydırmadan görünüp görünmediği (TurOdulOlcum) rapor.txt'ye.
+        IEnumerator IstatTur()
+        {
+            int a0 = Kamera.Aci; var od = Kayit.I.Hesapla(true, 24, 1, 6, 9, 20261220);
+            Screen.SetResolution(390, 845, false); Kamera.AciAyarla(1); yield return Bekle(1f);
+            root.HudG.Goster(false); root.Men.istat = MacIstat.Al(root.Mac); root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.5f);
+            root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return KamCek("56_istat_gercek_yayin");
+            rap.AppendLine("istat_gercek ilk servis %" + root.Men.istat.IlkYuzde(0) + " vuruş " + root.Men.istat.VurusToplam + " hata " + root.Men.istat.HataToplam + " cakisma " + root.Men.TurCakisma());
+            var o = new MacIstat();
+            o.ilkAtilan[0] = 21; o.ilkIceri[0] = 14; o.ilkAtilan[1] = 19; o.ilkIceri[1] = 11; o.ace[0] = 2; o.ace[1] = 1; o.ciftHata[0] = 1; o.ciftHata[1] = 2;
+            o.kazanan[0] = 6; o.kazanan[1] = 4; o.hata[0] = 7; o.hata[1] = 9; o.sayi[0] = 20; o.sayi[1] = 16; o.enUzunRalli = 17;
+            int[] dv = { 38, 29, 5, 2 }, dk = { 3, 1, 1, 1 }, dh = { 4, 3, 0, 0 }; for (int d = 0; d < Match.DARBE_N; d++) { o.darbe[d] = dv[d]; o.darbeKazanan[d] = dk[d]; o.darbeHata[d] = dh[d]; }
+            o.hataFile = 3; o.hataAut = 4; o.neden[1] = 2; o.neden[2] = 2; o.neden[6] = 3;   // Geç, Uzandın, Zorlandın
+            root.Men.istat = o;
+            int[] gw = { 390, 375, 320, 440 }, gh = { 845, 667, 568, 956 }; string[] gs = { "", "_se", "_320", "_promax" }, aAd = { "genis", "yayin" };
+            Hud.PtZorla = 1f;
+            for (int i = 0; i < aAd.Length; i++)
+                for (int b = 0; b < gw.Length; b++)
+                {
+                    Kamera.AciAyarla(i); Screen.SetResolution(gw[b], gh[b], false); yield return Bekle(1f);
+                    string ek = "_" + aAd[i] + gs[b];
+                    root.Men.OdulGoster(od, "2 – 1"); yield return Bekle(.5f); yield return KamCek("56a_mac_sonu_istat" + ek);
+                    rap.AppendLine("istat_satir 56a" + ek + ": " + root.Men.TurOdulOlcum() + " cakisma " + root.Men.TurCakisma());
+                    root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return Cek("56b_istat" + ek); rap.AppendLine("istat_cakisma 56b" + ek + " " + root.Men.TurCakisma());
+                    root.Men.TurKaydirAlt(); yield return Bekle(.4f); yield return Cek("56c_istat_alt" + ek); rap.AppendLine("istat_cakisma 56c" + ek + " " + root.Men.TurCakisma());
+                }
+            // Boş maç: hiç hata yok, nedensiz hata (yazılar ve tire).
+            var bos = new MacIstat(); bos.darbe[0] = 3; bos.sayi[0] = 4; root.Men.istat = bos; Screen.SetResolution(375, 667, false); yield return Bekle(1f);
+            root.Men.OdulGoster(od, "1 – 0"); yield return Bekle(.3f); root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return Cek("56d_istat_bos_se"); rap.AppendLine("istat_cakisma 56d_bos " + root.Men.TurCakisma());
+            bos.hataAut = 2; root.Men.Ac(Menu.Ekran.Istatistik); yield return Bekle(.5f); yield return Cek("56e_istat_nedensiz_se"); rap.AppendLine("istat_cakisma 56e_nedensiz " + root.Men.TurCakisma());
+            Hud.PtZorla = 0f; root.Men.Kapat(); root.Men.istat = null; root.HudG.Goster(true); Kamera.AciAyarla(a0);
             Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
         }
 

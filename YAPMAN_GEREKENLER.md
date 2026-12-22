@@ -49,6 +49,23 @@ girişte hepsi gider, kayıp olmaz. Claude bu adımları yapamaz (ASC arayüzü)
 | ts_gorev_break | 80 | Servis kıran / Rakibin servisini 50 kez kır. | Breaker / Break serve 50 times. |
 | ts_gorev_kupa | 150 | Kupa avcısı / 12 kupa kazan. | Trophy Hunter / Win 12 trophies. |
 
+## iCloud kaydı: telefon değişince ilerleme kaybolmasın (2026-12-20)
+
+Kod hazır: kayıt telefonda durmaya devam eder, aynısı iCloud'a da yazılır (Core/Bulut.cs, Plugins/iOS/TenisBulut.mm). Yetki
+gelene kadar oyun bugünkü gibi yalnız telefonda kaydeder; hiçbir şey bozulmaz. Claude bu adımları yapamaz (Apple hesabı).
+
+1. **Developer › Certificates, Identifiers & Profiles › Identifiers › com.tennissmash.app › Capabilities › iCloud**: işaretle.
+   Açılan seçenekte CloudKit gerekmez (oyun yalnız anahtar-değer deposunu kullanır), kap (container) seçme. Save, onay
+   penceresinde Confirm. Game Center işaretli kalsın.
+2. **Profili yenile:** GitHub › Actions › "iOS — Setup Match (one-time)" › Run workflow › force: true. Eski profil iCloud'u
+   taşımaz, yenisi taşır.
+3. Sonraki TestFlight build'inde günlükte "iCloud açık" yazar. "Profil iCloud anahtar-değer yetkisi taşımıyor" uyarısı varsa
+   1. ya da 2. adım eksik demektir; oyun yine yüklenir, kayıt yalnız telefonda kalır.
+4. Telefonda Ayarlar › [adın] › iCloud'da oturum açık olmalı. App Store Connect'te ayrıca bir şey açılmaz.
+
+Deneme: iki cihazda aynı Apple hesabıyla oyunu kur, birinde maç oyna, öbürünü aç (eşitleme birkaç saniye ile birkaç dakika
+sürebilir; menüdeyken gelir).
+
 ## Unity MCP (isteğe bağlı, 2026-12-12)
 
 Claude'un açık Unity Editor'ını görmesi için (gerçek kare süresi, konsol, sahne). Yalnız bilgisayarında, repoya girmez:

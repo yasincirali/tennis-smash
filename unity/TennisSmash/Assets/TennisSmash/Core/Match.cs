@@ -65,6 +65,10 @@ namespace TennisSmash.Core
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
         public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
         public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
+        // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
+        // sırası (Rakipler dizisi), -1 = adsız (ölçüm rakipleri).
+        public string tamAd = ""; public int tip = -1;
+        public string TamAd { get { return tamAd.Length > 0 ? tamAd : ad; } }
         public Style Clone() { return (Style)MemberwiseClone(); }
 
         // Kişilikli rakipler (2026-12-10, yasin: "arcade", tasarım planı "her maç ayrı biri: bir güçlü bir zayıf yan"). Üç tip,
@@ -72,11 +76,11 @@ namespace TennisSmash.Core
         //  Duvar: hızlı ve hatasız ama saldırmaz; ralli uzar, sayıyı senin açman gerekir.
         //  Topçu: servis ve sert vuruş (vuruşlarının ~%20'si sert); ralli kısa, ayağı ağır.
         //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
-        public static readonly Style Duvar = new Style { ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
-        public static readonly Style Topcu = new Style { ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
+        public static readonly Style Duvar = new Style { tip = 0, ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
+        public static readonly Style Topcu = new Style { tip = 1, ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
         // 2026-12-15 (yasin: "Kesici'yi ayarla"): #26 + #27 + #31 birleşince Yardımlı bot Kesici'yi 16/18 yeniyordu (bant 4–15);
         // hata .95 → .90 (daha az hata): 12/18, öteki bot denetimleri değişmedi.
-        public static readonly Style Kesici = new Style { ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
+        public static readonly Style Kesici = new Style { tip = 2, ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
         public static readonly Style[] Rakipler = { Duvar, Topcu, Kesici };
     }
 
@@ -427,7 +431,7 @@ namespace TennisSmash.Core
             Court.Aim(b.x, b.y, b.z, tx, ty, v, top, yan, ikinci ? .25f : .06f, out vx, out vy, out vz, out info);
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
             faz = Faz.Ralli; topCanli = true; servis = true; sekme = 0; sonVuran = sv; sonVurus = Vurus.Servis; vurusT = t; letAday = false;
-            if (!ikinci) ilkServisAtilan++;
+            if (!ikinci) { ilkServisAtilan++; ilkAtilan[sv]++; }   // taraf ayrımlı sayaç: Core/MacIstat.cs
             s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0;
             bool svVole = sv == 1 && !ikinci && FileTaktik && Rnd() < TAKTIK_SV * TaktikGuc;   // servis-vole (RakipTaktik.cs); zar yalnız File taktiğinde
             if (svVole) { s.file = true; fileCikis[1]++; taktikFile[(int)RakipTaktik]++; }
@@ -625,17 +629,22 @@ namespace TennisSmash.Core
                 else { int k = Yet(bh ? Yetenek.Backhand : Yetenek.Forehand); sapK /= Ilerleme.Carpan(k, Ilerleme.VURUS_SAPMA); hizK *= Ilerleme.Carpan(k, Ilerleme.VURUS_HIZ); }
             }
             float gelenHiz = b.Speed, dvz;
+            // Uzun rallide yorulma (2026-12-20, kural "finaller 3-4 dakikayı aşmasın"; bot ölçümünde uzun ucun bir nedeni 20+
+            // vuruşluk ralliler): rallide YORGUN_ESIK vuruştan sonra İKİ tarafın da sapması her vuruşta YORGUN_ADIM büyür (20
+            // vuruşta 2 kat). İki tarafa birden: yalnız rakip yorulunca bot kazanma oranı %66'dan %71'e çıkıyordu, ikisi yorulunca
+            // %65 (288 maç). Uzun ralli (UZUN_RALLI) yine olur, yalnız sonsuza uzamaz. Antrenmanda yok.
+            float yk = YorgunCarpan(Antrenman ? 0 : ralli);
             if (taraf == 0)
             {   // Tutarlı vuruş (aşağıda "TUTARLI VURUŞ"): zar yok; sapma yalnız koşullardan çıkar.
-                float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip], dx, dy;
+                float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip] * yk, dx, dy;
                 VurusSapma(a, tip, q, bh, zaman, gelenHiz, b.z, out dx, out dy, out dvz);
                 tx += dx * risk; ty += yon * dy * risk; dvz *= risk;
             }
             else
             {
-                float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA;
+                float sig = (SAPMA_TABAN + (1f - q) * SAPMA_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA * yk;
                 tx += Gauss() * sig; ty += Gauss() * sig * .5f;
-                dvz = Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA;
+                dvz = Gauss() * (YUKSELIS_TABAN + (1f - q) * YUKSELIS_KALITE) * T.sapma * sapK * stil.hata * RAKIP_SAPMA * yk;
             }
             float vx, vy, vz; AimInfo info; float v = T.v * (.82f + .18f * q) * hizK;
             if (T.aci > 0) Court.AimAci(b.x, b.y, b.z, tx, ty, T.aci, T.top, 0, T.pay, out vx, out vy, out vz, out info);
@@ -649,6 +658,7 @@ namespace TennisSmash.Core
             // öteki yer vuruşları iki el drive; sekmeden drop/lob (drop vole, lob vole) vole klibi. Adlar atlet_clips.json'daki
             // set (docs/hareket_sartnamesi.md); yeni ad eklenmez.
             a.klip = tip == Vurus.Smac ? "overhead" : tip == Vurus.Vole || (havada && (tip == Vurus.Kisa || tip == Vurus.Lob)) ? (bh ? "bh_volley" : "fh_volley") : tip == Vurus.Slice || tip == Vurus.Kisa ? (bh ? "bh1_slice" : "fh_slice") : q < .45f ? (bh ? "bh_stretch" : "fh_stretch") : bh ? "bh2_drive" : (tip == Vurus.Topspin || tip == Vurus.Lob ? "fh_topspin" : "fh_open");
+            IstatVurus(taraf, tip, bh, havada, muk, zaman, q);   // maç sonu istatistiği (Core/MacIstat.cs)
             if (taraf == 1) { rakipNeden = q < NEDEN_Q ? NedenNo(kaliteNeden) : -1; rakipBh = bh; if (bh) rakipBhVurus++; else rakipFhVurus++; }
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
@@ -694,6 +704,9 @@ namespace TennisSmash.Core
         }
 
         // Vuruştan sonra toparlanma: rakibin açılarının açıortayı (çapraz vurduysan ortaya tam dönmezsin).
+        // Uzun ralli yorgunluğu (2026-12-20, iki taraf, yukarıda Vur içinde): 10 vuruşa kadar 1, sonra vuruş başına +0,1.
+        public const int YORGUN_ESIK = 10; public const float YORGUN_ADIM = .1f;
+        public static float YorgunCarpan(int ralli) { return 1f + YORGUN_ADIM * Math.Max(0, ralli - YORGUN_ESIK); }
         public const float TOPARLAN_GECIKME = .18f;   // sn; gerçek teniste bitiriş + toparlanma adımı ~0,2-0,3 sn
         void Toparlan(int taraf, float tx)
         {
@@ -849,7 +862,7 @@ namespace TennisSmash.Core
             // yükselişle fileye geri gelmiş. Kural 24 (iki sekme) ve 25 (top fileye geri dönerse): top oyunda kalır, vuranın hatası
             // değil; karşılayanın yarısında ikinci kez sekerse sayı vuranındır. Önceden sayı karşılayana veriliyordu (yanlış).
             if (e.Has(TopOlay.FileyeTakildi) && sekme >= 1) { int n2 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n2, e); return; }
-            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Sayi); } return; }
+            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; IstatHata(v, true); if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Sayi); } return; }
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
             float cz = float.NaN;
@@ -864,15 +877,15 @@ namespace TennisSmash.Core
                 {
                     bool kare = !yanlis && Court.InServiceBox(e.sx, e.sy, v == 0, Sagdan);
                     if (!kare) { ServisHatasi(e.disari ? "Aut" : "Kare dışı"); return; }
-                    if (letAday) { Emit(Ev.Let, v, e.sx, e.sy, 0); sonNeden = "Let"; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; return; }   // Kural 22: tekrar, hak yanmaz
-                    if (servisHata == 0) ilkServisIceri++;
+                    if (letAday) { if (servisHata == 0) ilkAtilan[v]--; Emit(Ev.Let, v, e.sx, e.sy, 0); sonNeden = "Let"; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; return; }   // Kural 22: tekrar, hak yanmaz
+                    if (servisHata == 0) { ilkServisIceri++; ilkIceri[v]++; }
                 }
-                else if (yanlis) { hataSayi[v]++; if (v == 1) RakipHata(); Sayi(1 - v, e.disari ? "Aut" : "File", Ev.Disari); }
+                else if (yanlis) { hataSayi[v]++; IstatHata(v, !e.disari); if (v == 1) RakipHata(); Sayi(1 - v, e.disari ? "Aut" : "File", Ev.Disari); }
             }
             else
             {   // ikinci sekme: sayı vuranın. Karşılayan hiç dokunamadıysa servis ace'tir.
                 if (servis) { ace[v]++; Sayi(v, "Ace", Ev.Ace); }
-                else { if (v == 0) zaaf[sonVurus == Vurus.Kisa ? Z_KISA : Z_KOSE]++; Sayi(v, "Yetişemedi", Ev.Yetisemedi); }
+                else { if (v == 0) zaaf[sonVurus == Vurus.Kisa ? Z_KISA : Z_KOSE]++; IstatKazanan(v); Sayi(v, "Yetişemedi", Ev.Yetisemedi); }
             }
         }
 

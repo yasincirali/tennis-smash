@@ -61,7 +61,25 @@ namespace TennisSmash.Game
         public static bool Kaydet(bool karisik, Vurus tip, int puan)
         {
             if (puan <= Rekor(karisik, tip)) return false;
-            PlayerPrefs.SetInt(Anahtar(karisik, tip), puan); PlayerPrefs.Save(); return true;
+            PlayerPrefs.SetInt(Anahtar(karisik, tip), puan); PlayerPrefs.Save(); Kayit.Kaydet(); return true;   // Kaydet: rekor iCloud'a da gitsin (2026-12-20)
+        }
+        // iCloud paketi (2026-12-20, Core/Bulut.cs "a="): "ad:puan,…", ad = anahtarın "ts_ant_rekor_" sonrası. Rekoru olmayan yazılmaz.
+        const string ONEK = "ts_ant_rekor_";
+        public static string Metin()
+        {
+            var m = new System.Collections.Generic.SortedDictionary<string, int>(System.StringComparer.Ordinal);
+            int r = PlayerPrefs.GetInt(ONEK + "karisik", -1); if (r >= 0) m["karisik"] = r;
+            foreach (Vurus v in System.Enum.GetValues(typeof(Vurus))) { r = PlayerPrefs.GetInt(Anahtar(false, v), -1); if (r >= 0) m[((int)v).ToString()] = r; }
+            return Bulut.AntrenmanYaz(m);
+        }
+        // Birleşmiş rekorlardan büyük olanları yazar (rekor hiç düşmez). Ad yalnız bilinen biçimde (karisik ya da sayı).
+        public static void Birlestir(string metin)
+        {
+            foreach (var kv in Bulut.AntrenmanOku(metin))
+            {
+                int n; if (kv.Key != "karisik" && !int.TryParse(kv.Key, out n)) continue;
+                if (kv.Value > PlayerPrefs.GetInt(ONEK + kv.Key, -1)) PlayerPrefs.SetInt(ONEK + kv.Key, kv.Value);
+            }
         }
         public static string TipAd(bool karisik, Vurus tip) { return karisik ? "Karışık" : VurusTablo.Ad(tip); }
         public static string Baslik(AntAyar a)

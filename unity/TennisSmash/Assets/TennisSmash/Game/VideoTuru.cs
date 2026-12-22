@@ -20,6 +20,9 @@ namespace TennisSmash.Game
         public const int FPS = 30;
         // -tsboyut 1080x1920 (9:16, sosyal ve fragman) ya da 886x1920 (App Store önizleme boyutu). Bulut render'ı iPhone kaydı değildir.
         static int W = 1080, H = 1920;
+        // -tspt <genişlik pt> (2026-12-19, mağaza görselleri): arayüz ölçeği gerçek cihazın nokta genişliğine göre. 1320x2868 için 440
+        // (iPhone 16 Pro Max, 3x), 2064x2752 için 1032 (iPad Pro 13", 2x). Verilmezse eski kural (393 ya da 375 pt).
+        static float PT;
         static int KUCUK_W => W / 2; static int KUCUK_H => H / 2;          // kayıt dışı bekleme (maç sonunu beklerken): yazılım GL yükünü azaltır
         string dir, sahne; bool yaz; int sahneKare; StreamWriter olay, ses; Texture2D tex;
         readonly HashSet<string> wavYazildi = new HashSet<string>(); readonly StringBuilder rap = new StringBuilder();
@@ -36,6 +39,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < a.Length - 1; i++)
             {
                 if (a[i] == "-tsvideo") d = a[i + 1];
+                if (a[i] == "-tspt") { float pt; if (float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pt) && pt > 100f) PT = pt; }
                 if (a[i] == "-tsboyut") { var p = a[i + 1].Split('x'); int w, h; if (p.Length == 2 && int.TryParse(p[0], out w) && int.TryParse(p[1], out h)) { W = w; H = h; } }
             }
             if (d == null) return;
@@ -202,7 +206,7 @@ namespace TennisSmash.Game
         }
 
         // pt ölçeği: 886×1920 → 393×852 pt (iPhone 16); 1080×1920 → 375×667 pt (16:9, iPhone SE/8 oranı).
-        void Boyut(int w, int h) { Screen.SetResolution(w, h, false); Hud.PtZorla = w / ((float)w / h > .5f ? 375f : 393f); }
+        void Boyut(int w, int h) { Screen.SetResolution(w, h, false); Hud.PtZorla = PT > 0f ? w / PT : w / ((float)w / h > .5f ? 375f : 393f); }
 
         void Basla(string ad)
         {

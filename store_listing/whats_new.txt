@@ -7,6 +7,64 @@ Neye bakılır:
 - İlk servis hatasından sonra servis atan oyuncu ikinci topu cebinden çıkarıyor.
 - Kol ya da top gövdenin içinden geçiyor gibi görünürse, top elde yanlış yerde duruyorsa yaz. Geniş ve Yayın açılarının ikisinde de bak.
 
+Bu sürümde kariyer finalleri kısaldı ve Dükkan'daki "Günün fırsatları" bölümü "Günün vitrini" oldu.
+
+Neye bakılır:
+- Kariyer finalinde de 40-40'ta altın puan oynanır: sıradaki sayıyı alan oyunu alır, avantaj yok. Turlar eskisi gibi.
+- Çok uzun rallilerde iki oyuncu da yorulur: 10 vuruştan sonra iki tarafın da hata payı yavaş yavaş artar. Uzun ralli ödülü ve kamera yakınlaşması aynen duruyor.
+- Finaller ve turlar çoğunlukla 3-4 dakikada bitmeli. Çok uzun süren ya da rallilerin erken bittiğini hissettiğin bir maç olursa yaz.
+- Vitrinde her gün üç parça öne çıkar, artık indirim yok: fiyat Oyuncum'daki fiyatla aynı, kırmızı yüzde etiketi ve üstü çizili fiyat kalktı. Bölüm başlığının altında "Öne çıkan parçalar. Hepsi Oyuncum'da da aynı fiyata." yazar.
+- Vitrindeki bir parçaya dokununca yine oyuncunun üstünde denenir, Satın al ile alınır ve giyilir.
+- Yazı sığmıyor ya da bir şey üst üste biniyorsa yaz.
+
+Bu sürümde yeni oyuncular için İlk adımlar yolu var.
+
+Neye bakılır:
+- Görev defterinin en üstünde İlk adımlar kartı var: sekiz küçük hedef sırayla gelir (ilk maçını kazan, bir ace at, bir yeteneğini geliştir, uzun bir ralli kazan, bir görev ödülü topla, yeni bir parça giy, Kulüp turnuvasını kazan, Şehir açıkta iki maç kazan). Kartta sıradaki hedef, nasıl yapılacağı ve ödülü yazar. Süresi yok; hedefe ulaşınca ödül sen Topla'ya basana kadar bekler.
+- Sekiz adım bitince Altın raket senin olur. Oyuncum'da raketler arasında görünür, satılmaz.
+- Maç sonunda ödül tablosunun altında sıradaki adım tek satır yazar, adımın ödülü hazırsa görev satırında sayılır. Ana ekrandaki Görevler düğmesinin sayısı da adımı sayar.
+- İlk galibiyetine kadar, en çok ilk üç Dünya turu maçında ve yalnız Yardımlı'da rakip biraz daha çok hata yapar ve biraz geç koşar. İlk galibiyetten sonra bu biter.
+- Daha önce oynadıysan yaptığın adımlar hemen hazır görünür, ödüllerini sırayla toplayabilirsin. İki telefonda oynarsan iCloud ile alınan adımlar ikisinde de görünür, ödül iki kez gelmez.
+- Yol sana kaç maçta bitti, bir adım çok kolay ya da zor mu, kart küçük telefonda sığıyor mu, ilk maç fazla mı kolay geldi, yaz.
+
+Bu sürümde maç sonunda maçın istatistiği var.
+
+Neye bakılır:
+- Maç sonu ekranında ödül tablosunun altında "Maç istatistiği" satırı var; altında ilk servis yüzden ve kaç hata yaptığın yazar. Dokununca ayrı bir ekran açılır, "Maç sonuna dön" ile geri gelirsin.
+- Servis ve sayılar: ilk servis yüzdesi, ace, çift hata, kazanan vuruş, ralli hatası ve kazanılan sayı, senin ve rakibin için yan yana.
+- Vuruşların: forehand, backhand, vole ve smaç kaç kez vurduğun, her birinden kaç kazanan ve kaç hata çıktığı.
+- Hataların: kaçı fileye, kaçı auta gitti, kaç çift hata yaptın ve en sık nedenleri (maçta vuruşun üstünde gördüğün Erken, Geç, Uzandın, Zorlandın gibi yazılar).
+- Sayılar maçta olanla uyuşuyor mu (ör. ace sayısı), küçük telefonda bir şey taşıyor ya da üst üste biniyor mu, yaz.
+
+Bu sürümde ilerlemen iCloud'a da kaydediliyor (Apple hesabında iCloud yetkisi açıldıysa).
+
+Neye bakılır:
+- Kayıt telefonda durmaya devam eder; aynısı iCloud'a da yazılır. Aynı Apple hesabıyla ikinci bir cihazda oyunu açınca seviye, Top, yetenekler, parçalar, kupalar, görevler ve antrenman rekorların gelmeli. Gelmesi birkaç saniye ile birkaç dakika sürebilir; menüdeyken gelir, maç ortasında gelmez.
+- İki cihazda da oynarsan hiçbir şey geri gitmez: seviye ve kupalarda büyüğü kalır, alınan parçalar ikisinde de olur, iki cihazda kazanılan Top toplanır, harcanan Top geri gelmez.
+- Telefonda iCloud kapalıysa ya da bu build'de iCloud yetkisi yoksa oyun eskisi gibi yalnız telefona kaydeder.
+- Bir cihazdaki ilerleme öbürüne gelmiyorsa ya da bir şey kaybolduysa yaz.
+
+Bu sürümde Dünya turu yedi turnuvaya çıktı ve sıralama geldi.
+
+Neye bakılır:
+- Üç yeni turnuva var: İstanbul kupası (toprak, Şehir açıktan sonra), Gece kupası (sert, ışıklar altında, Çim kupasından sonra) ve Salon şampiyonası (kapalı salonda sert kort, Dünya finalinden önce). Her birinde üç yeni adlı rakip var.
+- Yeni kortlar farklı görünür: İstanbul'da öğle güneşi, kırmızı branda ve kırmızı-beyaz tribün; Gece kupasında karanlık çevre, kortun üstünde projektör ışığı ve yanan ışık direkleri; Salonda siyaha yakın çevre, petrol mavisi kort ve tepeden düz ışık. Top, çizgiler ve oyuncular iki kamera açısında rahat görünüyor mu, bak.
+- Dünya turu ekranında kupa rafı iki sıra oldu. Turnuva kartlarının altında Sıralama var: sıran, puanın ve çevrendeki rakipler. Her turnuvada ulaştığın en iyi tur puan verir. Aynı kupayı tekrar almak puan eklemez, elenmek puanı silmez. Zirveye Dünya finalinin kupasıyla çıkılır.
+- Maç sonunda sıralama puanın arttıysa kurdelenin altında tek satır yazar.
+- Önceki ilerlemen korunur: kupaların ve açık turnuvan yerinde kalır. Dünya finaline kadar açtıysan yeni turnuvalar da açık gelir.
+- Kupa alınca yazı artık "Kupa senin: Çim kupası" biçiminde. Önce "Çim kupası kupası" diye tekrar ediyordu.
+- Yeni rakipler çok kolay ya da çok zor geliyorsa, bir yazı sığmıyorsa ya da gece kortu fazla karanlıksa yaz.
+
+Bu sürümde Dünya turunda 12 adlı rakip var ve her biriyle karşılaşma geçmişin tutuluyor.
+
+Neye bakılır:
+- Her turnuvada üç rakip var: biri her topu geri yollayan Duvar, biri sert vuran Topçu, biri kesip kısa oynayan Kesici tarzında. Her rakibin kendi adı, maç başında kendi ipucu ve küçük bir oyun farkı var.
+- Oyna ekranında rakibin adının altında aranızdaki durum yazar: "İlk karşılaşma" ya da "Aranızda 2–1". Seni en az iki kez yenen ve senin onu yendiğinden çok yenen rakip baş rakibin olur; adının altında altın renkte "Baş rakibin" yazar.
+- Dünya turu ekranında turnuva kartlarının altında Rakipler listesi var: her rakibin tarzı, turnuvası, galibiyet ve yenilgi sayın, son maçın skoru. Karşılaşmadığın rakiplerde "Henüz karşılaşmadınız" yazar.
+- Turnuvadan elenince ya da kupayı alınca turnuva yeniden başlar ve rakiplerin sırası değişir, aynı turda başka biri gelir.
+- Daha önceki ilerlemen ve kupaların korunur; karşılaşma geçmişi bu sürümle sıfırdan başlar.
+- Rakiplerden biri çok kolay ya da çok zor geliyorsa, bir ad ya da satır sığmıyorsa yaz.
+
 Bu sürümde Görev defteri ve Game Center sıralaması var.
 
 Neye bakılır:
