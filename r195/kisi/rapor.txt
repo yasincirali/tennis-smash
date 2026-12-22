@@ -1,0 +1,56 @@
+menu_cakisma menu_390_erkek taşma yok
+menu_cakisma menu_390_erkek_alt taşma yok
+menu_cakisma menu_390_kadin taşma yok
+menu_cakisma menu_390_kadin_alt taşma yok
+menu_cakisma menu_375_erkek taşma yok
+menu_cakisma menu_375_erkek_alt taşma yok
+menu_cakisma menu_375_kadin taşma yok
+menu_cakisma menu_375_kadin_alt taşma yok
+menu_cakisma menu_320_erkek taşma yok
+menu_cakisma menu_320_erkek_alt taşma yok
+menu_cakisma menu_320_kadin taşma yok
+menu_cakisma menu_320_kadin_alt taşma yok
+menu_cakisma menu_440_erkek taşma yok
+menu_cakisma menu_440_erkek_alt taşma yok
+menu_cakisma menu_440_kadin taşma yok
+menu_cakisma menu_440_kadin_alt taşma yok
+MAC erkek_genis vuruş 13, raket kafası–top uzaklığı ort 1.23 en çok 1.59 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 81 içten 6 (en çok 5: sağ kol×oy_forma__forma 4 sol kol×oy_govde__govde 1) saç×forma 0
+  bh_stretch kare 209 içten 3 (en çok 5: sol kol×oy_forma__forma 5) saç×forma 0
+  fh_stretch kare 137 içten 4 (en çok 1: sol kol×oy_govde__govde 1) saç×forma 0
+  fh_topspin kare 146 içten 13 (en çok 8: sağ kol×oy_govde__govde 8) saç×forma 0
+  serve_flat kare 120 içten 5 (en çok 3: sağ kol×oy_govde__govde 3) saç×forma 22
+  serve_setup kare 27 içten 0 saç×forma 7
+MAC erkek_yayin vuruş 10, raket kafası–top uzaklığı ort 1.08 en çok 1.71 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 258 içten 16 (en çok 5: sağ kol×oy_forma__forma 4 sol kol×oy_govde__govde 1) saç×forma 0
+  bh_stretch kare 49 içten 1 (en çok 5: sol kol×oy_forma__forma 5) saç×forma 0
+  fh_stretch kare 28 içten 0 saç×forma 0
+  fh_topspin kare 164 içten 12 (en çok 8: sağ kol×oy_govde__govde 8) saç×forma 0
+  serve_flat kare 164 içten 3 (en çok 3: sağ kol×oy_govde__govde 3) saç×forma 21
+  serve_setup kare 38 içten 0 saç×forma 7
+MAC kadin_genis vuruş 10, raket kafası–top uzaklığı ort 0.98 en çok 1.21 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 168 içten 9 (en çok 3: sol kol×oy_govde__govde 3) saç×forma 0
+  bh_stretch kare 52 içten 0 saç×forma 0
+  fh_stretch kare 52 içten 0 saç×forma 0
+  fh_topspin kare 209 içten 16 (en çok 2: sağ kol×oy_govde__govde 2) saç×forma 0
+  serve_flat kare 180 içten 3 (en çok 3: sağ kol×oy_govde__govde 3) saç×forma 9
+  serve_setup kare 37 içten 0 saç×forma 0
+MAC kadin_yayin vuruş 12, raket kafası–top uzaklığı ort 1.11 en çok 1.54 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 50 içten 1 (en çok 3: sağ kol×oy_govde__govde 3) saç×forma 0
+  bh_stretch kare 196 içten 0 saç×forma 0
+  fh_stretch kare 204 içten 3 (en çok 1: sol kol×oy_govde__govde 1) saç×forma 0
+  fh_topspin kare 101 içten 8 (en çok 2: sağ kol×oy_govde__govde 2) saç×forma 0
+  serve_flat kare 123 içten 1 (en çok 1: sol kol×oy_govde__govde 1) saç×forma 9
+  serve_setup kare 32 içten 0 saç×forma 0
+kisi bitti
