@@ -1,0 +1,70 @@
+SEVINC erkek_anime_0 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_1 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_2 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_3 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_4 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_5 kare 54 içten 0 saç×forma 0
+MAC erkek_genis vuruş 9, raket kafası–top uzaklığı ort 1.13 en çok 1.77 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  ara_sevinc3 kare 60 içten 0 saç×forma 0
+  bh2_drive kare 104 içten 3 (en çok 2: sağ kol×oy_govde__govde 2 [middle_02_l 1 cm] <bh2_drive@0.81>) saç×forma 0
+  bh_stretch kare 123 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 4 cm] <bh_stretch@0.60>) saç×forma 0
+  fh_stretch kare 193 içten 5 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 7 cm] <bh2_drive@0.13>) saç×forma 0
+  ready_return kare 35 içten 0 saç×forma 0
+  serve_flat kare 148 içten 5 (en çok 3: sağ kol×oy_govde__govde 3 [head 7 cm] <serve_flat@1.38>) saç×forma 16
+  serve_setup kare 36 içten 0 saç×forma 7
+MAC erkek_yayin vuruş 13, raket kafası–top uzaklığı ort 1.18 en çok 1.58 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 122 içten 2 (en çok 2: sol kol×oy_govde__govde 2 [ring_03_r 3 cm] <bh2_drive@0.74>) saç×forma 0
+  bh_stretch kare 48 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 4 cm] <bh_stretch@0.60>) saç×forma 0
+  bh_volley kare 60 içten 0 saç×forma 0
+  fh_stretch kare 42 içten 2 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 9 cm] <bh2_drive@0.10>) saç×forma 0
+  fh_topspin kare 169 içten 5 (en çok 2: sağ kol×oy_govde__govde 2 [index_01_l 7 cm] <fh_topspin@0.92>) saç×forma 0
+  fh_volley kare 53 içten 0 saç×forma 0
+  serve_flat kare 174 içten 3 (en çok 3: sağ kol×oy_govde__govde 3 [head 7 cm] <serve_flat@1.38>) saç×forma 13
+  serve_setup kare 38 içten 0 saç×forma 7
+MAC kadin_genis vuruş 13, raket kafası–top uzaklığı ort 1.08 en çok 1.46 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 203 içten 6 (en çok 2: sol kol×oy_govde__govde 2 [thumb_03_r 3 cm] <bh2_drive@0.98>) saç×forma 0
+  bh_stretch kare 149 içten 0 saç×forma 0
+  fh_stretch kare 103 içten 0 saç×forma 0
+  fh_topspin kare 173 içten 5 (en çok 3: sağ kol×oy_govde__govde 3 [lowerarm_r 9 cm] <fh_topspin@0.92>) saç×forma 0
+  serve_flat kare 90 içten 1 (en çok 4: sağ kol×oy_govde__govde 2 [head 4 cm] sağ kol×sac_atkuyrugu__sac 2 [hand_r 4 cm] <serve_flat@1.38>) saç×forma 8
+  serve_setup kare 18 içten 0 saç×forma 0
+MAC kadin_yayin vuruş 11, raket kafası–top uzaklığı ort 0.92 en çok 1.41 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 184 içten 8 (en çok 5: sol kol×oy_govde__govde 5 [ring_02_r 2 cm] <bh2_drive@0.74>) saç×forma 0
+  bh_stretch kare 139 içten 0 saç×forma 0
+  fh_stretch kare 102 içten 0 saç×forma 0
+  fh_topspin kare 78 içten 3 (en çok 5: sağ kol×oy_govde__govde 5 [lowerarm_r 11 cm] <fh_topspin@0.89>) saç×forma 0
+  serve_flat kare 162 içten 2 (en çok 4: sağ kol×oy_govde__govde 2 [head 6 cm] sağ kol×sac_atkuyrugu__sac 2 [hand_r 5 cm] <serve_flat@1.38>) saç×forma 7
+  serve_setup kare 37 içten 0 saç×forma 0
+SERVIS servis_erkek_genis | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 46.6 kol 35.9 top 21.5; cep el 3.3 kol 4.3
+SERVIS servis_erkek_yayin | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 55.6 kol 44.5 top 21.0; cep el 3.8 kol 4.2
+SERVIS servis_kadin_genis | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 44.9 kol 35.2 top 17.7; cep el 2.0 kol 5.4
+SERVIS servis_kadin_yayin | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 44.7 kol 35.1 top 17.2; cep el 1.8 kol 5.4
+kisi bitti
