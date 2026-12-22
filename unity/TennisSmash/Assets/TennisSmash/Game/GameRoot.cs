@@ -62,8 +62,10 @@ namespace TennisSmash.Game
         bool KayitBos { get { return menu != null && menu.Acik && !menu.Katman; } }
         float bulutYokla;
         void BulutDegisti() { if (menu != null) menu.Yenile(); Giydir(Kayit.giyili); OyunMerkezi.Gonder(); }
-        const float DOLGU = .45f; Light dolgu;
-        void CekimIsik() { bool a = kamera.Cekim != SonPlan.Genel; if (dolgu.enabled != a) dolgu.enabled = a; if (a) dolgu.transform.rotation = cam.transform.rotation * Quaternion.Euler(22f, -28f, 0f); }   // kameranın sağ üstünden
+        const float DOLGU = .45f, DOLGU_KAYBEDEN = .95f; Light dolgu;
+        void CekimIsik() { bool a = kamera.Cekim != SonPlan.Genel; if (dolgu.enabled != a) dolgu.enabled = a; if (!a) return;
+            bool k = kamera.Cekim == SonPlan.Kaybeden;   // kaybedenin yüzü tam gölgede (güneş arkasından): ışık daha güçlü ve daha karşıdan
+            dolgu.intensity = k ? DOLGU_KAYBEDEN : DOLGU; dolgu.transform.rotation = cam.transform.rotation * Quaternion.Euler(k ? 14f : 22f, k ? -8f : -28f, 0f); }   // kameranın sağ üstünden
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         int sonAci = -1;   // 2026-12-17: son kurulan kamera açısı (Kadrajla)
         public Kamera Kam { get { return kamera; } }
