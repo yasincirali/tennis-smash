@@ -68,6 +68,9 @@ namespace TennisSmash.Core
         // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
         // sırası (Rakipler dizisi), -1 = adsız (ölçüm rakipleri).
         public string tamAd = ""; public int tip = -1;
+        // Servis rutini (2026-12-23, Core/ServisRutini.cs): adlı rakip Kadro'da kendi rutinini taşır; yoksa tipinin rutini.
+        public Rutin rutin;
+        public Rutin Rutin { get { return rutin.bel > 0f ? rutin : tip >= 0 && tip < ServisRutini.TIP.Length ? ServisRutini.TIP[tip] : ServisRutini.ADSIZ; } }
         public string TamAd { get { return tamAd.Length > 0 ? tamAd : ad; } }
         public Style Clone() { return (Style)MemberwiseClone(); }
 
@@ -290,10 +293,19 @@ namespace TennisSmash.Core
         //  - Benim servisimde sektirme yalnız görünümdür: parmağımı beklerken döngüde sektiririm, dokununca atış hemen başlar
         //    (süre eklemez, girdi gecikmez).
         //  - Cepten top: ilk servis hatasının arasında (HATA_SURE, süre değişmez) servisçi ikinci topu cebinden alır (CepT).
-        public const float SEKTIR_SURE = .55f;
-        float servisT0; bool cepAra;
+        //  2026-12-23 (yasin: "Tüm rakiplerin servis rutini farklılaşmalı ... bizim oyuncumuz da bazen sektirmeli, bazen düz"):
+        //  tek sabit sektirme (SEKTIR_SURE 0,55 sn) yerine rakibin kendi rutini (Style.Rutin, Core/ServisRutini.cs): sektirme sayısı,
+        //  tempo, eğilme, bakış. Servis beklemesi RAKIP_SERVIS_BEKLE + rutinin süresi (+ en çok RAKIP_SERVIS_OYNA); RakipRutinT
+        //  rutinin saatidir (0'dan Sure'ye), RakipSektir aynı saatin 0–1 oranı. Benim kaç kez sektireceğim BenSektir (görünüm).
+        public const float SEKTIR_SURE = .55f;   // eski sabit (#58); BotMac karşılaştırması için kalır
+        float servisT0, rutinSure; bool cepAra; int sayiNo = -1;
         public bool Sektirir { get { return !o.online && !Antrenman; } }
-        public float RakipSektir { get { if (faz != Faz.Servis || Servisci != 1 || !Sektirir || atisT >= 0f) return float.NaN; float g = servisT0 - servisT; return g < SEKTIR_SURE ? g / SEKTIR_SURE : float.NaN; } }
+        public Rutin RakipRutin { get { return stil.Rutin; } }
+        public float RakipRutinSure { get { return rutinSure; } }
+        public float RakipRutinT { get { if (faz != Faz.Servis || Servisci != 1 || !Sektirir || atisT >= 0f) return float.NaN; float g = servisT0 - servisT; return g < rutinSure ? g : float.NaN; } }
+        public float RakipSektir { get { float g = RakipRutinT; return float.IsNaN(g) || rutinSure <= 0f ? float.NaN : g / rutinSure; } }
+        public int RutinSayi(int taraf) { return taraf == 1 ? RakipRutin.Sayi(IkinciServis) : BenSektir; }
+        public int BenSektir { get; private set; }
         public bool TopElde { get { return faz == Faz.Servis && atisT < 0f; } }
         public float CepT { get { return cepAra && faz == Faz.Ara ? HATA_SURE - araT : float.NaN; } }
 
@@ -359,7 +371,11 @@ namespace TennisSmash.Core
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             degisim = false; rakipNeden = -1; rakipBh = false;
             benBaski = rakipBaski = 0f;   // baskı sayı içindir; okuma sayılar arası sürer (rakip maç boyunca kalıbını okur)
-            servisT = RAKIP_SERVIS_BEKLE + (Sektirir ? SEKTIR_SURE : 0f) + Rnd() * RAKIP_SERVIS_OYNA; servisT0 = servisT; cepAra = false; tamponT = -9f; atisT = -1f; atisDokunma = false;
+            if (!IkinciServis) sayiNo++;
+            rutinSure = Sektirir ? ServisRutini.Sure(RakipRutin, IkinciServis) : 0f;
+            bool onemli = (skor.OyunNoktaMaske & (1 << al)) != 0 || skor.SetNoktaMaske != 0 || skor.MacNoktaMaske != 0;
+            BenSektir = Sektirir ? ServisRutini.BenSayi(sayiNo, IkinciServis, onemli, skor.PuanHam(0) + skor.PuanHam(1) == 0 && !skor.TieBreakMi) : 0;
+            servisT = RAKIP_SERVIS_BEKLE + rutinSure + Rnd() * RAKIP_SERVIS_OYNA; servisT0 = servisT; cepAra = false; tamponT = -9f; atisT = -1f; atisDokunma = false;
             b.vx = b.vy = b.vz = b.wx = b.wy = b.wz = 0;
         }
 

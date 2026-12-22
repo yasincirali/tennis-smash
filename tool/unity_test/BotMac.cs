@@ -370,10 +370,10 @@ public static class BotMac
             for (int on = 0; on < 2; on++) for (int sd = 0; sd < 4; sd++)
             {
                 var M = new Match(9100 + sd + 10 * on, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 }, online = on == 1 });
-                int kes = -1; double kesT = 0; bool skGordu = false; float skSon = -1f; bool araHata = false;
+                int kes = -1; double kesT = 0, kesRutin = 0; bool skGordu = false; float skSon = -1f; bool araHata = false;
                 for (int k = 0; k < 60 * 60 * 25 && M.faz != Faz.Bitti; k++)
                 {
-                    if (M.Kesme != kes) { kes = M.Kesme; kesT = M.t; skGordu = false; skSon = -1f; }
+                    if (M.Kesme != kes) { kes = M.Kesme; kesT = M.t; kesRutin = M.RakipRutinSure; skGordu = false; skSon = -1f; }
                     if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 }); }
                     if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow()) { float bk = M.BenKalan; if (float.IsNaN(bk) || bk <= .03f) M.SwipeShot(new SwipeInput { dx = 0, dy = -146, speed = 1.4f, dist = 200, ms = 150 }); }
                     float rs = M.RakipSektir;
@@ -382,7 +382,7 @@ public static class BotMac
                     M.Update(1f / 60f);
                     if (rakipBekliyor && M.faz != Faz.Servis && M.sonVurus == Vurus.Servis && M.sonVuran == 1)
                     {
-                        double g = M.t - kesT, alt = Match.RAKIP_SERVIS_BEKLE + (on == 0 ? Match.SEKTIR_SURE : 0f), tavan = alt + Match.RAKIP_SERVIS_OYNA;
+                        double g = M.t - kesT, alt = Match.RAKIP_SERVIS_BEKLE + (on == 0 ? kesRutin : 0f), tavan = alt + Match.RAKIP_SERVIS_OYNA;
                         rN[on]++; rMin[on] = Math.Min(rMin[on], g); rMax[on] = Math.Max(rMax[on], g); if (g < alt - .03 || g > tavan + .04) rDis[on]++;
                     }
                     bool cep = !float.IsNaN(M.CepT);
@@ -392,9 +392,59 @@ public static class BotMac
                     araHata = M.faz == Faz.Ara && M.servisHata == 1;
                 }
             }
-            Kontrol("Servis rutini: rakip servisten önce bir kez sektirir (+SEKTIR_SURE), online'da sektirme yok", rN[0] > 20 && rN[1] > 20 && rDis[0] == 0 && rDis[1] == 0 && skN > 20 && skBas == 0 && skGeri == 0,
+            Kontrol("Servis rutini: rakip servisten önce kendi rutinini oynar (+rutin süresi), online'da sektirme yok", rN[0] > 20 && rN[1] > 20 && rDis[0] == 0 && rDis[1] == 0 && skN > 20 && skBas == 0 && skGeri == 0,
                 "maç " + rN[0] + " servis " + rMin[0].ToString("0.00") + "–" + rMax[0].ToString("0.00") + " sn, online " + rN[1] + " servis " + rMin[1].ToString("0.00") + "–" + rMax[1].ToString("0.00") + " sn, sınır dışı " + rDis[0] + "/" + rDis[1] + ", sektirme " + skN + " (geç başlayan " + skBas + ", geri giden " + skGeri + ")");
             Kontrol("Servis rutini: cepten top yalnız ilk servis hatasının arasında", cepHata > 5 && cepN == cepHata && cepYanlis == 0, "ilk servis hatası " + cepHata + ", cepten top " + cepN + ", yanlış kare " + cepYanlis);
+        }
+        {   // Servis rutinleri (2026-12-23, yasin: "Tüm rakiplerin servis rutini farklılaşmalı. Bizim oyuncumuz da bazen sektirmeli,
+            // bazen düz kullanmalı, şu an top sektirirken elinde top kalıyor gibi görünüyor"; Core/ServisRutini.cs, Kadro.cs).
+            //  • Her adlı rakibin rutini ötekilerden farklı; aynı turnuvadaki üç rakip sektirme sayısıyla da ayrılır (maçta tanınır).
+            //  • Rutin RUTIN_MAX'ı aşmaz; kadro ortalaması eski tek sektirmeden (SEKTIR_SURE) en çok 0,7 sn uzun (sayı arası uzamasın).
+            //  • Sektirme fiziği: serbest uçuş 0,45–0,65 sn (eskisi 0,25), sektirme süresinin ≥ %75'i serbest; top bel + TEPE'ye çıkar.
+            //  • Benim oyuncum: maçta hem düz (0) hem sektirmeli sayı var; önemli sayıda 3, ikinci serviste 1.
+            int ayni = 0, uzun = 0, sifir = 0, turAyni = 0; double top = 0, top2 = 0; string uzunAd = "";
+            for (int i = 0; i < Kadro.N; i++)
+            {
+                var a = Kadro.U[i].Rutin; float su = ServisRutini.Sure(a, false), su2 = ServisRutini.Sure(a, true); top += su; top2 += su2;
+                if (a.sayi == 0) sifir++;
+                if (su > ServisRutini.RUTIN_MAX + 1e-4f || su2 > ServisRutini.RUTIN_MAX + 1e-4f) { uzun++; uzunAd += " " + Kadro.U[i].ad; }
+                for (int j = i + 1; j < Kadro.N; j++) { var b2 = Kadro.U[j].Rutin; if (a.sayi == b2.sayi && a.sayi2 == b2.sayi2 && Math.Abs(a.bel - b2.bel) < .02f && Math.Abs(a.bekle - b2.bekle) < .02f && Math.Abs(a.egil - b2.egil) < 1f) ayni++; }
+            }
+            for (int b0 = 0; b0 < Kadro.N; b0 += Kadro.TURNUVA_BASI)
+                for (int x = 0; x < Kadro.TURNUVA_BASI; x++) for (int y = x + 1; y < Kadro.TURNUVA_BASI; y++)
+                    if (Kadro.U[b0 + x].Rutin.sayi == Kadro.U[b0 + y].Rutin.sayi && Math.Abs(Kadro.U[b0 + x].Rutin.bel - Kadro.U[b0 + y].Rutin.bel) < .1f) turAyni++;
+            double ort = top / Kadro.N, ort2 = top2 / Kadro.N;
+            Kontrol("Servis rutinleri: her rakip farklı, turnuvada üçü ayrı, süre sınırlı", ayni == 0 && turAyni == 0 && uzun == 0 && sifir >= 3 && ort <= Match.SEKTIR_SURE + .7,
+                "aynı çift " + ayni + ", turnuvada benzer " + turAyni + ", uzun" + (uzun > 0 ? uzunAd : " 0") + ", hiç sektirmeyen " + sifir + ", ortalama rutin ilk " + ort.ToString("0.00") + " / ikinci " + ort2.ToString("0.00") + " sn (eski " + Match.SEKTIR_SURE.ToString("0.00") + ")");
+            float fMin = 9f, fMax = 0f, oran = 9f;
+            foreach (float bel in new[] { .75f, .8f, .9f, 1f, 1.05f })
+            {
+                float f = ServisRutini.Serbest(bel); fMin = Math.Min(fMin, f); fMax = Math.Max(fMax, f); oran = Math.Min(oran, f / ServisRutini.Sektirme(bel));
+                float tepe = 0f; for (float t = ServisRutini.Inis(bel); t <= f; t += .002f) tepe = Math.Max(tepe, ServisRutini.Yukseklik(t, bel, bel, bel));
+                if (Math.Abs(ServisRutini.Yukseklik(f, bel, bel, bel) - bel) > .01f || ServisRutini.Yukseklik(ServisRutini.Inis(bel), bel, bel, bel) > .01f) fMin = -1f;
+            }
+            Kontrol("Servis rutinleri: sektirme fiziği (serbest uçuş, yere değer, ele döner)", fMin >= .45f && fMax <= .65f && oran >= .75f,
+                "serbest " + fMin.ToString("0.00") + "–" + fMax.ToString("0.00") + " sn (eski 0,25), serbest payı en az %" + (oran * 100f).ToString("0"));
+            int b0n = 0, bSek = 0, onemli3 = 0, onemliN = 0, ikinci1 = 0, ikinciN = 0;
+            for (int sd = 0; sd < 3; sd++)
+            {
+                var M = new Match(9300 + sd, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                int kes = -1;
+                for (int k = 0; k < 60 * 60 * 25 && M.faz != Faz.Bitti; k++)
+                {
+                    if (M.Kesme != kes && M.faz == Faz.Servis && M.Servisci == 0)
+                    {
+                        kes = M.Kesme; bool onemli = (M.skor.OyunNoktaMaske & 2) != 0 || M.skor.SetNoktaMaske != 0 || M.skor.MacNoktaMaske != 0;
+                        if (M.BenSektir == 0) b0n++; else bSek++;
+                        if (onemli) { onemliN++; if (M.BenSektir == 3) onemli3++; } else if (M.IkinciServis) { ikinciN++; if (M.BenSektir == 1) ikinci1++; }
+                    }
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) { if (M.atisT < 0f) M.OnTouchDown(); else if (M.AtisKalan <= 0f) M.SwipeServe(new SwipeInput { dx = 0, dy = -160, speed = 1.2f, dist = 186 }); }
+                    if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow()) { float bk = M.BenKalan; if (float.IsNaN(bk) || bk <= .03f) M.SwipeShot(new SwipeInput { dx = 0, dy = -146, speed = 1.4f, dist = 200, ms = 150 }); }
+                    M.Update(1f / 60f);
+                }
+            }
+            Kontrol("Servis rutinleri: oyuncum bazen sektirir bazen düz kullanır", b0n >= 3 && bSek >= 3 && onemli3 == onemliN && ikinci1 == ikinciN,
+                "düz " + b0n + ", sektirmeli " + bSek + ", önemli sayı " + onemliN + " (3 kez " + onemli3 + "), ikinci servis " + ikinciN + " (1 kez " + ikinci1 + ")");
         }
         {   // Kariyer biçimi (2026-12-17; oyundaki her maç Kariyer.Bicim: önce tie-break maçı #46, şimdi mini set #51): set sayısı maç sayısıdır;
             // her biten maç alınan maç sayısıyla biter, o sayının ardından ağır çekim tabana iner. Online'da yine yavaşlama ve donma yok.
