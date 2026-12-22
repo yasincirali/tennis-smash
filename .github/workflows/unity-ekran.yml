@@ -86,6 +86,12 @@ jobs:
           # ve iş yine yeşil göründü. Süre 1500 sn; turlardan biri sonuna ("dil" satırı) varmadıysa iş kırmızı olur.
           # 2026-12-19 (r150): sayı klibi (#56) ve rakip kadrosu (#57) kareleri birleşince Türkçe tur 1500 sn'yi aştı (54_klip
           # karelerinde kesildi, İngilizce tur ~20 dk'da bitti). Tur başına 1800 sn, iş 85 dk.
+          # 2026-12-22 (desenli skinler): parça resimleri (Game/EsyaFoto.cs, -tsesya). Oyunun kendi dokusu ve uv'siyle 384x272 PNG;
+          # ekran-sonuc/r<N>/esya/ altına yazılır, Resources/ui/ altına elle alınır. Bitmezse iş kırmızı olmaz (resim yalnız yardımcı).
+          mkdir -p "$RUNNER_TEMP/ekran/esya"
+          timeout 600 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/esya/player.log" -tsesya "$RUNNER_TEMP/ekran/esya" -tsdil tr || echo "oyuncu (esya) çıkış kodu $?"
+          tail -3 "$RUNNER_TEMP/ekran/esya/esya_rapor.txt" || echo "esya_rapor yok"
           for r in "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt"; do
             grep -q "^dil " "$r" || { echo "::error::Ekran turu bitmedi: $r"; exit 1; }
           done

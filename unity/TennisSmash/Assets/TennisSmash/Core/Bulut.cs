@@ -183,7 +183,7 @@ namespace TennisSmash.Core
             return r.Kaydet();
         }
 
-        // Dolap: "sahip;giyili". Sahipler birleşir (sıralı), giyili öndekinden (yoksa öbüründen). Geçerlilik (kimlik sınırı, açık mı)
+        // Dolap: "sahip;giyili[;t=maske]". Sahipler birleşir (sıralı), giyili öndekinden (yoksa öbüründen). Geçerlilik (kimlik sınırı, açık mı)
         // Game/Kayit yüklerken denetlenir.
         public static string DolapBirlestir(string on, string arka)
         {
@@ -192,7 +192,15 @@ namespace TennisSmash.Core
             if (a.Length >= 2) Kimlikler(a[0], sahip); if (b.Length >= 2) Kimlikler(b[0], sahip);
             string giyili = a.Length >= 2 ? a[1] : b.Length >= 2 ? b[1] : null;
             if (giyili == null) return string.IsNullOrEmpty(on) ? (arka ?? "") : on;
-            return string.Join(",", new List<int>(sahip).ConvertAll(v => v.ToString()).ToArray()) + ";" + giyili;
+            int t = DolapTakim(on) | DolapTakim(arka);   // 2026-12-22: alınan takım ödülleri birleşir (bir cihazda alınan ikinci kez alınmaz)
+            return string.Join(",", new List<int>(sahip).ConvertAll(v => v.ToString()).ToArray()) + ";" + giyili + (t != 0 ? ";t=" + t : "");
+        }
+        // Dolabın "t=<maske>" alanı (takım ödülleri, Core/Katalog.cs). Yoksa ya da okunamazsa 0.
+        public static int DolapTakim(string dolap)
+        {
+            if (string.IsNullOrEmpty(dolap)) return 0; int v;
+            foreach (var p in dolap.Split(';')) if (p.StartsWith("t=") && int.TryParse(p.Substring(2), out v) && v > 0) return v;
+            return 0;
         }
         static void Kimlikler(string s, SortedSet<int> c) { foreach (var p in s.Split(',')) { int v; if (int.TryParse(p, out v) && v >= 0) c.Add(v); } }
 
