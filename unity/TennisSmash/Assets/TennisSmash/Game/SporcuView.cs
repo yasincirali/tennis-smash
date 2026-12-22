@@ -187,6 +187,7 @@ namespace TennisSmash.Game
 
         // Tenis raketi (68,5 cm): sap + iki boyun çubuğu + oval çerçeve + kordaj. Eksen ve yüz normali badminton raketinin
         // parçalarından okunur (sap merkezi → kafa merkezi; kafa ağının en ince ekseni), el kemiğine bağlı raket_pivot altında kurulur.
+        Transform raketKok; Quaternion raketRot;
         void RaketKur()
         {
             Transform pivot = Bul("raket_pivot"); if (pivot == null) { Debug.LogWarning("Tennis Smash: raket_pivot yok; raket kurulmadı"); return; }
@@ -206,6 +207,7 @@ namespace TennisSmash.Game
             }
             var kok = new GameObject("tenis_raketi").transform; kok.SetParent(pivot, false);
             kok.localPosition = merkez; kok.localRotation = Quaternion.LookRotation(eksen, normal);   // yerel z = sap ekseni, y = yüz normali
+            raketKok = kok; raketRot = kok.localRotation;
             float ls = pivot.lossyScale.x; kok.localScale = Vector3.one / (Mathf.Abs(ls) > 1e-6f ? ls : 1f);   // parçalar dünya metresinde
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); var cyl = Kit.Cylinder(8);
             Cubuk(kok, cyl, tutus, new Vector3(0, 0, -.10f), new Vector3(0, 0, .10f), .034f);   // tutuş bandı
@@ -505,7 +507,7 @@ namespace TennisSmash.Game
         }
         void Sevinc(float dtGercek)
         {
-            sevBasW = 0f;
+            sevBasW = 0f; if (raketKok != null) raketKok.localRotation = raketRot;
             int tur; float t, sure = SEVINC_SURE; bool kesik = false, atla = false;
             if (sevincDongu >= 0)
             {
@@ -569,9 +571,10 @@ namespace TennisSmash.Game
                     if (!sagVar) goto default;
                     KemikYon(ustR, onR, (-u * .7f + f * .55f + r * .35f).normalized, w);
                     KemikYon(onR, elR, (f * .92f + u * .3f + r * .1f).normalized, w);
-                    Vector3 eks = elR.position - onR.position;
-                    float tur2 = 720f * Duz(.2f, .9f, t);   // 720 = tam iki tur: iniş başlarken el yine eski açısında (sıçrama yok)
-                    if (eks.sqrMagnitude > 1e-8f) elR.rotation = Quaternion.AngleAxis(tur2, eks.normalized) * elR.rotation;
+                    // Raket gerçekteki gibi gevşeyen elin içinde, sapının ekseninde döner (2026-12-22). Eskiden el kemiği dönüyordu: bilek
+                    // burulup inceliyor, ön kolu kesiyordu (ekran turu r186, .44 sn); uzaktan görünmüyordu, yakın çekimde görünür.
+                    float tur2 = 720f * Duz(.2f, .9f, t);   // 720 = tam iki tur: iniş başlarken raket yine eski açısında (sıçrama yok)
+                    if (raketKok != null) raketKok.localRotation = raketRot * Quaternion.AngleAxis(tur2, Vector3.forward);
                     KemikYon(ustL, onL, (-r * .45f - u * .8f + f * .2f).normalized, w * .5f);
                     sevBas = -12f; break;
                 }

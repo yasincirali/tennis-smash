@@ -31,7 +31,7 @@ namespace TennisSmash.Game
         public const float BOY = 2f, KAFA = .36f, RAKET_TEPE = 3.05f;   // BOY: saçın tepesi (ölçüldü)
         // Baş payı: yakın plan "MAÇ" bandı açıkken başlar; band küçük ekranda daha aşağı iner (ekran turu: 845'te %33, SE 667'de %42).
         // bantAlt: bandın alt kenarı / ekran boyu (kapalıysa ≤ 0). Kamera plan başında bir kez sorar, plan içinde değişmez.
-        public static float Kafa(float bantAlt) { float f = bantAlt + .03f; return f < KAFA ? KAFA : f > .48f ? .48f : f; }
+        public static float Kafa(float bantAlt) { float f = bantAlt + .05f; return f < KAFA ? KAFA : f > .5f ? .5f : f; }
         const float D2R = (float)(Math.PI / 180.0);
 
         public static SonPlan Plan(float t, bool kazandim, bool final)

@@ -133,7 +133,7 @@ namespace TennisSmash.Game
         // dönükse −1. Yalnız kare çekilirken okunur; değer plan başına en karanlık karedir.
         float Yuz(SporcuView sv, int w, int h)
         {
-            if (Vector3.Dot(sv.Model.forward, root.Cam.transform.position - sv.Model.position) <= 0f) return -1f;
+            if (Vector3.Dot(sv.transform.forward, root.Cam.transform.position - sv.Model.position) <= 0f) return -1f;
             var b = Bas(sv, w, h); Oku(); int x0 = Mathf.RoundToInt(b.x + b.width * .3f), x1 = Mathf.RoundToInt(b.xMax - b.width * .3f), y0 = Mathf.RoundToInt(b.y + b.height * .55f), y1 = Mathf.RoundToInt(b.y + b.height * .85f);
             var l = new List<float>(); for (int y = Mathf.Max(0, y0); y < Mathf.Min(h, y1); y++) for (int x = Mathf.Max(0, x0); x < Mathf.Min(w, x1); x++) l.Add(tex.GetPixel(x, h - 1 - y).grayscale * 255f);
             if (l.Count == 0) return -1f; l.Sort(); return l[l.Count / 2];
