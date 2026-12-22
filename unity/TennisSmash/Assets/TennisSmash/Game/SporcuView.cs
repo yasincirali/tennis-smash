@@ -496,6 +496,7 @@ namespace TennisSmash.Game
         float sektirT; Transform pelvis, sp3, boyun, thL, thR, clL, clR, ftL, ftR; bool rutinArandi;
 
         Vector3 Avuc() { return elL.position + (elL.position - onL.position).normalized * .07f; }
+        public Vector3 AvucPos { get { return elL != null && onL != null ? Avuc() : transform.position; } }
 
         void Rutin(Match M, float dt)
         {

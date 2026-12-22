@@ -658,6 +658,15 @@ namespace TennisSmash.Game
             int a0 = Kamera.Aci; string[] ek = { "genis", "yayin" };
             servisBekle = true;
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir && root.Mac.atisT < 0f, 60);
+            // ÖNCE videosu (2026-12-23, yalnız bu dal: claude/servis-rutini-once, birleşmez): main'deki eski sektirmenin art arda kareleri.
+            Kamera.AciAyarla(1); yield return Bekle(.5f); yield return Dizi("ben_yayin", ben, 75);
+            Kamera.AciAyarla(0); yield return Bekle(.5f); yield return Dizi("ben_genis", ben, 66);
+            Kamera.AciAyarla(1); yakin = 0; yield return Bekle(.3f); yield return Dizi("ben_yakin", ben, 66);
+            yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
+            servisBekle = false; Kamera.AciAyarla(1); yield return Bekle(.3f);
+            yield return Kadar(() => !float.IsNaN(root.Mac.RakipSektir) && root.Mac.RakipSektir < .1f, 150);
+            if (!float.IsNaN(root.Mac.RakipSektir)) yield return Dizi("rakip_yayin", rak, 30);
+            Kamera.AciAyarla(a0); yield break;
             for (int i = 0; i < 2 && i < Kadraj.ACILAR.Length; i++)
             {
                 Kamera.AciAyarla(i); yield return Bekle(1.2f);
@@ -711,6 +720,48 @@ namespace TennisSmash.Game
             }
             Kamera.AciAyarla(a0); yield return Bekle(.3f);
             RutinRapor();
+        }
+        const int Dizi_FPS = 30;
+        IEnumerator Dizi(string ad, SporcuView sv, int n)
+        {
+            string d = Path.Combine(dir, "seq_" + ad); Directory.CreateDirectory(d);
+            var csv = new StringBuilder("kare,u,top_x,top_y,avuc_x,avuc_y,uzaklik_px,yaricap_px,gorunur\n");
+            int serbestN = 0, gorN = 0, ayriN = 0; float uzMax = 0f;
+            int fr0 = Time.captureFramerate; Time.captureFramerate = Dizi_FPS;
+            var cam = root.Cam != null ? root.Cam : FindFirstObjectByType<Camera>();
+            for (int i = 0; i < n; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                var tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); tex.Apply();
+                File.WriteAllBytes(Path.Combine(d, (i + 1).ToString("00000") + ".jpg"), tex.EncodeToJPG(88));
+                if (cam != null && sv.TopMod == 1)
+                {
+                    Vector3 tp = cam.WorldToScreenPoint(sv.TopPos), ap = cam.WorldToScreenPoint(sv.AvucPos);
+                    float yr = (cam.WorldToScreenPoint(sv.TopPos + cam.transform.right * Ball.R * BallView.GORSEL_K * SporcuView.EL_OLCEK) - tp).magnitude;
+                    float uz = new Vector2(tp.x - ap.x, tp.y - ap.y).magnitude, gor = TopGorunur(tex, tp, yr);
+                    bool serbest = sv.SektirU >= .25f && sv.SektirU < .70f;
+                    if (serbest) { serbestN++; if (gor >= .3f) gorN++; if (uz > yr * 2f) ayriN++; uzMax = Mathf.Max(uzMax, uz); }
+                    csv.Append(i + 1).Append(',').Append(float.IsNaN(sv.SektirU) ? "" : sv.SektirU.ToString("0.00")).Append(',').Append(tp.x.ToString("0")).Append(',').Append(tp.y.ToString("0")).Append(',')
+                       .Append(ap.x.ToString("0")).Append(',').Append(ap.y.ToString("0")).Append(',').Append(uz.ToString("0.0")).Append(',').Append(yr.ToString("0.0")).Append(',').Append(gor.ToString("0.00")).Append('\n');
+                }
+                Destroy(tex);
+            }
+            Time.captureFramerate = fr0;
+            File.WriteAllText(Path.Combine(d, "olcum.csv"), csv.ToString());
+            rap.AppendLine("servis_rutini dizi " + ad + ": kare " + n + " ekran " + Screen.width + "x" + Screen.height + " aci " + Kadraj.ACILAR[Kamera.Aci].ad + ", serbest kare " + serbestN + ", görünür " + gorN + ", elden ayrı " + ayriN + ", en uzak " + uzMax.ToString("0") + " px");
+            kare++;
+        }
+        static float TopGorunur(Texture2D tex, Vector3 sp, float yr)
+        {
+            if (sp.z <= 0f) return 0f; int r = Mathf.Max(1, Mathf.RoundToInt(yr * .5f)), n = 0, m = 0;
+            for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++)
+            {
+                int x = Mathf.RoundToInt(sp.x) + dx, y = Mathf.RoundToInt(sp.y) + dy; if (x < 0 || y < 0 || x >= tex.width || y >= tex.height) continue;
+                var c = tex.GetPixel(x, y); n++;
+                if (c.g > .35f && c.r > .55f * c.g && c.b < .6f * c.g && Mathf.Abs(c.r - c.g) < .3f) m++;
+            }
+            return n > 0 ? m / (float)n : 0f;
         }
         void RutinRapor()
         {
