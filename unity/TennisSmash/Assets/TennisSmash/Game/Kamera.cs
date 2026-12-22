@@ -179,7 +179,24 @@ namespace TennisSmash.Game
         // (Match.Kesme artar) kamera da yayın kurgusu gibi keser: yakın plan, takip ve kadraj yayları o karede hedefe oturur, yavaş
         // dönüş yok (yoksa ışınlanan oyuncunun ardından kamera süzülür, kesme hissi kaybolur).
         int sonKesme = -1;
+        // Maç sonu çekimi (2026-12-22, Game/SonCekim.cs): önce taban kamera her zamanki gibi kurulur, çekim açıksa pozu ve merceği
+        // o karede üstüne yazar. Durum taşımaz: maç sonu ekranından yeni maça geçince taban poz kendiliğinden geri gelir.
+        SonPlan cekim; Vector3 cekimBas; float cekimKafa;
+        public float bantAlt = -1f;   // açık skor bandının alt kenarı / ekran boyu (GameRoot, Hud.BantAltY): yüz bandın altında kalsın
+        public int sevincTur;   // kendi sevincim (kadraj hareketin enine ve raketin boyuna göre)
+        public SonPlan Cekim { get { return cekim; } }
         public void Sync(Match M, float dt, float hisSarsinti)
+        {
+            if (!tabanVar) return;
+            TabanSync(M, dt, hisSarsinti);
+            var p = SonCekim.Plan(M); if (p == SonPlan.Genel) { cekim = p; return; }
+            var a = (p == SonPlan.RakipYakin) ? M.op : M.me; var s = Kit.W(a.gx, a.gy, 0f);
+            if (p != cekim) { cekim = p; cekimBas = s; cekimKafa = SonCekim.Kafa(bantAlt); }
+            var k = SonCekim.Poz(p, M.MacSonuT, s.x, s.z, cekimBas.x, cekimBas.z, cam.aspect, sevincTur, HareketAzalt, cekimKafa);
+            cam.transform.localPosition = new Vector3(k.x, k.y, k.z); cam.transform.localRotation = Quaternion.Euler(k.pitch, k.yaw, 0f); cam.fieldOfView = k.fov;
+        }
+
+        void TabanSync(Match M, float dt, float hisSarsinti)
         {
             if (!tabanVar) return;
             bool kesme = M.Kesme != sonKesme && sonKesme >= 0; sonKesme = M.Kesme;
