@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mağaza metinlerini okur ve denetler (2026-12-23). Saf Python: ağ ve ek paket yok; magaza.py bunu kullanır, CI da çalıştırır.
+"""Mağaza metinlerini okur ve denetler (2026-12-23). Saf Python: ağ ve ek paket yok; magaza.py bunu kullanır, tool/core_test.sh (CI) da çalıştırır.
 
 "Reklam yok, satın alma yok" ödüllü video ya da paketler açılınca yanlış olur. İki hali de hazır durur, tek anahtar seçer:
   store_listing/odeme.txt = kapali  -> <dil>/odeme_kapali.txt + promotional_text_kapali.txt  ("Reklam yok, satın alma yok")

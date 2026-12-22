@@ -9,7 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y mono-mcs mono-runtime
-      - run: python3 tool/asc/metin.py   # mağaza metni: sınırlar ve iki reklam / satın alma hali (2026-12-23)
       - run: bash tool/core_test.sh
   # Unity'siz Core + Game derleme kapısı (2026-12-08): bulutta ve CI'da Unity yok; Game kodu ancak burada derlenir.
   # Secret gerektirmez (Unity lisansı yok); başvuru DLL'leri nuget.org'dan.
