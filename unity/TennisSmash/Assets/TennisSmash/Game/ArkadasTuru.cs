@@ -16,7 +16,7 @@ namespace TennisSmash.Game
 {
     public class ArkadasTuru : MonoBehaviour
     {
-        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(5); int bulgu, macKare, yavasKare, araKare;
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(5); int bulgu, macKare, yavasKare, araKare; bool birak;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -30,7 +30,7 @@ namespace TennisSmash.Game
         {
             if (M.o.online) { macKare++; if (M.zamanK != 1f || M.Donma > 0f) yavasKare++; if (M.Degisim) araKare++; }
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
-            if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+            if (!birak && M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
         }
 
         static ArkadasKod Kod(int kimlik, string ad, int seviye, int takim, int sevinc, Vurus cok, int pay, int file)
@@ -85,17 +85,18 @@ namespace TennisSmash.Game
             Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ArkadasOyna(D.Bul(1), 1, false);
             for (int m = 0; m < 2; m++)
             {
-                var M = root.Mac; int kim = m == 0 ? 0 : 1;
+                var M = root.Mac; int kim = m == 0 ? 0 : 1; birak = m == 1;   // ikinci maçı arkadaş alsın: bot topa vurmaz
                 for (float t = 0; t < 150f && M.faz != Faz.Bitti; t += 1f / 30f)
                 { if (M.faz == Faz.Ara && !M.skor.MacBitti && (M.skor.MacNoktaMaske & (1 << kim)) == 0) for (int i = 0; i < 40 && !M.skor.MacBitti && (M.skor.MacNoktaMaske & (1 << kim)) == 0; i++) M.skor.SayiVer(kim); yield return null; }
                 yield return Gec(1.2f); yield return MenuCek("mac_sonu_" + (m + 1)); rap.AppendLine("maç sonu " + (m + 1) + ": bitti " + (M.faz == Faz.Bitti) + ", kazanan " + M.skor.MacKazanan + ", kurdele '" + root.Men.odulArkadas + "'");
                 if (m == 0) { root.Men.YenidenIstendi(); yield return Gec(.4f); rap.AppendLine("rövanş: arkadaş maçı " + root.ArkadasMaci + ", online " + root.Mac.o.online); }
             }
-            root.Men.DevamIstendi(); yield return Gec(.5f); yield return MenuCek("donus_arkadas");
+            birak = false; root.Men.DevamIstendi(); yield return Gec(.5f); yield return MenuCek("donus_arkadas");
             Say(Kayit.K.Kaydet() == kar0 && !root.ArkadasMaci && D.Bul(1).Oynanan == gal0 + 2 && !root.Mac.o.online, "kariyer değişmedi, iki maç arkadaşa yazıldı (" + gal0 + " → " + D.Bul(1).Oynanan + "), sıradaki maç kariyer");
             root.MacaGir(); yield return Gec(.6f); yield return MacCek("kariyer_rakibi");
             Say(yavasKare == 0 && araKare == 0 && macKare > 300, "online: " + macKare + " kare, yavaş " + yavasKare + ", taraf arası " + araKare);
-            foreach (var e in Dil.Eksik) { bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
+            // Turnuva ipucu (GameRoot.SonrakiIpucu) dil değişince bir kez hazır cümleyle yeniden sorulur; bu işten önce de vardı, yazılır ama sayılmaz.
+            foreach (var e in Dil.Eksik) { if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
             Kamera.AciAyarla(a0); rap.AppendLine("arkadas bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
 

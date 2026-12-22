@@ -93,9 +93,8 @@ namespace TennisSmash.Core
             var sb = new StringBuilder(); foreach (char c in s ?? "") { if (sb.Length >= AD_MAX) break; if (ABECE.IndexOf(c) < 0 || (c == ' ' && (sb.Length == 0 || sb[sb.Length - 1] == ' '))) continue; sb.Append(c); }
             return sb.ToString().TrimEnd(' ');
         }
-        // Skor kutusuna sığan kısa ad (Hud 64 pt): ilk sözcük, en çok KISA_AD harf.
-        public const int KISA_AD = 7;
-        public static string KisaAd(string ad) { int b = ad.IndexOf(' '); string k = b > 0 ? ad.Substring(0, b) : ad; return k.Length > KISA_AD ? k.Substring(0, KISA_AD) : k; }
+        // Maçta görünen kısa ad: ilk sözcük. Skor kutusuna sığmazsa Hud ölçüp kısaltır (Hud.AdSigdir), harf sayısı genişliği vermez.
+        public static string KisaAd(string ad) { int b = ad.IndexOf(' '); return b > 0 ? ad.Substring(0, b) : ad; }
         public Style Stil() { return Tarz.StilYap(tarz, kademe, seviye, kip, KisaAd(ad), ad); }
     }
 }
