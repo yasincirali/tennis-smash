@@ -22,9 +22,12 @@ namespace TennisSmash.Game
         VisualElement AntrenmanGorevSatiri()
         {
             var sat = Kutu(true); sat.style.marginTop = Pt(kisa ? 8 : 10); sat.style.alignSelf = Align.Stretch;
-            var an = Ikincil("Antrenman", D_KUCUK, "simge_raket", () => Ac(Ekran.Antrenman), Y_YARDIM);
-            an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(8); sat.Add(an);
-            var gr = Ikincil("Görevler", D_KUCUK, "simge_onay", () => Ac(Ekran.Gorev), Y_YARDIM);
+            // 2026-12-22 (arkadaş maçı): üç düğme; simgeler kalktı, adlar tek satırda sığsın (320 pt ekran dahil).
+            float yb = dar ? Y_DIP : Y_YARDIM;
+            var an = Ikincil("Antrenman", D_KUCUK, null, () => Ac(Ekran.Antrenman), yb); Dolgu(an, 0, 4);
+            an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(6); sat.Add(an);
+            var ar = ArkadasDugmesi(yb); Dolgu(ar, 0, 4); ar.style.flexGrow = 1; ar.style.flexBasis = 0; ar.style.flexShrink = 1; ar.style.marginRight = Pt(6); sat.Add(ar);
+            var gr = Ikincil("Görevler", D_KUCUK, null, () => Ac(Ekran.Gorev), yb); Dolgu(gr, 0, 4);
             gr.style.flexGrow = 1; gr.style.flexBasis = 0; gr.style.flexShrink = 1;
             int hazir = Kayit.G.HazirAdet + Kayit.A.HazirAdet;   // 2026-12-20: ilk adımın ödülü de sayılır
             if (hazir > 0)
@@ -184,15 +187,17 @@ namespace TennisSmash.Game
             bool ilkHazir = Kayit.A.Hazir; int n = gorevYeni + (ilkHazir ? 1 : 0);
             if (n > 0) GorevSatir(kt, Dil.F("{0} görev tamam · ödülü Görev defterinde topla", n), "simge_onay", true);
             if (!Kayit.A.Bitti && !ilkHazir) GorevSatir(kt, Dil.F("Sıradaki adım: {0}", Dil.T(IlkAdim.T[Kayit.A.Sira].cumle)), "simge_yildiz", false);
+            // 2026-12-22 (tur yolu): toplanacak ödül varsa, yalnız yukarıda satır yoksa (panelde en çok iki satır kalsın; hapta nokta hep var).
+            else if (n == 0 && Kayit.YolHazir > 0) { int yt, yp; Kayit.Y.HazirToplam(Kayit.I.xp, out yt, out yp); GorevSatir(kt, Dil.F("Tur yolunda {0} top seni bekliyor", Bin(yt)), "simge_hediye", true, Ekran.Yol); }
         }
         // vurgu: hazır ödül (altın çerçeve, açık kart); değilse bilgi satırı (soluk çerçeve). İkisi de dokununca Görev defteri.
-        void GorevSatir(VisualElement kt, string metin, string simge, bool vurgu)
+        void GorevSatir(VisualElement kt, string metin, string simge, bool vurgu, Ekran hedef = Ekran.Gorev)
         {
             var s = Kutu(true); s.style.marginTop = Pt(10); s.style.backgroundColor = vurgu ? KART_SEC : KART; Kose(s, 12); Dolgu(s, 6, 10); Cerceve(s, 1.5f, vurgu ? ALTIN_P : CERCEVE);
             var sm = Simge(simge, 18, ALTIN_P); sm.style.marginRight = Pt(8); s.Add(sm);
             var l = Yazi(metin, Y_YARDIM, KREM, true); l.style.flexShrink = 1; l.style.flexGrow = 1; l.style.flexBasis = 0; s.Add(l);
             var ok = Simge("simge_ileri", 14, ALTIN_P); ok.style.marginLeft = Pt(6); s.Add(ok);
-            Dokunur(s, () => { gorevYeni = 0; if (DevamIstendi != null) DevamIstendi(); Ac(Ekran.Gorev); });
+            Dokunur(s, () => { gorevYeni = 0; if (DevamIstendi != null) DevamIstendi(); Ac(hedef); });
             kt.Add(s);
         }
 

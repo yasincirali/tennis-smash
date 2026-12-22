@@ -16,9 +16,15 @@ tail -1 /tmp/ts_tekrar.txt
 # Katalog ve ekonomi (2026-12-22): eski parçalar, seviye yolu, takımlar, fiyat bantları, XP eğrisi, zorluk payı (Core/Katalog.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_katalog.exe tool/unity_test/KatalogTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_katalog.exe > /tmp/ts_katalog.txt || { grep FAIL /tmp/ts_katalog.txt; exit 1; }
 grep -E "Harcama|Seviye eğrisi|Takımlar" /tmp/ts_katalog.txt; tail -1 /tmp/ts_katalog.txt
+# Tur yolu, ödüllü video, paketler (2026-12-22): Core/TurYolu.cs, Core/OdulluVideo.cs, Core/Paket.cs.
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_yol.exe tool/unity_test/YolTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_yol.exe > /tmp/ts_yol.txt || { cat /tmp/ts_yol.txt; exit 1; }
+grep -E "ara ödül maç|günde 6 maç|YOL OK" /tmp/ts_yol.txt
 # iCloud kaydı (2026-12-20): paket biçimi, ilerleme asla geri gitmez, Top cüzdanı (Core/Bulut.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bulut.exe tool/unity_test/BulutTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_bulut.exe > /tmp/ts_bulut.txt || { grep FAIL /tmp/ts_bulut.txt; exit 1; }
 tail -1 /tmp/ts_bulut.txt
+# Arkadaş maçı (2026-12-22): kod, defter, tarzın taşınması ve denge (Core/Tarz.cs, Core/ArkadasKod.cs, Core/Arkadas.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_arkadas.exe tool/unity_test/ArkadasTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_arkadas.exe > /tmp/ts_arkadas.txt || { cat /tmp/ts_arkadas.txt; exit 1; }
+grep -E "kazandı|taşınır|Güçlü" /tmp/ts_arkadas.txt; tail -1 /tmp/ts_arkadas.txt
 # Kadraj (2026-12-13): skor ve Güç bantları, köşe taşması, dikey denge; 4 ekran oranı. Game/Kadraj.cs saf matematik.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kad.exe tool/unity_test/KadrajTest.cs unity/TennisSmash/Assets/TennisSmash/Game/Kadraj.cs && LANG=C.UTF-8 mono /tmp/ts_kad.exe > /tmp/ts_kad.txt || { grep FAIL /tmp/ts_kad.txt; exit 1; }
 tail -1 /tmp/ts_kad.txt

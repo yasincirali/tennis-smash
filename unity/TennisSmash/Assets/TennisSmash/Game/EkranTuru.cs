@@ -13,7 +13,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public class EkranTuru : MonoBehaviour
+    public partial class EkranTuru : MonoBehaviour   // 2026-12-22: tur yolu, video ve paket kareleri EkranTuru.Yol.cs'te
     {
         string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); int kare, vurusBen, vurusRakip, sayi; System.Random rng = new System.Random(7);
 
@@ -212,6 +212,7 @@ namespace TennisSmash.Game
                 Hud.PtZorla = 0f; Kayit.A.alinan = aAl; Kayit.A.gordu = aGor; Kayit.sahip[Kayit.ALTIN_RAKET] = false;
             }
             OyunMerkezi.TurZorla = false;
+            yield return YolKareleri();   // 2026-12-22: tur yolu, ödüllü video, paketler (EkranTuru.Yol.cs)
             yield return TakimKareleri();   // 2026-12-22: Dükkan takımları, desenli skinler; maç Boğaz takımıyla oynanır (desen_olcum)
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
@@ -434,6 +435,7 @@ namespace TennisSmash.Game
                     }
                 Kamera.AciAyarla(a0k); Screen.SetResolution(390, 845, false); yield return Bekle(.6f);
             }
+            root.ZeminSec(1); yield return Bekle(.8f); yield return YolMacKareleri();   // 2026-12-22: Tur şampiyonu takımı maçta, iki kamera
             yield return KlipTur();
             yield return IstatTur();   // 2026-12-20 maç sonu istatistiği
             var M = root.Mac;
