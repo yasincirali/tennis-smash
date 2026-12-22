@@ -39,12 +39,17 @@ namespace TennisSmash.Game
                 if (t == takimAcik)
                 {
                     acikEl = el; int n = Katalog.TakimParca(t, takimTmp);
-                    var iz = Kutu(true); iz.style.flexWrap = Wrap.Wrap; iz.style.marginTop = Pt(6); iz.style.marginLeft = iz.style.marginRight = Pt(-4); iz.style.alignItems = Align.FlexStart;
-                    for (int j = 0; j < n; j++) { var vk = VitrinKart(takimTmp[j]); vk.style.marginBottom = Pt(8); iz.Add(vk); }
-                    sv.Add(iz);
+                    // Üçlü satırlar (sarmal satır kaydırmada boyunu yanlış bildiriyordu, Oyuncum notu r181).
+                    for (int j = 0; j < n; j += 3)
+                    {
+                        var iz = Kutu(true); iz.style.marginTop = Pt(j == 0 ? 6 : 8); iz.style.marginLeft = iz.style.marginRight = Pt(-4); iz.style.alignItems = Align.FlexStart; iz.style.flexShrink = 0;
+                        for (int m = j; m < j + 3 && m < n; m++) iz.Add(VitrinKart(takimTmp[m]));
+                        sv.Add(iz);
+                    }
                 }
             }
-            if (acikEl != null) { var hedef = acikEl; EventCallback<GeometryChangedEvent> f = null; f = g => { hedef.UnregisterCallback(f); sv.ScrollTo(hedef); }; hedef.RegisterCallback(f); }
+            // Açık takıma kaydır: yerleşim (resimler, vitrin) oturduktan sonra (r181: ilk geometri olayında kaydırınca satır yukarıda kalıyordu).
+            if (acikEl != null) { var hedef = acikEl; sv.schedule.Execute(() => { if (hedef.panel != null) sv.ScrollTo(hedef); }).ExecuteLater(120); }
         }
 
         // Ekran turu (EkranTuru, -tsekran): Dükkan'da t takımını açık çek (dokunuşla aynı yol).
