@@ -776,11 +776,19 @@ namespace TennisSmash.Game
             gv.Add(ray);
 
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
-            var iz = Kutu(); iz.style.flexDirection = FlexDirection.Row; iz.style.flexWrap = Wrap.Wrap; iz.style.marginLeft = iz.style.marginRight = Pt(-4);
+            // 2026-12-22: sıra Core/Katalog.Sirala (baştan gelen, sonra Klasik / Nadir / Efsane, erişim bedeli artan). Kartlar üçlü
+            // satırlarda (sarmalı tek satır değil): ekran turu r181'de 18 formalık sarmal satır kaydırmanın içinde boyunu bildirip
+            // paneli şişirdi, sekme seçici ve kategori çipleri üst üste bindi, eylem çubuğu kartların üstüne geldi.
+            sv.style.flexShrink = 1; sv.style.flexBasis = 0; sv.style.minHeight = 0;
             kartlar.Clear();
-            // 2026-12-22: sıra Core/Katalog.Sirala (baştan gelen, sonra Klasik / Nadir / Efsane, erişim bedeli artan).
-            int sn_ = Katalog.Sirala(kategori, siraTmp); for (int j = 0; j < sn_; j++) iz.Add(ParcaKart(siraTmp[j]));
-            sv.Add(iz); gv.Add(sv);
+            int sn_ = Katalog.Sirala(kategori, siraTmp);
+            for (int j = 0; j < sn_; j += 3)
+            {
+                var iz = Kutu(); iz.style.flexDirection = FlexDirection.Row; iz.style.marginLeft = iz.style.marginRight = Pt(-4); iz.style.alignItems = Align.FlexStart; iz.style.flexShrink = 0;
+                for (int m = j; m < j + 3 && m < sn_; m++) iz.Add(ParcaKart(siraTmp[m]));
+                sv.Add(iz);
+            }
+            gv.Add(sv);
             eylemEl = EylemCubugu(); gv.Add(eylemEl);
         }
 
