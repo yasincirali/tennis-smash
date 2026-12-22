@@ -5,7 +5,7 @@
 // Alanlar sekmeyle ayrılır; biçimleri Game/Magaza.cs Isle notunda. İşlem, C# kaydı diske yazıp TenisMagazaBitir çağırana kadar
 // kapatılmaz: uygulama arada kapanırsa App Store aynı işlemi sonraki açılışta yeniden verir.
 // Bellek: ARC açık ya da kapalı derlenmeye uygun (statiklere yalnız alloc/init ile sahip olunan nesneler konur; TenisKlip.mm ile
-// aynı kural). Telefonda ve Xcode'da denenmedi (2026-12-22): ilk TestFlight derlemesi bu dosyanın derleme sınavıdır.
+// aynı kural). Xcode 26 ile imzasız derlemesi geçti (2026-12-22); telefonda denenmedi.
 #import <Foundation/Foundation.h>
 #import <StoreKit/StoreKit.h>
 
