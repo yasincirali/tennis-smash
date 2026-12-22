@@ -38,7 +38,7 @@ namespace TennisSmash.Game
         };
         static readonly float[] ANLAR = { .08f, .27f, .6f, 1.02f, 1.32f, 1.85f, 2.05f, 2.45f, 2.75f, 3.4f, 4.4f };
 
-        string dir, sahne; GameRoot root; readonly StringBuilder rap = new StringBuilder(); System.Random rng; bool yaz; int kare, no; StreamWriter ses; Texture2D tex;
+        string dir, sahne; GameRoot root; readonly StringBuilder rap = new StringBuilder(); System.Random rng; int[] ilkGiyim; bool yaz; int kare, no; StreamWriter ses; Texture2D tex;
         readonly HashSet<string> wav = new HashSet<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -74,8 +74,9 @@ namespace TennisSmash.Game
         {
             sahne = s.ad; kare = no = 0; SonCekim.Kapali = s.once; Kamera.AciAyarla(s.aci); Kamera.HareketAzaltAyarla(s.azalt); Screen.SetResolution(s.w, s.h, false); yield return Gec(.3f);
             int n = 0; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Sevinc && n++ == s.tur) Kayit.giyili[(int)Kategori.Sevinc] = i;
-            var giyim = (int[])Kayit.giyili.Clone(); if (s.takim > 0) for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].takim == s.takim) giyim[(int)Kayit.P[i].kat] = i;
-            root.Giydir(giyim); int kim = s.kazan ? 0 : 1; Match M = null;
+            if (ilkGiyim == null) ilkGiyim = (int[])Kayit.giyili.Clone(); for (int k = 0; k < (int)Kategori.Sevinc; k++) Kayit.giyili[k] = ilkGiyim[k];
+            if (s.takim > 0) for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].takim == s.takim) Kayit.giyili[(int)Kayit.P[i].kat] = i;
+            root.Giydir(Kayit.giyili); int kim = s.kazan ? 0 : 1; Match M = null;
             for (int d = 0; d < 8; d++)
             {
                 if (s.turnuva < -1) root.TurnuvaSahne(Turnuva(s.turnuva)); else root.ZeminSec(s.zemin);
