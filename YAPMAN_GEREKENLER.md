@@ -66,6 +66,46 @@ gelene kadar oyun bugünkü gibi yalnız telefonda kaydeder; hiçbir şey bozulm
 Deneme: iki cihazda aynı Apple hesabıyla oyunu kur, birinde maç oyna, öbürünü aç (eşitleme birkaç saniye ile birkaç dakika
 sürebilir; menüdeyken gelir).
 
+## Ödüllü video: AdMob (2026-12-22)
+
+Kod hazır (Core/OdulluVideo.cs, Game/Reklam.cs), kimlikler boş olduğu için kapalı: eklenti derlemeye girmez, oyunda düğme çıkmaz.
+
+1. **admob.google.com** (Birdie'deki hesabın) › Apps › Add app › iOS › yayında değil › ad: Tennis Smash.
+2. O uygulamada **Ad units › Add ad unit › Rewarded**. Ad: "Reward". Miktar ve ad serbest (oyun kendi ödülünü yazar).
+3. **Privacy & messaging**: AB / BK rıza mesajını (GDPR) Tennis Smash için yayınla. iOS "IDFA açıklaması" mesajını açma: oyun izleme
+   izni istemiyor.
+4. İki kimliği Claude'a yaz (gizli değiller): uygulama kimliği `ca-app-pub-…~…` ve birim kimliği `ca-app-pub-…/…`.
+   Claude bunları Game/ReklamKimlik.cs'e girer; sonraki TestFlight derlemesinde video açılır.
+5. `murphysoft.app/app-ads.txt` Birdie için zaten varsa ek iş yok (yayıncı kimliği aynı).
+6. Reklamlı derleme mağazaya gitmeden önce App Store Connect › **App Privacy** "Yes, we collect data": Identifiers › Device ID,
+   Usage Data › Advertising Data ve Product Interaction, Diagnostics › Crash ve Performance. Hepsinde amaç Third-Party
+   Advertising, Linked: No, Tracking: No. Age Rating › Advertising: Yes. Gizlilik metnine reklam paragrafı eklenir.
+   (Liste Birdie'nin store_listing/app_privacy.md dosyasından; Google'ın "App Store data disclosure" sayfasıyla o gün karşılaştır.)
+
+Kendi reklamına TestFlight'ta dokunma (geçersiz trafik sayılır).
+
+## Uygulama içi ürünler: Top paketleri ve Destekçi paketi (2026-12-22)
+
+Kod hazır (Core/Paket.cs, Game/Magaza.cs, Plugins/iOS/TenisMagaza.mm). Ürünler App Store Connect'te açılana kadar Dükkan'da paket bölümü
+hiç görünmez.
+
+1. App Store Connect › **Business**: Paid Apps anlaşması, banka ve vergi bilgisi etkin mi bak (Birdie'de satış varsa etkindir).
+2. Tennis Smash › **Monetization › In-App Purchases › +**. **Kimlikler birebir aynı olmalı**, sonradan değişmez. Fiyatlar öneri, karar senin.
+
+| Product ID | Tür | TR ad | EN ad | TR / EN açıklama | Öneri |
+|---|---|---|---|---|---|
+| com.tennissmash.app.top1500 | Consumable | Top tüpü | Can of balls | Görünüm için 1.500 top / 1,500 balls for looks | $0.99 |
+| com.tennissmash.app.top4500 | Consumable | Top kutusu | Box of balls | Görünüm için 4.500 top / 4,500 balls for looks | $2.99 |
+| com.tennissmash.app.top12000 | Consumable | Top sepeti | Basket of balls | Görünüm için 12.000 top / 12,000 balls for looks | $5.99 |
+| com.tennissmash.app.destekci | Non-Consumable | Destekçi paketi | Supporter pack | Özel forma, raket, bant / Exclusive outfit | $4.99 |
+
+3. Her ürüne inceleme görseli gerekir (Dükkan ekranı; Claude üretir). İlk ürünler bir uygulama sürümüyle birlikte incelemeye gider.
+4. TestFlight'ta satın alma ücretsiz sınama ortamında çalışır (gerçek para çekilmez).
+
+## Mağaza sayfası: destek ve gizlilik adresi
+
+App Store Connect'te **Support URL** ve **Privacy Policy URL** boş. Adresleri Claude'a yaz ya da doğrudan gir; ikisi de yayın için şart.
+
 ## Unity MCP (isteğe bağlı, 2026-12-12)
 
 Claude'un açık Unity Editor'ını görmesi için (gerçek kare süresi, konsol, sahne). Yalnız bilgisayarında, repoya girmez:

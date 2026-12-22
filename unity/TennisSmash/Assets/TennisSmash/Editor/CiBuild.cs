@@ -2,7 +2,7 @@
 // `buildMethod` ile çağırır: iOS() Xcode projesi üretir (imza/yükleme fastlane'de, burada değil), Linux() ekran görüntüsü
 // hattı için Mono oyuncusu. Neden ayarlar kodda: ProjectSettings.asset depoda yok (Unity ilk açılışta üretir); elle yazılmış
 // asset sürümle uyuşmazsa sessizce bozulur. Build anında PlayerSettings koddan yazılır, CI kopyası ile Editor aynı sonucu verir.
-// Bilinçli olarak YOK (graybox): reklam (AdMob), UGS, satın alma (IAP), Game Center, ATT metni,
+// Bilinçli olarak YOK (graybox): UGS, Unity IAP (satın alma Plugins/iOS/TenisMagaza.mm ile), izleme izni (ATT) metni,
 // yerelleştirme tabloları. Hepsi ad/bundle/mağaza kararından sonra (aşağıdaki TODO'lar Birdie satırlarını gösterir).
 using System;
 using System.IO;
@@ -51,7 +51,7 @@ namespace TennisSmash.EditorTools
             try
             {
                 DemoKurulum.Kur();   // sahne + build listesi + shader/girdi/panel ayarları (CI kopyası taze)
-                Ayarla(Arg("-buildVersion"));
+                Ayarla(Arg("-buildVersion")); ReklamAyar();
                 var opt = new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
@@ -61,6 +61,7 @@ namespace TennisSmash.EditorTools
                 var rep = BuildPipeline.BuildPlayer(opt);
                 if (rep.summary.result != BuildResult.Succeeded) throw new Exception("BuildPlayer: " + rep.summary.result + ", hata " + rep.summary.totalErrors);
                 PlistSifreleme(Path.Combine(path, "Info.plist"));
+                PlistReklam(Path.Combine(path, "Info.plist"));   // 2026-12-22: yalnız eklenti derlemedeyse
                 IosKlip(path);   // 2026-12-19: sayı klibi (Fotoğraflar'a kaydetme izni metni, dil klasörleri, AVFoundation)
                 // TODO: ProMotion (Birdie CiBuild PlistProMotion), oyun modu (PlistOyunModu), yerelleştirme (IosYerellestirme).
                 Debug.Log(UrunAdi + " iOS Xcode projesi: " + path);
@@ -162,7 +163,6 @@ namespace TennisSmash.EditorTools
             if (ikon != null) PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { ikon });
             else Debug.LogWarning("Tennis Smash: ikon yok (" + Icon + ")");
             IosAcilisRengi(AcilisRengi);
-            // TODO: ATT / izin metinleri yalnız reklam ya da izleme gelirse (Birdie PlistReklam).
         }
 #pragma warning restore 618
 
@@ -199,7 +199,7 @@ namespace TennisSmash.EditorTools
         // NSPhotoLibraryAddUsageDescription ister (yoksa o düğmeye basınca uygulama kapanır). Metin her desteklenen dilde (yasin kuralı):
         // Info.plist'te İngilizce taban, en.lproj ve tr.lproj InfoPlist.strings (klasör başvurusu, Xcode projesine göreli yol:
         // proje ubuntu'da üretilip macOS'ta imzalanıyor, mutlak yol orada bozulur). CFBundleLocalizations en + tr: sistem metinleri
-        // (izin penceresi, paylaşım sayfası) telefonun diline uyar. AVFoundation, CoreMedia, CoreVideo UnityFramework'e (Unity
+        // (izin penceresi, paylaşım sayfası) telefonun diline uyar. AVFoundation, CoreMedia, CoreVideo ve StoreKit (2026-12-22, TenisMagaza.mm) UnityFramework'e (Unity
         // çoğunu zaten bağlar; yineleme zararsız). Telefonda ve Xcode'da denenmedi: ilk TestFlight derlemesi sınar.
         static readonly string[,] KLIP_IZIN = {
             { "en", "Saves the point clips you choose to share to your Photos." },
@@ -217,7 +217,7 @@ namespace TennisSmash.EditorTools
 #if UNITY_IOS
             string pp = PBXProject.GetPBXProjectPath(path); var p = new PBXProject(); p.ReadFromFile(pp);
             string ana = p.GetUnityMainTargetGuid(), fw = p.GetUnityFrameworkTargetGuid();
-            foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework" }) p.AddFrameworkToProject(fw, f, false);
+            foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework", "StoreKit.framework" }) p.AddFrameworkToProject(fw, f, false);
             for (int k = 0; k < KLIP_IZIN.GetLength(0); k++)
             {
                 string ad = KLIP_IZIN[k, 0] + ".lproj", klasor = Path.Combine(path, ad); Directory.CreateDirectory(klasor);
@@ -228,6 +228,32 @@ namespace TennisSmash.EditorTools
 #else
             Debug.LogWarning("IosKlip: iOS modülü yok, yalnız Info.plist yazıldı");
 #endif
+        }
+
+        // AdMob (2026-12-22, yasin: "AdMob'u ekle"; Birdie Smash CiBuild ReklamAyar / PlistReklam). Eklentinin ayar varlığı depoda yok,
+        // derlemede yansımayla yazılır: eklenti yokken (kimlikler boş, tool/reklam_paket.py) bu dosya yine derlenir ve adım atlanır.
+        // Kimlik Info.plist'e yazılmazsa SDK açılışta uygulamayı kapatır; fastlane öyle bir derlemeyi yüklemez.
+        static Type Tur(string ad) { foreach (var a in AppDomain.CurrentDomain.GetAssemblies()) { var t = a.GetType(ad, false); if (t != null) return t; } return null; }
+        static void ReklamAyar()
+        {
+            if (Game.ReklamKimlik.UYGULAMA.Length == 0) { Debug.Log(UrunAdi + ": reklam kimlikleri boş, reklam kapalı"); return; }
+            var t = Tur("GoogleMobileAds.Editor.GoogleMobileAdsSettings");
+            if (t == null) throw new Exception("Reklam kimlikleri dolu ama AdMob eklentisi yok (tool/reklam_paket.py koştu mu?)");
+            const System.Reflection.BindingFlags B = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            var yukle = t.GetMethod("LoadInstance", B); var o = yukle != null ? yukle.Invoke(null, null) as UnityEngine.Object : null;
+            if (o == null) { Debug.LogWarning("GoogleMobileAdsSettings.LoadInstance yok ya da boş döndü; Info.plist PlistReklam'da yazılır"); return; }
+            // Alan adı sürümden sürüme değişti: adı "iosappid" içeren ilk yazılabilir üye.
+            bool ok = false;
+            foreach (var p in o.GetType().GetProperties(B)) if (!ok && p.PropertyType == typeof(string) && p.CanWrite && p.Name.ToLowerInvariant().Contains("iosappid")) { p.SetValue(o, Game.ReklamKimlik.UYGULAMA, null); ok = true; }
+            foreach (var f in o.GetType().GetFields(B)) if (!ok && f.FieldType == typeof(string) && f.Name.ToLowerInvariant().Contains("iosappid")) { f.SetValue(o, Game.ReklamKimlik.UYGULAMA); ok = true; }
+            EditorUtility.SetDirty(o); AssetDatabase.SaveAssets(); Debug.Log(UrunAdi + ": AdMob ayarı " + (ok ? "yazıldı" : "alanı bulunamadı"));
+        }
+        static void PlistReklam(string plist)
+        {
+            if (Game.ReklamKimlik.UYGULAMA.Length == 0 || !File.Exists(plist)) return; var t = File.ReadAllText(plist); string ek = "";
+            if (!t.Contains("GADApplicationIdentifier")) ek += "\t<key>GADApplicationIdentifier</key>\n\t<string>" + Game.ReklamKimlik.UYGULAMA + "</string>\n";
+            if (!t.Contains("SKAdNetworkItems")) ek += "\t<key>SKAdNetworkItems</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>SKAdNetworkIdentifier</key>\n\t\t\t<string>cstr6suwn9.skadnetwork</string>\n\t\t</dict>\n\t</array>\n";
+            int i = t.LastIndexOf("</dict>", StringComparison.Ordinal); if (i >= 0 && ek.Length > 0) File.WriteAllText(plist, t.Substring(0, i) + ek + t.Substring(i));
         }
 
         static string Arg(string name)

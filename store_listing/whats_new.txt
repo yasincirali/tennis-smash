@@ -9,6 +9,17 @@ Neye bakılır:
 - Top, XP ve görevler her maçtaki gibi gelir. Dünya turundaki yerin değişmez. Maç sonunda Rövanş var.
 - Rakip gerçekten arkadaşın gibi oynuyor mu, çok kolay ya da çok zor mu, bir yazı sığmıyor mu, yaz.
 
+Bu sürümde Gelişim yolu Tur yolu oldu: seviyelerin arasında ara ödüller, 30. seviyeden sonra şampiyon basamakları var.
+
+Neye bakılır:
+- Üst bardaki seviye düğmesine dokun. Seviyeler eskisi gibi; 5. seviyeden sonra her seviyenin ortasında bir "Ara ödül" satırı var. Ödül hazır olunca seviye düğmesinde küçük bir nokta çıkar, ekranda tek "Topla" düğmesi hepsini birden verir.
+- Süresi yok: ödül sen alana kadar bekler. Daha önce oynadıysan geçtiğin yerlerin ödülü hazır görünür.
+- 30. seviyeden sonra yol bitmez. Her basamak 1.500 XP ister, 250 top verir; 2, 4, 6, 8 ve 10. basamaklarda Tur şampiyonu takımının bir parçası gelir. Bu parçalar satılmaz.
+- Görev defteri ve İlk adımlar aynen duruyor. Tur yolu onlardan ayrı bir liste gibi mi, yoksa seviyenin doğal devamı gibi mi geliyor, yaz.
+- Yetenekler yine yalnız oynayarak kazanılan top ve seviyeyle gelişir.
+- İsteğe bağlı ödüllü video ve top paketleri kodda hazır ama kapalı: bu sürümde bir video düğmesi ya da paket görürsen yaz, görünmemeli.
+- Küçük telefonda satırlar sığıyor mu, üst üste binen bir şey var mı, bak.
+
 Bu sürümde servis öncesi daha gerçekçi.
 
 Neye bakılır:

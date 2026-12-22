@@ -50,12 +50,12 @@ public static class KatalogTest
         }
         Kontrol("Seviye yolu: 2–30 her seviyede bir parça ya da yetenek kademesi açılır", bos.Count == 0, bos.Count == 0 ? "boş seviye yok" : "boş: " + string.Join(",", bos.ConvertAll(x => x.ToString()).ToArray()));
 
-        // 4. Takımlar: beş parça, beş ayrı kategori, sınıfı takımınki; satılan takım tamamen satılır, seviye takımı tamamen seviyeyle.
+        // 4. Takımlar: beş parça, beş ayrı kategori, sınıfı takımınki; satılan takım tamamen satılır, satılmayan takım tamamen tur yolundan (seviye ya da şampiyon basamağı).
         bool tk = true; string tiz = "";
         for (int t = 0; t < Katalog.T.Length; t++)
         {
             int n = Katalog.TakimParca(t, tmp); var kat = new HashSet<Kategori>(); bool sat = true, sev = true, sin = true;
-            for (int j = 0; j < n; j++) { var p = P[tmp[j]]; kat.Add(p.kat); if (!Katalog.Satilir(tmp[j])) sat = false; if (p.seviye == 0) sev = false; if (p.sinif != Katalog.T[t].sinif) sin = false; }
+            for (int j = 0; j < n; j++) { var p = P[tmp[j]]; kat.Add(p.kat); if (!Katalog.Satilir(tmp[j])) sat = false; if (p.seviye == 0 && p.kaynak != Kaynak.TurYolu) sev = false; if (p.sinif != Katalog.T[t].sinif) sin = false; }
             bool ok = n == 5 && kat.Count == 5 && !kat.Contains(Kategori.Sevinc) && sin && (Katalog.T[t].satilir ? sat : sev);
             if (Katalog.T[t].satilir) ok &= Katalog.T[t].odul <= Katalog.TakimFiyat(t) * .12f && Katalog.T[t].odul >= Katalog.TakimFiyat(t) * .05f;
             if (!ok) tk = false;
