@@ -42,6 +42,7 @@ namespace TennisSmash.Game
         public static System.Action Degisti;   // iCloud'dan gelen kayıt uygulandı: menü ve giyili görünüm yenilensin (GameRoot bağlar)
         public static readonly bool[] sahip = new bool[P.Length];
         public static readonly int[] giyili = new int[KATEGORI_N];
+        public static Kisi kisi = Kisi.Ilk;   // oyuncumun gövdesi, teni, saçı (2026-12-22, Core/Kisi.cs); dolap kaydının "b=" alanı
         public static bool gecici;   // ekran turu: değerler yalnız bellekte, PlayerPrefs'e yazılmaz
 
         public static int Gun() { var d = System.DateTime.Now; return d.Year * 10000 + d.Month * 100 + d.Day; }
@@ -63,7 +64,7 @@ namespace TennisSmash.Game
         {
             for (int i = 0; i < P.Length; i++) sahip[i] = P[i].bastan;
             for (int k = 0; k < KATEGORI_N; k++) giyili[k] = Ilk(k);
-            takimAlinan = 0;
+            takimAlinan = 0; kisi = Kisi.Ilk;
             A.Sifirla(); Y.alinan = 0; D.Yukle(""); I.paketTop = 0;
         }
         static void YukleMetin(string ilerleme, string dolap, string kariyer, string gorev, string ilk, string yol, string paket)
@@ -78,6 +79,7 @@ namespace TennisSmash.Game
                 foreach (string s in b[0].Split(',')) { int v; if (int.TryParse(s, out v) && v >= 0 && v < P.Length) sahip[v] = true; }
                 string[] g = b[1].Split(',');
                 for (int k = 0; k < KATEGORI_N && k < g.Length; k++) { int v; if (int.TryParse(g[k], out v) && v >= 0 && v < P.Length && (int)P[v].kat == k && Acik(v)) giyili[k] = v; }
+                kisi = Kisi.Oku(Kisi.DolapAlani(dolap));
                 takimAlinan = Bulut.DolapTakim(dolap) & ((1 << Katalog.T.Length) - 1);
             }
             if (A.Bitti) sahip[ALTIN_RAKET] = true;   // kayıt dolaptan bağımsız da tutarlı kalsın
@@ -92,6 +94,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < P.Length; i++) if (sahip[i]) { if (sb.Length > 0) sb.Append(','); sb.Append(i); }
             sb.Append(';'); for (int k = 0; k < KATEGORI_N; k++) { if (k > 0) sb.Append(','); sb.Append(giyili[k]); }
             if (takimAlinan != 0) sb.Append(";t=").Append(takimAlinan);   // 2026-12-22: eski sürüm üçüncü alanı yok sayar
+            if (kisi.secildi) sb.Append(";b=").Append(kisi.Yaz());
             return sb.ToString();
         }
         static long SimdiMs() { return (long)(System.DateTime.UtcNow - new System.DateTime(1970, 1, 1, 0, 0, 0, System.DateTimeKind.Utc)).TotalMilliseconds; }
@@ -208,6 +211,8 @@ namespace TennisSmash.Game
             if (t < 0 || t >= Katalog.T.Length || !TakimHazir(t)) return 0;
             int o = Katalog.T[t].odul; I.top += o; takimAlinan |= 1 << t; Kaydet(); return o;
         }
+        // Kişi seçimi (Menu.Karakter): bedelsiz, hemen kayda geçer. Dönen: değişti mi.
+        public static bool KisiSec(Kisi k) { if (k.AyniGorunus(kisi) && kisi.secildi) return false; k.secildi = true; kisi = k; Kaydet(); return true; }
         // Tur yolu (2026-12-22, Core/TurYolu.cs): geçilen basamakların hepsi bir kerede toplanır, parçalar dolaba girer.
         public static int YolHazir { get { return Y.Hazir(I.xp); } }
         public static int YolTopla() { int t = Y.Topla(I, p => sahip[p] = true); if (t > 0) Kaydet(); return t; }

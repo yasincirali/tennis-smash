@@ -52,7 +52,8 @@ python3 -I tool/karakter/tenis.py -- /tmp/cikti fbx                       # ~10 
 
 - **Parçalar:** `oy_govde__govde` (ten, yüz, çorap; tek malzeme `oy_body` + 8×8 renk atlası, boyanmaz), `oy_forma__forma`,
   `oy_sort__sort` (Birdie'de atlastaydı, burada ayrı: şort boyanır), `ayk_klasik__ayakkabi` (yuva 0 saya boyanır, yuva 1
-  atlas), `oy_bant__bant`, `oy_bilek__bilek`, `sac_anime__sac`. Birdie'nin 16 saçı ve 5 ayakkabısından yalnız seçili olan kalır.
+  atlas), `oy_bant__bant`, `oy_bilek__bilek`, `sac_anime__sac`. Birdie'nin 16 saçından
+  `tenis_tip.SACLAR` (8 biçim, oyundaki sıra `Core/Kisi.cs`), 5 ayakkabısından yalnız seçili olan kalır.
 - **Renk:** `tenis_tip.RENK` atlas pişmeden önce uygulanır (malzeme kurucusuna yama).
 - **El ve raket (yasin: "reketi de katı cisim gibi algılamalı, eli içinden geçmemeli"):** `tenis_tip.el_raket_kur` Birdie
   çözücüsünden sonra sol eli ve ön kolu raketin sapına, boynuna, çerçevesine ve kordajına ölçer, giren eli dışa iter.
@@ -72,3 +73,19 @@ başına birini seçer (`GameRoot.RakipDurus` → `SporcuView.DurusSec`). Raket 
 python3 -I tool/karakter/tenis.py -- /tmp/cikti onizle durus,zp                                  # dört tip + sekme tepesi
 ICTEN=yalniz ICTEN_KLIP=1 python3 -I tool/karakter/tenis.py -- /tmp/ic onizle idle_ready,bekle_alcak,…   # raket-gövde
 ```
+
+## İki gövde: erkek ve kadın (2026-12-22, yol haritası 13)
+
+`BS_OY_TIP=tenisci_kadin` aynı ağı, iskeleti, klipleri ve parça adlarını kadın oranlarıyla verir (`atlet_kadin.fbx`). Kemik ve etiket
+sözleşmesi ortak olduğu için kıyafet, raket ve sevinçler iki gövdede aynı koddan çalışır (`Game/SporcuView.cs`). İki gövdeyi birlikte üret:
+```
+export BIRDIE=<birdie-smash yolu> BS_MODEL=oyuncak
+python3 -I tool/karakter/tenis.py -- /tmp/erkek fbx & BS_OY_TIP=tenisci_kadin python3 -I tool/karakter/tenis.py -- /tmp/kadin fbx & wait
+# /tmp/kadin/oyuncak_govde.png → atlet_kadin_govde.png
+```
+- **Yüz ve saç çizgisi:** `tenis_tip.ORTAM_TIP` (göz, dudak, burun) ve `kadin_saci_kur` (şakakta inen çizgi, yüzü çerçeveleyen tutam).
+- **Sap ölçümü:** `ICTEN` artık raketin sapını da ölçer (eli ve ön kolu dışındaki yüzeylere göre, `sap×parça:kemik`). Önceden sayılmıyordu:
+  smacın hazırlık geçişinde sap başın, menü duruşunda omuzdaki formanın içindeydi. Düzeltme `tenis_pozlar.py` `SAP_ORTAK`/`SAP_KADIN`;
+  `SAP_DENE='{"fh_open":{"10":[0,0.03,-0.04]}}'` tek kareyi denemek için. İki gövdede bütün klipler 0 kesişmeli.
+- **Ara kareler (2026-12-23):** `fbx_icten.py` FBX'i pozların arasında da örnekler; servis atışı, forehand savurması, uzanma ve kick
+  bitişindeki içten geçmeler böyle bulundu (`tenis_pozlar.py` `RAKET_DIS`, deneme: `RAKET_DENE`, tek klip üretimi: `BS_KLIPLER=idle_ready,fh_open`).

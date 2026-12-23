@@ -11,6 +11,7 @@ namespace TennisSmash.Game
     {
         Arkadas arkadas; bool arkadasKendin;   // arkadas null: kariyer maçı. arkadasKendin: kendi tarzıma karşı deneme (skor yazılmaz)
         public bool ArkadasMaci { get { return arkadas != null; } }
+        public PlayerView Rakip { get { return rakip; } }   // ekran turu: rakibin içten geçme ölçümü
         static readonly Color RAKIP_FORMA = Kit.Hex("#14213D");   // Awake'teki rakip forması (lacivert)
 
         public void ArkadasOyna(Arkadas a, int zemin, bool kendin)
@@ -18,7 +19,7 @@ namespace TennisSmash.Game
             if (a == null) return;
             arkadas = a; arkadasKendin = kendin; antAyar = null; stil = a.kod.Stil(); sahne = Sahne.Zemin; zeminSira = Mathf.Clamp(zemin, 0, ZEMINLER.Length - 1);
             Reklam.Hazirla();   // Oyna ile aynı: maç sonunda teklif edilebilecek video (kapalıyken boş)
-            MacKur(); KortKur(); if (rakip != null) rakip.Giy(Cozumle(a.kod.giyili));
+            MacKur(); KortKur(); if (rakip != null) { rakip.KisiKur(Kisi.KodOku(a.kod.kisi)); rakip.Giy(Cozumle(a.kod.giyili)); }   // önce gövde (Giydir ile aynı sıra)
             menu.rakip = Dil.Ad(stil.TamAd); menu.rakipNo = -1; menu.kariyer = new Kariyer.Sonuc();
             menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
         }

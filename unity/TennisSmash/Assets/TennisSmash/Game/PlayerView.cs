@@ -106,12 +106,27 @@ namespace TennisSmash.Game
         }
 
         public void Giy(Gorunus g) { if (sporcu != null) sporcu.Giy(g); }
+        // Kişi (2026-12-22, Core/Kisi.cs): gövde değiştiyse model yeniden kurulur (öbür FBX), duruş ve sevinç durumu taşınır; ten ve
+        // saç aynı modelde değişir. Aynı kişide iş yok (GameRoot.Giydir her seferinde çağırır). Kıyafet ardından Giy ile gelir.
+        Kisi kisi = Kisi.Ilk;
+        public void KisiKur(Kisi k)
+        {
+            if (sporcu == null || k.AyniGorunus(kisi)) return;
+            if (k.beden != sporcu.Beden)
+            {
+                var yeni = SporcuView.Build(gameObject, taraf, Kit.Hex("#F6F1E7"), Kit.Hex("#14213D"), Kit.Hex("#F6F1E7"), k.beden);
+                if (yeni == null) { Debug.LogWarning("Tennis Smash: gövde " + k.beden + " kurulamadı, eski gövde kalıyor"); return; }
+                yeni.Vitrin = sporcu.Vitrin; yeni.sevinc = sporcu.sevinc; yeni.sevincDongu = sporcu.sevincDongu; if (durus >= 0) yeni.DurusSec(durus);
+                sporcu.Kaldir(); sporcu = yeni;
+            }
+            sporcu.KisiGiy(k); kisi = k;
+        }
         // Menü duruşu (2026-12-17): menü sahnesi açıkken rig'li sporcu vitrin klibinde durur; kutu sporcuda karşılığı yok.
         public bool Vitrin { set { if (sporcu != null) sporcu.Vitrin = value; } }
         // Sevinç hareketi (2026-12-17): numara (Kayit.Sira) ve menü önizleme döngüsü (-1 kapalı). Kutu sporcuda sevinç yok.
         public void Sevinc(int no, int dongu) { if (sporcu != null) { sporcu.sevinc = no; sporcu.sevincDongu = dongu; } }
         // Bekleme duruşu (2026-12-17): rakip maç başına dört tipten birini rastgele seçer (SporcuView.DURUS); kutu sporcuda yok.
-        public void Durus(int tip) { if (sporcu != null) sporcu.DurusSec(tip); }
+        int durus = -1; public void Durus(int tip) { durus = tip; if (sporcu != null) sporcu.DurusSec(tip); }
         // Servis rutini (2026-12-19): elde / sektirilen / cepten çıkan top SporcuView'dan; kutu sporcuda yok (Core konumu çizilir).
         public SporcuView Sporcu { get { return sporcu; } }
 

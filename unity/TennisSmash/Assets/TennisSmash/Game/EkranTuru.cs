@@ -735,6 +735,20 @@ namespace TennisSmash.Game
                 yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
                 yield return Kadar(() => root.Mac.faz != Faz.Servis, 5);
             }
+            // Kadın oyuncu (2026-12-23, #68 ile; Core/Kisi.cs): aynı kemikler, daha kısa boy. Yayın ve sol önden yakın dizi, içten geçme
+            // ölçümü aynı birikime girer. Sonra kişi geri alınır.
+            var kisi0 = Kayit.kisi; var kk = Kisi.Ilk; kk.beden = Kisi.KADIN; kk.secildi = true; Kayit.kisi = kk; root.Giydir(Kayit.giyili);
+            root.ZeminSec(1); yield return Bekle(.8f); servisBekle = true;
+            var kadin = BenimSporcu(0);
+            yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir && root.Mac.atisT < 0f, 60);
+            if (kadin != null)
+            {
+                Kamera.AciAyarla(1); yield return Kadar(() => kadin.SektirEvre == "tut", 8); yield return Kadar(() => kadin.SektirK == 0 && kadin.SektirEvre == "itis", 15); yield return Dizi("kadin_yayin", kadin, 60);
+                yakin = 3; yield return Bekle(.3f); yield return Kadar(() => kadin.SektirEvre == "tut", 8); yield return Kadar(() => kadin.SektirK == 0 && kadin.SektirEvre == "itis", 15); yield return Dizi("kadin_yakin", kadin, 60);
+                yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
+            }
+            else rap.AppendLine("servis_rutini: kadın oyuncu kurulamadı");
+            servisBekle = false; Kayit.kisi = kisi0; root.Giydir(Kayit.giyili); yield return Bekle(.3f);
             Kamera.AciAyarla(a0); yield return Bekle(.3f);
             RutinRapor();
         }

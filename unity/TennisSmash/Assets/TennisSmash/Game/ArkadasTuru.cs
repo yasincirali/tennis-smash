@@ -53,6 +53,7 @@ namespace TennisSmash.Game
             // Dolu liste: kısa, uzun ve boşluklu adlar; aradaki skorlar.
             D.ad = "Yasin"; D.kimlik = 4242; var ts = new TarzSayac(); for (int i = 0; i < 60; i++) ts.Vurdu(i % 3 == 0 ? Vurus.Sert : Vurus.Topspin, i % 2 == 0, i % 2 == 0 ? -.8f : .45f, -1f); for (int i = 0; i < 12; i++) ts.Servis(.7f, .5f, false); D.tarz.MacEkle(ts);
             var kodlar = new[] { Kod(1, "Muhammed A", 14, 3, 0, Vurus.Slice, 26, 6), Kod(2, "Ece", 5, 1, 0, Vurus.Kisa, 9, 4), Kod(3, "Wolfgang W", 28, 5, 0, Vurus.Sert, 24, 14) };
+            { var e = Kisi.Ilk; e.beden = Kisi.KADIN; e.ten = 1; e.renk = 4; kodlar[1].kisi = e.Kod(); var w = Kisi.Ilk; w.ten = 5; w.renk = 1; kodlar[2].kisi = w.SacSec(4).Kod(); }   // Ece kadın, Wolfgang koyu ten ve örgü
             Arkadas k; foreach (var c in kodlar) ArkadasKayit.Ekle("Merhaba\n" + c.Yaz(), out k);
             ArkadasDefter.MacYaz(D.Bul(1), true, 2, 1); ArkadasDefter.MacYaz(D.Bul(1), false, 0, 2); ArkadasDefter.MacYaz(D.Bul(3), false, 1, 2);
             rap.AppendLine("mesaj: " + ArkadasKayit.Mesaj().Replace("\n", " / "));
@@ -80,6 +81,7 @@ namespace TennisSmash.Game
                 yield return MacCek("mac_servis_" + et);
                 for (float t = 0; t < 12f && !(root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2); t += 1f / 30f) yield return null;
                 yield return MacCek("mac_ralli_" + et);
+                yield return RakipOlc(ar.kod, et);
             }
             // Son maçı bitir: sayı arasında skor maç sayısına getirilir, bot oynar. Panel, rövanş ve dönüş.
             Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ArkadasOyna(D.Bul(1), 1, false);
@@ -108,6 +110,23 @@ namespace TennisSmash.Game
             yield return Cek(ad); var o = root.HudG.RakipAdOlcu(); string c = root.HudG.CakismaRaporu(); var M = root.Mac;
             Vector3 b = root.Cam.WorldToScreenPoint(Kit.W(M.op.gx, M.op.gy, 1.8f)), a = root.Cam.WorldToScreenPoint(Kit.W(M.op.gx, M.op.gy, 0f)); bool ic = b.x > 0 && b.x < Screen.width && a.y > 0 && b.y < Screen.height;
             Say(c.StartsWith("çakışma yok") && o.x <= o.y + 1f && ic, ad + ": ad '" + M.stil.ad + "' " + o.x.ToString("0") + "/" + o.y.ToString("0") + " pt, rakip boyu " + (b.y - a.y).ToString("0") + " px, ekranda " + ic + ", " + c);
+        }
+        // Rakip arkadaşın kişisiyle (Core/Kisi.KodOku) kuruldu mu ve 12 sn'de raket ya da kol vücuduna giriyor mu (IctenOlc, her ikinci kare).
+        IEnumerator RakipOlc(ArkadasKod kod, string et)
+        {
+            var k = Kisi.KodOku(kod.kisi); int n = 0, raket = 0, kol = 0; string iz = ""; Rect g, r;
+            for (int f = 0; f < 360 && root.ArkadasMaci && root.Mac.faz != Faz.Bitti; f++)
+            {
+                yield return new WaitForEndOfFrame();
+                if ((f & 1) == 0)
+                {
+                    var sv = root.Rakip.GetComponentInChildren<SporcuView>(); var nr = new StringBuilder(); int ic = IctenOlc.Olc(sv, root.Cam, nr, out g, out r); n++;
+                    if (ic > 0) { string s = nr.ToString().Trim(); bool rk = s.Contains("boğaz") || s.Contains("çerçeve") || s.Contains("tel"); if (rk) raket++; else kol++; if (iz.Length == 0 || rk) iz = s + " <" + sv.KaynakIz + ">"; }
+                }
+                yield return null;
+            }
+            var son = root.Rakip.GetComponentInChildren<SporcuView>();
+            Say(son.Beden == k.beden && raket == 0, "rakip_kisi " + et + ": '" + kod.ad + "' gövde " + son.Beden + " (beklenen " + k.beden + "), kare " + n + ", raket içten " + raket + ", kol değmesi " + kol + (iz.Length > 0 ? " (" + iz + ")" : ""));
         }
         void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
         void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
