@@ -144,7 +144,7 @@ namespace TennisSmash.Game
         }
         static string Ozet(Klp k) { return "kare " + k.n + " içten " + k.ic + (k.ic > 0 ? " (en çok " + k.en + ": " + k.nerede + ")" : "") + " saç×forma " + k.sac; }
 
-        // Bütün vuruş klipleri (2026-12-23), poz başına üç örnek, iki gövdede ve iki kamerada: maçta seyrek gelen vuruş da ölçülür.
+        // Bütün vuruş klipleri (2026-12-23), poz başına altı örnek, iki gövdede ve iki kamerada: maçta seyrek gelen vuruş da ölçülür.
         // Geri çekiş, temas ve bitiş kareleri yakın kamerayla yazılır (fh_…_vurus_*.png).
         static readonly string[] VURUS = { "fh_open:12:7", "fh_topspin:12:7", "fh_slice:10:5", "fh_stretch:8:4", "bh2_drive:12:7", "bh1_slice:10:5", "bh_stretch:8:4", "fh_volley:7:3", "bh_volley:7:3", "overhead:12:7", "serve_flat:20:13", "serve_kick:20:13" };   // ad:poz sayısı:temas pozu
         IEnumerator Vuruslar(int beden, int aci)
@@ -154,10 +154,11 @@ namespace TennisSmash.Game
             foreach (var v in VURUS)
             {
                 var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]); var o = new Klp(); int el = 0; SporcuView.TurKlip = p[0];
-                for (int i = 0; i <= (n - 1) * 3; i++)
+                for (int j = 0; j <= (n - 1) * 6; j++)   // 60 kare/sn: oyunun çizdiği ara kareler de
                 {
-                    SporcuView.TurT = i / 30f; yield return null; yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); if (sv == null) continue;
-                    Olc(sv, o); if (IctenOlc.El > 0) el++; if (i % 3 == 0 && (i / 3 == hit - 2 || i / 3 == hit || i / 3 == hit + 2 || i / 3 == n - 2)) { Yakin(et + "_vurus_" + p[0] + "_" + (i / 3).ToString("00")); if (i / 3 == hit) Png(et + "_vurus_oyun_" + p[0]); }
+                    int i = j / 2; bool tam = j % 2 == 0; SporcuView.TurT = j / 60f; yield return null; yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); if (sv == null) continue;
+                    Olc(sv, o); if (IctenOlc.El > 0) el++; if (tam && (p[0] == "fh_open" || p[0] == "serve_flat") && i >= hit * 3 && i <= hit * 3 + 6) Yakin(et + "_bitis_" + p[0] + "_" + i.ToString("00"));   // temastan sonra kare kare: raketin yolu
+                    if (tam && i % 3 == 0 && (i / 3 == hit - 2 || i / 3 == hit || i / 3 == hit + 2 || i / 3 == n - 2)) { Yakin(et + "_vurus_" + p[0] + "_" + (i / 3).ToString("00")); if (i / 3 == hit) Png(et + "_vurus_oyun_" + p[0]); }
                 }
                 rap.AppendLine("VURUS " + et + " " + p[0] + " " + Ozet(o) + " iki elli tutuşta el teması " + el);
             }
