@@ -84,6 +84,15 @@ avuçta (serve_setup), sektirmede el ~18 cm iter, top sol ayağın önünde seke
 cebinden ikinci topu alır. İçten geçme: ekran turu avuç, ön kol ve topu yaklaşık gövde kapsüllerine ölçer (rapor.txt
 `servis_rutini icten`).
 
+Servis rutinleri (2026-12-23, yasin: "Tüm rakiplerin servis rutini farklılaşmalı. Bizim oyuncumuz da bazen sektirmeli, bazen düz
+kullanmalı, şu an top sektirirken elinde top kalıyor gibi görünüyor"): tek sabit sektirme yerine `Core/ServisRutini.cs`. Sektirme
+gerçek fizikle: el ~10 cm bastırıp bel hizasında (0,75–1,05 m) bırakır, top yerçekimiyle iner, sekme katsayısı 0,78 ile ele
+döner; serbest uçuş 0,48–0,59 sn (eskisi 0,25 sn), bir sektirme 0,6–0,7 sn. Top sol ayağın 30 cm önüne, 12 cm dışına değer.
+Her adlı rakibin rutini `Kadro.cs`'te: ilk ve ikinci serviste sektirme sayısı (0–3), tempo (bel yüksekliği), bakış (0–0,45 sn),
+eğilme (0–15°); Duvar çok ve sabırlı, Topçu az ve uzun bakışlı, Kesici alçak ve hızlı, dördü ilk serviste hiç sektirmez. Benim
+oyuncum: önemli sayıda 3, ikinci serviste 1, oyunun ilk sayısında 2, öteki sayılarda sırayla düz / 1 / 2; rutin bitip parmağım
+gecikirse 3,5 sn sonra iki kez daha. Ekran turu art arda kare dizileriyle topun ekranda elden ayrıldığını ve görünürlüğünü ölçer.
+
 ### 1.5 Sayı arası
 
 | id | Amaç | Tür | n | Süre | El | Ö |

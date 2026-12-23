@@ -100,7 +100,7 @@ namespace TennisSmash.Game
                 var sat = new VisualElement(); sat.pickingMode = PickingMode.Ignore; sat.style.flexDirection = FlexDirection.Row; sat.style.alignItems = Align.Center;
                 var n = new VisualElement(); n.pickingMode = PickingMode.Ignore; float d = Pt(10); n.style.width = d; n.style.height = d; Kose(n, d * .5f);
                 n.style.backgroundColor = Kit.Hex("#d9f03a"); n.style.marginRight = Pt(8); nokta[t] = n; sat.Add(n);
-                var ad = Yazi(17); ad.text = t == 0 ? Dil.T("Sen") : rakipAd; ad.style.width = Pt(64); sat.Add(ad); if (t == 1) rakipYazi = ad; else senYazi = ad;
+                var ad = Yazi(17); ad.text = t == 0 ? Dil.T("Sen") : rakipAd; ad.style.width = Pt(AD_EN); sat.Add(ad); if (t == 1) rakipYazi = ad; else senYazi = ad;
                 oyun[t] = Yazi(22, FontStyle.Bold); oyun[t].style.width = Pt(30); oyun[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(oyun[t]);
                 puan[t] = Yazi(22, FontStyle.Bold); puan[t].style.width = Pt(48); puan[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(puan[t]);
                 tablo.Add(sat);
@@ -173,7 +173,7 @@ namespace TennisSmash.Game
         int dilSurum; Label senYazi;
         void DilUygula()
         {
-            dilSurum = Dil.Surum; rakipAd = Dil.T(rakipHam); if (rakipYazi != null) rakipYazi.text = rakipAd; if (senYazi != null) senYazi.text = Dil.T("Sen");
+            dilSurum = Dil.Surum; rakipAd = Dil.T(rakipHam); adBak = true; if (rakipYazi != null) rakipYazi.text = rakipAd; if (senYazi != null) senYazi.text = Dil.T("Sen");
             if (ralliSurum != Dil.Surum) RALLI_AD = RalliAdlar();
             BaskiDizgeleri(); cBaski = -1; cDurum = -1; cGuc = -1; cRalli = -1; cAnt = -1; degNo = -1; degMac = null;
             bitisIpucu.text = Dil.T(ipucu); antBaslik.text = Dil.T(antAd); degBaslik.text = Dil.T("Taraf değişimi"); degGec.text = Dil.T("Devam için dokun");
@@ -196,10 +196,23 @@ namespace TennisSmash.Game
         string rakipHam = "Rakip", rakipAd = Dil.T("Rakip"), duyuru; Label rakipYazi;
         public void Rakip(string ad)
         {
-            rakipHam = ad; rakipAd = Dil.T(ad); cDurum = -1; BaskiDizgeleri(); cBaski = -1;
+            rakipHam = ad; rakipAd = Dil.T(ad); adBak = true; cDurum = -1; BaskiDizgeleri(); cBaski = -1;
             if (rakipYazi != null) rakipYazi.text = rakipAd;
         }
+        // Arkadaşın adı serbest (2026-12-22, ekran ölçümü: "Muhamme" 84 pt, kutu 64): sığmayan ad ölçülerek noktayla kısalır. Ad
+        // değişince bir kez çalışır; etiket panele girmeden ölçü 0 döner, o karede beklenir.
+        const float AD_EN = 64f; bool adBak = true;
+        float AdOlc(string s) { return rakipYazi.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x; }
+        void AdSigdir()
+        {
+            if (!adBak || rakipYazi == null || rakipYazi.panel == null) return; float w = AdOlc(rakipAd), en = Pt(AD_EN) - 1f; if (!(w > 0f)) return;
+            adBak = false; if (w <= en) return; string s = rakipAd;
+            for (int n = rakipAd.Length - 1; n > 0; n--) { s = rakipAd.Substring(0, n) + "."; if (AdOlc(s) <= en) break; }
+            rakipAd = s; rakipYazi.text = s; BaskiDizgeleri(); cBaski = -1; cDurum = -1;
+        }
         public void Duyuru(string s) { duyuru = s; }
+        // Ekran turu (2026-12-22, arkadaş adları serbest): rakip adının yazı genişliği ve kutusu, panel pikseli.
+        public Vector2 RakipAdOlcu() { return rakipYazi == null ? Vector2.zero : new Vector2(rakipYazi.MeasureTextSize(rakipYazi.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x, rakipYazi.resolvedStyle.width); }
         // Antrenman: başlık (kip ve vuruş) ve drill rekoru GameRoot'tan; sayaç satırı yalnız sayılar değişince yazılır.
         VisualElement antKutu; Label antBaslik, antSatir; string antAd = ""; int cAnt = -1, cAntSonuc = -1; bool cAntAcik;
         public int antRekor = -1;
@@ -496,7 +509,7 @@ namespace TennisSmash.Game
         public void Sync(Match M)
         {
             if (!kuruldu) { if (doc != null && doc.rootVisualElement != null) Iskelet(); if (!kuruldu) return; }
-            GuvenliAlan(); if (dilSurum != Dil.Surum) DilUygula();
+            GuvenliAlan(); if (dilSurum != Dil.Surum) DilUygula(); AdSigdir();
             var sk = M.skor; bool bitti = M.faz == Faz.Bitti, tb = sk.TieBreakMi;
             int son = sk.TamamlananSet - 1;
             int g0 = sk.MacBitti && son >= 0 ? sk.SetSkoru(0, son) : sk.SetOyunu(0), g1 = sk.MacBitti && son >= 0 ? sk.SetSkoru(1, son) : sk.SetOyunu(1);

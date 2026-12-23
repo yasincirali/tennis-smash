@@ -251,6 +251,41 @@ VT = D(TR, root=(0.03, 0.0, 0.458), lean=(-0.012, -0.012, 0), twist=-8, pelvis=1
 VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.18, 0.148, 0.659), wrL=(-0.167, -0.015, 0.502), look=(0.12, 1, 0.1))
 vitrin = sample([(0, VT), (0.5, VT_NEFES), (1, VT)], 8, loop=True)
 
+# Sap ölçümü (2026-12-22): ICTEN o güne kadar raketin sapını saymıyordu (onu tutan el kesişirdi). El dışındaki yüzeylere göre
+# ölçülünce smacın hazırlık geçişinde sapın başın, menü duruşunda omuzdaki formanın içinden geçtiği görüldü (ORTAK: iki gövde).
+# Kadında boyun ince, omuz dar, baş ele yakın: dört geçiş karesi daha (KADIN). Yalnız bilek uzaklaşır; temas kareleri aynı.
+SAP_ORTAK = {'bh1_slice': {1: (-.03, .04, 0)}, 'overhead': {2: (.05, .03, 0)}, 'vitrin': {i: (0, .032, .004) for i in range(8)}, 'fh_open': {10: (.03, .06, 0)}}
+SAP_KADIN = {'fh_open': {10: (0, .03, -.04)}, 'fh_slice': {1: (.045, .035, 0)}, 'fh_stretch': {1: (.045, .035, 0)}, 'bh2_drive': {10: (.055, .045, 0)}, 'bh1_slice': {1: (-.05, .06, 0)}}
+_ort = __import__('os').environ.get
+SAP_ITME = {**SAP_ORTAK, **(SAP_KADIN if _ort('BS_OY_TIP') == 'tenisci_kadin' else {}),
+            **{k: {int(i): d for i, d in v.items()} for k, v in __import__('json').loads(_ort('SAP_DENE', '{}')).items()}}   # SAP_DENE: tek klibi ortamdan dene
+for _ad, _kareler in SAP_ITME.items():
+    for _i, _d in _kareler.items():
+        _p = globals()[_ad]; _p[_i] = D(_p[_i], wrR=tuple(a + b for a, b in zip(_p[_i]['wrR'], _d)))
+
+# Pozlar arası raket (2026-12-23): ICTEN yalnız anahtar pozları ölçüyordu; FBX'in ara karelerinde raket servis atışında kasığa ve sağ
+# bacağa (Unity turu r210, r217), forehand savurmasında baldıra, uzanmada ve bitişte başa, kick bitişinde ayağa giriyordu. Yol gövdenin
+# dışına açılır: {klip: {poz: (bilek farkı, raket yönü farkı)}}. Temas pozları değişmez. Ölçüm: tool/karakter/fbx_icten.py, iki gövdede 0.
+_SERVIS = {3: ((.03, 0, 0), (.3, 0, 0)), 4: ((.07, 0, 0), (.55, 0, 0)), 5: ((.08, 0, 0), (.6, 0, 0)), 6: ((.06, 0, 0), (.5, 0, 0)), 7: ((.05, 0, 0), (.35, 0, 0)), 8: ((.03, 0, 0), (.15, 0, 0))}
+_KICK = {**_SERVIS, 15: ((-.05, .10, .04), (-.3, .4, 0)), 16: ((-.05, .10, .04), (-.3, .4, 0)), 17: ((-.03, .08, .03), (-.2, .3, 0))}
+RAKET_DIS = {
+    'serve_flat': _SERVIS, 'serve_kick': _KICK,
+    'fh_open': {4: ((.10, 0, 0), (.9, 0, 0)), 5: ((.06, 0, 0), (.5, 0, 0)), 6: ((.12, 0, .02), (.9, 0, 0)), 8: ((.02, .18, 0), (.2, .9, 0))},
+    'fh_topspin': {4: ((.07, 0, .02), (.6, 0, 0)), 5: ((.05, 0, .02), (.4, 0, 0)), 6: ((.12, 0, .02), (.9, 0, 0)), 8: ((-.02, .14, 0), (-.2, .8, 0))},
+    'fh_stretch': {2: ((.05, 0, -.04), (.3, 0, -.2)), 3: ((.14, .02, -.08), (.9, 0, -.3))},
+    'bh2_drive': {8: ((.05, .12, -.02), (.1, .4, 0))},
+}
+if _ort('BS_OY_TIP') == 'tenisci_kadin':
+    RAKET_DIS['fh_open'] = {**RAKET_DIS['fh_open'], 8: ((.06, .20, -.04), (.3, 1.3, -.2))}
+    RAKET_DIS['fh_stretch'] = {2: ((.08, -.02, -.06), (.7, 0, -.3)), 3: ((.14, .02, -.12), (.9, 0, -.6))}
+for _ad, _k in __import__('json').loads(_ort('RAKET_DENE', '{}')).items(): RAKET_DIS[_ad] = {**RAKET_DIS.get(_ad, {}), **{int(i): d for i, d in _k.items()}}   # deneme
+for _ad, _k in RAKET_DIS.items():
+    _p = globals()[_ad]
+    for _i, (_w, _r) in _k.items():
+        _q = _p[_i]; _e = dict(wrR=tuple(a + b for a, b in zip(_q['wrR'], _w)), rk=tuple(a + b for a, b in zip(_q['rk'], _r)))
+        if _ad == 'bh2_drive': _e['wrL'] = tuple(a + b for a, b in zip(_q['wrL'], _w))   # iki el sapta birlikte
+        _p[_i] = D(_q, **_e)
+
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
                    fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,

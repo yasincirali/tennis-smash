@@ -4,7 +4,7 @@ require "fileutils"
 default_platform(:ios)
 
 # Birdie Smash `ios/fastlane/Fastfile`'ından uyarlandı (2026-12-09, yasin: "Tf de göreyim oyunu"). Yalnız Unity yolu:
-# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: CocoaPods (reklam paketi yok), ikon seti kopyalama (Unity 1024'lük alfasız
+# bu uygulamada Flutter kabuğu yok. Bilinçli olarak YOK: ikon seti kopyalama (Unity 1024'lük alfasız
 # simgeden üretir). Game Center 2026-12-19'da, iCloud anahtar-değer deposu 2026-12-20'de geldi (beta_unity yetki bloğu).
 
 # Tek yer: Unity tarafındaki karşılığı Editor/CiBuild.cs `Bundle`; Matchfile ve Appfile de aynı değeri taşır.
@@ -127,6 +127,22 @@ platform :ios do
     plist = File.join(dir, "Info.plist")
     profile = "match AppStore #{BUNDLE_ID}"
 
+    # AdMob (2026-12-22, yasin: "AdMob'u ekle"; Birdie Smash ile aynı): eklentinin çözücüsü Xcode projesinin yanına Podfile yazar,
+    # ubuntu'daki Unity adımı pod install koşamaz; burada kurulur ve workspace derlenir. İmza ayarları bundan SONRA yazılır (pod
+    # install projeyi yeniden kaydeder). Reklam kapalıyken Podfile yoktur, proje eskisi gibi derlenir. CocoaPods runner'da
+    # kuruludur; fastlane'in bundler ortamı dışında çağrılır ki Gemfile'a yeni paket girmesin.
+    podfile = File.join(dir, "Podfile")
+    workspace = File.join(dir, "Unity-iPhone.xcworkspace")
+    if File.exist?(podfile)
+      UI.message("Podfile var: pod install (#{dir})")
+      Bundler.with_unbundled_env { Dir.chdir(dir) { sh("pod install --repo-update") } }
+      # Kimlik yoksa SDK ilk açılışta uygulamayı kapatır: öyle bir derleme TestFlight'a gitmesin.
+      if get_info_plist_value(path: plist, key: "GADApplicationIdentifier").to_s.empty?
+        UI.user_error!("Info.plist'te GADApplicationIdentifier yok: AdMob'lu build açılışta çöker (CiBuild.PlistReklam)")
+      end
+    end
+    derle_hedefi = File.directory?(workspace) ? { workspace: workspace } : { project: xcodeproj }
+
     api_key = asc_api_key
     ci_imza_hazirla(api_key)
 
@@ -217,7 +233,7 @@ platform :ios do
     set_info_plist_value(path: plist, key: "UIRequiresFullScreen", value: true)
 
     build_app(
-      project: xcodeproj,
+      **derle_hedefi,
       scheme: "Unity-iPhone",
       configuration: "Release",
       export_method: "app-store",

@@ -6,6 +6,44 @@ Neye bakılır:
 - Kupaların, sıralama puanın ve rakiplerle geçmişin aynen duruyor olmalı. Eksilen bir şey görürsen yaz.
 - İngilizcede kupa rafındaki "Downtown" yazısı küçük telefonda sığıyor mu, bak.
 
+Bu sürümde her rakibin kendi servis rutini var, top sektirme de gerçeğe yakın.
+
+Neye bakılır:
+- Topu sektirince top artık elden açıkça ayrılıyor, yere vurup ele dönüyor; bir sektirme yarım saniyeyi biraz geçiyor. Top hâlâ elde kalıyor gibi görünürse, ya da gövdenin arkasında kayboluyorsa yaz. Geniş ve Yayın açılarının ikisinde de bak.
+- Her rakip servisten önce kendine göre davranıyor: kimi üç kez yavaşça sektirip karşıya bakıyor, kimi alçak ve hızlı sektiriyor, kimi hiç sektirmeden atıyor. İkinci serviste bazıları değişiyor. Aynı rakip her maçta aynı rutini yapıyor.
+- Senin oyuncun her sayıda sektirmiyor: bazen topu tutup düz atışa hazırlanıyor, önemli sayılarda üç kez sektiriyor, ikinci serviste bir kez. Sen beklersen bir süre sonra yeniden sektiriyor. Dokununca atış hemen başlıyor; gecikme hissi olursa yaz.
+- Rakip servislerinde sayı başına ortalama çeyrek saniye ekleniyor, kariyer maçı yaklaşık 8 saniye uzuyor. Maç yavaş gelirse yaz. Online maçta sektirme yok.
+
+Bu sürümde oyuncunu kendin yaratıyorsun: kadın ya da erkek oyuncu, altı ten, sekiz saç biçimi ve sekiz saç rengi.
+
+Neye bakılır:
+- Oyuncum'da yeni Karakter sekmesi var. Üstte Erkek / Kadın, altında ten, saç ve saç rengi. Dokununca hemen uygulanır ve kaydolur; hepsi baştan açık, top istemez ve güç vermez.
+- Bütün formalar, şortlar, raketler, ayakkabılar, bantlar ve sevinçler iki oyuncuda da aynı. Desenli bir takımı kadın oyuncuda önden ve arkadan incele.
+- Daha önce oynadıysan oyuncun aynı kalır, sen değiştirene kadar bir şey değişmez. Seçimin iCloud ile öbür telefonuna da gider.
+- Kadın oyuncuyla vuruşlarda raket topa değiyor gibi duruyor mu, saç ya da raket vücudun içine giriyor mu, maç sonunda yakından bakınca yüz nasıl, yaz.
+
+Bu sürümde arkadaşına karşı maç geldi: onun kayıtlı oyun tarzına karşı oynarsın, aynı anda oyunda olmanız gerekmez.
+
+Neye bakılır:
+- Ana ekranda Antrenman ile Görevler arasında Arkadaş düğmesi var. İlk maçından sonra tarzın kaydedilir: en çok kullandığın vuruş, forehand ve backhand yönün, servisin.
+- Adını yaz, "Kodumu gönder"e dokun: paylaşım sayfası açılır, mesajı istediğin kişiye yolla. Arkadaşın mesajı kopyalar ve kendi oyununda "Kodu yapıştır"a dokunur. Telefon panoyu okumak için izin sorabilir.
+- Arkadaş kartında tarzı, seviyesi ve aranızdaki skor yazar. Kortu sen seçersin. Rakip onun oyuncusu gibi görünür (kadın ya da erkek, teni, saçı, forması, raketi), onun gibi vurur ve servis atar.
+- Tek telefonla denemek için "Tarzını dene"ye dokun: kendi tarzına karşı oynarsın.
+- Bu maçta oyun hiç yavaşlamaz: ağır çekim ve taraf değişimi arası yok. Vuruş zamanlaması sana daha zor geliyor mu, yaz.
+- Top, XP ve görevler her maçtaki gibi gelir. Dünya turundaki yerin değişmez. Maç sonunda Rövanş var.
+- Rakip gerçekten arkadaşın gibi oynuyor mu, çok kolay ya da çok zor mu, bir yazı sığmıyor mu, yaz.
+
+Bu sürümde Gelişim yolu Tur yolu oldu: seviyelerin arasında ara ödüller, 30. seviyeden sonra şampiyon basamakları var.
+
+Neye bakılır:
+- Üst bardaki seviye düğmesine dokun. Seviyeler eskisi gibi; 5. seviyeden sonra her seviyenin ortasında bir "Ara ödül" satırı var. Ödül hazır olunca seviye düğmesinde küçük bir nokta çıkar, ekranda tek "Topla" düğmesi hepsini birden verir.
+- Süresi yok: ödül sen alana kadar bekler. Daha önce oynadıysan geçtiğin yerlerin ödülü hazır görünür.
+- 30. seviyeden sonra yol bitmez. Her basamak 1.500 XP ister, 250 top verir; 2, 4, 6, 8 ve 10. basamaklarda Tur şampiyonu takımının bir parçası gelir. Bu parçalar satılmaz.
+- Görev defteri ve İlk adımlar aynen duruyor. Tur yolu onlardan ayrı bir liste gibi mi, yoksa seviyenin doğal devamı gibi mi geliyor, yaz.
+- Yetenekler yine yalnız oynayarak kazanılan top ve seviyeyle gelişir.
+- İsteğe bağlı ödüllü video ve top paketleri kodda hazır ama kapalı: bu sürümde bir video düğmesi ya da paket görürsen yaz, görünmemeli.
+- Küçük telefonda satırlar sığıyor mu, üst üste binen bir şey var mı, bak.
+
 Bu sürümde servis öncesi daha gerçekçi.
 
 Neye bakılır:

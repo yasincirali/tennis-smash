@@ -1,0 +1,238 @@
+// Kişi turu (2026-12-22, yol haritası 13; Core/Kisi.cs, Game/Menu.Karakter.cs). Uzun ekran turundan ayrı ve kısa: `-tskisi <klasör>`.
+//  • Menü: Oyuncum › Karakter dört ekran boyunda, iki gövdeyle, üstte ve altta kaydırılmış; kesişen öğe sayısı (Menu.TurCakisma).
+//  • Föyler (PNG): iki gövde önden, yandan, arkadan, çapraz; her saç üç yönden; her ten ve saç rengi; sekiz takım kadın gövdede.
+//  • Maç: iki gövde × iki kamera açısı, bot oynar, altı sevinç sırayla. Her ikinci karede içten geçme (IctenOlc: raket ve ön kol;
+//    saçın sarkan ucu formaya), klip başına toplanır; benim vuruşumda raket kafası ile topun uzaklığı (kısa gövde topa yetişiyor
+//    mu, erkekle karşılaştırmalı). Saat kareye kilitli (MacSonuTuru yöntemi).
+//  • Sevinç: altı hareketin her karesi, kadında sarkan üç saçla. Maç sonu: kadın oyuncuyla iki galibiyet
+//    çekimi, iki kamerada, kadrajla. Servis: sektirme, atış ve cepten ikinci top iki gövdede.
+// Yalnız argümanla açılır; mağaza derlemesinde hiç çalışmaz, kalıcı kayda dokunmaz (Kayit.gecici).
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using TennisSmash.Core;
+using UnityEngine;
+
+namespace TennisSmash.Game
+{
+    public class KisiTuru : MonoBehaviour
+    {
+        const int KATMAN = 30, EN = 300, BOY = 400; const float MAC_SN = 50f;
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); System.Random rng; Texture2D tex;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisi") d = a[i + 1];
+            if (d == null) return; var g = new GameObject("kisi_turu"); g.AddComponent<KisiTuru>().dir = d; DontDestroyOnLoad(g);
+        }
+        // -tskisibolum menu,sevinc,mac,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
+        static bool Bolum(string ad) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisibolum") return System.Array.IndexOf(a[i + 1].Split(','), ad) >= 0; return true; }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+        IEnumerator Gec(float sn) { int n = Mathf.CeilToInt(sn * 30f); for (int i = 0; i < n; i++) yield return null; }
+        void Kaydet() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
+
+        static Kisi K(int beden, int ten = Kisi.TEN_ILK, int sac = -1, int renk = 0) { var k = Kisi.Ilk; k.beden = beden; k.ten = ten; k.renk = renk; return sac >= 0 ? k.SacSec(sac) : k; }
+
+        bool servisTut;   // Servis(): vuruşu tur kendi yapar
+        void Bot(Match M)
+        {
+            if (!servisTut && M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
+            if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+        }
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(dir); yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { rap.AppendLine("GameRoot yok"); Kaydet(); Application.Quit(1); yield break; }
+            GameRoot.Bot = Bot; rng = new System.Random(7); Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Hud.PtZorla = 1f;
+            root.AcilisKapat(); yield return Gec(1f);
+            if (Bolum("menu")) { yield return Menuler(); Kaydet(); yield return Foyler(); Kaydet(); }
+            if (Bolum("sevinc")) { yield return Sevincler(); Kaydet(); }
+            int a0 = Kamera.Aci;
+            if (Bolum("mac")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Mac(b, aci); Kaydet(); }
+            if (Bolum("servis")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Servis(b, aci); Kaydet(); }
+            if (Bolum("macsonu")) for (int aci = 0; aci < 2; aci++) { yield return MacSonu(6, 0, false, aci); Kaydet(); yield return MacSonu(7, 3, true, aci); Kaydet(); }
+            Kamera.AciAyarla(a0); rap.AppendLine("kisi bitti"); Kaydet(); Application.Quit(0);
+        }
+
+        // ---------- menü ----------
+        IEnumerator Menuler()
+        {
+            int[,] ek = { { 390, 845 }, { 375, 667 }, { 320, 568 }, { 440, 956 } };
+            for (int e = 0; e < 4; e++)
+            {
+                Screen.SetResolution(ek[e, 0], ek[e, 1], false); yield return Gec(.6f);
+                for (int b = 0; b < 2; b++) for (int alt = 0; alt < 2; alt++)
+                {
+                    root.Men.TurKarakter(K(b), alt == 1); yield return Gec(.8f);
+                    string ad = "menu_" + ek[e, 0] + (b == 1 ? "_kadin" : "_erkek") + (alt == 1 ? "_alt" : ""); yield return new WaitForEndOfFrame(); Png(ad);
+                    rap.AppendLine("menu_cakisma " + ad + " " + root.Men.TurCakisma());
+                }
+            }
+            Screen.SetResolution(390, 845, false); yield return Gec(.6f);
+            root.Men.TurKarakter(K(1)); root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.8f); yield return new WaitForEndOfFrame(); Png("ana_kadin");
+            root.Men.TurAc(false, 0, 46); yield return Gec(.6f); yield return new WaitForEndOfFrame(); Png("gorunum_kadin");
+        }
+
+        // ---------- föyler ----------
+        Camera kam; RenderTexture rt; Texture2D kare, foy; int foyS;
+        void FoyAc(int sutun, int satir) { foyS = satir; foy = new Texture2D(EN * sutun, BOY * satir, TextureFormat.RGB24, false); }
+        // yon: 0 ön, 90 oyuncunun solu, 180 arka (derece). yakin: baş ve omuz; değilse bütün boy.
+        void FoyKare(int sutun, int satir, float yon, bool yakin)
+        {
+            var sv = root.Ben.GetComponentInChildren<SporcuView>(); foreach (var t in root.Ben.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = KATMAN;
+            Transform bas = null; foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "head") { bas = t; break; }
+            Vector3 p = root.Ben.transform.position, c = yakin && bas != null ? bas.position + Vector3.up * .07f : p + Vector3.up * 1.02f; float uz = yakin ? 1.75f : 6.4f;
+            Vector3 on = root.Cam.transform.position - p; on.y = 0f; on.Normalize();   // vitrin duruşu menü kamerasına bakar
+            kam.transform.position = c + Quaternion.Euler(0f, yon, 0f) * on * uz + Vector3.up * uz * .05f; kam.transform.LookAt(c); kam.Render();
+            var once = RenderTexture.active; RenderTexture.active = rt; kare.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0); kare.Apply(); RenderTexture.active = once;
+            foy.SetPixels32(sutun * EN, (foyS - 1 - satir) * BOY, EN, BOY, kare.GetPixels32());
+        }
+        void FoyYaz(string ad) { foy.Apply(); File.WriteAllBytes(Path.Combine(dir, "foy_" + ad + ".png"), foy.EncodeToPNG()); Destroy(foy); }
+        IEnumerator Giy(Kisi k, int[] parca = null) { Kayit.kisi = k; root.Giydir(parca ?? Kayit.giyili); yield return null; yield return null; }
+
+        IEnumerator Foyler()
+        {
+            root.Men.TurAc(false, 0, -1); yield return Gec(1f);
+            var go = new GameObject("kisi_kamera"); kam = go.AddComponent<Camera>(); kam.enabled = false; kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = Kit.Hex("#2B4B63"); kam.cullingMask = 1 << KATMAN; kam.fieldOfView = 22f; kam.nearClipPlane = .03f; kam.farClipPlane = 50f;
+            rt = new RenderTexture(EN, BOY, 24) { antiAliasing = 4 }; kam.targetTexture = rt; kare = new Texture2D(EN, BOY, TextureFormat.RGB24, false);
+            float[] yon = { 0f, 45f, 90f, 180f };
+            FoyAc(4, 2); for (int b = 0; b < 2; b++) { yield return Giy(K(b)); for (int i = 0; i < 4; i++) FoyKare(i, b, yon[i], false); } FoyYaz("govde");
+            FoyAc(4, 2); for (int b = 0; b < 2; b++) { yield return Giy(K(b)); for (int i = 0; i < 4; i++) FoyKare(i, b, yon[i], true); } FoyYaz("yuz");
+            for (int b = 0; b < 2; b++)
+            {
+                var sl = Kisi.Saclar(b); FoyAc(sl.Length, 3);
+                for (int s = 0; s < sl.Length; s++) { yield return Giy(K(b, Kisi.TEN_ILK, sl[s])); for (int i = 0; i < 3; i++) FoyKare(s, i, yon[i == 0 ? 0 : i + 1], true); }
+                FoyYaz(b == 1 ? "sac_kadin" : "sac_erkek");
+            }
+            FoyAc(Kisi.RENK.Length, 2); for (int b = 0; b < 2; b++) for (int r = 0; r < Kisi.RENK.Length; r++) { yield return Giy(K(b, r % Kisi.TEN.Length, -1, r)); FoyKare(r, b, 0f, true); } FoyYaz("ten_renk");
+            FoyAc(Katalog.T.Length, 2); var tmp = new int[8];
+            for (int t = 0; t < Katalog.T.Length; t++)
+            {
+                var g = (int[])Kayit.giyili.Clone(); int n = Katalog.TakimParca(t, tmp); for (int j = 0; j < n; j++) g[(int)Kayit.P[tmp[j]].kat] = tmp[j];
+                yield return Giy(K(1), g); FoyKare(t, 0, 0f, false); FoyKare(t, 1, 180f, false);
+            }
+            FoyYaz("takim_kadin");
+            foreach (var t in root.Ben.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = 0; Destroy(go);
+        }
+
+        // ---------- sevinç ----------
+        // Altı sevincin her karesi, menü önizleme döngüsünde (oyundaki SporcuView.Sevinc yolu): erkek varsayılan saç, kadın sarkan üç saç.
+        static int SevincParca(int no) { int n = 0; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Sevinc && n++ == no) return i; return -1; }
+        IEnumerator Sevincler()
+        {
+            int[,] ks = { { 0, 0 }, { 1, 6 }, { 1, 5 }, { 1, 7 } };
+            for (int k = 0; k < 4; k++) for (int no = 0; no < SporcuView.SEVINC_N; no++)
+            {
+                Kayit.kisi = K(ks[k, 0], Kisi.TEN_ILK, ks[k, 1]); root.Men.TurAc(false, (int)Kategori.Sevinc, SevincParca(no)); yield return Gec(.4f);
+                var o = new Klp(); string ad = (ks[k, 0] == 1 ? "kadin_" : "erkek_") + Kisi.SAC[ks[k, 1]] + "_" + no;
+                for (int f = 0; f < 54; f++)
+                {
+                    yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); Olc(sv, o); if (k == 1 && f % 18 == 6) Png("sevinc_" + ad + "_" + f.ToString("00")); yield return null;
+                }
+                rap.AppendLine("SEVINC " + ad + " " + Ozet(o));
+            }
+        }
+        Rect govde, raket;   // son ölçülen karede ekrandaki yer (0–1)
+        void Olc(SporcuView sv, Klp k)
+        {
+            var nr = new StringBuilder(); int ic = IctenOlc.Olc(sv, root.Cam, nr, out govde, out raket); k.n++; if (ic > 0) { k.ic++; if (ic > k.en) { k.en = ic; k.nerede = nr.ToString().Trim() + " <" + sv.KaynakIz + ">"; } }
+            int sc = IctenOlc.SacForma(sv); if (sc > k.sac) k.sac = sc;
+        }
+        static string Ozet(Klp k) { return "kare " + k.n + " içten " + k.ic + (k.ic > 0 ? " (en çok " + k.en + ": " + k.nerede + ")" : "") + " saç×forma " + k.sac; }
+
+        // Servis rutini (SporcuView.Rutin: sektirme, atış, cepten ikinci top) iki gövdede ve iki kamerada, her karede: IctenOlc (kol ve
+        // raket, gerçek ağa karşı) ve rutinin kendi kapsül ölçümü (en dar boşluk, cm). Yakın kareler ayrı kamerayla sol önden.
+        IEnumerator Servis(int beden, int aci)
+        {
+            string ad = "servis_" + (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); servisTut = true; SporcuView.EkranOlcum = true;
+            SporcuView.SkEl = SporcuView.SkKol = SporcuView.SkTop = SporcuView.CpEl = SporcuView.CpKol = 9f; SporcuView.SkEn = SporcuView.CpEn = "";
+            root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; Match M = root.Mac; root.Giydir(Kayit.giyili); yield return null; yield return null; Klp sk = new Klp(), at = new Klp(), cp = new Klp();
+            for (int d = 0; d < 8 && cp.n == 0; d++)
+            {
+                for (int f = 0; f < 1200 && !(M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && M.atisT < 0f); f++) yield return null;
+                if (M.faz != Faz.Servis || M.Servisci != 0) break;
+                var sv = root.Ben.GetComponentInChildren<SporcuView>(); bool ilk = d == 0; if (sv == null) { rap.AppendLine("SERVIS " + ad + ": sporcu yok"); break; }
+                for (int f = 0; f < (ilk ? 66 : 6); f++) { yield return new WaitForEndOfFrame(); Olc(sv, sk); if (ilk && f < 33 && f % 4 == 1) Yakin(ad + "_sektirme_" + f.ToString("00")); if (ilk && (f == 10 || f == 20)) Png(ad + "_oyun_" + f.ToString("00")); yield return null; }
+                M.OnTouchDown(); for (int f = 0; f < 90 && M.faz == Faz.Servis && M.atisT < .95f; f++) { yield return new WaitForEndOfFrame(); Olc(sv, at); if (ilk && f % 6 == 2) Yakin(ad + "_atis_" + f.ToString("00")); yield return null; }
+                M.SwipeServe(new SwipeInput { dx = 150f, dy = -160, speed = 3f, dist = 220, ms = 60 });   // geç, sert, geniş: hata olasılığı yüksek
+                for (int f = 0; f < 240 && float.IsNaN(M.CepT) && !(M.faz == Faz.Ara && M.servisHata == 0); f++) yield return null;
+                for (int f = 0; f < 60 && !float.IsNaN(M.CepT); f++) { yield return new WaitForEndOfFrame(); Olc(sv, cp); if (f % 4 == 1) Yakin(ad + "_cep_" + f.ToString("00")); yield return null; }
+            }
+            servisTut = false; System.Func<float, string> cm = v => (v * 100f).ToString("0.0");
+            rap.AppendLine("SERVIS " + ad + " | sektirme " + Ozet(sk) + " | atış " + Ozet(at) + " | cep " + Ozet(cp) + " | kapsül cm: sektirme el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop) + "; cep el " + cm(SporcuView.CpEl) + " kol " + cm(SporcuView.CpKol));
+        }
+        Camera yk; RenderTexture yrt; Texture2D yt;
+        void Yakin(string ad)
+        {
+            if (yk == null) { yk = new GameObject("servis_kamera").AddComponent<Camera>(); yk.enabled = false; yk.fieldOfView = 34f; yrt = new RenderTexture(EN, BOY, 24) { antiAliasing = 4 }; yk.targetTexture = yrt; yt = new Texture2D(EN, BOY, TextureFormat.RGB24, false); yk.cullingMask = ~0; }
+            var a = root.Mac.me; Vector3 p = Kit.W(a.x, a.y, 0f); yk.transform.position = p + new Vector3(-2.1f, 1.4f, 2.9f); yk.transform.LookAt(p + new Vector3(0f, .95f, 0f)); yk.Render();
+            var once = RenderTexture.active; RenderTexture.active = yrt; yt.ReadPixels(new Rect(0, 0, EN, BOY), 0, 0); yt.Apply(); RenderTexture.active = once; File.WriteAllBytes(Path.Combine(dir, ad + ".png"), yt.EncodeToPNG());
+        }
+
+        // Maç sonu çekimi (Core/SonCekim.cs) kadın oyuncuyla: yakın planda yüz, kol ve sarkan saç. Yöntem MacSonuTuru.Oyna'nın aynısı.
+        IEnumerator MacSonu(int sac, int sevinc, bool final, int aci)
+        {
+            string ad = "macsonu_kadin_" + Kisi.SAC[sac] + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(1, Kisi.TEN_ILK, sac); Kayit.giyili[(int)Kategori.Sevinc] = SevincParca(sevinc); Match M = null;
+            for (int d = 0; d < 8 && (M == null || !M.skor.MacBitti || M.skor.MacKazanan != 0); d++)
+            {
+                root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); M.o.final = final; M.TurMacSayisi(0); yield return Gec(.5f);
+                for (float t = 0; t < 40f && !M.skor.MacBitti; t += 1f / 30f)
+                {
+                    if (M.faz == Faz.Ralli && M.ralli >= 3 && M.sonVuran == 0 && M.b.y < 1.5f) M.TurSayi(0); if (M.skor.MacBitti) break;
+                    if (M.faz == Faz.Servis && (M.skor.MacNoktaMaske & 1) == 0) M.TurMacSayisi(0); yield return null;
+                }
+            }
+            if (M == null || !M.skor.MacBitti || M.skor.MacKazanan != 0) { rap.AppendLine("MACSONU " + ad + ": yakalanamadı"); yield break; }
+            var o = new Klp(); int yakin = 0, bant = 0; float ust = -9f, alt = 9f, sol = 9f, sag = -9f, rust = -9f, rsol = 9f, rsag = -9f;
+            for (int f = 0; f < 240 && M.faz != Faz.Bitti; f++)
+            {
+                yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); Olc(sv, o); if (f % 12 == 6) Png(ad + "_" + f.ToString("000"));
+                if (SonCekim.Plan(M) != SonPlan.Genel)
+                {   // kadraj (MacSonuTuru ile aynı ölçü): gövde ve raketin ekrandaki yeri 0–1, "MAÇ" bandı yüzün üstüne geliyor mu
+                    yakin++; ust = Mathf.Max(ust, govde.yMax); alt = Mathf.Min(alt, govde.yMin); sol = Mathf.Min(sol, govde.xMin); sag = Mathf.Max(sag, govde.xMax); rust = Mathf.Max(rust, raket.yMax); rsol = Mathf.Min(rsol, raket.xMin); rsag = Mathf.Max(rsag, raket.xMax);
+                    var hud = root.HudG; var b = hud.BantAlan; Transform bas = null; foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "head") { bas = t; break; }
+                    if (bas != null && hud.BantT >= 0f && b.height > 1f && Screen.height - root.Cam.WorldToScreenPoint(bas.position + Vector3.up * .24f).y < b.yMax) bant++;
+                }
+                yield return null;
+            }
+            rap.AppendLine("MACSONU " + ad + " " + Ozet(o) + " | yakın kare " + yakin + " gövde üst " + ust.ToString("0.00") + " alt " + alt.ToString("0.00") + " yan " + sol.ToString("0.00") + ".." + sag.ToString("0.00") + " raket üst " + rust.ToString("0.00") + " yan " + rsol.ToString("0.00") + ".." + rsag.ToString("0.00") + " bant×yüz " + bant);
+        }
+
+        // ---------- maç ----------
+        class Klp { public int n, ic, en, sac; public string nerede = ""; }
+        IEnumerator Mac(int beden, int aci)
+        {
+            string et = (beden == 1 ? "kadin_" : "erkek_") + (aci == 0 ? "genis" : "yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); rng = new System.Random(7); int sev = 0;
+            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); int son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null;
+            for (float t = 0f; t < MAC_SN; t += 1f / 30f)
+            {
+                if (M == null || M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); of = Faz.Bitti; }
+                if (M.faz == Faz.Servis && of != Faz.Servis) { int n = 0; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Sevinc && n++ == sev % 6) Kayit.giyili[(int)Kategori.Sevinc] = i; sev++; root.Giydir(Kayit.giyili); }
+                of = M.faz; yield return new WaitForEndOfFrame();
+                var sv = root.Ben.GetComponentInChildren<SporcuView>(); bool vurdu = M.sonVuran == 0 && son == 1; son = M.sonVuran;
+                if (vurdu) { var kr = Raket(sv); if (kr != null) uz.Add(Vector3.Distance(kr.position, Kit.W(M.b.x, M.b.y, M.b.z))); }
+                bool sevinc = M.faz == Faz.Ara && Time.frameCount > 0;
+                if ((Time.frameCount & 1) == 0 || vurdu)
+                {
+                    string ad = sevinc ? "ara_sevinc" + (sev + 5) % 6 : M.me.klip ?? "?"; Klp k; if (!kl.TryGetValue(ad, out k)) kl[ad] = k = new Klp();
+                    Olc(sv, k);
+                }
+                if (sevinc) { if (++sevKare % 14 == 0 && png < 40) { Png("mac_" + et + "_" + (png++).ToString("00") + "_sevinc" + (sev + 5) % 6); } }
+                else if (vurdu && t - pngT > 2.5f && png < 40) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_" + M.me.klip); }
+                yield return null;
+            }
+            float ort = 0f, enb = 0f; foreach (var u in uz) { ort += u; enb = Mathf.Max(enb, u); }
+            rap.AppendLine("MAC " + et + " vuruş " + uz.Count + ", raket kafası–top uzaklığı ort " + (uz.Count > 0 ? ort / uz.Count : 0f).ToString("0.00") + " en çok " + enb.ToString("0.00") + " m");
+            foreach (var kv in kl) rap.AppendLine("  " + kv.Key + " " + Ozet(kv.Value));
+        }
+        static Transform Raket(SporcuView sv) { foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "cerceve") return t; return null; }
+
+        void Png(string ad)
+        {
+            if (tex == null || tex.width != Screen.width || tex.height != Screen.height) { if (tex != null) Destroy(tex); tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); }
+            tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); tex.Apply(); File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG());
+        }
+    }
+}
