@@ -19,9 +19,9 @@ namespace TennisSmash.Game
         static Transform Bul(Transform m, string ad) { foreach (var t in m.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t; return null; }
 
         // Kesişen üçgene en yakın kemik: iki elle tutulan raketin sol eli (bilerek değen yer) gerçek içten geçmeden ayrılsın.
-        static string Yakin(Transform model, Vector3 p)
+        static string Yakin(Transform model, Vector3 p, string haric = null)
         {
-            string en = "?"; float d = 9f; foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("raket", System.StringComparison.Ordinal) || t.GetComponent<Renderer>() != null || t.IsChildOf(Bul(model, "raket_pivot"))) continue; float m = (t.position - p).magnitude; if (m < d) { d = m; en = t.name; } }
+            string en = "?"; float d = 9f; foreach (var t in model.GetComponentsInChildren<Transform>(true)) { if (t.name.StartsWith("raket", System.StringComparison.Ordinal) || t.GetComponent<Renderer>() != null || t.IsChildOf(Bul(model, "raket_pivot")) || haric != null && t.name.EndsWith(haric, System.StringComparison.Ordinal)) continue; float m = (t.position - p).magnitude; if (m < d) { d = m; en = t.name; } }
             return en + " " + (d * 100f).ToString("0") + " cm";
         }
 
@@ -78,10 +78,17 @@ namespace TennisSmash.Game
         static void Ag(SkinnedMeshRenderer r, List<Vector3> v, List<int> t)
         { r.BakeMesh(pis, true); pis.GetVertices(v); var m = r.transform.localToWorldMatrix; for (int i = 0; i < v.Count; i++) v[i] = m.MultiplyPoint3x4(v[i]); pis.GetTriangles(t, 0); }
 
+        // İki elli tutuşta (eller sapta yan yana, 22 cm'den yakın) öbür elin parmağının bileğe değmesi tutuşun kendisidir: içten geçme
+        // sayılmaz, burada ayrı sayılır (2026-12-23; fbx_icten.py ile aynı kural). Kolun kendi eli aramaya girmez: r230'da bh2_drive'da sağ elin
+        // parmağı sol bileğin kendi kemiğine de yakındı ve tutuş içten geçme görünüyordu (FBX'te üçgenin kemiği hand_r).
+        public static int El;
+        static bool ElMi(string y) { foreach (var e in new[] { "hand", "thumb", "index", "middle", "ring", "pinky" }) if (y.StartsWith(e, System.StringComparison.Ordinal)) return true; return false; }
+
         // Kesişen üçgen sayısı ve nerede olduğu ("çerçeve×sac 3 ..."); ekran: gövdenin ve raketin görünüm dikdörtgenleri (0..1).
         public static int Olc(SporcuView sv, Camera cam, StringBuilder nerede, out Rect govde, out Rect raket)
         {
-            var model = sv.Model; cz.Clear(); Raket(model); Kol(model, "l"); Kol(model, "r");
+            var model = sv.Model; cz.Clear(); Raket(model); Kol(model, "l"); Kol(model, "r"); El = 0;
+            Transform hl = Bul(model, "hand_l"), hr = Bul(model, "hand_r"); bool ikiEl = hl != null && hr != null && Vector3.Distance(hl.position, hr.position) < .22f;
             var kutu = new Bounds(cz[0].a, Vector3.zero); foreach (var c in cz) { kutu.Encapsulate(c.a); kutu.Encapsulate(c.b); }
             Vector3 g0 = new Vector3(9, 9, 0), g1 = new Vector3(-9, -9, 0), r0 = g0, r1 = g1; int top = 0; if (pis == null) pis = new Mesh();
             foreach (var c in cz) if (!c.kol) { var v = cam.WorldToViewportPoint(c.a); r0 = Vector3.Min(r0, v); r1 = Vector3.Max(r1, v); }
@@ -104,7 +111,15 @@ namespace TennisSmash.Game
                         {
                             if (z.kol && (bilek || !giysi && !z.orta)) continue;
                             if (Mathf.Max(z.a.x, z.b.x) < lo.x || Mathf.Min(z.a.x, z.b.x) > hi.x || Mathf.Max(z.a.y, z.b.y) < lo.y || Mathf.Min(z.a.y, z.b.y) > hi.y || Mathf.Max(z.a.z, z.b.z) < lo.z || Mathf.Min(z.a.z, z.b.z) > hi.z) continue;
-                            if (Keser(z.a, z.b, a, b, c)) { n++; kim = z.ad; yer = (a + b + c) / 3f; }
+                            if (!Keser(z.a, z.b, a, b, c)) continue;
+                            if (z.kol && !giysi)
+                            {   // bükük bilekte çizginin ucu elin kendi derisinden çıkar (r229: fh_topspin sonu): gövde ağının göğüs ve kalça bölgesi giysinin altındadır, giysi beş çizgiyle ayrı sınanır
+                                string y = Yakin(model, (a + b + c) / 3f, z.ad == "sol kol" ? "_l" : "_r");
+                                if (y.StartsWith("spine", System.StringComparison.Ordinal) || y.StartsWith("pelvis", System.StringComparison.Ordinal)) continue;
+                                if (ikiEl && y.IndexOf(z.ad == "sol kol" ? "_r " : "_l ", System.StringComparison.Ordinal) > 0 && ElMi(y)) { El++; continue; }
+                            }
+                            if (z.ad == "boğaz" && !giysi) { string y = Yakin(model, (a + b + c) / 3f); if (ElMi(y) && y.IndexOf("_l ", System.StringComparison.Ordinal) > 0) { El++; continue; } }   // hazır duruşta boş el raketi boğazından tutar (r228): tutuş, ayrı sayılır
+                            n++; kim = z.ad; yer = (a + b + c) / 3f;
                         }
                     }
                 }
