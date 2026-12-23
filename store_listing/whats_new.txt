@@ -1,3 +1,14 @@
+Bu sürümde arkadaşınla aynı anda, canlı oynayabilirsin.
+
+Neye bakılır:
+- İki iPhone ve iki ayrı Game Center hesabı gerekir. Ana ekranda Arkadaş, en üstte Canlı maç. Adını yazmadıysan önce onu sorar.
+- "Arkadaşını davet et" Game Center davetini açar. "Oda kur" beş haneli bir kod verir; "Kodu gönder" ile mesajla yolla, arkadaşın "Odaya katıl"a dokunup kodu yazsın. İkisi de maçı başlatıyor mu, yaz.
+- Kortu daveti gönderen ya da odayı kuran seçer. Yetenekler eşitlenir: ikinizden kiminki yüksekse o geçerli.
+- Vuruş hissi: gelen top her zamanki hızında, dokunuşta gecikme olmamalı. Senin vurduğun top bağlantına göre biraz daha uzun süzülür. Topun yer değiştirdiğini, arkadaşının topa geç vurduğunu ya da skorun iki telefonda ayrıldığını görürsen yaz.
+- Oyun hiç durmaz. Duraklat düğmesi yalnız çıkış panelini açar, maç arkada sürer. Servisini 15 saniye atmazsan kendiliğinden atılır.
+- Telefonun birinde uygulamadan çıkıp birkaç saniye sonra dön: öbüründe "Arkadaşın bekleniyor" yazmalı, maç kaldığı yerden sürmeli. 20 saniyeyi geçerse maç yarım kalır ve kimseye yazılmaz.
+- Biri Wi-Fi'da, biri mobil internetteyken de dene. Maç sonunda Rövanş iki taraf da isteyince başlar.
+
 Bu sürümde vuruşlarda kollar ve raket vücudun içinden geçmiyor, vuruştan sonra raket savrulmadan düzgün bir yay çiziyor.
 
 Neye bakılır:
