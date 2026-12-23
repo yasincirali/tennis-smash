@@ -28,6 +28,14 @@ namespace TennisSmash.EditorTools
                 k.alphaSource = TextureImporterAlphaSource.None; k.wrapMode = UnityEngine.TextureWrapMode.Clamp; k.maxTextureSize = 64;
                 k.textureCompression = TextureImporterCompression.Uncompressed; k.isReadable = true; return;
             }
+            // Çim dokuları (2026-12-24, Game/CimKort.cs): tel.png dört kanalı ayrı veri taşır (alfa saydamlık değil tel yüksekliği); tekrar
+            // eder, uzakta kaynamasın diye mip + trilinear + anizotropi. Kaiser süzgeci tel keskinliğini küçük mip'lerde korur.
+            if (assetPath.StartsWith("Assets/Resources/cim/"))
+            {
+                var c = (TextureImporter)assetImporter; bool tel = assetPath.EndsWith("/tel.png"); c.npotScale = TextureImporterNPOTScale.None; c.mipmapEnabled = true; c.sRGBTexture = true;
+                c.mipmapFilter = TextureImporterMipFilter.KaiserFilter; c.filterMode = UnityEngine.FilterMode.Trilinear; c.anisoLevel = tel ? 4 : 1; c.wrapMode = tel ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp;
+                c.alphaSource = tel ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; c.alphaIsTransparency = false; c.maxTextureSize = 1024; c.textureCompression = TextureImporterCompression.CompressedHQ; return;
+            }
             if (!simge && !acilis) return;
             var t = (TextureImporter)assetImporter;
             t.npotScale = TextureImporterNPOTScale.None; t.mipmapEnabled = false; t.sRGBTexture = true;

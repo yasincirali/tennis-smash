@@ -1,0 +1,46 @@
+// Çim renginin tek yeri (2026-12-24, yasin: "Çim hissi çok daha gerçekçi olmalı"). Zemin (CimZemin.shader) ve yakın plandaki teller
+// (CimTel.shader) aynı işlevi okur: telin dibi ile zemin aynı renkte durur. tool/cim/onizle.py bu dosyayı GLSL olarak da derler
+// (ekran kartsız önizleme); bu yüzden yalnız iki dilin ortak işlevleri kullanılır.
+// Gerçek çim kort fotoğraflarından çıkan kurallar:
+//  • Şerit boya farkı değildir. Biçme makinesi telleri bir ileri bir geri yatırır; öteye yatan tel yüzünü gösterir (açık), bize yatan
+//    tel dibindeki gölgeyi (koyu). Bu yüzden şerit ışığa ve bakış yönüne göre açılıp koyulur, yandan bakınca kaybolur.
+//  • Aşınma leke değildir: tel önce sararır, sonra seyrelir (alçak tel önce gider), en çok basılan yerde sıkışmış toprak kalır.
+#define CIM_SERIT 1.02875   // Court.CW / 8
+#define CIM_KARO  1.2       // tel dokusunun kapladığı yer (m)
+
+// p: Core noktası (x enine, y boyuna). Harita: r saman, g toprak, b ton.
+float2 CimHaritaUV(float2 p) { return float2((p.x + 4.0) / 16.23, (p.y + 5.0) / 33.77); }
+// Telin yattığı yön: +1 fileye doğru yatık şerit, −1 kameraya doğru; oyna: kenar cetvelle çizilmiş gibi durmasın.
+float CimYon(float x, float oyna, out float kenar)
+{
+    float k = x / CIM_SERIT + oyna, f = frac(k);
+    kenar = smoothstep(0.0, 0.07, min(f, 1.0 - f));
+    return frac(k * 0.5) < 0.5 ? 1.0 : -1.0;
+}
+// Yeşil telin rengi. ton: telin parlaklığı (0..1), h: harita, yon·kenar: yatış, V: göze giden yön, L: güneşe giden yön.
+float3 CimYesil(float ton, float3 h, float yatis, float yan, float3 V, float3 L, out float parlak)
+{
+    float3 T = normalize(float3(yan, 0.85, 0.55 * yatis)), H = normalize(L + V);
+    float th = dot(T, H), s = saturate(1.0 - th * th); s *= s; s *= s;
+    parlak = s * s * s;
+    float yuz = 0.5 - 0.9 * dot(T.xz, V.xz);               // 1: yüzü görünen tel, 0: dibi görünen
+    float3 r = lerp(float3(0.175, 0.250, 0.090), float3(0.510, 0.610, 0.285), ton);
+    r *= lerp(float3(0.90, 0.99, 0.94), float3(1.12, 1.02, 0.96), h.b) * (0.87 + 0.28 * yuz);
+    return lerp(r, r * float3(1.22, 1.07, 1.10) + float3(0.045, 0.025, 0.015), saturate(h.r * 1.6));   // önce sararma
+}
+// Zeminin rengi: t yakın doku, b uzak doku (tekrarı bozar), cizgi: 1 ise boyalı çizgi.
+float3 CimZemin(float2 p, float4 t, float4 b, float3 h, float yatis, float3 V, float3 L, float cizgi, out float parlak)
+{
+    float3 a = CimYesil(t.r + (b.r - 0.5) * 0.45, h, yatis, (b.g - 0.5) * 0.6, V, L, parlak);
+    float3 saman = lerp(float3(0.40, 0.355, 0.235), float3(0.80, 0.735, 0.545), t.g);
+    float3 toprak = lerp(float3(0.37, 0.325, 0.265), float3(0.62, 0.55, 0.455), t.b + (b.b - 0.5) * 0.6);
+    float seyrek = smoothstep(-0.42, 0.42, h.r * 1.35 - 0.17 - t.a * 0.85 + (b.a - 0.5) * 0.5) * saturate(h.r * 8.0);
+    float ciplak = smoothstep(-0.40, 0.40, h.g * 1.25 - 0.10 - t.g * 0.8) * saturate(h.g * 6.0);
+    a = lerp(lerp(a, saman, seyrek), toprak, ciplak); parlak *= t.a * (1.0 - seyrek);
+    // Kortun dışı bir ton koyu: oyun alanı seçilsin.
+    float ic = step(0.0, p.x) * step(p.x, 8.23) * step(0.0, p.y) * step(p.y, 23.77); a *= lerp(float3(0.92, 0.95, 0.93), float3(1.0, 1.0, 1.0), ic);
+    // Çizgi boyadır, şerit değil: teller arada görünür, ton tele göre oynar.
+    float boya = 0.95 - 0.30 * smoothstep(0.6, 0.95, t.a) * (1.0 - seyrek);
+    parlak *= 1.0 - cizgi * boya;
+    return lerp(a, float3(0.95, 0.96, 0.95) * (0.90 + 0.14 * t.r), cizgi * boya);
+}

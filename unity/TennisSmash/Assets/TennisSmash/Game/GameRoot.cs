@@ -405,6 +405,7 @@ namespace TennisSmash.Game
             // maç saati durur, olay işlenmez: kamera dt 0 ile taban/servis pozunda bekler.
             kamera.sevincTur = sevincNo; { float ba = hud.BantAltY; kamera.bantAlt = ba > 0f ? ba / Mathf.Max(1, Screen.height) : -1f; }   // panel pikseli = ekran pikseli (Hud.GuvenliAlan)
             if (!(men && !menu.Katman)) { kamera.Sync(match, perde ? 0f : dt, his.Sarsinti); CekimIsik(); } else if (dolgu.enabled) dolgu.enabled = false;
+            kort.Yakin(dolgu.enabled, kamera.CekimYer);   // yakın plan açıkken çim telleri (Game/CimKort.cs)
         }
     }
 }

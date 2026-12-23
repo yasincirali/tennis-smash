@@ -48,7 +48,7 @@ namespace TennisSmash.Game
             Kayit.K.Yukle("2;3;0;3;3;1,1,1,0,0,0,0"); root.AcilisKapat(); yield return Gec(1f); int a0 = Kamera.Aci;
             Say(Kayit.K.Simdi.sahne == Sahne.Cim, "sıradaki turnuva: " + Kayit.K.Simdi.ad + ", sahne " + Kayit.K.Simdi.sahne);
             yield return Cek("menu_cim_sirada"); root.KariyerSec(0); yield return Gec(.6f); yield return Cek("menu_toprak_sirada"); root.KariyerSec(3); yield return Gec(.6f);
-            root.MacaGir(); yield return Gec(.5f); yield return Cek("mac_cim_kupasi"); Say(GameObject.Find("asinma") != null, "Çim kupası maçı çim turnuva kortunda");
+            root.MacaGir(); yield return Gec(.5f); yield return Cek("mac_cim_kupasi"); Say(GameObject.Find("cim_zemin") != null, "Çim kupası maçı çim turnuva kortunda");
 
             int[] W = { 390, 375, 430, 768 }, H = { 845, 667, 932, 1024 }; string[] aci = { "genis", "yayin" };
             var hepsi = new Olcum[K.Length, 2]; var sure = new float[K.Length, 2]; var kur = new float[K.Length];
@@ -69,7 +69,8 @@ namespace TennisSmash.Game
                 }
             // Büyük kare: telefonun gerçek çözünürlüğünde sahne (HUD'suz).
             Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ZeminSec(2); yield return Gec(.4f);
-            for (int a = 0; a < 2; a++) { Kamera.AciAyarla(a); yield return Gec(.4f); yield return Ralli(14f); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, "buyuk_" + aci[a] + ".png"), t.EncodeToPNG()); Destroy(t); }
+            for (int a = 0; a < 2; a++) { Kamera.AciAyarla(a); yield return Gec(.4f); yield return Ralli(14f); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, "buyuk_" + aci[a] + ".png"), t.EncodeToPNG()); Destroy(t); if (a == 1) Ayak(); }
+            yield return MacSonu();
 
             for (int k = 0; k < K.Length; k++)
             {
@@ -91,6 +92,29 @@ namespace TennisSmash.Game
                 Say(Q(y.top, 0f) >= .9f * t && Q(y.iz, .1f) >= .9f * i && Q(y.cizgi, .05f) >= .9f * c, "okunurluk ölçütü " + aci[a] + ": öteki kortların en zayıfı top " + t.ToString("0.0") + ", iz " + i.ToString("0.0") + ", çizgi " + c.ToString("0.00"));
             }
             Kamera.AciAyarla(a0); rap.AppendLine("cim bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
+        }
+
+        // Ayak hizası (2026-12-24): oyun anı donmuşken kamera oyuncunun ayağına iner; tel açık ve kapalı iki kare, çizim süresi farkı.
+        void Ayak()
+        {
+            var cam = root.Cam; var kv = FindFirstObjectByType<CourtView>(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; float f0 = cam.fieldOfView; var m = Kit.W(root.Mac.me.gx, root.Mac.me.gy, 0f);
+            cam.transform.position = m + new Vector3(.9f, .75f, -4.6f); cam.transform.rotation = Quaternion.LookRotation(m + new Vector3(0f, .55f, 0f) - cam.transform.position); cam.fieldOfView = 24f;
+            for (int i = 0; i < 2; i++)
+            { kv.Yakin(i == 1, m); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, i == 1 ? "yakin_ayak.png" : "yakin_ayak_telsiz.png"), t.EncodeToPNG()); Destroy(t); rap.AppendLine("yakın plan " + (i == 1 ? "telli" : "telsiz") + ": kare çizimi " + Sure(1170, 2535).ToString("0.0") + " ms (yazılım GL, 1170×2535)"); }
+            kv.Yakin(false, m); cam.transform.position = p0; cam.transform.rotation = r0; cam.fieldOfView = f0;
+        }
+        // Maç sonu çekimi çim kortta: oyuncunun gerçekten yaklaşılan planları, telefon çözünürlüğünde (Game/MacSonuTuru.cs yöntemi).
+        IEnumerator MacSonu()
+        {
+            root.ZeminSec(2); if (root.Men.Acik) root.MacaGir(); yield return null; var M = root.Mac; M.TurMacSayisi(0); yield return Gec(.5f);
+            for (float t = 0; t < 40f && !M.skor.MacBitti; t += 1f / 30f)
+            {
+                if (M.faz == Faz.Ralli && M.ralli >= 3 && M.sonVuran == 0 && M.b.y < 1.5f) M.TurSayi(0); if (M.skor.MacBitti) break;
+                if (M.faz == Faz.Servis && (M.skor.MacNoktaMaske & 1) == 0) M.TurMacSayisi(0); yield return null;
+            }
+            int n = 0; float[] an = { .7f, 1.9f }; for (int f = 0; f < 240 && n < an.Length && M.skor.MacBitti; f++)
+            { yield return new WaitForEndOfFrame(); if (M.MacSonuT < an[n]) { yield return null; continue; } var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, "mac_sonu_" + n + ".png"), t.EncodeToPNG()); Destroy(t); n++; }
+            Say(n == an.Length, "maç sonu çekimi çimde: " + n + " kare"); yield return Gec(1f);
         }
 
         IEnumerator Ralli(float sn) { for (float t = 0; t < sn && !(root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f); t += 1f / 30f) yield return Kare(); }
