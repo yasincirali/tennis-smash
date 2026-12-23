@@ -13,7 +13,7 @@
 //    (2026-12-10..20) olduğu gibi durur; KatalogTest değişmediklerini denetler.
 //  • Sınıf (Klasik / Nadir / Efsane) yalnız görünüş ve fiyat bandıdır. Efsane parça biraz parlak kumaş alır (Game/SporcuView).
 //  • Takım: beş parça (forma, şort, raket, ayakkabı, bant). Beşi de sende olunca takım ödülü bir kez alınır; süresizdir, düğme
-//    kaybolmaz. Satılan takımın ödülü fiyatının ~%8'i (yine harcamanın küçük bir geri dönüşü). İki takım satılmaz, seviye
+//    kaybolmaz. Satılan takımın ödülü fiyatının ~%8'i (yine harcamanın küçük bir geri dönüşü). Üç takım satılmaz, tur
 //    yolunda parça parça açılır (Buz, Altın kuşak): uzun yolun hedefi.
 //  • Desen formada ve şortta, oyuncu ile rakibin aynı ağında (oy_forma__forma, oy_sort__sort; ek katman yok). Raket deseni
 //    üç renktir: çerçeve, boğaz ve sap, kordaj. Ayakkabı ve bant tek renktir (ayakkabının ikinci yuvası gövde atlası).
@@ -26,16 +26,19 @@ namespace TennisSmash.Core
     // Desenin uv anlamı (Editor/KarakterImport): u = 0 göğüs ortası … 1 sırt ortası (sağ ve sol aynalı), v = 0 etek … 1 yaka.
     public enum Desen { Duz, Bant, Cizgili, Ince, Panel, YanSerit, Degrade, Sevron }
 
+    // Parçanın nereden geldiği (2026-12-22, tur yolu ve destekçi paketi). Normal: baştan, Top'la, seviyeyle ya da İlk adımlar'la.
+    public enum Kaynak { Normal, TurYolu, Destek }
+
     public struct Parca
     {
         public Kategori kat; public string ad, renk; public int fiyat, seviye; public bool bastan;
         // 2026-12-22: ikinci ve üçüncü renk (null = yok: forma/şortta desen rengi, rakette boğaz ve kordaj varsayılanı), desen,
         // sınıf (0 Klasik, 1 Nadir, 2 Efsane) ve takım (-1 = yok).
-        public string renk2, renk3; public Desen desen; public int sinif, takim;
+        public string renk2, renk3; public Desen desen; public int sinif, takim; public Kaynak kaynak;
         public Parca(Kategori k, string ad, string renk, int fiyat, int seviye, bool bastan = false)
-        { kat = k; this.ad = ad; this.renk = renk; this.fiyat = fiyat; this.seviye = seviye; this.bastan = bastan; renk2 = renk3 = null; desen = Desen.Duz; sinif = 0; takim = -1; }
+        { kat = k; this.ad = ad; this.renk = renk; this.fiyat = fiyat; this.seviye = seviye; this.bastan = bastan; renk2 = renk3 = null; desen = Desen.Duz; sinif = 0; takim = -1; kaynak = Kaynak.Normal; }
         public Parca(Kategori k, string ad, Desen d, string renk, string renk2, string renk3, int sinif, int takim, int fiyat, int seviye)
-        { kat = k; this.ad = ad; desen = d; this.renk = renk; this.renk2 = renk2; this.renk3 = renk3; this.sinif = sinif; this.takim = takim; this.fiyat = fiyat; this.seviye = seviye; bastan = false; }
+        { kat = k; this.ad = ad; desen = d; this.renk = renk; this.renk2 = renk2; this.renk3 = renk3; this.sinif = sinif; this.takim = takim; this.fiyat = fiyat; this.seviye = seviye; bastan = false; kaynak = Kaynak.Normal; }
     }
 
     public struct Takim
@@ -65,6 +68,7 @@ namespace TennisSmash.Core
             new Takim("Lav", EFSANE, 1500, true),
             new Takim("Buz", EFSANE, 1000, false),
             new Takim("Altın kuşak", EFSANE, 1000, false),
+            new Takim("Tur şampiyonu", EFSANE, 1000, false),   // 2026-12-22: şampiyon basamakları (Core/TurYolu.cs)
         };
 
         // fiyat > 0: Top'la alınır. seviye > 0: o seviyede kendiliğinden açılır (satılmaz). bastan: ilk açılışta sende.
@@ -162,7 +166,18 @@ namespace TennisSmash.Core
             new Parca(F, "Gün batımı", Desen.Degrade, "#E2703A", "#7A4E9E", "#F4EEDF", E_, -1, 0, 24),
             new Parca(B, "Gümüş", Desen.Duz, "#C9CED6", null, null, N_, -1, 0, 27),
             new Parca(A, "Gümüş", Desen.Duz, "#C9CED6", null, null, N_, -1, 0, 29),
+            // 82–86 Tur şampiyonu (şampiyon basamakları, satılmaz; Core/TurYolu.cs PARCA sırasıyla gelir). Kulüp moru ve altın.
+            new Parca(F, "Tur şampiyonu", Desen.Sevron, "#4F1C7E", "#D8B75E", "#F4EEDF", E_, 8, 0, 0) { kaynak = Kaynak.TurYolu },
+            new Parca(S, "Tur şampiyonu", Desen.YanSerit, "#F4EEDF", "#4F1C7E", "#D8B75E", E_, 8, 0, 0) { kaynak = Kaynak.TurYolu },
+            new Parca(R, "Tur şampiyonu", Desen.Duz, "#4F1C7E", "#D8B75E", "#F4EEDF", E_, 8, 0, 0) { kaynak = Kaynak.TurYolu },
+            new Parca(A, "Tur şampiyonu", Desen.Duz, "#5E2A93", null, null, E_, 8, 0, 0) { kaynak = Kaynak.TurYolu },
+            new Parca(B, "Tur şampiyonu", Desen.Duz, "#4F1C7E", null, null, E_, 8, 0, 0) { kaynak = Kaynak.TurYolu },
+            // 87–89 Destekçi paketi (tek seferlik satın alma, Core/Paket.cs). Yalnız görünüm.
+            new Parca(F, "Destekçi", Desen.Panel, "#F4EEDF", "#B3262E", "#D8B75E", E_, -1, 0, 0) { kaynak = Kaynak.Destek },
+            new Parca(R, "Destekçi", Desen.Duz, "#B3262E", "#D8B75E", "#F4EEDF", E_, -1, 0, 0) { kaynak = Kaynak.Destek },
+            new Parca(B, "Destekçi", Desen.Duz, "#B3262E", null, null, E_, -1, 0, 0) { kaynak = Kaynak.Destek },
         };
+        public const int TUR_ILK = 82, DESTEK_ILK = 87, DESTEK_N = 3;
         public const int ALTIN_RAKET = 30;   // P içindeki sırası (kimlik); Kayit.IlkAl verir
         public const int ESKI_N = 31;        // 2026-12-22 öncesi parça sayısı (KatalogTest: bunlar değişmez)
 

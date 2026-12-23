@@ -91,6 +91,11 @@ namespace TennisSmash.Core
             int t = HediyeTutar; top += t; hediyeGun = gun; hediyeSira = (hediyeSira + 1) % HEDIYE.Length; return t;
         }
 
+        // Paketten (gerçek parayla) gelen ve henüz harcanmamış Top (2026-12-22, Core/Paket.cs): top'un içindedir, yetenek almaz
+        // (güç satılmaz), görünüm alırken önce o düşer. Burada kayda yazılmaz; Kayit defterden (PaketDefter.kasa) doldurur.
+        public int paketTop;
+        public int YetenekTop { get { return Math.Max(0, top - Math.Max(0, paketTop)); } }
+
         public int xp, top, mac, galibiyet, sonGun;        // xp = toplam; sonGun = günün ilk galibiyeti verilen gün (yyyymmdd)
         public readonly int[] kademe = { 1, 1, 1, 1, 1 };
 
@@ -105,7 +110,7 @@ namespace TennisSmash.Core
             int k = kademe[(int)y];
             if (k >= KADEME_MAX) return Durum.Tam;
             if (Seviye < Kapi(k)) return Durum.SeviyeYetmez;
-            return top < Bedel(k) ? Durum.TopYetmez : Durum.Alinabilir;
+            return YetenekTop < Bedel(k) ? Durum.TopYetmez : Durum.Alinabilir;
         }
         public bool Yukselt(Yetenek y)
         {
@@ -113,7 +118,7 @@ namespace TennisSmash.Core
             top -= Bedel(kademe[(int)y]); kademe[(int)y]++; return true;
         }
         // Görünüm parçası alımı: yalnız bakiye denetimi; hangi parçanın alındığını Game katmanı (Dolap) tutar.
-        public bool Harca(int tutar) { if (tutar < 0 || top < tutar) return false; top -= tutar; return true; }
+        public bool Harca(int tutar) { if (tutar < 0 || top < tutar) return false; top -= tutar; paketTop = Math.Max(0, paketTop - tutar); return true; }
 
         // Maç istatistiğinden ödül. gun = yerel takvim günü (yyyymmdd); Core saat okumaz (deterministik kalsın).
         // uzunKazanilan: kazandığım uzun ralli sayısı (tavana kırpılır); Top'u UzunRalliOdul ile zaten yazıldı, burada yalnız gösterim için dolar.

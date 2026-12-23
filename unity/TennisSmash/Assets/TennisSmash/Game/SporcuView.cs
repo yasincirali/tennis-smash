@@ -40,7 +40,7 @@ namespace TennisSmash.Game
         [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; public float adim; }
         [System.Serializable] class Meta { public int fps; public float scale; public float boy; public Klip[] clips; }
 
-        const float BOY = 1.85f, POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .75f, BITIR = .55f, BITIR_KOSU = .30f, SPLIT_HIZ = 1.2f;
+        const float POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .75f, BITIR = .55f, BITIR_KOSU = .30f, SPLIT_HIZ = 1.2f;
         // Ayak işi eşikleri (2026-12-10, m/s, Core hızı 5,2 m/s'ye kadar). Yan: 2,4–3,4 arasında yana kayma (döngü 1,2 m) → çapraz
         // koşu (1,88 m): 3,4 m/s'de kayma 2,8 döngü/sn, 5,2'de çapraz 2,8 döngü/sn. İleri: 1,8–3,0 arasında kısa adım (1,65 m) →
         // koşu (2,67 m). M0–M1: ayak işi ağırlığı (m) 0 → 1; altında hazır duruş. TUR_MAX: Birdie'nin ölçtüğü üst sınır (3,6 döngü/sn,
@@ -51,14 +51,22 @@ namespace TennisSmash.Game
         // Yedek adım boyları (m, 1,85 m sporcu): json'da adim yoksa (eski FBX). Değerler 2026-12-10 ölçümü (tenis.py fbx günlüğü).
         static readonly float[] ADIM_YEDEK = { 1.20f, 1.20f, 1.88f, 1.88f, 1.65f, 2.67f, 1.20f };
         static readonly Vector2[] EKSEN = { new Vector2(1, 0), new Vector2(-1, 0), new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, -1) };
-        static Meta meta;
+        // Gövdeler (2026-12-22, yol haritası 13: kadın oyuncu; Core/Kisi.cs). İki FBX aynı kemik adlarını, aynı klip adlarını ve aynı parça
+        // etiketlerini taşır (tool/karakter/tenis_tip.py 'tenisci' ve 'tenisci_kadin'); aşağıdaki kodun geri kalanı gövdeyi bilmez.
+        // Boy: 1,85 / 1,76 m (WTA ilk 20 ortalaması ~1,75–1,78). Kliplerde temas yüksekliği boyla ölçeklenir: en yüksek temas olan
+        // serviste fark ~13 cm, rallide ≤ 5 cm; Core erişimi iki gövdede de aynıdır (görünüş güç vermez).
+        static readonly string[] KAYNAK = { "karakter/atlet", "karakter/atlet_kadin" };
+        static readonly float[] BOYLAR = { 1.85f, 1.76f };
+        static readonly Meta[] metalar = new Meta[2];
+        Meta meta; float boyM = 1.85f; int beden; public int Beden { get { return beden; } }
 
         int taraf; float yaw0; Animation anim; Transform model;
         public Transform Model { get { return model; } }   // ekran turu ölçümleri (IctenOlc)
         readonly Dictionary<string, AnimationState> durum = new Dictionary<string, AnimationState>(); readonly Dictionary<string, Klip> klip = new Dictionary<string, Klip>();
         // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
         // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).
-        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; Vector3 egim;
+        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; bool kesme; Vector3 egim;
+        public string KaynakIz { get { return (sSerbest ? "serbest:" : "") + (sSt != null ? sSt.name : "-") + "@" + sT.ToString("0.00") + (karisim > 0f ? " ← " + (oSerbest ? "serbest:" : "") + (oSt != null ? oSt.name : "-") + "@" + oT.ToString("0.00") + " karışım " + karisim.ToString("0.00") : ""); } }   // ekran turu tanısı
         readonly AnimationState[] lTam = new AnimationState[NL], lAlt = new AnimationState[NL]; readonly float[] lAdim = new float[NL], lW = new float[NL];
         readonly AnimationState[] acik = new AnimationState[24]; int acikN;
         float faz, ayakW, px, py, hazirT; Vector2 sv; bool ilk = true, bacakKatmani; AnimationState hazirSt;
@@ -87,12 +95,13 @@ namespace TennisSmash.Game
 
         public static bool Var() { return Resources.Load<GameObject>("karakter/atlet") != null; }
 
-        public static SporcuView Build(GameObject g, int taraf, Color forma, Color sort, Color vurgu)
+        public static SporcuView Build(GameObject g, int taraf, Color forma, Color sort, Color vurgu, int beden = Kisi.ERKEK)
         {
-            var kaynak = Resources.Load<GameObject>("karakter/atlet"); if (kaynak == null) return null;
-            if (meta == null) { var ta = Resources.Load<TextAsset>("karakter/atlet_clips"); if (ta != null) meta = JsonUtility.FromJson<Meta>(ta.text); }
+            var kaynak = Resources.Load<GameObject>(KAYNAK[beden]); if (kaynak == null) return null;
+            if (metalar[beden] == null) { var ta = Resources.Load<TextAsset>(KAYNAK[beden] + "_clips"); if (ta != null) metalar[beden] = JsonUtility.FromJson<Meta>(ta.text); }
+            var meta = metalar[beden];
             if (meta == null || meta.clips == null) { Debug.LogWarning("Tennis Smash: atlet_clips.json yok; kutu sporcuya dönülüyor"); return null; }
-            var sv = g.AddComponent<SporcuView>(); sv.taraf = taraf; sv.yaw0 = taraf == 0 ? 0f : 180f;
+            var sv = g.AddComponent<SporcuView>(); sv.meta = meta; sv.beden = beden; sv.boyM = BOYLAR[beden]; sv.taraf = taraf; sv.yaw0 = taraf == 0 ? 0f : 180f;
             var m = Instantiate(kaynak); m.name = "atlet"; sv.model = m.transform; sv.model.SetParent(g.transform, false);
             sv.anim = m.GetComponent<Animation>(); if (sv.anim == null) sv.anim = m.GetComponentInChildren<Animation>();
             if (sv.anim == null) { Debug.LogWarning("Tennis Smash: atlet.fbx Animation taşımıyor (Editor/KarakterImport çalışmadı mı?)"); Destroy(m); Destroy(sv); return null; }
@@ -100,7 +109,7 @@ namespace TennisSmash.Game
             foreach (var c in meta.clips) { var st = sv.anim[c.name]; if (st == null) continue; st.enabled = false; st.weight = 0f; st.wrapMode = c.loop ? WrapMode.Loop : WrapMode.ClampForever; sv.durum[c.name] = st; sv.klip[c.name] = c; }
             if (!sv.durum.ContainsKey("idle_ready")) { Debug.LogWarning("Tennis Smash: atlet.fbx klipleri bölünmemiş (idle yok)"); Destroy(m); Destroy(sv); return null; }
             sv.Tekil(sv.durum["idle_ready"], 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.AyakIsiKur();
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi);
             return sv;
         }
 
@@ -114,10 +123,10 @@ namespace TennisSmash.Game
             if (!bacakKatmani) Debug.LogWarning("Tennis Smash: pelvis/thigh kemiği yok; vuruşta bacak katmanı kapalı");
             for (int i = 0; i < NL; i++)
             {
-                AnimationState st; Klip c; lAdim[i] = ADIM_YEDEK[i];
+                AnimationState st; Klip c; lAdim[i] = ADIM_YEDEK[i] * boyM / 1.85f;
                 if (!durum.TryGetValue(LOKO[i], out st)) continue;
                 lTam[i] = st;
-                if (klip.TryGetValue(LOKO[i], out c) && c.adim > 0f && meta.boy > 0f) lAdim[i] = c.adim / meta.boy * BOY;
+                if (klip.TryGetValue(LOKO[i], out c) && c.adim > 0f && meta.boy > 0f) lAdim[i] = c.adim / meta.boy * boyM;
                 if (!bacakKatmani) continue;
                 string ad = LOKO[i] + "__bacak"; anim.AddClip(st.clip, ad); var b = anim[ad]; if (b == null) continue;
                 b.enabled = false; b.weight = 0f; b.wrapMode = WrapMode.Loop; b.layer = 1; b.blendMode = AnimationBlendMode.Blend;
@@ -144,7 +153,7 @@ namespace TennisSmash.Game
             if (bas == null || bl == null || fl == null) { Debug.LogWarning("Tennis Smash: atlet iskeletinde head/ball_l/foot_l yok; ölçek 1"); return; }
             Vector3 ileri = bl.position - fl.position; if (br != null && fr != null) ileri += br.position - fr.position; ileri.y = 0f;
             if (ileri.sqrMagnitude > 1e-8f) model.localRotation = Quaternion.Inverse(Quaternion.LookRotation(ileri.normalized, Vector3.up)) * model.localRotation;
-            float h = (bas.position.y - bl.position.y) / .90f; if (h > 1e-4f) model.localScale *= BOY / h;
+            float h = (bas.position.y - bl.position.y) / .90f; if (h > 1e-4f) model.localScale *= boyM / h;
             model.localPosition += new Vector3(0f, -(bl.position.y - transform.position.y) + .02f, 0f);
             Debug.Log("Tennis Smash: atlet ölçü h=" + h.ToString("0.000") + " ölçek=" + model.localScale.x.ToString("0.000"));
         }
@@ -189,13 +198,55 @@ namespace TennisSmash.Game
         // ("oy_body") ve renkleri 8×8 hücreli bir atlastan okunur (Birdie'nin performans kararı: figür başına az çizim çağrısı).
         // Atlas FBX'e gömülü gelse de Unity onu her içe aktarımda bağlamıyor; Resources/karakter/atlet_govde açıkça bağlanır.
         // Malzeme iki oyuncuda ortaktır (statik), boyanmaz. Boyananlar ayrı parçalar: forma, şort, ayakkabı sayası, bant, bileklik.
-        static Material govdeM;
-        static Material GovdeMalzeme()
+        // 2026-12-22 (Core/Kisi.cs): malzeme (gövde, ten, kaş rengi) başına bir kez kurulur ve paylaşılır. Varsayılan ten ve saçta eski
+        // atlas olduğu gibi kullanılır (eski görünüş birebir). Seçimde 8×8'lik kopya: her yüz kendi hücresinin ortasını okuduğu
+        // için tek piksel yeter; ten, dudak ve kaş hücreleri yeniden boyanır, göz, çorap, taban ve bağcık aynı kalır.
+        // Dudak, varsayılan dudağın tene oranıyla yeni tenden; kaş saç renginden biraz koyu.
+        static readonly Dictionary<int, Material> govdeM = new Dictionary<int, Material>();
+        const string GOVDE_AD = "atlet_govde"; const int ATLAS_N = 8;
+        static readonly Color TEN0 = Kit.Hex("#D9996B"), DUDAK0 = Kit.Hex("#B9674F"), KAS0 = Kit.Hex("#59483C");
+        static Material GovdeMalzeme(int beden, int ten, int renk)
         {
-            if (govdeM != null) return govdeM;
-            var tx = Resources.Load<Texture2D>("karakter/atlet_govde"); if (tx == null) return null;
-            govdeM = Kit.Lit(Color.white, .22f); govdeM.name = "atlet_govde"; govdeM.mainTexture = tx; return govdeM;
+            int an = beden * 10000 + ten * 100 + renk; Material m; if (govdeM.TryGetValue(an, out m) && m != null) return m;
+            var tx = Resources.Load<Texture2D>(KAYNAK[beden] + "_govde"); if (tx == null) return null;
+            if ((ten != Kisi.TEN_ILK || renk != 0) && tx.isReadable)
+            {
+                var px = new Color[ATLAS_N * ATLAS_N]; int nt = 0; Color t = Kit.Hex(Kisi.TEN[ten]), sac = Kit.Hex(Kisi.RENK[renk]);
+                Color dudak = new Color(Mathf.Min(1f, t.r * DUDAK0.r / TEN0.r), Mathf.Min(1f, t.g * DUDAK0.g / TEN0.g), Mathf.Min(1f, t.b * DUDAK0.b / TEN0.b)), kas = sac * .78f; kas.a = 1f;
+                for (int y = 0; y < ATLAS_N; y++) for (int x = 0; x < ATLAS_N; x++)
+                {
+                    Color c = tx.GetPixelBilinear((x + .5f) / ATLAS_N, (y + .5f) / ATLAS_N);
+                    if (Yakin(c, TEN0)) { c = t; nt++; } else if (Yakin(c, DUDAK0)) c = dudak; else if (renk != 0 && Yakin(c, KAS0)) c = kas;
+                    px[y * ATLAS_N + x] = c;
+                }
+                if (nt != 1) Debug.LogWarning("Tennis Smash: gövde atlasında ten hücresi " + nt + " (1 olmalı): " + KAYNAK[beden]);
+                tx = new Texture2D(ATLAS_N, ATLAS_N, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "atlet_govde_" + an };
+                tx.SetPixels(px); tx.Apply(false, true);
+            }
+            m = Kit.Lit(Color.white, .22f); m.name = GOVDE_AD; m.mainTexture = tx; govdeM[an] = m; return m;
         }
+        static bool Yakin(Color a, Color b) { return Mathf.Abs(a.r - b.r) < .02f && Mathf.Abs(a.g - b.g) < .02f && Mathf.Abs(a.b - b.b) < .02f; }
+
+        // Kişi (2026-12-22): seçilen saç açılır, diğerleri kapanır (çizim çağrısı artmaz); saç ve gövde renkleri. Gövde burada
+        // değişmez (o ayrı FBX: PlayerView.KisiKur yeniden kurar). Yalnız kurulumda ve menüde çağrılır.
+        public void KisiGiy(Kisi k)
+        {
+            string sacAd = "sac_" + Kisi.SAC[k.Sac] + "__sac"; Renderer ilk = null; bool acildi = false; Color renk = Kit.Hex(Kisi.RENK[k.renk]);
+            foreach (var r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name.EndsWith("__sac", System.StringComparison.Ordinal))
+                {
+                    r.enabled = r.name == sacAd; if (r.enabled) acildi = true; if (ilk == null) ilk = r;
+                    r.material.color = renk; continue;
+                }
+                var ms = r.sharedMaterials; bool degisti = false;
+                for (int i = 0; i < ms.Length; i++) if (ms[i] != null && ms[i].name.StartsWith(GOVDE_AD, System.StringComparison.Ordinal)) { var g = GovdeMalzeme(beden, k.ten, k.renk); if (g != null) { ms[i] = g; degisti = true; } }
+                if (degisti) r.sharedMaterials = ms;
+            }
+            if (!acildi && ilk != null) { ilk.enabled = true; Debug.LogWarning("Tennis Smash: " + sacAd + " FBX'te yok, " + ilk.name + " kullanılıyor"); }
+        }
+        // Gövde değişiyor: model hemen sahneden çıkar (aynı karede arayan bulmasın), kare sonunda silinir.
+        public void Kaldir() { model.SetParent(null, false); model.gameObject.SetActive(false); Destroy(model.gameObject); Destroy(this); }
 
         void Boya(Color forma, Color sort, Color vurgu)
         {
@@ -205,7 +256,7 @@ namespace TennisSmash.Game
                 if (ad.StartsWith("raket_", System.StringComparison.Ordinal)) { r.enabled = false; continue; }
                 var ms = r.sharedMaterials; bool degisti = false;
                 for (int i = 0; i < ms.Length; i++)
-                    if (ms[i] != null && ms[i].name.IndexOf("body", System.StringComparison.OrdinalIgnoreCase) >= 0) { var g = GovdeMalzeme(); if (g != null) { ms[i] = g; degisti = true; } }
+                    if (ms[i] != null && ms[i].name.IndexOf("body", System.StringComparison.OrdinalIgnoreCase) >= 0) { var g = GovdeMalzeme(beden, Kisi.TEN_ILK, 0); if (g != null) { ms[i] = g; degisti = true; } }
                 if (degisti) r.sharedMaterials = ms;
                 if (et == "ayakkabi") { r.material.color = Kit.Hex("#F6F1E7"); continue; }   // yuva 0 = saya (boyanır), yuva 1 = atlas (taban)
                 if (et == "forma") r.material.color = forma; else if (et == "sort") r.material.color = sort;
@@ -346,7 +397,7 @@ namespace TennisSmash.Game
             float dx = a.gx - px, dy = a.gy - py; px = a.gx; py = a.gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
             var dL3 = Quaternion.Euler(0, -(yaw0 + yuruYaw), 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = gövdenin baktığı yön (yürürken döner)
             var d = new Vector2(dL3.x, dL3.z);
-            if (d.magnitude > ISINLA * dt) { d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
+            if (d.magnitude > ISINLA * dt) { kesme = true; d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
             float vAn = d.magnitude / dt;
             sv += (d / dt - sv) * (1f - Mathf.Exp(-dt / .12f));
             ayakW += (Duz(M0, M1, vAn) - ayakW) * (1f - Mathf.Exp(-dt / .06f));
@@ -401,12 +452,14 @@ namespace TennisSmash.Game
             AnimationState st = null; float t = 0f; bool hazirlik = false;
 
             // Sevinç önizlemesi (Oyuncum > Sevinç) açıkken vitrin duruşu bırakılır, hareket hazır duruştan oynar (2026-12-17).
-            bool vitrin = Vitrin && taraf == 0 && sevincDongu < 0 && durum.ContainsKey("vitrin");
+            // 2026-12-23: servis rutininden (#58) sonra önizleme servis duruşuna düşüyordu (oyuncu servisçi, maç saati duruyor): raket yüzün
+            // önündeyken "Hadi!" raketin boğazını saç bandından geçiriyordu (ekran turu r210). Önizleme maçtaki gibi bekleme duruşundan oynar.
+            bool vitrin = Vitrin && taraf == 0 && sevincDongu < 0 && durum.ContainsKey("vitrin"), sevincOniz = taraf == 0 && sevincDongu >= 0;
             if (vitrin)
             {   // menü: vitrin duruşu (yukarıdaki not), ayak işi ve vuruş dalları atlanır
                 st = durum["vitrin"]; t = (zaman * VITRIN_HIZ) % Mathf.Max(.1f, st.length);
             }
-            else if (bekliyor)
+            else if (bekliyor && !sevincOniz)
             {   // Servis bekleyişi (2026-12-19, servis rutini, Core/Match.cs SEKTIR_SURE notu): eskiden hazır olur olmaz kupa pozunda
                 // (serve_flat hold karesi) donup beklerdi; atış kolu ve ağırlık sallanması hiç oynamazdı. Şimdi top elde iken servis
                 // duruşu (sektirme Rutin'de, kolun üstüne), atış başlayınca klip atış kolunun kalkışından (ATIS_KARE, bırakmadan hemen
@@ -457,6 +510,7 @@ namespace TennisSmash.Game
                     Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
                 }
             }
+            if (kesme) { karisim = 0f; kesme = false; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             Ornekle();
 
@@ -468,7 +522,7 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
-            if (vitrin) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
+            if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }
         }
 
@@ -477,14 +531,13 @@ namespace TennisSmash.Game
         // sonra sol kol iki kemikli IK ile hedefe gider (dirsek klibin büküm düzleminde kalır), göğüs hafifçe eğilir. Raket hep sağ
         // elde, sağ kola dokunulmaz. Top görünümü BallView.ElTop'ta: TopMod 1 iken ana top TopPos'ta çizilir (elde, sektirirken,
         // atışın ilk ATIS_KARIS sn'sinde elden Core yoluna geçerken); CepVar iken ikinci top (cepten çıkan) CepPos'ta.
-        //  Sektirme (SEKTIR_SURE): 0–SK_BIRAK el ~18 cm aşağı iter ve topu bırakır; top kortun zeminine sol ayağın önüne iner,
-        //  SK_YER'de seker, SK_TUT'ta ele döner; el yarı aşağıda karşılar ve duruşa döner. Benim servisimde parmağımı beklerken
-        //  SK_ARA duraklı döngü (dokununca atış hemen başlar), rakipte Core'un RakipSektir saati (servisten önce bir kez). Online'da yok.
+        //  Sektirme: 2026-12-23'ten beri RutinSektir (aşağıda) ve Core/ServisRutini.cs; rakibe göre değişen rutin, gerçek
+        //  sektirme fiziği. Dokununca atış hemen başlar; top havadaysa atışın başında bulunduğu yerden Core yoluna geçer. Online'da yok.
         //  Cepten top (Core CepT, HATA_SURE içinde): CP_GIT'e kadar sol el sol şort cebine (kalçanın 9 cm yanı, 10 cm altı) gider,
         //  CP_AL'da top elde görünür, sonra el gövdenin önüne gelir; servis kesmesi sahneyi bitirir.
         //  İçten geçme (yasin kuralı): her karede avuç, ön kol ortası ve top yaklaşık gövde kapsüllerine (Bosluk) ölçülür; en dar
         //  boşluk RutinOlcum'da birikir, ekran turu rapor.txt'ye yazar (EkranTuru "servis_rutini icten").
-        public const float ATIS_KARE = 5f, ATIS_KARIS = .2f, SK_BIRAK = .25f, SK_YER = .46f, SK_TUT = .70f, SK_ARA = .5f, SK_IT = .18f, CP_GIT = .45f, CP_AL = .5f, EL_OLCEK = .62f;
+        public const float ATIS_KARE = 5f, ATIS_KARIS = .2f, CP_GIT = .45f, CP_AL = .5f, EL_OLCEK = .62f;
         public int TopMod { get; private set; }
         public int Taraf { get { return taraf; } }
         public float SektirU { get; private set; } = float.NaN;   // sektirme evresi 0–1 (yoksa NaN), ekran turu kareyi buna göre çeker
@@ -496,6 +549,7 @@ namespace TennisSmash.Game
         float sektirT; Transform pelvis, sp3, boyun, thL, thR, clL, clR, ftL, ftR; bool rutinArandi;
 
         Vector3 Avuc() { return elL.position + (elL.position - onL.position).normalized * .07f; }
+        public Vector3 AvucPos { get { return elL != null && onL != null ? Avuc() : transform.position; } }
 
         void Rutin(Match M, float dt)
         {
@@ -534,40 +588,78 @@ namespace TennisSmash.Game
             if (M.faz != Faz.Servis || !servisci || !M.ServisHazir) { sektirT = 0f; return; }
             if (M.TopElde)
             {
-                float su = float.NaN;
-                if (!M.o.online)
-                {
-                    if (taraf == 0) { sektirT += dt; float dongu = Match.SEKTIR_SURE + SK_ARA, x = sektirT % dongu; if (x < Match.SEKTIR_SURE) su = x / Match.SEKTIR_SURE; }
-                    else su = M.RakipSektir;
-                }
-                SektirU = su;
-                if (float.IsNaN(su)) { TopMod = 1; TopPos = Avuc(); return; }
-                // el: aşağı it (SK_BIRAK), yarı aşağıda karşıla (SK_TUT), duruşa dön; göğüs itişte hafif öne
-                float it = su < SK_BIRAK ? Duz(0f, SK_BIRAK, su) : su < SK_TUT ? Mathf.Lerp(1f, .55f, Duz(SK_BIRAK, SK_TUT, su)) : .55f * (1f - Duz(SK_TUT, 1f, su));
-                Vector3 h0 = Avuc();
-                if (gogus != null) gogus.rotation = Quaternion.AngleAxis(5f * it, r) * gogus.rotation;
-                KolIK(h0 - u * (SK_IT * it) + f * (.03f * it));
-                Vector3 el = Avuc();
-                if (su < SK_BIRAK || su >= SK_TUT) { TopMod = 1; TopPos = el; }
-                else
-                {   // serbest top: bırakılan yerden (h0 − itiş) zemine hızlanarak iner, yavaşlayarak ele döner
-                    Vector3 birak = h0 - u * SK_IT + f * .03f, tut = h0 - u * (SK_IT * .55f) + f * .015f;
-                    float zem = transform.position.y + Ball.R * BallView.GORSEL_K * EL_OLCEK;
-                    // iniş: bırakılan yerle ön (sol) ayağın 25 cm önü arası (r155 yakın plan: top sol ayağın dışına düşüyordu)
-                    Vector3 on_ = ftL != null ? ftL.position + f * .25f : birak + f * .1f;
-                    Vector3 yer = new Vector3((birak.x + on_.x) * .5f, zem, (birak.z + on_.z) * .5f);
-                    if (su < SK_YER) { float v = (su - SK_BIRAK) / (SK_YER - SK_BIRAK); var q = Vector3.Lerp(birak, yer, v); q.y = Mathf.Lerp(birak.y, zem, v * v); TopPos = q; }
-                    else { float v = (su - SK_YER) / (SK_TUT - SK_YER); var q = Vector3.Lerp(yer, tut, v); q.y = Mathf.Lerp(zem, tut.y, 1f - (1f - v) * (1f - v)); TopPos = q; }
-                    TopMod = 1;
-                }
+                RutinSektir(M, dt);
                 RutinOlc(true, TopPos, true);
                 return;
             }
-            sektirT = 0f;
+            sektirT = 0f; benKes = -1;
             if (M.atisT >= 0f && M.atisT < ATIS_KARIS)
             {   // atışın başı: top elden Core yoluna geçer (Core topu 1,2 m'den bırakır, el o an daha aşağıda olabilir)
-                TopMod = 1; TopPos = Vector3.Lerp(Avuc(), Kit.W(M.gbx, M.gby, M.gbz), Duz(0f, ATIS_KARIS, M.atisT));
+                TopMod = 1; TopPos = Vector3.Lerp(sonSerbest ? sonTop : Avuc(), Kit.W(M.gbx, M.gby, M.gbz), Duz(0f, ATIS_KARIS, M.atisT));
             }
+            else sonSerbest = false;
+        }
+
+        // Servis rutini sektirmesi (2026-12-23, Core/ServisRutini.cs; yasin: "şu an top sektirirken elinde top kalıyor gibi
+        // görünüyor"). Eski döngüde top 0,55 sn'nin yalnız 0,25 sn'sinde serbestti; el topla 18 cm iniyor, topu yarı yolda
+        // karşılıyordu, benim servisimde 0,5 sn de elde bekliyordu. Şimdi her sektirme: ITIS sn el topu ~10 cm bastırır ve bırakır,
+        // top yerçekimiyle iner, sekme katsayısıyla zeminden ele döner (serbest ~0,5–0,6 sn), el yakalama noktasında bekler.
+        // Sektirme sütunu gövdenin önünde ve sol ayağın dışında: arkadan bakan oyun kamerasında gövde topu saklamasın.
+        // Rakip: Core'un RakipRutinT saati ve rakibin rutini (Kadro). Ben: kaç kez sektireceğim Core'dan (BenSektir: 0 = düz),
+        // saati bu görünüm tutar; rutin biter de parmağımı hâlâ beklersem BEN_YENIDEN sn sonra iki kez daha sektiririm.
+        public const float SK_SUTUN_ON = .30f, SK_SUTUN_SOL = .22f, SK_BASTIR = .10f;   // r216 Yayın: .12'de top yerde sarı ayakkabıyla karışıyordu
+        public int SektirK { get; private set; } = -1;          // kaçıncı sektirme (yoksa -1)
+        public string SektirEvre { get; private set; } = "";   // itis / inis / cikis / donus / tut (ekran turu)
+        public float SerbestU { get; private set; } = float.NaN; // serbest uçuşun 0–1 evresi
+        int benKes = -1, benN; Vector3 sonTop; bool sonSerbest;
+        void RutinSektir(Match M, float dt)
+        {
+            SektirK = -1; SektirEvre = "tut"; SerbestU = float.NaN; sonSerbest = false;
+            Rutin rt; int n; float t;
+            if (!M.Sektirir) { TopMod = 1; TopPos = Avuc(); return; }
+            if (taraf == 0)
+            {
+                rt = ServisRutini.BEN;
+                if (benKes != M.Kesme) { benKes = M.Kesme; sektirT = 0f; benN = M.BenSektir; }
+                sektirT += dt;
+                if (sektirT > ServisRutini.SureN(benN, rt.bel, 0f) + ServisRutini.BEN_YENIDEN) { sektirT = 0f; benN = 2; }
+                n = benN; t = sektirT;
+            }
+            else { rt = M.RakipRutin; n = rt.Sayi(M.IkinciServis); t = M.RakipRutinT; }
+            float S = ServisRutini.Sektirme(rt.bel), Tf = ServisRutini.Serbest(rt.bel), T1 = ServisRutini.Inis(rt.bel);
+            if (float.IsNaN(t) || n <= 0 || t >= n * S + ServisRutini.DONUS) { TopMod = 1; TopPos = Avuc(); return; }
+            Vector3 f = transform.forward, r = transform.right, u = Vector3.up;
+            Vector3 h0 = Avuc();
+            float zem = transform.position.y + Ball.R * BallView.GORSEL_K * EL_OLCEK;
+            Vector3 ayak = ftL != null ? ftL.position : transform.position - r * .15f;
+            Vector3 K = ayak + f * SK_SUTUN_ON - r * SK_SUTUN_SOL; K.y = zem;            // topun zemine değdiği yer
+            Vector3 R = K - f * .04f; R.y = zem + rt.bel;                                  // bırakış (bel)
+            Vector3 C = R + u * SK_BASTIR;                                                 // yakalama: el topu buradan bastırıp R'de bırakır
+            int k = Mathf.Min(n - 1, (int)(t / S)); float tau = t - k * S;
+            // eğilme: ilk itişte gelir, dönüşte gider
+            float w = Duz(0f, .15f, t) * (1f - Duz(n * S, n * S + ServisRutini.DONUS, t));
+            if (gogus != null) gogus.rotation = Quaternion.AngleAxis(rt.egil * w, r) * gogus.rotation;
+            SektirK = k; SektirU = Mathf.Clamp01(tau / S);
+            if (t >= n * S)
+            {   // son yakalamadan sonra el topu göğüs önüne getirir
+                SektirEvre = "donus"; KolIK(Vector3.Lerp(C, h0, Duz(0f, ServisRutini.DONUS, t - n * S)));
+                TopMod = 1; TopPos = Avuc(); return;
+            }
+            if (tau < ServisRutini.ITIS)
+            {   // itiş: ilkinde göğüs önünden, sonrakilerde yakalama noktasından bırakışa
+                SektirEvre = "itis"; Vector3 A = k == 0 ? h0 : C;
+                KolIK(Vector3.Lerp(A, R, Duz(0f, ServisRutini.ITIS, tau)));
+                TopMod = 1; TopPos = Avuc(); return;
+            }
+            float uu = tau - ServisRutini.ITIS; SerbestU = Mathf.Clamp01(uu / Tf);
+            // el: bırakınca biraz izler, yakalama noktasına çıkıp topu bekler
+            KolIK(Vector3.Lerp(R, C, Duz(.25f, .8f, SerbestU)));
+            Vector3 el = Avuc();
+            float y = zem + ServisRutini.Yukseklik(uu, rt.bel, rt.bel, rt.bel + SK_BASTIR);
+            Vector3 q = uu < T1 ? Vector3.Lerp(R, K, uu / T1) : Vector3.Lerp(K, C, (uu - T1) / Mathf.Max(1e-4f, Tf - T1)); q.y = y;
+            if (uu > T1) q = Vector3.Lerp(q, el, Duz(.8f, 1f, SerbestU));   // son anda gerçek avuca (IK erişimi kırpmış olabilir)
+            SektirEvre = uu < T1 ? "inis" : "cikis";
+            TopMod = 1; TopPos = q; sonTop = q; sonSerbest = true;
         }
 
         string Yerel(Vector3 w) { var v = transform.InverseTransformPoint(w); return "(" + v.x.ToString("0.00") + "," + v.y.ToString("0.00") + "," + v.z.ToString("0.00") + ")"; }
