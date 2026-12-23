@@ -102,6 +102,22 @@ hiç görünmez.
 3. Her ürüne inceleme görseli gerekir (Dükkan ekranı; Claude üretir). İlk ürünler bir uygulama sürümüyle birlikte incelemeye gider.
 4. TestFlight'ta satın alma ücretsiz sınama ortamında çalışır (gerçek para çekilmez).
 
+## App Store etkinlikleri: özel kupalar (2026-12-23)
+
+Kupalar uygulamanın içinde hazır ve açılış günleri kodda (`Core/OzelKupa.cs`). Etkinliği App Store Connect'te sen oluşturursun
+(Uygulama içi etkinlikler); "derin bağlantı" alanına aşağıdaki adres yazılır. Etkinlik bitince kupa oyunda açık kalır.
+
+| Kupa | Açılış | Etkinliğin son günü | Bağlantı |
+|---|---|---|---|
+| İki Yaka Kupası / Two Shores Cup | 3 Mayıs 2027 | 16 Mayıs | `tennissmash://kupa/iki-yaka` |
+| Toprak Maratonu / Clay Marathon | 21 Mayıs 2027 | 6 Haziran | `tennissmash://kupa/toprak-maratonu` |
+| Çim ve Vole Kupası / Grass and Volley Cup | 25 Haziran 2027 | 11 Temmuz | `tennissmash://kupa/cim-ve-vole` |
+| Projektör Kupası / Floodlight Cup | 27 Ağustos 2027 | 12 Eylül | `tennissmash://kupa/projektor` |
+| Salon Sezonu Kupası / Indoor Season Cup | 12 Kasım 2027 | 28 Kasım | `tennissmash://kupa/salon-sezonu` |
+
+Tarihi değiştirirsen `Core/OzelKupa.cs` içindeki `acilis`, `acilisAd` ve `onde` da değişmeli (KupaTest yazıyı denetler). Bağlantı
+telefonda denenmedi: `tennissmash://kupa/iki-yaka?deneme` açılış gününden önce bütün kupaları o oturumda açar.
+
 ## Mağaza sayfası: destek ve gizlilik adresi
 
 App Store Connect'te **Support URL** ve **Privacy Policy URL** boş. Adresleri Claude'a yaz ya da doğrudan gir; ikisi de yayın için şart.

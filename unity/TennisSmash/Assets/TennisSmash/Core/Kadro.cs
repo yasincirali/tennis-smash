@@ -24,7 +24,7 @@ namespace TennisSmash.Core
         public const float FARK_MAX = .2f;   // bir rakibin değeri tipinin değerinden en çok %20 sapar (BotMac denetler)
         public static readonly string[] TIP_AD = { "Duvar", "Topçu", "Kesici" };
 
-        static Style Yap(int tip, string tamAd, string ad, string ipucu, Action<Style> fark)
+        internal static Style Yap(int tip, string tamAd, string ad, string ipucu, Action<Style> fark)
         {
             var s = Style.Rakipler[tip].Clone(); s.tip = tip; s.tamAd = tamAd; s.ad = ad; s.ipucu = ipucu; if (fark != null) fark(s); return s;
         }
@@ -49,7 +49,7 @@ namespace TennisSmash.Core
             Yap(2, "Emre Doruk", "Doruk", "Doruk keser, kısa atar ve az hata yapar. Alçak topa hazır ol, derin oyna.", s => { s.rutin = new Rutin(1, 1, .8f, .1f, 10f); s.hata = .87f; s.kisa = .15f; }),
             // 2026-12-20 (yol haritası madde 6): üç yeni turnuvanın rakipleri. Sona eklenir: kayıttaki karşılaşma geçmişi kadro sırasıyla
             // yazıldığı için eski on iki rakibin yeri değişmez. Blok b'nin k. rakibinin tipi (b + k) % 3 (eskilerle aynı kural).
-            // İstanbul kupası (toprak), blok 4. İlk ölçümde (CI 2026-12-20) toprakta Yardımlı bot bu rakiplerden Şehir açıktakinden çok
+            // Toprak kupası (toprak; 2026-12-23'e dek "İstanbul kupası"), blok 4. İlk ölçümde (CI 2026-12-20) toprakta Yardımlı bot bu rakiplerden Şehir açıktakinden çok
             // sayı alıyordu (kademe 1: %52,4 / Şehir %49,3); üçünün de hatası azaltıldı (tipten en çok %12–13).
             Yap(1, "Kerem Tunç", "Tunç", "Tunç toprakta ağır topspinle vurur, top yüksek sıçrar. Topu erken karşıla, geri çekilme.", s => { s.rutin = new Rutin(2, 1, 1.0f, .3f, 5f); s.hucum = .78f; s.servis = .9f; s.hata = .72f; }),
             Yap(2, "Nico Avila", "Avila", "Avila keser ve kısa top atar, toprakta top yavaşlar. Öne hazır bekle, kısa topu derine it.", s => { s.rutin = new Rutin(2, 2, .75f, 0f, 15f); s.kisa = .16f; s.hiz = 5.0f; s.hata = .8f; }),

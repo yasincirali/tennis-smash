@@ -13,7 +13,8 @@ namespace TennisSmash.Core
 {
     // Sahne (2026-12-20, yol haritası madde 17 "Yeni kort görselleri ve gece ışığı"): turnuvanın kort görünümü ve ışığı. Fizik
     // zeminden gelir (Surface), sahne yalnız görünüştür; Core bilmez, Game/CourtView, Game/Cevre ve GameRoot.Hava okur.
-    public enum Sahne { Zemin = 0, Istanbul = 1, Gece = 2, Salon = 3 }
+    // 2026-12-23: IkiYaka ve Projektor yalnız özel kupalarda (Core/OzelKupa.cs).
+    public enum Sahne { Zemin = 0, Istanbul = 1, Gece = 2, Salon = 3, IkiYaka = 4, Projektor = 5 }
 
     public class Turnuva
     {
@@ -30,11 +31,15 @@ namespace TennisSmash.Core
         // turnuvalar (ör. İstanbul toprak, gece maçı, salon) ve botlara karşı puan sıralaması"): dört turnuva yediye çıktı. Eski
         // dördünün gücü, kupa ödülü ve rakipleri aynı; yeniler araya, güç sırasına girer (İstanbul 1,7; Gece 2,4; Salon 2,7).
         // Hepsi kalıcıdır: süre, sezon ya da kaçırılınca giden ödül yok. Adlar gerçek bir turnuvanın markası değildir.
+        // 2026-12-23: iki ad gerçek turnuvalara benziyordu. "İstanbul kupası / Istanbul Cup" (İstanbul Cup, WTA) "Toprak kupası /
+        // Clay Cup" oldu; "City Open" (Citi Open, Washington) İngilizcede "Downtown Cup" oldu, Türkçesi "Şehir açık" kaldı. Elenen:
+        // "Bosphorus Clay Cup" (İstanbul'da Bosphorus Challenger Cup var). Kort yeri "İstanbul" ve Sahne.Istanbul aynı. Kayıt
+        // turnuvayı sırasıyla tutar, adla değil: eski kayıtlar etkilenmez.
         // Eski kayıt (sürüm 1, dört turnuva) ESKI_YENI ile taşınır; kadro blokları eski sırayla kalır (karşılaşma geçmişi bozulmaz).
         public static readonly Turnuva[] T = {
             new Turnuva("Kulüp turnuvası", "Kulüp", 0, 0f, 120, Sahne.Zemin, 0, 100),
             new Turnuva("Şehir açık", "Şehir", 1, 1f, 180, Sahne.Zemin, 1, 200),
-            new Turnuva("İstanbul kupası", "İstanbul", 0, 1.7f, 220, Sahne.Istanbul, 4, 300),
+            new Turnuva("Toprak kupası", "Toprak", 0, 1.7f, 220, Sahne.Istanbul, 4, 300),
             new Turnuva("Çim kupası", "Çim", 2, 2f, 260, Sahne.Zemin, 2, 400),
             new Turnuva("Gece kupası", "Gece", 1, 2.4f, 300, Sahne.Gece, 5, 500),
             new Turnuva("Salon şampiyonası", "Salon", 1, 2.7f, 340, Sahne.Salon, 6, 600),
@@ -65,7 +70,12 @@ namespace TennisSmash.Core
         public static Style Rakip(int t, int tur) { return Rakip(t, tur, 0); }
         public static Style Rakip(int t, int tur, int deneme)
         {
-            var s = Kadro.U[Kadro.No(t, tur, deneme)].Clone(); float g = T[t].guc + tur * .25f;
+            return Guclendir(Kadro.U[Kadro.No(t, tur, deneme)], T[t].guc + tur * .25f);
+        }
+        // Rakibin kopyasını g kadar sertleştirir (kişiliği aynı kalır); özel kupalar da bunu kullanır (Core/OzelKupa.cs).
+        public static Style Guclendir(Style ham, float g)
+        {
+            var s = ham.Clone();
             s.hata *= 1f - GUC_HATA * g; s.hiz += GUC_HIZ * g; s.tepki = Math.Max(.14f, s.tepki - GUC_TEPKI * g);
             return s;
         }

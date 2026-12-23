@@ -36,6 +36,9 @@ namespace TennisSmash.Game
                 case Sahne.Istanbul: ic = Kit.Hex("#c25a32"); dis = Kit.Hex("#a64a2b"); arka = Kit.Hex("#8fb8d8"); return;
                 case Sahne.Gece: ic = Kit.Hex("#2d5590"); dis = Kit.Hex("#233c40"); arka = Kit.Hex("#05070d"); return;
                 case Sahne.Salon: ic = Kit.Hex("#1f6a80"); dis = Kit.Hex("#1b1e24"); arka = Kit.Hex("#0b0c0f"); return;
+                // 2026-12-23 özel kupalar: İki Yaka gün batımında koyu kızıl toprak; Projektör kobalt mavi kort, çivit çevre (Gece mat gece mavisi, yeşil-gri çevre).
+                case Sahne.IkiYaka: ic = Kit.Hex("#b04a34"); dis = Kit.Hex("#8c3a33"); arka = Kit.Hex("#3b2450"); return;
+                case Sahne.Projektor: ic = Kit.Hex("#2a4fc4"); dis = Kit.Hex("#1c2350"); arka = Kit.Hex("#03040a"); return;
             }
             switch (id)
             {
@@ -83,9 +86,9 @@ namespace TennisSmash.Game
         // bozmasın diye soluk tutulur (toplam katkı en çok ~%18); oyuncu ve top zeminden yukarıda olduğu için onları örtmez.
         static void IsikKur(Transform parent, Sahne sahne)
         {
-            if (sahne != Sahne.Gece && sahne != Sahne.Salon) return;
+            if (sahne != Sahne.Gece && sahne != Sahne.Salon && sahne != Sahne.Projektor) return;
             var root = new GameObject("projektor").transform; root.SetParent(parent, false);
-            var duz = Kit.FlatQuad(); bool gece = sahne == Sahne.Gece;
+            var duz = Kit.FlatQuad(); bool gece = sahne != Sahne.Salon;
             var kenar = Kit.MeshObj("kenar_karanlik", root, duz, Kit.Clear(new Color(0f, 0f, 0f, gece ? .78f : .55f), Kit.KenarTex(64, gece ? .38f : .5f)));
             kenar.transform.localPosition = Kit.W(Court.MID, Court.L * .5f, .003f); kenar.transform.localScale = new Vector3(Court.CW + 2f * (YAN + 7f), 1f, Court.L + 2f * (ARKA + 7f));
             var havuz = Kit.Additive(gece ? new Color(.16f, .16f, .14f, 1f) : new Color(.08f, .09f, .1f, 1f), Kit.RadialTex());
