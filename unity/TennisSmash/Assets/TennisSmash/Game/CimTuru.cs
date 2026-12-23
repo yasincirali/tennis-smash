@@ -136,11 +136,11 @@ namespace TennisSmash.Game
                 Cizgiler(cam, w, h);
             });
             foreach (var r in gizli) r.enabled = true;
-            var zemin = new List<Vector3>(); foreach (var e in zeminN) { var c = temiz.GetPixel((int)e.x, (int)e.y); zemin.Add(Lab(c)); o.aci.Add(Parlak(c)); }
+            var zemin = new List<Vector3>(); foreach (var e in zeminN) { var c = Yama(temiz, e); zemin.Add(Lab(c)); o.aci.Add(Parlak(c)); }
             foreach (var u in cizgiN)
             {
                 float c = 0f; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c = Mathf.Max(c, Parlak(temiz.GetPixel((int)u[0].x + i, (int)u[0].y + j)));
-                o.cizgi.Add((c + .05f) / (Mathf.Max(Parlak(temiz.GetPixel((int)u[1].x, (int)u[1].y)), Parlak(temiz.GetPixel((int)u[2].x, (int)u[2].y))) + .05f));
+                o.cizgi.Add((c + .05f) / (Mathf.Max(Parlak(Yama(temiz, u[1])), Parlak(Yama(temiz, u[2]))) + .05f));
             }
             for (int f = 0; f < 700 && n < KARE_N; f++)
             {
@@ -161,6 +161,14 @@ namespace TennisSmash.Game
                 Destroy(t);
             }
             Destroy(temiz);
+        }
+        // Zemin örneği topun boyunda bir yama (9×9 piksel, telefon çözünürlüğünde ~9 cm): göz topu tek çim teliyle değil çevresiyle ayırır.
+        // Düz boyalı kortlarda sonuç değişmez; telli çimde tek piksel okumak tek bir parlak teli zemin sayıyordu (r250).
+        static Color Yama(Texture2D t, Vector3 e)
+        {
+            float r = 0f, g = 0f, b = 0f; int n = 0;
+            for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) { int x = (int)e.x + i, y = (int)e.y + j; if (x < 0 || y < 0 || x >= t.width || y >= t.height) continue; var c = t.GetPixel(x, y); r += c.r; g += c.g; b += c.b; n++; }
+            return new Color(r / n, g / n, b / n);
         }
         readonly List<Vector3> zeminN = new List<Vector3>(); readonly List<Vector3[]> cizgiN = new List<Vector3[]>();
         static bool FileArkasi(float y) { return y > Court.NET - 2.4f && y < Court.NET + .5f; }

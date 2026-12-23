@@ -13,7 +13,7 @@ float3 CimTelYer(float3 w, float2 p, float uc, float2 r, float3 h, float4 merkez
 {
     float kenar, yon = CimYon(p.x, 0.0, kenar); yatis = yon * kenar;
     float r2 = frac(r.y * 37.7), r3 = frac(r.y * 91.3), d = distance(w.xz, merkez.xy);
-    boy = (0.007 + 0.010 * r2) * saturate(1.15 - h.r * 0.9 - r3 * h.r * 0.8) * step(h.g * 1.6, r3 + 0.15) * (1.0 - smoothstep(merkez.z, merkez.w, d));
+    boy = (0.009 + 0.012 * r2) * saturate(1.15 - h.r * 0.9 - r3 * h.r * 0.8) * step(h.g * 1.6, r3 + 0.15) * (1.0 - smoothstep(merkez.z, merkez.w, d));
     float en = 0.0017 * (0.7 + 0.6 * r3) * step(0.002, boy);
     float2 k = normalize(goz.xz - w.xz); w.xz += float2(k.y, -k.x) * r.x * en * (1.0 - uc);   // tel hep kameraya enini gösterir
     w.xz += float2((r2 - 0.5) * 1.3, 0.45 * yatis + (r3 - 0.5) * 0.9) * boy * uc; w.y += boy * uc; return w;
