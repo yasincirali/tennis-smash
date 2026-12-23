@@ -1,0 +1,49 @@
+VURUS erkek_genis fh_open kare 67 içten 3 (en çok 20: çerçeve×oy_govde__govde 8 [head 19 cm] tel×sac_anime__sac 12 [head 25 cm] <serve_setup@0.30>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis fh_topspin kare 67 içten 4 (en çok 3: sol kol×oy_forma__forma 2 [hand_l 11 cm] sol kol×oy_govde__govde 1 [lowerarm_l 11 cm] <serve_setup@0.53>) saç×forma 0 iki elli tutuşta el teması 4
+VURUS erkek_genis fh_slice kare 55 içten 2 (en çok 1: sol kol×oy_govde__govde 1 [lowerarm_l 13 cm] <serve_setup@0.50>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis fh_stretch kare 43 içten 3 (en çok 2: sol kol×oy_forma__forma 1 [hand_l 6 cm] sol kol×oy_govde__govde 1 [hand_l 14 cm] <serve_setup@0.30>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis bh2_drive kare 67 içten 6 (en çok 2: sol kol×oy_govde__govde 2 [hand_l 1 cm] <serve_setup@0.17>) saç×forma 0 iki elli tutuşta el teması 2
+VURUS erkek_genis bh1_slice kare 55 içten 2 (en çok 5: sol kol×oy_forma__forma 5 [lowerarm_l 9 cm] <serve_setup@0.23>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis bh_stretch kare 43 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [lowerarm_l 14 cm] <serve_setup@0.40>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis fh_volley kare 37 içten 1 (en çok 2: sol kol×oy_govde__govde 2 [lowerarm_l 6 cm] <serve_setup@0.47>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis bh_volley kare 37 içten 2 (en çok 1: sol kol×oy_forma__forma 1 [hand_l 9 cm] <serve_setup@0.57>) saç×forma 0 iki elli tutuşta el teması 1
+VURUS erkek_genis overhead kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis serve_flat kare 115 içten 3 (en çok 3: sağ kol×oy_govde__govde 3 [hand_r 5 cm] <serve_setup@0.27>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis serve_kick kare 115 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_open kare 67 içten 3 (en çok 20: çerçeve×oy_govde__govde 8 [head 19 cm] tel×sac_anime__sac 12 [head 25 cm] <serve_setup@0.23>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_topspin kare 67 içten 4 (en çok 3: sol kol×oy_forma__forma 2 [hand_l 11 cm] sol kol×oy_govde__govde 1 [lowerarm_l 11 cm] <serve_setup@0.47>) saç×forma 0 iki elli tutuşta el teması 4
+VURUS erkek_yayin fh_slice kare 55 içten 2 (en çok 1: sol kol×oy_govde__govde 1 [lowerarm_l 13 cm] <serve_setup@0.43>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_stretch kare 43 içten 3 (en çok 2: sol kol×oy_forma__forma 1 [hand_l 6 cm] sol kol×oy_govde__govde 1 [hand_l 14 cm] <serve_setup@0.23>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin bh2_drive kare 67 içten 6 (en çok 2: sol kol×oy_govde__govde 2 [hand_l 1 cm] <serve_setup@0.10>) saç×forma 0 iki elli tutuşta el teması 2
+VURUS erkek_yayin bh1_slice kare 55 içten 2 (en çok 5: sol kol×oy_forma__forma 5 [lowerarm_l 9 cm] <serve_setup@0.17>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin bh_stretch kare 43 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [lowerarm_l 14 cm] <serve_setup@0.33>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_volley kare 37 içten 1 (en çok 2: sol kol×oy_govde__govde 2 [lowerarm_l 6 cm] <serve_setup@0.40>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin bh_volley kare 37 içten 2 (en çok 1: sol kol×oy_forma__forma 1 [hand_l 9 cm] <serve_setup@0.50>) saç×forma 0 iki elli tutuşta el teması 1
+VURUS erkek_yayin overhead kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin serve_flat kare 115 içten 3 (en çok 3: sağ kol×oy_govde__govde 3 [hand_r 5 cm] <serve_setup@0.20>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin serve_kick kare 115 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_open kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_topspin kare 67 içten 2 (en çok 1: sağ kol×oy_govde__govde 1 [head 11 cm] <serve_setup@0.57>) saç×forma 0 iki elli tutuşta el teması 3
+VURUS kadin_genis fh_slice kare 55 içten 3 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 5 cm] <serve_setup@0.40>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis bh2_drive kare 67 içten 1 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 9 cm] <serve_setup@0.27>) saç×forma 0 iki elli tutuşta el teması 5
+VURUS kadin_genis bh1_slice kare 55 içten 1 (en çok 3: sol kol×oy_forma__forma 3 [spine_03 12 cm] <serve_setup@0.30>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis bh_stretch kare 43 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [lowerarm_l 14 cm] <serve_setup@0.53>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis bh_volley kare 37 içten 6 (en çok 6: sağ kol×oy_forma__forma 6 [lowerarm_r 13 cm] <serve_setup@0.27>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis overhead kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis serve_flat kare 115 içten 4 (en çok 4: sol kol×oy_forma__forma 4 [hand_l 6 cm] <serve_setup@0.50>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis serve_kick kare 115 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_open kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_topspin kare 67 içten 2 (en çok 1: sağ kol×oy_govde__govde 1 [head 11 cm] <serve_setup@0.50>) saç×forma 0 iki elli tutuşta el teması 3
+VURUS kadin_yayin fh_slice kare 55 içten 3 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 5 cm] <serve_setup@0.33>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh2_drive kare 67 içten 1 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 9 cm] <serve_setup@0.20>) saç×forma 0 iki elli tutuşta el teması 5
+VURUS kadin_yayin bh1_slice kare 55 içten 1 (en çok 3: sol kol×oy_forma__forma 3 [spine_03 12 cm] <serve_setup@0.23>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh_stretch kare 43 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [lowerarm_l 14 cm] <serve_setup@0.47>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh_volley kare 37 içten 6 (en çok 6: sağ kol×oy_forma__forma 6 [lowerarm_r 13 cm] <serve_setup@0.20>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin overhead kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin serve_flat kare 115 içten 4 (en çok 4: sol kol×oy_forma__forma 4 [hand_l 6 cm] <serve_setup@0.43>) saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin serve_kick kare 115 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+kisi bitti
