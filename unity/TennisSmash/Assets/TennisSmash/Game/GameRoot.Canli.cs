@@ -89,7 +89,7 @@ namespace TennisSmash.Game
             {
                 case CanliBag.Olay.Baglandi:
                     if (!ara) return;   // geç gelen bağlantı: istek bırakılmıştı
-                    oturum = new CanliOturum(ArkadasKayit.KendiKod(), Random.Range(int.MinValue, int.MaxValue), menu.CanliKort, canliKuran, CanliBag.Yolla); CanliGec(CanliAsama.Tanisma); break;
+                    oturum = new CanliOturum(ArkadasKayit.KendiKod(), Random.Range(0, int.MaxValue), menu.CanliKort, canliKuran, CanliBag.Yolla); CanliGec(CanliAsama.Tanisma); break;
                 case CanliBag.Olay.Koptu: if (oturum != null) oturum.TasiyiciKoptu(); break;   // Dustu: bekleme kararı oturumun (KOPMA sn)
                 case CanliBag.Olay.Vazgecti: if (CanliFaz == CanliAsama.Davet) CanliIptal(); break;
                 case CanliBag.Olay.Hata:

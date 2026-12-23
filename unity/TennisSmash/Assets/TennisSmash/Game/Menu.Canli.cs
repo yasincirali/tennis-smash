@@ -91,7 +91,7 @@ namespace TennisSmash.Game
         static readonly string[] NOKTA = { "", ".", "..", "..." };
 
         // Maç sonu paneli: RÖVANŞ düğmesinin yeri. Durum değişince yalnız bu kutu yenilenir (ödül çubuğu yeniden dolmasın).
-        VisualElement CanliRovansKutu() { canliRovKutu = Kutu(); canliRovKutu.style.marginTop = Pt(16); CanliRovansDoldur(); return canliRovKutu; }
+        VisualElement CanliRovansKutu() { canliRovKutu = Kutu(); canliRovKutu.style.marginTop = Pt(12); CanliRovansDoldur(); return canliRovKutu; }
         public void CanliRovansYenile() { if (canliRovKutu != null && Durum == Ekran.Odul) CanliRovansDoldur(); }
         void CanliRovansDoldur()
         {
