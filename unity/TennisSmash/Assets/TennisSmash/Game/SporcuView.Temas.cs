@@ -28,7 +28,7 @@ namespace TennisSmash.Game
         Vector3 yerles, yerlesHedef, kolEk; float girisT = 9f, girisBas, temasT; string girisAd;
         float kolSonra, vurusKlipT = -1f; bool kolIki, temasBekle, kesmeEgim; Vector3 sonVurusYer, ivme, oncekiHiz;
         public Vector3 RaketKafa { get { return raketKok != null ? raketKok.TransformPoint(0f, 0f, KAFA_UZ) : transform.position; } }
-        public float TemasUzak { get; private set; } = -1f;   // ekran turu: son vuruşta raket kafası–top (m)
+        public float TemasUzak { get; private set; } = -1f; public int TemasSay { get; private set; }   // ekran turu: son vuruşta raket kafası–top (m)
         public Vector3 GovdeKaydi { get { return yerles; } }
 
         // Kurulumda: her vuruş klibinde raket kafasının temas çevresindeki yolu (gövde yerelinde). Klip başına 11 örnek, bir kez.

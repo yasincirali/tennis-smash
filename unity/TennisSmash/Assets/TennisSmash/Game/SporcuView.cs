@@ -568,7 +568,7 @@ namespace TennisSmash.Game
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
             if (vurdu && vurusta) temasBekle = true;
             if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;
-            if (temasBekle && girisT >= GIRIS) { temasBekle = false; TemasUzak = vurusta ? (RaketKafa - sonVurusYer).magnitude : -1f; }
+            if (temasBekle && girisT >= GIRIS) { temasBekle = false; if (vurusta) { TemasUzak = (RaketKafa - sonVurusYer).magnitude; TemasSay++; } }
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }
         }
