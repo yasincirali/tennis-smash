@@ -100,7 +100,11 @@ jobs:
           for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc || true; done
 
   kopru:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: iOS köprülerinin sözdizimi (gerçek iOS SDK)
