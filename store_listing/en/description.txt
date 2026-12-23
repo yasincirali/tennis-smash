@@ -1,10 +1,10 @@
-Tennis Smash is a realistic tennis game you play with one thumb. The direction of your swipe picks where the ball goes, and its speed picks the shot: topspin, flat, slice, drop shot, lob, volley and smash. There is no luck: the same swipe on the same ball at the same moment sends it to the same spot.
+Tennis Smash is a realistic tennis game you play with one thumb. The direction of your swipe picks where the ball goes, and its speed picks the shot: topspin, flat, slice, drop shot, lob, volley and smash. Your own shots never depend on luck: the same swipe on the same ball at the same moment sends it to the same spot.
 
 SHORT MATCHES
 World tour matches are mini sets: first to win 2 games takes the match. A match is over in a few minutes.
 
 WORLD TOUR
-Club Tournament (clay), City Open (hard), Grass Cup and World Final, each with a quarterfinal, semifinal and final. Win the trophies and fill your trophy shelf.
+Seven permanent tournaments on clay, hard court and grass, including a night cup under lights and an indoor championship. Each has a quarterfinal, semifinal and final. Face 21 named rivals, build a head-to-head record, collect the trophies and climb the ranking.
 
 SMART RIVALS
 The Wall gets every ball back, the Cannon hits hard, the Slicer plays low and short. Hit to the same spot too often and your rival reads your game. Mid-match they change plans: they rush the net or draw you in with short balls.
@@ -21,7 +21,6 @@ Ball machine, target drills and free rally. Work on each shot and beat your best
 FAIR PROGRESS
 Skills grow by playing matches; you can't buy power with real money. Use the balls you earn in game for shirts, shorts, rackets, shoes, bands and celebrations; none of them give power. You earn balls even when you lose.
 
-NO ADS, NO PURCHASES, NO ENERGY
-No internet connection needed. No timers, no chests.
+{ODEME}
 
 English and Turkish. iPhone and iPad. 120 fps on 120 Hz displays. Reduce motion option.
