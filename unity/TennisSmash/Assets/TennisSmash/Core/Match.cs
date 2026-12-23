@@ -100,6 +100,9 @@ namespace TennisSmash.Core
         // Online maç (2026-12-17; 2026-12-22 arkadaş maçı bununla açılır, GameRoot.Arkadas.cs): Core saati hiç yavaşlamaz ve donmaz (ağır çekim penceresi,
         // hit-stop, önemli sayı ağır çekimi kapalı; zamanK hep 1). Yazılar ve ses kalır, oyunu durdurmaz. BotMac sınar.
         public bool online;
+        // Canlı maç (2026-12-23, Core/Match.Canli.cs): rakibi öbür telefondaki arkadaş oynar. online ile birlikte açılır; rakibin gücü ve
+        // koşusu oyuncununkiyle aynıdır (yetenek ve kip iki telefonda eşit gelir), yapay rakip hiçbir karar vermez.
+        public bool canli;
         public bool final;   // kariyer finali (GameRoot): kazanılınca maç sonu sevinci uzar (Match.MAC_SONU_FINAL)
     }
 
@@ -230,7 +233,7 @@ namespace TennisSmash.Core
             Tohum = seed; o = opt ?? new MatchOptions(); stil = o.stil ?? new Style(); zemin = o.zemin ?? Surface.Sert; rng = new Random(seed);
             skorAyar = o.skor ?? new SkorAyar { ciftler = false }; skor.Sifirla(skorAyar, o.ilkServis);   // skorAyar: taktik maç uzunluğunu okur (RakipTaktik.cs)
             me.hiz *= Ilerleme.Carpan(Yet(Yetenek.Ayak), Ilerleme.AYAK_HIZ);
-            op.hiz = stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
+            op.hiz = o.canli ? me.hiz : stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
             me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
             if (stil.fileci && o.taktik && !Antrenman) PlanKur(Taktik.File);
             ServisKur();
@@ -302,7 +305,7 @@ namespace TennisSmash.Core
         //  rutinin saatidir (0'dan Sure'ye), RakipSektir aynı saatin 0–1 oranı. Benim kaç kez sektireceğim BenSektir (görünüm).
         public const float SEKTIR_SURE = .55f;   // eski sabit (#58); BotMac karşılaştırması için kalır
         float servisT0, rutinSure; bool cepAra; int sayiNo = -1;
-        public bool Sektirir { get { return !o.online && !Antrenman; } }
+        public bool Sektirir { get { return (!o.online || o.canli) && !Antrenman; } }   // canlı: süre eklemez, servisi arkadaş atar
         public Rutin RakipRutin { get { return stil.Rutin; } }
         public float RakipRutinSure { get { return rutinSure; } }
         public float RakipRutinT { get { if (faz != Faz.Servis || Servisci != 1 || !Sektirir || atisT >= 0f) return float.NaN; float g = servisT0 - servisT; return g < rutinSure ? g : float.NaN; } }
@@ -395,7 +398,7 @@ namespace TennisSmash.Core
         }
         bool ServisGirdi(SwipeInput sw)
         {
-            if (faz != Faz.Servis || Servisci != 0 || !ServisHazir) return false;
+            if (faz != Faz.Servis || Servisci != 0 || !ServisHazir || !CanliServisAcik) return false;
             tampon = sw; tamponT = t; return true;   // girdi bir sonraki Tik'te işlenir: olaylar Update'in olay tamponuna düşsün
         }
         void BenServis(SwipeInput sw)
@@ -472,6 +475,7 @@ namespace TennisSmash.Core
             // Benim sert ilk servisim kısa "tok temas" alır (Sert vuruşla aynı 30 ms); ikinci servis ve rakip servisi donmaz.
             if (sv == 0 && !ikinci && guc > .6f && !hitStopKapali && !o.online) donma = Math.Max(donma, VurusTablo.P[(int)Vurus.Sert].donma);
             if (sv == 0 && Antrenman) AntVurdu(Vurus.Servis, muk);
+            if (o.canli && sv == 0) CanliVurdum(g, false, false, 1f);
         }
 
         // ---------- karşılama tahmini ----------
@@ -493,12 +497,12 @@ namespace TennisSmash.Core
         {
             if (al == 1 && Makineli) { gelenTaraf = -1; gelen = new Gelen(); return; }   // antrenman makinesi topu geri vurmaz
             Athlete a = A(al); gelenTaraf = al; gelen = new Gelen();
-            var sim = Court.Simulate(b, zemin, true);
-            a.tepkiT = al == 0 ? KIP_TEPKI[(int)o.kip] : stil.tepki; a.split = 1f; Emit(Ev.Split, al, a.x, a.y, 0);
+            var sim = Court.Simulate(b, zemin, true); if (o.canli) CanliUcus(al, sim, false);
+            a.tepkiT = al == 0 || o.canli ? KIP_TEPKI[(int)o.kip] : stil.tepki; a.split = 1f; Emit(Ev.Split, al, a.x, a.y, 0);
             if (!sim.net.var || !sim.net.ok || !sim.sekti || sim.disari || Taraf(sim.y) != al) return;   // dışarı / file: karşılayan bırakır
             if (servis && !Court.InServiceBox(sim.x, sim.y, sonVuran == 0, Sagdan)) return;
             gelen.ix = sim.x; gelen.iy = sim.y;
-            if (al == 1 && !servis) { okuma = Math.Abs(sim.x - okumaX) < OKUMA_ESIK && sonVurus == okumaTip ? okuma + 1 : 0; okumaX = sim.x; okumaTip = sonVurus; }
+            if (al == 1 && !servis && !o.canli) { okuma = Math.Abs(sim.x - okumaX) < OKUMA_ESIK && sonVurus == okumaTip ? okuma + 1 : 0; okumaX = sim.x; okumaTip = sonVurus; }
             bool filede = !servis && (a.file || Math.Abs(a.y - Court.NET) < 5f);
             float sag = Sag(al), enIyi = -1e9f, pz = 0; int n = sim.path.Count;
             for (int i = 0; i < n; i++)
@@ -522,6 +526,7 @@ namespace TennisSmash.Core
                 if (al == 0 && AntFile) puan = AntPuan(once, p.z, p.t, pay);
                 if (puan > enIyi) { enIyi = puan; gelen.gecerli = true; gelen.x = p.x; gelen.y = p.y; gelen.z = p.z; gelen.t = t + p.t; gelen.sx = sx; gelen.sy = p.y; gelen.bh = bh; gelen.vole = once; gelen.yetisir = pay > -.2f; gelen.baski = Hyp(sx - a.x, p.y - a.y) / Math.Max(.2f, p.t - a.tepkiT); }
             }
+            if (o.canli) CanliUcus(al, sim, true);
         }
 
         // ---------- vuruş ----------
@@ -552,7 +557,7 @@ namespace TennisSmash.Core
             dokundu = true;
             if (DegisimGoster && DEGISIM_SURE - araT >= DEGISIM_GEC_MIN) araT = 0f;   // karta dokunan arayı geçer
             if (skor.MacBitti && faz == Faz.Ara && MacSonuT >= MAC_SONU_GEC) { macSonuGec = MacSonuT; araT = 0f; }   // maç sonu sevincini geçer
-            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
+            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && CanliServisAcik && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
         }
 
         // Kaydırma: top erişimdeyse hemen vurur; biraz erken geldiyse TAMPON süresince bekler (Birdie "bekle" tamponu).
@@ -704,6 +709,7 @@ namespace TennisSmash.Core
             if (hitStopKapali || o.online) { dn = 0f; yavasT = 0f; }   // online: hit-stop yok (MatchOptions.online)
             donma = Math.Min(DONMA_MAX, Math.Max(donma, dn));
             if (taraf == 0 && Antrenman) AntVurdu(tip, muk);
+            if (o.canli && taraf == 0) CanliVurdum(g, bh, havada, q);
             GelenHesapla(1 - taraf);
         }
 
@@ -820,7 +826,7 @@ namespace TennisSmash.Core
             if (a.toparT > 0) { a.toparT -= dt; if (a.toparT <= 0 && a.manualT <= 0) { a.hx = a.thx; a.hy = a.thy; } }
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
             a.prepT = faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && sonVuran != taraf ? gelen.t - t : float.NaN;
-            float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * (taraf == 0 && a.manualT <= 0 ? KIP_KOSU[(int)o.kip] : 1f);
+            float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * ((taraf == 0 || o.canli) && a.manualT <= 0 ? KIP_KOSU[(int)o.kip] : 1f);
             if (faz == Faz.Ara || faz == Faz.Servis) hiz = Math.Min(hiz, YURU_HIZ);   // sayı arası: yürüyüş, koşu değil
             // Hedef hız mesafeyle yumuşar (son 0,12 sn'de fren), ivme sınırlı: ışınlanma ve titreme olmaz.
             float ist = a.tepkiT > 0 && faz == Faz.Ralli && gelenTaraf == taraf ? 0f : Math.Min(hiz, d / .12f), ivme = IVME * dt;
@@ -898,7 +904,7 @@ namespace TennisSmash.Core
             // yükselişle fileye geri gelmiş. Kural 24 (iki sekme) ve 25 (top fileye geri dönerse): top oyunda kalır, vuranın hatası
             // değil; karşılayanın yarısında ikinci kez sekerse sayı vuranındır. Önceden sayı karşılayana veriliyordu (yanlış).
             if (e.Has(TopOlay.FileyeTakildi) && sekme >= 1) { int n2 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n2, e); return; }
-            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); if (servis) ServisHatasi("File"); else { hataSayi[v]++; IstatHata(v, true); if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Sayi); } return; }
+            if (e.Has(TopOlay.FileyeTakildi)) { int n1 = evN; Emit(Ev.File, v, e.fx, Court.NET, e.fz, e.Has(TopOlay.BanttanDondu) ? 1f : 0f); FileAlan(n1, e); KararVer(servis ? Karar.ServisFile : Karar.File); return; }
             if (!e.Has(TopOlay.Sekti)) return;
             sekme++;
             float cz = float.NaN;
@@ -912,17 +918,41 @@ namespace TennisSmash.Core
                 if (servis)
                 {
                     bool kare = !yanlis && Court.InServiceBox(e.sx, e.sy, v == 0, Sagdan);
-                    if (!kare) { ServisHatasi(e.disari ? "Aut" : "Kare dışı"); return; }
-                    if (letAday) { if (servisHata == 0) ilkAtilan[v]--; Emit(Ev.Let, v, e.sx, e.sy, 0); sonNeden = "Let"; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; return; }   // Kural 22: tekrar, hak yanmaz
-                    if (servisHata == 0) { ilkServisIceri++; ilkIceri[v]++; }
+                    if (!kare) { KararVer(e.disari ? Karar.ServisAut : Karar.ServisKare); return; }
+                    if (letAday) { KararVer(Karar.Let); return; }   // Kural 22: tekrar, hak yanmaz
+                    if (!CanliKarsida) ServisIceri(v);   // canlı: benim servisim içeri mi, karşılayan söyler
                 }
-                else if (yanlis) { hataSayi[v]++; IstatHata(v, !e.disari); if (v == 1) RakipHata(); Sayi(1 - v, e.disari ? "Aut" : "File", Ev.Disari); }
+                else if (yanlis) KararVer(e.disari ? Karar.Aut : Karar.KendiSaha);
             }
             else
             {   // ikinci sekme: sayı vuranın. Karşılayan hiç dokunamadıysa servis ace'tir.
-                if (servis) { ace[v]++; Sayi(v, "Ace", Ev.Ace); }
-                else { if (v == 0) zaaf[sonVurus == Vurus.Kisa ? Z_KISA : Z_KOSE]++; IstatKazanan(v); Sayi(v, "Yetişemedi", Ev.Yetisemedi); }
+                KararVer(servis ? Karar.Ace : Karar.Yetisemedi);
             }
+        }
+
+        void ServisIceri(int v) { if (servisHata == 0) { ilkServisIceri++; ilkIceri[v]++; } }
+
+        // Topun sonu tek yerden (2026-12-23, canlı maç için TopOlayi'ndan ayrıldı; kurallar ve sıra aynı). v = topu vuran.
+        // Canlı maçta kararı yalnız karşılayan telefon verir: benim topumda bu çağrı bir şey yapmaz, karar ağdan gelir (kararUzak).
+        void KararVer(Karar k)
+        {
+            int v = sonVuran; if (o.canli && !CanliKarar(k)) return;
+            switch (k)
+            {
+                case Karar.File: hataSayi[v]++; IstatHata(v, true); if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Sayi); break;
+                case Karar.KendiSaha: hataSayi[v]++; IstatHata(v, true); if (v == 1) RakipHata(); Sayi(1 - v, "File", Ev.Disari); break;
+                case Karar.Aut: hataSayi[v]++; IstatHata(v, false); if (v == 1) RakipHata(); Sayi(1 - v, "Aut", Ev.Disari); break;
+                case Karar.ServisFile: ServisHatasi("File"); break;
+                case Karar.ServisAut: ServisHatasi("Aut"); break;
+                case Karar.ServisKare: ServisHatasi("Kare dışı"); break;
+                case Karar.Let: case Karar.Tekrar:
+                    if (servis && servisHata == 0) ilkAtilan[v]--;
+                    if (k == Karar.Let) Emit(Ev.Let, v, sonSekmeEv.x, sonSekmeEv.y, 0);
+                    sonNeden = k == Karar.Let ? "Let" : TEKRAR_YAZI; faz = Faz.Ara; araT = HATA_SURE; gelenTaraf = -1; if (k == Karar.Tekrar) { me.prepT = op.prepT = float.NaN; Dur(me); Dur(op); } break;
+                case Karar.Ace: ace[v]++; Sayi(v, "Ace", Ev.Ace); break;   // karşılayan hiç dokunamadı
+                default: if (v == 0) zaaf[sonVurus == Vurus.Kisa ? Z_KISA : Z_KOSE]++; IstatKazanan(v); Sayi(v, "Yetişemedi", Ev.Yetisemedi); break;
+            }
+            if (o.canli) CanliKararBitti();
         }
 
         // ---------- döngü ----------
@@ -953,9 +983,9 @@ namespace TennisSmash.Core
             while (birikim >= Ball.DT && faz != Faz.Bitti)
             {
                 birikim -= Ball.DT; pbx = b.x; pby = b.y; pbz = b.z; me.px = me.x; me.py = me.y; op.px = op.x; op.py = op.y;
-                Tik(Ball.DT);
+                Tik(Ball.DT); if (o.canli) CanliTikSonu();
             }
-            Gorunum(birikim / Ball.DT);
+            if (o.canli) CanliGorunum(birikim / Ball.DT); else Gorunum(birikim / Ball.DT);
             dokundu = false;
         }
 
@@ -973,11 +1003,11 @@ namespace TennisSmash.Core
 
         void Tik(float dt)
         {
-            t += dt; if (faz != Faz.Ara) { antAraGecen = -1f; antYurudu = false; } Kos(me, 0, dt); Kos(op, 1, dt);
+            t += dt; if (o.canli) CanliTik(dt); if (faz != Faz.Ara) { antAraGecen = -1f; antYurudu = false; } Kos(me, 0, dt); Kos(op, 1, dt);
             if (faz == Faz.Servis)
             {
                 Athlete s = A(Servisci); b.x = s.x + Sag(Servisci) * .3f; b.y = s.y; b.z = 1f;
-                if (atisOlay) { atisOlay = false; Emit(Ev.Atis, Servisci, b.x, b.y, ATIS_Z0); }
+                if (atisOlay) { atisOlay = false; Emit(Ev.Atis, Servisci, b.x, b.y, ATIS_Z0); if (o.canli && Servisci == 0) cikis.Add(new CanliOlay { op = CanliOp.Atis }); }
                 if (atisT >= 0f)
                 {   // atış: top elden çıkar, yükselir ve düşer; gövdenin biraz önüne (fileye doğru) gider
                     atisT += dt; b.z = ATIS_Z0 + ATIS_V0 * atisT - 4.905f * atisT * atisT;
@@ -990,12 +1020,13 @@ namespace TennisSmash.Core
                         if (atisT < 0f) { atisT = 0f; atisDokunma = false; atisOlay = true; }
                         if (atisT >= (atisDokunma && !tampon.tap ? ATIS_MIN : ATIS_IDEAL)) { BenServis(tampon); return; }
                     }
-                    else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; }   // top tutuldu: hak yanmaz
+                    else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; if (o.canli) cikis.Add(new CanliOlay { op = CanliOp.AtisIptal }); }   // top tutuldu: hak yanmaz
                 }
-                if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) { float gs = IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), rn = stil.tarz != null ? TarzServisNisan() : Rnd() * 1.8f - .9f; ServisAt(1, gs, rn, float.NaN, !IkinciServis && (stil.tarz != null ? Rnd() < TarzOzet.Pay(stil.tarz.servisSlice) : stil.kesme > 0f && Math.Abs(rn) > .6f && Rnd() < stil.kesme * RAKIP_SLICE)); } }
+                if (Servisci == 1 && o.canli) CanliAtisBekle(dt);   // arkadaşın servisi ağdan gelir
+                else if (Servisci == 1 && ServisHazir) { servisT -= dt; if (atisT < 0f && servisT <= ATIS_IDEAL) { atisT = 0f; atisOlay = true; } if (servisT <= 0) { float gs = IkinciServis ? .3f : Clamp(stil.servis + (Rnd() - .5f) * .4f, .1f, 1f), rn = stil.tarz != null ? TarzServisNisan() : Rnd() * 1.8f - .9f; ServisAt(1, gs, rn, float.NaN, !IkinciServis && (stil.tarz != null ? Rnd() < TarzOzet.Pay(stil.tarz.servisSlice) : stil.kesme > 0f && Math.Abs(rn) > .6f && Rnd() < stil.kesme * RAKIP_SLICE)); } }
                 return;
             }
-            if (topCanli) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }
+            if (topCanli && (!o.canli || CanliTopAdim())) { oncekiRpm = b.TopRpm; var e = Court.Adim(b, zemin, dt); if (faz == Faz.Ralli && e.olay != TopOlay.Yok) TopOlayi(e); }
             if (faz == Faz.Ara)
             {
                 if (Antrenman)
@@ -1015,9 +1046,10 @@ namespace TennisSmash.Core
             if (savurOlay) { savurOlay = false; Emit(Ev.Savur, 0, me.x, me.y, 0); }
             if (tamponT > -1f) { if (t - tamponT > SAVUR_PENCERE[(int)o.kip]) tamponT = -9f; else if (ErisimBilgi(0, out u, out bh)) BenVur(tampon, u, bh); }
             // Rakip: planlanan temas anında (ya da top uzaklaşmaya başladıysa) vurur
-            if (faz == Faz.Ralli && gelenTaraf == 1 && gelen.gecerli && t >= gelen.t - dt && ErisimBilgi(1, out u, out bh) && u <= RAKIP_ERISIM) RakipVur(u, bh);
+            if (!o.canli && faz == Faz.Ralli && gelenTaraf == 1 && gelen.gecerli && t >= gelen.t - dt && ErisimBilgi(1, out u, out bh) && u <= RAKIP_ERISIM) RakipVur(u, bh);
             // Güvenlik: sekip duran / çok uzun süren top
-            if (faz == Faz.Ralli && t - vurusT > 7f) { if (servis && sekme == 0) ServisHatasi("Aut"); else if (sekme >= 1 && !servis) Sayi(sonVuran, "Yetişemedi", Ev.Yetisemedi); else if (servis) { ace[sonVuran]++; Sayi(sonVuran, "Ace", Ev.Ace); } else Sayi(1 - sonVuran, "Aut", Ev.Disari); }
+            if (o.canli) { if (faz == Faz.Ralli && sonVuran == 1 && t - vurusT > 7f) KararVer(servis && sekme == 0 ? Karar.ServisAut : servis ? Karar.Ace : sekme >= 1 ? Karar.Yetisemedi : Karar.Aut); }
+            else if (faz == Faz.Ralli && t - vurusT > 7f) { if (servis && sekme == 0) ServisHatasi("Aut"); else if (sekme >= 1 && !servis) Sayi(sonVuran, "Yetişemedi", Ev.Yetisemedi); else if (servis) { ace[sonVuran]++; Sayi(sonVuran, "Ace", Ev.Ace); } else Sayi(1 - sonVuran, "Aut", Ev.Disari); }
         }
     }
 }
