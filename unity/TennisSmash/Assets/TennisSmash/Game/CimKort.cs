@@ -10,7 +10,7 @@
 // Fizik Surface.Cim'den gelir ve değişmedi; Core bu dosyayı bilmez.
 // Neden zemine pişmiş doku, saydam örtü değil: Sprites/Default gölge almaz, aşınma lekesi oyuncunun gölgesini silerdi. Burada her yüzey
 // Standard ile aydınlanır. Ayrıntı dokusu (_DetailAlbedoMap) kullanılmadı: anahtar kelime ister, cihaz yapısında ayıklanabilir.
-// Maliyet: iki doku (256×512 ve 512×160, mip'li, ~1,1 MB) ve üç mesh, kort kurulurken bir kez; karede iş yok. Dokular kortla silinir
+// Maliyet: iki doku (256×512 ve 768×224, mip'li, ~1,6 MB) ve üç mesh, kort kurulurken bir kez; karede iş yok. Dokular kortla silinir
 // (CourtView.OnDestroy). Rastgelelik tamsayı karmasından: her açılışta aynı kort.
 using System.Collections.Generic;
 using TennisSmash.Core;
@@ -22,11 +22,13 @@ namespace TennisSmash.Game
     {
         public const float SERIT = Court.CW / 8f;                       // şerit eni (m)
         const float TU = SERIT * 4f, TV = Court.CW;                     // karo: 4 şerit × 8,23 m (texel ~1,6 cm)
-        const int TW = 256, TH = 512, AW = 512, AH = 160;               // karo ve aşınma dokusu (px)
-        const float AX = SERIT * 2f, A0 = -2.6f, A1 = 1.0f;             // aşınma yaması: x −AX … CW + AX, arka çizgiden A0 (dışarı) … A1 (içeri)
+        const int TW = 256, TH = 512; const float TX = TV / TH;         // karo (px) ve texel boyu (m; iki eksende de 1,6 cm)
+        // Aşınma yaması: x −AX … CW + AX, arka çizgiden A0 (dışarı, −2,57 m) … A1 (içeri, 1,03 m). Texel'leri karonunkilerle aynı boyda ve
+        // hizada: ilk turda (r231, 512×160) yamanın çimi daha bulanıktı, kenarı kortu boydan boya kesen bir çizgi gibi görünüyordu.
+        const int AW = 768, AI = 64, AD = 160, AH = AI + AD; const float AX = SERIT * 2f, A0 = -AD * TX, A1 = AI * TX;
         const float ASINMA = .85f;                                      // en yoğun yerde kuru rengin payı
         static readonly Color32 ACIK = new Color32(0x47, 0x8a, 0x2a, 255), KOYU = new Color32(0x39, 0x75, 0x22, 255);
-        static readonly Color32 KURU = new Color32(0x92, 0x88, 0x42, 255), TOPRAK = new Color32(0x74, 0x66, 0x36, 255);
+        static readonly Color32 KURU = new Color32(0x85, 0x86, 0x3c, 255), TOPRAK = new Color32(0x6e, 0x66, 0x33, 255);   // sıcak güneşte kızarmasın diye yeşile yakın saman
         static readonly Color DIS = new Color(.88f, .93f, .90f);        // kort çizgisinin dışı biraz koyu ve soğuk: oyun alanı seçilsin
 
         public static void Zemin(Transform kort)
@@ -59,7 +61,7 @@ namespace TennisSmash.Game
         public static Texture2D Doku(Color32[] px, int w, int h, TextureWrapMode sar)
         {
             // Trilinear + anizotropi: kort uzağa doğru incelir, şerit kenarı ve çim dokusu kamera oynarken kaynamasın.
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = sar, filterMode = FilterMode.Trilinear, anisoLevel = 8 };
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, true) { wrapMode = sar, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             t.SetPixels32(px); t.Apply(true, true); return t;
         }
 
@@ -76,12 +78,19 @@ namespace TennisSmash.Game
             float a = Karma(x0, y0, t), b = Karma(x1, y0, t), c = Karma(x0, y1, t), d = Karma(x1, y1, t);
             return (a + (b - a) * fx) * (1f - fy) + (c + (d - c) * fx) * fy;
         }
+        // Aynı gürültünün hazır kafesli hali (karo 131 bin texel; her texelde karma hesaplamak kort kurulurken 90 ms ek süre alıyordu, r231).
+        static float[] Kafes(int sx, int sy, int t) { var k = new float[sx * sy]; for (int y = 0; y < sy; y++) for (int x = 0; x < sx; x++) k[y * sx + x] = Karma(x, y, t); return k; }
+        static float Ara(float[] k, int sx, int sy, int px, int py, int ax, int ay)
+        {   // piksel (px, py), hücre ax × ay piksel; sx, sy ikinin kuvveti
+            int xi = px / ax, yi = py / ay, x1 = (xi + 1) & (sx - 1); float fx = (float)(px - xi * ax) / ax, fy = (float)(py - yi * ay) / ay; fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy);
+            int r0 = yi * sx, r1 = ((yi + 1) & (sy - 1)) * sx; float a = k[r0 + xi], c = k[r1 + xi]; a += (k[r0 + x1] - a) * fx; c += (k[r1 + x1] - c) * fx; return a + (c - a) * fy;
+        }
         static byte B(float f) { return (byte)Mathf.Clamp(f, 0f, 255f); }
 
         // Çim karosu: şerit + biçim yönünde uzayan ince çim dokusu (8 cm'lik teller) + yumuşak ton dalgası (düz boya gibi durmasın).
         static Color32[] Karo()
         {
-            var px = new Color32[TW * TH];
+            var px = new Color32[TW * TH]; float[] k1 = Kafes(TW, TH / 4, 1), k2 = Kafes(TW / 4, TH / 16, 2), k3 = Kafes(TW / 32, TH / 64, 3);
             for (int y = 0; y < TH; y++)
             {
                 float oyna = (Gurultu(0f, y / 8f, 1, TH / 8, 5) * 2f - 1f) * 1.2f;   // şerit kenarı cetvelle çizilmiş gibi olmasın (±2 cm)
@@ -89,8 +98,8 @@ namespace TennisSmash.Game
                 {
                     float u = Mathf.Repeat((x + .5f + oyna) / 64f, 2f), kenar = .5f - Mathf.Abs(Mathf.Repeat(u, 1f) - .5f);   // kenara uzaklık (şerit birimi)
                     float k = Mathf.Clamp01(kenar * 64f / 3f) * .5f, a = u < 1f ? .5f + k : .5f - k;
-                    float ince = Gurultu(x, y / 4f, TW, TH / 4, 1), orta = Gurultu(x / 4f, y / 16f, TW / 4, TH / 16, 2), genis = Gurultu(x / 32f, y / 64f, TW / 32, TH / 64, 3);
-                    float ton = 1f + .16f * (ince - .5f) + .10f * (orta - .5f) + .09f * (genis - .5f);
+                    float ince = Ara(k1, TW, TH / 4, x, y, 1, 4), orta = Ara(k2, TW / 4, TH / 16, x, y, 4, 16), genis = Ara(k3, TW / 32, TH / 64, x, y, 32, 64);
+                    float ton = 1f + .16f * (ince - .5f) + .10f * (orta - .5f) + .06f * (genis - .5f);
                     px[y * TW + x] = new Color32(B((KOYU.r + (ACIK.r - KOYU.r) * a) * ton + 9f * (genis - .5f)), B((KOYU.g + (ACIK.g - KOYU.g) * a) * ton), B((KOYU.b + (ACIK.b - KOYU.b) * a) * ton), 255);
                 }
             }
@@ -110,13 +119,11 @@ namespace TennisSmash.Game
         // Yama dokusu: karonun aynı yerdeki rengi (dışarıda DIS tonuyla) + kuru çim ve toprak.
         static Color32[] Asinma(Color32[] karo)
         {
-            var px = new Color32[AW * AH]; float en = Court.CW + 2f * AX, boy = A1 - A0;
+            var px = new Color32[AW * AH];
             for (int j = 0; j < AH; j++) for (int i = 0; i < AW; i++)
             {
-                float x = -AX + (i + .5f) / AW * en, y = A0 + (j + .5f) / AH * boy;
-                int tx = Mathf.FloorToInt(x / TU * TW), ty = Mathf.FloorToInt(y / TV * TH); float r = 0f, g = 0f, b = 0f;
-                for (int k = 0; k < 4; k++) { var c = karo[(((ty + k / 2) % TH + TH) % TH) * TW + ((tx + k % 2) % TW + TW) % TW]; r += c.r; g += c.g; b += c.b; }
-                r *= .25f; g *= .25f; b *= .25f; if (x < 0f || x > Court.CW || y < 0f) { r *= DIS.r; g *= DIS.g; b *= DIS.b; }
+                float x = -AX + (i + .5f) * TX, y = A0 + (j + .5f) * TX; var c = karo[((j - AD) & (TH - 1)) * TW + ((i - AW / 6) & (TW - 1))]; float r = c.r, g = c.g, b = c.b;
+                if (x < 0f || x > Court.CW || y < 0f) { r *= DIS.r; g *= DIS.g; b *= DIS.b; }
                 float n, w = Asinma(x, y, out n);
                 px[j * AW + i] = new Color32(B(r + (KURU.r + (TOPRAK.r - KURU.r) * n - r) * w), B(g + (KURU.g + (TOPRAK.g - KURU.g) * n - g) * w), B(b + (KURU.b + (TOPRAK.b - KURU.b) * n - b) * w), 255);
             }

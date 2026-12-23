@@ -38,7 +38,7 @@ namespace TennisSmash.Game
                 case Sahne.Salon: return new Palet { cit = "#1C1F25", tribun = "#26272d", beyaz = "#D9D6CF", turuncu = "#3A8FB7", sari = "#D7F23C", agac = false, direk = false };
                 case Sahne.IkiYaka: return new Palet { cit = "#2E2348", tribun = "#40303f", beyaz = "#F6E7DA", turuncu = "#F0A05D", sari = "#D7F23C", agac = false, direk = true };
                 case Sahne.Projektor: return new Palet { cit = "#0B1230", tribun = "#191a2b", beyaz = "#F6F1E7", turuncu = "#3D6BFF", sari = "#D7F23C", agac = false, direk = true, hale = true };
-                case Sahne.Cim: return new Palet { cit = "#123d2c", tribun = "#4c4a43", beyaz = "#F4EEDF", turuncu = "#D8B75E", sari = "#C9788F", yaprak = "#2c5a30", agac = true, direk = true };
+                case Sahne.Cim: return new Palet { cit = "#123d2c", tribun = "#4c4a43", beyaz = "#F4EEDF", turuncu = "#D8B75E", sari = "#C9788F", yaprak = "#2c5a30", agac = true, direk = false };
                 default: return new Palet { cit = "#14213D", tribun = "#3a2f3a", beyaz = "#F6F1E7", turuncu = "#E2703A", sari = "#D7F23C", agac = true, direk = true };
             }
         }

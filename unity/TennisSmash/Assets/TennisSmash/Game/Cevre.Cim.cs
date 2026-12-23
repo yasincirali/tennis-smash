@@ -1,6 +1,6 @@
 // Çim turnuva kortunun çevresi (2026-12-23, Game/CimKort.cs): çitin önünde budanmış çalı, dibinde çiçek öbekleri, uzak tribünün
 // arkasında ağaç tepeleri. Hepsi oyun payının (CourtView.ARKA / YAN) dışında. Çiçekler var olan krem ve gül yığınlarına yazılır (ek çizim
-// çağrısı yok), çalı ve ağaç tepeleri birer mesh. Çiçek rengi top sarısından uzak seçildi: arka çizginin gerisinde top aransın istemiyoruz.
+// çağrısı yok), çalı ve ağaç tepeleri birer mesh. Işık direği yok: gündüz bahçe kortu, ayrıca direğin gölgesi arka çizgiye uzanıyordu. Çiçek rengi top sarısından uzak seçildi: arka çizginin gerisinde top aransın istemiyoruz.
 using System.Collections.Generic;
 using TennisSmash.Core;
 using UnityEngine;
@@ -22,17 +22,25 @@ namespace TennisSmash.Game
             for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
             { float a = .6f * CimKort.Gurultu(x / 4f, y / 4f, n / 4, n / 4, 21) + .4f * CimKort.Gurultu(x / 2f, y / 2f, n / 2, n / 2, 22); a = Mathf.Clamp01((a - .2f) / .6f); px[y * n + x] = new Color32((byte)(26 + 44 * a), (byte)(62 + 62 * a), (byte)(26 + 26 * a), 255); }
             var m = Kit.Lit(Color.white, 0f); m.mainTexture = CimKort.Doku(px, n, n, TextureWrapMode.Repeat);
-            Kit.MeshObj("cali", root, Kit.FromLists("cali", v, ix, uv), m, true);
+            Kit.MeshObj("cali", root, Kit.FromLists("cali", v, ix, uv), m, true).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;   // gölgesi çitin üstüne düşerdi, geçişe girmesin
 
             // Ağaç tepeleri: tek mesh, gölge düşürmez (korta uzak; gölge geçişine girmesin).
-            v.Clear(); ix.Clear(); var kure = Kit.Sphere(10, 8); var kv = kure.vertices; var kt = kure.triangles; Object.Destroy(kure); int k = 0;
-            for (float x = -16f; x < CW + 16f; x += 2.9f, k++)
-            {
-                float r = 2.3f + (k * 37 % 5) * .28f, z = 7.4f + (k * 53 % 7) * .22f, y = -CIT_Y - 11.5f - (k % 2) * 1.4f; int b = v.Count; var o = Kit.W(x, y, z);
-                foreach (var p in kv) v.Add(o + new Vector3(p.x * 2f * r, p.y * 1.7f * r, p.z * 2f * r));
-                foreach (int t in kt) ix.Add(b + t);
-            }
+            v.Clear(); ix.Clear(); int k = 0;
+            for (float x = -16f; x < CW + 16f; x += 2.9f, k++) Tepe(v, ix, Kit.W(x, -CIT_Y - 11.5f - (k % 2) * 1.4f, 7f + (k * 53 % 7) * .22f), 2.3f + (k * 37 % 5) * .28f, k);
             Kit.MeshObj("agac_tepe", root, Kit.FromLists("agac_tepe", v, ix), Kit.Lit(Kit.Hex("#2c5a30"), 0f));
+        }
+
+        // Ağaç tepesi: pürüzlü yarım küre (alt yarı tribünün arkasında, çizilmez). Kit.Sphere'in ekvatorunda çift sıra var, ışıkta kuşak gibi görünüyordu.
+        static void Tepe(List<Vector3> v, List<int> ix, Vector3 o, float r, int tohum)
+        {
+            const int D = 14, S = 6; int b = v.Count;
+            for (int j = 0; j <= S; j++) for (int i = 0; i <= D; i++)
+            {
+                float a = 2f * Mathf.PI * i / D + Mathf.PI * .5f, e = Mathf.PI * .5f * (1f - 1.35f * j / S), q = r * (1f + (j == 0 ? 0f : .22f * (CimKort.Gurultu(i * .55f, j * .8f, D * 11 / 20 + 1, 97, 40 + tohum) - .5f)));
+                if (i == D) { v.Add(v[v.Count - D]); continue; }   // dikiş kapalı ve arkada
+                v.Add(o + new Vector3(Mathf.Cos(a) * Mathf.Cos(e) * q, Mathf.Sin(e) * q * .9f, Mathf.Sin(a) * Mathf.Cos(e) * q));
+            }
+            for (int j = 0; j < S; j++) for (int i = 0; i < D; i++) { int p = b + j * (D + 1) + i; ix.Add(p); ix.Add(p + 1); ix.Add(p + D + 1); ix.Add(p + 1); ix.Add(p + D + 2); ix.Add(p + D + 1); }
         }
 
         // Budanmış çalı: (x, y)'den (dx, dy) yönünde `boy` m; kesiti dikdörtgene yakın, köşesi yuvarlak, yüzeyi hafif pürüzlü.

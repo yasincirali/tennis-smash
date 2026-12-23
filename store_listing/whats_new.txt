@@ -1,3 +1,11 @@
+Bu sürümde çim kortun kendi görünümü var: biçim şeritleri, arka çizgide aşınmış çim, çalı ve ağaçlarla çevrili bir turnuva kortu.
+
+Neye bakılır:
+- Dünya turunda Çim kupası'nda, çimde arkadaş maçında ve Çim ve Vole Kupası'nda görünür. Topun hızı ve sekmesi aynı, yalnız görünüm değişti.
+- Top, topun izi ve çizgiler açık ve koyu şeritlerin üstünde, Geniş ve Yayın açılarının ikisinde de rahat seçiliyor mu?
+- Arka çizginin gerisindeki aşınmış yer gerçekçi duruyor mu, yoksa göze mi batıyor?
+- Menünün arkasındaki kulüp kortu aynı kaldı. Çim maçta takılma ya da ısınma fark edersen yaz.
+
 Bu sürümde beş özel kupa var. Dünya turundan ayrı, herkese açık, açılınca bir daha kapanmıyorlar.
 
 Neye bakılır:
