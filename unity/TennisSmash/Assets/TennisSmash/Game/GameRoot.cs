@@ -151,6 +151,9 @@ namespace TennisSmash.Game
         string SonrakiIpucu() { return Dil.F("{0} · {1}\nOynamak için dokun", Dil.T(Kayit.K.Simdi.ad), Dil.T(Kariyer.TUR_AD[Kayit.K.tur])); }
         // Sahne (2026-12-20, yol haritası madde 17): turnuvanın kort görünümü ve ışığı (İstanbul, Gece, Salon); fizik zeminden.
         Sahne sahne = Sahne.Zemin;
+        // Çizilen sahne (2026-12-23): sahnesi olmayan her çim maç da (arkadaş maçı gibi) çim turnuva kortunda oynanır; düz çim yalnız
+        // menünün kulüp kortudur (menuKort, sahnesiz kurulur).
+        bool duzCim; Sahne GorSahne { get { return sahne == Sahne.Zemin && !duzCim && match.zemin.id == "grass" ? Sahne.Cim : sahne; } }
         void KariyerUygula(bool kortHep = false)
         {
             var tn = Kayit.K.Simdi; int z = tn.zemin; bool kortDegisti = z != zeminSira || tn.sahne != sahne; zeminSira = z; sahne = tn.sahne; stil = Kayit.K.SimdiRakip;
@@ -211,7 +214,7 @@ namespace TennisSmash.Game
         void KortKur()
         {
             Destroy(kort.gameObject);
-            Color arka; kort = CourtView.Build(transform, match.zemin, sahne, out arka); cam.backgroundColor = arka;
+            Color arka; kort = CourtView.Build(transform, match.zemin, GorSahne, out arka); cam.backgroundColor = arka;
             his.kort = kort; hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); hud.Duyuru(match.stil.ipucu); Hava();
             MenuSahneUygula();   // menü açıkken kort yenilendiyse (kariyer seçimi, maç sonu) kulüp sahnesi yerinde kalsın
         }
@@ -227,7 +230,7 @@ namespace TennisSmash.Game
         void MenuSahneUygula()
         {
             if (kort == null) return;
-            bool ayri = menuSahne && !(match.zemin.id == "grass" && sahne == Sahne.Zemin);   // 2026-12-23: çim turnuva kortu menüye gelmez, menü hep kulüp kortunda
+            bool ayri = menuSahne && !(match.zemin.id == "grass" && GorSahne == Sahne.Zemin);   // 2026-12-23: çim turnuva kortu menüye gelmez, menü hep kulüp kortunda
             if (ayri && menuKort == null) { Color a; menuKort = CourtView.Build(transform, Surface.Cim, out a); }
             if (menuKort != null) menuKort.gameObject.SetActive(ayri);
             kort.gameObject.SetActive(!ayri);
@@ -254,7 +257,7 @@ namespace TennisSmash.Game
         // bandında tutulur (N·L × şiddet ≈ .70–.90); ekran turu 18_turnuva_* karelerinde iki kamerada ölçülür.
         bool SahneHava()
         {
-            switch (sahne)
+            switch (GorSahne)
             {
                 case Sahne.Istanbul:
                     gunes.color = new Color(1f, .93f, .80f); gunes.intensity = 1.0f; gunes.shadowStrength = .5f;
@@ -312,9 +315,8 @@ namespace TennisSmash.Game
         }
 
         // Ekran turu ve ileride kort seçimi menüsü: verilen sıradaki zeminde yeni maç.
-        // 2026-12-23: turnuva dışı çim maç (arkadaş maçı, turlar) da çim turnuva kortunda; düz çim (Sahne.Zemin) yalnız menünün kulüp kortu. duz: turda önce / sonra karşılaştırması.
-        static Sahne ZeminSahne(int z) { return ZEMINLER[z] == Surface.Cim ? Sahne.Cim : Sahne.Zemin; }
-        public void ZeminSec(int sira, bool duz = false) { zeminSira = ((sira % ZEMINLER.Length) + ZEMINLER.Length) % ZEMINLER.Length; sahne = duz ? Sahne.Zemin : ZeminSahne(zeminSira); stil = Style.Rakipler[(sira % 3 + 3) % 3]; YeniMac(false); }
+        // duz: ekran turunda çimin önce / sonra karşılaştırması (GorSahne).
+        public void ZeminSec(int sira, bool duz = false) { duzCim = duz; zeminSira = ((sira % ZEMINLER.Length) + ZEMINLER.Length) % ZEMINLER.Length; sahne = Sahne.Zemin; stil = Style.Rakipler[(sira % 3 + 3) % 3]; YeniMac(false); }
         // Ekran turu (2026-12-20): turnuva t'nin kortunda, sahnesinde ve ilk rakibiyle yeni maç (kariyer kaydına dokunmaz).
         public void TurnuvaSahne(int t) { var tn = Kariyer.T[t]; zeminSira = tn.zemin; sahne = tn.sahne; stil = Kariyer.Rakip(t, 0); YeniMac(false); }
         public void KadrajYenile() { sonW = 0; Kadrajla(); }
