@@ -216,6 +216,10 @@ backpedal = yuru(_dongu(True, 8, (0, -1), .46, .55, .5, .045, {'R': (0.13, -0.02
 _F_AYAK = dict(anR=(0.20, -0.04, 0.05), ftR=(0.75, 0.66, 0), knR=(0.65, 0.75, 0), anL=(-0.16, 0.03, 0.05))
 F_UNIT = D(TR, root=(0.03, 0, 0.412), lean=egil(16, 2), twist=58, pelvis=26, wrR=(0.27, 0.06, 0.68), elR=(1, -0.4, -0.5), rk=(0.15, -0.15, 0.97),
            rkFace=(1, 0.2, 0), wrL=(0.17, 0.12, 0.70), elL=(-0.6, 0.4, -0.7), look=(0.25, 1, 0))
+F_UNIT = D(kol(F_UNIT, 'R', (.90, .12, -.62), (.12, .72, .68)), rk=(.16, -.05, .98))
+def _fara2(z=.398):   # birim dönüş ile geri çekiş arası: el omza sokulmadan, dirsek açık geriye gider (2026-12-24: raket bir karede savruluyordu)
+    p = D(F_UNIT, root=(.048, -.008, z), lean=egil(13, 3), legen=(3, 2), twist=76, pelvis=42, burgu=.5, rkFace=(1, .35, 0), look=(.33, 1, -.03))
+    p = kol(p, 'R', (.98, -.08, -.32), (.26, .50, .83)); return D(kol(p, 'L', (-.42, .82, -.10), (.58, .72, .34)), rk=(.13, -.14, .98), el2=0.)
 def _fgeri(z=.385, twist=88, pelvis=53):
     p = D(F_UNIT, root=(0.065, -0.015, z), lean=egil(10, 4), legen=(6, 3), twist=twist, pelvis=pelvis, rkFace=(1, 0.5, 0), burgu=1., look=(0.4, 1, -0.05), **_F_AYAK)
     p = kol(p, 'R', (1, -.30, -.10), (.35, .30, .90)); p = kol(p, 'L', (-.35, .85, .05), (.60, .70, .25)); return D(p, rk=(.10, -.22, .97))
@@ -243,8 +247,12 @@ def _fbit(z=.418, el=0., rk=(-.42, -.80, .30), yuz=(-.30, .20, .90)):   # sol om
 F_FOL = _fbit()
 _F_DON = D(TR, root=(0.0, 0.03, 0.408), twist=-30, pelvis=-18, wrR=(0.03, 0.30, 0.60), rk=(-0.35, 0.62, 0.70), wrL=(-0.17, 0.22, 0.60), elL=(-1, -0.3, -0.5), anR=(0.18, 0.04, 0.05), anL=(-0.16, 0.03, 0.05))
 FH = lambda k: k / 11
+def _fara4(g, d):   # geri çekiş ile düşüş arası: raket başı tek yayla devrilir (yön iki uca göre açıda ortalanır)
+    a, b = Vector(g['rk']).normalized(), Vector(d['rk']).normalized(); q = _slerp(a, b, .40); o = lambda k, u=.5: tuple(x + (y - x) * u for x, y in zip(g[k], d[k]))
+    p = D(d, root=o('root'), lean=o('lean'), twist=g['twist'] * .5 + d['twist'] * .5, pelvis=g['pelvis'] * .5 + d['pelvis'] * .5, look=o('look'))
+    p = kol(p, 'R', (.98, -.33, -.32), (.60, .0, .62)); return D(kol(p, 'L', (-.42, .83, .05), (.52, .78, .20)), rk=tuple(q), rkFace=o('rkFace'))
 def _fh(unit=F_UNIT, geri=F_BACK, dus=F_DROP, cek=F_CEK, hit=F_HIT, uza=F_UZA, bit=F_FOL):
-    return akis([(0, TR), (FH(1), unit), (FH(3), geri), (FH(5), dus), (FH(6), cek), (FH(7), hit), (FH(8), uza), (FH(9), bit), (FH(10), _F_DON), (1, TR)], 12, hit=5, hold=2, lead=.3)
+    return akis([(0, TR), (FH(1), unit), (FH(2), D(_fara2(geri['root'][2] + .013))), (FH(3), geri), (FH(4), _fara4(geri, dus)), (FH(5), dus), (FH(6), cek), (FH(7), hit), (FH(8), uza), (FH(9), bit), (FH(10), _F_DON), (1, TR)], 12, hit=7, hold=3, lead=.3)
 fh_open = _fh()
 # topspin: diz hizası topa alçaktan yükseğe. Kalça daha alçak, raket topun altına düşer, takip başın üstünden dolanır.
 fh_topspin = _fh(F_UNIT, _fgeri(.365), _fdus(.352, -.08, -.40), _fcek(.362, -.10, -.55), _ftemas(.392, .05, (.87, .47, -.14), (-.47, .87, .10)), _fuza(.420, .14, (.25, .72, .64), (-.85, .35, -.10)), _fbit(.425, .22, (-.55, -.70, .20)))
@@ -305,8 +313,8 @@ B_BACK = _bp((-.055, .01, .388), 10, -5, -92, -58, (-.25, .86, -.42), (-.72, .66
 B_DROP = _bp((-.045, .03, .378), 12, -5, -74, -44, (-.22, .78, -.58), (-.72, .62, -.28), (-.38, -.90, -.20), (.70, .10, -.70), (.3, 1, -.15), (-.8, -.8, 0), legen=(6, -3))
 B_CEK = _bp((-.03, .06, .388), 13, -3, -48, -22, (-.22, .80, -.56), (-.52, .84, -.18), (-.70, -.66, -.26), (-.65, .72, -.10), (-.2, .95, -.2), (-1, -.4, -.2), legen=(6, 0), fpL=-8, ftL=(-.45, .9, 0), knL=(-.35, .95, 0))
 B_HIT = _bp((-.015, .085, .404), 13, -1, -22, -7, (-.18, .86, -.46), (-.42, .90, .02), (-.93, .36, .03), (.36, .93, .0), (-.5, .85, -.25), (-1, -.2, -.4), legen=(6, 2), fpL=-20, ftL=(-.25, 1, 0), knL=(-.15, 1, 0))
-B_UZA = _bp((.0, .10, .414), 13, 0, 10, 12, (.05, .97, -.12), (-.15, .92, .36), (-.42, .82, .40), (.85, .45, -.10), (-.2, 1, -.05), (-1, .3, -.2), legen=(5, 2), fpL=-30, ftL=(-.05, 1, 0), knL=(0, 1, 0))
-B_FOL = _bp((.01, .11, .416), 10, 2, 50, 34, (.30, .92, .24), (.22, .30, .93), (.48, -.66, .58), (.2, -.65, -.72), (-.1, 1, 0), (-.2, 1, .3), legen=(4, 2), fpL=-40, ftL=(.1, 1, 0), knL=(.05, 1, 0), uz=.08)
+B_UZA = _bp((.0, .10, .414), 13, 0, 10, 12, (.08, .96, -.05), (-.08, .88, .46), (-.16, .87, .47), (.85, .45, -.10), (-.2, 1, -.05), (-1, .3, -.2), legen=(5, 2), fpL=-30, ftL=(-.05, 1, 0), knL=(0, 1, 0))
+B_FOL = _bp((.01, .11, .416), 10, 2, 50, 34, (.30, .92, .24), (.22, .30, .93), (.56, -.40, .72), (.2, -.75, -.62), (-.1, 1, 0), (-.2, 1, .3), legen=(4, 2), fpL=-40, ftL=(.1, 1, 0), knL=(.05, 1, 0), uz=.08)
 _B_DON = D(TR, root=(.0, .06, .408), twist=20, pelvis=12, wrR=(.10, .27, .60), rk=(-.05, .50, .86), anR=(.06, .16, .05), anL=(-.16, .03, .05), el2=1., uz=.12)
 BH = lambda k: k / 11
 bh2_drive = akis([(0, TR), (BH(1), B_UNIT), (BH(3), B_BACK), (BH(5), B_DROP), (BH(6), B_CEK), (BH(7), B_HIT), (BH(8), B_UZA), (BH(9), B_FOL), (BH(10), _B_DON), (1, TR)], 12, hit=5, hold=2, lead=.3)
@@ -360,8 +368,12 @@ SV_ROCK = D(SV_SET, root=(0.05, -0.04, 0.42), lean=(0.01, 0.02, 0), twist=62, wr
             look=(-0.5, 1, -0.05))
 SV_TOSS = D(SV_ROCK, root=(0.03, 0.0, 0.415), lean=egil(-4, 3), legen=(-3, 2), twist=74, pelvis=46, wrR=(0.31, -0.18, 0.50), elR=(1, -0.6, 0.2), rk=(0.75, -0.65, -0.50), rkFace=(-1, 0, 0.2),
             wrL=(-0.02, 0.26, 0.96), elL=(-1, 0.2, -0.2), fpL=0, look=(-0.3, 0.7, 0.7))
+# 2026-12-24: raket kolu kısa yoldan kalkar (kısaltılmış geri salınım: el kalça yanından geriye, raket başı hep elin üstünde). Eski tam sarkaçta istenen
+# raket yönü bileğin sınırını 40° aşıyor, raket bacağın yanında kare kare zıplıyordu (bir karede 96°).
+SV_ROCK = D(SV_ROCK, twist=60, pelvis=46); SV_ROCK = D(kol(SV_ROCK, 'R', (.62, .22, -.75), (.16, .86, .34)), rk=gv(SV_ROCK, (.16, .72, .62)), rkFace=(1, .35, .10))
+SV_TOSS = D(kol(SV_TOSS, 'R', (.90, -.22, -.52), (.18, .55, .78)), rk=(.30, .08, .95), rkFace=(1, .20, .10))
 def _kupa(ileri=-17, yan=3, z=.366, y=.045):
-    p = D(SV_TOSS, root=(0.02, y, z), lean=egil(ileri, yan), legen=(-6, 1), twist=80, pelvis=44, burgu=1., fpR=-12, look=(-0.15, 0.45, 1), rkFace=(-1, 0, 0.2))
+    p = D(SV_TOSS, root=(0.02, y, z), lean=egil(ileri, yan), legen=(-6, 1), twist=80, pelvis=44, burgu=1., fpR=-12, look=(-0.15, 0.45, 1), rkFace=(1, .12, .10))
     p = kol(p, 'R', (1, -.12, -.06), (-.16, .22, 1)); p = kol(p, 'L', (-.25, .28, 1), (-.10, .22, 1)); return D(p, rk=(-.12, .02, .99))
 SV_KUPA = _kupa()
 def _dus(ileri=-9, yan=-12, twist=50):
@@ -380,14 +392,19 @@ def _pron():
     p = D(SV_HIT, root=(-0.02, 0.15, 0.462), lean=egil(24, -26), legen=(12, -10), twist=-30, pelvis=-32, anL=(-0.05, 0.19, 0.075), fpL=-26, anR=(0.13, -0.12, 0.14), fpR=-46, look=(0, 0.95, 0.25))
     p = kol(p, 'R', (.05, .88, .45), (-.12, .92, .10), True); p = kol(p, 'L', (-.40, .30, -.85), (.55, .75, .15)); return D(p, rk=(-.10, .72, -.68), rkFace=(.80, .45, .35))
 SV_PRO = _pron()
-SV_INIS = D(TR, root=(-0.03, 0.22, 0.392), lean=egil(33, -8), legen=(14, -4), twist=-62, pelvis=-46, wrR=(-0.24, 0.36, 0.42), elR=(1, 0.5, -0.3), rk=(-0.62, 0.10, -0.78), rkFace=(1, 0.2, 0), burgu=1.,
+SV_INIS = D(TR, root=(-0.03, 0.22, 0.392), lean=egil(33, -8), legen=(14, -4), twist=-62, pelvis=-46, wrR=(-0.22, 0.38, 0.42), elR=(1, 0.5, -0.3), rk=(-0.70, 0.22, -0.66), rkFace=(.45, .45, -.77), burgu=1.,
             wrL=(-0.26, 0.14, 0.52), elL=(-1, -0.5, -0.3), anL=(-0.06, 0.28, 0.05), ftL=(0.1, 1, 0), knL=(0, 1, 0), anR=(0.12, -0.12, 0.21), ftR=(0.3, 0.95, 0), knR=(0.2, 1, 0), fpR=-45,
             look=(0, 1, -0.05))
+SV_INIS = D(kol(SV_INIS, 'R', (-.10, .86, -.50), (-.62, .55, -.56), True), rk=(-.72, .02, -.69), rkFace=(.45, .45, -.77))   # raket sol kalçanın dışına tek yayla iner
 SV_TOPAR = D(TR, root=(0.0, 0.15, 0.395), lean=egil(22, -2), legen=(6, 0), twist=-28, pelvis=-14, wrR=(-0.10, 0.36, 0.46), elR=(1, 0, -0.5), rk=(-0.60, 0.72, -0.10), wrL=(-0.24, 0.20, 0.52), elL=(-1, -0.4, -0.4),
              anL=(-0.10, 0.28, 0.05), anR=(0.16, 0.10, 0.05), look=(0, 1, 0))
 SV = lambda k: k / 19
+def _devril(k, d):   # kupadan düşüşe: raket başı arkadan tek yayla devrilir (orta anahtar; karşıt yönler arasında yol yoktu, bir karede dönüyordu)
+    o = lambda a, u=.45: tuple(x + (y - x) * u for x, y in zip(k[a], d[a]))
+    p = D(d, root=o('root'), lean=o('lean'), legen=o('legen'), twist=k['twist'] * .5 + d['twist'] * .5, pelvis=k['pelvis'] * .55 + d['pelvis'] * .45, look=o('look'), fpR=(k['fpR'] + d['fpR']) / 2, fpL=(k['fpL'] + d['fpL']) / 2)
+    p = kol(p, 'R', (1, -.06, .10), (-.30, -.30, .90)); p = kol(p, 'L', (-.42, .42, .68), (.18, .50, .80)); return D(p, rk=gv(p, (-.12, -.93, .34)), rkFace=gv(p, (1, -.1, .1)))
 def _servis(toss=SV_TOSS, kupa=SV_KUPA, dus=SV_DUS, cik=SV_CIK, hit=SV_HIT, pro=SV_PRO, inis=SV_INIS):
-    return akis([(0, SV_SET), (SV(3), SV_ROCK), (SV(6), toss), (SV(9), kupa), (SV(11), dus), (SV(12), cik), (SV(13), hit), (SV(14), pro), (SV(16), inis), (SV(17), SV_TOPAR), (1, TR)], 20, hit=6, hold=3, lead=.6, once={9: 'L'})
+    return akis([(0, SV_SET), (SV(3), SV_ROCK), (SV(6), toss), (SV(9), kupa), (SV(10), _devril(kupa, dus)), (SV(11), dus), (SV(12), cik), (SV(13), hit), (SV(14), pro), (SV(16), inis), (SV(17), SV_TOPAR), (1, TR)], 20, hit=7, hold=3, lead=.6, once={10: 'L'})
 serve_flat = _servis()
 # Kick (ikinci servis): kupaya kadar aynı; top başın üstünde ve hafif solda, gövde daha geride ve daha çok yay, omuzlar temasta daha
 # kapalı, raket topa aşağıdan yukarı ve soldan sağa sürer (yüz sağa-yukarı), takip sağ yana açılır.
