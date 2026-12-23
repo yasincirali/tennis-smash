@@ -106,3 +106,20 @@ python3 -I tool/karakter/tenis.py -- /tmp/erkek fbx & BS_OY_TIP=tenisci_kadin py
 - Basan ayak leğenle dönmez, taban kökünde döner; bacak bacağa değince havadaki ayak itilir (yine bellekte yama, Birdie dosyası değişmez).
 - `atlet_clips.json` `boyDik`: dik iskelette boy. `boy` çömelik duruşta ölçülür; oyun ölçeği `SporcuView.GERCEK_BOY` ile `boyDik`'ten kurulur.
 - Ölçü ve denetim: `vucut_olc.py`, `fbx_icten.py`, `gecis_icten.py`, `savrul.py`.
+
+## Kumaş turu (2026-12-24): forma, şort, ayakkabı, raket
+
+yasin: "oyuncuları ve skinleri blenderla üretebilir misin". Eski forma ve şort gövdeye yapışık boyanmış yüzeydi, ayakkabı düz bir blok, raket
+borulardan kuruluydu. Şimdi:
+
+- `kumas.py -- <eski kıyafetli fbx> <çıktı öneki>`: gövdenin hacmi bollaştırılır, Blender kumaş benzetimiyle üstüne düşürülür, 700–900 üçgene
+  sadeleşir; kıvrım, gölge, dikiş ve yaka fitili ikinci açılımın (UV1) dokularına pişer: `<önek>_kumas.png` (gri çarpan, .5 = etkisiz) ve
+  `<önek>_kivrim.png` (normal). Ağ, açılım ve kemik ağırlıkları `<önek>.npz`. Girdi eski kıyafetli FBX'tir: `TS_KIYAFET=0 python3 tenis.py -- … fbx`.
+  npz `kiyafet_veri/` altına, dokular `Resources/karakter/` altına kopyalanır.
+- `tenis_tip.kiyafet_giy()` her üretimde veriyi giydirir. Ad, etiket, malzeme ve UV0 (desen) sözleşmesi aynı: Dükkan'ın bütün renk ve desenleri
+  çalışır. Çarpışma çözücüsü eski ağların kopyasıyla çalışır, hareketler kıyafetten etkilenmez.
+- Beyaz yaka ve kol bantları formanın kendi yüzeyinden ayrılıp gövde ağına (atlas rengi) geçer: ek çizim çağrısı yok.
+- Paça, kol ve yakanın içinde koyu bir koni var: Unity arka yüzü çizmez, içinden kort görünmesin.
+- `kort_ayakkabisi.py`: ayakkabı hesapla kurulur (yuva 0 saya, yuva 1 atlas); dokusu iki gövdede ortak. `raket_agi.py <Resources/karakter>`:
+  `raket.bytes` + `raket_doku.png`; ölçüler eskisiyle aynı, `Game/SporcuView.Kumas.cs` okur.
+- Marka işareti ve gerçek ürün tasarımı yoktur.
