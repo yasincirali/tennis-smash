@@ -69,7 +69,7 @@ namespace TennisSmash.Game
                 }
             // Büyük kare: telefonun gerçek çözünürlüğünde sahne (HUD'suz).
             Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ZeminSec(2); yield return Gec(.4f);
-            for (int a = 0; a < 2; a++) { Kamera.AciAyarla(a); yield return Gec(.4f); yield return Ralli(14f); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, "buyuk_" + aci[a] + ".png"), t.EncodeToPNG()); Destroy(t); if (a == 1) Ayak(); }
+            for (int a = 0; a < 2; a++) { Kamera.AciAyarla(a); yield return Gec(.4f); yield return Ralli(14f); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, "buyuk_" + aci[a] + ".png"), t.EncodeToPNG()); Destroy(t); if (a == 1) Ayak(); Once("once_" + aci[a]); }
             yield return MacSonu();
 
             for (int k = 0; k < K.Length; k++)
@@ -95,6 +95,12 @@ namespace TennisSmash.Game
         }
 
         // Ayak hizası (2026-12-24): oyun anı donmuşken kamera oyuncunun ayağına iner; tel açık ve kapalı iki kare, çizim süresi farkı.
+        void Once(string ad)
+        {
+            var kv = FindFirstObjectByType<CourtView>().transform; var z = kv.Find("cim_zemin").GetComponent<Renderer>(); var c = kv.Find("cizgiler").GetComponent<Renderer>(); var m = c.sharedMaterial; var g = new GameObject("eski"); g.transform.SetParent(kv, false);
+            z.enabled = false; c.sharedMaterial = Kit.Unlit(new Color(.95f, .96f, .97f)); CimKortEski.Zemin(g.transform); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, ad + ".png"), t.EncodeToPNG()); Destroy(t);
+            z.enabled = true; c.sharedMaterial = m; g.SetActive(false); Destroy(g);
+        }
         void Ayak()
         {
             var cam = root.Cam; var kv = FindFirstObjectByType<CourtView>(); var p0 = cam.transform.position; var r0 = cam.transform.rotation; float f0 = cam.fieldOfView; var m = Kit.W(root.Mac.me.gx, root.Mac.me.gy, 0f);

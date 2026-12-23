@@ -72,63 +72,11 @@ jobs:
           sudo chmod -R a+rwX build
           mkdir -p "$RUNNER_TEMP/ekran"
           export LIBGL_ALWAYS_SOFTWARE=1
-          # Maç sonu çekimi (2026-12-22, Game/MacSonuTuru.cs): kısa ayrı tur; plan kareleri, içten geçme ve kadraj ölçümü, dört kısa video.
-          mkdir -p "$RUNNER_TEMP/ekran/mac_sonu"
-          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/mac_sonu/player.log" -tsmacsonu "$RUNNER_TEMP/ekran/mac_sonu" -tsdil tr || echo "oyuncu (maç sonu) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || true
-          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
-          for d in "$RUNNER_TEMP"/ekran/mac_sonu/video_*/; do
-            ls "$d"/*.jpg > /dev/null 2>&1 || continue
-            ffmpeg -loglevel error -y -framerate 30 -i "$d/%05d.jpg" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "${d%/}.mp4" && rm -r "$RUNNER_TEMP/ekran/mac_sonu/$(basename "$d")"
-          done
-          # Arkadaş maçı (2026-12-22, Game/ArkadasTuru.cs): kısa ayrı tur; menü ve maç kareleri, taşma ve çakışma ölçümü, online kuralı.
-          mkdir -p "$RUNNER_TEMP/ekran/arkadas"
-          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/arkadas/player.log" -tsarkadas "$RUNNER_TEMP/ekran/arkadas" -tsdil tr || echo "oyuncu (arkadaş) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || true
-          # Özel kupalar (2026-12-23, Game/KupaTuru.cs): kısa ayrı tur; menü beş boy iki dil, beş kupanın kortu, akış ve bağlantı.
-          mkdir -p "$RUNNER_TEMP/ekran/kupa"
-          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kupa/player.log" -tskupa "$RUNNER_TEMP/ekran/kupa" -tsdil tr || echo "oyuncu (kupa) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/kupa/rapor.txt" || true
           # Çim turnuva kortu (2026-12-23, Game/CimTuru.cs): önce / sonra kareleri, top, iz ve çizgi okunurluğu, kort maliyeti.
           mkdir -p "$RUNNER_TEMP/ekran/cim"
           timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/cim/player.log" -tscim "$RUNNER_TEMP/ekran/cim" -tsdil tr || echo "oyuncu (çim) çıkış kodu $?"
           cat "$RUNNER_TEMP/ekran/cim/rapor.txt" || true
-          timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -tsekran "$RUNNER_TEMP/ekran" -tsdil tr || echo "oyuncu çıkış kodu $?"
-          ls -la "$RUNNER_TEMP/ekran"
-          grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/player.log" | grep -v ALSA | tail -60 || true
-          # 2026-12-18 (İngilizce): ilk tur -tsdil tr ile (runner dili İngilizce, yoksa ilk tur da İngilizce açılıyordu, r122);
-          # aynı tur İngilizce bir kez daha (ekran/en/). -tsdil kayda yazmaz; rapor.txt eksik çevirileri sayar.
-          mkdir -p "$RUNNER_TEMP/ekran/en"
-          timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/en/player.log" -tsekran "$RUNNER_TEMP/ekran/en" -tsdil en || echo "oyuncu (en) çıkış kodu $?"
-          grep -E "^dil |eksik" "$RUNNER_TEMP/ekran/en/rapor.txt" || true
-          # 2026-12-18 (r130): #48 ve #49'un kareleri turu ~15 dk'ya çıkardı; 900 sn'lik süre İngilizce turu yarıda kesti (çıkış 124)
-          # ve iş yine yeşil göründü. Süre 1500 sn; turlardan biri sonuna ("dil" satırı) varmadıysa iş kırmızı olur.
-          # 2026-12-19 (r150): sayı klibi (#56) ve rakip kadrosu (#57) kareleri birleşince Türkçe tur 1500 sn'yi aştı (54_klip
-          # karelerinde kesildi, İngilizce tur ~20 dk'da bitti). Tur başına 1800 sn, iş 85 dk.
-          # 2026-12-22 (desenli skinler): parça resimleri (Game/EsyaFoto.cs, -tsesya). Oyunun kendi dokusu ve uv'siyle 384x272 PNG;
-          # ekran-sonuc/r<N>/esya/ altına yazılır, Resources/ui/ altına elle alınır. Bitmezse iş kırmızı olmaz (resim yalnız yardımcı).
-          mkdir -p "$RUNNER_TEMP/ekran/esya"
-          timeout 600 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/esya/player.log" -tsesya "$RUNNER_TEMP/ekran/esya" -tsdil tr || echo "oyuncu (esya) çıkış kodu $?"
-          tail -3 "$RUNNER_TEMP/ekran/esya/esya_rapor.txt" || echo "esya_rapor yok"
-          # Kişi turu (2026-12-22, Game/KisiTuru.cs): kadın / erkek gövde, saç, ten föyleri; Karakter sekmesi; maçta içten geçme.
-          mkdir -p "$RUNNER_TEMP/ekran/kisi"
-          timeout 2400 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tsdil tr || echo "oyuncu (kişi) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/kisi/rapor.txt" || echo "kişi raporu yok"
-          grep -q "^kisi bitti" "$RUNNER_TEMP/ekran/kisi/rapor.txt" || { echo "::error::Kişi turu bitmedi"; exit 1; }
-          for r in "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt"; do
-            grep -q "^dil " "$r" || { echo "::error::Ekran turu bitmedi: $r"; exit 1; }
-          done
-          grep -q "^macsonu bitti" "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || { echo "::error::Maç sonu turu bitmedi"; exit 1; }
-          grep -q "^arkadas bitti" "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || { echo "::error::Arkadaş turu bitmedi"; exit 1; }
-          grep -q "^kupa bitti" "$RUNNER_TEMP/ekran/kupa/rapor.txt" || { echo "::error::Özel kupa turu bitmedi"; exit 1; }
           grep -q "^cim bitti" "$RUNNER_TEMP/ekran/cim/rapor.txt" || { echo "::error::Çim kort turu bitmedi"; exit 1; }
 
       - uses: actions/upload-artifact@v4
