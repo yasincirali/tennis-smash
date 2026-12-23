@@ -49,6 +49,19 @@ girişte hepsi gider, kayıp olmaz. Claude bu adımları yapamaz (ASC arayüzü)
 | ts_gorev_break | 80 | Servis kıran / Rakibin servisini 50 kez kır. | Breaker / Break serve 50 times. |
 | ts_gorev_kupa | 150 | Kupa avcısı / 12 kupa kazan. | Trophy Hunter / Win 12 trophies. |
 
+## Canlı maç: Game Center ve iki telefon (2026-12-23)
+
+Sunucu, ücret ya da ek hesap yok; eşleşmeyi ve bağlantıyı Apple'ın Game Center'ı kurar (Plugins/iOS/TenisCanli.mm). Kod iki sahte
+telefonla sınandı, gerçek Game Center'la **denenmedi**.
+
+1. Yukarıdaki "Game Center" bölümünün 1. ve 2. adımı canlı maç için de şart: App ID'de yetki ve ASC'de sürüm sayfasındaki Game Center
+   kutusu. Başarım ve tablo tanımları canlı maç için gerekmez.
+2. Farklı sürümlerdeki iki oyuncu buluşsun istersen ASC › Services › Game Center'da "Multiplayer Compatibility" altında bu sürümleri birlikte işaretle.
+   İşaretlenmezse Game Center yalnız aynı sürümü eşleştirir. Buluşan sürümler uyuşmuyorsa oyun kimin güncelleyeceğini yazar.
+3. İki iPhone, iki ayrı Game Center hesabı, ikisinde de aynı TestFlight derlemesi. Denenecekler: davetle başlama, oda koduyla
+   başlama, uygulama kapalıyken davet kabulü, Wi-Fi ile mobil internet arasında maç, uygulamadan 5 sn çıkıp dönme, uçak modu
+   (20 sn sonra maç yarım kalmalı), rövanş, bir telefonda eski sürüm.
+
 ## iCloud kaydı: telefon değişince ilerleme kaybolmasın (2026-12-20)
 
 Kod hazır: kayıt telefonda durmaya devam eder, aynısı iCloud'a da yazılır (Core/Bulut.cs, Plugins/iOS/TenisBulut.mm). Yetki

@@ -6,7 +6,7 @@
 // YAPMAN_GEREKENLER.md "Game Center". Tanım yokken gönderilen değer kaybolmaz: kaynak yerel kayıttır, her girişte yeniden gider.
 // Kurallar:
 //  • Giriş isteği ilk açılışta değil: ilk maç bitince gelir (oyuncu oyunu görmeden izin ekranı görmesin); sonraki açılışlarda
-//    perde açıkken istenir (maçtayken değil). Online maç bugün yok; ileride gelirse bu çağrılar zaten eşzamansız, oyunu durdurmaz.
+//    perde açıkken istenir (maçtayken değil). Canlı maç ekranı girişi ayrıca ister (GirisIste). Çağrılar eşzamansız, oyunu durdurmaz.
 //  • Gönderim yalnız maç sonunda, görev ödülü alınınca ve girişte. Ralli karesinde GameKit çağrısı yok (takılma kuralı).
 //  • Aynı değer iki kez gönderilmez (son gönderilen bellekte).
 //  • Başarım = görev zinciri (Core/Gorev.cs, 9 tane), ilerleme yüzdesi üçüncü kademeye göre. Tablolar: toplam galibiyet ve
@@ -32,8 +32,20 @@ namespace TennisSmash.Game
         {
             if (istendi || Kayit.I.mac < 1 || !Destekli) return; istendi = true;
 #if UNITY_IOS && !UNITY_EDITOR
-            try { Social.localUser.Authenticate((bool ok) => { Acik = ok; if (ok) { Sifirla(); Gonder(); } }); }
+            try { Social.localUser.Authenticate(GirisSonuc); }
             catch (System.Exception) { Acik = false; }
+#endif
+        }
+        static void GirisSonuc(bool ok) { Acik = ok; if (ok) { Sifirla(); Gonder(); CanliBag.Hazirla(); } }
+        // Canlı maç (2026-12-23): oyuncu istediği anda giriş, ilk maçı beklemeden. Sonuç bir kez bildirilir; iOS daha önce reddedilen
+        // girişi kendisi yeniden sormayabilir, o zaman hayır döner ve ekran nereden açılacağını yazar.
+        public static void GirisIste(System.Action<bool> bitti)
+        {
+            if (Acik || CanliBag.Sahte != null) { CanliBag.Hazirla(); bitti(true); return; }
+            if (!Destekli) { bitti(false); return; } istendi = true;
+#if UNITY_IOS && !UNITY_EDITOR
+            try { Social.localUser.Authenticate((bool ok) => { GirisSonuc(ok); if (bitti != null) { var b = bitti; bitti = null; b(ok); } }); }
+            catch (System.Exception) { bitti(false); }
 #endif
         }
         static void Sifirla() { for (int i = 0; i < gidenYuzde.Length; i++) gidenYuzde[i] = -1; gidenGal = gidenRalli = -1; }
