@@ -29,6 +29,8 @@ jobs:
           DAL: ${{ github.ref_name }}
         run: |
           case "$DAL" in
+            asc-magaza/aciklama-kuru) python tool/asc/aciklama.py --kuru ;;
+            asc-magaza/aciklama-uygula) python tool/asc/aciklama.py ;;
             asc-magaza/oku*) python tool/asc/oku.py ;;
             asc-magaza/kuru*) python tool/asc/magaza.py --kuru && python tool/asc/oku.py ;;
             asc-magaza/uygula*) python tool/asc/magaza.py && python tool/asc/oku.py ;;
