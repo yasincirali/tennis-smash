@@ -1,0 +1,25 @@
+SERVIS servis_erkek_genis | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 87) | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 36.7 kol 36.0 top 28.9; cep el 3.0 kol 4.5
+SERVIS servis_erkek_yayin | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 89) | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 36.7 kol 36.1 top 28.9; cep el 3.4 kol 4.5
+SERVIS servis_kadin_genis | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 90) | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 37.6 kol 35.1 top 29.0; cep el 2.0 kol 5.4
+SERVIS servis_kadin_yayin | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 89) | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 37.3 kol 35.1 top 29.0; cep el 1.8 kol 5.4
+SERVIS rakip_servis_erkek_genis bakış 0.72 rutin 3×0.75 eğim 12 | kare 86 içten 0 saç×forma 0 (top sekerken 60)
+SERVIS rakip_servis_erkek_genis bakış 0.75 rutin 2×0.75 eğim 15 | kare 66 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_erkek_genis bakış 0.69 rutin 1×1.05 eğim 3 | kare 59 içten 0 saç×forma 0 (top sekerken 26)
+SERVIS rakip_servis_erkek_genis bakış 0.74 rutin 3×0.92 eğim 8 | kare 97 içten 0 saç×forma 0 (top sekerken 65)
+SERVIS rakip_servis_erkek_genis kapsül cm: el 30.4 kol 31.5 top 28.9
+SERVIS rakip_servis_erkek_yayin bakış 0.70 rutin 3×0.75 eğim 12 | kare 85 içten 0 saç×forma 0 (top sekerken 60)
+SERVIS rakip_servis_erkek_yayin bakış 0.68 rutin 2×0.75 eğim 15 | kare 66 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_erkek_yayin bakış 0.72 rutin 1×1.05 eğim 3 | kare 61 içten 0 saç×forma 0 (top sekerken 26)
+SERVIS rakip_servis_erkek_yayin bakış 0.75 rutin 3×0.92 eğim 8 | kare 95 içten 0 saç×forma 0 (top sekerken 65)
+SERVIS rakip_servis_erkek_yayin kapsül cm: el 29.6 kol 30.9 top 28.9
+SERVIS rakip_servis_kadin_genis bakış 0.69 rutin 3×0.75 eğim 12 | kare 87 içten 0 saç×forma 0 (top sekerken 60)
+SERVIS rakip_servis_kadin_genis bakış 0.77 rutin 2×0.75 eğim 15 | kare 63 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_kadin_genis bakış 0.67 rutin 1×1.05 eğim 3 | kare 59 içten 0 saç×forma 0 (top sekerken 26)
+SERVIS rakip_servis_kadin_genis bakış 0.77 rutin 3×0.92 eğim 8 | kare 95 içten 0 saç×forma 0 (top sekerken 65)
+SERVIS rakip_servis_kadin_genis kapsül cm: el 29.4 kol 29.9 top 29.0
+SERVIS rakip_servis_kadin_yayin bakış 0.71 rutin 3×0.75 eğim 12 | kare 84 içten 0 saç×forma 0 (top sekerken 60)
+SERVIS rakip_servis_kadin_yayin bakış 0.77 rutin 2×0.75 eğim 15 | kare 65 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_kadin_yayin bakış 0.77 rutin 1×1.05 eğim 3 | kare 60 içten 0 saç×forma 0 (top sekerken 26)
+SERVIS rakip_servis_kadin_yayin bakış 0.73 rutin 3×0.92 eğim 8 | kare 97 içten 0 saç×forma 0 (top sekerken 65)
+SERVIS rakip_servis_kadin_yayin kapsül cm: el 29.4 kol 30.1 top 29.0
+kisi bitti
