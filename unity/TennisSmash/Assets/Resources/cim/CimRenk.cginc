@@ -26,14 +26,14 @@ float3 CimYesil(float ton, float3 h, float yatis, float yan, float3 V, float3 L,
     float th = dot(T, H), s = saturate(1.0 - th * th); s *= s; s *= s;
     parlak = s * s * s;
     float yuz = 0.5 - 0.9 * dot(T.xz, V.xz);               // 1: yüzü görünen tel, 0: dibi görünen
-    float3 r = lerp(float3(0.155, 0.265, 0.105), float3(0.395, 0.575, 0.295), ton);
-    r *= lerp(float3(0.88, 0.99, 0.96), float3(1.05, 1.00, 0.98), h.b) * (0.90 + 0.21 * yuz);
+    float3 r = lerp(float3(0.160, 0.272, 0.108), float3(0.388, 0.568, 0.295), ton);
+    r *= lerp(float3(0.88, 0.99, 0.96), float3(1.03, 1.00, 0.99), h.b) * (0.90 + 0.21 * yuz);
     return lerp(r, r * float3(1.20, 0.99, 1.15) + float3(0.035, 0.010, 0.022), saturate(h.r * 1.6));   // önce sararma
 }
 // Zeminin rengi: t tel dokusu, b aynı dokunun büyük ölçeği (karonun tekrarını bozar; hafif sürümde haritanın öbeği), h harita, cizgi: 1 ise boyalı çizgi.
 float3 CimZemin(float2 p, float4 t, float4 b, float3 h, float yatis, float3 V, float3 L, float cizgi, out float parlak)
 {
-    float3 a = CimYesil(t.r + (b.r - 0.5) * 0.32, h, yatis, (b.g - 0.5) * 0.6, V, L, parlak);
+    float3 a = CimYesil(t.r + (b.r - 0.5) * 0.26, h, yatis, (b.g - 0.5) * 0.6, V, L, parlak);
     float3 saman = lerp(float3(0.38, 0.335, 0.235), float3(0.75, 0.68, 0.52), t.g);
     float3 toprak = lerp(float3(0.37, 0.320, 0.260), float3(0.60, 0.530, 0.435), t.b + (b.b - 0.5) * 0.6);
     float seyrek = smoothstep(-0.42, 0.42, h.r * 1.35 - 0.17 - t.a * 0.85 + (b.a - 0.5) * 0.5) * saturate(h.r * 8.0);
