@@ -208,13 +208,13 @@ def forma_yuksek(B, kem, yaka, kadin=False):
     V, N, F = _parca(V, N, F, gog + Vector((0, .12, .05)))
     for i, c in enumerate(V):
         t, r, d = kol(c); w = _ss(.05, .35, t) if abs(c.x) > .17 else 0.; us = ka + kb * c.y + kc * c.x * c.x - c.z
-        bol = (.007 + .017 * _ss(gog.z + .02, kal, c.z)) * (1 - w) + (.008 + .012 * _ss(.2, .6, t)) * w
+        bol = (.007 + .017 * _ss(gog.z + .02, kal, c.z)) * (1 - w) + (.006 + .006 * _ss(.2, .6, t)) * w
         bol *= 1 - .8 * _ss(.25, .75, N[i].z)   # omuz üstünde bolluk yok, kumaş omuza oturur
         V[i] = c + N[i] * (.004 + bol * _ss(.0, .06, us))
     def pin(c):
         us = ka + kb * c.y + kc * c.x * c.x - c.z; return 1 - _ss(.015, .10, us) if abs(c.x) < .17 else 0.
     def uzat(m):
-        if abs(m.x) > .15: _, _, d = kol(m); return d, .055, .006, 5
+        if abs(m.x) > .15: _, _, d = kol(m); return d, .032, .003, 3
         if m.z < gog.z: return Vector((0, 0, -1)), .085, .006, 8
     return _kur('ts_forma_y', V, N, F, pin, uzat)
 
@@ -470,6 +470,17 @@ def agirlik(o, kaynaklar):
     es = np.sort(W, axis=1)[:, -4][:, None]; W = np.where(W >= np.maximum(es, .02), W, 0); W /= W.sum(1, keepdims=True); return adlar, W
 
 
+def sd_ag(sd, aw):
+    """yeni şortun ağırlıklı kopyası, dünya/M uzayından FBX uzayına (agirlik() kaynağı olsun)"""
+    k = sd.copy(); k.data = sd.data.copy(); bpy.context.scene.collection.objects.link(k); k.hide_render = True
+    for v in k.data.vertices: v.co = v.co * M
+    for j, a in enumerate(aw[0]):
+        vg = k.vertex_groups.new(name=a)
+        for i in range(len(aw[1])):
+            if aw[1][i, j] > 0: vg.add([i], float(aw[1][i, j]), 'REPLACE')
+    return k
+
+
 def uret(fbx, out, forma_uc=640, sort_uc=520, PX=1024, kare=20):
     """Bir gövdenin giysisi: out + '.npz' (ağ, açılım, ağırlık; FBX dünya birimi) ve out + '_kumas.png', '_kivrim.png' (gölge+dikiş, normal)."""
     import numpy as np
@@ -483,6 +494,11 @@ def uret(fbx, out, forma_uc=640, sort_uc=520, PX=1024, kare=20):
     _benzet(fy, carp, kare); _benzet(sy, carp, kare)
     ez = float(np.percentile([v.co.z for v in fy.data.vertices], 1)); bel_kes(sy, ez); ustune(fy, sy, .006, yay=60)
     fd, sd = dusuk(fy, 'ts_forma', forma_uc), dusuk(sy, 'ts_sort', sort_uc); ustune(fd, sd, .007); bant_ciz(fd); ac([fd, sd]); aw = [agirlik(fd, (f, g, s)), agirlik(sd, (s, g))]
+    # etek şortla birlikte bükülür: uyluk kalkınca şort formanın önüne çıkmasın (alt 12 cm'de ağırlık şortunkine geçer)
+    ga, Wa = aw[0]; gb, Wb = agirlik(fd, (sd_ag(sd, aw[1]),)); alt = min(v.co.z for v in fd.data.vertices); tum = sorted(set(ga) | set(gb)); X = np.zeros((len(Wa), len(tum))); Y = X.copy()
+    for j, a in enumerate(ga): X[:, tum.index(a)] = Wa[:, j]
+    for j, a in enumerate(gb): Y[:, tum.index(a)] = Wb[:, j]
+    k = np.array([_ss(alt + .12, alt + .03, v.co.z) for v in fd.data.vertices])[:, None]; W = X * (1 - k) + Y * k; es = np.sort(W, axis=1)[:, -4][:, None]; W = np.where(W >= np.maximum(es, .02), W, 0); aw[0] = (tum, W / W.sum(1, keepdims=True))
     for o, (adlar, W) in zip((fd, sd), aw):
         for j, a in enumerate(adlar):
             if W[:, j].max() > 0:
