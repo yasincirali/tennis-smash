@@ -121,7 +121,7 @@ namespace TennisSmash.Game
             // Arkadaş arka planda.
             ark.ot.Arkaplan(true, Time.time, 0f); yield return Bekle(() => root.HudG.canliYazi != null, 2f); yield return Gec(.2f); yield return MacCek("arkadas_yok"); ark.ot.Arkaplan(false, Time.time, 2f); yield return Bekle(() => root.HudG.canliYazi == null, 3f);
             // Servis saati ve kendiliğinden servis.
-            servisYok = true; yield return Bekle(() => root.HudG.canliYazi != null, 60f); yield return Gec(1f); yield return MacCek("servis_saati"); Say(root.HudG.canliYazi != null && root.HudG.canliYazi.StartsWith("Servisini"), "servis saati: " + root.HudG.canliYazi);
+            servisYok = true; yield return Bekle(() => root.HudG.canliYazi != null, 300f);   /* ilk servis zarla: arkadaş başladıysa onun oyunu biter, sonra benimki */ yield return Gec(1f); yield return MacCek("servis_saati"); Say(root.HudG.canliYazi != null && root.HudG.canliYazi.StartsWith("Servisini"), "servis saati: " + root.HudG.canliYazi);
             yield return Bekle(() => root.Mac.faz == Faz.Ralli, 8f); Say(root.Mac.faz == Faz.Ralli, "servis kendiliğinden atıldı"); servisYok = false;
             // Panel açıkken maç sürer.
             foreach (var dil in new[] { Lisan.Turkce, Lisan.Ingilizce }) { Dil.Secili = dil; float t0 = root.Mac.t; root.Duraklat(); yield return Gec(1f); yield return MenuCek("panel_" + (dil == Lisan.Turkce ? "tr" : "en")); Say(root.Mac.t - t0 > .8f, "panel açıkken maç saati ilerledi: " + (root.Mac.t - t0).ToString("0.00") + " sn"); root.Men.SurdurIstendi(); yield return Gec(.2f); }
