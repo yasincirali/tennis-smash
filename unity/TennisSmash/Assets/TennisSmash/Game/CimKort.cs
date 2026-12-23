@@ -27,8 +27,8 @@ namespace TennisSmash.Game
         // hizada: ilk turda (r231, 512×160) yamanın çimi daha bulanıktı, kenarı kortu boydan boya kesen bir çizgi gibi görünüyordu.
         const int AW = 768, AI = 64, AD = 160, AH = AI + AD; const float AX = SERIT * 2f, A0 = -AD * TX, A1 = AI * TX;
         const float ASINMA = .85f;                                      // en yoğun yerde kuru rengin payı
-        static readonly Color32 ACIK = new Color32(0x47, 0x8a, 0x2a, 255), KOYU = new Color32(0x39, 0x75, 0x22, 255);
-        static readonly Color32 KURU = new Color32(0x85, 0x86, 0x3c, 255), TOPRAK = new Color32(0x6e, 0x66, 0x33, 255);   // sıcak güneşte kızarmasın diye yeşile yakın saman
+        static readonly Color32 ACIK = new Color32(0x3f, 0x87, 0x3b, 255), KOYU = new Color32(0x33, 0x72, 0x32, 255);   // sarıya kaçmaz: ilk yeşilde (r233, #478a2a) topun gölgeli yanı açık şeride yaklaşıyordu
+        static readonly Color32 KURU = new Color32(0x80, 0x80, 0x4a, 255), TOPRAK = new Color32(0x6a, 0x60, 0x40, 255);   // sıcak güneşte kızarmasın diye yeşile yakın saman
         static readonly Color DIS = new Color(.88f, .93f, .90f);        // kort çizgisinin dışı biraz koyu ve soğuk: oyun alanı seçilsin
 
         public static void Zemin(Transform kort)
@@ -100,32 +100,43 @@ namespace TennisSmash.Game
                     float k = Mathf.Clamp01(kenar * 64f / 3f) * .5f, a = u < 1f ? .5f + k : .5f - k;
                     float ince = Ara(k1, TW, TH / 4, x, y, 1, 4), orta = Ara(k2, TW / 4, TH / 16, x, y, 4, 16), genis = Ara(k3, TW / 32, TH / 64, x, y, 32, 64);
                     float ton = 1f + .16f * (ince - .5f) + .10f * (orta - .5f) + .06f * (genis - .5f);
-                    px[y * TW + x] = new Color32(B((KOYU.r + (ACIK.r - KOYU.r) * a) * ton + 9f * (genis - .5f)), B((KOYU.g + (ACIK.g - KOYU.g) * a) * ton), B((KOYU.b + (ACIK.b - KOYU.b) * a) * ton), 255);
+                    px[y * TW + x] = new Color32(B((KOYU.r + (ACIK.r - KOYU.r) * a) * ton + 5f * (genis - .5f)), B((KOYU.g + (ACIK.g - KOYU.g) * a) * ton), B((KOYU.b + (ACIK.b - KOYU.b) * a) * ton), 255);
                 }
             }
             return px;
         }
 
-        // Aşınma miktarı (0..1): x kort enine (m), y arka çizgiden (içeri +). n: yama gürültüsü.
+        // Aşınma miktarı (0..1) ve yama gürültüsü n: x kort enine (m), y arka çizgiden (içeri +). Orta işaretin iki yanında (servis ve dip
+        // vuruşu yeri) en yoğun, iki ucuna doğru seyrelir. Yamanın kenarında tam çim kalır: ek yeri görünmez.
         static float Asinma(float x, float y, out float n)
         {
-            n = 0f; float dx = x - Court.MID, e = (y + .45f) / .8f, f = (y + .35f) / .55f, p = dx - 1.3f, q = dx + 1.3f;
-            float g = .60f * Mathf.Exp(-e * e - dx * dx / 9f) + .42f * (Mathf.Exp(-p * p) + Mathf.Exp(-q * q)) * Mathf.Exp(-f * f);
+            n = 0f; float dx = x - Court.MID, e = (y + .45f) / .8f, f = (y + .35f) / .55f, p = dx - 1.3f, q = dx + 1.3f, ee = e * e + dx * dx / 9f; if (ee > 6f) return 0f;
+            float g = .60f * Mathf.Exp(-ee) + .42f * (Mathf.Exp(-p * p) + Mathf.Exp(-q * q)) * Mathf.Exp(-f * f);
             if (g < .03f) return 0f;   // çarpan en çok 2,05: eşiğin altında kalır
             n = .40f * Gurultu(x / .60f + 50f, y / .42f + 50f, 997, 997, 7) + .35f * Gurultu(x / .20f + 90f, y / .15f + 90f, 997, 997, 8) + .25f * Gurultu(x / .07f + 30f, y / .06f + 30f, 997, 997, 9);
             float w = Mathf.Clamp01((g * (2.3f * n - .25f) - .06f) / .95f); w = w * w * (3f - 2f * w);
-            return w * ASINMA * Mathf.Clamp01((y - A0) / .5f) * Mathf.Clamp01((A1 - y) / .3f);   // yama kenarında tam çim: ek yeri görünmez
+            return w * ASINMA * Mathf.Clamp01((y - A0) / .5f) * Mathf.Clamp01((A1 - y) / .3f);
         }
         // Yama dokusu: karonun aynı yerdeki rengi (dışarıda DIS tonuyla) + kuru çim ve toprak.
         static Color32[] Asinma(Color32[] karo)
         {
-            var px = new Color32[AW * AH];
-            for (int j = 0; j < AH; j++) for (int i = 0; i < AW; i++)
+            // Aşınma iki texelde bir hesaplanır, arası doğrusal (en ince gürültü 4 texel); çim teli karodan bire bir gelir.
+            var px = new Color32[AW * AH]; const int GW = AW / 2 + 1, GH = AH / 2 + 1; var w = new float[GW * GH]; var nn = new float[GW * GH];
+            for (int j = 0; j < GH; j++) for (int i = 0; i < GW; i++) w[j * GW + i] = Asinma(-AX + i * 2f * TX, A0 + j * 2f * TX, out nn[j * GW + i]);
+            for (int j = 0; j < AH; j++)
             {
-                float x = -AX + (i + .5f) * TX, y = A0 + (j + .5f) * TX; var c = karo[((j - AD) & (TH - 1)) * TW + ((i - AW / 6) & (TW - 1))]; float r = c.r, g = c.g, b = c.b;
-                if (x < 0f || x > Court.CW || y < 0f) { r *= DIS.r; g *= DIS.g; b *= DIS.b; }
-                float n, w = Asinma(x, y, out n);
-                px[j * AW + i] = new Color32(B(r + (KURU.r + (TOPRAK.r - KURU.r) * n - r) * w), B(g + (KURU.g + (TOPRAK.g - KURU.g) * n - g) * w), B(b + (KURU.b + (TOPRAK.b - KURU.b) * n - b) * w), 255);
+                int cj = ((j - AD) & (TH - 1)) * TW, g0 = (j >> 1) * GW, g1 = ((j + 1) >> 1) * GW;
+                for (int i = 0; i < AW; i++)
+                {
+                    var c = karo[cj + ((i - AW / 6) & (TW - 1))]; float r = c.r, g = c.g, b = c.b; if (j < AD || i < AW / 6 || i >= AW - AW / 6) { r *= DIS.r; g *= DIS.g; b *= DIS.b; }
+                    int i0 = i >> 1, i1 = (i + 1) >> 1; float a = .25f * (w[g0 + i0] + w[g0 + i1] + w[g1 + i0] + w[g1 + i1]);
+                    if (a > 0f)
+                    {
+                        float n = .25f * (nn[g0 + i0] + nn[g0 + i1] + nn[g1 + i0] + nn[g1 + i1]);
+                        r += (KURU.r + (TOPRAK.r - KURU.r) * n - r) * a; g += (KURU.g + (TOPRAK.g - KURU.g) * n - g) * a; b += (KURU.b + (TOPRAK.b - KURU.b) * n - b) * a;
+                    }
+                    px[j * AW + i] = new Color32(B(r), B(g), B(b), 255);
+                }
             }
             return px;
         }
