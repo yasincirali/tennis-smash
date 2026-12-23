@@ -18,7 +18,8 @@ namespace TennisSmash.Core
 
     public sealed class CanliOturum
     {
-        public const double SESSIZ = 1.2, KOPMA = 20, TANISMA_MAX = 20; public const float TEKRAR_ESIK = 1f;
+        public const double SESSIZ = 1.2, KOPMA = 20, KOPMA_SON = 90, TANISMA_MAX = 20;   // KOPMA_SON: maç bitti, rövanş kararı bekleniyor (video izleyen ya da klip paylaşan arkadaş)
+        public const float TEKRAR_ESIK = 1f;
         public readonly CanliKanal kanal; public CanliDurum Durum { get; private set; } = CanliDurum.Tanisma;
         public readonly ArkadasKod ben; public ArkadasKod O { get; private set; }
         public int Zemin { get; private set; } public Kip Kip { get; private set; } public readonly int[] kademe = new int[5]; public int IlkServis { get; private set; }
@@ -76,7 +77,7 @@ namespace TennisSmash.Core
             if (Durum >= CanliDurum.Koptu) return;
             double sus = an - (kanal.Aldi ? kanal.SonAlinan : ilk); bool yok = kanal.KarsiArka || sus > SESSIZ;
             if (yok && !KarsiYok) arkaBas = an - Math.Min(sus, SESSIZ); KarsiYok = yok; YokT = yok ? an - arkaBas : 0;
-            if (YokT > (Basladi ? KOPMA : TANISMA_MAX)) { Durum = CanliDurum.Koptu; return; }
+            if (YokT > (!Basladi ? TANISMA_MAX : Durum == CanliDurum.Bitti ? KOPMA_SON : KOPMA)) { Durum = CanliDurum.Koptu; return; }
             if (m != null)
             {
                 if (yok != yokIletildi) { yokIletildi = yok; m.Uzak(new CanliOlay { op = CanliOp.Bekle, b = yok }); }

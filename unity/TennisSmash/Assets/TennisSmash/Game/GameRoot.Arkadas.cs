@@ -37,6 +37,7 @@ namespace TennisSmash.Game
         {
             menu.odulTurnuva = menu.odulTur = ""; menu.kariyer = new Kariyer.Sonuc { elendi = !kazandi };   // elendi: kurdele koyu (kayıp); kariyere yazılmaz
             string ad = Dil.Ad(arkadas.kod.ad);
+            CanliDefter();   // canlı maç: arkadaş listede yoksa eklenir
             if (arkadasKendin) { menu.odulArkadas = Dil.T(kazandi ? "Kendi tarzını yendin" : "Kendi tarzın seni yendi"); return; }
             ArkadasDefter.MacYaz(arkadas, kazandi, ben, o);
             menu.odulArkadas = Dil.F("{0} ile aranızda {1}–{2}", ad, arkadas.gal, arkadas.yen);

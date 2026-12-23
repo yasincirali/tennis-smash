@@ -199,7 +199,7 @@ namespace TennisSmash.EditorTools
         // NSPhotoLibraryAddUsageDescription ister (yoksa o düğmeye basınca uygulama kapanır). Metin her desteklenen dilde (yasin kuralı):
         // Info.plist'te İngilizce taban, en.lproj ve tr.lproj InfoPlist.strings (klasör başvurusu, Xcode projesine göreli yol:
         // proje ubuntu'da üretilip macOS'ta imzalanıyor, mutlak yol orada bozulur). CFBundleLocalizations en + tr: sistem metinleri
-        // (izin penceresi, paylaşım sayfası) telefonun diline uyar. AVFoundation, CoreMedia, CoreVideo ve StoreKit (2026-12-22, TenisMagaza.mm) UnityFramework'e (Unity
+        // (izin penceresi, paylaşım sayfası) telefonun diline uyar. AVFoundation, CoreMedia, CoreVideo StoreKit (2026-12-22, TenisMagaza.mm) ve GameKit (2026-12-23, TenisCanli.mm) UnityFramework'e (Unity
         // çoğunu zaten bağlar; yineleme zararsız). Telefonda ve Xcode'da denenmedi: ilk TestFlight derlemesi sınar.
         static readonly string[,] KLIP_IZIN = {
             { "en", "Saves the point clips you choose to share to your Photos." },
@@ -217,7 +217,7 @@ namespace TennisSmash.EditorTools
 #if UNITY_IOS
             string pp = PBXProject.GetPBXProjectPath(path); var p = new PBXProject(); p.ReadFromFile(pp);
             string ana = p.GetUnityMainTargetGuid(), fw = p.GetUnityFrameworkTargetGuid();
-            foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework", "StoreKit.framework" }) p.AddFrameworkToProject(fw, f, false);
+            foreach (var f in new[] { "AVFoundation.framework", "CoreMedia.framework", "CoreVideo.framework", "StoreKit.framework", "GameKit.framework" }) p.AddFrameworkToProject(fw, f, false);
             for (int k = 0; k < KLIP_IZIN.GetLength(0); k++)
             {
                 string ad = KLIP_IZIN[k, 0] + ".lproj", klasor = Path.Combine(path, ad); Directory.CreateDirectory(klasor);

@@ -14,6 +14,7 @@ DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'G
             'Game/MenuGorev.cs', 'Game/OyunMerkezi.cs', 'Core/Gorev.cs', 'Core/IlkAdim.cs', 'Game/Menu.Istatistik.cs', 'Core/MacIstat.cs', 'Game/Menu.Takim.cs', 'Game/Menu.Karakter.cs', 'Core/Kisi.cs',
             'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs', 'Core/Katalog.cs',
             'Core/Tarz.cs', 'Game/ArkadasKayit.cs', 'Game/GameRoot.Arkadas.cs', 'Game/Menu.Arkadas.cs',
+            'Game/Menu.Canli.cs', 'Game/GameRoot.Canli.cs', 'Core/Match.Canli.cs', 'Core/CanliOturum.cs',
             'Game/Menu.TurYolu.cs', 'Game/Menu.Video.cs', 'Game/Menu.Magaza.cs', 'Game/Magaza.cs', 'Core/Paket.cs']
 # Oyuncuya görünmeyen ya da çevrilmeyen dizgeler (dosya: dizge). Çevrilmeyenin nedeni yanında.
 YOK = {
