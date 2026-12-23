@@ -213,6 +213,7 @@ namespace TennisSmash.Game
         public void Duyuru(string s) { duyuru = s; }
         // Canlı maç satırı (2026-12-23, GameRoot.Canli.cs): bağlantı zayıf, arkadaş bekleniyor, servis saati. Ayrı gösterge değil: sayı nedeni ve
         // duyuruyla aynı kutuda durur ve sürdükçe onların yerine geçer, bu yüzden hiçbir şeyle üst üste binemez.
+        // Küçük yazı, tek satır: sürdüğü sırada top bana gelebilir, dar telefonda oyuncumu örtmesin.
         public string canliYazi; string cCanli;
         // Ekran turu (2026-12-22, arkadaş adları serbest): rakip adının yazı genişliği ve kutusu, panel pikseli.
         public Vector2 RakipAdOlcu() { return rakipYazi == null ? Vector2.zero : new Vector2(rakipYazi.MeasureTextSize(rakipYazi.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x, rakipYazi.resolvedStyle.width); }
@@ -585,8 +586,8 @@ namespace TennisSmash.Game
             DegisimIlerle(M, dt);
             if (canliYazi != null || cCanli != null)
             {
-                if (canliYazi != cCanli) { bool boy = cCanli == null; cCanli = canliYazi; if (cCanli != null) { if (boy) NedenBoy(false); neden.text = Dil.T(cCanli); nedenT = 0f; neden.style.display = bitti ? DisplayStyle.None : DisplayStyle.Flex; } else if (nedenT <= 0f) neden.style.display = DisplayStyle.None; }
-                else if (nedenT > 0f) { nedenT = 0f; NedenBoy(false); neden.text = Dil.T(cCanli); }   // bu arada yazılan sayı nedeni satırı geri alır
+                if (canliYazi != cCanli) { cCanli = canliYazi; if (cCanli != null) { NedenBoy(true); neden.text = Dil.T(cCanli); nedenT = 0f; neden.style.display = bitti ? DisplayStyle.None : DisplayStyle.Flex; } else if (nedenT <= 0f) neden.style.display = DisplayStyle.None; }
+                else if (nedenT > 0f) { nedenT = 0f; NedenBoy(true); neden.text = Dil.T(cCanli); }   // bu arada yazılan sayı nedeni satırı geri alır
             }
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti && !degAcik ? DisplayStyle.Flex : DisplayStyle.None; }
             if (vurguT > 0f)

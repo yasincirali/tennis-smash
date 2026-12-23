@@ -132,7 +132,7 @@ namespace TennisSmash.Game
             if (match.faz != Faz.Bitti)
             {
                 float k = match.ServisSaatKalan;
-                if (oturum.KarsiYok) y = oturum.KarsiArka ? "Arkadaşın bir an ayrıldı, bekleniyor" : "Bağlantı zayıf, bekleniyor";
+                if (oturum.KarsiYok) y = oturum.KarsiArka ? "Arkadaşın bekleniyor" : "Bağlantı zayıf";
                 else if (!float.IsNaN(k)) { int sn = Mathf.Max(1, Mathf.CeilToInt(k)); if (sn != canliSn) { canliSn = sn; canliSnYazi = Dil.F("Servisini at: {0}", sn); } y = canliSnYazi; }
             }
             else if (menu.Durum == Menu.Ekran.Duraklat || menu.Durum == Menu.Ekran.Rehber) menu.Kapat();   // panel açıkken maç bitti: maç sonu görünsün

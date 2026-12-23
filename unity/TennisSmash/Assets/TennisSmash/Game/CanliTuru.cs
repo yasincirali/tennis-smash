@@ -114,7 +114,7 @@ namespace TennisSmash.Game
             {
                 Dil.Secili = i % 2 == 0 ? Lisan.Turkce : Lisan.Ingilizce; Kamera.AciAyarla(mb[i, 2]); Screen.SetResolution(mb[i, 0], mb[i, 1], false); yield return Gec(.3f); string et = mb[i, 0] + (mb[i, 2] == 1 ? "_yayin" : "_genis") + (i % 2 == 0 ? "_tr" : "_en");
                 yield return Bekle(() => root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2 && root.Mac.sonVuran == 1, 15f); yield return MacCek("ralli_" + et);
-                ark.sus = true; yield return Gec(1.7f); yield return MacCek("zayif_" + et); Say(root.HudG.canliYazi == "Bağlantı zayıf, bekleniyor", "zayıf bağlantı satırı " + et); ark.sus = false; yield return Bekle(() => root.HudG.canliYazi == null, 3f);
+                ark.sus = true; yield return Gec(1.7f); yield return MacCek("zayif_" + et); Say(root.HudG.canliYazi == "Bağlantı zayıf", "zayıf bağlantı satırı " + et); ark.sus = false; yield return Bekle(() => root.HudG.canliYazi == null, 3f);
                 Say(root.HudG.canliYazi == null, "bağlantı dönünce satır kalktı " + et);
             }
             Dil.Secili = Lisan.Turkce; Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f);
