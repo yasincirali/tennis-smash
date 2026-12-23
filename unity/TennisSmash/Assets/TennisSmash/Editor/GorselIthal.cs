@@ -33,8 +33,10 @@ namespace TennisSmash.EditorTools
             if (assetPath.StartsWith("Assets/Resources/cim/"))
             {
                 var c = (TextureImporter)assetImporter; bool tel = assetPath.EndsWith("/tel.png"); c.npotScale = TextureImporterNPOTScale.None; c.mipmapEnabled = true; c.sRGBTexture = true;
-                c.mipmapFilter = TextureImporterMipFilter.KaiserFilter; c.filterMode = UnityEngine.FilterMode.Trilinear; c.anisoLevel = tel ? 4 : 1; c.wrapMode = tel ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp;
-                c.alphaSource = tel ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; c.alphaIsTransparency = false; c.maxTextureSize = 1024; c.textureCompression = TextureImporterCompression.CompressedHQ; return;
+                c.mipmapFilter = TextureImporterMipFilter.KaiserFilter; c.filterMode = UnityEngine.FilterMode.Trilinear; c.anisoLevel = tel ? 2 : 1; c.wrapMode = tel ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp;
+                c.alphaSource = TextureImporterAlphaSource.FromInput; c.alphaIsTransparency = false; c.maxTextureSize = 1024; c.textureCompression = TextureImporterCompression.CompressedHQ;
+                // Masaüstü (yalnız CI ekran turu): yazılım ekran kartı BC7'yi işlemcide açar, tur üç kat uzuyordu (r249); telefonda ASTC'yi donanım açar.
+                c.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.RGBA32 }); return;
             }
             if (!simge && !acilis) return;
             var t = (TextureImporter)assetImporter;

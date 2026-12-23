@@ -12,7 +12,7 @@
 //  • Çevre (Cevre.Cim.cs): çitin önünde budanmış çalı ve çiçekler, tribünün arkasında ağaç tepeleri; renkler oyunun kendi kulüp paleti
 //    (orman yeşili, altın, krem). Gerçek bir turnuvanın adı, logosu ya da renk düzeni kullanılmaz.
 // Fizik Surface.Cim'den gelir ve değişmedi; Core bu dosyayı bilmez.
-// Maliyet: tek düzlem, tek geçiş, piksel başına üç doku örneği (eski sürüm üst üste iki yüzeyi Standard ile çiziyordu); kort kurulurken
+// Maliyet: tek düzlem, tek geçiş, piksel başına üç doku örneği (hafif telefonda iki; eski sürüm üst üste iki yüzeyi Standard ile çiziyordu); kort kurulurken
 // doku hesabı yok. Telefonda süre ölçülmedi.
 using System.Collections.Generic;
 using TennisSmash.Core;
@@ -28,11 +28,13 @@ namespace TennisSmash.Game
             if (zeminS == null) { zeminS = Resources.Load<Shader>("cim/CimZemin"); telS = Resources.Load<Shader>("cim/CimTel"); tel = Resources.Load<Texture2D>("cim/tel"); harita = Resources.Load<Texture2D>("cim/harita"); }
             return zeminS != null && zeminS.isSupported && tel != null && harita != null;
         }
+        // Belleği 3 GB'ın altındaki telefon: zeminde bir doku örneği eksik, yakın plan telleri yok (aynı renk ve şerit).
+        public const int HAFIF_MB = 3000; public static bool Hafif { get { return SystemInfo.systemMemorySize < HAFIF_MB; } }
         // cizgi: çimin üstüne sürülmüş beyaz boya. Shader yoksa (beklenmez) düz yeşil / düz beyaz: kort yine oynanır.
         public static Material Malzeme(bool cizgi)
         {
             if (!Yukle()) { Debug.LogWarning("Tennis Smash: çim shader'ı yok, düz renk"); return cizgi ? Kit.Unlit(new Color(.95f, .96f, .97f)) : Kit.Lit(Kit.Hex("#5a7c33"), .05f); }
-            var m = new Material(zeminS); m.SetTexture("_Tel", tel); m.SetTexture("_Harita", harita); m.SetFloat("_Cizgi", cizgi ? 1f : 0f); return m;
+            var m = new Material(zeminS); m.SetTexture("_Tel", tel); m.SetTexture("_Harita", harita); m.SetFloat("_Cizgi", cizgi ? 1f : 0f); if (Hafif) { m.EnableKeyword("CIM_HAFIF"); tel.anisoLevel = 1; } return m;
         }
 
         public static void Zemin(Transform kort)
@@ -44,8 +46,7 @@ namespace TennisSmash.Game
         // ---------- yakın plandaki teller ----------
         // 1 m²'lik tek mesh (TEL_N tel, tel başına bir üçgen) dünyanın metre ızgarasına oturur: kamera ya da oyuncu yürüse de tel yerinde
         // durur. Yalnız merkezin DIS yarıçapındaki parçalar açılır; kenarda tel boyu sıfıra iner (shader), sınır görünmez.
-        // Belleği küçük telefonda (3 GB altı) hiç kurulmaz: zemin dokusu aynı kalır.
-        const int TEL_N = 3000, PARCA = 6; const float IC = 1.5f, DIS = 2.6f; public const int HAFIF_MB = 3000;
+        const int TEL_N = 3000, PARCA = 6; const float IC = 1.5f, DIS = 2.6f;
         public sealed class Teller
         {
             readonly Transform kok; readonly Transform[] p = new Transform[PARCA * PARCA]; readonly Material m;
@@ -63,7 +64,7 @@ namespace TennisSmash.Game
                 for (int i = 0; i < p.Length; i++) { var o = Kit.MeshObj("cim_teli", kok, mesh, m, true); o.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; p[i] = o.transform; }
                 kok.gameObject.SetActive(false);
             }
-            public static Teller Kur(Transform kort) { return Yukle() && telS != null && telS.isSupported && SystemInfo.systemMemorySize >= HAFIF_MB ? new Teller(kort) : null; }
+            public static Teller Kur(Transform kort) { return Yukle() && telS != null && telS.isSupported && !Hafif ? new Teller(kort) : null; }
             public void Goster(bool acik, Vector3 merkez)
             {
                 if (kok.gameObject.activeSelf != acik) kok.gameObject.SetActive(acik); if (!acik) return;

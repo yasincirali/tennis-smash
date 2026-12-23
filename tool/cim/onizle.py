@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Çim zeminini Unity'siz çizer (yazılım OpenGL): python3 tool/cim/onizle.py cikti_klasoru
+"""Çim zeminini Unity'siz çizer (yazılım OpenGL): python3 tool/cim/onizle.py cikti_klasoru [--hafif]
 Renk işlevleri Assets/Resources/cim/*.cginc dosyalarından aynen derlenir. Kareler telefon çözünürlüğünde: geniş ve yayın kamerası,
 bir de ayak hizasında yakın plan. (moderngl, numpy, Pillow)"""
 import os, re, sys
@@ -7,6 +7,7 @@ import moderngl, numpy as np
 from PIL import Image
 CW, L = 8.23, 23.77; MID, NET = CW / 2, L / 2
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../unity/TennisSmash/Assets/Resources/cim")
+HAFIF = "--hafif" in sys.argv
 ON = """#version 330
 #define float2 vec2
 #define float3 vec3
@@ -16,7 +17,7 @@ ON = """#version 330
 #define saturate(x) clamp(x, 0.0, 1.0)
 const vec3 GL = normalize(vec3(-.52, .76, -.36)), GUN = vec3(1., .95, .83) * .92, ORT = vec3(.30, .33, .34);
 uniform mat4 VP; uniform vec3 goz; uniform sampler2D tel, harita;
-"""
+""" + "const bool HAFIF = %s;\n" % ("true" if HAFIF else "false")
 def oku(f): return open(os.path.join(KOK, f), encoding="utf-8").read()
 ctx = moderngl.create_standalone_context(backend="egl")
 def doku(f, sar, an):
@@ -25,9 +26,8 @@ def doku(f, sar, an):
 ZV = ON + "in vec2 p; uniform float yuk; out vec3 w; void main(){ w = vec3(p.x, yuk, p.y); gl_Position = VP * vec4(w, 1); }"
 ZF = ON + oku("CimRenk.cginc") + """
 in vec3 w; out vec4 c; uniform float cizgi; void main(){
- vec2 p = vec2(w.x + 4.115, 11.885 - w.z); vec4 b = texture(tel, p.yx * .13 + .37); vec3 h = texture(harita, CimHaritaUV(p)).rgb; float kenar, parlak, yon = CimYon(p.x, (b.r - .5) * .10, kenar);
- vec2 u = vec2(p.x, w.z) / CIM_KARO; vec4 t = textureGrad(tel, vec2(u.x, u.y * yon), dFdx(u), dFdy(u));
- vec3 a = CimZemin(p, t, b, h, yon * kenar, normalize(goz - w), GL, cizgi, parlak); c = vec4(a * (GUN * GL.y + ORT) + vec3(.09, .09, .04) * parlak * GUN, 1); }"""
+ vec2 p = vec2(w.x + 4.115, 11.885 - w.z); vec4 h = texture(harita, CimHaritaUV(p)), t = texture(tel, vec2(p.x, w.z) / CIM_KARO), b = HAFIF ? h.aaaa : texture(tel, CimUzakUV(p)); float kenar, parlak, yon = CimYon(p.x, (b.r - .5) * .10, kenar);
+ vec3 a = CimZemin(p, t, b, h.rgb, yon * kenar, normalize(goz - w), GL, cizgi, parlak); c = vec4(a * (GUN * GL.y + ORT) + vec3(.09, .09, .04) * parlak * GUN, 1); }"""
 TV = ON + oku("CimRenk.cginc") + oku("CimTel.cginc") + """
 in vec3 v; in vec2 r; in vec2 yer; uniform vec4 merkez; out vec3 renk; void main(){
  vec3 w = vec3(v.x + yer.x, 0, v.z + yer.y); vec2 p = vec2(w.x + 4.115, 11.885 - w.z); vec3 h = textureLod(harita, CimHaritaUV(p), 0.).rgb; float yatis, boy, parlak;
@@ -39,7 +39,7 @@ def bak(cy, cz, egim, fov, oran, cx=0., yaw=0.):
     g = np.array([cx, cy, cz]); V = np.eye(4); V[0, :3] = r; V[1, :3] = u; V[2, :3] = -f; V[:3, 3] = -V[:3, :3] @ g; n, uz = .3, 300; t = 1 / np.tan(np.radians(fov / 2))
     return (np.array([[t / oran, 0, 0, 0], [0, t, 0, 0], [0, 0, -(uz + n) / (uz - n), -2 * uz * n / (uz - n)], [0, 0, -1, 0]]) @ V).astype("f4"), g
 def ciz(w, h, cam, ad, tel=None):
-    T, H = doku("tel.png", True, 4), doku("harita.png", False, 1); T.use(0); H.use(1); VP, g = bak(*cam[:4], w / h, *cam[4:]); s = 4
+    T, H = doku("tel.png", True, 1 if HAFIF else 2), doku("harita.png", False, 1); T.use(0); H.use(1); VP, g = bak(*cam[:4], w / h, *cam[4:]); s = 4
     fb = ctx.framebuffer([ctx.renderbuffer((w, h), 4, samples=s)], ctx.depth_renderbuffer((w, h), samples=s)); fb.use(); fb.clear(.66, .80, .89, 1); ctx.enable(moderngl.DEPTH_TEST)
     p = ctx.program(vertex_shader=ZV, fragment_shader=ZF)
     def ver(p):

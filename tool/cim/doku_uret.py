@@ -5,7 +5,8 @@ Fotoğraf kullanılmaz: iki doku da burada tel tel çizilir, sonuç Assets/Resou
   tel.png    1024², 1,5 m'lik karo (dikişsiz). R: yeşil çimin parlaklığı, G: kuru (saman) çimin parlaklığı,
              B: çıplak toprağın parlaklığı, A: yeşil telin yüksekliği (aşınma önce alçak telleri söker).
              Renk dokuda değil shader'da verilir: tek örnekle üç katman birden okunur.
-  harita.png 512×1024, kortun haritası (dikişsiz değil). R: saman payı, G: çıplak toprak payı, B: ton (sarı-koyu yeşil).
+  harita.png 512×1024, kortun haritası (dikişsiz değil). R: saman payı, G: çıplak toprak payı, B: ton (sarı-koyu yeşil),
+             A: öbek (15-60 cm'lik açık koyu dalga; tel karosunun tekrarını bozar, geçişleri yırtar).
 Kullanım: python3 tool/cim/doku_uret.py [cikti_klasoru]   (numpy, numba, Pillow)
 """
 import sys, os
@@ -140,7 +141,8 @@ def harita():
     kuru = np.maximum(kuru, genel * .8)
     # Haritanın kenarında (kortun 4-5 m dışı) her şey ortalamaya iner: dışarıda kenar pikseli uzar, leke çizgiye dönüşmesin.
     kn = np.clip(np.minimum(np.minimum(X - HX0, HX1 - X), np.minimum(Y - HY0, HY1 - Y)) / 1.2, 0, 1); kuru *= kn; ton = .5 + (ton - .5) * kn
-    out = np.stack([kuru, np.clip(cip * 1.15, 0, 1), np.clip(ton, 0, 1)], -1)
+    obek = fbm(X / .42 + 3, Y / .62 + 3, 103, .8); obek = .5 + (obek - obek.mean()) / obek.std() * .16
+    out = np.stack([kuru, np.clip(cip * 1.15, 0, 1), np.clip(ton, 0, 1), np.clip(obek, 0, 1)], -1)
     return (out * 255 + .5).astype(np.uint8)
 
 
@@ -149,5 +151,5 @@ if __name__ == "__main__":
     os.makedirs(yer, exist_ok=True)
     # Unity'de v yukarı: görüntünün alt satırı v = 0.
     Image.fromarray(tel_dokusu()[::-1], "RGBA").save(os.path.join(yer, "tel.png"), optimize=True)
-    Image.fromarray(harita()[::-1], "RGB").save(os.path.join(yer, "harita.png"), optimize=True)
+    Image.fromarray(harita()[::-1], "RGBA").save(os.path.join(yer, "harita.png"), optimize=True)
     for f in ("tel.png", "harita.png"): print(f, os.path.getsize(os.path.join(yer, f)) // 1024, "KB")
