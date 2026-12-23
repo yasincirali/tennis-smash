@@ -39,6 +39,8 @@ namespace TennisSmash.Game
             return v;
         }
 
+        public bool MakineAcik { get { return makine != null && makine.activeSelf; } }
+        public bool HalkaAcik { get { return halka != null && halka.gameObject.activeSelf; } }
         public void Sync(Match M, float dt)
         {
             bool mk = M.Makineli && !M.AntServis;

@@ -216,6 +216,7 @@ namespace TennisSmash.Game
             yield return TakimKareleri();   // 2026-12-22: Dükkan takımları, desenli skinler; maç Boğaz takımıyla oynanır (desen_olcum)
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
+            rap.AppendLine("antrenman 53_drill: makine " + (root.AntV != null && root.AntV.MakineAcik) + " halka " + (root.AntV != null && root.AntV.HalkaAcik));   // 2026-12-23: #58 ikisini de kapatmıştı (GameRoot)
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f);
             rap.AppendLine("menu_kalinti_mac " + root.Men.KapaliKalinti + " (0 olmalı: menüden maça geçince panelde fon / gölge kalmaz, 2026-12-15)");
