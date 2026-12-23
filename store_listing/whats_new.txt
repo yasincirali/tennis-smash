@@ -1,3 +1,22 @@
+Bu sürümde arkadaşınla aynı anda, canlı oynayabilirsin.
+
+Neye bakılır:
+- İki iPhone ve iki ayrı Game Center hesabı gerekir. Ana ekranda Arkadaş, en üstte Canlı maç. Adını yazmadıysan önce onu sorar.
+- "Arkadaşını davet et" Game Center davetini açar. "Oda kur" beş haneli bir kod verir; "Kodu gönder" ile mesajla yolla, arkadaşın "Odaya katıl"a dokunup kodu yazsın. İkisi de maçı başlatıyor mu, yaz.
+- Kortu daveti gönderen ya da odayı kuran seçer. Yetenekler eşitlenir: ikinizden kiminki yüksekse o geçerli.
+- Vuruş hissi: gelen top her zamanki hızında, dokunuşta gecikme olmamalı. Senin vurduğun top bağlantına göre biraz daha uzun süzülür. Topun yer değiştirdiğini, arkadaşının topa geç vurduğunu ya da skorun iki telefonda ayrıldığını görürsen yaz.
+- Oyun hiç durmaz. Duraklat düğmesi yalnız çıkış panelini açar, maç arkada sürer. Servisini 15 saniye atmazsan kendiliğinden atılır.
+- Telefonun birinde uygulamadan çıkıp birkaç saniye sonra dön: öbüründe "bekleniyor" yazmalı, maç kaldığı yerden sürmeli. 20 saniyeyi geçerse maç yarım kalır ve kimseye yazılmaz.
+- Biri Wi-Fi'da, biri mobil internetteyken de dene. Maç sonunda Rövanş iki taraf da isteyince başlar.
+
+Bu sürümde beş özel kupa var. Dünya turundan ayrı, herkese açık, açılınca bir daha kapanmıyorlar.
+
+Neye bakılır:
+- Kupalar 2027'de sırayla açılacak (ilki 3 Mayıs). Şimdiden görmek için Notlar'a tennissmash://kupa/iki-yaka?deneme yaz ve dokun: oyun Özel kupalar ekranında açılır, beş kupa da o oturumda oynanır. Bağlantı oyunu açmazsa yaz.
+- Kortlar: İki Yaka gün batımında toprak, Projektör ışıklar altında kobalt mavi. Top ve çizgiler iki kamerada da rahat seçiliyor mu?
+- Rakipler: Toprak Maratonu'nda üçü de her topu geri yollar (en uzun maçlar burada), Çim ve Vole'de servisten sonra fileye koşarlar, Projektör'de çok sert servis atarlar. Farkı hissediyor musun?
+- Kupayı yarıda bırakıp dön: kaldığın turdan sürmeli. Dünya turundaki turnuvan ve sıralaman değişmemeli.
+
 Bu sürümde Dünya turunda iki turnuvanın adı değişti.
 
 Neye bakılır:

@@ -24,6 +24,8 @@ namespace TennisSmash.Game
         //  • Gece: koyu lacivert çit; ağaç yok (gece gölgesi düşürmez); direklerin lambaları yanar, lamba başlarında ve uzak tribünün
         //    üstünde ışık halesi (toplamalı saydam kart; gerçek ışık kaynağı eklenmez, maliyet tek çizim çağrısı).
         //  • Salon: kapalı salon; koyu duvar, mavi tabela şeridi, ağaç ve ışık direği yok (tavan kameraya girmez).
+        //  • İki Yaka (2026-12-23, özel kupa): mor-lacivert çit, kayısı şerit; güneş sağdan alçakta, ağaç yok (gölgesi korta düşmesin).
+        //  • Projektör (2026-12-23, özel kupa): Gece gibi haleli ve ağaçsız; çit çivit, şerit parlak mavi.
         // Mevcut üç kort (Sahne.Zemin) eskisi gibi: renkler ve nesneler aynı.
         struct Palet { public string cit, tribun, beyaz, turuncu, sari; public bool agac, direk, hale; }
         static Palet Pal(Sahne s)
@@ -33,6 +35,8 @@ namespace TennisSmash.Game
                 case Sahne.Istanbul: return new Palet { cit = "#8E1B2A", tribun = "#3e3036", beyaz = "#F6F1E7", turuncu = "#F6F1E7", sari = "#D7F23C", agac = true, direk = true };
                 case Sahne.Gece: return new Palet { cit = "#0E1626", tribun = "#1d1a24", beyaz = "#F6F1E7", turuncu = "#E2703A", sari = "#D7F23C", agac = false, direk = true, hale = true };
                 case Sahne.Salon: return new Palet { cit = "#1C1F25", tribun = "#26272d", beyaz = "#D9D6CF", turuncu = "#3A8FB7", sari = "#D7F23C", agac = false, direk = false };
+                case Sahne.IkiYaka: return new Palet { cit = "#2E2348", tribun = "#40303f", beyaz = "#F6E7DA", turuncu = "#F0A05D", sari = "#D7F23C", agac = false, direk = true };
+                case Sahne.Projektor: return new Palet { cit = "#0B1230", tribun = "#191a2b", beyaz = "#F6F1E7", turuncu = "#3D6BFF", sari = "#D7F23C", agac = false, direk = true, hale = true };
                 default: return new Palet { cit = "#14213D", tribun = "#3a2f3a", beyaz = "#F6F1E7", turuncu = "#E2703A", sari = "#D7F23C", agac = true, direk = true };
             }
         }

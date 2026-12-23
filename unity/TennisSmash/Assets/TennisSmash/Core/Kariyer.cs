@@ -13,7 +13,8 @@ namespace TennisSmash.Core
 {
     // Sahne (2026-12-20, yol haritası madde 17 "Yeni kort görselleri ve gece ışığı"): turnuvanın kort görünümü ve ışığı. Fizik
     // zeminden gelir (Surface), sahne yalnız görünüştür; Core bilmez, Game/CourtView, Game/Cevre ve GameRoot.Hava okur.
-    public enum Sahne { Zemin = 0, Istanbul = 1, Gece = 2, Salon = 3 }
+    // 2026-12-23: IkiYaka ve Projektor yalnız özel kupalarda (Core/OzelKupa.cs).
+    public enum Sahne { Zemin = 0, Istanbul = 1, Gece = 2, Salon = 3, IkiYaka = 4, Projektor = 5 }
 
     public class Turnuva
     {
@@ -69,7 +70,12 @@ namespace TennisSmash.Core
         public static Style Rakip(int t, int tur) { return Rakip(t, tur, 0); }
         public static Style Rakip(int t, int tur, int deneme)
         {
-            var s = Kadro.U[Kadro.No(t, tur, deneme)].Clone(); float g = T[t].guc + tur * .25f;
+            return Guclendir(Kadro.U[Kadro.No(t, tur, deneme)], T[t].guc + tur * .25f);
+        }
+        // Rakibin kopyasını g kadar sertleştirir (kişiliği aynı kalır); özel kupalar da bunu kullanır (Core/OzelKupa.cs).
+        public static Style Guclendir(Style ham, float g)
+        {
+            var s = ham.Clone();
             s.hata *= 1f - GUC_HATA * g; s.hiz += GUC_HIZ * g; s.tepki = Math.Max(.14f, s.tepki - GUC_TEPKI * g);
             return s;
         }

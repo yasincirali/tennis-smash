@@ -87,6 +87,16 @@ jobs:
           timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/arkadas/player.log" -tsarkadas "$RUNNER_TEMP/ekran/arkadas" -tsdil tr || echo "oyuncu (arkadaş) çıkış kodu $?"
           cat "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || true
+          # Özel kupalar (2026-12-23, Game/KupaTuru.cs): kısa ayrı tur; menü beş boy iki dil, beş kupanın kortu, akış ve bağlantı.
+          mkdir -p "$RUNNER_TEMP/ekran/kupa"
+          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/kupa/player.log" -tskupa "$RUNNER_TEMP/ekran/kupa" -tsdil tr || echo "oyuncu (kupa) çıkış kodu $?"
+          cat "$RUNNER_TEMP/ekran/kupa/rapor.txt" || true
+          # Canlı maç (2026-12-23, Game/CanliTuru.cs): davet ve oda ekranları, sahte arkadaşla canlı maç, kopma, rövanş; iki "telefonun" skoru.
+          mkdir -p "$RUNNER_TEMP/ekran/canli"
+          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/canli/player.log" -tscanli "$RUNNER_TEMP/ekran/canli" -tsdil tr || echo "oyuncu (canlı) çıkış kodu $?"
+          cat "$RUNNER_TEMP/ekran/canli/rapor.txt" || true
           timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -tsekran "$RUNNER_TEMP/ekran" -tsdil tr || echo "oyuncu çıkış kodu $?"
           ls -la "$RUNNER_TEMP/ekran"
@@ -118,6 +128,8 @@ jobs:
           done
           grep -q "^macsonu bitti" "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || { echo "::error::Maç sonu turu bitmedi"; exit 1; }
           grep -q "^arkadas bitti" "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || { echo "::error::Arkadaş turu bitmedi"; exit 1; }
+          grep -q "^canli bitti" "$RUNNER_TEMP/ekran/canli/rapor.txt" || { echo "::error::Canlı maç turu bitmedi"; exit 1; }
+          grep -q "^kupa bitti" "$RUNNER_TEMP/ekran/kupa/rapor.txt" || { echo "::error::Özel kupa turu bitmedi"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()

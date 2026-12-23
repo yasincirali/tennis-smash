@@ -62,6 +62,7 @@ namespace TennisSmash.EditorTools
                 if (rep.summary.result != BuildResult.Succeeded) throw new Exception("BuildPlayer: " + rep.summary.result + ", hata " + rep.summary.totalErrors);
                 PlistSifreleme(Path.Combine(path, "Info.plist"));
                 PlistReklam(Path.Combine(path, "Info.plist"));   // 2026-12-22: yalnız eklenti derlemedeyse
+                PlistBaglanti(Path.Combine(path, "Info.plist"));   // 2026-12-23: tennissmash:// (Core/OzelKupa.cs)
                 IosKlip(path);   // 2026-12-19: sayı klibi (Fotoğraflar'a kaydetme izni metni, dil klasörleri, AVFoundation)
                 // TODO: ProMotion (Birdie CiBuild PlistProMotion), oyun modu (PlistOyunModu), yerelleştirme (IosYerellestirme).
                 Debug.Log(UrunAdi + " iOS Xcode projesi: " + path);
@@ -254,6 +255,19 @@ namespace TennisSmash.EditorTools
             if (!t.Contains("GADApplicationIdentifier")) ek += "\t<key>GADApplicationIdentifier</key>\n\t<string>" + Game.ReklamKimlik.UYGULAMA + "</string>\n";
             if (!t.Contains("SKAdNetworkItems")) ek += "\t<key>SKAdNetworkItems</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>SKAdNetworkIdentifier</key>\n\t\t\t<string>cstr6suwn9.skadnetwork</string>\n\t\t</dict>\n\t</array>\n";
             int i = t.LastIndexOf("</dict>", StringComparison.Ordinal); if (i >= 0 && ek.Length > 0) File.WriteAllText(plist, t.Substring(0, i) + ek + t.Substring(i));
+        }
+
+        // Etkinlik bağlantısı (2026-12-23, Core/OzelKupa.cs): tennissmash://kupa/<kupa>. App Store etkinliğinin "deep link" alanı bunu ister.
+        // Başka bir eklenti CFBundleURLTypes yazdıysa kendi dizisinin başına eklenir (anahtar iki kez olursa plist okunmaz).
+        static void PlistBaglanti(string plist)
+        {
+            if (!File.Exists(plist)) return; var t = File.ReadAllText(plist); if (t.Contains("<string>" + Core.OzelKupa.SEMA + "</string>")) return;
+            string tur = "\t\t<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>" + Bundle + "</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>" + Core.OzelKupa.SEMA + "</string>\n\t\t\t</array>\n\t\t</dict>\n";
+            int a = t.IndexOf("<key>CFBundleURLTypes</key>", StringComparison.Ordinal), d = a < 0 ? -1 : t.IndexOf("<array>", a, StringComparison.Ordinal), bos = a < 0 ? -1 : t.IndexOf("<array/>", a, StringComparison.Ordinal);
+            if (bos >= 0 && (d < 0 || bos < d)) t = t.Substring(0, bos) + "<array>\n" + tur + "\t</array>" + t.Substring(bos + 8);
+            else if (d >= 0) t = t.Substring(0, d + 7) + "\n" + tur + t.Substring(d + 7);
+            else { int i = t.LastIndexOf("</dict>", StringComparison.Ordinal); if (i < 0) return; t = t.Substring(0, i) + "\t<key>CFBundleURLTypes</key>\n\t<array>\n" + tur + "\t</array>\n" + t.Substring(i); }
+            File.WriteAllText(plist, t);
         }
 
         static string Arg(string name)

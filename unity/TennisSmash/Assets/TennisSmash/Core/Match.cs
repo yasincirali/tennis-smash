@@ -64,6 +64,7 @@ namespace TennisSmash.Core
         public string ad = "Rakip";
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
         public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
+        public bool fileci;   // 2026-12-23 (Core/OzelKupa.cs, Çim ve Vole Kupası): maça File planıyla başlar (RakipTaktik.cs; servis-vole, yaklaşma), beklemeden
         public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
         // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
         // sırası (Rakipler dizisi), -1 = adsız (ölçüm rakipleri).
@@ -234,6 +235,7 @@ namespace TennisSmash.Core
             me.hiz *= Ilerleme.Carpan(Yet(Yetenek.Ayak), Ilerleme.AYAK_HIZ);
             op.hiz = o.canli ? me.hiz : stil.hiz; me.x = op.x = Court.MID; me.y = Court.L + .8f; op.y = -.8f;
             me.px = me.gx = me.x; me.py = me.gy = me.y; op.px = op.gx = op.x; op.py = op.gy = op.y;
+            if (stil.fileci && o.taktik && !Antrenman) PlanKur(Taktik.File);
             ServisKur();
             if (Antrenman)
             {   // antrenman maçtaki gibi servis yerinden başlamaz (2026-12-17 kesme): oyuncular kurulum yerinde kalır, eskisi gibi
@@ -462,7 +464,7 @@ namespace TennisSmash.Core
             faz = Faz.Ralli; topCanli = true; servis = true; sekme = 0; sonVuran = sv; sonVurus = Vurus.Servis; vurusT = t; letAday = false;
             if (!ikinci) { ilkServisAtilan++; ilkAtilan[sv]++; }   // taraf ayrımlı sayaç: Core/MacIstat.cs
             s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0;
-            bool svVole = sv == 1 && !ikinci && FileTaktik && Rnd() < TAKTIK_SV * TaktikGuc;   // servis-vole (RakipTaktik.cs); zar yalnız File taktiğinde
+            bool svVole = sv == 1 && !ikinci && FileTaktik && Rnd() < (stil.fileci ? FILECI_SV : TAKTIK_SV) * TaktikGuc;   // servis-vole (RakipTaktik.cs); zar yalnız File taktiğinde
             if (svVole) { s.file = true; fileCikis[1]++; taktikFile[(int)RakipTaktik]++; }
             Toparlan(sv, tx);
             GelenHesapla(1 - sv);

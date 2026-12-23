@@ -49,6 +49,19 @@ girişte hepsi gider, kayıp olmaz. Claude bu adımları yapamaz (ASC arayüzü)
 | ts_gorev_break | 80 | Servis kıran / Rakibin servisini 50 kez kır. | Breaker / Break serve 50 times. |
 | ts_gorev_kupa | 150 | Kupa avcısı / 12 kupa kazan. | Trophy Hunter / Win 12 trophies. |
 
+## Canlı maç: Game Center ve iki telefon (2026-12-23)
+
+Sunucu, ücret ya da ek hesap yok; eşleşmeyi ve bağlantıyı Apple'ın Game Center'ı kurar (Plugins/iOS/TenisCanli.mm). Kod iki sahte
+telefonla sınandı, gerçek Game Center'la **denenmedi**.
+
+1. Yukarıdaki "Game Center" bölümünün 1. ve 2. adımı canlı maç için de şart: App ID'de yetki ve ASC'de sürüm sayfasındaki Game Center
+   kutusu. Başarım ve tablo tanımları canlı maç için gerekmez.
+2. Farklı sürümlerdeki iki oyuncu buluşsun istersen ASC › Services › Game Center'da "Multiplayer Compatibility" altında bu sürümleri birlikte işaretle.
+   İşaretlenmezse Game Center yalnız aynı sürümü eşleştirir. Buluşan sürümler uyuşmuyorsa oyun kimin güncelleyeceğini yazar.
+3. İki iPhone, iki ayrı Game Center hesabı, ikisinde de aynı TestFlight derlemesi. Denenecekler: davetle başlama, oda koduyla
+   başlama, uygulama kapalıyken davet kabulü, Wi-Fi ile mobil internet arasında maç, uygulamadan 5 sn çıkıp dönme, uçak modu
+   (20 sn sonra maç yarım kalmalı), rövanş, bir telefonda eski sürüm.
+
 ## iCloud kaydı: telefon değişince ilerleme kaybolmasın (2026-12-20)
 
 Kod hazır: kayıt telefonda durmaya devam eder, aynısı iCloud'a da yazılır (Core/Bulut.cs, Plugins/iOS/TenisBulut.mm). Yetki
@@ -101,6 +114,22 @@ hiç görünmez.
 
 3. Her ürüne inceleme görseli gerekir (Dükkan ekranı; Claude üretir). İlk ürünler bir uygulama sürümüyle birlikte incelemeye gider.
 4. TestFlight'ta satın alma ücretsiz sınama ortamında çalışır (gerçek para çekilmez).
+
+## App Store etkinlikleri: özel kupalar (2026-12-23)
+
+Kupalar uygulamanın içinde hazır ve açılış günleri kodda (`Core/OzelKupa.cs`). Etkinliği App Store Connect'te sen oluşturursun
+(Uygulama içi etkinlikler); "derin bağlantı" alanına aşağıdaki adres yazılır. Etkinlik bitince kupa oyunda açık kalır.
+
+| Kupa | Açılış | Etkinliğin son günü | Bağlantı |
+|---|---|---|---|
+| İki Yaka Kupası / Two Shores Cup | 3 Mayıs 2027 | 16 Mayıs | `tennissmash://kupa/iki-yaka` |
+| Toprak Maratonu / Clay Marathon | 21 Mayıs 2027 | 6 Haziran | `tennissmash://kupa/toprak-maratonu` |
+| Çim ve Vole Kupası / Grass and Volley Cup | 25 Haziran 2027 | 11 Temmuz | `tennissmash://kupa/cim-ve-vole` |
+| Projektör Kupası / Floodlight Cup | 27 Ağustos 2027 | 12 Eylül | `tennissmash://kupa/projektor` |
+| Salon Sezonu Kupası / Indoor Season Cup | 12 Kasım 2027 | 28 Kasım | `tennissmash://kupa/salon-sezonu` |
+
+Tarihi değiştirirsen `Core/OzelKupa.cs` içindeki `acilis`, `acilisAd` ve `onde` da değişmeli (KupaTest yazıyı denetler). Bağlantı
+telefonda denenmedi: `tennissmash://kupa/iki-yaka?deneme` açılış gününden önce bütün kupaları o oturumda açar.
 
 ## Mağaza sayfası: destek ve gizlilik adresi
 
