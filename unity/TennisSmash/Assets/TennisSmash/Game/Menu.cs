@@ -377,7 +377,12 @@ namespace TennisSmash.Game
         // yarısında (panelin üstünde) kalsın. Ödül panelinde kamera maçta kaldığı yerde durur.
         float kamGecis; Vector3 kamP; Quaternion kamR;
         float belir = 1f; VisualElement govde, oynaEl;
-        const float KAM_BOY = 2.3f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, ANA_GOZ = 1.05f, KAR_BEL = .50f, KAR_X = .74f;
+        // 2026-12-24: sporcu gerçek boyunda (SporcuView.GERCEK_BOY, eskisinin 1/1,2'si); menü kadrajı aynı oranla küçülür ki
+        // oyuncu ekranda eskisi kadar büyük dursun (ekran turu r247: ana ekranda baş kartın üstünde küçücük kalmıştı).
+        static float BOY_K { get { return SporcuView.GERCEK_BOY ? 1f / 1.2f : 1f; } }
+        static float KAM_BOY { get { return 2.3f * BOY_K; } }
+        static float ANA_GOZ { get { return 1.05f * BOY_K; } }
+        const float BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, KAR_BEL = .50f, KAR_X = .74f;
         VisualElement armaEl;
         float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
         void BandOlc(VisualElement ust, VisualElement alt)
@@ -424,7 +429,7 @@ namespace TennisSmash.Game
             }
             float tanX = tanY * Mathf.Max(.3f, root.Cam.aspect);
             float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
-            Vector3 hedef = p + new Vector3(.12f * uz, dar ? 1.5f : ANA_GOZ, uz);
+            Vector3 hedef = p + new Vector3(.12f * uz, dar ? 1.5f * BOY_K : ANA_GOZ, uz);
             Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.AngleAxis(-Mathf.Atan((x - .5f) * 2f * tanX) * Mathf.Rad2Deg, Vector3.up)
                 * Quaternion.AngleAxis(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, Vector3.right);
             var t = root.Cam.transform;
