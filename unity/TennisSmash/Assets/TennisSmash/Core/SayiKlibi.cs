@@ -18,11 +18,11 @@ using System.Collections.Generic;
 
 namespace TennisSmash.Core
 {
-    public enum KayitOp : byte { Dokun, Kaydir, Servis, Kos, Guncelle }
+    public enum KayitOp : byte { Dokun, Kaydir, Servis, Kos, Guncelle, Uzak }   // Uzak: canlı maçta ağdan gelen olay (Core/Canli.cs)
 
     public struct KayitAdim
     {
-        public KayitOp op; public bool azalt; public float dt, x, y, sure; public SwipeInput sw;
+        public KayitOp op; public bool azalt; public float dt, x, y, sure; public SwipeInput sw; public CanliOlay uzak;
     }
 
     // Klipte öne çıkan şey (Game etiketi buna göre yazar).
@@ -168,6 +168,7 @@ namespace TennisSmash.Core
                     case KayitOp.Kaydir: M.SwipeShot(a.sw); break;
                     case KayitOp.Servis: M.SwipeServe(a.sw); break;
                     case KayitOp.Kos: M.RunTo(a.x, a.y, a.sure); break;
+                    case KayitOp.Uzak: M.Uzak(a.uzak); break;
                     case KayitOp.Guncelle: M.hitStopKapali = a.azalt; M.Update(a.dt); dt = a.dt; kare++; return true;
                 }
             }
