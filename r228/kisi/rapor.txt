@@ -1,0 +1,90 @@
+menu_cakisma menu_390_erkek taşma yok
+menu_cakisma menu_390_erkek_alt taşma yok
+menu_cakisma menu_390_kadin taşma yok
+menu_cakisma menu_390_kadin_alt taşma yok
+menu_cakisma menu_375_erkek taşma yok
+menu_cakisma menu_375_erkek_alt taşma yok
+menu_cakisma menu_375_kadin taşma yok
+menu_cakisma menu_375_kadin_alt taşma yok
+menu_cakisma menu_320_erkek taşma yok
+menu_cakisma menu_320_erkek_alt taşma yok
+menu_cakisma menu_320_kadin taşma yok
+menu_cakisma menu_320_kadin_alt taşma yok
+menu_cakisma menu_440_erkek taşma yok
+menu_cakisma menu_440_erkek_alt taşma yok
+menu_cakisma menu_440_kadin taşma yok
+menu_cakisma menu_440_kadin_alt taşma yok
+SEVINC erkek_anime_0 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_1 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_2 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_3 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_4 kare 54 içten 0 saç×forma 0
+SEVINC erkek_anime_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_atkuyrugu_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_topuz_5 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_0 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_1 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_2 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_3 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_4 kare 54 içten 0 saç×forma 0
+SEVINC kadin_iki_orgu_5 kare 54 içten 0 saç×forma 0
+MAC erkek_genis vuruş 12, raket kafası–top uzaklığı ort 1.02 en çok 1.30 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 276 içten 9 (en çok 2: sağ kol×oy_govde__govde 2 [middle_02_l 1 cm] <bh2_drive@0.81>) saç×forma 0
+  bh_stretch kare 83 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 4 cm] <bh_stretch@0.60>) saç×forma 0
+  fh_stretch kare 52 içten 1 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 7 cm] <bh2_drive@0.13>) saç×forma 0
+  fh_topspin kare 208 içten 9 (en çok 6: sağ kol×oy_govde__govde 6 [head 15 cm] <fh_topspin@0.88>) saç×forma 0
+  serve_flat kare 100 içten 2 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 9 cm] <bh2_drive@0.10>) saç×forma 7
+  serve_setup kare 19 içten 0 saç×forma 7
+MAC erkek_yayin vuruş 12, raket kafası–top uzaklığı ort 1.20 en çok 1.78 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 1 (en çok 2: boğaz×oy_govde__govde 2 [pinky_01_l 1 cm] <serbest:idle_ready@0.43>) saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  ara_sevinc3 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 61 içten 2 (en çok 2: sol kol×oy_govde__govde 2 [ring_03_r 3 cm] <bh2_drive@0.74>) saç×forma 0
+  bh_stretch kare 101 içten 1 (en çok 5: sol kol×oy_forma__forma 5 [hand_l 4 cm] <bh_stretch@0.60>) saç×forma 0
+  bh_volley kare 100 içten 2 (en çok 1: boğaz×oy_govde__govde 1 [hand_l 10 cm] <bh_volley@0.07 ← serbest:idle_ready@0.70 karışım 0.02>) saç×forma 0
+  fh_stretch kare 49 içten 1 (en çok 1: sol kol×oy_govde__govde 1 [hand_l 7 cm] <bh2_drive@0.13>) saç×forma 0
+  fh_topspin kare 88 içten 6 (en çok 4: sağ kol×oy_govde__govde 4 [index_02_l 9 cm] <fh_topspin@0.92>) saç×forma 0
+  fh_volley kare 38 içten 1 (en çok 1: boğaz×oy_govde__govde 1 [hand_l 9 cm] <bh_volley@0.07 ← serbest:idle_ready@0.27 karışım 0.02>) saç×forma 0
+  serve_flat kare 201 içten 5 (en çok 3: sağ kol×oy_govde__govde 3 [head 7 cm] <serve_flat@1.38>) saç×forma 16
+  serve_setup kare 46 içten 0 saç×forma 7
+MAC kadin_genis vuruş 9, raket kafası–top uzaklığı ort 1.11 en çok 1.76 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  ara_sevinc1 kare 18 içten 0 saç×forma 0
+  ara_sevinc2 kare 18 içten 0 saç×forma 0
+  ara_sevinc3 kare 60 içten 0 saç×forma 0
+  ara_sevinc4 kare 17 içten 0 saç×forma 0
+  bh_stretch kare 187 içten 0 saç×forma 0
+  fh_stretch kare 75 içten 0 saç×forma 0
+  fh_topspin kare 125 içten 4 (en çok 4: sol kol×oy_govde__govde 4 [thumb_03_r 1 cm] <fh_topspin@1.02>) saç×forma 0
+  ready_return kare 45 içten 0 saç×forma 0
+  serve_flat kare 154 içten 2 (en çok 4: sağ kol×oy_govde__govde 2 [head 4 cm] sağ kol×sac_atkuyrugu__sac 2 [hand_r 5 cm] <serve_flat@1.38>) saç×forma 5
+  serve_setup kare 37 içten 0 saç×forma 0
+MAC kadin_yayin vuruş 13, raket kafası–top uzaklığı ort 1.01 en çok 1.59 m
+  ara_sevinc0 kare 18 içten 0 saç×forma 0
+  bh2_drive kare 95 içten 4 (en çok 5: sol kol×oy_govde__govde 5 [ring_02_r 2 cm] <bh2_drive@0.74>) saç×forma 0
+  bh_stretch kare 261 içten 0 saç×forma 0
+  fh_stretch kare 263 içten 0 saç×forma 0
+  fh_topspin kare 51 içten 1 (en çok 1: sağ kol×oy_govde__govde 1 [head 11 cm] <fh_topspin@0.92>) saç×forma 0
+  serve_flat kare 53 içten 0 saç×forma 0
+  serve_setup kare 15 içten 0 saç×forma 0
+SERVIS servis_erkek_genis | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 38.1 kol 37.1 top 28.9; cep el 3.0 kol 4.5
+SERVIS servis_erkek_yayin | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 38.3 kol 37.2 top 28.9; cep el 3.5 kol 4.5
+SERVIS servis_kadin_genis | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 38.9 kol 35.1 top 29.0; cep el 2.0 kol 5.4
+SERVIS servis_kadin_yayin | sektirme kare 66 içten 0 saç×forma 0 | atış kare 29 içten 0 saç×forma 0 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 39.1 kol 35.1 top 29.0; cep el 1.8 kol 5.4
+MACSONU macsonu_kadin_atkuyrugu_genis kare 114 içten 0 saç×forma 0 | yakın kare 98 gövde üst 0.71 alt -0.07 yan 0.20..0.89 raket üst 0.86 yan 0.33..0.94 bant×yüz 0
+MACSONU macsonu_kadin_iki_orgu_genis kare 156 içten 0 saç×forma 0 | yakın kare 140 gövde üst 0.70 alt -0.08 yan 0.19..0.80 raket üst 0.85 yan 0.02..0.62 bant×yüz 0
+MACSONU macsonu_kadin_atkuyrugu_yayin kare 114 içten 0 saç×forma 0 | yakın kare 96 gövde üst 0.71 alt -0.07 yan 0.20..0.88 raket üst 0.86 yan 0.33..0.95 bant×yüz 0
+MACSONU macsonu_kadin_iki_orgu_yayin kare 156 içten 0 saç×forma 0 | yakın kare 140 gövde üst 0.71 alt -0.07 yan 0.21..0.82 raket üst 0.85 yan -0.01..0.61 bant×yüz 0
+kisi bitti
