@@ -680,8 +680,9 @@ namespace TennisSmash.Game
             }
             Screen.SetResolution(390, 845, false); yield return Bekle(.8f);
             // 4) yakın plan dizisi
-            yakin = 0; yield return Bekle(.3f);
+            yakin = 3; yield return Bekle(.3f);   // r220: sağ önden (yakin 0) sektirme sütunu kadrajın sağ kenarında kalıyordu; sol önden
             yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_yakin", ben, 60);
+            yakin = 0; yield return Bekle(.3f);
             yield return Kadar(() => ben.SektirEvre == "tut" && ben.SektirK < 0, 6);
             root.Mac.OnTouchDown(); yield return Kadar(() => root.Mac.atisT >= .08f, 2); yield return Cek("18f_rutin_yakin_atis_erken");
             yield return Kadar(() => root.Mac.atisT >= .4f, 2); yield return Cek("18g_rutin_yakin_atis_kupa");
