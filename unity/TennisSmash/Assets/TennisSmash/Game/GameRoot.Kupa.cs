@@ -16,7 +16,7 @@ namespace TennisSmash.Game
 
         public void KupaOyna(int k)
         {
-            if (k < 0 || k >= OzelKupa.N || !OzelKupa.Acik(k, Kayit.Gun())) return;
+            if (k < 0 || k >= OzelKupa.N || !OzelKupa.Acik(k, Kayit.KupaGun())) return;
             var t = OzelKupa.T[k]; kupaNo = k; antAyar = null; stil = Kayit.O.SimdiRakip(k, Kayit.K); sahne = t.sahne; zeminSira = t.zemin;
             Reklam.Hazirla();   // Oyna ile aynı: maç sonunda teklif edilebilecek video (kapalıyken boş)
             MacKur(); KortKur();
@@ -47,7 +47,7 @@ namespace TennisSmash.Game
             if (!string.IsNullOrEmpty(Application.absoluteURL)) BaglantiGeldi(Application.absoluteURL);   // uygulama bağlantıyla açıldı
         }
         void OnDestroy() { Application.deepLinkActivated -= BaglantiGeldi; }
-        public void BaglantiGeldi(string url) { int k = OzelKupa.Baglanti(url); if (k >= 0) bekleyenKupa = k; }
+        public void BaglantiGeldi(string url) { int k = OzelKupa.Baglanti(url); if (k < 0) return; bekleyenKupa = k; if (OzelKupa.Deneme(url)) Kayit.kupaDeneme = true; }
         // Açılış perdesi ya da menü açıkken uygulanır; maç, maç sonu paneli ve duraklatmada bekler (süren maçı bozmaz).
         void KupaBaglantiAc()
         {

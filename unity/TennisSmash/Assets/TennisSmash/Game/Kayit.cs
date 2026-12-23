@@ -47,6 +47,8 @@ namespace TennisSmash.Game
         public static bool gecici;   // ekran turu: değerler yalnız bellekte, PlayerPrefs'e yazılmaz
 
         public static int GunZorla;   // ekran turu: kupa açılış günleri denensin (yalnız gecici)
+        public static bool kupaDeneme;   // oturumluk, kaydedilmez (OzelKupa.Deneme)
+        public static int KupaGun() { return kupaDeneme ? OzelKupa.DENEME_GUN : Gun(); }
         public static int Gun() { if (gecici && GunZorla > 0) return GunZorla; var d = System.DateTime.Now; return d.Year * 10000 + d.Month * 100 + d.Day; }
 
         public static void Yukle()

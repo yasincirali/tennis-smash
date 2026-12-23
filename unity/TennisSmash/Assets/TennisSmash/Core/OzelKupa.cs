@@ -86,6 +86,11 @@ namespace TennisSmash.Core
             return N;
         }
 
+        // Deneme: tennissmash://kupa/<baglanti>?deneme o oturumda bütün kupaları açık sayar (TestFlight'ta açılış gününden önce bakmak için;
+        // telefonun tarihini ileri almak günlük hediyeyi bozardı). Mağaza sürümünde de zararsız: kupanın ödülü turdakiyle aynıdır, süreli değildir.
+        public const int DENEME_GUN = 20991231;
+        public static bool Deneme(string url) { return Baglanti(url) >= 0 && url.IndexOf("?deneme", StringComparison.OrdinalIgnoreCase) > 0; }
+
         // ---------- güç ve ödül: oyuncunun açtığı en ileri turnuvaya denk ----------
         public static int Denk(Kariyer K) { return Math.Max(0, Math.Min(Kariyer.T.Length - 1, K.acik)); }
         public static int TurTop(Kariyer K) { return Kariyer.TurTop(Denk(K)); }

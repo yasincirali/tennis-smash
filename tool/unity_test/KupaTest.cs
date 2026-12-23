@@ -95,6 +95,7 @@ public static class KupaTest
         {
             bool ok = true; for (int k = 0; k < OzelKupa.N; k++) ok &= OzelKupa.Baglanti("tennissmash://kupa/" + OzelKupa.T[k].baglanti) == k && OzelKupa.Baglanti("TennisSmash://KUPA/" + OzelKupa.T[k].baglanti.ToUpperInvariant() + "/?x=1") == k;
             Kontrol("Bağlantı kupayı bulur, tanımadığı liste açar, başkasını yok sayar", ok && OzelKupa.Baglanti("tennissmash://kupa") == OzelKupa.N && OzelKupa.Baglanti("tennissmash://kupa/yok") == OzelKupa.N && OzelKupa.Baglanti("tennissmash://kupalar") == -1 && OzelKupa.Baglanti("https://ornek.com/kupa/iki-yaka") == -1 && OzelKupa.Baglanti(null) == -1 && OzelKupa.Baglanti("tennissmash://dukkan") == -1, "");
+            Kontrol("Deneme bağlantısı bütün kupaları açar, düz bağlantı açmaz", OzelKupa.Deneme("tennissmash://kupa/iki-yaka?deneme") && !OzelKupa.Deneme("tennissmash://kupa/iki-yaka") && !OzelKupa.Deneme("https://ornek.com/kupa?deneme") && OzelKupa.AcikAdet(OzelKupa.DENEME_GUN) == OzelKupa.N, "");
         }
 
         // Toprak Maratonu üç Duvar'la oynanır, en uzun kupa odur: tek başına %90'ı ≤ 5,5 dk (ölçüm 2026-12-23: 3,63 / 5,13).

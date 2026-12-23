@@ -20,7 +20,7 @@ namespace TennisSmash.Game
         // Ana ekran: Turnuvalar düğmesi. Yeni kupa varken aynı düğmenin içinde ikinci satır.
         VisualElement TurnuvalarDugmesi()
         {
-            if (Kayit.O.YeniKupa(Kayit.Gun()) < 0) return Ikincil("Turnuvalar", D_ANA, "simge_kupa", () => Ac(Ekran.Kariyer), Y_GOVDE);
+            if (Kayit.O.YeniKupa(Kayit.KupaGun()) < 0) return Ikincil("Turnuvalar", D_ANA, "simge_kupa", () => Ac(Ekran.Kariyer), Y_GOVDE);
             var d = Ikincil("", D_ANA, "simge_kupa", () => Ac(Ekran.Kariyer), Y_GOVDE);
             var st = Kutu(); st.style.marginLeft = Pt(8); st.style.flexShrink = 0;
             var a = Baslik("Turnuvalar", Y_GOVDE, ORMAN); a.style.whiteSpace = WhiteSpace.NoWrap; st.Add(a);
@@ -31,7 +31,7 @@ namespace TennisSmash.Game
         // Dünya turu listesinin başındaki giriş satırı.
         void KupaSatiri(ScrollView sv)
         {
-            int gun = Kayit.Gun(), acik = OzelKupa.AcikAdet(gun); if (acik == 0) return; int yeni = Kayit.O.YeniKupa(gun);
+            int gun = Kayit.KupaGun(), acik = OzelKupa.AcikAdet(gun); if (acik == 0) return; int yeni = Kayit.O.YeniKupa(gun);
             var k = new VisualElement(); k.pickingMode = PickingMode.Position; k.style.flexDirection = FlexDirection.Row; k.style.alignItems = Align.Center;
             k.style.backgroundColor = yeni >= 0 ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 10, 10); k.style.marginBottom = Pt(8); k.style.minHeight = Pt(64); Cerceve(k, yeni >= 0 ? 2.5f : 1.5f, yeni >= 0 ? ALTIN_P : CERCEVE);
             k.Add(KupaDaire(yeni >= 0 ? KUPA_RENK[yeni] : ALTIN_P));
@@ -62,7 +62,7 @@ namespace TennisSmash.Game
 
         void KupaKur()
         {
-            int gun = Kayit.Gun(); var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
+            int gun = Kayit.KupaGun(); var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
             var gv = Panel(80f); gv.Add(EkranBasi("simge_kupa", "Özel kupalar"));
             var not = Yazi("Açılan kupa hep burada kalır. Gücü ve ödülü, turda açtığın en ileri turnuvayla aynıdır.", Y_DIP, SOLUK); not.style.marginTop = Pt(4); not.style.marginBottom = Pt(10); gv.Add(not);
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden; kupaSv = sv; kupaOnEl = null;

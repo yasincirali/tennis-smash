@@ -100,6 +100,8 @@ namespace TennisSmash.Game
             root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.2f); root.BaglantiGeldi("tennissmash://kupa/cim-ve-vole"); yield return Gec(.4f); Say(root.Men.Durum == Menu.Ekran.Kupa && root.Men.TurKupaOn == 2, "bağlantı ana ekranda kupayı açtı"); yield return MenuCek("baglanti_vole");
             root.Men.Ac(Menu.Ekran.Ana); root.MacaGir(); yield return Gec(.4f); root.BaglantiGeldi("tennissmash://kupa/projektor"); yield return Gec(.4f); Say(!root.Men.Acik, "bağlantı süren maçı bozmadı");
             root.Duraklat(); yield return Gec(.2f); root.Men.CikIstendi(); yield return Gec(.5f); Say(root.Men.Durum == Menu.Ekran.Kupa && root.Men.TurKupaOn == 3, "maçtan çıkınca bağlantının kupası açıldı");
+            // Deneme bağlantısı: açılış gününden önce bütün kupalar bu oturumda açılır.
+            Kayit.GunZorla = 20270201; root.Men.Ac(Menu.Ekran.Ana); root.BaglantiGeldi("tennissmash://kupa/salon-sezonu?deneme"); yield return Gec(.5f); Say(OzelKupa.AcikAdet(Kayit.KupaGun()) == OzelKupa.N && root.Men.TurKupaOn == 4, "deneme bağlantısı bütün kupaları açtı"); yield return MenuCek("deneme");
             foreach (var e in Dil.Eksik) { if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
             Kamera.AciAyarla(a0); rap.AppendLine("kupa bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
