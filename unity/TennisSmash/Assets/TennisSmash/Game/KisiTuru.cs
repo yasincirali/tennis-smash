@@ -190,7 +190,7 @@ namespace TennisSmash.Game
         static readonly Rutin[] UC = { new Rutin(3, 2, .75f, 0f, 12f), new Rutin(2, 2, .75f, 0f, 15f), new Rutin(1, 1, 1.05f, .35f, 3f), new Rutin(3, 3, .92f, .25f, 8f) };
         IEnumerator RakipServis(int beden, int aci)
         {
-            string ad = "rakip_servis_" + (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); servisTut = true; SporcuView.EkranOlcum = true;
+            string ad = "rakip_servis_" + (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); servisTut = false; SporcuView.EkranOlcum = true;   // benim servisimi Bot atar: TurSayi ancak rallide işlenir (r230: tutulunca rakibin servisine hiç geçilmedi)
             SporcuView.SkEl = SporcuView.SkKol = SporcuView.SkTop = 9f; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null;
             Match M = root.Mac; M.stil.rutin = UC[0]; root.Rakip.KisiKur(K(beden)); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili)); yield return null; yield return null;
             for (int g = 0; g < 8 && M.Servisci == 0 && M.faz != Faz.Bitti; g++)
@@ -207,7 +207,8 @@ namespace TennisSmash.Game
                 rap.AppendLine("SERVIS " + ad + " rutin " + UC[i].sayi + "×" + UC[i].bel.ToString("0.00") + " eğim " + UC[i].egil.ToString("0") + " | " + Ozet(o) + " (top sekerken " + zip + ")");
                 if (i + 1 < UC.Length) { M.stil.rutin = UC[i + 1]; int kes = M.Kesme; M.TurSayi(i % 2); for (int f = 0; f < 600 && M.Kesme == kes && M.faz != Faz.Bitti; f++) yield return null; }
             }
-            servisTut = false; System.Func<float, string> cm = v => (v * 100f).ToString("0.0"); rap.AppendLine("SERVIS " + ad + " kapsül cm: el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop));
+            if (M.Servisci != 1) rap.AppendLine("SERVIS " + ad + ": rakibin servisine geçilemedi");
+            System.Func<float, string> cm = v => (v * 100f).ToString("0.0"); rap.AppendLine("SERVIS " + ad + " kapsül cm: el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop));
             root.Rakip.KisiKur(Kisi.Ilk); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili));
         }
         Camera yk; RenderTexture yrt; Texture2D yt;

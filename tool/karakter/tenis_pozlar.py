@@ -303,7 +303,8 @@ for _ad in ('fh_open', 'fh_topspin', 'fh_slice', 'fh_stretch', 'bh1_slice', 'bh_
     _p = globals()[_ad]
     for _i in range(1, len(_p) - 1): _p[_i] = _dirsek(_p[_i])
 KOL_DIS = {
-    'bh1_slice': {8: dict(wrL=(-.20, .06, -.13))}, 'bh_stretch': {6: dict(wrL=(-.34, .02, -.10))},   # sol kol arkadan öne gövdenin dışından
+    'fh_stretch': {3: dict(wrL=(-.05, .05, 0))}, 'fh_slice': {4: dict(wrL=(-.02, .015, 0))},   # 1,5 cm pay
+    'bh1_slice': {8: dict(wrL=(-.20, .06, -.13))}, 'bh_stretch': {6: dict(wrL=(-.38, .05, -.10))},   # sol kol arkadan öne gövdenin dışından
     'bh_volley': {1: dict(wrR=(0, .04, 0), wrL=(.015, .04, -.035)), 3: dict(wrL=(-.05, 0, 0)), 5: dict(wrL=(-.07, 0, 0))},
     'fh_topspin': {9: dict(wrR=(0, .03, -.02)), 10: dict(wrR=(.03, .10, -.08), wrL=(-.09, .02, -.06))},   # bitişten hazıra: kol çenenin önünden
     'serve_flat': {14: dict(wrR=(.03, .05, 0)), 18: dict(wrL=(-.04, .03, 0))},
@@ -313,6 +314,22 @@ for _ad, _k in __import__('json').loads(_ort('KOL_DENE', '{}')).items(): KOL_DIS
 for _ad, _k in KOL_DIS.items():
     _p = globals()[_ad]
     for _i, _f in _k.items(): _p[_i] = D(_p[_i], **{a: tuple(x + y for x, y in zip(_p[_i][a], d)) for a, d in _f.items()})
+
+# Raketin savrulması (2026-12-23): vuruşun ara karelerinde istenen raket yüzü bilek sınırını aşınca çözücü (tutus.bilek_kirp) raketi
+# istenen yönden 50–110° ayırıyor, komşu karede geri geliyordu: raket temastan sonra bir iki karede ileri geri savruluyor, arada başın
+# içinden geçiyordu (fbx_icten.py tam karelerde görmez). YUZ_DON {gövde: {klip: {kare (poz × 3): yüzün raket ekseni çevresinde dönüşü °}}}:
+# her karede 12 dönüş denendi, istenen yöne en yakın ve komşusuna en az dönen yol seçildi. Temas karesi ve klibin uçları
+# değişmez; tek istisna kadının uzanarak forehandi (12): temasta raket yana değil öne bakıyordu (istenenden 65°), şimdi 31°.
+YUZ_DON = {
+    'erkek': {'fh_open': {22: 30, 23: 60, 24: 60, 25: -60, 26: -30}, 'fh_slice': {13: -30, 14: 30, 16: -30}, 'fh_stretch': {5: -90, 6: -150, 7: 90, 8: -30, 9: -30, 10: -30, 11: 60}, 'fh_topspin': {18: 60, 19: 60, 20: 60, 22: 30, 23: 90, 24: 90, 25: 120, 26: -60, 27: 120, 28: -150}, 'serve_flat': {43: 60, 44: 60}, 'serve_kick': {41: -30, 42: -30, 44: 30}},
+    'kadin': {'fh_open': {9: -30, 10: -120, 11: -30, 22: 30, 23: 60, 24: 60, 25: 120, 26: 150}, 'fh_stretch': {5: -90, 6: -150, 7: 30, 8: 30, 9: 30, 10: 30, 11: -30, 12: 30, 14: 30, 15: 30, 16: 30, 17: 30}, 'fh_topspin': {18: 60, 19: 150, 20: 30, 22: 30, 23: 90, 24: 90, 25: 120, 26: 120, 27: 120, 28: 120}, 'serve_flat': {43: 60, 44: 60}},
+}
+for _g in YUZ_DON.values(): _g.update({k: {int(i): d for i, d in v.items()} for k, v in __import__('json').loads(_ort('YUZ_DENE', '{}')).items()})   # deneme
+def TENIS_YUZ(timeline, fklip, tip):
+    t = YUZ_DON.get('kadin' if tip == 'tenisci_kadin' else 'erkek', {}); ilk = {}
+    for i, (f, p) in enumerate(timeline):
+        d = t.get(fklip[f], {}).get(f - ilk.setdefault(fklip[f], f))
+        if d: timeline[i] = (f, D(p, rkFace=tuple(__import__('mathutils').Matrix.Rotation(math.radians(d), 3, Vector(p['rk']).normalized()) @ Vector(p['rkFace']))))
 
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
