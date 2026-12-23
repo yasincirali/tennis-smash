@@ -27,7 +27,7 @@ namespace TennisSmash.Game
             var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisi") d = a[i + 1];
             if (d == null) return; var g = new GameObject("kisi_turu"); g.AddComponent<KisiTuru>().dir = d; DontDestroyOnLoad(g);
         }
-        // -tskisibolum menu,sevinc,mac,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
+        // -tskisibolum menu,sevinc,mac,vurus,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
         static bool Bolum(string ad) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisibolum") return System.Array.IndexOf(a[i + 1].Split(','), ad) >= 0; return true; }
         void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
         IEnumerator Gec(float sn) { int n = Mathf.CeilToInt(sn * 30f); for (int i = 0; i < n; i++) yield return null; }
@@ -51,6 +51,7 @@ namespace TennisSmash.Game
             if (Bolum("sevinc")) { yield return Sevincler(); Kaydet(); }
             int a0 = Kamera.Aci;
             if (Bolum("mac")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Mac(b, aci); Kaydet(); }
+            if (Bolum("vurus")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Vuruslar(b, aci); Kaydet(); }
             if (Bolum("servis")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Servis(b, aci); Kaydet(); }
             if (Bolum("macsonu")) for (int aci = 0; aci < 2; aci++) { yield return MacSonu(6, 0, false, aci); Kaydet(); yield return MacSonu(7, 3, true, aci); Kaydet(); }
             Kamera.AciAyarla(a0); rap.AppendLine("kisi bitti"); Kaydet(); Application.Quit(0);
@@ -141,6 +142,26 @@ namespace TennisSmash.Game
             int sc = IctenOlc.SacForma(sv); if (sc > k.sac) k.sac = sc;
         }
         static string Ozet(Klp k) { return "kare " + k.n + " içten " + k.ic + (k.ic > 0 ? " (en çok " + k.en + ": " + k.nerede + ")" : "") + " saç×forma " + k.sac; }
+
+        // Bütün vuruş klipleri (2026-12-23), poz başına üç örnek, iki gövdede ve iki kamerada: maçta seyrek gelen vuruş da ölçülür.
+        // Geri çekiş, temas ve bitiş kareleri yakın kamerayla yazılır (fh_…_vurus_*.png).
+        static readonly string[] VURUS = { "fh_open:12:7", "fh_topspin:12:7", "fh_slice:10:5", "fh_stretch:8:4", "bh2_drive:12:7", "bh1_slice:10:5", "bh_stretch:8:4", "fh_volley:7:3", "bh_volley:7:3", "overhead:12:7", "serve_flat:20:13", "serve_kick:20:13" };   // ad:poz sayısı:temas pozu
+        IEnumerator Vuruslar(int beden, int aci)
+        {
+            Kamera.AciAyarla(aci); Kayit.kisi = K(beden); servisTut = true; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; root.Giydir(Kayit.giyili); yield return null; yield return null;
+            string et = (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin");
+            foreach (var v in VURUS)
+            {
+                var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]); var o = new Klp(); int el = 0; SporcuView.TurKlip = p[0];
+                for (int i = 0; i <= (n - 1) * 3; i++)
+                {
+                    SporcuView.TurT = i / 30f; yield return null; yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); if (sv == null) continue;
+                    Olc(sv, o); if (IctenOlc.El > 0) el++; if (i % 3 == 0 && (i / 3 == hit - 2 || i / 3 == hit || i / 3 == hit + 2 || i / 3 == n - 2)) { Yakin(et + "_vurus_" + p[0] + "_" + (i / 3).ToString("00")); if (i / 3 == hit) Png(et + "_vurus_oyun_" + p[0]); }
+                }
+                rap.AppendLine("VURUS " + et + " " + p[0] + " " + Ozet(o) + " iki elli tutuşta el teması " + el);
+            }
+            SporcuView.TurKlip = null; servisTut = false; yield return null;
+        }
 
         // Servis rutini (SporcuView.Rutin: sektirme, atış, cepten ikinci top) iki gövdede ve iki kamerada, her karede: IctenOlc (kol ve
         // raket, gerçek ağa karşı) ve rutinin kendi kapsül ölçümü (en dar boşluk, cm). Yakın kareler ayrı kamerayla sol önden.

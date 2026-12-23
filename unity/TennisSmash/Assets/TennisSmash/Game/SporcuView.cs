@@ -66,6 +66,7 @@ namespace TennisSmash.Game
         // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
         // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).
         AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; bool kesme; Vector3 egim;
+        public static string TurKlip; public static float TurT;   // yalnız ekran turu (KisiTuru.Vuruslar): benim oyuncum bu klibin bu anında durur
         public string KaynakIz { get { return (sSerbest ? "serbest:" : "") + (sSt != null ? sSt.name : "-") + "@" + sT.ToString("0.00") + (karisim > 0f ? " ← " + (oSerbest ? "serbest:" : "") + (oSt != null ? oSt.name : "-") + "@" + oT.ToString("0.00") + " karışım " + karisim.ToString("0.00") : ""); } }   // ekran turu tanısı
         readonly AnimationState[] lTam = new AnimationState[NL], lAlt = new AnimationState[NL]; readonly float[] lAdim = new float[NL], lW = new float[NL];
         readonly AnimationState[] acik = new AnimationState[24]; int acikN;
@@ -512,6 +513,7 @@ namespace TennisSmash.Game
             }
             if (kesme) { karisim = 0f; kesme = false; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
+            if (TurKlip != null && taraf == 0 && durum.TryGetValue(TurKlip, out st)) { Tekil(st, TurT); transform.localPosition = Kit.W(a.gx, a.gy, 0); transform.localRotation = Quaternion.Euler(0, yaw0, 0); return; }
             Ornekle();
 
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.

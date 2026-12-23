@@ -286,6 +286,34 @@ for _ad, _k in RAKET_DIS.items():
         if _ad == 'bh2_drive': _e['wrL'] = tuple(a + b for a, b in zip(_q['wrL'], _w))   # iki el sapta birlikte
         _p[_i] = D(_q, **_e)
 
+# Kollar (2026-12-23, maçta kolun gövdeye değmesi; Unity turu r222, r223): (1) boş kol pozlar arasında omza 20–35°'ye kadar katlanıyor,
+# ön kol kendi üst kolunun ve formanın içinden geçiyordu; dirsek en az DIRSEK_MIN açık kalır, bilek omuzdan uzağa itilir. (2) Bitişten
+# hazıra dönüşte raket kolu çenenin, iki elli hazırlıkta sol kol boynun içinden geçiyordu: KOL_DIS {klip: {poz: {alan: fark}}}.
+# Temas pozlarında raket ve sağ bilek değişmez. İki elli backhandde iki el sapta yan yana durur, parmakların öbür bileğe değmesi tutuşun
+# kendisidir (fbx_icten.py ayrı sayar); eli sapta yukarı almak denendi, takipte sol el raketten ayrılıyordu. Ölçüm: fbx_icten.py (kol_l, kol_r) ve hareketler arası
+# karışım için gecis_icten.py, iki gövdede 0.
+DIRSEK_MIN = float(_ort('DIRSEK_MIN', '44'))
+def _omuz_l(p):
+    a = -math.radians(p.get('twist', 0)); c = Vector(p['root']) + Vector(p.get('lean', (0, 0, 0))) + Vector((0, 0, .26)); return c + Vector((-.13 * math.cos(a), -.13 * math.sin(a), 0))
+def _dirsek(p):
+    o = _omuz_l(p); v = Vector(p['wrL']) - o; d = math.sqrt(.19 ** 2 + .17 ** 2 - 2 * .19 * .17 * math.cos(math.radians(DIRSEK_MIN)))
+    if v.length >= d: return p
+    a = -math.radians(p.get('twist', 0)); v = (v + Vector((-.02 * math.cos(a), -.02 * math.sin(a), 0))).normalized() * d; w = o + v; return D(p, wrL=(round(w.x, 4), round(w.y, 4), round(w.z, 4)))
+for _ad in ('fh_open', 'fh_topspin', 'fh_slice', 'fh_stretch', 'bh1_slice', 'bh_stretch', 'fh_volley', 'bh_volley'):
+    _p = globals()[_ad]
+    for _i in range(1, len(_p) - 1): _p[_i] = _dirsek(_p[_i])
+KOL_DIS = {
+    'bh1_slice': {8: dict(wrL=(-.20, .06, -.13))}, 'bh_stretch': {6: dict(wrL=(-.34, .02, -.10))},   # sol kol arkadan öne gövdenin dışından
+    'bh_volley': {1: dict(wrR=(0, .04, 0), wrL=(.015, .04, -.035)), 3: dict(wrL=(-.05, 0, 0)), 5: dict(wrL=(-.07, 0, 0))},
+    'fh_topspin': {9: dict(wrR=(0, .03, -.02)), 10: dict(wrR=(.03, .10, -.08), wrL=(-.09, .02, -.06))},   # bitişten hazıra: kol çenenin önünden
+    'serve_flat': {14: dict(wrR=(.03, .05, 0)), 18: dict(wrL=(-.04, .03, 0))},
+    'bh2_drive': {1: dict(wrR=(0, .04, 0), wrL=(0, .04, 0)), 2: dict(wrR=(0, .06, 0), wrL=(0, .06, 0)), 3: dict(wrR=(-.03, 0, 0), wrL=(-.03, 0, 0))},   # iki el birlikte: sol kol boynun önünden
+}
+for _ad, _k in __import__('json').loads(_ort('KOL_DENE', '{}')).items(): KOL_DIS[_ad] = {**KOL_DIS.get(_ad, {}), **{int(i): d for i, d in _k.items()}}   # deneme
+for _ad, _k in KOL_DIS.items():
+    _p = globals()[_ad]
+    for _i, _f in _k.items(): _p[_i] = D(_p[_i], **{a: tuple(x + y for x, y in zip(_p[_i][a], d)) for a, d in _f.items()})
+
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
                    fh_open=fh_open, fh_topspin=fh_topspin, fh_slice=fh_slice, fh_stretch=fh_stretch, bh2_drive=bh2_drive, bh1_slice=bh1_slice, bh_stretch=bh_stretch,

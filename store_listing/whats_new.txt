@@ -1,3 +1,9 @@
+Bu sürümde vuruşlarda kollar ve raket vücudun içinden geçmiyor.
+
+Neye bakılır:
+- Forehand'de boştaki sol kol, backhand slice'ta arkaya açılan sol kol ve volede raketi tutan sol el gövdeden ayrı duruyor. Vuruştan hazır duruşa dönerken kol yüzün önünden geçiyor, içinden değil. Bir karede bile giriyor gibi görürsen hangi vuruşta olduğunu yaz.
+- Vuruşun zamanı, gücü ve topa değdiği yer aynı kaldı. Bir vuruş eskisinden sert ya da yavaş geliyorsa yaz.
+
 Bu sürümde her rakibin kendi servis rutini var, top sektirme de gerçeğe yakın.
 
 Neye bakılır:
