@@ -23,7 +23,7 @@ namespace TennisSmash.Game
         public static ArkadasKod KendiKod()
         {
             var D = Kayit.AD; if (D.kimlik == 0) { D.kimlik = Random.Range(1, 1 << 24); Kayit.Kaydet(); }
-            var k = new ArkadasKod { kimlik = D.kimlik, mac = D.tarz.mac, ad = D.ad, seviye = Kayit.I.Seviye, kip = Zorluk.Kip, tarz = D.tarz.Ozet() };
+            var k = new ArkadasKod { kimlik = D.kimlik, mac = D.tarz.mac, ad = D.ad, seviye = Kayit.I.Seviye, kip = Zorluk.Kip, tarz = D.tarz.Ozet(), kisi = Kayit.kisi.Kod() };
             for (int i = 0; i < k.kademe.Length; i++) k.kademe[i] = Kayit.I.kademe[i];
             for (int i = 0; i < k.giyili.Length; i++) k.giyili[i] = Kayit.giyili[i];
             return k;

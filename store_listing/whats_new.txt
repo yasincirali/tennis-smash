@@ -1,9 +1,17 @@
+Bu sürümde oyuncunu kendin yaratıyorsun: kadın ya da erkek oyuncu, altı ten, sekiz saç biçimi ve sekiz saç rengi.
+
+Neye bakılır:
+- Oyuncum'da yeni Karakter sekmesi var. Üstte Erkek / Kadın, altında ten, saç ve saç rengi. Dokununca hemen uygulanır ve kaydolur; hepsi baştan açık, top istemez ve güç vermez.
+- Bütün formalar, şortlar, raketler, ayakkabılar, bantlar ve sevinçler iki oyuncuda da aynı. Desenli bir takımı kadın oyuncuda önden ve arkadan incele.
+- Daha önce oynadıysan oyuncun aynı kalır, sen değiştirene kadar bir şey değişmez. Seçimin iCloud ile öbür telefonuna da gider.
+- Kadın oyuncuyla vuruşlarda raket topa değiyor gibi duruyor mu, saç ya da raket vücudun içine giriyor mu, maç sonunda yakından bakınca yüz nasıl, yaz.
+
 Bu sürümde arkadaşına karşı maç geldi: onun kayıtlı oyun tarzına karşı oynarsın, aynı anda oyunda olmanız gerekmez.
 
 Neye bakılır:
 - Ana ekranda Antrenman ile Görevler arasında Arkadaş düğmesi var. İlk maçından sonra tarzın kaydedilir: en çok kullandığın vuruş, forehand ve backhand yönün, servisin.
 - Adını yaz, "Kodumu gönder"e dokun: paylaşım sayfası açılır, mesajı istediğin kişiye yolla. Arkadaşın mesajı kopyalar ve kendi oyununda "Kodu yapıştır"a dokunur. Telefon panoyu okumak için izin sorabilir.
-- Arkadaş kartında tarzı, seviyesi ve aranızdaki skor yazar. Kortu sen seçersin. Rakip onun formasını ve raketini taşır, onun gibi vurur ve servis atar.
+- Arkadaş kartında tarzı, seviyesi ve aranızdaki skor yazar. Kortu sen seçersin. Rakip onun oyuncusu gibi görünür (kadın ya da erkek, teni, saçı, forması, raketi), onun gibi vurur ve servis atar.
 - Tek telefonla denemek için "Tarzını dene"ye dokun: kendi tarzına karşı oynarsın.
 - Bu maçta oyun hiç yavaşlamaz: ağır çekim ve taraf değişimi arası yok. Vuruş zamanlaması sana daha zor geliyor mu, yaz.
 - Top, XP ve görevler her maçtaki gibi gelir. Dünya turundaki yerin değişmez. Maç sonunda Rövanş var.

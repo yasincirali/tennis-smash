@@ -8,6 +8,7 @@ namespace TennisSmash.EditorTools
 {
     public class GorselIthal : AssetPostprocessor
     {
+        public override uint GetVersion() { return 1; }   // 1: karakter atlası okunur (2026-12-22); ayar değişince artır
         void OnPreprocessTexture()
         {
             bool simge = assetPath == CiBuild.Icon, acilis = assetPath.StartsWith("Assets/Resources/acilis/");
@@ -19,12 +20,13 @@ namespace TennisSmash.EditorTools
                 u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ; return;
             }
             // Karakter renk atlası (2026-12-12): 8×8 düz renk hücresi, yüzler hücre ortasından okur. Mip açık (hücre 64 px, uzak
-            // kamerada komşu renge taşmaz), sıkıştırma düz renkte kayıpsız sayılır.
+            // kamerada komşu renge taşmaz). 2026-12-22 (ten ve kaş seçimi, SporcuView.GovdeMalzeme): kod hücre renklerini okur; bunun
+            // için okunur ve sıkıştırmasız, 64 piksele küçültülür (hücre 8 px, 16 KB; hücre düz renk olduğundan görünüş aynı).
             if (assetPath.StartsWith("Assets/Resources/karakter/") && assetPath.EndsWith(".png"))
             {
                 var k = (TextureImporter)assetImporter; k.npotScale = TextureImporterNPOTScale.None; k.mipmapEnabled = true; k.sRGBTexture = true;
-                k.alphaSource = TextureImporterAlphaSource.None; k.wrapMode = UnityEngine.TextureWrapMode.Clamp; k.maxTextureSize = 512;
-                k.textureCompression = TextureImporterCompression.CompressedHQ; return;
+                k.alphaSource = TextureImporterAlphaSource.None; k.wrapMode = UnityEngine.TextureWrapMode.Clamp; k.maxTextureSize = 64;
+                k.textureCompression = TextureImporterCompression.Uncompressed; k.isReadable = true; return;
             }
             if (!simge && !acilis) return;
             var t = (TextureImporter)assetImporter;

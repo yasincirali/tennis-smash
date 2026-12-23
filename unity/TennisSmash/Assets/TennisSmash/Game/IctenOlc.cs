@@ -51,6 +51,33 @@ namespace TennisSmash.Game
             float t = inv * Vector3.Dot(e2, w); return t >= 0f && t <= 1f;
         }
 
+        // Saçın sarkan ucu formaya giriyor mu (2026-12-22, at kuyruğu ve örgü; Core/Kisi.cs): açık saç ağının, formanın sınır kutusuna
+        // düşen kenarları formanın üçgenleriyle kesişir mi. Dönen: kesişen kenar sayısı. Kısa saçta kutuya düşen kenar yoktur, ucuzdur.
+        static readonly List<Vector3> sv_ = new List<Vector3>(), fv_ = new List<Vector3>(); static readonly List<int> si_ = new List<int>(), fi_ = new List<int>(); static readonly List<int> kn_ = new List<int>();
+        public static int SacForma(SporcuView sv)
+        {
+            SkinnedMeshRenderer sac = null, forma = null;
+            foreach (var r in sv.Model.GetComponentsInChildren<SkinnedMeshRenderer>()) { if (!r.enabled) continue; if (r.name.EndsWith("__sac", System.StringComparison.Ordinal)) sac = r; else if (r.name.EndsWith("__forma", System.StringComparison.Ordinal)) forma = r; }
+            if (sac == null || forma == null) return 0; if (pis == null) pis = new Mesh();
+            Ag(forma, fv_, fi_); var kutu = new Bounds(fv_[0], Vector3.zero); foreach (var v in fv_) kutu.Encapsulate(v);
+            Ag(sac, sv_, si_); kn_.Clear();
+            for (int i = 0; i + 2 < si_.Count; i += 3) for (int k = 0; k < 3; k++) { int a = si_[i + k], b = si_[i + (k + 1) % 3]; if (a < b && (kutu.Contains(sv_[a]) || kutu.Contains(sv_[b]))) { kn_.Add(a); kn_.Add(b); } }
+            int n = 0;
+            for (int j = 0; j < kn_.Count; j += 2)
+            {
+                Vector3 p = sv_[kn_[j]], q = sv_[kn_[j + 1]], lo = Vector3.Min(p, q), hi = Vector3.Max(p, q);
+                for (int i = 0; i + 2 < fi_.Count; i += 3)
+                {
+                    Vector3 a = fv_[fi_[i]], b = fv_[fi_[i + 1]], c = fv_[fi_[i + 2]];
+                    if (Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < lo.y || Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > hi.y || Mathf.Max(a.x, Mathf.Max(b.x, c.x)) < lo.x || Mathf.Min(a.x, Mathf.Min(b.x, c.x)) > hi.x || Mathf.Max(a.z, Mathf.Max(b.z, c.z)) < lo.z || Mathf.Min(a.z, Mathf.Min(b.z, c.z)) > hi.z) continue;
+                    if (Keser(p, q, a, b, c)) { n++; break; }
+                }
+            }
+            return n;
+        }
+        static void Ag(SkinnedMeshRenderer r, List<Vector3> v, List<int> t)
+        { r.BakeMesh(pis, true); pis.GetVertices(v); var m = r.transform.localToWorldMatrix; for (int i = 0; i < v.Count; i++) v[i] = m.MultiplyPoint3x4(v[i]); pis.GetTriangles(t, 0); }
+
         // Kesişen üçgen sayısı ve nerede olduğu ("çerçeve×sac 3 ..."); ekran: gövdenin ve raketin görünüm dikdörtgenleri (0..1).
         public static int Olc(SporcuView sv, Camera cam, StringBuilder nerede, out Rect govde, out Rect raket)
         {
