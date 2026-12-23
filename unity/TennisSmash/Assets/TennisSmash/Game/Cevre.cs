@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
-    public static class Cevre
+    public static partial class Cevre
     {
         const float CIT_Y = 8f, CIT_X = 7f, CIT_H = 3f;   // çit: arka çizginin 8 m, yan çizginin 7 m dışı (oyun payı 6,5 / 4 m)
 
@@ -26,8 +26,9 @@ namespace TennisSmash.Game
         //  • Salon: kapalı salon; koyu duvar, mavi tabela şeridi, ağaç ve ışık direği yok (tavan kameraya girmez).
         //  • İki Yaka (2026-12-23, özel kupa): mor-lacivert çit, kayısı şerit; güneş sağdan alçakta, ağaç yok (gölgesi korta düşmesin).
         //  • Projektör (2026-12-23, özel kupa): Gece gibi haleli ve ağaçsız; çit çivit, şerit parlak mavi.
+        //  • Çim (2026-12-23, Game/CimKort.cs): orman yeşili çit, altın şerit, krem ve gül kurusu seyirci; çalı, çiçek ve ağaç tepeleri (Cevre.Cim.cs).
         // Mevcut üç kort (Sahne.Zemin) eskisi gibi: renkler ve nesneler aynı.
-        struct Palet { public string cit, tribun, beyaz, turuncu, sari; public bool agac, direk, hale; }
+        struct Palet { public string cit, tribun, beyaz, turuncu, sari, yaprak; public bool agac, direk, hale; }
         static Palet Pal(Sahne s)
         {
             switch (s)
@@ -37,6 +38,7 @@ namespace TennisSmash.Game
                 case Sahne.Salon: return new Palet { cit = "#1C1F25", tribun = "#26272d", beyaz = "#D9D6CF", turuncu = "#3A8FB7", sari = "#D7F23C", agac = false, direk = false };
                 case Sahne.IkiYaka: return new Palet { cit = "#2E2348", tribun = "#40303f", beyaz = "#F6E7DA", turuncu = "#F0A05D", sari = "#D7F23C", agac = false, direk = true };
                 case Sahne.Projektor: return new Palet { cit = "#0B1230", tribun = "#191a2b", beyaz = "#F6F1E7", turuncu = "#3D6BFF", sari = "#D7F23C", agac = false, direk = true, hale = true };
+                case Sahne.Cim: return new Palet { cit = "#123d2c", tribun = "#4c4a43", beyaz = "#F4EEDF", turuncu = "#D8B75E", sari = "#C9788F", yaprak = "#2c5a30", agac = true, direk = true };
                 default: return new Palet { cit = "#14213D", tribun = "#3a2f3a", beyaz = "#F6F1E7", turuncu = "#E2703A", sari = "#D7F23C", agac = true, direk = true };
             }
         }
@@ -95,6 +97,7 @@ namespace TennisSmash.Game
                     Kutu(lacivert, x - .12f, x + .12f, y - .12f, y + .12f, 0, 11f); Kutu(lamba, x - .9f, x + .9f, y - .25f, y + .25f, 11f, 11.9f);
                 }
 
+            if (sahne == Sahne.Cim) { Cicek(beyaz, sari); CimSus(root); }
             Ekle(root, "cit", lacivert, Kit.Lit(Kit.Hex(pal.cit), .1f)); Ekle(root, "tribun", beton, Kit.Lit(Kit.Hex(pal.tribun), .05f));
             Ekle(root, "beyaz", beyaz, Kit.Lit(Kit.Hex(pal.beyaz), .1f)); Ekle(root, "turuncu", turuncu, Kit.Lit(Kit.Hex(pal.turuncu), .1f));
             Ekle(root, "sari", sari, Kit.Lit(Kit.Hex(pal.sari), .1f)); Ekle(root, "lamba", lamba, Kit.Unlit(Kit.Hex(pal.hale ? "#FFFDF2" : "#FFE9B8")), false);
@@ -102,7 +105,7 @@ namespace TennisSmash.Game
             if (!pal.agac) return;
 
             // Ağaçlar: sol dışta (tribünün arkasında) sıra; alçak güneşte gölgeleri korta doğru uzar (açılış görselindeki çizgiler).
-            var kure = Kit.Sphere(12, 8); var yesil = Kit.Lit(Kit.Hex("#1f3a2c"), 0f);
+            var kure = Kit.Sphere(12, 8); var yesil = Kit.Lit(Kit.Hex(pal.yaprak ?? "#1f3a2c"), 0f);
             for (int i = 0; i < 5; i++)
             {
                 // İlk tur (r4): 6,5 m'lik taçlar kortun yarısını gölgeye boğuyor, top ve çizgi okunurluğunu düşürüyordu. Taçlar küçüldü ve

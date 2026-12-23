@@ -1,0 +1,193 @@
+// Çim turnuva kortu turu (2026-12-23, Game/CimKort.cs). Uzun ekran turundan ayrı ve kısa: `-tscim <klasör>`. Saat kareye kilitli
+// (ArkadasTuru yöntemi). yasin'in kuralı: görsel işi farklı kameralarda ekran ölçümüyle doğrula; top, iz ve çizgiler şeritlerin üstünde
+// rahat seçilsin. Çim (önce: düz yeşil, sonra: Sahne.Cim) yanında toprak ve sert de ölçülür: ölçüt, oyunda zaten okunan kortlar.
+//  • Kareler: önce / sonra, iki kamera, telefon boyları ve iPad; menü (çim turnuvası sıradayken de kulüp kortu görünmeli).
+//  • Okunurluk: sahne telefon çözünürlüğünde (×3) ayrı dokuya çizilir, HUD karışmaz. Rallide KARE_N karede top pikseli, izin ortası ve
+//    çizgi pikselleri okunur. Top: zeminin her yerine (şerit, aşınma) CIE Lab uzaklığının en küçüğü. İz: iki yanındaki zemine uzaklık.
+//    Çizgi: yanındaki zemine parlaklık oranı (WCAG formülü).
+//  • Maliyet: kort altındaki çizici ve üçgen sayısı, kort kurma süresi, kare çizim süresi (yazılım GL; cihaz süresi değildir, yalnız oran).
+// Yalnız argümanla açılır; mağaza derlemesinde hiç çalışmaz, kalıcı kayda dokunmaz (Kayit.gecici).
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using TennisSmash.Core;
+using UnityEngine;
+
+namespace TennisSmash.Game
+{
+    public class CimTuru : MonoBehaviour
+    {
+        const int KARE_N = 14;
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(9); int bulgu;
+        readonly Vector3[] gecmis = new Vector3[16]; int gn;   // topun son kareleri (iz ölçümü)
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tscim") d = a[i + 1];
+            if (d == null) return; var g = new GameObject("cim_turu"); g.AddComponent<CimTuru>().dir = d; DontDestroyOnLoad(g);
+        }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+
+        void Bot(Match M)
+        {
+            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
+            if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
+        }
+
+        sealed class Olcum { public readonly List<float> top = new List<float>(), iz = new List<float>(), cizgi = new List<float>(), aci = new List<float>(); }
+        struct Kort { public string ad; public int zemin; public bool duz; public Kort(string a, int z, bool d) { ad = a; zemin = z; duz = d; } }
+        static readonly Kort[] K = { new Kort("cim_once", 2, true), new Kort("cim_sonra", 2, false), new Kort("toprak", 0, false), new Kort("sert", 1, false) };
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(dir);
+            yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
+            GameRoot.Bot = Bot; Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.mac = 7; Kayit.I.galibiyet = 4; Kayit.G.Tohum(7, 4, 0); Hud.PtZorla = 1f;
+            Kayit.K.Yukle("2;3;0;3;3;1,1,1,0,0,0,0"); root.AcilisKapat(); yield return Gec(1f); int a0 = Kamera.Aci;
+            Say(Kayit.K.Simdi.sahne == Sahne.Cim, "sıradaki turnuva: " + Kayit.K.Simdi.ad + ", sahne " + Kayit.K.Simdi.sahne);
+            yield return Cek("menu_cim_sirada"); root.KariyerSec(0); yield return Gec(.6f); yield return Cek("menu_toprak_sirada"); root.KariyerSec(3); yield return Gec(.6f);
+            root.MacaGir(); yield return Gec(.5f); yield return Cek("mac_cim_kupasi"); Say(GameObject.Find("asinma") != null, "Çim kupası maçı çim turnuva kortunda");
+
+            int[] W = { 390, 375, 430, 768 }, H = { 845, 667, 932, 1024 }; string[] aci = { "genis", "yayin" };
+            var hepsi = new Olcum[K.Length, 2]; var sure = new float[K.Length, 2]; var kur = new float[K.Length];
+            for (int k = 0; k < K.Length; k++)
+                for (int a = 0; a < 2; a++)
+                {
+                    var o = hepsi[k, a] = new Olcum();
+                    for (int b = 0; b < (k < 2 ? 4 : 1); b++)
+                    {
+                        Kamera.AciAyarla(a); Screen.SetResolution(W[b], H[b], false); yield return Gec(.3f);
+                        var sw = System.Diagnostics.Stopwatch.StartNew(); root.ZeminSec(K[k].zemin, K[k].duz); sw.Stop(); kur[k] = Mathf.Max(kur[k], (float)sw.Elapsed.TotalMilliseconds);
+                        yield return Gec(.4f); string et = K[k].ad + "_" + aci[a] + "_" + W[b];
+                        yield return Ralli(14f); yield return Cek(et);
+                        if (k == 1) { string c = root.HudG.CakismaRaporu(); Say(c.StartsWith("çakışma yok"), et + ": " + c); }
+                        if (b < 3) yield return Olc(o, W[b], H[b]);
+                        if (b == 0) { yield return Ralli(8f); sure[k, a] = Sure(W[b], H[b]); }
+                    }
+                }
+            // Büyük kare: telefonun gerçek çözünürlüğünde sahne (HUD'suz).
+            Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ZeminSec(2); yield return Gec(.4f);
+            for (int a = 0; a < 2; a++) { Kamera.AciAyarla(a); yield return Gec(.4f); yield return Ralli(14f); var t = Ciz(1170, 2535); File.WriteAllBytes(Path.Combine(dir, "buyuk_" + aci[a] + ".png"), t.EncodeToPNG()); Destroy(t); }
+
+            for (int k = 0; k < K.Length; k++)
+            {
+                root.ZeminSec(K[k].zemin, K[k].duz); yield return Gec(.2f); int uc = 0, ciz = 0;
+                foreach (var kv in FindObjectsByType<CourtView>(FindObjectsSortMode.None)) foreach (var mf in kv.GetComponentsInChildren<MeshFilter>()) { if (!mf.GetComponent<Renderer>().enabled) continue; ciz++; uc += (int)(mf.sharedMesh.GetIndexCount(0) / 3); }
+                rap.AppendLine("maliyet " + K[k].ad + ": çizici " + ciz + ", üçgen " + uc + ", kort kurma en çok " + kur[k].ToString("0") + " ms, kare çizimi geniş " + sure[k, 0].ToString("0.0") + " / yayın " + sure[k, 1].ToString("0.0") + " ms (yazılım GL)");
+                for (int a = 0; a < 2; a++)
+                {
+                    var o = hepsi[k, a];
+                    rap.AppendLine("okunurluk " + K[k].ad + " " + aci[a] + ": top ΔE en az " + Yuzde(o.top, 0f) + " (ortanca " + Yuzde(o.top, .5f) + ", " + o.top.Count + " kare); iz ΔE %10 " + Yuzde(o.iz, .1f) + " (ortanca " + Yuzde(o.iz, .5f) + ", " + o.iz.Count
+                        + "); çizgi oranı %5 " + Yuzde(o.cizgi, .05f) + " (ortanca " + Yuzde(o.cizgi, .5f) + "); zemin parlaklık aralığı " + Yuzde(o.aci, .05f) + "–" + Yuzde(o.aci, .95f));
+                }
+            }
+            // Ölçüt: yeni çim, oyunda okunan kortların (düz çim, toprak, sert) en zayıfından kötü olmasın (%10 ölçüm payı).
+            for (int a = 0; a < 2; a++)
+            {
+                var y = hepsi[1, a]; float t = float.MaxValue, i = float.MaxValue, c = float.MaxValue;
+                for (int k = 0; k < K.Length; k++) if (k != 1) { t = Mathf.Min(t, Q(hepsi[k, a].top, 0f)); i = Mathf.Min(i, Q(hepsi[k, a].iz, .1f)); c = Mathf.Min(c, Q(hepsi[k, a].cizgi, .05f)); }
+                Say(Q(y.top, 0f) >= .9f * t && Q(y.iz, .1f) >= .9f * i && Q(y.cizgi, .05f) >= .9f * c, "okunurluk ölçütü " + aci[a] + ": öteki kortların en zayıfı top " + t.ToString("0.0") + ", iz " + i.ToString("0.0") + ", çizgi " + c.ToString("0.00"));
+            }
+            Kamera.AciAyarla(a0); rap.AppendLine("cim bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
+        }
+
+        IEnumerator Ralli(float sn) { for (float t = 0; t < sn && !(root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f); t += 1f / 30f) yield return Kare(); }
+        object Kare() { var M = root.Mac; gecmis[gn++ % gecmis.Length] = Kit.W(M.gbx, M.gby, M.gbz); return null; }
+
+        // Rallide KARE_N kare; kareler arası 5 kare. Yerler sahne kamerasıyla izdüşürülür, pikseller ×3 dokudan okunur.
+        IEnumerator Olc(Olcum o, int w, int h)
+        {
+            w = w * 3; h = h * 3; int n = 0; gn = 0;
+            for (int f = 0; f < 900 && n < KARE_N; f++)
+            {
+                yield return Kare(); var M = root.Mac; if (M.faz == Faz.Bitti) { yield break; }
+                if (M.faz != Faz.Ralli) { gn = 0; continue; }
+                if (f % 5 != 0 || gn < 8) continue;
+                yield return new WaitForEndOfFrame();
+                var cam = root.Cam; var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32); var eski = cam.targetTexture; cam.targetTexture = rt; cam.Render();
+                var ak = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(false); RenderTexture.active = ak;
+                Vector3 topE = cam.WorldToScreenPoint(Kit.W(M.gbx, M.gby, M.gbz)); int izi = gn - 5;   // 4 kare önceki yer: izin gövdesi
+                Vector3 izW = gecmis[((izi % 16) + 16) % 16], izE = cam.WorldToScreenPoint(izW), izY = cam.WorldToScreenPoint(izW + new Vector3(.45f, 0f, 0f)), izZ = cam.WorldToScreenPoint(izW - new Vector3(.45f, 0f, 0f));
+                // zemin örnekleri: oyuncular, file ve çizgilerin dışında
+                var zemin = new List<Color>();
+                for (float y = -4.5f; y < Court.L + 4.5f; y += .45f) for (float x = -2.5f; x < Court.CW + 2.5f; x += .3f)
+                {
+                    if (CizgiYakin(x, y) || Oyuncu(M, x, y) || (y > Court.NET - 2.2f && y < Court.NET + .4f)) continue;
+                    var e = cam.WorldToScreenPoint(Kit.W(x, y, 0f)); if (e.x < 2 || e.y < 2 || e.x > w - 3 || e.y > h - 3) continue; if ((e - topE).sqrMagnitude < 120f * 120f) continue;
+                    zemin.Add(t.GetPixel((int)e.x, (int)e.y));
+                }
+                Color top = t.GetPixel((int)topE.x, (int)topE.y); bool sari = top.g > .55f && top.r > .5f && top.b < .55f * top.g + .1f && Mathf.Abs(M.gby - Court.NET) > 1f;
+                if (sari && zemin.Count > 50)
+                {
+                    float en = float.MaxValue; var L = Lab(top); foreach (var z in zemin) en = Mathf.Min(en, (Lab(z) - L).magnitude); o.top.Add(en);
+                    foreach (var z in zemin) o.aci.Add(Parlak(z)); n++;
+                }
+                if (Mathf.Abs(izW.z) > 1.5f && (izE - topE).sqrMagnitude > 60f * 60f && Icinde(izY, w, h) && Icinde(izZ, w, h) && !Oyuncu(M, izW.x + Court.MID, Court.NET - izW.z))
+                { var i = Lab(t.GetPixel((int)izE.x, (int)izE.y)); o.iz.Add(Mathf.Min((i - Lab(t.GetPixel((int)izY.x, (int)izY.y))).magnitude, (i - Lab(t.GetPixel((int)izZ.x, (int)izZ.y))).magnitude)); }
+                Cizgiler(o, M, cam, t, w, h);
+                cam.targetTexture = eski; RenderTexture.ReleaseTemporary(rt); Destroy(t);
+            }
+        }
+        static bool Icinde(Vector3 e, int w, int h) { return e.x > 2 && e.y > 2 && e.x < w - 3 && e.y < h - 3; }
+        // Ayakta duran oyuncu, arkasındaki ~3 m zemini örter (kamera kortun yakın ucundan bakar: y büyüklüğü yakın).
+        static bool Oyuncu(Match M, float x, float y) { return Ort(M.me.gx, M.me.gy, x, y) || Ort(M.op.gx, M.op.gy, x, y); }
+        static bool Ort(float ox, float oy, float x, float y) { return Mathf.Abs(x - ox) < 1.7f && y < oy + 1.2f && y > oy - 4.2f; }
+        static bool CizgiYakin(float x, float y)
+        {
+            const float p = .3f; float s1 = Court.NET - Court.SERVIS, s2 = Court.NET + Court.SERVIS; bool boy = y > -p && y < Court.L + p, en = x > -p && x < Court.CW + p;
+            return (boy && (Mathf.Abs(x) < p || Mathf.Abs(x - Court.CW) < p)) || (en && (Mathf.Abs(y) < p || Mathf.Abs(y - Court.L) < p || Mathf.Abs(y - s1) < p || Mathf.Abs(y - s2) < p)) || (Mathf.Abs(x - Court.MID) < p && y > s1 - p && y < s2 + p);
+        }
+        void Cizgiler(Olcum o, Match M, Camera cam, Texture2D t, int w, int h)
+        {
+            float s1 = Court.NET - Court.SERVIS + .025f, s2 = Court.NET + Court.SERVIS - .025f;
+            for (int i = 1; i < 20; i++)
+            {
+                float x = Court.CW * i / 20f, y = Court.L * i / 20f;
+                Nokta(o, M, cam, t, w, h, x, .05f, 0f, .45f); Nokta(o, M, cam, t, w, h, x, Court.L - .05f, 0f, .45f); Nokta(o, M, cam, t, w, h, x, s1, 0f, .45f); Nokta(o, M, cam, t, w, h, x, s2, 0f, .45f);
+                Nokta(o, M, cam, t, w, h, .025f, y, .3f, 0f); Nokta(o, M, cam, t, w, h, Court.CW - .025f, y, .3f, 0f); if (y > s1 + .5f && y < s2 - .5f) Nokta(o, M, cam, t, w, h, Court.MID, y, .3f, 0f);
+            }
+        }
+        void Nokta(Olcum o, Match M, Camera cam, Texture2D t, int w, int h, float x, float y, float dx, float dy)
+        {
+            if (Oyuncu(M, x, y) || (y > Court.NET - 2.2f && y < Court.NET + .6f) || (Mathf.Abs(x - Court.MID) < .5f && dy > 0f)) return;
+            var e = cam.WorldToScreenPoint(Kit.W(x, y, .004f)); var a = cam.WorldToScreenPoint(Kit.W(x + dx, y + dy, 0f)); var b = cam.WorldToScreenPoint(Kit.W(x - dx, y - dy, 0f)); if (!Icinde(e, w, h) || !Icinde(a, w, h) || !Icinde(b, w, h)) return;
+            float c = 0f; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c = Mathf.Max(c, Parlak(t.GetPixel((int)e.x + i, (int)e.y + j)));
+            o.cizgi.Add((c + .05f) / (Mathf.Max(Parlak(t.GetPixel((int)a.x, (int)a.y)), Parlak(t.GetPixel((int)b.x, (int)b.y))) + .05f));
+        }
+
+        // Kare çizim süresi: ekran dokusuna 25 çizim, her biri okunarak bitirilir (GPU kuyruğu beklenir); ortanca.
+        float Sure(int w, int h)
+        {
+            var cam = root.Cam; var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32); var eski = cam.targetTexture; cam.targetTexture = rt; var ak = RenderTexture.active; var t = new Texture2D(1, 1, TextureFormat.RGB24, false); var l = new List<float>();
+            for (int i = 0; i < 25; i++) { var sw = System.Diagnostics.Stopwatch.StartNew(); cam.Render(); RenderTexture.active = rt; t.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = ak; sw.Stop(); l.Add((float)sw.Elapsed.TotalMilliseconds); }
+            cam.targetTexture = eski; RenderTexture.ReleaseTemporary(rt); Destroy(t); return Q(l, .5f);
+        }
+        Texture2D Ciz(int w, int h)
+        {
+            var cam = root.Cam; var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32); var eski = cam.targetTexture; cam.targetTexture = rt; cam.Render(); var ak = RenderTexture.active; RenderTexture.active = rt;
+            var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(false); RenderTexture.active = ak; cam.targetTexture = eski; RenderTexture.ReleaseTemporary(rt); return t;
+        }
+
+        static float Dogrusal(float c) { return c <= .04045f ? c / 12.92f : Mathf.Pow((c + .055f) / 1.055f, 2.4f); }
+        static float Parlak(Color c) { return .2126f * Dogrusal(c.r) + .7152f * Dogrusal(c.g) + .0722f * Dogrusal(c.b); }
+        static float LabF(float t) { return t > .008856f ? Mathf.Pow(t, 1f / 3f) : 7.787f * t + 16f / 116f; }
+        static Vector3 Lab(Color c)
+        {
+            float r = Dogrusal(c.r), g = Dogrusal(c.g), b = Dogrusal(c.b);
+            float x = LabF((.4124f * r + .3576f * g + .1805f * b) / .95047f), y = LabF(.2126f * r + .7152f * g + .0722f * b), z = LabF((.0193f * r + .1192f * g + .9505f * b) / 1.08883f);
+            return new Vector3(116f * y - 16f, 500f * (x - y), 200f * (y - z));
+        }
+        static float Q(List<float> l, float q) { if (l.Count == 0) return 0f; var s = new List<float>(l); s.Sort(); return s[Mathf.Min(s.Count - 1, (int)(q * s.Count))]; }
+        static string Yuzde(List<float> l, float q) { return Q(l, q).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture); }
+        void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
+        void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
+        IEnumerator Gec(float sn) { for (int i = 0, n = Mathf.CeilToInt(sn * 30f); i < n; i++) yield return Kare(); }
+        IEnumerator Cek(string ad)
+        {
+            yield return new WaitForEndOfFrame(); var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+            File.WriteAllBytes(Path.Combine(dir, ad + ".png"), t.EncodeToPNG()); Destroy(t);
+        }
+    }
+}

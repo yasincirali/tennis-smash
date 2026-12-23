@@ -221,13 +221,13 @@ namespace TennisSmash.Game
         // kortunda durur; gök koyu orman yeşili (menü paletinin ORMAN rengi), ışık ikindi güneşi. Maç sahnesi değişmez: OYNA'ya
         // basınca, duraklatma ve maç sonu panelinde (maçın üstüne açılan katman) maçın kendi kortu ve havası görünür.
         // Neden ayrı kort ve SetActive: çim kort bir kez kurulur ve saklanır; menüye girip çıkarken yalnız iki nesne açılıp
-        // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten çimdeyse onun kortu kullanılır.
+        // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten düz çimdeyse onun kortu kullanılır.
         CourtView menuKort; bool menuSahne;
         public void MenuSahnesi(bool acik) { if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
         void MenuSahneUygula()
         {
             if (kort == null) return;
-            bool ayri = menuSahne && match.zemin.id != "grass";
+            bool ayri = menuSahne && !(match.zemin.id == "grass" && sahne == Sahne.Zemin);   // 2026-12-23: çim turnuva kortu menüye gelmez, menü hep kulüp kortunda
             if (ayri && menuKort == null) { Color a; menuKort = CourtView.Build(transform, Surface.Cim, out a); }
             if (menuKort != null) menuKort.gameObject.SetActive(ayri);
             kort.gameObject.SetActive(!ayri);
@@ -278,6 +278,12 @@ namespace TennisSmash.Game
                     gunes.color = new Color(.92f, .95f, 1f); gunes.intensity = .85f; gunes.shadowStrength = .55f;
                     gunes.transform.rotation = Quaternion.LookRotation(new Vector3(-.14f, -.96f, .22f));
                     RenderSettings.ambientLight = new Color(.09f, .10f, .17f); cam.backgroundColor = Kit.Hex("#03040a"); return true;
+                // Çim turnuva kortu (2026-12-23, Game/CimKort.cs): açık yaz öğleden sonrası. Güneş kameranın solundan ve arkasından, orta
+                // yükseklikte: iki oyuncunun da görünen yanı aydınlık, gölgeler sağa uzar, çizgilerin üstüne ağaç gölgesi düşmez.
+                case Sahne.Cim:
+                    gunes.color = new Color(1f, .95f, .83f); gunes.intensity = .92f; gunes.shadowStrength = .5f;
+                    gunes.transform.rotation = Quaternion.LookRotation(new Vector3(.52f, -.76f, .36f));
+                    RenderSettings.ambientLight = new Color(.30f, .33f, .34f); cam.backgroundColor = Kit.Hex("#a9cbe2"); return true;
             }
             return false;
         }
@@ -306,7 +312,9 @@ namespace TennisSmash.Game
         }
 
         // Ekran turu ve ileride kort seçimi menüsü: verilen sıradaki zeminde yeni maç.
-        public void ZeminSec(int sira) { zeminSira = ((sira % ZEMINLER.Length) + ZEMINLER.Length) % ZEMINLER.Length; sahne = Sahne.Zemin; stil = Style.Rakipler[(sira % 3 + 3) % 3]; YeniMac(false); }
+        // 2026-12-23: turnuva dışı çim maç (arkadaş maçı, turlar) da çim turnuva kortunda; düz çim (Sahne.Zemin) yalnız menünün kulüp kortu. duz: turda önce / sonra karşılaştırması.
+        static Sahne ZeminSahne(int z) { return ZEMINLER[z] == Surface.Cim ? Sahne.Cim : Sahne.Zemin; }
+        public void ZeminSec(int sira, bool duz = false) { zeminSira = ((sira % ZEMINLER.Length) + ZEMINLER.Length) % ZEMINLER.Length; sahne = duz ? Sahne.Zemin : ZeminSahne(zeminSira); stil = Style.Rakipler[(sira % 3 + 3) % 3]; YeniMac(false); }
         // Ekran turu (2026-12-20): turnuva t'nin kortunda, sahnesinde ve ilk rakibiyle yeni maç (kariyer kaydına dokunmaz).
         public void TurnuvaSahne(int t) { var tn = Kariyer.T[t]; zeminSira = tn.zemin; sahne = tn.sahne; stil = Kariyer.Rakip(t, 0); YeniMac(false); }
         public void KadrajYenile() { sonW = 0; Kadrajla(); }
