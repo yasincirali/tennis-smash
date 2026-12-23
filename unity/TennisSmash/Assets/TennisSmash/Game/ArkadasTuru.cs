@@ -114,19 +114,20 @@ namespace TennisSmash.Game
         // Rakip arkadaşın kişisiyle (Core/Kisi.KodOku) kuruldu mu ve 12 sn'de raket ya da kol vücuduna giriyor mu (IctenOlc, her ikinci kare).
         IEnumerator RakipOlc(ArkadasKod kod, string et)
         {
-            var k = Kisi.KodOku(kod.kisi); int n = 0, raket = 0, kol = 0; string iz = ""; Rect g, r;
+            var k = Kisi.KodOku(kod.kisi); int n = 0, raket = 0, kol = 0; float bak = 0f; string iz = ""; Rect g, r;
             for (int f = 0; f < 360 && root.ArkadasMaci && root.Mac.faz != Faz.Bitti; f++)
             {
                 yield return new WaitForEndOfFrame();
                 if ((f & 1) == 0)
                 {
-                    var sv = root.Rakip.GetComponentInChildren<SporcuView>(); var nr = new StringBuilder(); int ic = IctenOlc.Olc(sv, root.Cam, nr, out g, out r); n++;
+                    var sv = root.Rakip.GetComponentInChildren<SporcuView>(); var nr = new StringBuilder(); int ic = IctenOlc.Olc(sv, root.Cam, nr, out g, out r); n++; bak += sv.Bakis;
                     if (ic > 0) { string s = nr.ToString().Trim(); bool rk = s.Contains("boğaz") || s.Contains("çerçeve") || s.Contains("tel"); if (rk) raket++; else kol++; if (iz.Length == 0 || rk) iz = s + " <" + sv.KaynakIz + ">"; }
                 }
                 yield return null;
             }
             var son = root.Rakip.GetComponentInChildren<SporcuView>();
-            Say(son.Beden == k.beden && raket == 0, "rakip_kisi " + et + ": '" + kod.ad + "' gövde " + son.Beden + " (beklenen " + k.beden + "), kare " + n + ", raket içten " + raket + ", kol değmesi " + kol + (iz.Length > 0 ? " (" + iz + ")" : ""));
+            bak /= Mathf.Max(1, n);   // rakip fileye mi bakıyor (r236: yeniden kurulan gövde tersti)
+            Say(son.Beden == k.beden && raket == 0 && bak > .3f, "rakip_kisi " + et + ": '" + kod.ad + "' gövde " + son.Beden + " (beklenen " + k.beden + "), bakış " + bak.ToString("0.00") + ", kare " + n + ", raket içten " + raket + ", kol değmesi " + kol + (iz.Length > 0 ? " (" + iz + ")" : ""));
         }
         void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
         void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
