@@ -103,6 +103,11 @@ namespace TennisSmash.Game
             Kayit.K.Yukle("1;0;0;0;0;0,0,0,0");
             servisBekle = true; root.AcilisKapat(); yield return Gec(1.5f);
 
+            // Yalnız bu dalda (magaza/dunya-turu-2): tek sahne, yedi turnuvalı Dünya turu; sonra çık.
+            Kayit.K.Yukle("2;6;0;7;6;1,1,1,1,1,1,1;e=3,3,3,3,3,3,3"); root.Men.Ac(Menu.Ekran.Kariyer); yield return Gec(1f);
+            yield return Cek("k10_dunya_turu", 5f);
+            rap.AppendLine("bitti: tek sahne"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
+#pragma warning disable 162
             // K12 ana menü
             root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.5f);
             yield return Cek("k12_menu", 4.5f);
