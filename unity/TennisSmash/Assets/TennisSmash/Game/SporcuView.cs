@@ -151,8 +151,8 @@ namespace TennisSmash.Game
             return null;
         }
 
-        // Gerçek boy (2026-12-23): ölçü çömelik bekleme duruşunda alınıyordu (dizler bükük, baş alçak), sporcu ayağa kalkınca 1,85 yerine 2,28 m,
-        // kadın 1,76 yerine 2,12 m duruyordu; raket de topun ~40 cm üstünden geçiyordu (Core temas yükseklikleri gerçek boya göre: servis 2,70 m).
+        // Gerçek boy (2026-12-23): ölçü çömelik bekleme duruşunda alınıyordu (dizler bükük, baş alçak), sporcu ayağa kalkınca 1,85 yerine 2,24 m,
+        // kadın 1,76 yerine 2,10 m duruyordu; raket de topun ~40 cm üstünden geçiyordu (Core temas yükseklikleri gerçek boya göre: servis 2,70 m).
         // Seçim yasin'de (yan yana görüntü): false = eski büyük görünüm.
         public static bool GERCEK_BOY = true;
         // Boy ve yön iskeletten: baş kemiği kafatası tabanındadır (boyun ~%90'ı), ball kemiği taban hizasında.
