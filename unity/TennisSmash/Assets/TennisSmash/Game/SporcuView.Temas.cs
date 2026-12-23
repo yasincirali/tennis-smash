@@ -17,7 +17,7 @@ namespace TennisSmash.Game
     public partial class SporcuView
     {
         const float GIRIS = .05f, KARISIM_VURUS = .05f;          // sn (gerçek süre)
-        const float YERLES = .6f, HAMLE = .22f, KOL_EK = .28f;   // m: hazırlıkta yerleşme, vuruşta kısa hamle, kolun ek erişimi üst sınırları
+        const float YERLES = .8f, HAMLE = .22f, HAMLE_UZAN = .42f, KOL_EK = .28f;   // m: hazırlıkta yerleşme, vuruşta kısa hamle (uzanma, vole ve smaçta adım), kolun ek erişimi üst sınırları
         const float YERLES_BAS = .55f, DONUS_BAS = .18f, DONUS_TAU = .22f, KOL_IN = .12f;   // sn
         const int YOL_GERI = 6, YOL_ILERI = 4;                   // temas karesinin çevresinde aranan yol (1/30 sn adım)
         const float BEKLE_DUS = .3f, SPLIT_ON = .16f, SPLIT_TEPE = .33f, HIZ_EGIM = .8f, IVME_EGIM = 1.1f, EGIM_MAX = 13f;
@@ -71,10 +71,10 @@ namespace TennisSmash.Game
         {
             girisT = 0f; girisAd = ad; girisBas = basla; temasT = klip[ad].hitK * POZ_SN; kolEk = Vector3.zero; kolSonra = 0f; kolIki = ad == "bh2_drive";
             Vector3[] p; if (!temasYol.TryGetValue(ad, out p)) return;
-            Quaternion R = transform.localRotation; float enIyi = 1e9f; Vector3 ham = Vector3.zero, kal = Vector3.zero; int sec = YOL_GERI;
+            Quaternion R = transform.localRotation; float hamle = ad.EndsWith("stretch", System.StringComparison.Ordinal) || ad.EndsWith("volley", System.StringComparison.Ordinal) || ad == "overhead" ? HAMLE_UZAN : HAMLE, enIyi = 1e9f; Vector3 ham = Vector3.zero, kal = Vector3.zero; int sec = YOL_GERI;
             for (int i = 0; i < p.Length; i++)
             {
-                Vector3 e = top - (kok + yerles + R * p[i]), h = Vector3.ClampMagnitude(Duzlem(e), HAMLE), k = e - h;
+                Vector3 e = top - (kok + yerles + R * p[i]), h = Vector3.ClampMagnitude(Duzlem(e), hamle), k = e - h;
                 float m = Mathf.Max(0f, k.magnitude - KOL_EK) * 3f + k.magnitude + h.magnitude * .35f + Mathf.Abs(i - YOL_GERI) * .012f;
                 if (m < enIyi) { enIyi = m; ham = h; kal = k; sec = i; }
             }
