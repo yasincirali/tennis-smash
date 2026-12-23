@@ -25,6 +25,17 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
     import tenis_tip
     os.environ.setdefault('BS_OY_TIP', 'tenisci')
     for k_, v_ in {**tenis_tip.ORTAM, **tenis_tip.ORTAM_TIP.get(os.environ['BS_OY_TIP'], {})}.items(): os.environ.setdefault(k_, v_)
+    # Leğen eğimi (2026-12-23, yasin: "fizikleri düzelt servis ve vuruş ve adımlamalarda"): Birdie iskeletinde leğen yalnız düşey eksende döner,
+    # gövdenin bütün yana yatışı bele biniyordu (serviste gerçekte ~40° yatış leğen + omurga birlikte). Poz 'legen' = (öne °, sağa °) leğeni
+    # de yatırır; yazılmamışsa 0 = eskisi birebir. Birdie dosyası değişmez, kaynağı bellekte yamalanır.
+    _ins = open(os.path.join(KAR, 'insan.py'), encoding='utf-8').read(); _e = "T['Rpel']=Matrix.Rotation(pel,3,'Z')"
+    assert _e in _ins, 'Birdie insan.py: leğen satırı bulunamadı'
+    _ins = _ins.replace(_e, "T['Rpel']=__import__('tenis_tip').legen_egim(p)@Matrix.Rotation(pel,3,'Z')", 1)
+    # Basan ayak leğenle dönmez (2026-12-23): Birdie'de ayak bileği hedefi dönen kalçaya göre veriliyordu; leğen 50° dönünce yerdeki iki ayak
+    # ~10 cm kayıyordu. Şimdi hedef zemine göredir (leğen dönmemiş gibi), bacağı IK çözer.
+    _e = "a=Vector(p['an'+K])*k; an=hp+(a-hpT)"; assert _e in _ins, 'Birdie insan.py: ayak bileği satırı bulunamadı'
+    _ins = _ins.replace(_e, "a=Vector(p['an'+K])*k; an=root+((s.hipR if sd>0 else s.hipL)-s.root)+(a-hpT)", 1)
+    _i = types.ModuleType('insan'); _i.__file__ = os.path.join(KAR, 'insan.py'); sys.modules['insan'] = _i; exec(compile(_ins, _i.__file__, 'exec'), _i.__dict__)
     _src = open(os.path.join(KAR, 'oyuncak.py'), encoding='utf-8').read()
     assert "TIP_ID=os.environ.get('BS_OY_TIP','atlet')" in _src, 'Birdie oyuncak.py: tip satırı bulunamadı'
     _src = _src.replace("TIP_ID=os.environ.get('BS_OY_TIP','atlet')", "TIPLER.update(__import__('tenis_tip').TIPLER); TIP_ID=os.environ.get('BS_OY_TIP','atlet')", 1)
@@ -38,6 +49,9 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
                    ("    for (x,z),g in zip(yol,gen):\n        hs=[]", "    for (x,z),g in sorted(zip(yol,gen),key=lambda q:-q[0][0]):\n        hs=[]")):
         assert _e in _src, 'Birdie oyuncak.py: beklenen satır yok: ' + _e
         _src = _src.replace(_e, _y, 1)
+    # Bacak bacağa değince havadaki ayak itilir, basan ayak yerinde kalır (2026-12-23): çapraz adımda basan ayak 5 cm yana sıçrıyordu.
+    _e = "bacak_ik(K,T['an'+K]+n*(d+PAY),n*(d+PAY)*1.5); degisti=True"; assert _e in _src, 'Birdie oyuncak.py: bacak ayırma satırı bulunamadı'
+    _src = _src.replace(_e, "(bacak_ik(O,T['an'+O]-n*(d+PAY),-n*(d+PAY)*1.5) if T['an'+O].z>T['an'+K].z+.012 else bacak_ik(K,T['an'+K]+n*(d+PAY),n*(d+PAY)*1.5)); degisti=True", 1)
     _m = types.ModuleType('oyuncak'); _m.__file__ = os.path.join(KAR, 'oyuncak.py'); sys.modules['oyuncak'] = _m
     exec(compile(_src, _m.__file__, 'exec'), _m.__dict__)
     _oy_kur = _m.Oyuncak.__init__
@@ -75,6 +89,8 @@ if KIP == 'fbx':
     # evreyi hızdan tahminle sürüyordu (kaymanın ana nedeni). Ayak izi BÜTÜN kliplerde kaydedilir: ayak işi döngülerinde adim
     # yazılır, vuruş kliplerinde yalnız tanı basılır (basılı ayağın klip içi kayması).
     src = yama(src, "ADIM_KLIP = (", "ADIM_KLIP = tuple(CLIPS); _birdie_adim_klip = (")
+    # Adım boyu taban kökünden (ball) ölçülür: 2026-12-23'ten beri topuk itişte kalkıyor, bilek o sırada öne yürür ama taban kökü yerde durur.
+    src = yama(src, "xy = {k: (mw_ @ AYAK[k][0].head).xy.copy() for k in 'rl'}", "xy = {k: (mw_ @ next((b for b in AYAK[k] if 'ball' in b.name), AYAK[k][0]).head).xy.copy() for k in 'rl'}")
     # Tanı izi: ayağın bütün kemikleri (ayak bileği + ball). Topuk ya da tabanda dönen ayakta bir nokta yerinde kalır; kayma
     # = basılı iki poz arasında EN AZ yer değiştiren kemiğin yolu (dönüşü kayma saymaz).
     src = yama(src, "adim_iz.setdefault(fklip[f], []).append((z, xy))",
@@ -82,6 +98,8 @@ if KIP == 'fbx':
     # Raket yüzü (2026-12-23, tenis_pozlar.YUZ_DON): ara kareler mix() ile kurulur; istenen yüz bilek sınırını aşınca çözücü raketi o karede
     # başka yöne çeviriyor, raket bir iki karede savrulup başın içinden geçiyordu. Tablodaki karelerde yüz raket ekseni çevresinde döner.
     src = yama(src, "bones = {}; prevq = {}; pprev = {};", "ns['TENIS_YUZ'](timeline, fklip, os.environ.get('BS_OY_TIP')); bones = {}; prevq = {}; pprev = {};")
+    # Ara kareler akis() kliplerinde eğrinin kendisinden (2026-12-23, tenis_pozlar.TENIS_ARA); öteki kliplerde eskisi gibi doğrusal karışım.
+    src = yama(src, "ns['mix'](p, seq[i_ + 1], j / FR)", "ns['TENIS_ARA'](name, i_, j) or ns['mix'](p, seq[i_ + 1], j / FR)")
     AD_ = 'atlet_kadin' if os.environ.get('BS_OY_TIP') == 'tenisci_kadin' else 'atlet'   # 2026-12-22: iki gövde, iki FBX (Game/SporcuView KAYNAK)
     sys.argv = [sys.argv[0], '--', OUT, AD_]
     g = {'__name__': '__main__', '__file__': os.path.join(KAR, 'unity_fbx.py'), 'POZ': POZ, 'TENIS_LOOP_YER': None, 'tenis_iz': {}}
