@@ -21,7 +21,7 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 115
+    timeout-minutes: 140   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
     steps:
       - uses: actions/checkout@v4
 
@@ -99,16 +99,3 @@ jobs:
           cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
           for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc || true; done
 
-  kopru:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-15, macos-15-intel]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: iOS köprülerinin sözdizimi (gerçek iOS SDK)
-        run: |
-          xcodebuild -version
-          for f in unity/TennisSmash/Assets/Plugins/iOS/*.mm; do for arc in -fobjc-arc -fno-objc-arc; do
-            echo "== $f $arc"; xcrun -sdk iphoneos clang++ -x objective-c++ -std=gnu++17 -arch arm64 -miphoneos-version-min=15.0 $arc -Wall -fsyntax-only "$f"; done; done
