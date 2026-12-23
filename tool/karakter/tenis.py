@@ -95,9 +95,6 @@ if KIP == 'fbx':
     # = basılı iki poz arasında EN AZ yer değiştiren kemiğin yolu (dönüşü kayma saymaz).
     src = yama(src, "adim_iz.setdefault(fklip[f], []).append((z, xy))",
                "adim_iz.setdefault(fklip[f], []).append((z, xy)); tenis_iz.setdefault(fklip[f], []).append((z, {k: [(mw_ @ b.head).xy.copy() for b in AYAK[k]] for k in 'rl'}))")
-    # Raket yüzü (2026-12-23, tenis_pozlar.YUZ_DON): ara kareler mix() ile kurulur; istenen yüz bilek sınırını aşınca çözücü raketi o karede
-    # başka yöne çeviriyor, raket bir iki karede savrulup başın içinden geçiyordu. Tablodaki karelerde yüz raket ekseni çevresinde döner.
-    src = yama(src, "bones = {}; prevq = {}; pprev = {};", "ns['TENIS_YUZ'](timeline, fklip, os.environ.get('BS_OY_TIP')); bones = {}; prevq = {}; pprev = {};")
     # Ara kareler akis() kliplerinde eğrinin kendisinden (2026-12-23, tenis_pozlar.TENIS_ARA); öteki kliplerde eskisi gibi doğrusal karışım.
     src = yama(src, "ns['mix'](p, seq[i_ + 1], j / FR)", "ns['TENIS_ARA'](name, i_, j) or ns['mix'](p, seq[i_ + 1], j / FR)")
     AD_ = 'atlet_kadin' if os.environ.get('BS_OY_TIP') == 'tenisci_kadin' else 'atlet'   # 2026-12-22: iki gövde, iki FBX (Game/SporcuView KAYNAK)

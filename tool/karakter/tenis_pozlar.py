@@ -293,7 +293,7 @@ fh_slice = akis([(0, TR), (1 / 9, _fara(FS_BACK, el2=0.)), (2 / 9, FS_BACK), (4 
 # 1→3 arasında yerden kalkarak atar. Sol ayağın eski geri açılışı (−0,20, −0,03) kaldırıldı: iki ayağın aynı ara karede
 # havaya kalkması sıçrama gibi görünürdü.
 # 2026-12-23 fizik turu: sağ kol gövde çerçevesinde, sol el her karede sapta (akis 'uz' kanalı). Omuz temasta ~20° kapalı ve kalçayla arası
-# ~15° (Reid ve Elliott 2002: ileri salınımda omuz ~65°, kalça ~36° döner; eskiden temasta 47° ayrışma). Raket temastan sonra topun
+# ~15° (PMC4306773'teki tablo: ileri salınımda omuz ~65°, kalça ~36° döner; eskiden temasta 47° ayrışma). Raket temastan sonra topun
 # içinden uzar, sağ omzun üstünde biter; ağırlık adımla sağ (ön) bacağa geçer, sol topuk kalkar.
 _B_AYAK = dict(anR=(0.02, 0.20, 0.05), ftR=(-0.35, 0.95, 0), knR=(-0.25, 1, 0), anL=(-0.16, 0.03, 0.05), ftL=(-0.65, 0.75, 0), knL=(-0.6, 0.8, 0))
 _B2 = dict(el2=1., uz=.055)
@@ -447,85 +447,11 @@ VT = D(TR, root=(0.03, 0.0, 0.458), lean=(-0.012, -0.012, 0), twist=-8, pelvis=1
 VT_NEFES = D(VT, root=(0.03, 0.0, 0.455), lean=(-0.012, -0.016, 0.004), wrR=(0.18, 0.148, 0.659), wrL=(-0.167, -0.015, 0.502), look=(0.12, 1, 0.1))
 vitrin = sample([(0, VT), (0.5, VT_NEFES), (1, VT)], 8, loop=True)
 
-# Sap ölçümü (2026-12-22): ICTEN o güne kadar raketin sapını saymıyordu (onu tutan el kesişirdi). El dışındaki yüzeylere göre
-# ölçülünce smacın hazırlık geçişinde sapın başın, menü duruşunda omuzdaki formanın içinden geçtiği görüldü (ORTAK: iki gövde).
-# Kadında boyun ince, omuz dar, baş ele yakın: dört geçiş karesi daha (KADIN). Yalnız bilek uzaklaşır; temas kareleri aynı.
-SAP_ORTAK = {'bh1_slice': {1: (-.03, .04, 0)}, 'overhead': {2: (.05, .03, 0)}, 'vitrin': {i: (0, .032, .004) for i in range(8)}, 'fh_open': {10: (.03, .06, 0)}}
-SAP_KADIN = {'fh_open': {10: (0, .03, -.04)}, 'fh_slice': {1: (.045, .035, 0)}, 'fh_stretch': {1: (.045, .035, 0)}, 'bh2_drive': {10: (.055, .045, 0)}, 'bh1_slice': {1: (-.05, .06, 0)}}
+# Düzeltme tabloları (2026-12-22/23: SAP_ITME, RAKET_DIS, KOL_DIS, YUZ_DON) kalktı: bütün vuruşlar akis() ile yeniden çizildi, içten geçme ve
+# savrulma anahtar pozların kendisinde çözülür (ölçüm: fbx_icten.py, gecis_icten.py, savrul.py; iki gövdede 0). Yalnız menü duruşunun sap payı
+# durur: raket sapı omuzdaki formaya 3 cm mesafede yaslanır.
 _ort = __import__('os').environ.get
-SAP_ITME = {**SAP_ORTAK, **(SAP_KADIN if _ort('BS_OY_TIP') == 'tenisci_kadin' else {}),
-            **{k: {int(i): d for i, d in v.items()} for k, v in __import__('json').loads(_ort('SAP_DENE', '{}')).items()}}   # SAP_DENE: tek klibi ortamdan dene
-for _ad, _kareler in SAP_ITME.items():
-    if hasattr(globals()[_ad], 'ince'): continue   # akis() klipleri: düzeltme anahtarın kendisinde
-    for _i, _d in _kareler.items():
-        _p = globals()[_ad]; _p[_i] = D(_p[_i], wrR=tuple(a + b for a, b in zip(_p[_i]['wrR'], _d)))
-
-# Pozlar arası raket (2026-12-23): ICTEN yalnız anahtar pozları ölçüyordu; FBX'in ara karelerinde raket servis atışında kasığa ve sağ
-# bacağa (Unity turu r210, r217), forehand savurmasında baldıra, uzanmada ve bitişte başa, kick bitişinde ayağa giriyordu. Yol gövdenin
-# dışına açılır: {klip: {poz: (bilek farkı, raket yönü farkı)}}. Temas pozları değişmez. Ölçüm: tool/karakter/fbx_icten.py, iki gövdede 0.
-_SERVIS = {3: ((.03, 0, 0), (.3, 0, 0)), 4: ((.07, 0, 0), (.55, 0, 0)), 5: ((.08, 0, 0), (.6, 0, 0)), 6: ((.06, 0, 0), (.5, 0, 0)), 7: ((.05, 0, 0), (.35, 0, 0)), 8: ((.03, 0, 0), (.15, 0, 0))}
-_KICK = {**_SERVIS, 15: ((-.05, .10, .04), (-.3, .4, 0)), 16: ((-.05, .10, .04), (-.3, .4, 0)), 17: ((-.03, .08, .03), (-.2, .3, 0))}
-RAKET_DIS = {
-    'fh_stretch': {2: ((.05, 0, -.04), (.3, 0, -.2)), 3: ((.14, .02, -.08), (.9, 0, -.3))},
-    'bh2_drive': {8: ((.05, .12, -.02), (.1, .4, 0))},
-}
-if _ort('BS_OY_TIP') == 'tenisci_kadin':
-    RAKET_DIS['fh_stretch'] = {2: ((.08, -.02, -.06), (.7, 0, -.3)), 3: ((.14, .02, -.12), (.9, 0, -.6))}
-for _ad, _k in __import__('json').loads(_ort('RAKET_DENE', '{}')).items(): RAKET_DIS[_ad] = {**RAKET_DIS.get(_ad, {}), **{int(i): d for i, d in _k.items()}}   # deneme
-for _ad, _k in RAKET_DIS.items():
-    _p = globals()[_ad]
-    if hasattr(_p, 'ince'): continue
-    for _i, (_w, _r) in _k.items():
-        _q = _p[_i]; _e = dict(wrR=tuple(a + b for a, b in zip(_q['wrR'], _w)), rk=tuple(a + b for a, b in zip(_q['rk'], _r)))
-        if _ad == 'bh2_drive': _e['wrL'] = tuple(a + b for a, b in zip(_q['wrL'], _w))   # iki el sapta birlikte
-        _p[_i] = D(_q, **_e)
-
-# Kollar (2026-12-23, maçta kolun gövdeye değmesi; Unity turu r222, r223): (1) boş kol pozlar arasında omza 20–35°'ye kadar katlanıyor,
-# ön kol kendi üst kolunun ve formanın içinden geçiyordu; dirsek en az DIRSEK_MIN açık kalır, bilek omuzdan uzağa itilir. (2) Bitişten
-# hazıra dönüşte raket kolu çenenin, iki elli hazırlıkta sol kol boynun içinden geçiyordu: KOL_DIS {klip: {poz: {alan: fark}}}.
-# Temas pozlarında raket ve sağ bilek değişmez. İki elli backhandde iki el sapta yan yana durur, parmakların öbür bileğe değmesi tutuşun
-# kendisidir (fbx_icten.py ayrı sayar); eli sapta yukarı almak denendi, takipte sol el raketten ayrılıyordu. Ölçüm: fbx_icten.py (kol_l, kol_r) ve hareketler arası
-# karışım için gecis_icten.py, iki gövdede 0.
-DIRSEK_MIN = float(_ort('DIRSEK_MIN', '44'))
-def _omuz_l(p):
-    a = -math.radians(p.get('twist', 0)); c = Vector(p['root']) + Vector(p.get('lean', (0, 0, 0))) + Vector((0, 0, .26)); return c + Vector((-.13 * math.cos(a), -.13 * math.sin(a), 0))
-def _dirsek(p):
-    o = _omuz_l(p); v = Vector(p['wrL']) - o; d = math.sqrt(.19 ** 2 + .17 ** 2 - 2 * .19 * .17 * math.cos(math.radians(DIRSEK_MIN)))
-    if v.length >= d: return p
-    a = -math.radians(p.get('twist', 0)); v = (v + Vector((-.02 * math.cos(a), -.02 * math.sin(a), 0))).normalized() * d; w = o + v; return D(p, wrL=(round(w.x, 4), round(w.y, 4), round(w.z, 4)))
-for _ad in ('fh_open', 'fh_topspin', 'fh_slice', 'fh_stretch', 'bh1_slice', 'bh_stretch', 'fh_volley', 'bh_volley'):
-    _p = globals()[_ad]
-    if hasattr(_p, 'ince'): continue
-    for _i in range(1, len(_p) - 1): _p[_i] = _dirsek(_p[_i])
-KOL_DIS = {
-    'fh_stretch': {3: dict(wrL=(-.05, .05, 0))}, 'fh_slice': {4: dict(wrL=(-.02, .015, 0))},   # 1,5 cm pay
-    'bh1_slice': {8: dict(wrL=(-.20, .06, -.13))}, 'bh_stretch': {6: dict(wrL=(-.38, .05, -.10))},   # sol kol arkadan öne gövdenin dışından
-    'bh_volley': {1: dict(wrR=(0, .04, 0), wrL=(.015, .04, -.035)), 3: dict(wrL=(-.05, 0, 0)), 5: dict(wrL=(-.07, 0, 0))},
-    'fh_topspin': {9: dict(wrR=(0, .03, -.02)), 10: dict(wrR=(.03, .10, -.08), wrL=(-.09, .02, -.06))},   # bitişten hazıra: kol çenenin önünden
-    'bh2_drive': {1: dict(wrR=(0, .04, 0), wrL=(0, .04, 0)), 2: dict(wrR=(0, .06, 0), wrL=(0, .06, 0)), 3: dict(wrR=(-.03, 0, 0), wrL=(-.03, 0, 0))},   # iki el birlikte: sol kol boynun önünden
-}
-for _ad, _k in __import__('json').loads(_ort('KOL_DENE', '{}')).items(): KOL_DIS[_ad] = {**KOL_DIS.get(_ad, {}), **{int(i): d for i, d in _k.items()}}   # deneme
-for _ad, _k in KOL_DIS.items():
-    _p = globals()[_ad]
-    if hasattr(_p, 'ince'): continue
-    for _i, _f in _k.items(): _p[_i] = D(_p[_i], **{a: tuple(x + y for x, y in zip(_p[_i][a], d)) for a, d in _f.items()})
-
-# Raketin savrulması (2026-12-23): vuruşun ara karelerinde istenen raket yüzü bilek sınırını aşınca çözücü (tutus.bilek_kirp) raketi
-# istenen yönden 50–110° ayırıyor, komşu karede geri geliyordu: raket temastan sonra bir iki karede ileri geri savruluyor, arada başın
-# içinden geçiyordu (fbx_icten.py tam karelerde görmez). YUZ_DON {gövde: {klip: {kare (poz × 3): yüzün raket ekseni çevresinde dönüşü °}}}:
-# her karede 12 dönüş denendi, istenen yöne en yakın ve komşusuna en az dönen yol seçildi. Temas karesi ve klibin uçları
-# değişmez; tek istisna kadının uzanarak forehandi (12): temasta raket yana değil öne bakıyordu (istenenden 65°), şimdi 31°.
-YUZ_DON = {
-    'erkek': {'fh_open': {22: 30, 23: 60, 24: 60, 25: -60, 26: -30}, 'fh_slice': {13: -30, 14: 30, 16: -30}, 'fh_stretch': {5: -90, 6: -150, 7: 90, 8: -30, 9: -30, 10: -30, 11: 60}, 'fh_topspin': {18: 60, 19: 60, 20: 60, 22: 30, 23: 90, 24: 90, 25: 120, 26: -60, 27: 120, 28: -150}, 'serve_flat': {43: 60, 44: 60}, 'serve_kick': {41: -30, 42: -30, 44: 30}},
-    'kadin': {'fh_open': {9: -30, 10: -120, 11: -30, 22: 30, 23: 60, 24: 60, 25: 120, 26: 150}, 'fh_stretch': {5: -90, 6: -150, 7: 30, 8: 30, 9: 30, 10: 30, 11: -30, 12: 30, 14: 30, 15: 30, 16: 30, 17: 30}, 'fh_topspin': {18: 60, 19: 150, 20: 30, 22: 30, 23: 90, 24: 90, 25: 120, 26: 120, 27: 120, 28: 120}, 'serve_flat': {43: 60, 44: 60}},
-}
-for _g in YUZ_DON.values(): _g.update({k: {int(i): d for i, d in v.items()} for k, v in __import__('json').loads(_ort('YUZ_DENE', '{}')).items()})   # deneme
-def TENIS_YUZ(timeline, fklip, tip):
-    t = YUZ_DON.get('kadin' if tip == 'tenisci_kadin' else 'erkek', {}); ilk = {}
-    for i, (f, p) in enumerate(timeline):
-        if hasattr(TENIS_CLIPS[fklip[f]], 'ince'): continue
-        d = t.get(fklip[f], {}).get(f - ilk.setdefault(fklip[f], f))
-        if d: timeline[i] = (f, D(p, rkFace=tuple(__import__('mathutils').Matrix.Rotation(math.radians(d), 3, Vector(p['rk']).normalized()) @ Vector(p['rkFace']))))
+vitrin[:] = [D(p, wrR=tuple(a + b for a, b in zip(p['wrR'], (0, .032, .004)))) for p in vitrin]
 
 # Sıra: ilk klip idle_ready olmalı (hat ilk klibin ilk karesiyle iskeleti kurar). Yeni klip SONA eklenir.
 TENIS_CLIPS = dict(idle_ready=idle_ready, ready_return=ready_return, split=split, shuffle_r=shuffle_r, shuffle_l=shuffle_l, sprint_fwd=sprint_fwd, backpedal=backpedal,
@@ -540,6 +466,6 @@ TENIS_LOOP = {*BEKLE_KLIP, 'vitrin', 'idle_ready', 'ready_return', 'shuffle_r', 
 TENIS_ADIM = ('shuffle_r', 'shuffle_l', 'sprint_fwd', 'backpedal', 'kros_r', 'kros_l', 'step_fwd')
 # Önizleme (tenis.py onizle): gözle denetlenen anahtar pozlar
 TENIS_KEYS = dict(hazir=[TR, TR_BEKLE, ready_return[0]], durus=[_DUR[t](0) for t in BEKLE_TIP], zp=[_DUR['zipla'](0, .02)], fh=[F_UNIT, F_BACK, F_DROP, F_HIT, F_FOL], ft=[fh_topspin[5], fh_topspin[7], fh_topspin[9]], fx=[FX_HIT], fs=[FS_BACK, FS_HIT, FS_FOL],
-                  bh=[p for _, p in _iki_el([(0, B_UNIT), (0, B_BACK), (0, B_DROP), (0, B_HIT), (0, B_FOL)])], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
+                  bh=[B_UNIT, B_BACK, B_DROP, B_HIT, B_FOL], sl=[SL_BACK, SL_HIT, SL_FOL], bx=[BX_HIT],
                   vf=[VF_PREP, VF_HIT], vb=[VB_PREP, VB_HIT], sv=[SV_SET, SV_ROCK, SV_TOSS, SV_KUPA, SV_DUS, SV_HIT, SV_INIS], oh=[OH_PREP, OH_HIT, OH_FOL], sk=[SV_CIK, SV_PRO],
                   kr=[kros_r[0], kros_r[3]], kl=[kros_l[0], kros_l[3]], sf=[step_fwd[0], step_fwd[3]], vt=[VT, VT_NEFES], sv0=[SV_SET])

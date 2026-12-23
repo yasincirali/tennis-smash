@@ -98,3 +98,11 @@ python3 -I tool/karakter/tenis.py -- /tmp/erkek fbx & BS_OY_TIP=tenisci_kadin py
   `tenis_pozlar.py` `DIRSEK_MIN` ve `KOL_DIS` (deneme: `KOL_DENE`). Yeni ya da değişen klipte ikisi de iki gövdede 0 olmalı.
 - **Atlas FBX'le birlikte alınır:** renk hücrelerinin sırası üretimden üretime değişebilir. `atlet*.fbx` yenilenince aynı üretimin
   `oyuncak_govde.png` dosyası da `atlet_govde.png` / `atlet_kadin_govde.png` olarak kopyalanır, yoksa ten ve kaş renkleri kayar.
+
+## Fizik turu (2026-12-23)
+
+- `akis()`: anahtar pozlardan kesintisiz yol (30 kare/sn ara kareler `.ince`, FBX'e aynen pişer: `TENIS_ARA`). `sample()` yalnız duruş döngülerinde.
+- `kol()`, `egil()`, poz kanalı `legen` (öne °, sağa °): gövde yatışı leğen ve omurgaya bölünür (`tenis.py` Birdie'nin `insan.py`'sini bellekte yamalar).
+- Basan ayak leğenle dönmez, taban kökünde döner; bacak bacağa değince havadaki ayak itilir (yine bellekte yama, Birdie dosyası değişmez).
+- `atlet_clips.json` `boyDik`: dik iskelette boy. `boy` çömelik duruşta ölçülür; oyun ölçeği `SporcuView.GERCEK_BOY` ile `boyDik`'ten kurulur.
+- Ölçü ve denetim: `vucut_olc.py`, `fbx_icten.py`, `gecis_icten.py`, `savrul.py`.
