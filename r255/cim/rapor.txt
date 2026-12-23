@@ -1,0 +1,28 @@
+tamam  sıradaki turnuva: Çim kupası, sahne Cim
+tamam  Çim kupası maçı çim turnuva kortunda
+tamam  cim_sonra_genis_390: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 15,710 360x54; güç 96,773 198x52
+tamam  cim_sonra_genis_375: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 8,532 360x54; güç 88,595 199x52
+tamam  cim_sonra_genis_430: çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; alt yazı 35,797 360x54; güç 116,860 198x52
+tamam  cim_sonra_genis_768: çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; alt yazı 204,889 360x54; güç 285,952 198x52
+tamam  cim_sonra_yayin_390: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 15,710 360x54; güç 96,773 198x52
+tamam  cim_sonra_yayin_375: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; güç 88,595 199x52
+tamam  cim_sonra_yayin_430: çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; güç 116,860 198x52
+tamam  cim_sonra_yayin_768: çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; alt yazı 204,889 360x54; güç 285,952 198x52
+yakın plan telsiz: kare çizimi 225.3 ms (yazılım GL, 1170×2535)
+yakın plan telli: kare çizimi 240.6 ms (yazılım GL, 1170×2535)
+tamam  maç sonu çekimi çimde: 2 kare
+maliyet cim_once: çizici 26, üçgen 23948, kort kurma en çok 11 ms, kare çizimi geniş 34.6 / yayın 30.0 ms (yazılım GL)
+okunurluk cim_once genis: top ΔE en az 23.59 (ortanca 39.15, 42 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 46.02 (ortanca 50.84, 27); çizgi oranı %5 2.86 (ortanca 3.15); zemin parlaklık aralığı 0.20–0.27
+okunurluk cim_once yayin: top ΔE en az 35.20 (ortanca 44.17, 42 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 39.30 (ortanca 51.02, 38); çizgi oranı %5 3.22 (ortanca 3.28); zemin parlaklık aralığı 0.20–0.25
+maliyet cim_sonra: çizici 26, üçgen 29978, kort kurma en çok 14 ms, kare çizimi geniş 38.9 / yayın 34.2 ms (yazılım GL)
+okunurluk cim_sonra genis: top ΔE en az 20.86 (ortanca 34.94, 42 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 57.19 (ortanca 68.77, 34); çizgi oranı %5 3.26 (ortanca 3.77); zemin parlaklık aralığı 0.09–0.19
+okunurluk cim_sonra yayin: top ΔE en az 31.30 (ortanca 45.13, 42 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 59.44 (ortanca 69.33, 42); çizgi oranı %5 3.35 (ortanca 3.92); zemin parlaklık aralığı 0.09–0.18
+maliyet toprak: çizici 26, üçgen 23948, kort kurma en çok 6 ms, kare çizimi geniş 34.5 / yayın 30.6 ms (yazılım GL)
+okunurluk toprak genis: top ΔE en az 29.00 (ortanca 31.48, 14 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 64.06 (ortanca 67.43, 10); çizgi oranı %5 3.62 (ortanca 3.75); zemin parlaklık aralığı 0.09–0.21
+okunurluk toprak yayin: top ΔE en az 29.86 (ortanca 32.57, 14 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 64.42 (ortanca 68.14, 14); çizgi oranı %5 3.75 (ortanca 3.82); zemin parlaklık aralığı 0.09–0.20
+maliyet sert: çizici 26, üçgen 23948, kort kurma en çok 15 ms, kare çizimi geniş 33.7 / yayın 28.8 ms (yazılım GL)
+okunurluk sert genis: top ΔE en az 43.86 (ortanca 47.12, 14 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 64.31 (ortanca 64.69, 11); çizgi oranı %5 4.30 (ortanca 4.71); zemin parlaklık aralığı 0.14–0.18
+okunurluk sert yayin: top ΔE en az 45.87 (ortanca 49.20, 14 kare, oyuncu ya da efekt örttü 0); iz ΔE %10 55.72 (ortanca 65.05, 14); çizgi oranı %5 4.59 (ortanca 4.78); zemin parlaklık aralığı 0.14–0.16
+BULGU  okunurluk ölçütü genis: öteki kortların en zayıfı top 23.6, iz 46.0, çizgi 2.86
+tamam  okunurluk ölçütü yayin: öteki kortların en zayıfı top 29.9, iz 39.3, çizgi 3.22
+cim bitti, bulgu 1
