@@ -4,7 +4,7 @@
 # yalnız orta). Gövde ağında kesilen üçgenin kemiği yazılır; kolun kendi derisi (aynı taraf ön kol ve el) sayılmaz.
 #   python3 -I tool/karakter/fbx_icten.py -- <fbx> <clips.json> <boy m> <saç> [klip,klip|-] [kare başına örnek] [poz-poz]
 #   erkek: 1.85 anime · kadın: 1.76 atkuyrugu. Her klip 0 olmalı; yeni ya da değişen klipte iki gövdede çalıştır.
-import bpy,sys,json,math
+import bpy,sys,json,math,os; R_KOL=float(os.environ.get("KOL_R",".03"))   # KOL_R=.045: 1,5 cm pay ile
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 a=sys.argv[sys.argv.index('--')+1:]; f,cj,boy,hair=a[0],a[1],float(a[2]),a[3]; adlar=a[4].split(',') if len(a)>4 and a[4]!='-' else None; ALT=int(a[5]) if len(a)>5 else 2; ar_=[float(x) for x in a[6].split('-')] if len(a)>6 else None
@@ -47,7 +47,7 @@ def kollar():
         d=ar.pose.bones['lowerarm_'+y]; e=ar.pose.bones['hand_'+y]; A=ar.matrix_world@d.head; B=ar.matrix_world@e.head; f=(B-A).normalized()
         s=f.cross(Vector((0,0,1)) if abs(f.z)<.9 else Vector((1,0,0))).normalized(); w=f.cross(s); A=A.lerp(B,.3)
         yield y,A,B,True
-        for o in (s,-s,w,-w): yield y,A+o*.03*u,B+o*.03*u,False
+        for o in (s,-s,w,-w): yield y,A+o*R_KOL*u,B+o*R_KOL*u,False
 def olc():
     """O anki poz: ({çizgi×parça: kesişim}, iki elli tutuşta el teması, raketin gövdeye en dar boşluğu)."""
     dg=bpy.context.evaluated_depsgraph_get(); k={}; dar=9; ee=0; B_=ar.pose.bones; el_ara=((ar.matrix_world@B_['hand_l'].head)-(ar.matrix_world@B_['hand_r'].head)).length

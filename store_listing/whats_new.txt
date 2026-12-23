@@ -1,8 +1,25 @@
-Bu sürümde vuruşlarda kollar ve raket vücudun içinden geçmiyor.
+Bu sürümde vuruşlarda kollar ve raket vücudun içinden geçmiyor, vuruştan sonra raket savrulmadan düzgün bir yay çiziyor.
 
 Neye bakılır:
 - Forehand'de boştaki sol kol, backhand slice'ta arkaya açılan sol kol ve volede raketi tutan sol el gövdeden ayrı duruyor. Vuruştan hazır duruşa dönerken kol yüzün önünden geçiyor, içinden değil. Bir karede bile giriyor gibi görürsen hangi vuruşta olduğunu yaz.
+- Forehand ve servisten sonra raket eskiden bir iki karede ileri geri sıçrıyordu; şimdi öne, sonra omzun üstüne ya da sol kalçaya iniyor. Doğal duruyor mu, bak.
 - Vuruşun zamanı, gücü ve topa değdiği yer aynı kaldı. Bir vuruş eskisinden sert ya da yavaş geliyorsa yaz.
+
+Bu sürümde beş özel kupa var. Dünya turundan ayrı, herkese açık, açılınca bir daha kapanmıyorlar.
+
+Neye bakılır:
+- Kupalar 2027'de sırayla açılacak (ilki 3 Mayıs). Şimdiden görmek için Notlar'a tennissmash://kupa/iki-yaka?deneme yaz ve dokun: oyun Özel kupalar ekranında açılır, beş kupa da o oturumda oynanır. Bağlantı oyunu açmazsa yaz.
+- Kortlar: İki Yaka gün batımında toprak, Projektör ışıklar altında kobalt mavi. Top ve çizgiler iki kamerada da rahat seçiliyor mu?
+- Rakipler: Toprak Maratonu'nda üçü de her topu geri yollar (en uzun maçlar burada), Çim ve Vole'de servisten sonra fileye koşarlar, Projektör'de çok sert servis atarlar. Farkı hissediyor musun?
+- Kupayı yarıda bırakıp dön: kaldığın turdan sürmeli. Dünya turundaki turnuvan ve sıralaman değişmemeli.
+
+Bu sürümde Dünya turunda iki turnuvanın adı değişti.
+
+Neye bakılır:
+- "İstanbul kupası" artık "Toprak kupası" (İngilizcede Clay Cup). Kortu, rakipleri ve ödülü aynı; kort satırında yine İstanbul yazar.
+- "Şehir açık" Türkçede aynı kaldı, İngilizcede Downtown Cup oldu.
+- Kupaların, sıralama puanın ve rakiplerle geçmişin aynen duruyor olmalı. Eksilen bir şey görürsen yaz.
+- İngilizcede kupa rafındaki "Downtown" yazısı küçük telefonda sığıyor mu, bak.
 
 Bu sürümde her rakibin kendi servis rutini var, top sektirme de gerçeğe yakın.
 

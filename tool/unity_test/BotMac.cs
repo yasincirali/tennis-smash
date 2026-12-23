@@ -21,7 +21,7 @@ public static class BotMac
     static void Kontrol(string ad, bool ok, string olcum)
     { adet++; if (!ok) hata++; Console.WriteLine((ok ? "PASS  " : "FAIL  ") + ad.PadRight(58) + olcum); }
 
-    class Sonuc
+    internal class Sonuc
     {
         public bool bitti, nan, ustUste, isinlanma, pencereBozuk, donmaUzun, alanBozuk; public int kazanan, vurusBen, pencereTam, mukemmel, vurusOlay, parmak; public Match M; public string skor;
         public int[] tur = new int[9], rakipTur = new int[9]; public int rakipVurus, nedenN, nedenYanlis;
@@ -58,9 +58,9 @@ public static class BotMac
     // biraz erken kaldırmaya eğilimli (ortalama +0,02); σ 0,06 ile Yardımlı mükemmel penceresine (±0,07) vuruşların ~%70'i
     // düşer, ~%2'si 0,1 sn'den geç kalıp topu kaçırır (yaklaşık; cihaz testinde ölçülecek).
     const float ZAMAN_ORTA = .02f, ZAMAN_SIGMA = .06f;
-    static int[] botYetenek;
+    internal static int[] botYetenek;
     static bool botTaktikKapali;   // 2026-12-17: rakip taktiği kapalı karşılaştırma (yalnız ölçüm)
-    static SkorAyar botSkor;   // 2026-12-17 maç süresi: null = eski varsayılan (tek set, 6 oyun); ölçüm ve kariyer kontrolleri biçimi verir
+    internal static SkorAyar botSkor;   // 2026-12-17 maç süresi: null = eski varsayılan (tek set, 6 oyun); ölçüm ve kariyer kontrolleri biçimi verir
     static bool botDegisimYok, botDegisimGec;   // 2026-12-17: taraf değişimi arası kapalı (online gibi) / bot karta hep dokunur
     static bool botTekduze, botAkilli;   // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
@@ -98,7 +98,7 @@ public static class BotMac
         Kontrol("Maç sonu: süre türe göre, yalnız geç dokunuş geçirir", galip >= 4 && malup >= 4 && y == 0, galip + " galibiyet, " + malup + " kayıp, tutarsız " + y + ol);
     }
 
-    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
+    internal static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
     static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt, bool online = false)
     {
         var rng = new Random(seed * 7919 + 13);

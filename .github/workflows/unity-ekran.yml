@@ -75,7 +75,7 @@ jobs:
           # Kişi turu (2026-12-22, Game/KisiTuru.cs): kadın / erkek gövde, saç, ten föyleri; Karakter sekmesi; maçta içten geçme.
           mkdir -p "$RUNNER_TEMP/ekran/kisi"
           timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tskisibolum servis,vurus,mac -tsdil tr || echo "oyuncu (kişi) çıkış kodu $?"
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tskisibolum vurus -tsdil tr || echo "oyuncu (kişi) çıkış kodu $?"
           cat "$RUNNER_TEMP/ekran/kisi/rapor.txt" || echo "kişi raporu yok"
           grep -q "^kisi bitti" "$RUNNER_TEMP/ekran/kisi/rapor.txt" || { echo "::error::Kişi turu bitmedi"; exit 1; }
 

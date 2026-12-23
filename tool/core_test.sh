@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 C=unity/TennisSmash/Assets/TennisSmash/Core
 # Dil (2026-12-18): oyuncuya görünen her Türkçe metnin İngilizce karşılığı Core/Dil.cs'te olmalı ("her yeni metin tüm dillerde").
 python3 tool/dil_kontrol.py
+# Mağaza metni (2026-12-23): Apple sınırları ve reklam / satın alma sözünün iki hali (store_listing/odeme.txt).
+python3 tool/asc/metin.py
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_dil.exe tool/unity_test/DilTest.cs $C/Dil.cs && LANG=C.UTF-8 mono /tmp/ts_dil.exe
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_fizik.exe tool/unity_test/FizikOlc.cs $C/*.cs && mono /tmp/ts_fizik.exe | tail -1
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_skor.exe tool/unity_test/SkorKos.cs tool/unity_test/SkorTest.cs $C/Skor.cs && mono /tmp/ts_skor.exe | tail -1
@@ -28,6 +30,9 @@ tail -1 /tmp/ts_bulut.txt
 # Arkadaş maçı (2026-12-22): kod, defter, tarzın taşınması ve denge (Core/Tarz.cs, Core/ArkadasKod.cs, Core/Arkadas.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_arkadas.exe tool/unity_test/ArkadasTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_arkadas.exe > /tmp/ts_arkadas.txt || { cat /tmp/ts_arkadas.txt; exit 1; }
 grep -E "kazandı|taşınır|Güçlü" /tmp/ts_arkadas.txt; tail -1 /tmp/ts_arkadas.txt
+# Özel kupalar (2026-12-23): açılış günü, akış, kayıt, bağlantı, maç süresi (Core/OzelKupa.cs). Maçları BotMac'in botu oynar.
+mcs -main:KupaTest -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kupa.exe tool/unity_test/KupaTest.cs tool/unity_test/BotMac.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kupa.exe > /tmp/ts_kupa.txt || { cat /tmp/ts_kupa.txt; exit 1; }
+grep -E "SÜRE" /tmp/ts_kupa.txt; tail -1 /tmp/ts_kupa.txt
 # Kadraj (2026-12-13): skor ve Güç bantları, köşe taşması, dikey denge; 4 ekran oranı. Game/Kadraj.cs saf matematik.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kad.exe tool/unity_test/KadrajTest.cs unity/TennisSmash/Assets/TennisSmash/Game/Kadraj.cs && LANG=C.UTF-8 mono /tmp/ts_kad.exe > /tmp/ts_kad.txt || { grep FAIL /tmp/ts_kad.txt; exit 1; }
 tail -1 /tmp/ts_kad.txt

@@ -89,6 +89,10 @@ python3 -I tool/karakter/tenis.py -- /tmp/erkek fbx & BS_OY_TIP=tenisci_kadin py
   `SAP_DENE='{"fh_open":{"10":[0,0.03,-0.04]}}'` tek kareyi denemek için. İki gövdede bütün klipler 0 kesişmeli.
 - **Ara kareler (2026-12-23):** `fbx_icten.py` FBX'i pozların arasında da örnekler; servis atışı, forehand savurması, uzanma ve kick
   bitişindeki içten geçmeler böyle bulundu (`tenis_pozlar.py` `RAKET_DIS`, deneme: `RAKET_DENE`, tek klip üretimi: `BS_KLIPLER=idle_ready,fh_open`).
+- **Raketin savrulması (2026-12-23):** istenen raket yüzü bilek sınırını aşınca çözücü raketi bir iki karede ters yöne atıyordu (temastan
+  sonra ileri geri savrulma, ara karede başın içinden geçiş). `savrul.py` ölçer, 0 olmalı; düzeltme `tenis_pozlar.YUZ_DON` (kare başına yüz
+  dönüşü, `YUZ_DENE` ile tek klip denenir). Yeni vuruşta `fbx_icten.py`'yi kare başına 6 örnekle de çalıştır (3 örnek ara kareyi kaçırdı);
+  `KOL_R=.045` kolda 1,5 cm pay arar.
 - **Kollar ve geçişler (2026-12-23):** `fbx_icten.py` artık ön kolları da sayar; iki elli backhandde el eleyse ayrı yazar. `gecis_icten.py`
   bekleme, ayak işi ve vuruşlar arasındaki 0,12 sn'lik karışımı kurup ölçer (`-sina`: yöntemin kendi sınaması). Düzeltmeler
   `tenis_pozlar.py` `DIRSEK_MIN` ve `KOL_DIS` (deneme: `KOL_DENE`). Yeni ya da değişen klipte ikisi de iki gövdede 0 olmalı.
