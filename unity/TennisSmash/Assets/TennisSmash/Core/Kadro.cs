@@ -24,7 +24,7 @@ namespace TennisSmash.Core
         public const float FARK_MAX = .2f;   // bir rakibin değeri tipinin değerinden en çok %20 sapar (BotMac denetler)
         public static readonly string[] TIP_AD = { "Duvar", "Topçu", "Kesici" };
 
-        static Style Yap(int tip, string tamAd, string ad, string ipucu, Action<Style> fark)
+        internal static Style Yap(int tip, string tamAd, string ad, string ipucu, Action<Style> fark)
         {
             var s = Style.Rakipler[tip].Clone(); s.tip = tip; s.tamAd = tamAd; s.ad = ad; s.ipucu = ipucu; if (fark != null) fark(s); return s;
         }

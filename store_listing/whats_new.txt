@@ -1,3 +1,11 @@
+Bu sürümde beş özel kupa var. Dünya turundan ayrı, herkese açık, açılınca bir daha kapanmıyorlar.
+
+Neye bakılır:
+- Kupalar 2027'de sırayla açılacak (ilki 3 Mayıs). Şimdiden görmek için Notlar'a tennissmash://kupa/iki-yaka?deneme yaz ve dokun: oyun Özel kupalar ekranında açılır, beş kupa da o oturumda oynanır. Bağlantı oyunu açmazsa yaz.
+- Kortlar: İki Yaka gün batımında toprak, Projektör ışıklar altında kobalt mavi. Top ve çizgiler iki kamerada da rahat seçiliyor mu?
+- Rakipler: Toprak Maratonu'nda üçü de her topu geri yollar (en uzun maçlar burada), Çim ve Vole'de servisten sonra fileye koşarlar, Projektör'de çok sert servis atarlar. Farkı hissediyor musun?
+- Kupayı yarıda bırakıp dön: kaldığın turdan sürmeli. Dünya turundaki turnuvan ve sıralaman değişmemeli.
+
 Bu sürümde Dünya turunda iki turnuvanın adı değişti.
 
 Neye bakılır:
