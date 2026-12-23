@@ -39,6 +39,8 @@ namespace TennisSmash.Game
                 // 2026-12-23 özel kupalar: İki Yaka gün batımında koyu kızıl toprak; Projektör kobalt mavi kort, çivit çevre (Gece mat gece mavisi, yeşil-gri çevre).
                 case Sahne.IkiYaka: ic = Kit.Hex("#b04a34"); dis = Kit.Hex("#8c3a33"); arka = Kit.Hex("#3b2450"); return;
                 case Sahne.Projektor: ic = Kit.Hex("#2a4fc4"); dis = Kit.Hex("#1c2350"); arka = Kit.Hex("#03040a"); return;
+                // 2026-12-23 çim turnuva kortu: zemin dokulu (Game/CimKort.cs); ic yalnız sekme izinin rengi için (iki şeridin ortası).
+                case Sahne.Cim: ic = Kit.Hex("#4a7a33"); dis = Kit.Hex("#426e30"); arka = Kit.Hex("#a9cbe2"); return;
             }
             switch (id)
             {
@@ -56,11 +58,15 @@ namespace TennisSmash.Game
             var v = new List<Vector3>(); var ix = new List<int>();
             // Görünen zemin oyun alanından (ARKA/YAN) geniş çizilir (2026-12-08, ekran turu r2): kamera uzak tarafın ötesini de
             // görüyor, zemin 6,5 m'de bitince üstte koyu bant ve köşe üçgenleri çıkıyordu. Tribün/arka plan gelene kadar düz zemin.
+            if (sahne == Sahne.Cim) CimKort.Zemin(g.transform);
+            else
+            {
             Kit.Rect(v, ix, -30f, Court.CW + 30f, -60f, Court.L + 12f, 0f);
             Kit.MeshObj("cevre", g.transform, Kit.FromLists("cevre", v, ix), Kit.Lit(dis, .1f), true).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             v.Clear(); ix.Clear();
             Kit.Rect(v, ix, 0, Court.CW, 0, Court.L, .002f);
             Kit.MeshObj("kort_ic", g.transform, Kit.FromLists("kort_ic", v, ix), Kit.Lit(ic, .15f), true).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
 
             // Çizgiler tek mesh (tek çizim çağrısı).
             v.Clear(); ix.Clear(); const float h = .004f; float s1 = Court.NET - Court.SERVIS, s2 = Court.NET + Court.SERVIS, m = Court.MID;
@@ -70,7 +76,8 @@ namespace TennisSmash.Game
             Kit.Rect(v, ix, m - CIZGI * .5f, m + CIZGI * .5f, s1, s2, h);
             Kit.Rect(v, ix, m - CIZGI * .5f, m + CIZGI * .5f, ARKA_CIZGI, ARKA_CIZGI + .10f, h);                  // orta işaret (10 cm)
             Kit.Rect(v, ix, m - CIZGI * .5f, m + CIZGI * .5f, Court.L - ARKA_CIZGI - .10f, Court.L - ARKA_CIZGI, h);
-            Kit.MeshObj("cizgiler", g.transform, Kit.FromLists("cizgiler", v, ix), Kit.Unlit(new Color(.95f, .96f, .97f)));
+            Kit.MeshObj("cizgiler", g.transform, Kit.FromLists("cizgiler", v, ix), sahne == Sahne.Cim ? CimKort.Malzeme(true) : Kit.Unlit(new Color(.95f, .96f, .97f)), sahne == Sahne.Cim).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (sahne == Sahne.Cim) cv.teller = CimKort.Teller.Kur(g.transform);
 
             cv.FileKur(g.transform);
             cv.zeminId = zemin != null ? zemin.id : "hard"; cv.IzKur(g.transform, ic);
@@ -191,12 +198,15 @@ namespace TennisSmash.Game
         // bellekte kalıyordu (2026-12-12, performans taraması bulgu 1: her maç ~40 mesh + malzeme + doku birikiyordu).
         // Hepsi Kit'te maç başına yeni üretilir, önbellek yok; o yüzden kortun altındaki her şey burada silinir.
         // Yalnız kort değişirken (maç sonu perdesinin arkasında) çalışır, rallide iş yok.
+        // Maç sonu çekimi (GameRoot): kamera yaklaşınca çim kortta ayağın çevresinde gerçek teller. Başka kortta iş yok.
+        CimKort.Teller teller;
+        public void Yakin(bool acik, Vector3 merkez) { if (teller != null) teller.Goster(acik, merkez); }
         void OnDestroy()
         {
             var silinen = new HashSet<Object>();
             foreach (var mf in GetComponentsInChildren<MeshFilter>(true)) Sil(silinen, mf.sharedMesh);
             foreach (var r in GetComponentsInChildren<Renderer>(true))
-                foreach (var m in r.sharedMaterials) { if (m == null) continue; Sil(silinen, m.mainTexture); Sil(silinen, m); }
+                foreach (var m in r.sharedMaterials) { if (m == null) continue; if (m.HasProperty("_MainTex")) Sil(silinen, m.mainTexture); Sil(silinen, m); }
         }
         static void Sil(HashSet<Object> s, Object o) { if (o != null && s.Add(o)) Destroy(o); }
 
