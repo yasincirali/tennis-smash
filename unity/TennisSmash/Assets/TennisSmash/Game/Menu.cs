@@ -1461,7 +1461,7 @@ namespace TennisSmash.Game
         // krem ikincil düğmeler (simgeli), uyarı kartı ve Hareketi azalt satırı. Vuruş rehberi düğmesi korunur (tasarımda yoktu).
         void DuraklatKur()
         {
-            kok.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .80f);
+            kok.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, duraklatCanli ? .90f : .80f);   // canlı maçta arkada skor ve yazılar değişmeyi sürdürür
             var sv = OrtaKaydir(kok);
             var kt = Kutu(); kt.style.marginLeft = kt.style.marginRight = Pt(24); kt.style.paddingTop = kt.style.paddingBottom = Pt(14); govde = kt; sv.Add(kt);
             if (duraklatCanli) { CanliPanelKur(kt); OyunSecenek(kt); return; }   // canlı maçta oyun durmaz (Menu.Canli.cs)
@@ -1630,7 +1630,7 @@ namespace TennisSmash.Game
             var sl = Kutu(); sl.style.alignItems = Align.Center; sl.Add(Madalyon("SEN", ORMAN, KREM, 48, kazandi)); var sla = Baslik("SEN", Y_YARDIM, KREM); sla.style.marginTop = Pt(2); sl.Add(sla); sr.Add(sl);
             var skk = Kutu(); skk.style.backgroundColor = MOR; Kose(skk, 14); Cerceve(skk, 2, CERCEVE); Dolgu(skk, 4, 18); skk.style.marginLeft = skk.style.marginRight = Pt(14);
             skk.Add(Parlak(odulSkor, 38, KREM, 0f)); sr.Add(skk);
-            var rl = Kutu(); rl.style.alignItems = Align.Center; rl.Add(Madalyon(rakip.Length > 0 ? Ust(Dil.T(rakip).Substring(0, 1)) : "?", RAKIP_RENK, KREM, 48, !kazandi)); var rla = Baslik("RAKİP", Y_YARDIM, KREM); rla.style.marginTop = Pt(2); rl.Add(rla); sr.Add(rl);
+            var rl = Kutu(); rl.style.alignItems = Align.Center; rl.Add(Madalyon(rakip.Length > 0 ? Ust(Dil.T(rakip).Substring(0, 1)) : "?", RAKIP_RENK, KREM, 48, !kazandi)); var rla = Baslik("RAKİP", Y_YARDIM, KREM); rla.style.whiteSpace = WhiteSpace.NoWrap; /* galibiyette iki satıra bölünüp kurdelenin altına giriyordu */ rla.style.marginTop = Pt(2); rl.Add(rla); sr.Add(rl);
             kt.Add(sr);
             // Kariyer kurdelesi: ne oldu ve sırada ne var (yazıyla). Geçtiysen altın, elendiysen koyu.
             string ks = odulTurnuva.Length == 0 ? odulArkadas : kariyer.kupaAldi ? (kariyer.sonrakiAcildi ? Dil.F(kariyer.proKupa ? "Pro kupası senin: {0}. Yeni turnuva açıldı: {1}" : "Kupa senin: {0}. Yeni turnuva açıldı: {1}", Dil.T(odulTurnuva), Dil.T(Kayit.K.Simdi.ad)) : Dil.F(kariyer.proKupa ? "Pro kupası senin: {0}" : "Kupa senin: {0}", Dil.T(odulTurnuva)))
@@ -1642,6 +1642,7 @@ namespace TennisSmash.Game
                 kl.style.backgroundColor = iyi ? ALTIN_P : KART; Kose(kl, 10); Dolgu(kl, 6, 12); if (!iyi) Cerceve(kl, 1.5f, CERCEVE); else { kl.style.borderBottomWidth = Pt(3); kl.style.borderBottomColor = ALTIN_KOYU; }
                 kt.Add(kl);
             }
+            if (root.CanliMacta) kt.Add(CanliRovansKutu());   // 2026-12-23: arkadaş bekliyor olabilir, kaydırmadan görünsün (Menu.Canli.cs)
             // Sıralama (2026-12-20): en iyi aşama yükseldiyse kurdelenin altında tek satır (yalnız bilgi; ödül tablosuna girmez).
             if (odulTurnuva.Length > 0 && kariyer.puanArti > 0)
             {
@@ -1688,8 +1689,7 @@ namespace TennisSmash.Game
                 if (ac.childCount > 0) { var ab = Yazi("Yeni açılanlar", Y_YARDIM, SOLUK, true); ab.style.marginTop = Pt(10); kt.Add(ab); kt.Add(ac); }
             }
             // Birincil: BİR MAÇ DAHA (sıradaki maç doğrudan başlar; Birdie ile aynı). İkincil: ana menü (yükseltme, dükkan).
-            if (root.CanliMacta) kt.Add(CanliRovansKutu());   // 2026-12-23: iki tarafın durumu (Menu.Canli.cs)
-            else {
+            if (!root.CanliMacta) {
             var dv = Birincil(root.ArkadasMaci ? "RÖVANŞ" : "BİR MAÇ DAHA", D_ANA, "simge_oyna", () => { if (root.ArkadasMaci) { if (YenidenIstendi != null) YenidenIstendi(); return; } if (root.KupaMaci) { root.KupaOyna(root.KupaNo); return; } if (DevamIstendi != null) DevamIstendi(); if (OynaIstendi != null) OynaIstendi(); }, Y_BASLIK2); dv.style.marginTop = Pt(16); kt.Add(dv); }
             KlipDugmesi(kt);   // 2026-12-19: en iyi sayının klibi (Menu.Klip.cs)
             var am = Ikincil(root.ArkadasMaci ? "Arkadaşlar" : root.KupaMaci ? "Özel kupalar" : "Ana menü", D_ORTA, "simge_ev", () => { if (DevamIstendi != null) DevamIstendi(); }); am.style.marginTop = Pt(10); kt.Add(am);

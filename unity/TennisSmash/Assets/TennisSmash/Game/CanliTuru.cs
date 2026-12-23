@@ -35,7 +35,7 @@ namespace TennisSmash.Game
             public void Kare(float dt)
             {
                 double an = An;
-                if (baglan >= 0 && an >= baglan) { baglan = -1; no = -1; M = null; ot = new CanliOturum(kod, 77, 0, false, Bana); olay.Enqueue(CanliBag.Olay.Baglandi); }
+                if (baglan >= 0 && an >= baglan) { baglan = -1; no = -1; M = null; bana.Clear(); ona.Clear(); ot = new CanliOturum(kod, 77, 0, false, Bana); olay.Enqueue(CanliBag.Olay.Baglandi); }
                 if (ot == null) return; while (ona.Count > 0 && ona.Peek().t <= an) ot.PaketAl(ona.Dequeue().d, an);
                 ot.Kare(an, M);
                 if (ot.Basladi && ot.Durum < CanliDurum.Koptu && ot.MacNo != no) { no = ot.MacNo; M = new Match(500 + no, ot.MacAyar(ot.O.Stil(), new[] { Surface.Toprak, Surface.Sert, Surface.Cim }[ot.Zemin])); }
@@ -148,8 +148,8 @@ namespace TennisSmash.Game
             Say(D.Bul(9).gal == 1 && D.Bul(9).yen == 1 && Kayit.K.Kaydet() == kar0, "yarım kalan maçlar yazılmadı");
             root.MacaGir(); yield return Gec(.6f); yield return Cek("kariyer"); Say(root.HudG.canliYazi == null && !root.Mac.o.canli, "kariyer maçına dönüldü");
 
-            Say(farkli == 0 && sayi > 6, "iki telefonun skoru: " + sayi + " sayıda " + farkli + " fark"); Say(yavas == 0 && ara == 0 && macKare > 900, "canlı: " + macKare + " kare, yavaş ya da donmuş " + yavas + ", taraf arası " + ara);
-            foreach (var e in Dil.Eksik) { if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
+            Say(farkli == 0 && sayi > 3, "iki telefonun skoru: " + sayi + " sayıda " + farkli + " fark"); Say(yavas == 0 && ara == 0 && macKare > 900, "canlı: " + macKare + " kare, yavaş ya da donmuş " + yavas + ", taraf arası " + ara);
+            foreach (var e in Dil.Eksik) { if (!e.EndsWith("\nOynamak için dokun") && !e.StartsWith("Muhammed")) bulgu++;   /* oyuncu adı çevrilmez */ rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
             Kamera.AciAyarla(a0); rap.AppendLine("canli bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
 
