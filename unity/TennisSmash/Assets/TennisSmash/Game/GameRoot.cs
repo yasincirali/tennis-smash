@@ -23,7 +23,8 @@ namespace TennisSmash.Game
         // kamerayı Menu sürer (oyuncumun önü). Ödül maç biter bitmez bir kez hesaplanıp yazılır (Kayit).
         Menu menu; bool odulVerildi, gorevYazildi; int uzunYazilan; public Menu Men { get { return menu; } }
         public Camera Cam { get { return cam; } }
-        public PlayerView Ben { get { return ben; } }   // 2026-12-22: ekran turu desen ölçümü ve parça resmi (EsyaFoto)
+        public PlayerView Ben { get { return ben; } }
+        public AntrenmanView AntV { get { return antV; } }   // ekran turu: antrenmanda makine ve hedef halkası etkin mi (2026-12-23)   // 2026-12-22: ekran turu desen ölçümü ve parça resmi (EsyaFoto)
         public void Giydir(int[] parca)
         {
             if (ben == null) return;
@@ -372,7 +373,9 @@ namespace TennisSmash.Game
             if (!match.Antrenman && Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]) > uzunYazilan)
             { int hak = Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]); Kayit.I.UzunRalliOdul(hak - uzunYazilan); uzunYazilan = hak; Kayit.Kaydet(); }
             ben.Sevinc(sevincNo, men ? menu.SevincOnizle : -1);   // menüde Sevinç sekmesi / dükkanda seçili sevinç döngüde oynar
-            top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); top.ElTop(match, ben, rakip, dt);   // servis rutini: top sporcunun elinde (kemikler bu karede örneklendi) antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
+            top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); top.ElTop(match, ben, rakip, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
+            // servis rutini (ElTop): top sporcunun elinde, kemikler bu karede örneklendi. 2026-12-23: #58 bu yorumu satırın ortasına koymuştu,
+            // antV.Sync ve AntrenmanIzle yorumda kalıp hiç çağrılmıyordu (antrenmanda top makinesi ve hedef halkası yok, drill rekoru yazılmıyordu).
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
