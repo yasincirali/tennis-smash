@@ -34,7 +34,7 @@ namespace TennisSmash.Game
 {
     public partial class Menu : MonoBehaviour   // 2026-12-19: Görev defteri ekranı Game/MenuGorev.cs'te
     {
-        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman, Gorev, Istatistik, Arkadas, Kupa }
+        public enum Ekran { Kapali, Ana, Oyuncum, Ayarlar, Odul, Duraklat, Dukkan, Yol, Kariyer, Rehber, Antrenman, Gorev, Istatistik, Arkadas, Kupa, Canli }
         public Ekran Durum { get; private set; }
         public bool Acik { get { return Durum != Ekran.Kapali; } }
         public System.Action OynaIstendi, DevamIstendi, SurdurIstendi, YenidenIstendi, CikIstendi;
@@ -460,7 +460,7 @@ namespace TennisSmash.Game
             if (Durum == Ekran.Rehber) { kok.style.paddingBottom = s.yMin; RehberKur(); GovdeBasla(); return; }
             r.Insert(0, Fon());
             var ustEl = UstBar(); kok.Add(ustEl); oynaEl = null; armaEl = null; bandUst = bandAlt = -1f;
-            if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Kupa) KupaKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else if (Durum == Ekran.Gorev) GorevKur(); else if (Durum == Ekran.Arkadas) ArkadasKur(); else AyarlarKur();
+            if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Kupa) KupaKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else if (Durum == Ekran.Gorev) GorevKur(); else if (Durum == Ekran.Arkadas) ArkadasKur(); else if (Durum == Ekran.Canli) CanliKur(); else AyarlarKur();
             kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(ustEl, govde);   // 2026-12-17: Ana'da da üst bardan (ad köşede, oyuncunun yanında)
         }
         // Fon (2026-12-13, ekran turu r42): menüde kortun beyaz çizgileri kartın iki yanından ekran kenarına uzanıyor, düz lacivert
@@ -1466,9 +1466,10 @@ namespace TennisSmash.Game
         // krem ikincil düğmeler (simgeli), uyarı kartı ve Hareketi azalt satırı. Vuruş rehberi düğmesi korunur (tasarımda yoktu).
         void DuraklatKur()
         {
-            kok.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, .80f);
+            kok.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, duraklatCanli ? .90f : .80f);   // canlı maçta arkada skor ve yazılar değişmeyi sürdürür
             var sv = OrtaKaydir(kok);
             var kt = Kutu(); kt.style.marginLeft = kt.style.marginRight = Pt(24); kt.style.paddingTop = kt.style.paddingBottom = Pt(14); govde = kt; sv.Add(kt);
+            if (duraklatCanli) { CanliPanelKur(kt); OyunSecenek(kt); return; }   // canlı maçta oyun durmaz (Menu.Canli.cs)
             var ds = Simge("simge_duraklat", 40, KREM); ds.style.alignSelf = Align.Center; kt.Add(ds);
             var br = Kutu(true); br.style.justifyContent = Justify.Center; br.style.marginTop = Pt(2);
             br.Add(Defne(34, ALTIN_P, false)); var b = Parlak("Duraklat", 38, KREM, 2f); b.style.marginLeft = b.style.marginRight = Pt(8); br.Add(b); br.Add(Defne(34, ALTIN_P, true)); kt.Add(br);
@@ -1482,6 +1483,10 @@ namespace TennisSmash.Game
             var us = Simge("simge_uyari", 26, ALTIN_P); us.style.marginRight = Pt(10); uy.Add(us);
             var not = Yazi("Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.", Y_YARDIM, KREM); not.style.flexShrink = 1; not.style.whiteSpace = WhiteSpace.Normal; uy.Add(not); kt.Add(uy);
             }
+            OyunSecenek(kt);
+        }
+        void OyunSecenek(VisualElement kt)
+        {
             // Hareketi azalt ve Kamera açısı aynı kart (2026-12-17, tutarlılık): üstte simge ve ad, altta tam genişlik seçici. Eskiden
             // Hareketi azalt'ın seçicisi satırın sağındaydı ve başlığı iki satıra itiyordu, kamera kartı başka biçimdeydi.
             // Kamera açısı maçta da değişir: seçim arkadaki maçta hemen görünür (Kadrajla aynı karede yeniden kurar).
@@ -1630,7 +1635,7 @@ namespace TennisSmash.Game
             var sl = Kutu(); sl.style.alignItems = Align.Center; sl.Add(Madalyon("SEN", ORMAN, KREM, 48, kazandi)); var sla = Baslik("SEN", Y_YARDIM, KREM); sla.style.marginTop = Pt(2); sl.Add(sla); sr.Add(sl);
             var skk = Kutu(); skk.style.backgroundColor = MOR; Kose(skk, 14); Cerceve(skk, 2, CERCEVE); Dolgu(skk, 4, 18); skk.style.marginLeft = skk.style.marginRight = Pt(14);
             skk.Add(Parlak(odulSkor, 38, KREM, 0f)); sr.Add(skk);
-            var rl = Kutu(); rl.style.alignItems = Align.Center; rl.Add(Madalyon(rakip.Length > 0 ? Ust(Dil.T(rakip).Substring(0, 1)) : "?", RAKIP_RENK, KREM, 48, !kazandi)); var rla = Baslik("RAKİP", Y_YARDIM, KREM); rla.style.marginTop = Pt(2); rl.Add(rla); sr.Add(rl);
+            var rl = Kutu(); rl.style.alignItems = Align.Center; rl.Add(Madalyon(rakip.Length > 0 ? Ust(Dil.T(rakip).Substring(0, 1)) : "?", RAKIP_RENK, KREM, 48, !kazandi)); var rla = Baslik("RAKİP", Y_YARDIM, KREM); rla.style.whiteSpace = WhiteSpace.NoWrap; /* galibiyette iki satıra bölünüp kurdelenin altına giriyordu */ rla.style.marginTop = Pt(2); rl.Add(rla); sr.Add(rl);
             kt.Add(sr);
             // Kariyer kurdelesi: ne oldu ve sırada ne var (yazıyla). Geçtiysen altın, elendiysen koyu.
             string ks = odulTurnuva.Length == 0 ? odulArkadas : kariyer.kupaAldi ? (kariyer.sonrakiAcildi ? Dil.F(kariyer.proKupa ? "Pro kupası senin: {0}. Yeni turnuva açıldı: {1}" : "Kupa senin: {0}. Yeni turnuva açıldı: {1}", Dil.T(odulTurnuva), Dil.T(Kayit.K.Simdi.ad)) : Dil.F(kariyer.proKupa ? "Pro kupası senin: {0}" : "Kupa senin: {0}", Dil.T(odulTurnuva)))
@@ -1642,6 +1647,7 @@ namespace TennisSmash.Game
                 kl.style.backgroundColor = iyi ? ALTIN_P : KART; Kose(kl, 10); Dolgu(kl, 6, 12); if (!iyi) Cerceve(kl, 1.5f, CERCEVE); else { kl.style.borderBottomWidth = Pt(3); kl.style.borderBottomColor = ALTIN_KOYU; }
                 kt.Add(kl);
             }
+            if (root.CanliMacta) kt.Add(CanliRovansKutu());   // 2026-12-23: arkadaş bekliyor olabilir, kaydırmadan görünsün (Menu.Canli.cs)
             // Sıralama (2026-12-20): en iyi aşama yükseldiyse kurdelenin altında tek satır (yalnız bilgi; ödül tablosuna girmez).
             if (odulTurnuva.Length > 0 && kariyer.puanArti > 0)
             {
@@ -1688,7 +1694,8 @@ namespace TennisSmash.Game
                 if (ac.childCount > 0) { var ab = Yazi("Yeni açılanlar", Y_YARDIM, SOLUK, true); ab.style.marginTop = Pt(10); kt.Add(ab); kt.Add(ac); }
             }
             // Birincil: BİR MAÇ DAHA (sıradaki maç doğrudan başlar; Birdie ile aynı). İkincil: ana menü (yükseltme, dükkan).
-            var dv = Birincil(root.ArkadasMaci ? "RÖVANŞ" : "BİR MAÇ DAHA", D_ANA, "simge_oyna", () => { if (root.ArkadasMaci) { if (YenidenIstendi != null) YenidenIstendi(); return; } if (root.KupaMaci) { root.KupaOyna(root.KupaNo); return; } if (DevamIstendi != null) DevamIstendi(); if (OynaIstendi != null) OynaIstendi(); }, Y_BASLIK2); dv.style.marginTop = Pt(16); kt.Add(dv);
+            if (!root.CanliMacta) {
+            var dv = Birincil(root.ArkadasMaci ? "RÖVANŞ" : "BİR MAÇ DAHA", D_ANA, "simge_oyna", () => { if (root.ArkadasMaci) { if (YenidenIstendi != null) YenidenIstendi(); return; } if (root.KupaMaci) { root.KupaOyna(root.KupaNo); return; } if (DevamIstendi != null) DevamIstendi(); if (OynaIstendi != null) OynaIstendi(); }, Y_BASLIK2); dv.style.marginTop = Pt(16); kt.Add(dv); }
             KlipDugmesi(kt);   // 2026-12-19: en iyi sayının klibi (Menu.Klip.cs)
             var am = Ikincil(root.ArkadasMaci ? "Arkadaşlar" : root.KupaMaci ? "Özel kupalar" : "Ana menü", D_ORTA, "simge_ev", () => { if (DevamIstendi != null) DevamIstendi(); }); am.style.marginTop = Pt(10); kt.Add(am);
         }

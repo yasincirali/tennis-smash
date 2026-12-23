@@ -27,10 +27,10 @@ namespace TennisSmash.Game
         // Update'ten: klavye kapanınca ad yazılır.
         void ArkadasKare()
         {
-            if (adKlavye == null) return;
+            CanliTus(); if (adKlavye == null) return;
             if (adKlavye.status == TouchScreenKeyboard.Status.Visible) return;
-            if (adKlavye.status == TouchScreenKeyboard.Status.Done) { Kayit.AD.ad = ArkadasKod.Temizle(adKlavye.text); Kayit.Kaydet(); arkadasMesaj = ""; }
-            adKlavye = null; if (Durum == Ekran.Arkadas) ArkadasYenile();
+            if (adKlavye.status == TouchScreenKeyboard.Status.Done) { Kayit.AD.ad = ArkadasKod.Temizle(adKlavye.text); Kayit.Kaydet(); arkadasMesaj = ""; canliMesaj = ""; }
+            adKlavye = null; if (Durum == Ekran.Arkadas) ArkadasYenile(); else CanliYenile();
         }
         void AdYaz() { if (TouchScreenKeyboard.isSupported) adKlavye = TouchScreenKeyboard.Open(Kayit.AD.ad, TouchScreenKeyboardType.Default, false, false, false, false, Dil.T("Adın"), ArkadasKod.AD_MAX); }
 
@@ -44,12 +44,12 @@ namespace TennisSmash.Game
         void ArkadasKur()
         {
             var D = Kayit.AD; var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
-            var gv = Panel(80f); gv.Add(EkranBasi("simge_sohbet", "Arkadaş maçı"));
+            var gv = Panel(80f); var ebas = EkranBasi("simge_sohbet", "Arkadaş maçı"); ebas.style.marginBottom = Pt(8); gv.Add(ebas);
             var not = Kutu(true); not.style.marginTop = Pt(4); not.style.marginBottom = Pt(8);
             var bs = Simge("simge_bilgi", 16, ALTIN_P); bs.style.marginRight = Pt(6); not.Add(bs);
-            var nl = Yazi("Arkadaşının kayıtlı oyun tarzına karşı oynarsın. Onun o an oyunda olması gerekmez.", Y_DIP, SOLUK); nl.style.flexShrink = 1; not.Add(nl); gv.Add(not);
+            var nl = Yazi("Arkadaşının kayıtlı oyun tarzına karşı oynarsın. Onun o an oyunda olması gerekmez.", Y_DIP, SOLUK); nl.style.flexShrink = 1; not.Add(nl);   // canlı maç kartının altında: cümle kayıtlı tarzı anlatır
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden; arkadasSv = sv;
-            sv.Add(BenimTarzim());
+            sv.Add(CanliGiris()); sv.Add(not); sv.Add(BenimTarzim());
 
             var yp = Birincil("Kodu yapıştır", D_ORTA, "simge_sohbet", KodYapistir); yp.style.marginTop = Pt(2); sv.Add(yp);
             var ym = Yazi(arkadasMesaj.Length > 0 ? arkadasMesaj : "Arkadaşının mesajını kopyala, sonra buraya dokun.", Y_YARDIM, arkadasMesaj.Length == 0 ? SOLUK : arkadasIyi ? LIMON : ALTIN_P, arkadasMesaj.Length > 0);

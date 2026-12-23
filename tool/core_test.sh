@@ -30,6 +30,9 @@ tail -1 /tmp/ts_bulut.txt
 # Arkadaş maçı (2026-12-22): kod, defter, tarzın taşınması ve denge (Core/Tarz.cs, Core/ArkadasKod.cs, Core/Arkadas.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_arkadas.exe tool/unity_test/ArkadasTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_arkadas.exe > /tmp/ts_arkadas.txt || { cat /tmp/ts_arkadas.txt; exit 1; }
 grep -E "kazandı|taşınır|Güçlü" /tmp/ts_arkadas.txt; tail -1 /tmp/ts_arkadas.txt
+# Canlı maç (2026-12-23): iki sahte telefon, gecikme, kayıp, kopma, arka plan, rövanş (Core/Canli.cs, Match.Canli.cs, CanliOturum.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_canli.exe tool/unity_test/CanliTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_canli.exe > /tmp/ts_canli.txt || { cat /tmp/ts_canli.txt; exit 1; }
+grep -E "rtt" /tmp/ts_canli.txt; tail -1 /tmp/ts_canli.txt
 # Özel kupalar (2026-12-23): açılış günü, akış, kayıt, bağlantı, maç süresi (Core/OzelKupa.cs). Maçları BotMac'in botu oynar.
 mcs -main:KupaTest -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kupa.exe tool/unity_test/KupaTest.cs tool/unity_test/BotMac.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kupa.exe > /tmp/ts_kupa.txt || { cat /tmp/ts_kupa.txt; exit 1; }
 grep -E "SÜRE" /tmp/ts_kupa.txt; tail -1 /tmp/ts_kupa.txt
