@@ -109,8 +109,12 @@ namespace TennisSmash.Game
             sv.anim.playAutomatically = false; sv.anim.Stop(); sv.anim.cullingType = AnimationCullingType.AlwaysAnimate;
             foreach (var c in meta.clips) { var st = sv.anim[c.name]; if (st == null) continue; st.enabled = false; st.weight = 0f; st.wrapMode = c.loop ? WrapMode.Loop : WrapMode.ClampForever; sv.durum[c.name] = st; sv.klip[c.name] = c; }
             if (!sv.durum.ContainsKey("idle_ready")) { Debug.LogWarning("Tennis Smash: atlet.fbx klipleri bölünmemiş (idle yok)"); Destroy(m); Destroy(sv); return null; }
+            // Ölçü ve yön dünya eksenlerinde okunur (Olc: ayağın ileri yönü, RaketKur: parça kutuları): gövde maç açıldıktan sonra yeniden
+            // kurulunca (PlayerView.KisiKur) sahip dönük olur. 2026-12-23, ekran turu r236: arkadaş maçında 180° dönük rakip kadın gövdeyle
+            // sırtı fileye dönük kuruluyordu. Kurulum boyunca dönüş sıfırlanır, sonra geri verilir.
+            var don0 = g.transform.rotation; g.transform.rotation = Quaternion.identity;
             sv.Tekil(sv.durum["idle_ready"], 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi);
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
             return sv;
         }
 
@@ -148,6 +152,8 @@ namespace TennisSmash.Game
         }
 
         // Boy ve yön iskeletten: baş kemiği kafatası tabanındadır (boyun ~%90'ı), ball kemiği taban hizasında.
+        // Ekran turu: ayakların baktığı yön ile gövdenin baktığı yönün kosinüsü (1 = doğru, −1 = ters kurulmuş).
+        public float Bakis { get { Transform bl = Bul("ball_l"), br = Bul("ball_r"), fl = Bul("foot_l"), fr = Bul("foot_r"); if (bl == null || br == null || fl == null || fr == null) return 0f; var v = bl.position - fl.position + br.position - fr.position; v.y = 0f; return Vector3.Dot(v.normalized, transform.forward); } }
         void Olc()
         {
             Transform bas = Bul("head"), bl = Bul("ball_l"), br = Bul("ball_r"), fl = Bul("foot_l"), fr = Bul("foot_r");

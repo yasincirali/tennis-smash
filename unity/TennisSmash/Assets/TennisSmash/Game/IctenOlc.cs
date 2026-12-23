@@ -78,7 +78,7 @@ namespace TennisSmash.Game
         static void Ag(SkinnedMeshRenderer r, List<Vector3> v, List<int> t)
         { r.BakeMesh(pis, true); pis.GetVertices(v); var m = r.transform.localToWorldMatrix; for (int i = 0; i < v.Count; i++) v[i] = m.MultiplyPoint3x4(v[i]); pis.GetTriangles(t, 0); }
 
-        // İki elli tutuşta (eller sapta yan yana, 20 cm'den yakın) öbür elin parmağının bileğe değmesi tutuşun kendisidir: içten geçme
+        // İki elli tutuşta (eller sapta yan yana, 22 cm'den yakın) öbür elin parmağının bileğe değmesi tutuşun kendisidir: içten geçme
         // sayılmaz, burada ayrı sayılır (2026-12-23; fbx_icten.py ile aynı kural). Kolun kendi eli aramaya girmez: r230'da bh2_drive'da sağ elin
         // parmağı sol bileğin kendi kemiğine de yakındı ve tutuş içten geçme görünüyordu (FBX'te üçgenin kemiği hand_r).
         public static int El;
@@ -88,7 +88,7 @@ namespace TennisSmash.Game
         public static int Olc(SporcuView sv, Camera cam, StringBuilder nerede, out Rect govde, out Rect raket)
         {
             var model = sv.Model; cz.Clear(); Raket(model); Kol(model, "l"); Kol(model, "r"); El = 0;
-            Transform hl = Bul(model, "hand_l"), hr = Bul(model, "hand_r"); bool ikiEl = hl != null && hr != null && Vector3.Distance(hl.position, hr.position) < .20f;
+            Transform hl = Bul(model, "hand_l"), hr = Bul(model, "hand_r"); bool ikiEl = hl != null && hr != null && Vector3.Distance(hl.position, hr.position) < .22f;
             var kutu = new Bounds(cz[0].a, Vector3.zero); foreach (var c in cz) { kutu.Encapsulate(c.a); kutu.Encapsulate(c.b); }
             Vector3 g0 = new Vector3(9, 9, 0), g1 = new Vector3(-9, -9, 0), r0 = g0, r1 = g1; int top = 0; if (pis == null) pis = new Mesh();
             foreach (var c in cz) if (!c.kol) { var v = cam.WorldToViewportPoint(c.a); r0 = Vector3.Min(r0, v); r1 = Vector3.Max(r1, v); }

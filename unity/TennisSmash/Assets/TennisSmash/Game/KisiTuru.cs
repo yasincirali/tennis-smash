@@ -205,7 +205,7 @@ namespace TennisSmash.Game
                 for (int f = 0; f < 600 && float.IsNaN(M.RakipRutinT); f++) yield return null;
                 for (int f = 0; f < 150 && M.faz == Faz.Servis && M.Servisci == 1; f++)
                 { yield return new WaitForEndOfFrame(); Olc(sv, o); if (sv.SektirK >= 0) { if (zip++ == 8) Png(ad + "_" + i); } yield return null; }
-                rap.AppendLine("SERVIS " + ad + " rutin " + UC[i].sayi + "×" + UC[i].bel.ToString("0.00") + " eğim " + UC[i].egil.ToString("0") + " | " + Ozet(o) + " (top sekerken " + zip + ")");
+                rap.AppendLine("SERVIS " + ad + " bakış " + sv.Bakis.ToString("0.00") + " rutin " + UC[i].sayi + "×" + UC[i].bel.ToString("0.00") + " eğim " + UC[i].egil.ToString("0") + " | " + Ozet(o) + " (top sekerken " + zip + ")");
                 if (i + 1 < UC.Length) { M.stil.rutin = UC[i + 1]; int kes = M.Kesme; M.TurSayi(i % 2); for (int f = 0; f < 600 && M.Kesme == kes && M.faz != Faz.Bitti; f++) yield return null; }
             }
             if (M.Servisci != 1) rap.AppendLine("SERVIS " + ad + ": rakibin servisine geçilemedi");
