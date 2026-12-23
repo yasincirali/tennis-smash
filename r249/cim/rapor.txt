@@ -1,0 +1,5 @@
+tamam  sıradaki turnuva: Çim kupası, sahne Cim
+tamam  Çim kupası maçı çim turnuva kortunda
+tamam  cim_sonra_genis_390: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52
+tamam  cim_sonra_genis_375: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 8,532 360x54; güç 88,595 199x52
+tamam  cim_sonra_genis_430: çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; güç 116,860 198x52
