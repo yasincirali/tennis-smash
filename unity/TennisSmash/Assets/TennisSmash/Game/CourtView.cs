@@ -40,7 +40,7 @@ namespace TennisSmash.Game
                 case Sahne.IkiYaka: ic = Kit.Hex("#b04a34"); dis = Kit.Hex("#8c3a33"); arka = Kit.Hex("#3b2450"); return;
                 case Sahne.Projektor: ic = Kit.Hex("#2a4fc4"); dis = Kit.Hex("#1c2350"); arka = Kit.Hex("#03040a"); return;
                 // 2026-12-23 çim turnuva kortu: zemin dokulu (Game/CimKort.cs); ic yalnız sekme izinin rengi için (iki şeridin ortası).
-                case Sahne.Cim: ic = Kit.Hex("#5a7c33"); dis = Kit.Hex("#4f7030"); arka = Kit.Hex("#a9cbe2"); return;
+                case Sahne.Cim: ic = Kit.Hex("#4a7a33"); dis = Kit.Hex("#426e30"); arka = Kit.Hex("#a9cbe2"); return;
             }
             switch (id)
             {
