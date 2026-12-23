@@ -1,5 +1,7 @@
-# Üretilen FBX'te raketin gövdeye girmesi (2026-12-23). tenis.py ICTEN anahtar pozları ölçer; bu betik FBX'i oyundaki gibi iki poz
+# Üretilen FBX'te raketin ve ön kolların gövdeye girmesi (2026-12-23). tenis.py ICTEN anahtar pozları ölçer; bu betik FBX'i oyundaki gibi iki poz
 # arasında da örnekler ve oyunun raketini (Game/SporcuView.RaketKur ölçüsü; Game/IctenOlc.cs çizgileri) bütün parçalara karşı sınar.
+# Ön kol IctenOlc.Kol ile aynıdır: dirseğin %30'undan bileğe orta çizgi (gövde ağına) ve çevresinde 3 cm'lik dört çizgi (forma, şort, saç
+# yalnız orta). Gövde ağında kesilen üçgenin kemiği yazılır; kolun kendi derisi (aynı taraf ön kol ve el) sayılmaz.
 #   python3 -I tool/karakter/fbx_icten.py -- <fbx> <clips.json> <boy m> <saç> [klip,klip|-] [kare başına örnek] [poz-poz]
 #   erkek: 1.85 anime · kadın: 1.76 atkuyrugu. Her klip 0 olmalı; yeni ya da değişen klipte iki gövdede çalıştır.
 import bpy,sys,json,math
@@ -38,24 +40,54 @@ for i in range(-2,3):
     z=i*.06; x=.13*math.sqrt(1-z*z/.165**2); E((-x,0,.52+z),(x,0,.52+z),'tel')
 for i in(-1,0,1):
     x=i*.06; z=.165*math.sqrt(1-x*x/.13**2); E((x,0,.52-z),(x,0,.52+z),'tel')
-top=0; n=0
-for c in clips:
-    if adlar and c['name'] not in adlar: continue
-    b0,b1=c['first'],c['last']
-    if ar_: b0,b1=c['first']+ar_[0]*3,c['first']+ar_[1]*3
-    kot=[]
-    for i in range(int((b1-b0)*ALT)+1):
-        fr=b0+i/ALT; sc.frame_set(int(fr),subframe=fr-int(fr)); dg=bpy.context.evaluated_depsgraph_get(); n+=1
-        Wk=kafa.evaluated_get(dg).matrix_world; Ws=sap.evaluated_get(dg).matrix_world; mer=orta(sap,Ws); ez=(orta(kafa,Wk)-mer).normalized(); nr=(Wk.to_3x3()@ince); nr=(nr-ez*nr.dot(ez)).normalized(); ex=nr.cross(ez)
-        R=Matrix((ex,nr,ez)).transposed(); seg=[(mer+R@(p*u),mer+R@(q*u),ad) for p,q,ad in S]; k={}; dar=9
-        for o in ms:
-            e=o.evaluated_get(dg); me=e.to_mesh(); W=e.matrix_world; T=BVHTree.FromPolygons([W@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons]); e.to_mesh_clear()
-            for p,q,ad in seg:
-                d=q-p; h=T.ray_cast(p,d.normalized(),d.length)
-                if h[0] is not None: k[ad+'×'+o.name.split('__')[0]]=k.get(ad+'×'+o.name.split('__')[0],0)+1
-                r=T.find_nearest(p); 
-                if r[3] is not None: dar=min(dar,r[3])
-        if k: kot.append((round((fr-c['first'])/3,2),sum(k.values()),k))
-        elif ar_: print('  poz',round((fr-c['first'])/3,2),'boşluk cm',round(dar/u*100,1))
-    top+=len(kot); print(c['name'],'kare',int((b1-b0)*ALT)+1,'kesişen',len(kot),kot[:9])
-print('TOPLAM',n,'kare, kesişen',top)
+KEM={o.name:o for o in O}; GAD={}
+for o in ms: GAD[o.name]=[max(((g.weight,o.vertex_groups[g.group].name) for g in v.groups),default=(0,'?'))[1] for v in o.data.vertices]
+def kollar():
+    for y in 'lr':
+        d=ar.pose.bones['lowerarm_'+y]; e=ar.pose.bones['hand_'+y]; A=ar.matrix_world@d.head; B=ar.matrix_world@e.head; f=(B-A).normalized()
+        s=f.cross(Vector((0,0,1)) if abs(f.z)<.9 else Vector((1,0,0))).normalized(); w=f.cross(s); A=A.lerp(B,.3)
+        yield y,A,B,True
+        for o in (s,-s,w,-w): yield y,A+o*.03*u,B+o*.03*u,False
+def olc():
+    """O anki poz: ({çizgi×parça: kesişim}, iki elli tutuşta el teması, raketin gövdeye en dar boşluğu)."""
+    dg=bpy.context.evaluated_depsgraph_get(); k={}; dar=9; ee=0; B_=ar.pose.bones; el_ara=((ar.matrix_world@B_['hand_l'].head)-(ar.matrix_world@B_['hand_r'].head)).length
+    Wk=kafa.evaluated_get(dg).matrix_world; Ws=sap.evaluated_get(dg).matrix_world; mer=orta(sap,Ws); ez=(orta(kafa,Wk)-mer).normalized(); nr=(Wk.to_3x3()@ince); nr=(nr-ez*nr.dot(ez)).normalized(); ex=nr.cross(ez)
+    R=Matrix((ex,nr,ez)).transposed(); seg=[(mer+R@(p*u),mer+R@(q*u),ad) for p,q,ad in S]
+    for o in ms:
+        e=o.evaluated_get(dg); me=e.to_mesh(); W=e.matrix_world; T=BVHTree.FromPolygons([W@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons]); e.to_mesh_clear()
+        for p,q,ad in seg:
+            d=q-p; h=T.ray_cast(p,d.normalized(),d.length)
+            if h[0] is not None: z=ad+'×'+(GAD[o.name][o.data.polygons[h[2]].vertices[0]] if o.name.startswith('oy_govde') else o.name.split('__')[0]); k[z]=k.get(z,0)+1
+            r=T.find_nearest(p)
+            if r[3] is not None: dar=min(dar,r[3])
+        tur=o.name.split('__')[-1]
+        if tur=='bilek': continue
+        for y,A,B,ort in kollar():
+            if tur not in ('forma','sort') and not ort: continue
+            d=(B-A); L=d.length; d.normalize(); bas=A; git=0; ob='r' if y=='l' else 'l'
+            while git<L:
+                h=T.ray_cast(bas,d,L-git)
+                if h[0] is None: break
+                ad=GAD[o.name][o.data.polygons[h[2]].vertices[0]]
+                if tur=='govde' and ad.endswith('_'+y) and not ad.startswith(('upperarm','clavicle','thigh','calf','foot')): pass   # kendi derisi
+                elif tur=='govde' and ad.endswith('_'+ob) and ad.startswith(('hand','thumb','index','middle','ring','pinky')) and el_ara<.20*u: ee+=1   # iki elli tutuş: öbür elin parmağı
+                else: z='kol_'+y+'×'+(ad if tur=='govde' else tur); k[z]=k.get(z,0)+1
+                ek=(h[0]-bas).length+1e-4*u; git+=ek; bas=bas+d*ek
+    return k,ee,dar
+
+def main():
+    top=n=kt=et=0
+    for c in clips:
+        if adlar and c['name'] not in adlar: continue
+        b0,b1=c['first'],c['last']
+        if ar_: b0,b1=c['first']+ar_[0]*3,c['first']+ar_[1]*3
+        kot=[]
+        for i in range(int((b1-b0)*ALT)+1):
+            fr=b0+i/ALT; sc.frame_set(int(fr),subframe=fr-int(fr)); n+=1; k,ee,dar=olc()
+            if any(z.startswith('kol') for z in k): kt+=1
+            if ee: et+=1
+            if k: kot.append((round((fr-c['first'])/3,2),sum(k.values()),k))
+            elif ar_: print('  poz',round((fr-c['first'])/3,2),'boşluk cm',round(dar/u*100,1))
+        top+=len(kot); print(c['name'],'kare',int((b1-b0)*ALT)+1,'kesişen',len(kot),kot[:40])
+    print('TOPLAM',n,'kare, kesişen',top,'(kol',str(kt)+', iki elli tutuşta el teması',str(et)+')')
+if __name__=='__main__': main()

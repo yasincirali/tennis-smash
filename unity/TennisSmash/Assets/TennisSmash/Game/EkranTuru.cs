@@ -216,6 +216,7 @@ namespace TennisSmash.Game
             yield return TakimKareleri();   // 2026-12-22: Dükkan takımları, desenli skinler; maç Boğaz takımıyla oynanır (desen_olcum)
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");
+            rap.AppendLine("antrenman 53_drill: makine " + (root.AntV != null && root.AntV.MakineAcik) + " halka " + (root.AntV != null && root.AntV.HalkaAcik));   // 2026-12-23: #58 ikisini de kapatmıştı (GameRoot)
             root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.3f);
             root.MacaGir(); yield return Bekle(.8f);
             rap.AppendLine("menu_kalinti_mac " + root.Men.KapaliKalinti + " (0 olmalı: menüden maça geçince panelde fon / gölge kalmaz, 2026-12-15)");
@@ -652,31 +653,38 @@ namespace TennisSmash.Game
             // 2026-12-19 r155: maç turun ortasında bitince bekleyişler zaman aşımına düştü ve tur 1500 sn'yi aştı. Şimdi yeni maçla
             // başlar (ilk servis benim), dar evre pencereleri genişledi (xvfb'de kare ~0,1 sn), hata zorlanır (geç ve sert servis),
             // her bekleyiş ≤ 60 sn. İngilizce turda atlanır (yazısız kareler, aynı görüntü).
+            // 2026-12-23 (yasin: "top sektirirken elinde top kalıyor gibi görünüyor"): tek kareler yerine art arda kare dizileri
+            // (Dizi: 30 kare/sn, oyun saati kareye kilitli, her karede topun ekrandaki yeri, avuca uzaklığı, görünür payı). Benim
+            // sektirmem Yayın ve Geniş'te telefon boyunda (390x845) ve yakında; rakibin rutini yakında ve Yayın'da. Diziler
+            // seq_<ad>/00001.jpg… ve olcum.csv; rapor.txt'de dizi başına özet satırı. Video yerelde ffmpeg ile birleşir.
             if (Dil.Secili == Lisan.Ingilizce) { rap.AppendLine("servis_rutini: İngilizce turda atlandı"); yield break; }
             root.ZeminSec(1); yield return Bekle(.8f);
             var ben = BenimSporcu(0); var rak = BenimSporcu(1);
-            rap.AppendLine("servis_rutini sporcu ben " + (ben != null) + " rakip " + (rak != null) + " sektir_sure " + Match.SEKTIR_SURE + " online " + root.Mac.o.online);
+            rap.AppendLine("servis_rutini sporcu ben " + (ben != null) + " rakip " + (rak != null) + " online " + root.Mac.o.online + " rakip " + root.Mac.stil.TamAd
+                + " rutin " + RutinYaz(root.Mac.RakipRutin) + " ben_sektir " + root.Mac.BenSektir);
             if (ben == null || rak == null) yield break;
-            int a0 = Kamera.Aci; string[] ek = { "genis", "yayin" };
+            int a0 = Kamera.Aci;
             servisBekle = true;
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir && root.Mac.atisT < 0f, 60);
-            for (int i = 0; i < 2 && i < Kadraj.ACILAR.Length; i++)
+            // 1) Yayın (varsayılan) ve 2) Geniş: parmak beklenirken rutin biter, BEN_YENIDEN sn sonra iki kez yeniden sektirir; dizi
+            // o iki sektirmenin başından (ilk rutinin sayısı sayıya göre 0–3, video için sabit iki sektirme).
+            Kamera.AciAyarla(1); yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_yayin", ben, 60);
+            Kamera.AciAyarla(0); yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_genis", ben, 60);
+            // 3) Tek kareler: yerde anı Yayın'da, SE ve Pro Max'te
+            Kamera.AciAyarla(1);
+            string[] boy = { "", "_se", "_promax" }; int[,] wh = { { 390, 845 }, { 375, 667 }, { 430, 932 } };
+            for (int i = 0; i < 3; i++)
             {
-                Kamera.AciAyarla(i); yield return Bekle(1.2f);
-                yield return Kadar(() => float.IsNaN(ben.SektirU), 3); yield return KamCek("18a_rutin_" + ek[i] + "_elde");
-                yield return Kadar(() => ben.SektirU > .08f && ben.SektirU < .25f, 3); yield return KamCek("18b_rutin_" + ek[i] + "_itis");
-                yield return Kadar(() => ben.SektirU > .33f && ben.SektirU < .60f, 3); yield return KamCek("18c_rutin_" + ek[i] + "_yerde");
-                if (i == 1)
-                {
-                    Screen.SetResolution(375, 667, false); yield return Bekle(1.2f); yield return Kadar(() => ben.SektirU > .33f && ben.SektirU < .60f, 3); yield return KamCek("18c_rutin_yayin_yerde_se");
-                    Screen.SetResolution(430, 932, false); yield return Bekle(1.2f); yield return Kadar(() => ben.SektirU > .33f && ben.SektirU < .60f, 3); yield return KamCek("18c_rutin_yayin_yerde_promax");
-                    Screen.SetResolution(390, 845, false); yield return Bekle(.8f);
-                }
+                Screen.SetResolution(wh[i, 0], wh[i, 1], false); yield return Bekle(.8f);
+                yield return Kadar(() => ben.SektirEvre == "inis" && ben.SerbestU > .2f, 12); yield return KamCek("18b_rutin_yayin_inis" + boy[i]);
+                yield return Kadar(() => ben.SektirEvre == "cikis" && ben.SerbestU < .6f, 3); yield return KamCek("18c_rutin_yayin_yerde" + boy[i]);
             }
+            Screen.SetResolution(390, 845, false); yield return Bekle(.8f);
+            // 4) yakın plan dizisi
+            yakin = 3; yield return Bekle(.3f);   // r220: sağ önden (yakin 0) sektirme sütunu kadrajın sağ kenarında kalıyordu; sol önden
+            yield return Kadar(() => ben.SektirEvre == "tut", 8); yield return Kadar(() => ben.SektirK == 0 && ben.SektirEvre == "itis", 15); yield return Dizi("ben_yakin", ben, 60);
             yakin = 0; yield return Bekle(.3f);
-            yield return Kadar(() => ben.SektirU > .08f && ben.SektirU < .25f, 3); yield return Cek("18d_rutin_yakin_itis");
-            yield return Kadar(() => ben.SektirU > .33f && ben.SektirU < .60f, 3); yield return Cek("18e_rutin_yakin_yerde");
-            yield return Kadar(() => float.IsNaN(ben.SektirU), 3);
+            yield return Kadar(() => ben.SektirEvre == "tut" && ben.SektirK < 0, 6);
             root.Mac.OnTouchDown(); yield return Kadar(() => root.Mac.atisT >= .08f, 2); yield return Cek("18f_rutin_yakin_atis_erken");
             yield return Kadar(() => root.Mac.atisT >= .4f, 2); yield return Cek("18g_rutin_yakin_atis_kupa");
             // cepten ikinci top: geç ve sert, geniş nişanlı servis (hata olasılığı yüksek); hata olana kadar en çok 6 deneme
@@ -696,23 +704,107 @@ namespace TennisSmash.Game
                 yield return Kadar(() => root.Mac.CepT >= .40f, 2); rap.AppendLine("servis_rutini cep cepte CepT " + root.Mac.CepT.ToString("0.00") + " " + ben.CepIz); yield return Cek("18j_rutin_cep_sol_cepte");
                 yield return Kadar(() => root.Mac.CepT >= .66f, 2); rap.AppendLine("servis_rutini cep onde CepT " + root.Mac.CepT.ToString("0.00") + " " + ben.CepIz); yield return Cek("18k_rutin_cep_sol_onde");
                 yakin = 0;
+                // ikinci servisin rutini (BenSektir 1) yakında
+                yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.ServisHazir, 10);
+                rap.AppendLine("servis_rutini ikinci servis ben_sektir " + root.Mac.BenSektir);
             }
             if (!cepOldu) rap.AppendLine("servis_rutini: 6 denemede servis hatası olmadı, cep karesi yok");
             yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
             servisBekle = false; Kamera.AciAyarla(1); yield return Bekle(.3f);
-            // rakibin sektirmesi: önce yakın, sonraki serviste oyun kamerası (Yayın); maç biterse yeni maç
+            // rakibin rutini: önce yakın, sonraki serviste oyun kamerası (Yayın); maç biterse yeni maç. Rutinin başını yakalamak için
+            // rakip servis kesmesini bekler (RakipRutinT küçükken), dizi rutin süresi + 0,4 sn.
             for (int k = 0; k < 2; k++)
             {
                 if (root.Mac.skor.MacBitti || root.Mac.faz == Faz.Bitti) { root.ZeminSec(1); yield return Bekle(.8f); }
                 if (k == 0) yakin = 1;
-                yield return Kadar(() => !float.IsNaN(root.Mac.RakipSektir) && root.Mac.RakipSektir > .30f && root.Mac.RakipSektir < .62f, 150);
-                if (!float.IsNaN(root.Mac.RakipSektir)) { if (k == 0) yield return Cek("18h_rutin_rakip_yakin_yerde"); else yield return KamCek("18i_rutin_rakip_yayin_yerde"); }
+                // r207, r216: benim servis oyunum yazılım GL'de 150 sn'ye sığmadı; sayıları bana verip rakibin servisine geç (TurSayi)
+                for (int g = 0; g < 8 && root.Mac.Servisci == 0 && root.Mac.faz != Faz.Bitti; g++)
+                {
+                    yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.ServisHazir, 20);
+                    if (root.Mac.Servisci != 0) break;
+                    int kes0 = root.Mac.Kesme; root.Mac.TurSayi(0); yield return Kadar(() => root.Mac.Kesme != kes0 || root.Mac.faz == Faz.Bitti, 20);
+                }
+                if (root.Mac.skor.MacBitti || root.Mac.faz == Faz.Bitti) { rap.AppendLine("servis_rutini: maç bitti, rakip servisi yok"); break; }
+                yield return Kadar(() => !float.IsNaN(root.Mac.RakipRutinT) && root.Mac.RakipRutinT < .25f && root.Mac.RutinSayi(1) > 0, 90);
+                if (!float.IsNaN(root.Mac.RakipRutinT))
+                {
+                    int nk = Mathf.CeilToInt((root.Mac.RakipRutinSure - root.Mac.RakipRutinT + .4f) * Dizi_FPS);
+                    rap.AppendLine("servis_rutini rakip " + root.Mac.stil.TamAd + " ikinci " + root.Mac.IkinciServis + " sektirme " + root.Mac.RutinSayi(1) + " süre " + root.Mac.RakipRutinSure.ToString("0.00"));
+                    yield return Dizi(k == 0 ? "rakip_yakin" : "rakip_yayin", rak, nk);
+                }
                 else rap.AppendLine("servis_rutini: rakip sektirmesi görülmedi (" + k + ")");
                 yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
                 yield return Kadar(() => root.Mac.faz != Faz.Servis, 5);
             }
+            // Kadın oyuncu (2026-12-23, #68 ile; Core/Kisi.cs): aynı kemikler, daha kısa boy. Yayın ve sol önden yakın dizi, içten geçme
+            // ölçümü aynı birikime girer. Sonra kişi geri alınır.
+            var kisi0 = Kayit.kisi; var kk = Kisi.Ilk; kk.beden = Kisi.KADIN; kk.secildi = true; Kayit.kisi = kk; root.Giydir(Kayit.giyili);
+            root.ZeminSec(1); yield return Bekle(.8f); servisBekle = true;
+            var kadin = BenimSporcu(0);
+            yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir && root.Mac.atisT < 0f, 60);
+            if (kadin != null)
+            {
+                Kamera.AciAyarla(1); yield return Kadar(() => kadin.SektirEvre == "tut", 8); yield return Kadar(() => kadin.SektirK == 0 && kadin.SektirEvre == "itis", 15); yield return Dizi("kadin_yayin", kadin, 60);
+                yakin = 3; yield return Bekle(.3f); yield return Kadar(() => kadin.SektirEvre == "tut", 8); yield return Kadar(() => kadin.SektirK == 0 && kadin.SektirEvre == "itis", 15); yield return Dizi("kadin_yakin", kadin, 60);
+                yakin = -1; if (kam != null) { kam.transform.localRotation = rot0; kam.fieldOfView = fov0; } yield return null;
+            }
+            else rap.AppendLine("servis_rutini: kadın oyuncu kurulamadı");
+            servisBekle = false; Kayit.kisi = kisi0; root.Giydir(Kayit.giyili); yield return Bekle(.3f);
             Kamera.AciAyarla(a0); yield return Bekle(.3f);
             RutinRapor();
+        }
+        static string RutinYaz(Rutin r) { return "(" + r.sayi + "/" + r.sayi2 + " bel " + r.bel.ToString("0.00") + " bekle " + r.bekle.ToString("0.00") + " egil " + r.egil.ToString("0") + ")"; }
+
+        // Art arda kare dizisi: Time.captureFramerate ile oyun saati kareye kilitli (yazılım GL yavaş da olsa video gerçek hızda).
+        // Her kare JPG; olcum.csv: kare, evre, serbest evresi, topun ve avucun ekran yeri (px), aralarındaki uzaklık, topun ekrandaki
+        // yarıçapı, top merkezinin çevresinde top renginde piksel payı (görünür mü, gövde ya da raket saklıyor mu; tahmini ölçü).
+        const int Dizi_FPS = 30;
+        IEnumerator Dizi(string ad, SporcuView sv, int n)
+        {
+            string d = Path.Combine(dir, "seq_" + ad); Directory.CreateDirectory(d);
+            var csv = new StringBuilder("kare,evre,k,serbest_u,top_x,top_y,avuc_x,avuc_y,uzaklik_px,yaricap_px,gorunur\n");
+            int serbestN = 0, gorN = 0, ayriN = 0; float uzMax = 0f, rMin = 999f;
+            int fr0 = Time.captureFramerate; Time.captureFramerate = Dizi_FPS; bool sabit0 = Saat.Sabit; Saat.Sabit = true;   // görünüm saati de kareye kilitli (r216: unscaled dt ~0,05–0,16 sn)
+            var cam = root.Cam != null ? root.Cam : FindFirstObjectByType<Camera>();
+            for (int i = 0; i < n; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                var tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+                tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); tex.Apply();
+                File.WriteAllBytes(Path.Combine(d, (i + 1).ToString("00000") + ".jpg"), tex.EncodeToJPG(88));
+                if (cam != null && sv.TopMod == 1)
+                {
+                    Vector3 tp = cam.WorldToScreenPoint(sv.TopPos), ap = cam.WorldToScreenPoint(sv.AvucPos);
+                    float yr = (cam.WorldToScreenPoint(sv.TopPos + cam.transform.right * Ball.R * BallView.GORSEL_K * SporcuView.EL_OLCEK) - tp).magnitude;
+                    float uz = new Vector2(tp.x - ap.x, tp.y - ap.y).magnitude, gor = TopGorunur(tex, tp, yr);
+                    bool serbest = !float.IsNaN(sv.SerbestU);
+                    if (serbest) { serbestN++; if (gor >= .3f) gorN++; if (uz > yr * 2f) ayriN++; uzMax = Mathf.Max(uzMax, uz); }
+                    rMin = Mathf.Min(rMin, yr);
+                    csv.Append(i + 1).Append(',').Append(sv.SektirEvre).Append(',').Append(sv.SektirK).Append(',').Append(float.IsNaN(sv.SerbestU) ? "" : sv.SerbestU.ToString("0.00")).Append(',')
+                       .Append(tp.x.ToString("0")).Append(',').Append(tp.y.ToString("0")).Append(',').Append(ap.x.ToString("0")).Append(',').Append(ap.y.ToString("0")).Append(',')
+                       .Append(uz.ToString("0.0")).Append(',').Append(yr.ToString("0.0")).Append(',').Append(gor.ToString("0.00")).Append('\n');
+                }
+                else csv.Append(i + 1).Append(",yok,,,,,,,,,\n");
+                Destroy(tex);
+            }
+            Time.captureFramerate = fr0; Saat.Sabit = sabit0;
+            File.WriteAllText(Path.Combine(d, "olcum.csv"), csv.ToString());
+            rap.AppendLine("servis_rutini dizi " + ad + ": kare " + n + " ekran " + Screen.width + "x" + Screen.height + " aci " + Kadraj.ACILAR[Kamera.Aci].ad + ", serbest kare " + serbestN
+                + " (" + (serbestN / (float)Dizi_FPS).ToString("0.00") + " sn), görünür " + gorN + ", elden ayrı (> 2 yarıçap) " + ayriN + ", en uzak " + uzMax.ToString("0") + " px, top yarıçapı ≥ " + (rMin < 999f ? rMin.ToString("0.0") : "-") + " px");
+            kare++;
+        }
+        // Top merkezinin çevresinde (yarıçapın yarısı) top rengine (#d9f03a, ışıkla koyulaşır) yakın piksel payı.
+        static float TopGorunur(Texture2D tex, Vector3 sp, float yr)
+        {
+            if (sp.z <= 0f) return 0f; int r = Mathf.Max(1, Mathf.RoundToInt(yr * .5f)), n = 0, m = 0;
+            for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++)
+            {
+                int x = Mathf.RoundToInt(sp.x) + dx, y = Mathf.RoundToInt(sp.y) + dy; if (x < 0 || y < 0 || x >= tex.width || y >= tex.height) continue;
+                var c = tex.GetPixel(x, y); n++;
+                // r216: gölgedeki top koyu zeytin (g ~0,3) ve eşik kaçırıyordu; ton (sarı-yeşil) ve doygunlukla bakılır
+                if (c.g > .18f && c.r >= .5f * c.g && c.r <= 1.2f * c.g && c.b < .55f * c.g) m++;
+            }
+            return n > 0 ? m / (float)n : 0f;
         }
         void RutinRapor()
         {

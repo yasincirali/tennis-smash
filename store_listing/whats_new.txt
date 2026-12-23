@@ -1,3 +1,17 @@
+Bu sürümde vuruşlarda kollar ve raket vücudun içinden geçmiyor.
+
+Neye bakılır:
+- Forehand'de boştaki sol kol, backhand slice'ta arkaya açılan sol kol ve volede raketi tutan sol el gövdeden ayrı duruyor. Vuruştan hazır duruşa dönerken kol yüzün önünden geçiyor, içinden değil. Bir karede bile giriyor gibi görürsen hangi vuruşta olduğunu yaz.
+- Vuruşun zamanı, gücü ve topa değdiği yer aynı kaldı. Bir vuruş eskisinden sert ya da yavaş geliyorsa yaz.
+
+Bu sürümde her rakibin kendi servis rutini var, top sektirme de gerçeğe yakın.
+
+Neye bakılır:
+- Topu sektirince top artık elden açıkça ayrılıyor, yere vurup ele dönüyor; bir sektirme yarım saniyeyi biraz geçiyor. Top hâlâ elde kalıyor gibi görünürse, ya da gövdenin arkasında kayboluyorsa yaz. Geniş ve Yayın açılarının ikisinde de bak.
+- Her rakip servisten önce kendine göre davranıyor: kimi üç kez yavaşça sektirip karşıya bakıyor, kimi alçak ve hızlı sektiriyor, kimi hiç sektirmeden atıyor. İkinci serviste bazıları değişiyor. Aynı rakip her maçta aynı rutini yapıyor.
+- Senin oyuncun her sayıda sektirmiyor: bazen topu tutup düz atışa hazırlanıyor, önemli sayılarda üç kez sektiriyor, ikinci serviste bir kez. Sen beklersen bir süre sonra yeniden sektiriyor. Dokununca atış hemen başlıyor; gecikme hissi olursa yaz.
+- Rakip servislerinde sayı başına ortalama çeyrek saniye ekleniyor, kariyer maçı yaklaşık 8 saniye uzuyor. Maç yavaş gelirse yaz. Online maçta sektirme yok.
+
 Bu sürümde oyuncunu kendin yaratıyorsun: kadın ya da erkek oyuncu, altı ten, sekiz saç biçimi ve sekiz saç rengi.
 
 Neye bakılır:

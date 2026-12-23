@@ -27,7 +27,7 @@ namespace TennisSmash.Game
             var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisi") d = a[i + 1];
             if (d == null) return; var g = new GameObject("kisi_turu"); g.AddComponent<KisiTuru>().dir = d; DontDestroyOnLoad(g);
         }
-        // -tskisibolum menu,sevinc,mac,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
+        // -tskisibolum menu,sevinc,mac,vurus,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
         static bool Bolum(string ad) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisibolum") return System.Array.IndexOf(a[i + 1].Split(','), ad) >= 0; return true; }
         void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
         IEnumerator Gec(float sn) { int n = Mathf.CeilToInt(sn * 30f); for (int i = 0; i < n; i++) yield return null; }
@@ -51,7 +51,9 @@ namespace TennisSmash.Game
             if (Bolum("sevinc")) { yield return Sevincler(); Kaydet(); }
             int a0 = Kamera.Aci;
             if (Bolum("mac")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Mac(b, aci); Kaydet(); }
+            if (Bolum("vurus")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Vuruslar(b, aci); Kaydet(); }
             if (Bolum("servis")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return Servis(b, aci); Kaydet(); }
+            if (Bolum("servis")) for (int b = 0; b < 2; b++) for (int aci = 0; aci < 2; aci++) { yield return RakipServis(b, aci); Kaydet(); }
             if (Bolum("macsonu")) for (int aci = 0; aci < 2; aci++) { yield return MacSonu(6, 0, false, aci); Kaydet(); yield return MacSonu(7, 3, true, aci); Kaydet(); }
             Kamera.AciAyarla(a0); rap.AppendLine("kisi bitti"); Kaydet(); Application.Quit(0);
         }
@@ -142,26 +144,71 @@ namespace TennisSmash.Game
         }
         static string Ozet(Klp k) { return "kare " + k.n + " içten " + k.ic + (k.ic > 0 ? " (en çok " + k.en + ": " + k.nerede + ")" : "") + " saç×forma " + k.sac; }
 
+        // Bütün vuruş klipleri (2026-12-23), poz başına üç örnek, iki gövdede ve iki kamerada: maçta seyrek gelen vuruş da ölçülür.
+        // Geri çekiş, temas ve bitiş kareleri yakın kamerayla yazılır (fh_…_vurus_*.png).
+        static readonly string[] VURUS = { "fh_open:12:7", "fh_topspin:12:7", "fh_slice:10:5", "fh_stretch:8:4", "bh2_drive:12:7", "bh1_slice:10:5", "bh_stretch:8:4", "fh_volley:7:3", "bh_volley:7:3", "overhead:12:7", "serve_flat:20:13", "serve_kick:20:13" };   // ad:poz sayısı:temas pozu
+        IEnumerator Vuruslar(int beden, int aci)
+        {
+            Kamera.AciAyarla(aci); Kayit.kisi = K(beden); servisTut = true; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; root.Giydir(Kayit.giyili); yield return null; yield return null;
+            string et = (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin");
+            foreach (var v in VURUS)
+            {
+                var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]); var o = new Klp(); int el = 0; SporcuView.TurKlip = p[0];
+                for (int i = 0; i <= (n - 1) * 3; i++)
+                {
+                    SporcuView.TurT = i / 30f; yield return null; yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); if (sv == null) continue;
+                    Olc(sv, o); if (IctenOlc.El > 0) el++; if (i % 3 == 0 && (i / 3 == hit - 2 || i / 3 == hit || i / 3 == hit + 2 || i / 3 == n - 2)) { Yakin(et + "_vurus_" + p[0] + "_" + (i / 3).ToString("00")); if (i / 3 == hit) Png(et + "_vurus_oyun_" + p[0]); }
+                }
+                rap.AppendLine("VURUS " + et + " " + p[0] + " " + Ozet(o) + " iki elli tutuşta el teması " + el);
+            }
+            SporcuView.TurKlip = null; servisTut = false; yield return null;
+        }
+
         // Servis rutini (SporcuView.Rutin: sektirme, atış, cepten ikinci top) iki gövdede ve iki kamerada, her karede: IctenOlc (kol ve
         // raket, gerçek ağa karşı) ve rutinin kendi kapsül ölçümü (en dar boşluk, cm). Yakın kareler ayrı kamerayla sol önden.
         IEnumerator Servis(int beden, int aci)
         {
             string ad = "servis_" + (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); servisTut = true; SporcuView.EkranOlcum = true;
             SporcuView.SkEl = SporcuView.SkKol = SporcuView.SkTop = SporcuView.CpEl = SporcuView.CpKol = 9f; SporcuView.SkEn = SporcuView.CpEn = "";
-            root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; Match M = root.Mac; root.Giydir(Kayit.giyili); yield return null; yield return null; Klp sk = new Klp(), at = new Klp(), cp = new Klp();
+            root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; Match M = root.Mac; root.Giydir(Kayit.giyili); yield return null; yield return null; Klp sk = new Klp(), at = new Klp(), cp = new Klp(); int zip = 0;
             for (int d = 0; d < 8 && cp.n == 0; d++)
             {
                 for (int f = 0; f < 1200 && !(M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && M.atisT < 0f); f++) yield return null;
                 if (M.faz != Faz.Servis || M.Servisci != 0) break;
                 var sv = root.Ben.GetComponentInChildren<SporcuView>(); bool ilk = d == 0; if (sv == null) { rap.AppendLine("SERVIS " + ad + ": sporcu yok"); break; }
-                for (int f = 0; f < (ilk ? 66 : 6); f++) { yield return new WaitForEndOfFrame(); Olc(sv, sk); if (ilk && f < 33 && f % 4 == 1) Yakin(ad + "_sektirme_" + f.ToString("00")); if (ilk && (f == 10 || f == 20)) Png(ad + "_oyun_" + f.ToString("00")); yield return null; }
+                for (int f = 0; f < (ilk ? 200 : 6); f++) { yield return new WaitForEndOfFrame(); Olc(sv, sk); if (sv.SektirK >= 0) zip++; if (ilk && f < 33 && f % 4 == 1) Yakin(ad + "_sektirme_" + f.ToString("00")); if (ilk && (f == 10 || f == 20)) Png(ad + "_oyun_" + f.ToString("00")); yield return null; }
                 M.OnTouchDown(); for (int f = 0; f < 90 && M.faz == Faz.Servis && M.atisT < .95f; f++) { yield return new WaitForEndOfFrame(); Olc(sv, at); if (ilk && f % 6 == 2) Yakin(ad + "_atis_" + f.ToString("00")); yield return null; }
                 M.SwipeServe(new SwipeInput { dx = 150f, dy = -160, speed = 3f, dist = 220, ms = 60 });   // geç, sert, geniş: hata olasılığı yüksek
                 for (int f = 0; f < 240 && float.IsNaN(M.CepT) && !(M.faz == Faz.Ara && M.servisHata == 0); f++) yield return null;
                 for (int f = 0; f < 60 && !float.IsNaN(M.CepT); f++) { yield return new WaitForEndOfFrame(); Olc(sv, cp); if (f % 4 == 1) Yakin(ad + "_cep_" + f.ToString("00")); yield return null; }
             }
             servisTut = false; System.Func<float, string> cm = v => (v * 100f).ToString("0.0");
-            rap.AppendLine("SERVIS " + ad + " | sektirme " + Ozet(sk) + " | atış " + Ozet(at) + " | cep " + Ozet(cp) + " | kapsül cm: sektirme el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop) + "; cep el " + cm(SporcuView.CpEl) + " kol " + cm(SporcuView.CpKol));
+            rap.AppendLine("SERVIS " + ad + " | sektirme " + Ozet(sk) + " (top sekerken " + zip + ") | atış " + Ozet(at) + " | cep " + Ozet(cp) + " | kapsül cm: sektirme el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop) + "; cep el " + cm(SporcuView.CpEl) + " kol " + cm(SporcuView.CpKol));
+        }
+        // Rakibin servis rutini (2026-12-23, Core/ServisRutini.cs, #73): kadronun uçları (en alçak ve hızlı, en eğik, en yüksek, en uzun) iki
+        // gövdeli rakipte ve iki kamerada, rutinin ve atışın her karesinde. Arkadaş maçında rakip kadın olabilir.
+        static readonly Rutin[] UC = { new Rutin(3, 2, .75f, 0f, 12f), new Rutin(2, 2, .75f, 0f, 15f), new Rutin(1, 1, 1.05f, .35f, 3f), new Rutin(3, 3, .92f, .25f, 8f) };
+        IEnumerator RakipServis(int beden, int aci)
+        {
+            string ad = "rakip_servis_" + (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); servisTut = true; SporcuView.EkranOlcum = true;
+            SporcuView.SkEl = SporcuView.SkKol = SporcuView.SkTop = 9f; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null;
+            Match M = root.Mac; M.stil.rutin = UC[0]; root.Rakip.KisiKur(K(beden)); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili)); yield return null; yield return null;
+            for (int g = 0; g < 8 && M.Servisci == 0 && M.faz != Faz.Bitti; g++)
+            {
+                for (int f = 0; f < 600 && !(M.faz == Faz.Servis && M.ServisHazir); f++) yield return null;
+                if (M.Servisci != 0) break; int kes = M.Kesme; M.TurSayi(0); for (int f = 0; f < 600 && M.Kesme == kes && M.faz != Faz.Bitti; f++) yield return null;
+            }
+            for (int i = 0; i < UC.Length && M.Servisci == 1 && M.faz != Faz.Bitti; i++)
+            {
+                var o = new Klp(); int zip = 0; var sv = root.Rakip.GetComponentInChildren<SporcuView>(); if (sv == null || sv.Beden != beden) { rap.AppendLine("SERVIS " + ad + ": gövde kurulamadı"); break; }
+                for (int f = 0; f < 600 && float.IsNaN(M.RakipRutinT); f++) yield return null;
+                for (int f = 0; f < 150 && M.faz == Faz.Servis && M.Servisci == 1; f++)
+                { yield return new WaitForEndOfFrame(); Olc(sv, o); if (sv.SektirK >= 0) { if (zip++ == 8) Png(ad + "_" + i); } yield return null; }
+                rap.AppendLine("SERVIS " + ad + " rutin " + UC[i].sayi + "×" + UC[i].bel.ToString("0.00") + " eğim " + UC[i].egil.ToString("0") + " | " + Ozet(o) + " (top sekerken " + zip + ")");
+                if (i + 1 < UC.Length) { M.stil.rutin = UC[i + 1]; int kes = M.Kesme; M.TurSayi(i % 2); for (int f = 0; f < 600 && M.Kesme == kes && M.faz != Faz.Bitti; f++) yield return null; }
+            }
+            servisTut = false; System.Func<float, string> cm = v => (v * 100f).ToString("0.0"); rap.AppendLine("SERVIS " + ad + " kapsül cm: el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop));
+            root.Rakip.KisiKur(Kisi.Ilk); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili));
         }
         Camera yk; RenderTexture yrt; Texture2D yt;
         void Yakin(string ad)
