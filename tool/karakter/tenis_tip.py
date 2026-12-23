@@ -96,7 +96,29 @@ def sonra(s):
     for o in s.ayakkabilar.values():
         for m in o.data.materials:
             if m and m.name == 'ayk_ust': m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*SRGB(RENK['oy_ayakkabi']), 1); m.diffuse_color = (*SRGB(RENK['oy_ayakkabi']), 1)
+    import os
+    if os.environ.get('TS_KIYAFET', '1') != '0': kiyafet_giy(s)
     print('tenis_tip: parçalar', [(o.name, o.get('tag'), len(o.data.polygons), [m.name for m in o.data.materials]) for o in s.kalici])
+
+
+def kiyafet_giy(s):
+    """Kumaş benzetimiyle üretilmiş forma, şort ve yeni ayakkabı eski ağların yerine geçer (2026-12-24, kumas.py, kort_ayakkabisi.py). Ad, etiket ve
+    malzeme aynı kalır: Dükkan'ın renk ve desenleri çalışır. Veri tool/karakter/kiyafet_veri/<gövde>.npz; TS_KIYAFET=0 eski kıyafet (benzetimin girdisi)."""
+    import os
+    import numpy as np, kort_ayakkabisi, kumas
+    ad = 'atlet_kadin' if os.environ.get('BS_OY_TIP') == 'tenisci_kadin' else 'atlet'; yol = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kiyafet_veri', ad)
+    P = {o.get('tag'): o for o in s.kalici if o.get('tag') in ('govde', 'forma', 'sort')}; ayk = s.ayakkabilar[s.ayk_sec]; kem = {b.name: (s.ao.matrix_world @ b.head_local) / kumas.M for b in s.ao.data.bones}
+    v = np.array([tuple(P['forma'].matrix_world @ x.co) for x in P['forma'].data.vertices]); y = np.load(yol + '.npz')['forma_v']   # aynı uzay mı: yeni forma eskisinin üstünde
+    if abs(v.mean(0) - y.mean(0)).max() > .03: raise SystemExit('tenis_tip: kıyafet verisi iskelete oturmuyor (%s / %s)' % (v.mean(0), y.mean(0)))
+    # Çarpışma çözücüsü eski ağların kopyasıyla çalışmaya devam eder: hareketler kıyafetten bağımsız, daha önce ölçülmüş hallerinde kalır.
+    import bpy
+    for i, o in enumerate(s.C.par):
+        if o in (P['govde'], P['forma'], P['sort'], ayk):
+            k = o.copy(); k.data = o.data.copy(); k.name = 'cozucu_' + o.name; k.hide_render = True; bpy.context.scene.collection.objects.link(k); s.C.par[i] = k
+            if getattr(s.I, 'tut', None) and s.I.tut.govde is o: s.I.tut.govde = k   # tutuş ölçümü de eski köşe numaralarıyla
+    h = kort_ayakkabisi.hucreler(ayk, kumas.M); kumas.hazirla(P['govde'], P['forma'], kem, yol + '.npz')
+    kumas.giydir(P['forma'], yol + '.npz', 'forma'); kumas.giydir(P['sort'], yol + '.npz', 'sort')
+    kort_ayakkabisi.uret(yol + '_ayk.npz', {k: tuple(x) for k, x in kem.items()}, *((.306, 1.) if ad == 'atlet' else (.288, .92)), h); kumas.giydir(ayk, yol + '_ayk.npz', 'ayakkabi'); os.remove(yol + '_ayk.npz')
 
 
 # El ve raket (2026-12-12, yasin: "Ama reketi de katı cisim gibi algılamalı, eli içinden geçmemeli"). Birdie çözücüsü raketi
