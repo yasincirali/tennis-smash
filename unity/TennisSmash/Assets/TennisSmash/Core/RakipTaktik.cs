@@ -16,6 +16,7 @@
 //    vuruşuna (slice ya da topspin) çevirir; ilk serviste TAKTIK_SV olasılıkla servis-vole. Vole ve smaç klipleri zaten var.
 //  • Kısa: oyuncu arka çizgideyken drop eğilimi TAKTIK_KISA_EK artar (iyi temasla, q ≥ TAKTIK_KISA_Q); öne gelen oyuncuya eski
 //    lob kuralı işler (Match.RakipVur).
+//  • Style.fileci (2026-12-23, Çim ve Vole Kupası): maça File planıyla başlar, ilk serviste FILECI_SV olasılıkla servis-vole.
 // Ekrana yazı yok (yeni metin + gösterge çakışması kuralı): oyuncu farkı kortta görür. Görünüm ve koç ipucu RakipTaktik'i okuyabilir.
 // Ölçüm: tool/unity_test/BotMac.cs "Rakip taktiği" satırları.
 using System;
@@ -28,7 +29,7 @@ namespace TennisSmash.Core
     {
         public const float TAKTIK_YARI = .5f, TAKTIK_HUCUM = .5f;
         public const int TAKTIK_GERIDE = 2, TAKTIK_GERIDE_TB = 3, TAKTIK_SURE = 2, TAKTIK_PLAN = 3, TAKTIK_TB_ADIM = 3;
-        public const float TAKTIK_FILE_DERIN = 1.5f, TAKTIK_FILE_Q = .1f, TAKTIK_FILE_EK = .45f, TAKTIK_SV = .45f, TAKTIK_YAKLAS_Q = .5f;
+        public const float TAKTIK_FILE_DERIN = 1.5f, TAKTIK_FILE_Q = .1f, TAKTIK_FILE_EK = .45f, TAKTIK_SV = .45f, FILECI_SV = .85f, TAKTIK_YAKLAS_Q = .5f;
         public const float TAKTIK_KISA_EK = .16f, TAKTIK_KISA_Y = .5f, TAKTIK_KISA_Q = .55f;
 
         public Taktik RakipTaktik { get; private set; }
