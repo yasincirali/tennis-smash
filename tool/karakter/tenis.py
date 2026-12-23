@@ -114,6 +114,9 @@ if KIP == 'fbx':
     # Unity JsonUtility null int okumaz: hitK yoksa -1, hold yoksa 0; drop alanı kullanılmıyor
     yol = os.path.join(OUT, AD_ + '_clips.json'); j = json.load(open(yol, encoding='utf-8'))
     j['boy'] = round(boy, 4)
+    # Gerçek ayakta boy (2026-12-23): 'boy' çömelik bekleme duruşunda ölçülür, ona göre ölçeklenen sporcu oyunda 1,85 yerine 2,28 m duruyordu.
+    # boyDik aynı ölçünün dik (rest) iskeletteki hali; SporcuView ölçeği buna göre kurar.
+    _rb = g['ao'].data.bones; j['boyDik'] = round(((mw @ _rb['head'].head_local).z - (mw @ _rb['ball_l'].head_local).z) / .90, 4); print('boyDik', j['boyDik'], 'oran', round(j['boyDik'] / boy, 3))
     print('boy', round(boy, 4), 'model birimi = 1,85 m')
     for c in j['clips']:
         c['hitK'] = -1 if c.get('hitK') is None else c['hitK']; c['hold'] = 0 if c.get('hold') is None else c['hold']; c.pop('drop', None)
