@@ -1,0 +1,35 @@
+genis_390 ralli 4: nefes ben 0.81 rakip 0.91, yorgun 0.00 / 0.00
+genis_390 ralli 13: nefes ben 0.50 rakip 0.69, yorgun 0.17 / 0.00
+genis_390 ralli 20: nefes ben 0.29 rakip 0.45, yorgun 0.51 / 0.25
+tamam  genis_390: nefes ralli uzadıkça azaldı
+genis_390: 110 anlık ölçüm
+genis_375 ralli 4: nefes ben 0.91 rakip 0.88, yorgun 0.00 / 0.00
+genis_375 ralli 12: nefes ben 0.65 rakip 0.53, yorgun 0.00 / 0.12
+genis_375 ralli 20: nefes ben 0.38 rakip 0.31, yorgun 0.37 / 0.48
+tamam  genis_375: nefes ralli uzadıkça azaldı
+genis_375: 110 anlık ölçüm
+genis_440 ralli 4: nefes ben 0.85 rakip 0.83, yorgun 0.00 / 0.00
+genis_440 ralli 12: nefes ben 0.62 rakip 0.55, yorgun 0.00 / 0.08
+genis_440 ralli 20: nefes ben 0.47 rakip 0.24, yorgun 0.22 / 0.60
+tamam  genis_440: nefes ralli uzadıkça azaldı
+genis_440: 110 anlık ölçüm
+yayin_390 ralli 4: nefes ben 0.85 rakip 0.92, yorgun 0.00 / 0.00
+yayin_390 ralli 12: nefes ben 0.66 rakip 0.70, yorgun 0.00 / 0.00
+yayin_390 ralli 20: nefes ben 0.41 rakip 0.51, yorgun 0.32 / 0.16
+tamam  yayin_390: nefes ralli uzadıkça azaldı
+yayin_390: 110 anlık ölçüm
+yayin_375 ralli 4: nefes ben 0.83 rakip 0.86, yorgun 0.00 / 0.00
+yayin_375 ralli 12: nefes ben 0.55 rakip 0.63, yorgun 0.08 / 0.00
+yayin_375 ralli 20: nefes ben 0.30 rakip 0.40, yorgun 0.49 / 0.34
+tamam  yayin_375: nefes ralli uzadıkça azaldı
+yayin_375: 110 anlık ölçüm
+yayin_440 ralli 4: nefes ben 0.85 rakip 0.80, yorgun 0.00 / 0.00
+yayin_440 ralli 12: nefes ben 0.62 rakip 0.55, yorgun 0.00 / 0.09
+yayin_440 ralli 20: nefes ben 0.33 rakip 0.35, yorgun 0.45 / 0.41
+tamam  yayin_440: nefes ralli uzadıkça azaldı
+yayin_440: 110 anlık ölçüm
+tamam  sayı arası dolum: 0.06 → 0.71 (beklenen 0.72, taraf değişimi False)
+ayak kayması dinç: koşu hızının ortanca 0.60, %90 1.28 katı; hız ortanca 3.67 m/s, 700 örnek
+ayak kayması bitik: koşu hızının ortanca 0.66, %90 1.39 katı; hız ortanca 3.85 m/s, 700 örnek
+BULGU  yorgun koşuda ayak dinç koşudan fazla kaymıyor
+nefes bitti, bulgu 1
