@@ -1,7 +1,8 @@
-// Nefes turu (2026-12-24, Core/Nefes.cs, SporcuView.Nefes.cs, NefesGosterge.cs). Uzun ekran turundan ayrı ve kısa: `-tsnefes <klasör>`.
+// Nefes turu (2026-12-24, Core/Nefes.cs, NefesGosterge.cs). Uzun ekran turundan ayrı ve kısa: `-tsnefes <klasör>`.
 // Saat kareye kilitli (CimTuru yöntemi). yasin'in kuralı: görsel işi farklı kameralarda ekran ölçümüyle doğrula, göstergeler çakışmasın.
-//  • Kareler: gerçek uzun ralli, iki kamera × üç telefon boyu; aynı anda bütün gösterge yerleri art arda üç karede.
-//  • Ölçüm: HUD çakışması (Hud.CakismaRaporu), nefesin ralliyle azalması, soluma açık / kapalı içten geçme (IctenOlc), sayı arası dolum.
+//  • Kareler: gerçek uzun ralli, iki kamera × üç telefon boyu; aynı anda göstergenin iki yeri art arda karede.
+//  • Ölçüm (olcum.csv): uzun rallide her 4 karede bir iki oyuncunun gövde, raket, ayak, top, kort çizgisi ve gösterge yerleri; hangi yerin
+//    neyi ne sıklıkta örttüğünü betik sayar. Ayrıca sayı arası dolum ve yorgun / dinç koşuda basan ayağın yerde kayması.
 //  • Video: `-tsnefesvideo 1` ile bir uzun rallinin başından sonraki servise jpg dizisi (iş akışı MP4 yapar).
 // Uzun ralli kolay gelsin diye rakibin hatası düşürülür (Style.hata); kurallar ve görünüm oyunun kendisidir. Yalnız argümanla açılır.
 using System.Collections;
@@ -26,9 +27,10 @@ namespace TennisSmash.Game
         }
         void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
 
+        float zorla = -1f;   // Kayma: nefes sabit
         void Bot(Match M)
         {
-            M.stil.hata = .18f; M.stil.hucum = .1f;
+            M.stil.hata = .18f; M.stil.hucum = .1f; if (zorla >= 0f) { M.me.nefes = M.op.nefes = M.me.nefesH = M.op.nefesH = zorla; }
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 80 - 40), dy = -160, speed = 1.2f, dist = 186, ms = 120 });
             if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 200 - 100), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
         }
@@ -42,9 +44,9 @@ namespace TennisSmash.Game
             else
             {
                 for (int a = 0; a < 2; a++) for (int b = 0; b < W.Length; b++) yield return Kareler(a, b);
-                yield return Icten(false); yield return Icten(true); yield return Dolum(); yield return Yakin();
+                yield return Dolum(); yield return Kayma();
             }
-            NefesGosterge.Yer = yer0; SporcuView.SolumaKapali = false; Kamera.AciAyarla(a0); rap.AppendLine("nefes bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
+            NefesGosterge.Yer = yer0; Kamera.AciAyarla(a0); rap.AppendLine("nefes bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
 
         IEnumerator Basla(int a, int w, int h, int zemin) { Kamera.AciAyarla(a); Screen.SetResolution(w, h, false); yield return Gec(.3f); root.ZeminSec(zemin); if (root.Men.Acik) root.MacaGir(); yield return Gec(.4f); }
@@ -62,56 +64,68 @@ namespace TennisSmash.Game
                 for (int f = 0; f < 60 && !(M.faz == Faz.Ralli && M.sonVuran == 0 && M.me.klipT > .5f && M.me.Surat < 1.5f); f++) yield return null;   // gövde vuruştan çıksın: soluma görünsün
                 if (M.ralli < once || M.Nefes(0) > son + .05f) az = false; once = M.ralli; son = M.Nefes(0);
                 rap.AppendLine(et + " ralli " + M.ralli + ": nefes ben " + N(M.Nefes(0)) + " rakip " + N(M.Nefes(1)) + ", yorgun " + N(M.Yorgun(0)) + " / " + N(M.Yorgun(1)));
-                for (int y = 0; y < 4; y++)
-                {
-                    if (hedef == 4 && y == 0) continue; NefesGosterge.Yer = (NefesYer)y; yield return null; yield return null; yield return Cek(et + "_r" + hedef + "_" + (NefesYer)y);
-                    string c = root.HudG.CakismaRaporu(); if (y > 0) Say(c.StartsWith("çakışma yok"), et + " r" + hedef + " " + (NefesYer)y + ": " + c);
-                }
+                for (int y = 0; y < 2; y++) { if (hedef == 4 && y == 1) continue; NefesGosterge.Yer = (NefesYer)y; yield return null; yield return Cek(et + "_r" + hedef + "_" + (NefesYer)y); }
             }
-            Say(az, et + ": nefes ralli uzadıkça azaldı");
+            Say(az, et + ": nefes ralli uzadıkça azaldı"); yield return Olcum(a, b, 110);
         }
 
-        // Aynı ölçü iki kez: soluma kapalı (bugünkü oyun) ve açık. Yalnız vuruş dışı kareler; yorgun ralli (≥ 12 vuruş).
-        IEnumerator Icten(bool acik)
+        static string S(float v) { return Mathf.RoundToInt(v).ToString(); }
+        static string R(Rect r) { return S(r.x) + " " + S(r.y) + " " + S(r.width) + " " + S(r.height); }
+        string P(float x, float y, float z) { var p = root.Cam.WorldToScreenPoint(Kit.W(x, y, z)); return S(p.x) + " " + S(Screen.height - p.y); }
+        StreamWriter olc; int kesit;
+        IEnumerator Olcum(int a, int b, int adet)
         {
-            NefesGosterge.Yer = NefesYer.Zemin; SporcuView.SolumaKapali = !acik; yield return Basla(1, 390, 845, 1); int n = 0, ic = 0, enCok = 0, el = 0; string en = ""; float egil = 0f; var sb = new StringBuilder();
-            for (int f = 0; f < 30 * 260 && n < 500; f++)
+            if (olc == null) { olc = new StreamWriter(Path.Combine(dir, "olcum.csv")); olc.WriteLine("kam,w,h,taraf,ralli,nefes,acik,klip,klipT,surat,kok,govde,raket,top,ayakAlti,basUstu,hud,kort"); }
+            var i = System.Globalization.CultureInfo.InvariantCulture; int n = 0, no = 0; bool cekildi = false; var sb = new StringBuilder(); float w = Screen.width, h = Screen.height; NefesGosterge.Yer = NefesYer.Ayak;
+            for (int f = 0; f < 30 * 240 && n < adet; f++)
             {
-                yield return new WaitForEndOfFrame(); var M = root.Mac; if (M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; continue; }
-                if (M.faz == Faz.Ralli && M.ralli >= 12 && f % 2 == 0) for (int t = 0; t < 2; t++)
+                yield return new WaitForEndOfFrame(); var M = root.Mac; if (M.faz == Faz.Bitti) { root.ZeminSec(b); if (root.Men.Acik) root.MacaGir(); yield return null; continue; }
+                if (M.faz == Faz.Ralli && M.ralli >= 9 && f % 4 == 0)
                 {
-                    var a = t == 0 ? M.me : M.op; if (a.klipT < .6f) continue; var sv = (t == 0 ? root.Ben : root.Rakip).Sporcu; Rect g, r; sb.Length = 0;
-                    int k = IctenOlc.Olc(sv, root.Cam, sb, out g, out r); n++; el += IctenOlc.El > 0 ? 1 : 0; if (k > 0) { ic++; if (k > enCok) { enCok = k; en = (t == 0 ? "ben " : "rakip ") + sb; } } egil = Mathf.Max(egil, sv.SolukGuc);
+                    n++; string hud = root.HudG.Yerler().Replace(',', ' ');
+                    string kort = P(0, 0, 0) + " " + P(Court.CW, 0, 0) + " " + P(0, Court.L, 0) + " " + P(Court.CW, Court.L, 0) + " " + P(0, Court.NET - Court.SERVIS, 0) + " " + P(Court.CW, Court.NET - Court.SERVIS, 0) + " " + P(0, Court.NET + Court.SERVIS, 0) + " " + P(Court.CW, Court.NET + Court.SERVIS, 0) + " " + P(Court.MID, Court.NET - Court.SERVIS, 0) + " " + P(Court.MID, Court.NET + Court.SERVIS, 0);
+                    for (int t = 0; t < 2; t++)
+                    {
+                        var s = t == 0 ? M.me : M.op; var sv = (t == 0 ? root.Ben : root.Rakip).Sporcu; Rect g, r; sb.Length = 0; IctenOlc.Olc(sv, root.Cam, sb, out g, out r); var k = sv.transform.position; k.y = 0f; var kp = root.Cam.WorldToScreenPoint(k);
+                        olc.WriteLine(ACI[a] + "," + S(w) + "," + S(h) + "," + t + "," + M.ralli + "," + s.nefes.ToString("0.00", i) + "," + (root.NefesG.Acik(t) ? 1 : 0) + "," + s.klip + "," + s.klipT.ToString("0.00", i) + "," + s.Surat.ToString("0.0", i) + "," + S(kp.x) + " " + S(h - kp.y)
+                            + "," + S(g.xMin * w) + " " + S((1f - g.yMax) * h) + " " + S(g.width * w) + " " + S(g.height * h) + "," + S(r.xMin * w) + " " + S((1f - r.yMax) * h) + " " + S(r.width * w) + " " + S(r.height * h) + "," + P(M.gbx, M.gby, M.gbz) + "," + R(root.NefesG.Alan(t, NefesYer.Ayak)) + "," + R(root.NefesG.Alan(t, NefesYer.Bas)) + "," + hud + "," + kort);
+                    }
+                    // dip çizginin en gerisindeki an: alt göstergeyle buluşma
+                    if (!cekildi && M.me.gy < -1.6f && no++ > 1) { cekildi = true; for (int y = 0; y < 2; y++) { NefesGosterge.Yer = (NefesYer)y; yield return null; yield return Cek(ACI[a] + "_" + W[b] + "_derin_" + (NefesYer)y); } NefesGosterge.Yer = NefesYer.Ayak; }
                 }
                 yield return null;
             }
-            if (acik) Say(n > 100 && ic <= icKapali * n / Mathf.Max(1, nKapali) + n / 100, "içten geçme soluma açık: " + ic + "/" + n + " kare, en çok " + enCok + " (" + en.Trim() + "), el " + el + ", soluma gücü en çok " + N(egil));
-            else { icKapali = ic; nKapali = n; rap.AppendLine("içten geçme soluma kapalı: " + ic + "/" + n + " kare, en çok " + enCok + " (" + en.Trim() + ")"); }
+            olc.Flush(); rap.AppendLine(ACI[a] + "_" + W[b] + ": " + n + " anlık ölçüm"); Yaz();
         }
-        int icKapali, nKapali;
 
-        // Soluma yakından ve oyun kamerasında kaç nokta: yorgun rallide oyuncum dururken (≥ 1,1 sn) göğüs–leğen uzaklığının ekrandaki oynaması.
-        IEnumerator Yakin()
+        // Yorgunluk koşuyu yavaşlatır; ayak işi gidilen yolla döner (SporcuView), bu yüzden basan ayak yine yerde durmalı. Aynı ölçü dinç ve bitik nefesle:
+        // koşarken (≥ 1,5 m/s) iki ayaktan yavaşının yerdeki hızı, koşu hızına oranı.
+        IEnumerator Kayma()
         {
-            NefesGosterge.Yer = NefesYer.Zemin; yield return Basla(1, 390, 845, 1); Directory.CreateDirectory(Path.Combine(dir, "yakin")); int no = 0; var cam = root.Cam; float enAz = 9999f, enCok = -9999f, enBuyuk = 0f; int dur = 0;
-            for (int f = 0; f < 30 * 200 && no < 150; f++)
+            var ort = new float[2, 2];
+            for (int d = 0; d < 2; d++)
             {
-                yield return new WaitForEndOfFrame(); var M = root.Mac; if (M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; continue; }
-                if (M.faz != Faz.Ralli || M.ralli < 16) { dur = 0; yield return null; continue; }
-                var sv = root.Ben.Sporcu; Transform g = null, p = null; foreach (var t in sv.Model.GetComponentsInChildren<Transform>()) { if (t.name == "neck_01") g = t; else if (t.name == "pelvis") p = t; }
-                float fark = cam.WorldToScreenPoint(g.position).y - cam.WorldToScreenPoint(p.position).y; bool sakin = M.me.Surat < .3f && M.me.klipT > .6f && M.sonVuran == 0;
-                if (!sakin) { dur = 0; enAz = 9999f; enCok = -9999f; } else if (++dur > 6) { enAz = Mathf.Min(enAz, fark); enCok = Mathf.Max(enCok, fark); enBuyuk = Mathf.Max(enBuyuk, enCok - enAz); }
-                var p0 = cam.transform.position; var r0 = cam.transform.rotation; float f0 = cam.fieldOfView; var m = Kit.W(M.me.gx, M.me.gy, 0f) + new Vector3(0f, 1f, 0f);
-                cam.transform.position = m + new Vector3(1.6f, .6f, 5.2f); cam.transform.rotation = Quaternion.LookRotation(m - cam.transform.position); cam.fieldOfView = 26f;
-                var rt = RenderTexture.GetTemporary(420, 480, 24, RenderTextureFormat.ARGB32); cam.targetTexture = rt; cam.Render(); var ak = RenderTexture.active; RenderTexture.active = rt; var tx = new Texture2D(420, 480, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 420, 480), 0, 0); tx.Apply(); RenderTexture.active = ak; cam.targetTexture = null; RenderTexture.ReleaseTemporary(rt);
-                File.WriteAllBytes(Path.Combine(dir, "yakin", (++no).ToString("00000") + ".jpg"), tx.EncodeToJPG(90)); Destroy(tx); cam.transform.position = p0; cam.transform.rotation = r0; cam.fieldOfView = f0; yield return null;
+                zorla = d == 0 ? 1f : .02f; yield return Basla(0, 390, 845, 1); var o = new List<float>(); var hz = new List<float>(); var once = new Vector3[2, 2]; var kem = new Transform[2, 2]; var mod = new Transform[2]; bool son = false;
+                for (int f = 0; f < 30 * 150 && o.Count < 700; f++)
+                {
+                    yield return new WaitForEndOfFrame(); var M = root.Mac; if (M.faz == Faz.Bitti) { son = false; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; continue; }
+                    for (int t = 0; t < 2; t++)
+                    {
+                        var sv = (t == 0 ? root.Ben : root.Rakip).Sporcu; if (mod[t] != sv.Model) { mod[t] = sv.Model; son = false; foreach (var x in sv.Model.GetComponentsInChildren<Transform>()) { if (x.name == "ball_l") kem[t, 0] = x; else if (x.name == "ball_r") kem[t, 1] = x; } }
+                        float en = 99f; for (int k = 0; k < 2; k++) { var p = kem[t, k].position; var v = (p - once[t, k]) * 30f; v.y = 0f; en = Mathf.Min(en, v.magnitude); once[t, k] = p; }
+                        float su = (t == 0 ? M.me : M.op).Surat; if (son && M.faz == Faz.Ralli && su > 1.5f) { o.Add(en / su); hz.Add(su); }
+                    }
+                    son = M.faz == Faz.Ralli; yield return null;
+                }
+                o.Sort(); hz.Sort(); ort[d, 0] = o.Count > 0 ? o[o.Count / 2] : 9f; ort[d, 1] = o.Count > 0 ? o[o.Count * 9 / 10] : 9f;
+                rap.AppendLine("ayak kayması " + (d == 0 ? "dinç" : "bitik") + ": koşu hızının ortanca " + N(ort[d, 0]) + ", %90 " + N(ort[d, 1]) + " katı; hız ortanca " + N(hz.Count > 0 ? hz[hz.Count / 2] : 0f) + " m/s, " + o.Count + " örnek"); Yaz();
             }
-            rap.AppendLine("soluma oyun kamerasında: göğüs–leğen oynaması en çok " + enBuyuk.ToString("0.0") + " nokta (Yayın, 390 nokta genişlik), " + no + " yakın kare"); Yaz();
+            zorla = -1f; Say(ort[1, 0] <= ort[0, 0] + .05f && ort[1, 1] <= ort[0, 1] + .08f, "yorgun koşuda ayak dinç koşudan fazla kaymıyor");
         }
 
         IEnumerator Dolum()
         {
-            SporcuView.SolumaKapali = false; yield return Basla(1, 390, 845, 1); yield return RalliBul(14); var M = root.Mac; while (M.faz == Faz.Ralli) yield return null; float n0 = M.Nefes(0); bool deg = M.Degisim; int k = M.Kesme;
+            yield return Basla(1, 390, 845, 1); yield return RalliBul(14); var M = root.Mac; while (M.faz == Faz.Ralli) yield return null; float n0 = M.Nefes(0); bool deg = M.Degisim; int k = M.Kesme;
             for (int f = 0; f < 400 && M.Kesme == k && M.faz != Faz.Bitti; f++) yield return null; float bek = M.faz == Faz.Bitti ? n0 : deg ? 1f : 1f - (1f - n0) * Match.NEFES_KALAN;
             Say(M.faz == Faz.Bitti || Mathf.Abs(M.Nefes(0) - bek) < .08f, "sayı arası dolum: " + N(n0) + " → " + N(M.Nefes(0)) + " (beklenen " + N(bek) + ", taraf değişimi " + deg + ")");
         }

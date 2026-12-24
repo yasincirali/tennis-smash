@@ -337,13 +337,19 @@ namespace TennisSmash.Game
         // Ekran turu için: çizgi kararı etiketini elle göster (bantla aynı anda ölçülsün).
         public void CizgiEtiketDene(int cm) { EtiketYaz("Aut", CIZGI_CM[Mathf.Clamp(cm, 1, CIZGI_CM.Length - 1)], CIZGI_RENK); }
 
-        // Soluk sesi (2026-12-24, Core/Nefes.cs): nefes azaldıkça duyulan alış ve veriş, bedenin soluğuyla aynı anda (SporcuView.SolukOlay).
-        // Dinçken sessiz; benimki en çok SOLUK_SES, rakibinki RAKIP_SOLUK katı. Vuruş ve seyircinin altında kalır.
-        public const float SOLUK_SES = .34f, RAKIP_SOLUK = .4f, SOLUK_ESIK = .12f;
-        public void Soluk(SporcuView s, float k)
+        // Soluk sesi (2026-12-24, Core/Nefes.cs): nefes azaldıkça duyulan alış ve veriş; yalnız ses, bedene ve kliplere dokunmaz. Tempo dinçken
+        // ~0,35 Hz (dakikada 21), nefes bitince ~0,95 Hz (57). Dinçken sessiz; rakibinki RAKIP_SOLUK katı. Vuruş ve seyircinin altında kalır.
+        public const float SOLUK_SES = .34f, RAKIP_SOLUK = .4f, SOLUK_BAS = .85f, SOLUK_ESIK = .12f, SOLUK_HZ0 = .35f, SOLUK_HZ1 = .95f, SOLUK_AL = .4f;
+        readonly float[] solukFaz = new float[2], solukGuc = new float[2];
+        public void Soluk(Match M, float dt, bool erkekBen, bool erkekRakip)
         {
-            if (s == null || s.SolukOlay == 0) return; float g = (s.SolukGuc - SOLUK_ESIK) / (1f - SOLUK_ESIK); if (g <= 0f) return;
-            bool al = s.SolukOlay == 1; Cal(al ? cSolukAl : cSolukVer, SOLUK_SES * k * (al ? .55f : 1f) * (.25f + .75f * g), .92f + .16f * g + (s.Beden == Kisi.ERKEK ? 0f : .14f));
+            for (int t = 0; t < 2; t++)
+            {
+                solukGuc[t] += ((M.Antrenman ? 0f : Mathf.Clamp01((SOLUK_BAS - M.Nefes(t)) / SOLUK_BAS)) - solukGuc[t]) * (1f - Mathf.Exp(-3f * dt)); float once = solukFaz[t], f = once + Mathf.Lerp(SOLUK_HZ0, SOLUK_HZ1, solukGuc[t]) * dt; int olay = 0;
+                if (f >= 1f) { f -= 1f; olay = 1; } else if (once < SOLUK_AL && f >= SOLUK_AL) olay = 2; solukFaz[t] = f;
+                float g = (solukGuc[t] - SOLUK_ESIK) / (1f - SOLUK_ESIK); if (olay == 0 || g <= 0f) continue; bool al = olay == 1;
+                Cal(al ? cSolukAl : cSolukVer, SOLUK_SES * (t == 0 ? 1f : RAKIP_SOLUK) * (al ? .55f : 1f) * (.25f + .75f * g), .92f + .16f * g + ((t == 0 ? erkekBen : erkekRakip) ? 0f : .14f));
+            }
         }
 
         public void Tik() { if (cTik != null) Cal(cTik, .22f, 1f); titresim.Titret(Tit.Hafif); }
