@@ -1257,9 +1257,11 @@ public static class BotMac
             // 2026-12-20: kademe ölçümü üç kariyer yolunda (tohum 9000 / 19000 / 29000), kural ortanca yola bakar. Tek yolda her Core
             // değişikliği zar dizisini kaydırıyor ve sınır maçı (ör. üçüncü kademe tam 60. maçta) kontrolü çeviriyordu; altı yolluk
             // ölçümde main 3,3,5,3,3,3 / yorgunluk dalı 4,3,3,3,3,3 üçüncü kademe. Top ve sayaç satırları ilk yoldan.
-            var goSonY = new int[3]; var goIlkY = new int[3]; string goIz = ""; int goIlk30 = 0, goSon60 = 0;
+            // 2026-12-24 (nefes): üç yolun ortancası da kılpayıydı; 24 yolluk ölçümde main ortalama 3,6 (ortanca 3–4), nefesle 3,3 (ortanca 3).
+            // Sınır aynı, örnek dokuz yol (tohum 9000 … 89000).
+            const int GO_YOL = 9; var goSonY = new int[GO_YOL]; var goIlkY = new int[GO_YOL]; string goIz = ""; int goIlk30 = 0, goSon60 = 0;
             var goP = new Ilerleme(); var goK = new Kariyer(); var goG = new Gorev(); int goMacTop = 0, goGorevTop = 0, goKirma = 0, goSmac = 0, goSmacKaz = 0;
-            for (int goY = 0; goY < 3; goY++)
+            for (int goY = 0; goY < GO_YOL; goY++)
             {
             var goP_ = new Ilerleme(); var goK_ = new Kariyer(); var goG_ = new Gorev(); int goMacTop_ = 0, goGorevTop_ = 0, goKirma_ = 0, goSmac_ = 0, goSmacKaz_ = 0;
             var goIlk = new int[Gorev.N, Gorev.KADEME]; for (int gi = 0; gi < Gorev.N; gi++) for (int gk = 0; gk < Gorev.KADEME; gk++) goIlk[gi, gk] = -1;
@@ -1284,9 +1286,9 @@ public static class BotMac
             goSonY[goY] = goSon60Y; goIlkY[goY] = goIlk30Y;
             if (goY == 0) { goIz = goIzY; goP = goP_; goK = goK_; goG = goG_; goMacTop = goMacTop_; goGorevTop = goGorevTop_; goKirma = goKirma_; goSmac = goSmac_; goSmacKaz = goSmacKaz_; }
             }
-            Array.Sort(goSonY); Array.Sort(goIlkY); goSon60 = goSonY[1]; goIlk30 = goIlkY[1];
+            Array.Sort(goSonY); Array.Sort(goIlkY); goSon60 = goSonY[GO_YOL / 2]; goIlk30 = goIlkY[GO_YOL / 2];
             Console.WriteLine("     görev kademeleri (hazır olduğu maç, -1 = 60 maçta yok): " + goIz);
-            Kontrol("Görev defteri: zincirlerin çoğu ilk kademeye 30 maçta, üçüncü kademeye 60 maçta varmaz (3 yolun ortancası)", goIlk30 >= 7 && goSon60 <= 3, goIlk30 + "/9 ilk kademe ≤ 30 maç, " + goSon60 + "/9 üçüncü kademe 60 maçta");
+            Kontrol("Görev defteri: zincirlerin çoğu ilk kademeye 30 maçta, üçüncü kademeye 60 maçta varmaz (9 yolun ortancası)", goIlk30 >= 7 && goSon60 <= 3, goIlk30 + "/9 ilk kademe ≤ 30 maç, " + goSon60 + "/9 üçüncü kademe 60 maçta");
             Kontrol("Görev Top'u maç Top'unun yardımcısı kalır (60 maçta yarısından az)", goGorevTop > 0 && goGorevTop * 2 < goMacTop, "görev " + goGorevTop + " Top, maç " + goMacTop + " Top, en uzun ralli " + goG.enUzunRalli);
             Kontrol("Görev sayaçları: servis kırma ve smaçla sayı maçta sayılır", goKirma > 0 && goSmac >= 0 && goSmac <= goSmacKaz, "60 maçta " + goKirma + " kırılan servis, " + goSmac + " smaç sayısı (kazanılan " + goSmacKaz + ")");
             // Kurallar: hazır ödül bekler, sayaç işler; bir basış bir ödül; tamamlanan zincir verir sonra durur; kayıt gidip gelir.
