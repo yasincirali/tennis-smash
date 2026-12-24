@@ -246,6 +246,8 @@ def _fbit(z=.418, el=0., rk=(-.42, -.80, .30), yuz=(-.30, .20, .90)):   # sol om
     p = kol(p, 'R', (-.15, .92, .30 + el), (-.75, .10, .62 + el)); p = kol(p, 'L', (-.75, -.20, -.40), (.10, .75, .65)); return D(p, rk=rk, rkFace=yuz)
 F_FOL = _fbit()
 _F_DON = D(TR, root=(0.0, 0.03, 0.408), twist=-30, pelvis=-18, wrR=(0.03, 0.30, 0.60), rk=(-0.35, 0.62, 0.70), wrL=(-0.17, 0.22, 0.60), elL=(-1, -0.3, -0.5), anR=(0.18, 0.04, 0.05), anL=(-0.16, 0.03, 0.05))
+# boş kol önden açılarak toparlanır (2026-12-24): dirsek katlanınca ön kol kendi forma koluna değiyordu (ekran turu r260, bir kare)
+_F_DON = kol(_F_DON, 'L', (-.50, .50, -.70), (.30, .92, .24))
 FH = lambda k: k / 11
 def _fara4(g, d):   # geri çekiş ile düşüş arası: raket başı tek yayla devrilir (yön iki uca göre açıda ortalanır)
     a, b = Vector(g['rk']).normalized(), Vector(d['rk']).normalized(); q = _slerp(a, b, .40); o = lambda k, u=.5: tuple(x + (y - x) * u for x, y in zip(g[k], d[k]))
