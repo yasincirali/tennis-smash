@@ -32,7 +32,7 @@ public static class CanliTest
     class Telefon
     {
         public CanliOturum ot; public Match M; public int no, macNo = -1; public double saatFark, kare, sonraki, arkaSon = -1, arkaBas; public Random r; public Ag ag;
-        public readonly List<int> sayilar = new List<int>(); public readonly List<float> sicrama = new List<float>(), kalanlar = new List<float>(), kararBekle = new List<float>(), oyuncuFark = new List<float>();
+        public readonly List<int> sayilar = new List<int>(); public readonly List<float> sicrama = new List<float>(), kalanlar = new List<float>(), kararBekle = new List<float>(), oyuncuFark = new List<float>(), nefesFark = new List<float>();
         public int gecYanit, yanit, tekrar, yavas; public double hizFazla; public bool bosDur, kayitli; int uz0; float topOlu; bool karar, vuracak; float zHedef, sHedef; public List<long> iz = new List<long>();
         public bool servisAtma;
 
@@ -59,7 +59,7 @@ public static class CanliTest
             if (M.sonNeden == Match.TEKRAR_YAZI && M.faz == Faz.Ara && M.araT > Match.HATA_SURE - dt * 1.5f) tekrar++;
             if (M.uzakVurus > uz0)
             {
-                uz0 = M.uzakVurus; if (!M.servis) { sicrama.Add(M.sonSicrama); yanit++; if (!float.IsNaN(oncekiKalan) && oncekiKalan < -.02f) gecYanit++; } if (M.UcusOran != 1f) yavas++;
+                uz0 = M.uzakVurus; nefesFark.Add(Math.Abs(M.sonNefesFark)); if (!M.servis) { sicrama.Add(M.sonSicrama); yanit++; if (!float.IsNaN(oncekiKalan) && oncekiKalan < -.02f) gecYanit++; } if (M.UcusOran != 1f) yavas++;
                 if (!float.IsNaN(M.BenKalan)) kalanlar.Add(M.BenKalan);
             }
             // benim topum yerde iki kez sekti ya da fileye takıldı, karar henüz gelmedi: bekleyiş
@@ -111,16 +111,18 @@ public static class CanliTest
 
     static void Kosul(string ad, int n, double yon, double dalga, double kayip, double fps0, double fps1, float sicramaMax)
     {
-        double hizF = 0; int bitti = 0, ayni = 0, uyumsuz = 0, kaz0 = 0, yavas = 0, gec = 0, yanit = 0; var s = new List<float>(); var kal = new List<float>(); var bek = new List<float>(); double sure = 0, bps = 0; double rtt = 0; float gecik = 0;
+        double hizF = 0; int bitti = 0, ayni = 0, uyumsuz = 0, kaz0 = 0, yavas = 0, gec = 0, yanit = 0; var s = new List<float>(); var kal = new List<float>(); var bek = new List<float>(); var nf = new List<float>(); double sure = 0, bps = 0; double rtt = 0; float gecik = 0;
         for (int i = 0; i < n; i++)
         {
             var m = new Mac(i + 1, yon, dalga, kayip, fps0, fps1); m.Kos(900, () => m.Bitti);
             if (m.T[0].ot.Durum == CanliDurum.Bitti && m.T[1].ot.Durum == CanliDurum.Bitti) bitti++; if (m.Ayni) ayni++; if (m.T.Any(x => x.M == null || x.M.Uyumsuz)) uyumsuz++;
-            if (m.T[0].M.skor.MacKazanan == 0) kaz0++; foreach (var x in m.T) { hizF = Math.Max(hizF, x.hizFazla); yavas += x.yavas; gec += x.gecYanit; yanit += x.yanit; s.AddRange(x.sicrama); kal.AddRange(x.kalanlar); bek.AddRange(x.kararBekle); }
+            if (m.T[0].M.skor.MacKazanan == 0) kaz0++; foreach (var x in m.T) { hizF = Math.Max(hizF, x.hizFazla); yavas += x.yavas; gec += x.gecYanit; yanit += x.yanit; s.AddRange(x.sicrama); kal.AddRange(x.kalanlar); bek.AddRange(x.kararBekle); nf.AddRange(x.nefesFark); }
             sure += m.t; bps += m.ag.bayt / m.t / 2; rtt += m.T[0].ot.kanal.Rtt; gecik += m.T[0].ot.kanal.Gecikme;
         }
         Console.WriteLine("      " + ad + ": maç " + (sure / n).ToString("0") + " sn, ölçülen rtt " + (rtt / n * 1000).ToString("0") + " ms, uçuşa eklenen " + (gecik / n * 1000).ToString("0") + " ms, " + (bps / n / 1000).ToString("0.0") + " kB/sn; sıçrama ortanca " + Yuzde(s, .5).ToString("0.00") + " m, %90 " + Yuzde(s, .9).ToString("0.00") + " m; geç yanıt %" + (100.0 * gec / Math.Max(1, yanit)).ToString("0") + "; karar bekleme %90 " + Yuzde(bek, .9).ToString("0.00") + " sn; gelen topta temasa kalan ortanca " + Yuzde(kal, .5).ToString("0.00") + " sn; ilk telefon " + kaz0 + "/" + n);
         Kontrol(ad + ": " + n + " maç biter, sayılar iki telefonda aynı", bitti == n && ayni == n && uyumsuz == 0, bitti + " bitti, " + ayni + " aynı, " + uyumsuz + " uyumsuz");
+        // Nefes (2026-12-24): arkadaşın nefesi yerelde öngörülür, vuruşunda gerçeği gelir; fark küçükse gösterge zıplamaz.
+        Kontrol(ad + ": arkadaşın nefesi iki telefonda aynı", Yuzde(nf, .9) <= .06, "öngörü farkı ortanca " + Yuzde(nf, .5).ToString("0.000") + ", %90 " + Yuzde(nf, .9).ToString("0.000") + ", en çok " + Yuzde(nf, 1).ToString("0.000"));
         Kontrol(ad + ": çizilen top ışınlanmaz", hizF < 130, "en hızlı " + hizF.ToString("0") + " m/sn");   // en hızlı servis ~58 m/sn; 60 kare/sn'de 130 m/sn = 2,2 m
         Kontrol(ad + ": saat ve gelen top hiç yavaşlamaz", yavas == 0, yavas + " kare");
         Kontrol(ad + ": arkadaşın vuruşunda top sıçramaz", Yuzde(s, .9) <= sicramaMax, "%90 " + Yuzde(s, .9).ToString("0.00") + " m ≤ " + sicramaMax);

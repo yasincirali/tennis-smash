@@ -54,6 +54,7 @@ namespace TennisSmash.Core
         public bool savur;                        // boş savurma sürüyor (kaydırdım, top henüz erişimde değil): görünüm savurmayı hemen oynatır
         public float toparT, thx, thy;            // vuruş sonrası yerinde kalma süresi ve ertelenen toparlanma hedefi
         public bool file;                         // file oyununda (kısa topun ardından fileye çıktı): toparlanma hedefi file önü
+        public float nefes = 1f, nefesH = 1f;     // nefes 0..1 ve sayı arasında dolacağı yer (Core/Nefes.cs)
         public float px, py, gx, gy;              // önceki Tik konumu ve görünüm konumu (Match.Update ara değerler)
         public float Surat { get { return (float)Math.Sqrt(vx * vx + vy * vy); } }
     }
@@ -63,6 +64,7 @@ namespace TennisSmash.Core
     {
         public string ad = "Rakip";
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
+        public float efor = 1f;     // nefes harcama çarpanı (Core/Nefes.cs): Duvar dayanıklıdır, Topçu çabuk yorulur; oyuncu, arkadaş ve canlı rakip 1
         public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
         public bool fileci;   // 2026-12-23 (Core/OzelKupa.cs, Çim ve Vole Kupası): maça File planıyla başlar (RakipTaktik.cs; servis-vole, yaklaşma), beklemeden
         public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
@@ -81,8 +83,8 @@ namespace TennisSmash.Core
         //  Duvar: hızlı ve hatasız ama saldırmaz; ralli uzar, sayıyı senin açman gerekir.
         //  Topçu: servis ve sert vuruş (vuruşlarının ~%20'si sert); ralli kısa, ayağı ağır.
         //  Kesici: slice ve drop; top alçak ve kısa gelir, fileye çekilirsin.
-        public static readonly Style Duvar = new Style { tip = 0, ad = "Duvar", hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
-        public static readonly Style Topcu = new Style { tip = 1, ad = "Topçu", hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
+        public static readonly Style Duvar = new Style { tip = 0, ad = "Duvar", efor = .9f, hiz = 5.1f, hata = .95f, hucum = .1f, tepki = .22f, servis = .4f, ipucu = "Duvar her topu çevirir. Sabırlı ol, köşeleri aç." };
+        public static readonly Style Topcu = new Style { tip = 1, ad = "Topçu", efor = 1.1f, hiz = 4.6f, hata = .82f, hucum = .7f, tepki = .24f, servis = .98f, ipucu = "Topçu sert vurur, servisi hızlıdır. Ayağı ağır, köşeye oynat." };
         // 2026-12-15 (yasin: "Kesici'yi ayarla"): #26 + #27 + #31 birleşince Yardımlı bot Kesici'yi 16/18 yeniyordu (bant 4–15);
         // hata .95 → .90 (daha az hata): 12/18, öteki bot denetimleri değişmedi.
         public static readonly Style Kesici = new Style { tip = 2, ad = "Kesici", hiz = 4.8f, hata = .9f, hucum = .3f, tepki = .22f, servis = .55f, kesme = .45f, kisa = .14f, ipucu = "Kesici alçak ve kısa oynar. Dizlerini kır, öne hazır ol." };
@@ -372,7 +374,7 @@ namespace TennisSmash.Core
         void ServisKur()
         {
             int sv = Servisci, al = 1 - sv; Athlete s = A(sv), r = A(al);
-            ServisYeri(); s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
+            ServisYeri(); NefesServis(); s.prepT = r.prepT = float.NaN; s.klip = "serve_setup"; r.klip = "ready_return";
             Yerles(s); Yerles(r); Kesme++;
             faz = Faz.Servis; servis = true; topCanli = false; sekme = 0; ralli = 0; letAday = false; sonVuran = -1; gelenTaraf = -1; gelen = new Gelen();
             degisim = false; rakipNeden = -1; rakipBh = false;
@@ -463,7 +465,7 @@ namespace TennisSmash.Core
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
             faz = Faz.Ralli; topCanli = true; servis = true; sekme = 0; sonVuran = sv; sonVurus = Vurus.Servis; vurusT = t; letAday = false;
             if (!ikinci) { ilkServisAtilan++; ilkAtilan[sv]++; }   // taraf ayrımlı sayaç: Core/MacIstat.cs
-            s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0;
+            NefesVur(sv, Vurus.Servis); s.klip = ikinci ? "serve_kick" : "serve_flat"; s.klipT = 0;
             bool svVole = sv == 1 && !ikinci && FileTaktik && Rnd() < (stil.fileci ? FILECI_SV : TAKTIK_SV) * TaktikGuc;   // servis-vole (RakipTaktik.cs); zar yalnız File taktiğinde
             if (svVole) { s.file = true; fileCikis[1]++; taktikFile[(int)RakipTaktik]++; }
             Toparlan(sv, tx);
@@ -514,7 +516,7 @@ namespace TennisSmash.Core
                 else if (p.z < .3f || p.z > 2.4f) continue;
                 if (al == 0 ? p.y > Court.L + 5f : p.y < -5f) continue;
                 bool bh = (p.x - a.x) * sag < -.2f;
-                float sx = p.x - sag * (bh ? -TEMAS_YAN_BH : TEMAS_YAN), uzakS = Hyp(sx - a.x, p.y - a.y), need = a.tepkiT + uzakS / a.hiz * 1.05f;
+                float sx = p.x - sag * (bh ? -TEMAS_YAN_BH : TEMAS_YAN), uzakS = Hyp(sx - a.x, p.y - a.y), need = a.tepkiT + uzakS / KosuHiz(a) * 1.05f;
                 // Koşu yönü (2026-12-12): ters yöne koşan oyuncu önce durur (ivme IVME); süre hesabı bunu saymazsa fileye
                 // koşarken arkasına düşen top "yetişir" görünüp kaçıyordu. Hedefe doğru olmayan hız bileşeni / ivme kadar ek süre.
                 if (uzakS > .3f) need += Math.Max(0f, a.Surat - (a.vx * (sx - a.x) + a.vy * (p.y - a.y)) / uzakS) / IVME * DONUS_PAY;
@@ -663,11 +665,9 @@ namespace TennisSmash.Core
                 else { int k = Yet(bh ? Yetenek.Backhand : Yetenek.Forehand); sapK /= Ilerleme.Carpan(k, Ilerleme.VURUS_SAPMA); hizK *= Ilerleme.Carpan(k, Ilerleme.VURUS_HIZ); }
             }
             float gelenHiz = b.Speed, dvz;
-            // Uzun rallide yorulma (2026-12-20, kural "finaller 3-4 dakikayı aşmasın"; bot ölçümünde uzun ucun bir nedeni 20+
-            // vuruşluk ralliler): rallide YORGUN_ESIK vuruştan sonra İKİ tarafın da sapması her vuruşta YORGUN_ADIM büyür (20
-            // vuruşta 2 kat). İki tarafa birden: yalnız rakip yorulunca bot kazanma oranı %66'dan %71'e çıkıyordu, ikisi yorulunca
-            // %65 (288 maç). Uzun ralli (UZUN_RALLI) yine olur, yalnız sonsuza uzamaz. Antrenmanda yok.
-            float yk = YorgunCarpan(Antrenman ? 0 : ralli);
+            // Uzun rallide yorulma (2026-12-20: ralli 10'u geçince iki tarafın sapması vuruş başına +%10; 2026-12-24'ten beri nefesten,
+            // Core/Nefes.cs). İki tarafa birden: yalnız rakip yorulunca bot kazanma oranı %66'dan %71'e çıkıyordu. Antrenmanda yok.
+            float yk = YorgunCarpan(a.nefes); NefesVur(taraf, tip);
             if (taraf == 0)
             {   // Tutarlı vuruş (aşağıda "TUTARLI VURUŞ"): zar yok; sapma yalnız koşullardan çıkar.
                 float risk = T.sapma * sapK * KIP_SAPMA[(int)o.kip] * yk, dx, dy;
@@ -739,9 +739,6 @@ namespace TennisSmash.Core
         }
 
         // Vuruştan sonra toparlanma: rakibin açılarının açıortayı (çapraz vurduysan ortaya tam dönmezsin).
-        // Uzun ralli yorgunluğu (2026-12-20, iki taraf, yukarıda Vur içinde): 10 vuruşa kadar 1, sonra vuruş başına +0,1.
-        public const int YORGUN_ESIK = 10; public const float YORGUN_ADIM = .1f;
-        public static float YorgunCarpan(int ralli) { return 1f + YORGUN_ADIM * Math.Max(0, ralli - YORGUN_ESIK); }
         public const float TOPARLAN_GECIKME = .18f;   // sn; gerçek teniste bitiriş + toparlanma adımı ~0,2-0,3 sn
         void Toparlan(int taraf, float tx)
         {
@@ -752,7 +749,7 @@ namespace TennisSmash.Core
             // File oyunu: file önünde beklenir ve topun gittiği yana kayılır (çizgi boyu geçişi kapatmak için; arka çizgide tersine
             // ortaya dönülür). Hedef x kendi konumundan en çok FILE_YAN_MAX uzaklaşır: fileye çıkış çapraz koşuya dönmesin.
             if (a.file) { a.thx = Clamp(Court.MID + (tx - Court.MID) * FILE_YAN, a.x - FILE_YAN_MAX, a.x + FILE_YAN_MAX); a.thy = Court.NET + (taraf == 0 ? FILE_Y : -FILE_Y); }
-            a.toparT = TOPARLAN_GECIKME + (taraf == 1 ? rakipBaski * TOPAR_BASKI_R : benBaski * TOPAR_BASKI_B); a.hx = a.x; a.hy = a.y;
+            a.toparT = (TOPARLAN_GECIKME + (taraf == 1 ? rakipBaski * TOPAR_BASKI_R : benBaski * TOPAR_BASKI_B)) * (1f + YORGUN_TOPAR * YorgunPay(a.nefes)); a.hx = a.x; a.hy = a.y;
         }
 
         // TUTARLI VURUŞ (2026-12-12, yasin: "vuruş ... topun geliş açısı, oyuncunun konumu, topun yüksekliği ve swipe'a göre
@@ -826,13 +823,13 @@ namespace TennisSmash.Core
             if (a.toparT > 0) { a.toparT -= dt; if (a.toparT <= 0 && a.manualT <= 0) { a.hx = a.thx; a.hy = a.thy; } }
             if (faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && oto && a.manualT <= 0 && a.tepkiT <= 0) { a.hx = gelen.sx; a.hy = gelen.sy; }
             a.prepT = faz == Faz.Ralli && gelenTaraf == taraf && gelen.gecerli && sonVuran != taraf ? gelen.t - t : float.NaN;
-            float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = a.hiz * ((taraf == 0 || o.canli) && a.manualT <= 0 ? KIP_KOSU[(int)o.kip] : 1f);
+            float dx = a.hx - a.x, dy = a.hy - a.y, d = Hyp(dx, dy), hiz = KosuHiz(a) * ((taraf == 0 || o.canli) && a.manualT <= 0 ? KIP_KOSU[(int)o.kip] : 1f);
             if (faz == Faz.Ara || faz == Faz.Servis) hiz = Math.Min(hiz, YURU_HIZ);   // sayı arası: yürüyüş, koşu değil
             // Hedef hız mesafeyle yumuşar (son 0,12 sn'de fren), ivme sınırlı: ışınlanma ve titreme olmaz.
             float ist = a.tepkiT > 0 && faz == Faz.Ralli && gelenTaraf == taraf ? 0f : Math.Min(hiz, d / .12f), ivme = IVME * dt;
             float ivx = d > 1e-4f ? dx / d * ist : 0f, ivy = d > 1e-4f ? dy / d * ist : 0f, ex = ivx - a.vx, ey = ivy - a.vy, e = Hyp(ex, ey);
             if (e > ivme) { ex *= ivme / e; ey *= ivme / e; }
-            a.vx += ex; a.vy += ey; a.x += a.vx * dt; a.y += a.vy * dt;
+            a.vx += ex; a.vy += ey; a.x += a.vx * dt; a.y += a.vy * dt; NefesTik(a, dt);
             a.x = Clamp(a.x, -3.5f, Court.CW + 3.5f);
             a.y = taraf == 0 ? Clamp(a.y, Court.NET + .6f, Court.L + 5f) : Clamp(a.y, -5f, Court.NET - .6f);
         }
@@ -870,6 +867,7 @@ namespace TennisSmash.Core
             if ((ol & Olay.Oyun) != 0) Emit(Ev.Oyun, skor.OlayTaraf, 0, 0, 0);
             if ((ol & Olay.Set) != 0) Emit(Ev.Set, skor.OlayTaraf, 0, 0, 0);
             if ((ol & Olay.Mac) != 0) Emit(Ev.MacSonu, skor.OlayTaraf, 0, 0, 0);
+            NefesDinlen((ol & Olay.TarafDegis) != 0 && (ol & Olay.Oyun) != 0);
             degisim = o.degisimArasi && (ol & Olay.TarafDegis) != 0 && (ol & Olay.Oyun) != 0 && !skor.MacBitti;
             if (degisim) { DegisimSayisi++; KocSec(); }
             servisHata = 0; faz = Faz.Ara; araT = skor.MacBitti ? MacSonuSure : SEVINC_SURE + (degisim ? DEGISIM_SURE : 0f); gelenTaraf = -1; me.prepT = op.prepT = float.NaN;

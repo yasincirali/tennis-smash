@@ -101,6 +101,8 @@ namespace TennisSmash.Game
                 var n = new VisualElement(); n.pickingMode = PickingMode.Ignore; float d = Pt(10); n.style.width = d; n.style.height = d; Kose(n, d * .5f);
                 n.style.backgroundColor = Kit.Hex("#d9f03a"); n.style.marginRight = Pt(8); nokta[t] = n; sat.Add(n);
                 var ad = Yazi(17); ad.text = t == 0 ? Dil.T("Sen") : rakipAd; ad.style.width = Pt(AD_EN); sat.Add(ad); if (t == 1) rakipYazi = ad; else senYazi = ad;
+                // Nefes çizgisi (2026-12-24, NefesGosterge adayı "Tablo"): adın altında, satırın kendi boşluğunda; tablo büyümez.
+                nefIz[t] = NefesCubuk(3f, out nefDolu[t]); nefIz[t].style.position = Position.Absolute; nefIz[t].style.left = Pt(18); nefIz[t].style.bottom = -Pt(1.5f); nefIz[t].style.width = Pt(AD_EN - 4f); sat.Add(nefIz[t]);
                 oyun[t] = Yazi(22, FontStyle.Bold); oyun[t].style.width = Pt(30); oyun[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(oyun[t]);
                 puan[t] = Yazi(22, FontStyle.Bold); puan[t].style.width = Pt(48); puan[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(puan[t]);
                 tablo.Add(sat);
@@ -145,8 +147,12 @@ namespace TennisSmash.Game
             var giz = new VisualElement(); giz.pickingMode = PickingMode.Ignore; giz.style.height = Pt(6); giz.style.marginTop = Pt(4); giz.style.backgroundColor = new Color(1, 1, 1, .18f); Kose(giz, Pt(3)); giz.style.overflow = Overflow.Hidden;
             gucDolu = new VisualElement(); gucDolu.pickingMode = PickingMode.Ignore; gucDolu.style.height = Pt(6); gucDolu.style.width = Length.Percent(0); gucDolu.style.backgroundColor = Kit.Hex("#d9f03a"); Kose(gucDolu, Pt(3)); giz.Add(gucDolu);
             gucKutu.Add(giz);
+            // Nefes çubuğu (2026-12-24, NefesGosterge adayı "Güç"): Güç'ün yanında ikinci sütun, kutunun boyu değişmez.
+            nefKutu = new VisualElement(); nefKutu.pickingMode = PickingMode.Ignore; nefKutu.style.backgroundColor = Zemin; Kose(nefKutu, Pt(10)); Dolgu(nefKutu, Pt(6), Pt(12)); nefKutu.style.width = Pt(96); nefKutu.style.marginLeft = Pt(8);
+            nefYazi = Yazi(13, FontStyle.Bold); nefYazi.text = Dil.T("Nefes"); nefYazi.style.unityTextAlign = TextAnchor.MiddleCenter; nefKutu.Add(nefYazi);
+            var nIz = NefesCubuk(6f, out nefGuc); nIz.style.marginTop = Pt(4); nefKutu.Add(nIz); cNefYer = -1;
             var altSar = new VisualElement(); altSar.pickingMode = PickingMode.Ignore; altSar.style.position = Position.Absolute; altSar.style.left = 0f; altSar.style.right = 0f; altSar.style.bottom = Pt(20); altSar.style.alignItems = Align.Center;
-            altSar.Add(gucKutu); kok.Add(altSar); altSarK = altSar; nedenSarK = nedenSar;
+            altSar.style.flexDirection = FlexDirection.Row; altSar.style.justifyContent = Justify.Center; altSar.Add(gucKutu); altSar.Add(nefKutu); kok.Add(altSar); altSarK = altSar; nedenSarK = nedenSar;
             ralliYazi = Yazi(17, FontStyle.Bold); Hap(ralliYazi); ralliYazi.style.display = DisplayStyle.None; sagSut.Add(ralliYazi);
 
             bitis = new VisualElement(); bitis.pickingMode = PickingMode.Ignore; bitis.style.position = Position.Absolute;
@@ -169,6 +175,27 @@ namespace TennisSmash.Game
             DegisimKur();
             kuruldu = true; yalin = 0f; cDurum = -1; sonW = 0; dilSurum = Dil.Surum;
         }
+        // Nefes çubukları (2026-12-24): genişlik yalnız %2 değişince yazılır.
+        readonly VisualElement[] nefIz = new VisualElement[2], nefDolu = new VisualElement[2]; VisualElement nefKutu, nefGuc; Label nefYazi; readonly int[] cNef = { -1, -1 }; int cNefYer = -1;
+        static VisualElement NefesCubuk(float boy, out VisualElement dolu)
+        {
+            var iz = new VisualElement(); iz.pickingMode = PickingMode.Ignore; iz.style.height = Pt(boy); iz.style.backgroundColor = new Color(1, 1, 1, .18f); Kose(iz, Pt(boy * .5f)); iz.style.overflow = Overflow.Hidden;
+            dolu = new VisualElement(); dolu.pickingMode = PickingMode.Ignore; dolu.style.height = Pt(boy); dolu.style.width = Length.Percent(100); Kose(dolu, Pt(boy * .5f)); iz.Add(dolu); return iz;
+        }
+        void NefesYaz(Match M)
+        {
+            int yer = M.Antrenman ? 0 : (int)NefesGosterge.Yer;
+            if (yer != cNefYer)
+            {
+                cNefYer = yer; cNef[0] = cNef[1] = -1; for (int t = 0; t < 2; t++) nefIz[t].style.display = yer == (int)NefesYer.Tablo ? DisplayStyle.Flex : DisplayStyle.None;
+                nefKutu.style.display = yer == (int)NefesYer.Guc ? DisplayStyle.Flex : DisplayStyle.None;
+            }
+            for (int t = 0; t < 2; t++)
+            {
+                int n = Mathf.RoundToInt(M.Nefes(t) * 50f); if (n == cNef[t]) continue; cNef[t] = n; var r = NefesGosterge.Renk(n / 50f);
+                nefDolu[t].style.width = Length.Percent(n * 2f); nefDolu[t].style.backgroundColor = r; if (t == 0) { nefGuc.style.width = Length.Percent(n * 2f); nefGuc.style.backgroundColor = r; }
+            }
+        }
         // Dil değişti (Ayarlar): kurulumda bir kez yazılan etiketler ve önbellekler yeni dilde yeniden kurulur.
         int dilSurum; Label senYazi;
         void DilUygula()
@@ -176,7 +203,7 @@ namespace TennisSmash.Game
             dilSurum = Dil.Surum; rakipAd = Dil.T(rakipHam); adBak = true; if (rakipYazi != null) rakipYazi.text = rakipAd; if (senYazi != null) senYazi.text = Dil.T("Sen");
             if (ralliSurum != Dil.Surum) RALLI_AD = RalliAdlar();
             BaskiDizgeleri(); cBaski = -1; cDurum = -1; cGuc = -1; cRalli = -1; cAnt = -1; degNo = -1; degMac = null;
-            bitisIpucu.text = Dil.T(ipucu); antBaslik.text = Dil.T(antAd); degBaslik.text = Dil.T("Taraf değişimi"); degGec.text = Dil.T("Devam için dokun");
+            bitisIpucu.text = Dil.T(ipucu); nefYazi.text = Dil.T("Nefes"); antBaslik.text = Dil.T(antAd); degBaslik.text = Dil.T("Taraf değişimi"); degGec.text = Dil.T("Devam için dokun");
         }
         static void Hap(Label l) { l.style.backgroundColor = Zemin; Kose(l, Pt(10)); Dolgu(l, Pt(5), Pt(10)); l.style.marginBottom = Pt(6); }
         static void Kose(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
@@ -488,8 +515,8 @@ namespace TennisSmash.Game
         public string CakismaRaporu()
         {
             if (!kuruldu) return "kurulmadı";
-            var adlar = new[] { "tablo", "duraklat", "2. servis", "baskı", "ralli", "alt yazı", "güç", "skor bandı", "değişim kartı" };
-            var el = new VisualElement[] { tablo, dur, servisYazi, baskiYazi, ralliYazi, neden, gucKutu, bant, degKart };
+            var adlar = new[] { "tablo", "duraklat", "2. servis", "baskı", "ralli", "alt yazı", "güç", "skor bandı", "değişim kartı", "nefes" };
+            var el = new VisualElement[] { tablo, dur, servisYazi, baskiYazi, ralliYazi, neden, gucKutu, bant, degKart, nefKutu };
             var sb = new System.Text.StringBuilder(); int n = 0;
             for (int i = 0; i < el.Length; i++)
             {
@@ -538,6 +565,7 @@ namespace TennisSmash.Game
                 baskiYazi.style.display = bk > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 if (bk > 0) { baskiYazi.text = Dil.T(BASKI_TUR[bk / 3]); int kim = bk % 3; baskiYazi.style.color = kim == 1 ? Kit.Hex("#d9f03a") : kim == 2 ? Kit.Hex("#ff9a8a") : Color.white; }
             }
+            NefesYaz(M);
             int gc = M.GucHazir ? 100 : (int)(M.guc01 * 50f);
             if (gc != cGuc)
             {

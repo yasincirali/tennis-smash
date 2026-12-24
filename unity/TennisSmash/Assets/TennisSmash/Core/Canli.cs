@@ -35,7 +35,7 @@ namespace TennisSmash.Core
         public bool servis, bh, havada, muk, super, file; public Vurus tip; public byte servisK, klip;
         public float x, y, z, vx, vy, vz, wx, wy, wz;          // top
         public float ox, oy, ovx, ovy, thx, thy, topar;         // oyuncu ve toparlanma hedefi
-        public float q, hiz, donus, aci, guc, kavis, falso;
+        public float q, hiz, donus, aci, guc, kavis, falso, nefes = 1f;   // nefes (2026-12-24, protokol 2): vuranın vuruştan sonraki nefesi (Core/Nefes.cs)
         // Sonuc
         public Karar karar; public ushort skorBen, skorO; public byte ralli;
         // Yerel olaylar: a = gecikme (sn), b = bekle
@@ -62,7 +62,7 @@ namespace TennisSmash.Core
                 {
                     case CanliOp.Vurus:
                         w.Write((byte)((servis ? 1 : 0) | (bh ? 2 : 0) | (havada ? 4 : 0) | (muk ? 8 : 0) | (super ? 16 : 0) | (file ? 32 : 0))); w.Write((byte)tip); w.Write(servisK); w.Write(klip);
-                        foreach (float f in new[] { x, y, z, vx, vy, vz, wx, wy, wz, ox, oy, ovx, ovy, thx, thy, topar, q, hiz, donus, aci, guc, kavis, falso }) w.Write(f);
+                        foreach (float f in new[] { x, y, z, vx, vy, vz, wx, wy, wz, ox, oy, ovx, ovy, thx, thy, topar, q, hiz, donus, aci, guc, kavis, falso, nefes }) w.Write(f);
                         break;
                     case CanliOp.Sonuc: w.Write((byte)karar); w.Write(skorBen); w.Write(skorO); w.Write(ralli); break;
                     case CanliOp.Savur: w.Write((byte)(bh ? 1 : 0)); w.Write(klip); break;
@@ -88,10 +88,10 @@ namespace TennisSmash.Core
                             e.tip = (Vurus)r.ReadByte(); e.servisK = r.ReadByte(); e.klip = r.ReadByte(); if (e.tip > Vurus.Servis || e.servisK > 2 || e.klip >= KLIP.Length) return null;
                             e.x = r.ReadSingle(); e.y = r.ReadSingle(); e.z = r.ReadSingle(); e.vx = r.ReadSingle(); e.vy = r.ReadSingle(); e.vz = r.ReadSingle(); e.wx = r.ReadSingle(); e.wy = r.ReadSingle(); e.wz = r.ReadSingle();
                             e.ox = r.ReadSingle(); e.oy = r.ReadSingle(); e.ovx = r.ReadSingle(); e.ovy = r.ReadSingle(); e.thx = r.ReadSingle(); e.thy = r.ReadSingle(); e.topar = r.ReadSingle();
-                            e.q = r.ReadSingle(); e.hiz = r.ReadSingle(); e.donus = r.ReadSingle(); e.aci = r.ReadSingle(); e.guc = r.ReadSingle(); e.kavis = r.ReadSingle(); e.falso = r.ReadSingle();
+                            e.q = r.ReadSingle(); e.hiz = r.ReadSingle(); e.donus = r.ReadSingle(); e.aci = r.ReadSingle(); e.guc = r.ReadSingle(); e.kavis = r.ReadSingle(); e.falso = r.ReadSingle(); e.nefes = r.ReadSingle();
                             bool ok = Ic(e.x, -8f, Court.CW + 8f) && Ic(e.y, -8f, Court.L + 8f) && Ic(e.z, 0f, 6f) && Ic(e.vx, -90f, 90f) && Ic(e.vy, -90f, 90f) && Ic(e.vz, -60f, 60f)
                                 && Ic(e.wx, -1500f, 1500f) && Ic(e.wy, -1500f, 1500f) && Ic(e.wz, -1500f, 1500f) && Ic(e.ox, -8f, Court.CW + 8f) && Ic(e.oy, -8f, Court.L + 8f) && Ic(e.ovx, -15f, 15f) && Ic(e.ovy, -15f, 15f)
-                                && Ic(e.thx, -8f, Court.CW + 8f) && Ic(e.thy, -8f, Court.L + 8f) && Ic(e.topar, 0f, 4f) && Ic(e.q, 0f, 1f) && Ic(e.hiz, 0f, 100f) && Ic(e.donus, -9000f, 9000f) && Ic(e.aci, -90f, 90f) && Ic(e.guc, 0f, 2f) && Ic(e.kavis, -1f, 1f) && Ic(e.falso, -1f, 1f);
+                                && Ic(e.thx, -8f, Court.CW + 8f) && Ic(e.thy, -8f, Court.L + 8f) && Ic(e.topar, 0f, 4f) && Ic(e.q, 0f, 1f) && Ic(e.hiz, 0f, 100f) && Ic(e.donus, -9000f, 9000f) && Ic(e.aci, -90f, 90f) && Ic(e.guc, 0f, 2f) && Ic(e.kavis, -1f, 1f) && Ic(e.falso, -1f, 1f) && Ic(e.nefes, 0f, 1f);
                             return ok ? e : null;
                         case CanliOp.Sonuc: e.karar = (Karar)r.ReadByte(); e.skorBen = r.ReadUInt16(); e.skorO = r.ReadUInt16(); e.ralli = r.ReadByte(); return e.karar <= Karar.Tekrar ? e : null;
                         case CanliOp.Savur: e.bh = r.ReadByte() != 0; e.klip = r.ReadByte(); return e.klip < KLIP.Length ? e : null;
@@ -110,7 +110,8 @@ namespace TennisSmash.Core
         // Paketin ilk 4 baytı HER sürümde aynıdır ('T','C', protokol, bayrak): farklı sürümler birbirini burada tanır, geri kalanı okumaz.
         // Tel biçimi ya da karar kuralı değişince PROTOKOL artar. Vuruş dengesi (VurusTablo) değişince artması gerekmez: top durumu
         // hazır gelir, karşı tarafta yeniden hesaplanmaz.
-        public const byte PROTOKOL = 1; public const int PAKET_MAX = 1000;
+        // 2 (2026-12-24): vuruş iletisinde nefes; yorgunluk kuralı iki telefonda da olmalı, yoksa eski sürüm hiç yorulmazdı (eşit güç).
+        public const byte PROTOKOL = 2; public const int PAKET_MAX = 1000;
         // Oda kodu (5 hane) → GameKit playerGroup: "Game Center only finds players whose GKMatchRequest objects share the same
         // playerGroup value". Protokol bilerek gruba katılmaz: farklı sürümler de buluşsun ve kimin güncelleyeceği yazılsın.
         public const int ODA_MIN = 10000, ODA_MAX = 99999, ODA_TABAN = 7000000, DAVET_GRUP = 7000001;

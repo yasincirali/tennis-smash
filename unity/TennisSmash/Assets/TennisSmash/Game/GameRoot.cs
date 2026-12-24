@@ -15,7 +15,7 @@ namespace TennisSmash.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
-        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle; AntrenmanView antV;
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle; AntrenmanView antV; NefesGosterge nefesG;
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
@@ -120,6 +120,7 @@ namespace TennisSmash.Game
             YeniMac(false);
             Color arka; kort = CourtView.Build(transform, match.zemin, out arka); cam.backgroundColor = arka;
             top = BallView.Build(transform); top.cam = cam;
+            nefesG = NefesGosterge.Build(transform);
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             RakipDurus();   // ilk maç rakip kurulmadan önce açıldı (YeniMac yukarıda)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
@@ -399,6 +400,8 @@ namespace TennisSmash.Game
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); top.ElTop(match, ben, rakip, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             // servis rutini (ElTop): top sporcunun elinde, kemikler bu karede örneklendi. 2026-12-23: #58 bu yorumu satırın ortasına koymuştu,
             // antV.Sync ve AntrenmanIzle yorumda kalıp hiç çağrılmıyordu (antrenmanda top makinesi ve hedef halkası yok, drill rekoru yazılmıyordu).
+            nefesG.Sync(match, men && !menu.Katman || SonCekim.Plan(match) != SonPlan.Genel, dt);   // 2026-12-24 (NefesGosterge.cs)
+            if (!perde) { his.Soluk(ben.Sporcu, 1f); his.Soluk(rakip.Sporcu, His.RAKIP_SOLUK); }
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken

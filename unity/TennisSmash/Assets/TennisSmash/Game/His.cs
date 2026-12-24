@@ -57,7 +57,7 @@ namespace TennisSmash.Game
         const int KAYNAK_N = 10, HALKA_N = 8, SR = 44100;
         public const float FLAS_SURE = .12f, FLAS_SMAC = .45f, FLAS_MUKEMMEL = .3f, FLAS_AZALT = .12f, ETIKET_SURE = .9f, RAKIP_SES = .7f;
         AudioSource[] kaynak; int kaynakSira;
-        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cAlkis, cCoskun, cSplit, cMukemmel, cAce, cKacti, cSavur, cTik;
+        AudioClip cVurus, cServis, cSekme, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cMac, cAlkis, cCoskun, cSplit, cMukemmel, cAce, cKacti, cSavur, cTik, cSolukAl, cSolukVer;
         AudioClip cTopspin, cSert, cSlice, cDrop, cLob, cVole, cSmac, cSekmeToprak, cSekmeCim;
         AudioClip[] turSes; Tit[] turTit; Color[] turRenk;
 
@@ -337,6 +337,15 @@ namespace TennisSmash.Game
         // Ekran turu için: çizgi kararı etiketini elle göster (bantla aynı anda ölçülsün).
         public void CizgiEtiketDene(int cm) { EtiketYaz("Aut", CIZGI_CM[Mathf.Clamp(cm, 1, CIZGI_CM.Length - 1)], CIZGI_RENK); }
 
+        // Soluk sesi (2026-12-24, Core/Nefes.cs): nefes azaldıkça duyulan alış ve veriş, bedenin soluğuyla aynı anda (SporcuView.SolukOlay).
+        // Dinçken sessiz; benimki en çok SOLUK_SES, rakibinki RAKIP_SOLUK katı. Vuruş ve seyircinin altında kalır.
+        public const float SOLUK_SES = .34f, RAKIP_SOLUK = .4f, SOLUK_ESIK = .12f;
+        public void Soluk(SporcuView s, float k)
+        {
+            if (s == null || s.SolukOlay == 0) return; float g = (s.SolukGuc - SOLUK_ESIK) / (1f - SOLUK_ESIK); if (g <= 0f) return;
+            bool al = s.SolukOlay == 1; Cal(al ? cSolukAl : cSolukVer, SOLUK_SES * k * (al ? .55f : 1f) * (.25f + .75f * g), .92f + .16f * g + (s.Beden == Kisi.ERKEK ? 0f : .14f));
+        }
+
         public void Tik() { if (cTik != null) Cal(cTik, .22f, 1f); titresim.Titret(Tit.Hafif); }
         // Tanıtım videosu (VideoTuru, yalnız -tsvideo): çalınan her klibi kayda bildirir; normal oyunda null, hiçbir şey yapmaz.
         internal static System.Action<AudioClip, float, float> SesKaydi;
@@ -530,6 +539,9 @@ namespace TennisSmash.Game
                 return lp2 * Mathf.Exp(-30 * t) * 2.2f + Mathf.Sin(2 * Mathf.PI * 105 * t) * Mathf.Exp(-28 * t) * .7f + kum; });
             float lp3 = 0; cSekmeCim = Klip("sekme_cim", .14f, (t, r) => { lp3 += (Gurultu(r) - lp3) * .04f; return Mathf.Sin(2 * Mathf.PI * 120 * t) * Mathf.Exp(-35 * t) * .7f + lp3 * Mathf.Exp(-40 * t) * 1.6f; });
             float sv1 = 0; cSavur = Klip("savur", .16f, (t, r) => { float n = Gurultu(r); sv1 += (n - sv1) * (.08f + 1.6f * t); return sv1 * Mathf.Sin(Mathf.PI * t / .16f) * .9f; });   // raketin havayı kesmesi: süzülmüş gürültü, açılıp kapanan zarf
+            // Soluk: bantlı gürültü (ağız boşluğu); alış daha tiz ve kısa, veriş daha tok ve uzun kuyruklu.
+            float sa1 = 0, sa2 = 0; cSolukAl = Klip("soluk_al", .34f, (t, r) => { float n = Gurultu(r); sa1 += (n - sa1) * .22f; sa2 += (sa1 - sa2) * .1f; float u = t / .34f; return (sa1 - sa2) * Mathf.Sin(Mathf.PI * u) * (.4f + .6f * u); });
+            float sb1 = 0, sb2 = 0; cSolukVer = Klip("soluk_ver", .46f, (t, r) => { float n = Gurultu(r); sb1 += (n - sb1) * .14f; sb2 += (sb1 - sb2) * .045f; return (sb1 - sb2) * Mathf.Min(1f, t / .05f) * Mathf.Exp(-t * 6f); });
             cTik = Klip("tik", .035f, (t, r) => Mathf.Sin(2 * Mathf.PI * 1500 * t) * Mathf.Exp(-110 * t));   // menü dokunuşu: kısa, tok
             cKacti = Klip("kacti", .25f, (t, r) => Mathf.Sin(2 * Mathf.PI * (300 - 400 * t) * t) * Mathf.Exp(-10 * t) * .5f);
         }

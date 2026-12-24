@@ -571,6 +571,7 @@ namespace TennisSmash.Game
             if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;
             if (temasBekle && girisT >= GIRIS) { temasBekle = false; if (vurusta) { TemasUzak = (RaketKafa - sonVurusYer).magnitude; TemasSay++; } }
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
+            Soluk(M, dt, sur, !vitrin && !sevincOniz && !vurusta && !hazirlik && !bekliyor && !a.savur && sevT < 0f && uzgunT <= 0f && !macSonu);   // SporcuView.Nefes.cs
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }
         }
 

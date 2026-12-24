@@ -42,6 +42,8 @@ public static class BotMac
             if (e.tip == Ev.Vurus || e.tip == Ev.Servis || e.tip == Ev.Sayi) sonCizgi = float.NaN;
         }
         public double akisG, akisHam; public int akisN;
+        // 2026-12-24 nefes (Core/Nefes.cs): vuruş sırasına göre ortalama nefes, sayı başındaki en düşük, sınır dışı ve antrenman dışı sıçrama.
+        public readonly double[] nefTop = new double[31]; public readonly int[] nefN = new int[31]; public int nefBozuk, degNefes; public float nefBas = 1f, nefEnAz = 1f;
         public int taktikKural, taktikOrtada;   // 2026-12-17 rakip taktiği: kural dışı plan kuruluşu ve sayı ortasında değişim
         public double gercekSn; public double[] fazSn = new double[4]; public double donmaSn, yavasEk;   // faz başına gerçek sn; donma; ağır çekimin eklediği gerçek sn   // 2026-12-17 maç süresi: maçın gerçek saniyesi (kare × dt; donma ve ağır çekim dahil, menü ve araya girenler hariç)
         // 2026-12-17 taraf değişimi arası: beklenen (tek toplamlı oyun sonu, maç sürüyor) ile Match.Degisim aynı mı, ara süresi,
@@ -160,9 +162,12 @@ public static class BotMac
             }
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
             if (donmaT > Match.DONMA_MAX + dt + 1e-4f || (azalt && M.Donma > 0f)) S.donmaUzun = true;
+            if (!(M.me.nefes >= 0f && M.me.nefes <= 1f && M.op.nefes >= 0f && M.op.nefes <= 1f)) S.nefBozuk++;
+            if (M.Kesme != kes0) { S.nefBas = Math.Min(S.nefBas, Math.Min(M.me.nefes, M.op.nefes)); if (S.araDeg && !M.IkinciServis && (M.me.nefes < 1f || M.op.nefes < 1f)) S.degNefes++; }
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
+                if (e.tip == Ev.Vurus && M.ralli > 0) { int nr = Math.Min(30, M.ralli); float nf = M.Nefes(e.taraf); S.nefTop[nr] += nf; S.nefN[nr]++; S.nefEnAz = Math.Min(S.nefEnAz, nf); }
                 // 2026-12-10: vuran oyuncu temastan sonra TOPARLAN_GECIKME kadar yerinde kalır (hedef = durduğu yer); bitiriş adımı kaymasın.
                 if (e.tip == Ev.Vurus) { var va = e.taraf == 0 ? M.me : M.op; if (va.toparT <= 0f || Math.Abs(va.hx - va.x) + Math.Abs(va.hy - va.y) > .25f) S.toparYok++; }
                 if (e.tip == Ev.Vurus && e.taraf == 1) { S.rakipTur[(int)e.vurus]++; S.rakipVurus++; }
@@ -1197,9 +1202,23 @@ public static class BotMac
             Kontrol("Kariyer maçı kısa: tur medyanı ≤ 4 dk, final ≤ 4,5 dk, ikisinin %90'ı ≤ 5 dk (bot)", sMed[1] <= 4.0 && sMed[2] <= 4.5 && sMed[2] >= sMed[1] - .25 && s90[1] <= 5.0 && s90[2] <= 5.0 && sMed[2] <= sMed[0] * .4,
                 "tur " + sMed[1].ToString("0.00") + " dk (%90 " + s90[1].ToString("0.00") + "), final " + sMed[2].ToString("0.00") + " (%90 " + s90[2].ToString("0.00") + "), eski set " + sMed[0].ToString("0.00"));
             // Rakip taktiği mini sette de çalışır: maçın yarısı ilk oyunun sonu (Core/RakipTaktik.cs MacIlerleme).
-            // Uzun ralli yorgunluğu (2026-12-20, Match.YorgunCarpan): 10 vuruşa kadar yok, sonra artar; uzun ralli yine olur.
-            Kontrol("Uzun rallide iki taraf yorulur: 10 vuruşa kadar 1, 20 vuruşta 2 kat sapma", Math.Abs(Match.YorgunCarpan(0) - 1f) < 1e-5f && Math.Abs(Match.YorgunCarpan(Match.YORGUN_ESIK) - 1f) < 1e-5f && Math.Abs(Match.YorgunCarpan(20) - 2f) < 1e-4f && Match.YorgunCarpan(11) > 1f,
-                "10: " + Match.YorgunCarpan(10).ToString("0.00") + ", 15: " + Match.YorgunCarpan(15).ToString("0.00") + ", 20: " + Match.YorgunCarpan(20).ToString("0.00"));
+            // Nefes (2026-12-24, Core/Nefes.cs; yasin: "ralli uzadıkça nefes azalmalı"; 2026-12-20'nin vuruş sayacı kuralının yerine).
+            {
+                var nT = new double[31]; var nN = new int[31]; int nB = 0, nD = 0, nMac = 0; float nBas = 1f, nEn = 1f;
+                for (int st = 0; st < Kariyer.T.Length; st++) for (int nt = 0; nt < Kariyer.TUR_N; nt++) for (int sd = 0; sd < 2; sd++)
+                {
+                    botSkor = Kariyer.Bicim(st, nt); var nr = Oyna(41000 + st * 100 + nt * 10 + sd, Kariyer.Rakip(st, nt), zeminler[(st + nt + sd) % 3], Kip.Yardimli, .03f); botSkor = null; nMac++;
+                    for (int i = 0; i < 31; i++) { nT[i] += nr.nefTop[i]; nN[i] += nr.nefN[i]; } nB += nr.nefBozuk; nD += nr.degNefes; nBas = Math.Min(nBas, nr.nefBas); nEn = Math.Min(nEn, nr.nefEnAz);
+                }
+                Func<int, int, double> O = (a, b) => { double t = 0; int n = 0; for (int i = a; i <= b; i++) { t += nT[i]; n += nN[i]; } return n > 0 ? t / n : 0; };
+                double n2 = O(1, 2), n6 = O(5, 6), n10 = O(9, 11), n16 = O(15, 17), n22 = O(20, 24);
+                Kontrol("Nefes: ralli uzadıkça azalır, ~10. vuruşta eşiğe iner, 20 vuruşta belirgin yorgun", n2 > n6 && n6 > n10 && n10 > n16 && n16 > n22 && Math.Abs(n10 - Match.NEFES_ESIK) <= .1 && Match.YorgunPay((float)n22) >= .45f,
+                    "vuruş 1–2: " + n2.ToString("0.00") + ", 5–6: " + n6.ToString("0.00") + ", 9–11: " + n10.ToString("0.00") + ", 15–17: " + n16.ToString("0.00") + ", 20–24: " + n22.ToString("0.00") + " (" + nMac + " maç, en az " + nEn.ToString("0.00") + ")");
+                Kontrol("Nefes: sayı arasında toparlanır (servise hep ≥ 1 − NEFES_KALAN), taraf değişiminde dolar, 0–1 dışına çıkmaz", nB == 0 && nD == 0 && nBas >= 1f - Match.NEFES_KALAN - 1e-4f,
+                    "servise en düşük " + nBas.ToString("0.00") + ", dolmayan değişim " + nD + ", sınır dışı " + nB);
+                Kontrol("Yorgunluk: eşiğe kadar etki yok, dipte sapma ×" + (1f + Match.YORGUN_SAPMA) + ", etki tavanlı", Match.YorgunCarpan(1f) == 1f && Match.YorgunCarpan(Match.NEFES_ESIK) == 1f && Math.Abs(Match.YorgunCarpan(0f) - 1f - Match.YORGUN_SAPMA) < 1e-5f && Match.YorgunCarpan(.3f) > 1f,
+                    "nefes .6: " + Match.YorgunCarpan(.6f).ToString("0.00") + ", .3: " + Match.YorgunCarpan(.3f).ToString("0.00") + ", 0: " + Match.YorgunCarpan(0f).ToString("0.00"));
+            }
             Kontrol("Mini set skoru kurala uyar (2-0, 2-1; tie-break yok)", mskHata == 0 && mskN > 0, mskN + " maç, " + mskHata + " kural dışı");
             // Yeni turnuvalar (2026-12-20): İstanbul, Gece, Salon ayrı ölçülür (tur ve final, kademe 1/3/5 × 4 tohum). Aynı mini set biçimi;
             // rakip gücü aradaki turnuvalar kadar. Eşik yukarıdaki genel satırda; bu satır yalnız raporlar.

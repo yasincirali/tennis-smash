@@ -1,3 +1,12 @@
+Bu sürümde ralli uzadıkça iki oyuncunun da nefesi azalıyor.
+
+Neye bakılır:
+- Nefesi koşulan yol ve sert vuruşlar harcar. Yaklaşık onuncu vuruştan sonra yorulan oyuncu daha yavaş koşar, geç toparlanır ve daha çok saçar. Rakibini koşturursan o senden önce yorulur.
+- Sayı arasında nefesin çoğu geri gelir, taraf değişiminde tamamen dolar. Zamanlama hep aynı kalır.
+- Yorulan oyuncu gözle görülür biçimde solur, sesini de duyarsın. Fazla mı geliyor, az mı, yaz.
+- Uzun rallilerde kontrol elinden kaçıyormuş gibi hissettiriyor mu? Rakibin yorulduğunu fark edip kullanabiliyor musun?
+- Canlı maçta iki telefonda da bu sürüm olmalı.
+
 Bu sürümde çim kortun kendi görünümü var: tel tel çim, ışığa göre açılıp koyulan biçim şeritleri, arka çizgide seyrelip toprağa dönen çim, çalı ve ağaçlarla çevrili bir turnuva kortu.
 
 Neye bakılır:

@@ -354,6 +354,7 @@ namespace TennisSmash.Core
             { "Av", "Ad" },
             { "Ralli {0}", "Rally {0}" },
             { "Güç", "Power" },
+            { "Nefes", "Stamina" },
             { "2. servis", "2nd serve" },
             { "Taraf değişimi", "Changeover" },
             { "Devam için dokun", "Tap to continue" },

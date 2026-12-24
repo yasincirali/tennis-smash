@@ -20,7 +20,7 @@ DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'G
 YOK = {
     'Core/OzelKupa.cs': {'://kupa', '?deneme'},  # doğrudan bağlantının yolu
     'Game/Hud.cs': {'kurulmadı', 'tablo', 'duraklat', 'baskı', 'ralli', 'alt yazı', 'güç', 'skor bandı',
-                    'değişim kartı', 'çakışma yok', 'ÇAKIŞMA: ', 'ÇAKIŞMA ', ' bant ', ' bant yok', ' etiket ', 'bant kapalı'},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez
+                    'değişim kartı', 'nefes', 'çakışma yok', 'ÇAKIŞMA: ', 'ÇAKIŞMA ', ' bant ', ' bant yok', ' etiket ', 'bant kapalı'},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez
     'Core/Court.cs': {'Rijit (ITF test)'},  # yalnız fizik sınamasında; oyunda kort değil
     'Game/Menu.Istatistik.cs': {'kök yok', 'kaydırma yok', 'görünen ', ' istat_satir ', ' görünür', ' kaydırınca', ' istat_satir yok', 'istat_satir'},  # TurOdulOlcum: ekran turu ölçümü, oyuncu görmez
     'Game/MenuGorev.cs': {'kök yok', 'taşma yok', ' bulgu: ', "taşan yazı '", 'kesişen kardeşler ('},  # TurCakisma: ekran turu ölçümü, oyuncu görmez
