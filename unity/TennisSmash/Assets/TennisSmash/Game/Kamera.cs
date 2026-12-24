@@ -185,12 +185,13 @@ namespace TennisSmash.Game
         public float bantAlt = -1f;   // açık skor bandının alt kenarı / ekran boyu (GameRoot, Hud.BantAltY): yüz bandın altında kalsın
         public int sevincTur;   // kendi sevincim (kadraj hareketin enine ve raketin boyuna göre)
         public SonPlan Cekim { get { return cekim; } }
+        public Vector3 CekimYer { get; private set; }   // çekilen oyuncunun yeri (çim telleri, CourtView.Yakin)
         public void Sync(Match M, float dt, float hisSarsinti)
         {
             if (!tabanVar) return;
             TabanSync(M, dt, hisSarsinti);
             var p = SonCekim.Plan(M); if (p == SonPlan.Genel) { cekim = p; return; }
-            var a = (p == SonPlan.RakipYakin) ? M.op : M.me; var s = Kit.W(a.gx, a.gy, 0f);
+            var a = (p == SonPlan.RakipYakin) ? M.op : M.me; var s = Kit.W(a.gx, a.gy, 0f); CekimYer = s;
             if (p != cekim) { cekim = p; cekimBas = s; cekimKafa = SonCekim.Kafa(bantAlt); }
             var k = SonCekim.Poz(p, M.MacSonuT, s.x, s.z, cekimBas.x, cekimBas.z, cam.aspect, sevincTur, HareketAzalt, cekimKafa);
             cam.transform.localPosition = new Vector3(k.x, k.y, k.z); cam.transform.localRotation = Quaternion.Euler(k.pitch, k.yaw, 0f); cam.fieldOfView = k.fov;

@@ -355,7 +355,7 @@ namespace TennisSmash.Game
                 var hudT = FindFirstObjectByType<Hud>();
                 for (int t = 0; t < Kariyer.T.Length; t++)
                 {
-                    if (Kariyer.T[t].sahne == Sahne.Zemin) continue;
+                    if (Kariyer.T[t].sahne == Sahne.Zemin || Kariyer.T[t].sahne == Sahne.Cim) continue;   // Çim kendi turunda (Game/CimTuru.cs)
                     string tAd = Kariyer.T[t].sahne.ToString().ToLowerInvariant(); int tt = t;
                     root.TurnuvaSahne(t); yield return Bekle(.6f);
                     for (int i = 0; i < Kadraj.ACILAR.Length && i < ek.Length; i++)

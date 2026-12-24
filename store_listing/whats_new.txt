@@ -1,3 +1,12 @@
+Bu sürümde çim kortun kendi görünümü var: tel tel çim, ışığa göre açılıp koyulan biçim şeritleri, arka çizgide seyrelip toprağa dönen çim, çalı ve ağaçlarla çevrili bir turnuva kortu.
+
+Neye bakılır:
+- Dünya turunda Çim kupası'nda, çimde arkadaş maçında ve Çim ve Vole Kupası'nda görünür. Topun hızı ve sekmesi aynı, yalnız görünüm değişti.
+- Top, topun izi ve çizgiler açık ve koyu şeritlerin üstünde, Geniş ve Yayın açılarının ikisinde de rahat seçiliyor mu?
+- Arka çizginin gerisindeki aşınmış yer gerçekçi duruyor mu, yoksa göze mi batıyor?
+- Maç bitince kamera oyuncuya yaklaşır: ayağın çevresinde çim telleri tek tek görünür. Ayak çime gömülüyor ya da teller titriyor gibi görürsen yaz.
+- Menünün arkasındaki kulüp kortu aynı kaldı. Çim maçta takılma ya da ısınma fark edersen yaz.
+
 Bu sürümde arkadaşınla aynı anda, canlı oynayabilirsin.
 
 Neye bakılır:

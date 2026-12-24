@@ -429,7 +429,7 @@ namespace TennisSmash.Game
             }
             float tanX = tanY * Mathf.Max(.3f, root.Cam.aspect);
             float uz = KAM_BOY / f / (2f * tanY); Vector3 orta = p + new Vector3(0f, KAM_BOY * .5f, 0f);
-            Vector3 hedef = p + new Vector3(.12f * uz, dar ? 1.5f * BOY_K : ANA_GOZ, uz);
+            Vector3 hedef = p + new Vector3(.12f * uz, dar ? 1.5f * BOY_K : Mathf.Lerp(ANA_GOZ, 1.5f, Mathf.InverseLerp(8f, 12f, uz)), uz);   // uzaktayken (küçük bant, SE) kamera filenin arkasına geçer: file oyunun adının üstüne düşmesin diye göz file bandının üstünde (r259)
             Quaternion bakis = Quaternion.LookRotation(orta - hedef) * Quaternion.AngleAxis(-Mathf.Atan((x - .5f) * 2f * tanX) * Mathf.Rad2Deg, Vector3.up)
                 * Quaternion.AngleAxis(Mathf.Atan((.5f - c) * 2f * tanY) * Mathf.Rad2Deg, Vector3.right);
             var t = root.Cam.transform;
