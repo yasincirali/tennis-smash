@@ -123,3 +123,15 @@ borulardan kuruluydu. Şimdi:
 - `kort_ayakkabisi.py`: ayakkabı hesapla kurulur (yuva 0 saya, yuva 1 atlas); dokusu iki gövdede ortak. `raket_agi.py <Resources/karakter>`:
   `raket.bytes` + `raket_doku.png`; ölçüler eskisiyle aynı, `Game/SporcuView.Kumas.cs` okur.
 - Marka işareti ve gerçek ürün tasarımı yoktur.
+
+## Sol el ve sap (2026-12-24)
+
+Karşılama ve hazır duruşta iki el de saptadır: sağ el dipte, sol el hemen üstünde; raket başı ellerden yukarıda ve önde. Kaynaklar: docs/hareket_sartnamesi.md §10.
+
+- Pozda `el2` (akis anahtarı) ya da `_sol_el(p, uzaklık)` sol eli rakete bağlar; ikisi de `sol = (ağırlık, uzaklık)` kanalına yazılır. Uzaklık iki avucun
+  raket boyunca arası (birim): `SAP` sapta sağ elin üstünde, `BOGAZ` boğazda. Ağırlık 0 iken `wrL`/`elL` geçerlidir (serbest el).
+- `tenis_tip.sol_tutus_kur`: sol elin yönü, bileği, dirseği ve parmakları tutuştan çözülür. `tenis_tip.sap_yeri`: elin topuğu tenis raketinin dibinde.
+- Tanı: `TS_SOL_IZ=1` her pozda bilek bükülmesi, ön kol burulması ve elin saptan açığını (cm) basar; ağırlık 1 iken açık 1 cm'yi geçmemeli.
+- Dirsek: hazır, karşılama ve adım kliplerinde sol dirsek dışa açık ve omuzdan aşağıda (`duz`); vuruşta serbest, uçlarda hazır çözüme yaslanır (`kapan`).
+  `sol_sicrama.py`: iki el sapta iken elin raketteki dönüşü (°/kare) ve dirseğin yolu (cm/kare). `sevinc_icten.py`: altı sevinç duruşların üstünde.
+- Oyunda ölçü: KisiTuru `TUTUS` satırı (sol orta parmağın sap eksenine uzaklığı, cm).

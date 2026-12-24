@@ -57,7 +57,8 @@ def olc():
         e=o.evaluated_get(dg); me=e.to_mesh(); W=e.matrix_world; T=BVHTree.FromPolygons([W@v.co for v in me.vertices],[tuple(p.vertices) for p in me.polygons]); e.to_mesh_clear()
         for p,q,ad in seg:
             d=q-p; h=T.ray_cast(p,d.normalized(),d.length)
-            if h[0] is not None: z=ad+'×'+(GAD[o.name][o.data.polygons[h[2]].vertices[0]] if o.name.startswith('oy_govde') else o.name.split('__')[0]); k[z]=k.get(z,0)+1
+            if h[0] is not None and ad=='boğaz' and o.name.startswith('oy_govde') and GAD[o.name][o.data.polygons[h[2]].vertices[0]].endswith('_l') and GAD[o.name][o.data.polygons[h[2]].vertices[0]].startswith(('hand','thumb','index','middle','ring','pinky')): ee+=1   # sol el raketi boğazından tutar (IctenOlc ile aynı kural)
+            elif h[0] is not None: z=ad+'×'+(GAD[o.name][o.data.polygons[h[2]].vertices[0]] if o.name.startswith('oy_govde') else o.name.split('__')[0]); k[z]=k.get(z,0)+1
             r=T.find_nearest(p)
             if r[3] is not None: dar=min(dar,r[3])
         tur=o.name.split('__')[-1]

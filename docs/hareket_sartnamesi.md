@@ -24,7 +24,7 @@ Kare sayıları ve süreler başlangıç değeridir, Blender'da ölçülüp ezil
 
 | id | Amaç | Tür | n | Süre | Temas | El | Ö |
 |---|---|---|---|---|---|---|---|
-| idle_ready | Hazır duruş (atletik, 2026-12-17): ayaklar omuzdan biraz geniş, kalça geride, gövde öne eğik, dizler bükük, raket gövdenin ortasında önde | döngü | 8 | 1,6 sn | yok | S+L (sol boğazda) | P0 |
+| idle_ready | Hazır duruş (atletik, 2026-12-17): ayaklar omuzdan biraz geniş, kalça geride, gövde öne eğik, dizler bükük, raket gövdenin ortasında önde | döngü | 8 | 1,6 sn | yok | S+L (iki el sapta, §10) | P0 |
 | ready_return | Karşılama duruşu (atletik): idle_ready tabanı, ağırlık iki ayak arasında daha belirgin salınır | döngü | 8 | 1,4 sn | yok | S+L | P0 |
 | bekle_<tip>, karsi_<tip> | Rakibin bekleme duruşları (2026-12-17): alcak (geniş, alçak, salınım), dik (dik, rahat, raket ucu yukarı), zipla (parmak ucunda sekme; karşılamada da). Rakip maç başına birini rastgele seçer | döngü | 8 | | yok | S+L | P1 |
 | split | Split step: rakip temasına zamanla küçük sıçrama, yerinde | tek atış | 7 | 0,30 sn (hava ~0,12) | iniş kare 4 (`LAND_KARE`) | S+L | P0 |
@@ -341,3 +341,19 @@ Kurallar: (1) kanallar `akis()` ile kesintisiz akar; yalnız uçlarda ve bekleme
 eklem yönlerinden kurulur, dünyada bilek yazılmaz. (3) Basan ayak taban kökünde döner; iki ayak birden yer değiştirmez. (4) Temas pozunda raket
 kafası Core'un topuna yakın durur (yerde ~0,75–1,2 m, serviste ~2,7 m); kalan farkı oyun kodu kapatır. (5) Her klip `fbx_icten.py`,
 `gecis_icten.py` ve `savrul.py`'de iki gövdede 0 olmalı.
+
+## 10. Hazır ve karşılama duruşunda eller (2026-12-24, yasin: "Karşılama pozisyonunda raket el ve diğer el sporun doğasına uygun olmalı")
+
+Eskiden sol el raketi hiç kavramıyordu (avuç açık, parmaklar sap ekseninden ~14 cm uzakta), raketin dibi sağ avucun ortasında bitiyordu, raket kalça
+hizasında ve yatıktı. Oyuncularımız iki elli backhand vuruyor; bu oyuncular hazırda iki elini de sapta tutar.
+
+| Ölçüt | Kaynak |
+|---|---|
+| Alt el forehand tutuşunda, üst el backhand tutuşunda; iki elli backhand'de üst el sapta, tek ellide boğazda; her toptan sonra buraya dönülür | playyourcourt.com (ready position), ftptennis.net, longislandtennismagazine.com |
+| Raket başı ellerin üstünde, önde ve gövdenin ortasında; karınla raket arasında bir futbol topu kadar yer | longislandtennismagazine.com, ftptennis.net |
+| Dirsekler gövdeden açık, omuzlar gevşek | ftptennis.net |
+| Birim dönüşte sol el rakettedir, forehand'de eller göğsün ortasını geçince ayrılır | tennisplayer.net (Yandell, Djokovic), USTA tutuş broşürü (sol el tutuşu ayarlar) |
+| Dilim ve backhand volesi hazırlığında sol el boğazda | USTA broşürü, ftptennis.net |
+
+Uygulama: `tenis_pozlar.py` `sol` kanalı, `tenis_tip.sol_tutus_kur` (README "Sol el ve sap"). İki gövde, rakip ve bütün bekleme tipleri aynı yoldan. Duruşta iki dirsek de gövdeden açıktır; vuruş sonunda sol el rakete iki adımda döner.
+Ek düzeltme: raket vuruşa girerken elde bir karede 50–80° burulmaz (tek tutuş, `yuz_ara`). Cihazda denenmedi.
