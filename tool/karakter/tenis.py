@@ -52,6 +52,12 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
     # Bacak bacağa değince havadaki ayak itilir, basan ayak yerinde kalır (2026-12-23): çapraz adımda basan ayak 5 cm yana sıçrıyordu.
     _e = "bacak_ik(K,T['an'+K]+n*(d+PAY),n*(d+PAY)*1.5); degisti=True"; assert _e in _src, 'Birdie oyuncak.py: bacak ayırma satırı bulunamadı'
     _src = _src.replace(_e, "(bacak_ik(O,T['an'+O]-n*(d+PAY),-n*(d+PAY)*1.5) if T['an'+O].z>T['an'+K].z+.012 else bacak_ik(K,T['an'+K]+n*(d+PAY),n*(d+PAY)*1.5)); degisti=True", 1)
+    # Sol el raketi tutarken sağ el ve raket ondan kaçmaz (2026-12-24, tenis_tip.sol_tutus_kur): çözücü sol kolu engel saymaz.
+    for _e, _y in (("hed=C.bvh(ARM_HEDEF[K])", "hed=C.bvh(tuple(k_ for k_ in ARM_HEDEF[K] if not(K=='R' and T.get('_sol',(0,))[0]>.3 and k_ in ('onkolL','elL'))))"),
+                   ("hed=C.bvh(('govde','bas','uylukR','uylukL','bacakR','bacakL','kolL','onkolL','elL'))", "hed=C.bvh(('govde','bas','uylukR','uylukL','bacakR','bacakL')+(('kolL',) if T.get('_sol',(0,))[0]>.3 else ('kolL','onkolL','elL')))"),
+                   ("C.bvh(('govde','bas','uylukR','uylukL','bacakR','bacakL','kolL','onkolL','elL','kolR'))", "C.bvh(('govde','bas','uylukR','uylukL','bacakR','bacakL','kolR')+(('kolL',) if T.get('_sol',(0,))[0]>.3 else ('kolL','onkolL','elL')))")):
+        assert _e in _src, 'Birdie oyuncak.py: çözücü satırı yok: ' + _e
+        _src = _src.replace(_e, _y, 1)
     _m = types.ModuleType('oyuncak'); _m.__file__ = os.path.join(KAR, 'oyuncak.py'); sys.modules['oyuncak'] = _m
     exec(compile(_src, _m.__file__, 'exec'), _m.__dict__)
     _oy_kur = _m.Oyuncak.__init__
@@ -60,7 +66,7 @@ if os.environ.get('BS_MODEL') == 'oyuncak':
         tenis_tip.sonra(s)
     _m.Oyuncak.__init__ = _oy
     if os.environ['BS_OY_TIP'] == 'tenisci_kadin': tenis_tip.kadin_saci_kur()
-    tenis_tip.el_raket_kur(_m.Oyuncak, _m.insan)
+    tenis_tip.el_raket_kur(_m.Oyuncak, _m.insan); tenis_tip.sol_tutus_kur(_m, _m.insan)
 os.environ.setdefault('BS_SADE_CORAP', '.27')   # çorap bileğin üstünde (konsept)
 if os.environ.get('TS_MODEL', '1') != '0' and os.environ.get('BS_MODEL') == 'sade':
     sys.path.insert(0, BURASI)

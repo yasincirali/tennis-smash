@@ -6,11 +6,12 @@
 # backhand ayrı klip (aynalama yok), hiçbir klip tek uzuv pozu değil (kalça, göğüs, boş kol, baş ve ayaklar birlikte).
 # Klip adları Core/Match.cs'in yazdığı adlardır (fh_open, bh2_drive, serve_flat…); Game/SporcuView.cs doğrudan bu adı arar.
 
+SAP, BOGAZ = .062, .130   # sol avucun sağ avuca uzaklığı, raket boyunca (birim): sapta sağ elin hemen üstünde (~10 cm), boğazda (~22 cm)
 def _sol_el(p, uzak):
     """Sol eli raketin üstüne koyar: sağ bilekten raket doğrultusunda `uzak` birim (0,055 = sapta üst el, iki elli
     backhand; 0,17 = boğaz, hazır duruş). İki elin ayrı ayrı yazılması karışımda sapı ikiye bölerdi."""
     w = p['wrR']; r = Vector(p['rk']).normalized()
-    return D(p, wrL=(round(w[0] + r.x * uzak, 4), round(w[1] + r.y * uzak, 4), round(w[2] + r.z * uzak, 4)))
+    return D(p, wrL=(round(w[0] + r.x * uzak, 4), round(w[1] + r.y * uzak, 4), round(w[2] + r.z * uzak, 4)), sol=(1., uzak))
 
 def _iki_el(keys, uzak=.055):
     return [(t, _sol_el(p, uzak)) for t, p in keys]
@@ -33,8 +34,19 @@ def kol(p, K, ust, on, dunya=False):
     sh = Vector(p['root']) + Vector((0, 0, .22)) + Vector(p.get('lean', (0, 0, 0))) + Matrix.Rotation(-math.radians(p.get('twist', 0)), 3, 'Z') @ Vector((sd * SHW, 0, .04))
     e = sh + a * UA; w = e + f * FA; h = e - (sh + w) / 2
     if h.length < 1e-3: h = a.cross(Vector((0, 0, 1)))
-    h.normalize(); p = D(p, el2=0.) if K == 'L' else p
+    h.normalize(); p = D(p, el2=0., sol=(0., SAP)) if K == 'L' else p
     return D(p, **{'wr' + K: tuple(round(c, 4) for c in w), 'el' + K: tuple(round(c, 4) for c in h)})
+def bilek(p, v, dirsek):
+    """sağ bileği gövde çerçevesinde yerine koyar (v: göğüs ortasından, birim; x sağ, y öne, z yukarı); dirsek: ipucu yönü (gövde çerçevesi).
+    İki elli backhand'in bitişinde el yeri iki omza göre seçilir: sol kol da yetişsin (2026-12-24)"""
+    R = _govde_R(p); c = Vector(p['root']) + Vector((0, 0, .22)) + Vector(p.get('lean', (0, 0, 0))) + R @ Vector((0, 0, .04))
+    return D(p, wrR=tuple(round(q, 4) for q in c + R @ Vector(v)), elR=tuple(round(q, 4) for q in R @ Vector(dirsek)))
+def yuz_tasi(a, b):
+    """a pozunun raket yüzü, raket b'nin yönüne en kısa yoldan dönünce nereye bakar (raket elde burulmadan)"""
+    ra, rb = Vector(a['rk']).normalized(), Vector(b['rk']).normalized(); f = Vector(a['rkFace']); f = (f - ra * f.dot(ra)).normalized(); return ra.rotation_difference(rb) @ f
+def yuz_ara(a, p, b, t=.5):
+    """p'nin raket yüzü a ile b arasında t oranında: yüz iki komşu anahtar arasında tek yönde, eşit döner (eskiden bir karede 56–80° dönüyordu, 2026-12-24)"""
+    return D(p, rkFace=tuple(round(c, 4) for c in _slerp(tuple(yuz_tasi(a, p)), tuple(yuz_tasi(b, p)), t)))
 def gv(p, v):
     """gövde çerçevesindeki yön → dünya"""
     return tuple(round(c, 4) for c in _govde_R(p) @ Vector(v).normalized())
@@ -64,7 +76,7 @@ def akis(keys, n, hit=None, hold=None, lead=0, once='R', uyum=()):
     (forehand: 31 m/s düşüş, 2 m/s bekleme, 13 m/s temas). Burada beden kanalları aşmayan kübikle anahtarların İÇİNDEN geçer; yalnız uçlarda
     ve bekleme karesinde (hold) durur. Ayaklar ayrı: basan ayak yerinde kalır, iki anahtar arasında iki ayak da yer değiştiriyorsa sırayla
     adım atar (once: önce kalkan ayak; {bölüm: 'L'} ile bölüme göre), hiçbir karede ikisi birden havada değildir."""
-    den = max(1, n - 1); ks = [(math.floor(t * den + .5) / den, {'el2': 1. if p is TR else 0., 'uz': .17, **_tam(p)}) for t, p in keys]; ts = [t for t, _ in ks]
+    den = max(1, n - 1); ks = [(math.floor(t * den + .5) / den, {'el2': 1. if p is TR else 0., 'uz': SAP, **_tam(p)}) for t, p in keys]; ts = [t for t, _ in ks]
     A0 = {K: ks[0][1]['an' + K] for K in 'RL'}
     # Basan ayak taban kökünde döner: ayak ucu dönerken bilek gezer, taban kökü yerinde kalır (eskiden bilek sabitti, taban 3 cm/kare süpürüyordu).
     taban = lambda p, K: Vector(p['an' + K]) + Vector((p['ft' + K][0], p['ft' + K][1], 0)).normalized() * TABAN_UZ
@@ -100,16 +112,16 @@ def akis(keys, n, hit=None, hold=None, lead=0, once='R', uyum=()):
             p['fp' + K] = A['fp' + K] + (B['fp' + K] - A['fp' + K]) * (v * v * (3 - 2 * v))
             if yer[K] and yol[K] > .03: p['an' + K] = (p['an' + K][0], p['an' + K][1], round(p['an' + K][2] + min(.05, .014 + .10 * yol[K]) * math.sin(math.pi * e), 5))
         w = max(0., min(1., p.pop('el2'))); uz = p.pop('uz')   # sol el rakette (hazır duruşta boğazda .17, iki elli backhandde sapta .055)
-        if w > 1e-3: q = _sol_el(p, uz); p['wrL'] = tuple(a + (b - a) * w for a, b in zip(p['wrL'], q['wrL']))
+        p['sol'] = (w * w * (3 - 2 * w), uz)   # bilek ve el tenis_tip.sol_tutus_kur'da tutuştan çözülür; wrL raketten ayrılınca gidilen yer
         ince.append(p)
     out.extend(ince[::3]); out.ince = ince
     fk = lambda k: None if k is None else round(ts[k] * den)
     out.hit, out.hold = fk(hit), fk(hold); return out
 
 # ---- hazır duruş: ayaklar omuzdan geniş, raket gövdenin önünde, sol el boğazda (şartname idle_ready) ----
-TR = _sol_el(D(READY, root=(0, 0, 0.42), lean=(0, 0.10, 0), twist=0, wrR=(0.08, 0.27, 0.55), elR=(1, -0.3, -0.6), rk=(-0.22, 0.72, 0.66),
-               rkFace=(1, 0.3, 0), elL=(-1, -0.3, -0.6), anR=(0.16, -0.01, 0.05), anL=(-0.16, 0.03, 0.05), knR=(0.2, 1, 0), knL=(-0.2, 1, 0),
-               ftR=(0.15, 1, 0), ftL=(-0.15, 1, 0)), .17)
+TR = _sol_el(D(READY, root=(0, 0, 0.42), lean=(0, 0.10, 0), twist=0, wrR=(0.05, 0.285, 0.55), elR=(1, -0.2, -0.6), rk=(-0.16, 0.76, 0.63),
+               rkFace=(1, 0.2, 0), elL=(-1, -0.2, -0.6), anR=(0.16, -0.01, 0.05), anL=(-0.16, 0.03, 0.05), knR=(0.2, 1, 0), knL=(-0.2, 1, 0),
+               ftR=(0.15, 1, 0), ftL=(-0.15, 1, 0)), SAP)
 
 # ---- bekleme duruşları (2026-12-17, yasin: "vuruş bekleme pozisyonu bir garip duruyor"; "serviste veya maç içinde
 # karşılama … bekleme duruşları bul, her rakip random şekilde dursun"). Eski _BK sumo çömelmesiydi: kalça ayakların tam
@@ -118,21 +130,21 @@ TR = _sol_el(D(READY, root=(0, 0, 0.42), lean=(0, 0.10, 0), twist=0, wrR=(0.08, 
 # gövde öne eğik (omurga düz), ağırlık parmak uçlarında, raket gövdenin ORTASINDA önde, sol el boğazda, uç topa/fileye.
 # Dört tip (oyuncu üslupları): alçak salınım, atletik (kullanıcının oyuncusu), dik-rahat, zıplayan. Rakip maç başına
 # birini rastgele seçer (SporcuView). TR (vuruşların tabanı) değişmez; her duruşun ralli ve karşılama döngüsü ayrı.
-def _DU(sx=0., z=.405, y=-.02, ln=.17, ay=.18, kn=.22, wr=(0.06, 0.25, 0.50), rk=(-0.35, 0.88, 0.30), ft=.12, ayz=0., bas=.03):
+def _DU(sx=0., z=.405, y=-.02, ln=.17, ay=.18, kn=.22, wr=(0.045, 0.285, 0.535), rk=(-0.16, 0.80, 0.58), ft=.12, ayz=0., bas=.03):
     """Hazır duruş: sx = ağırlığın yana kayması, z = kalça yüksekliği, y = kalçanın geriye çıkışı, ln = gövdenin öne
     eğimi, ay = ayakların yarı açıklığı, rk = raket ucu öne ve hafif sola (arka maç kamerasından
     öne dik tutulan raket başın üstünde anten gibi görünüyordu; sola yatık uç başın yanında kalır), kn = dizin dışa bakışı, wr = sağ bilek (gövdenin ortasında önde), ft = ayak
     ucunun dışa açısı, ayz = topukların kalkışı (zıplama), bas = bakış yüksekliği."""
-    return _sol_el(D(TR, root=(sx, y, z), lean=(sx * .35, ln, 0), twist=0, wrR=(wr[0] + sx * .6, wr[1], wr[2]), elR=(1, -0.5, -0.7),
-                     rk=rk, rkFace=(1, 0.25, 0), elL=(-1, -0.5, -0.7), anR=(ay, -0.01, ZEMIN + ayz), anL=(-ay, 0.02, ZEMIN + ayz),
-                     knR=(kn, 1, 0), knL=(-kn, 1, 0), ftR=(ft, 1, 0), ftL=(-ft, 1, 0), look=(0, 1, bas)), .17)
+    return _sol_el(D(TR, root=(sx, y, z), lean=(sx * .35, ln, 0), twist=0, wrR=(wr[0] + sx * .6, wr[1], wr[2]), elR=(1, -0.15, -0.6),
+                     rk=rk, rkFace=(1, 0.2, 0), elL=(-1, -0.15, -0.6), anR=(ay, -0.01, ZEMIN + ayz), anL=(-ay, 0.02, ZEMIN + ayz),
+                     knR=(kn, 1, 0), knL=(-kn, 1, 0), ftR=(ft, 1, 0), ftL=(-ft, 1, 0), look=(0, 1, bas)), SAP)
 _DUR = dict(
     # alçak salınım: geniş ve alçak, ağırlık bir ayaktan ötekine; raket aşağıda iki elle (Nadal, Djokovic karşılaması)
-    alcak=lambda sx, z=0: _DU(sx, z=.385 + z, y=-.03, ln=.19, ay=.215, kn=.3, wr=(0.04, 0.25, 0.46), rk=(-0.30, 0.92, 0.18), ft=.18),
+    alcak=lambda sx, z=0: _DU(sx, z=.385 + z, y=-.03, ln=.19, ay=.215, kn=.3, wr=(0.04, 0.28, 0.495), rk=(-0.16, 0.87, 0.47), ft=.18),
     # atletik: dengeli orta yükseklik, raket göğüs önünde öne-yukarı (ders kitabı duruşu, kullanıcının oyuncusu)
     atletik=lambda sx, z=0: _DU(sx, z=.405 + z),
     # dik ve rahat: dizler hafif bükük, gövde dik, raket gevşek önde ve uç yukarı (Federer, Medvedev)
-    dik=lambda sx, z=0: _DU(sx, z=.422 + z, y=-.01, ln=.11, ay=.155, kn=.15, wr=(0.06, 0.23, 0.53), rk=(-0.25, 0.78, 0.55), ft=.1, bas=.05),
+    dik=lambda sx, z=0: _DU(sx, z=.422 + z, y=-.01, ln=.11, ay=.155, kn=.15, wr=(0.045, 0.265, 0.56), rk=(-0.14, 0.72, 0.68), ft=.1, bas=.05),
     # zıplayan: atletik taban, parmak uçlarında küçük sekme (Alcaraz, Sinner); tepe karesinde topuklar kalkar
     zipla=lambda sx, z=0: _DU(sx, z=.40 + z, y=-.02, ln=.18, ay=.18, kn=.24, ayz=min(.022, z * 1.1)),
 )
@@ -159,10 +171,10 @@ for _t in BEKLE_TIP:
 # 2026-12-23 fizik turu: eski klipte dizler sıçramada da inişte de 55–62° sabitti (kaskatı zıplama). Şimdi hafif çökme → itişte dizler açılır
 # (~38°) → havada ayaklar açılır → önce uzak ayak basar → iniş dizle ve kalçayla emilir (~75°, en alçak an) → bekleme duruşu.
 def _spl(z, ay, ayz, il, dz=(0., 0.), wz=0., fp=0.):
-    return D(TR_BEKLE, root=(0, -.012, z), lean=egil(il, 0), legen=(4, 0), wrR=(TR_BEKLE['wrR'][0], TR_BEKLE['wrR'][1], TR_BEKLE['wrR'][2] + wz), el2=1., uz=.17,
+    return D(TR_BEKLE, root=(0, -.012, z), lean=egil(il, 0), legen=(4, 0), wrR=(TR_BEKLE['wrR'][0], TR_BEKLE['wrR'][1], TR_BEKLE['wrR'][2] + wz), el2=1., uz=SAP,
              anR=(ay, -.01, ZEMIN + ayz + dz[0]), anL=(-ay, .02, ZEMIN + ayz + dz[1]), fpR=fp, fpL=fp)
-split = akis([(0, D(TR_BEKLE, el2=1., uz=.17)), (1 / 6, _spl(.436, .175, .004, 27, wz=.03, fp=-22)), (2 / 6, _spl(.452, .185, .036, 24, wz=.045, fp=-26)),
-              (3 / 6, _spl(.424, .205, .0, 26, (.012, 0.), wz=.03, fp=-10)), (4 / 6, _spl(.372, .205, .0, 34, wz=-.025)), (5 / 6, _spl(.388, .195, .0, 32, wz=-.01)), (1, D(TR_BEKLE, el2=1., uz=.17))], 7)
+split = akis([(0, D(TR_BEKLE, el2=1., uz=SAP)), (1 / 6, _spl(.436, .175, .004, 27, wz=.03, fp=-22)), (2 / 6, _spl(.452, .185, .036, 24, wz=.045, fp=-26)),
+              (3 / 6, _spl(.424, .205, .0, 26, (.012, 0.), wz=.03, fp=-10)), (4 / 6, _spl(.372, .205, .0, 34, wz=-.025)), (5 / 6, _spl(.388, .195, .0, 32, wz=-.01)), (1, D(TR_BEKLE, el2=1., uz=SAP))], 7)
 
 # ---- ayak işi (dongu: basan ayak sabit hızla geri gider, oyunda kayma olmaz) ----
 # 2026-12-23 fizik turu: gövde ayaklarla birlikte çalışır (eskiden üst gövde adım boyunca kıpırdamıyordu, yalnız bacaklar oynuyordu):
@@ -176,8 +188,8 @@ def yuru(k, ileri, yan, zip_=.010, dus=4., don=5., el=.008, once='R', faz=0.):
         r = p['root']; p['root'] = (r[0], r[1], round(r[2] + zip_ * math.cos(2 * a), 4)); p['lean'] = egil(ileri + 1.5 * math.cos(2 * a), yan)
         p['legen'] = (3., dus * s2 * math.sin(a)); p['twist'] = p.get('twist', 0) + don * s2 * math.cos(a)
         w = p['wrR']; dw = el * math.cos(2 * a - 1.); p['wrR'] = (w[0], w[1], round(w[2] + dw, 4))
-        if k.elde: p.update(_sol_el(p, .17))
-        else: w = p['wrL']; p['wrL'] = (w[0], w[1], round(w[2] + dw, 4))
+        if k.elde: p.update(_sol_el(p, SAP))
+        else: w = p['wrL']; p['wrL'] = (w[0], w[1], round(w[2] + dw, 4)); p['sol'] = (0., SAP)
     return k
 def _dongu(elde, *a, ayk=(-34., -46., 8.), **b):
     """dongu() + ayağın yuvarlanması (2026-12-23): eskiden taban koşuda bile hep yere paraleldi. ayk = (itişte topuk kalkışı °, salınımın başında
@@ -198,7 +210,7 @@ def _kayma(sgn):   # yan kayma: omuz fileye açık, ayaklar çaprazlanmaz, kalç
     return yuru(k, 22, 5 * sgn, zip_=.007, dus=3., don=4., once='R' if sgn > 0 else 'L', faz=-.05)
 shuffle_r = _kayma(1); shuffle_l = _kayma(-1)
 # öne koşu: raket tek elde, gövdeye yakın; kollar karşıt sallanır
-_KOS = D(TR, root=(0, 0, .41), lean=(0, 0.13, 0), wrR=(0.24, 0.16, 0.56), rk=(0.1, 0.55, 0.83), wrL=(-0.21, 0.06, 0.46))
+_KOS = D(TR, root=(0, 0, .41), lean=(0, 0.13, 0), wrR=(0.24, 0.16, 0.56), rk=(0.1, 0.55, 0.83), wrL=(-0.245, 0.08, 0.475), sol=(0., SAP))
 sprint_fwd = yuru(_dongu(False, 8, (0, 1), 1.0, .38, .5, .09, {'R': (0.10, 0.0), 'L': (-0.10, 0.0)}, _KOS, root=.412, bob=.02, kol=.15, tw=12, pel=10), 25, 0, zip_=.006, dus=5., don=0.)
 # geri adım: yüz fileye dönük kısa adımlar (lob takibi için dön-koş ayrı klip, P1)
 backpedal = yuru(_dongu(True, 8, (0, -1), .46, .55, .5, .045, {'R': (0.13, -0.02), 'L': (-0.13, 0.02)}, D(TR, root=(0, 0, .408)), root=.408, bob=.008, ayk=(-8., -14., -18.)), 12, 0, zip_=.005, dus=4., don=4.)
@@ -216,7 +228,7 @@ backpedal = yuru(_dongu(True, 8, (0, -1), .46, .55, .5, .045, {'R': (0.13, -0.02
 _F_AYAK = dict(anR=(0.20, -0.04, 0.05), ftR=(0.75, 0.66, 0), knR=(0.65, 0.75, 0), anL=(-0.16, 0.03, 0.05))
 F_UNIT = D(TR, root=(0.03, 0, 0.412), lean=egil(16, 2), twist=58, pelvis=26, wrR=(0.27, 0.06, 0.68), elR=(1, -0.4, -0.5), rk=(0.15, -0.15, 0.97),
            rkFace=(1, 0.2, 0), wrL=(0.17, 0.12, 0.70), elL=(-0.6, 0.4, -0.7), look=(0.25, 1, 0))
-F_UNIT = D(kol(F_UNIT, 'R', (.90, .12, -.62), (.12, .72, .68)), rk=(.16, -.05, .98))
+F_UNIT = D(bilek(F_UNIT, (.11, .25, -.05), (.85, -.1, -.5)), rk=(.10, -.02, .99), el2=1., uz=.085)   # iki el birlikte döner; sol el, eller göğüs ortasını geçince ayrılır (2026-12-24)
 def _fara2(z=.398):   # birim dönüş ile geri çekiş arası: el omza sokulmadan, dirsek açık geriye gider (2026-12-24: raket bir karede savruluyordu)
     p = D(F_UNIT, root=(.048, -.008, z), lean=egil(13, 3), legen=(3, 2), twist=76, pelvis=42, burgu=.5, rkFace=(1, .35, 0), look=(.33, 1, -.03))
     p = kol(p, 'R', (.98, -.08, -.32), (.26, .50, .83)); return D(kol(p, 'L', (-.42, .82, -.10), (.58, .72, .34)), rk=(.13, -.14, .98), el2=0.)
@@ -247,7 +259,7 @@ def _fbit(z=.418, el=0., rk=(-.42, -.80, .30), yuz=(-.30, .20, .90)):   # sol om
 F_FOL = _fbit()
 _F_DON = D(TR, root=(0.0, 0.03, 0.408), twist=-30, pelvis=-18, wrR=(0.03, 0.30, 0.60), rk=(-0.35, 0.62, 0.70), wrL=(-0.17, 0.22, 0.60), elL=(-1, -0.3, -0.5), anR=(0.18, 0.04, 0.05), anL=(-0.16, 0.03, 0.05))
 # boş kol önden açılarak toparlanır (2026-12-24): dirsek katlanınca ön kol kendi forma koluna değiyordu (ekran turu r260, bir kare)
-_F_DON = kol(_F_DON, 'L', (-.50, .50, -.70), (.30, .92, .24))
+_F_DON = D(kol(_F_DON, 'L', (-.50, .50, -.70), (.30, .92, .24)), el2=.35, uz=SAP)   # sol el rakete iki adımda döner (son karede sıçramasın)
 FH = lambda k: k / 11
 def _fara4(g, d):   # geri çekiş ile düşüş arası: raket başı tek yayla devrilir (yön iki uca göre açıda ortalanır)
     a, b = Vector(g['rk']).normalized(), Vector(d['rk']).normalized(); q = _slerp(a, b, .40); o = lambda k, u=.5: tuple(x + (y - x) * u for x, y in zip(g[k], d[k]))
@@ -306,31 +318,35 @@ fh_slice = akis([(0, TR), (1 / 9, _fara(FS_BACK, el2=0.)), (2 / 9, FS_BACK), (4 
 # ~15° (PMC4306773'teki tablo: ileri salınımda omuz ~65°, kalça ~36° döner; eskiden temasta 47° ayrışma). Raket temastan sonra topun
 # içinden uzar, sağ omzun üstünde biter; ağırlık adımla sağ (ön) bacağa geçer, sol topuk kalkar.
 _B_AYAK = dict(anR=(0.02, 0.20, 0.05), ftR=(-0.35, 0.95, 0), knR=(-0.25, 1, 0), anL=(-0.16, 0.03, 0.05), ftL=(-0.65, 0.75, 0), knL=(-0.6, 0.8, 0))
-_B2 = dict(el2=1., uz=.055)
+_B2 = dict(el2=1., uz=SAP)
 B_UNIT = D(TR, root=(-0.03, 0, 0.41), lean=egil(16, -2), twist=-50, pelvis=-24, wrR=(-0.10, 0.16, 0.62), elR=(0.6, 0.6, -0.6), rk=(-0.30, -0.10, 0.95),
-           rkFace=(0, 1, 0), elL=(-1, -0.2, -0.5), look=(-0.2, 1, 0), el2=1., uz=.10)
+           rkFace=(0, 1, 0), elL=(-1, -0.2, -0.5), look=(-0.2, 1, 0), el2=1., uz=SAP)
+B_UNIT = bilek(B_UNIT, (.05, .27, -.13), (.6, .1, -.9))   # eller göğsün önünde, gövdeye yapışmaz (sol bilek 60° bükülüyordu)
 def _bp(kok, il, yn, tw, pel, ust, on, rk, yuz, bak, elL, **k):
     p = D(B_UNIT, root=kok, lean=egil(il, yn), twist=tw, pelvis=pel, burgu=1., look=bak, elL=elL, **{**_B_AYAK, **_B2, **k}); p = kol(p, 'R', ust, on); return D(p, rk=rk, rkFace=yuz)
 B_BACK = _bp((-.055, .01, .388), 10, -5, -92, -58, (-.25, .86, -.42), (-.72, .66, .12), (-.35, -.62, .70), (.5, .75, .4), (.35, 1, -.05), (-.6, -1, -.2), legen=(6, -3))
 B_DROP = _bp((-.045, .03, .378), 12, -5, -74, -44, (-.22, .78, -.58), (-.72, .62, -.28), (-.38, -.90, -.20), (.70, .10, -.70), (.3, 1, -.15), (-.8, -.8, 0), legen=(6, -3))
-B_CEK = _bp((-.03, .06, .388), 13, -3, -48, -22, (-.22, .80, -.56), (-.52, .84, -.18), (-.70, -.66, -.26), (-.65, .72, -.10), (-.2, .95, -.2), (-1, -.4, -.2), legen=(6, 0), fpL=-8, ftL=(-.45, .9, 0), knL=(-.35, .95, 0))
+B_CEK = _bp((-.03, .06, .388), 13, -3, -48, -22, (-.24, .80, -.55), (-.62, .76, -.18), (-.70, -.66, -.26), (-.65, .72, -.10), (-.2, .95, -.2), (-1, -.4, -.2), legen=(6, 0), fpL=-8, ftL=(-.45, .9, 0), knL=(-.35, .95, 0))
 B_HIT = _bp((-.015, .085, .404), 13, -1, -22, -7, (-.18, .86, -.46), (-.42, .90, .02), (-.93, .36, .03), (.36, .93, .0), (-.5, .85, -.25), (-1, -.2, -.4), legen=(6, 2), fpL=-20, ftL=(-.25, 1, 0), knL=(-.15, 1, 0))
 B_UZA = _bp((.0, .10, .414), 13, 0, 10, 12, (.065, .965, -.085), (-.115, .90, .41), (-.29, .85, .435), (.85, .45, -.10), (-.2, 1, -.05), (-1, .3, -.2), legen=(5, 2), fpL=-30, ftL=(-.05, 1, 0), knL=(0, 1, 0))
-B_FOL = _bp((.01, .11, .416), 10, 2, 50, 34, (.30, .92, .24), (.28, .49, .825), (.52, -.53, .65), (.2, -.70, -.67), (-.1, 1, 0), (-.2, 1, .3), legen=(4, 2), fpL=-40, ftL=(.1, 1, 0), knL=(.05, 1, 0), uz=.08)
-_B_DON = D(TR, root=(.0, .06, .408), twist=20, pelvis=12, wrR=(.10, .27, .60), rk=(-.05, .50, .86), anR=(.06, .16, .05), anL=(-.16, .03, .05), el2=1., uz=.12)
+B_FOL = _bp((.01, .11, .416), 10, 2, 50, 34, (.30, .92, .24), (.28, .49, .825), (.52, -.53, .65), (.2, -.70, -.67), (-.1, 1, 0), (-.2, 1, .3), legen=(4, 2), fpL=-40, ftL=(.1, 1, 0), knL=(.05, 1, 0))
+B_DROP = yuz_ara(B_BACK, B_DROP, B_CEK)
+# iki el de sapta kalır, sağ omzun üstünde biter: el iki omza göre önde ve ortada, raket ucu yukarı-geri (eskiden 130° savrulup sol eli koparıyordu)
+B_UZA = bilek(B_UZA, (.035, .285, .03), (.5, .1, -.9)); B_FOL = bilek(D(B_FOL, twist=34, pelvis=26, rk=(.38, -.22, .90)), (.055, .215, .125), (.9, .5, -.5)); B_FOL = D(B_FOL, rkFace=tuple(yuz_tasi(B_UZA, B_FOL)))
+_B_DON = D(TR, root=(.0, .06, .408), twist=16, pelvis=10, wrR=(.08, .29, .60), rk=(-.05, .50, .86), anR=(.06, .16, .05), anL=(-.16, .03, .05), el2=1., uz=SAP)
 BH = lambda k: k / 11
 bh2_drive = akis([(0, TR), (BH(1), B_UNIT), (BH(3), B_BACK), (BH(5), B_DROP), (BH(6), B_CEK), (BH(7), B_HIT), (BH(8), B_UZA), (BH(9), B_FOL), (BH(10), _B_DON), (1, TR)], 12, hit=5, hold=2, lead=.3)
 
 # ================= TEK ELLİ BACKHAND SLICE: raket omuz hizasında açılır, aşağı-ileri keser; sol kol geriye açılıp dengeler =================
 def _sp(kok, il, yn, tw, pel, ust, on, rk, yuz, bak, sol, **k):
     p = D(B_UNIT, root=kok, lean=egil(il, yn), twist=tw, pelvis=pel, burgu=1., look=bak, el2=0., **{**_B_AYAK, **k}); p = kol(p, 'R', ust, on)
-    return D(kol(p, 'L', *sol) if sol else D(p, el2=1., uz=.17, elL=(-1, -.4, -.2)), rk=rk, rkFace=yuz)
+    return D(kol(p, 'L', *sol) if sol else D(p, el2=1., uz=BOGAZ, elL=(-1, -.4, -.2)), rk=rk, rkFace=yuz)
 SL_BACK = _sp((-.045, .01, .396), 10, -4, -84, -52, (-.10, .92, .0), (-.62, .42, .62), (-.32, -.52, .79), (.35, .75, .55), (.3, 1, 0), None, legen=(5, -3))
 SL_CEK = _sp((-.035, .05, .394), 12, -3, -68, -42, (.05, .97, -.18), (-.45, .82, .30), (-.62, -.42, .66), (-.30, .82, .48), (-.2, .95, -.1), ((-.85, .35, -.25), (-.30, .75, .35)), legen=(6, -1))
 SL_HIT = _sp((-.02, .085, .396), 14, -1, -54, -34, (.30, .84, -.62), (.05, .96, -.24), (-.90, .40, .07), (.36, .82, .44), (-.5, .85, -.2), ((-.95, -.25, -.15), (-.80, -.10, .25)), legen=(6, 1), fpL=-14)
 SL_FOL = _sp((-.01, .105, .404), 14, 0, -42, -26, (.45, .88, -.15), (.35, .92, .05), (-.30, .88, .36), (.25, -.25, .93), (-.2, 1, -.1), ((-.95, -.30, -.22), (-.85, -.15, .15)), legen=(5, 1), fpL=-26)
 # toparlanma: boş kol önden açılarak döner (eskiden dirsek katlanıp ön kol kendi forma koluna değiyordu; 2026-12-24, bol kesim forma)
-_SL_DON = kol(D(_B_DON, root=(.0, .075, .406), el2=0.), 'L', (-.62, .42, -.66), (.05, .96, .28))
+_SL_DON = kol(D(_B_DON, root=(.0, .075, .406), el2=.35), 'L', (-.62, .42, -.66), (.05, .96, .28))
 bh1_slice = akis([(0, TR), (2 / 9, SL_BACK), (4 / 9, SL_CEK), (5 / 9, SL_HIT), (7 / 9, SL_FOL), (8 / 9, _SL_DON), (1, TR)], 10, hit=3, hold=1, lead=.3)
 # backhand uzanması: tek el, sola geniş adım (sağ ayak çapraz öne), alçak; gövde topa yatar
 _BX = dict(anR=(-0.28, 0.21, 0.05), ftR=(-0.8, 0.6, 0), knR=(-0.75, 0.65, 0), anL=(-0.16, 0.0, 0.05))
@@ -338,7 +354,7 @@ BX_BACK = _sp((-.09, .02, .384), 12, -10, -84, -52, (-.05, .92, -.15), (-.55, .6
 BX_CEK = _sp((-.125, .045, .358), 14, -13, -74, -46, (.05, .96, -.30), (-.25, .90, -.05), (-.80, -.52, .28), (-.45, .80, .40), (-.7, .7, -.2), ((-.80, .10, -.30), (-.55, .55, .30)), legen=(8, -6), **_BX)
 BX_HIT = _sp((-.15, .065, .340), 16, -16, -64, -40, (.18, .93, -.38), (.08, .98, -.18), (-.93, .34, .08), (.33, .86, .38), (-.8, .6, -.25), ((-.95, -.20, .10), (-.75, .0, .45)), legen=(8, -7), fpL=-24, **_BX)
 BX_FOL = _sp((-.145, .075, .350), 15, -11, -48, -30, (.35, .92, -.10), (.22, .95, .15), (-.40, .82, .40), (.55, -.15, .82), (-.5, .9, 0), ((-.95, -.30, .15), (-.75, -.05, .50)), legen=(7, -5), **{**_BX, 'anL': (-.15, -.05, .09), 'fpL': -38})
-bh_stretch = akis([(0, TR), (2 / 7, BX_BACK), (3 / 7, BX_CEK), (4 / 7, BX_HIT), (5 / 7, BX_FOL), (6 / 7, D(_B_DON, root=(-.09, .05, .37), twist=-14, pelvis=-8, anR=(-.05, .21, .05), anL=(-.16, .0, .05), rk=(-.3, .7, .64), wrR=(.0, .30, .56), uz=.17)), (1, TR)], 8, hit=3, hold=1, lead=.3)
+bh_stretch = akis([(0, TR), (2 / 7, BX_BACK), (3 / 7, BX_CEK), (4 / 7, BX_HIT), (5 / 7, BX_FOL), (6 / 7, D(_B_DON, root=(-.09, .05, .37), twist=-14, pelvis=-8, anR=(-.05, .21, .05), anL=(-.16, .0, .05), rk=(-.3, .7, .64), wrR=(.0, .30, .56), el2=.45, uz=SAP)), (1, TR)], 8, hit=3, hold=1, lead=.3)
 
 # ================= VOLE: kısa blok. Geri salınım yok denecek kadar az, raket başı bileğin üstünde, karşı ayak adım atar =================
 # 7 kare: adım hazırlık (1) ile temas (3) arasında, dönüş takip (4) ile hazır (6) arasında; komşu karede ayak yer değiştirmez.
@@ -346,7 +362,7 @@ bh_stretch = akis([(0, TR), (2 / 7, BX_BACK), (3 / 7, BX_CEK), (4 / 7, BX_HIT), 
 # içine taşınır (kol savurmaz, bilek kilitli), dizler alçak kalır. Eskiden adım 10–14 cm kalkıyordu, dirsek temasta 93° büküktü.
 def _vp(kok, il, yn, tw, pel, ust, on, rk, yuz, bak, sol, **k):
     p = D(TR, root=kok, lean=egil(il, yn), twist=tw, pelvis=pel, burgu=1., look=bak, **k); p = kol(p, 'R', ust, on)
-    return D(kol(p, 'L', *sol) if sol else D(p, el2=1., uz=.17), rk=rk, rkFace=yuz)
+    return D(kol(p, 'L', *sol) if sol else D(p, el2=1., uz=BOGAZ), rk=rk, rkFace=yuz)
 VF_PREP = _vp((.02, .015, .402), 17, 2, 36, 18, (.62, .35, -.70), (.42, .62, .66), (.28, .12, .95), (-.15, .98, 0), (.3, 1, .1), ((-.35, .85, -.35), (.50, .70, .50)), legen=(5, 1))
 VF_HIT = _vp((.02, .075, .376), 21, 2, 16, 6, (.48, .62, -.72), (.36, .92, -.06), (.72, .28, .63), (-.28, .95, -.08), (.4, .9, .05), ((-.85, .25, -.40), (-.15, .75, .60)), legen=(8, 1), anL=(-.10, .20, .05), fpR=-16)
 VF_FOL = _vp((.02, .09, .392), 21, 1, 8, 2, (.40, .74, -.62), (.22, .96, -.10), (.64, .50, .58), (-.40, .86, .25), (.3, 1, 0), ((-.88, .15, -.40), (-.25, .75, .55)), legen=(8, 0), anL=(-.10, .20, .05), fpR=-22)
@@ -367,7 +383,7 @@ bh_volley = akis([(0, TR), (1 / 6, VB_PREP), (3 / 6, VB_HIT), (4 / 6, VB_FOL), (
 # gövde yatayın 48° üstünde. 20 kare: 0 duruş, 3 geri sallanma, 6 atış, 9 kupa (bekleme), 11 düşüş, 12 çıkış, 13 temas, 14 pronasyon, 16 iniş.
 _SV_AYAK = dict(anL=(-0.05, 0.13, 0.05), ftL=(0.55, 0.85, 0), knL=(0.4, 0.9, 0), anR=(0.13, -0.13, 0.05), ftR=(0.9, 0.4, 0), knR=(0.8, 0.6, 0))
 SV_SET = _sol_el(D(TR, root=(0.02, 0.0, 0.43), lean=(0, 0.05, 0), twist=55, pelvis=45, wrR=(0.02, 0.24, 0.56), elR=(1, -0.5, -0.6), rk=(-0.50, 0.70, 0.50), rkFace=(0.6, 0.6, 0.5),
-                   look=(-0.5, 1, 0), **_SV_AYAK), .17)
+                   look=(-0.5, 1, 0), **_SV_AYAK), .17); SV_SET['sol'] = (0., SAP)   # servis: sol elde top, rakete yalnız yaklaşır
 SV_ROCK = D(SV_SET, root=(0.05, -0.04, 0.42), lean=(0.01, 0.02, 0), twist=62, wrR=(0.15, 0.10, 0.44), rk=(0.3, 0.55, -0.83), wrL=(-0.04, 0.22, 0.46), elL=(-1, -0.2, -0.4), fpL=10,
             look=(-0.5, 1, -0.05))
 SV_TOSS = D(SV_ROCK, root=(0.03, 0.0, 0.415), lean=egil(-4, 3), legen=(-3, 2), twist=74, pelvis=46, wrR=(0.31, -0.18, 0.50), elR=(1, -0.6, 0.2), rk=(0.75, -0.65, -0.50), rkFace=(-1, 0, 0.2),
@@ -401,7 +417,7 @@ SV_INIS = D(TR, root=(-0.03, 0.22, 0.392), lean=egil(33, -8), legen=(14, -4), tw
             look=(0, 1, -0.05))
 SV_INIS = D(kol(SV_INIS, 'R', (-.10, .86, -.50), (-.62, .55, -.56), True), rk=(-.72, .02, -.69), rkFace=(.45, .45, -.77))   # raket sol kalçanın dışına tek yayla iner
 SV_TOPAR = D(TR, root=(0.0, 0.15, 0.395), lean=egil(22, -2), legen=(6, 0), twist=-28, pelvis=-14, wrR=(-0.10, 0.36, 0.46), elR=(1, 0, -0.5), rk=(-0.60, 0.72, -0.10), wrL=(-0.24, 0.20, 0.52), elL=(-1, -0.4, -0.4),
-             anL=(-0.10, 0.28, 0.05), anR=(0.16, 0.10, 0.05), look=(0, 1, 0))
+             anL=(-0.10, 0.28, 0.05), anR=(0.16, 0.10, 0.05), look=(0, 1, 0), el2=.3, uz=SAP)
 SV = lambda k: k / 19
 def _devril(k, d):   # kupadan düşüşe: raket başı arkadan tek yayla devrilir (orta anahtar; karşıt yönler arasında yol yoktu, bir karede dönüyordu)
     o = lambda a, u=.45: tuple(x + (y - x) * u for x, y in zip(k[a], d[a]))
@@ -420,7 +436,7 @@ SK_PRO = D(SV_PRO, lean=egil(16, -24), twist=-6, pelvis=-22); SK_PRO = kol(SK_PR
 SK_INIS = D(SV_INIS, lean=egil(26, -8), twist=-40, pelvis=-36); SK_INIS = kol(SK_INIS, 'R', (.55, .45, -.70), (.30, .90, -.10), True); SK_INIS = D(SK_INIS, rk=(.35, .60, -.70), rkFace=(1, .1, .3))
 serve_kick = _servis(D(SV_TOSS, wrL=(-0.07, 0.19, 0.97), look=(-0.35, 0.5, 0.8)), SK_KUPA, SK_DUS, SK_CIK, SK_HIT, SK_PRO, SK_INIS)
 # servis duruşu (döngü): topu raketin boğazında tutar, ağırlık öne arkaya hafif sallanır
-serve_setup = sample([(0, SV_SET), (0.5, _sol_el(D(SV_SET, root=(0.03, -0.015, 0.428), wrR=(0.03, 0.23, 0.55)), .17)), (1, SV_SET)], 6, loop=True)
+serve_setup = sample([(0, SV_SET), (0.5, D(_sol_el(D(SV_SET, root=(0.03, -0.015, 0.428), wrR=(0.03, 0.23, 0.55)), .17), sol=(0., SAP))), (1, SV_SET)], 6, loop=True)
 
 # ================= SMAÇ (ayakta): servisin kısaltılmışı; sol kol topu işaret eder, yan duruş =================
 # 2026-12-23 fizik turu: servisle aynı zincir (yan yatış, raket düşüşü, pronasyon); ayaklar yerde kalır, ağırlık arka ayaktan öne geçer.
@@ -431,7 +447,7 @@ OH_CIK = D(SV_CIK, root=(-.01, .045, .440), **_OH_AY, fpL=-6, fpR=-26)
 OH_HIT = D(_temas(-24, 10, 0, .055), root=(-.02, .055, .452), legen=(6, -7), **_OH_AY, fpL=-12, fpR=-32)
 OH_PRO = D(SV_PRO, root=(-.02, .075, .436), lean=egil(20, -18), **_OH_AY, fpL=-6, fpR=-36)
 OH_FOL = D(SV_INIS, root=(-.02, .10, .400), lean=egil(24, -6), legen=(8, -2), twist=-50, pelvis=-34, **_OH_AY, fpR=-30, ftL=(.3, .95, 0), ftR=(.25, 1, 0))
-_OH_DON = D(SV_TOPAR, root=(0, .06, .400), lean=egil(20, -1), anL=(-.10, .12, .05), anR=(.16, .0, .05), twist=-24, pelvis=-14)
+_OH_DON = D(SV_TOPAR, root=(0, .06, .400), lean=egil(20, -1), anL=(-.10, .12, .05), anR=(.16, .0, .05), twist=-24, pelvis=-14, el2=.35, uz=SAP)
 OH = lambda k: k / 11
 OH_ARA = D(kol(D(OH_PREP, root=(0, .01, .408), twist=42, pelvis=24, lean=egil(4, 1), look=(-.1, .7, .8)), 'R', (1, .02, -.62), (.12, .50, .86)), rk=(-.10, .22, .97), rkFace=(.4, .1, .3))
 OH_ARA = kol(OH_ARA, 'L', (-.30, .75, .30), (.15, .60, .80))   # el gövdeden uzak kalkar: doğrudan geçişte üst kol formanın içinden geçiyordu
@@ -445,6 +461,7 @@ overhead = akis([(0, TR), (OH(2), OH_ARA), (OH(3), OH_PREP), (OH(5), OH_DUS), (O
 # SporcuView hıza göre karıştırır; basış fazı 0'da hizalı (dongu once), karışımda bacaklar çaprazlanmaz.
 def _kros(sgn):
     ust = D(TR, root=(0, 0, .41), twist=25 * sgn, pelvis=50 * sgn, look=(-0.3 * sgn, 1, 0.05))
+    if sgn < 0: ust = D(ust, wrR=tuple(a + b for a, b in zip(ust['wrR'], (-.035, -.02, 0))))   # göğüs sola dönünce eller de sola: sol kol sapa yetişir
     yon = ((sgn * 1, 0.75, 0), (sgn * 1, 0.75, 0))
     k = _dongu(True, 8, (sgn, 0), .72, .42, .5, .07, {'R': (0.0, -0.05), 'L': (0.0, 0.08)}, ust, root=.408, bob=.016, once='R' if sgn > 0 else 'L', kn=yon, ft=yon, pel=9, ayk=(-30., -38., 4.))
     return yuru(k, 17, 11 * sgn, zip_=.006, dus=4., don=6., once='R' if sgn > 0 else 'L')
@@ -461,7 +478,7 @@ VT = D(TR, root=(0.03, 0.0, 0.458), lean=(-0.012, -0.012, 0), twist=-8, pelvis=1
        anR=(0.10, -0.01, 0.05), knR=(0, 1, 0), ftR=(0.25, 0.97, 0), fpR=0,
        anL=(-0.12, 0.10, 0.05), knL=(-0.25, 1, 0), ftL=(-0.45, 0.89, 0), fpL=0,
        wrR=(0.18, 0.15, 0.655), elR=(0.55, 0.35, -1), rk=(0.28, -0.78, 0.75), rkFace=(0.9, 0.3, 0.3), burgu=0.,
-       wrL=(-0.165, -0.015, 0.50), elL=(-1, -0.65, 0.15))
+       wrL=(-0.165, -0.015, 0.50), elL=(-1, -0.65, 0.15), sol=(0., SAP))
 # 2026-12-17 (yasin: "Raket içinden geçmemeli fizik buna göre yapılmalı"): ilk sürümde raket boğazı forma ve omzun içinden
 # geçiyordu (ICTEN=1 ölçümü: 20 kesişen üçgen). El 7 cm öne, raket daha dik (rk z .56 → .75): sap omzun üstünde, ~1 cm boşlukla
 # yaslanır; 36 denemelik taramada kesişmeyen ve omza en yakın duran seçildi.

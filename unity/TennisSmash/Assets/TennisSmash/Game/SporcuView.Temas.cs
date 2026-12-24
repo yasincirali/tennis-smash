@@ -97,6 +97,16 @@ namespace TennisSmash.Game
             else yerles = Vector3.Lerp(yerles, yerlesHedef, 1f - Mathf.Exp(-dt / .09f));
         }
 
+        // Ekran turu (2026-12-24): bekleme ve karşılama duruşunda sol elin orta parmağının sap eksenine uzaklığı (cm); başka klipte ya da karışımda -1.
+        Transform solParmak;
+        public float SolElSap()
+        {
+            if (raketKok == null || karisim > 0f || sSerbest || sSt == null) return -1f;
+            string n = sSt.name; if (n != "idle_ready" && n != "ready_return" && !n.StartsWith("bekle_", System.StringComparison.Ordinal) && !n.StartsWith("karsi_", System.StringComparison.Ordinal)) return -1f;
+            if (solParmak == null) solParmak = Bul("middle_02_l"); if (solParmak == null) return -1f;
+            Vector3 y = raketKok.InverseTransformPoint(solParmak.position); y.z = 0f; return y.magnitude * 100f;
+        }
+
         // Temasta kalan farkı kol kapatır: el (iki elli backhandde iki el) kolEk kadar uzanır, raketin yönü değişmez; takipte KOL_IN'de söner.
         void KolErisim(float dtGercek)
         {
