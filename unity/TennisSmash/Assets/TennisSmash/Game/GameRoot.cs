@@ -15,7 +15,7 @@ namespace TennisSmash.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (FindFirstObjectByType<GameRoot>() == null) new GameObject("TennisSmash").AddComponent<GameRoot>(); }
 
-        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle; AntrenmanView antV;
+        Camera cam; Match match; CourtView kort; BallView top; PlayerView ben, rakip; His his; Hud hud; Acilis acilis; VurusOnizle onizle; AntrenmanView antV; readonly NefesGosterge nefesG = new NefesGosterge();
         public static System.Action<Match> Bot;
         public Match Mac { get { return match; } }
         // Menü (2026-12-10, yasin: "A B A şeklinde ilerle, level tenis coin kazanımı ve level kazanımı dinamiklerini de kur"):
@@ -85,6 +85,7 @@ namespace TennisSmash.Game
         Kamera kamera; bool sonAzalt; Light gunes; int macSayisi;
         int sonAci = -1;   // 2026-12-17: son kurulan kamera açısı (Kadrajla)
         public Kamera Kam { get { return kamera; } }
+        public NefesGosterge NefesG { get { return nefesG; } }
         public Hud HudG { get { return hud; } }   // ekran turu (2026-12-17, uzun ralli bandı)
         public His HisG { get { return his; } }
         readonly Girdi girdi = new Girdi();
@@ -399,12 +400,14 @@ namespace TennisSmash.Game
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); top.ElTop(match, ben, rakip, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             // servis rutini (ElTop): top sporcunun elinde, kemikler bu karede örneklendi. 2026-12-23: #58 bu yorumu satırın ortasına koymuştu,
             // antV.Sync ve AntrenmanIzle yorumda kalıp hiç çağrılmıyordu (antrenmanda top makinesi ve hedef halkası yok, drill rekoru yazılmıyordu).
+            if (!perde) his.Soluk(match, dt, ben.Sporcu == null || ben.Sporcu.Beden == Kisi.ERKEK, rakip.Sporcu == null || rakip.Sporcu.Beden == Kisi.ERKEK);   // yalnız ses (Core/Nefes.cs)
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken
             // maç saati durur, olay işlenmez: kamera dt 0 ile taban/servis pozunda bekler.
             kamera.sevincTur = sevincNo; { float ba = hud.BantAltY; kamera.bantAlt = ba > 0f ? ba / Mathf.Max(1, Screen.height) : -1f; }   // panel pikseli = ekran pikseli (Hud.GuvenliAlan)
             if (!(men && !menu.Katman)) { kamera.Sync(match, perde ? 0f : dt, his.Sarsinti); CekimIsik(); } else if (dolgu.enabled) dolgu.enabled = false;
+            nefesG.Sync(match, hud, cam, ben.Sporcu, rakip.Sporcu, men || SonCekim.Plan(match) != SonPlan.Genel, dt);   // kameradan sonra (NefesGosterge.cs)
             kort.Yakin(dolgu.enabled, kamera.CekimYer);   // yakın plan açıkken çim telleri (Game/CimKort.cs)
         }
     }

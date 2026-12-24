@@ -111,7 +111,7 @@ namespace TennisSmash.Core
         // dakikayı aşmasın"; sonra "Minisetler olsun ama daha kısa mini sette tamamlanabilsin"). Mini set: 2 oyunu ilk alan kazanır
         // (2-0 ya da 2-1; oyun farkı aranmaz, tie-break yok), sayılar 15-30-40. 40-40 altın puan (2026-12-20'ye dek finalde avantaj vardı).
         // 2026-12-20 (yol haritası "Kurallara uygunluk": finallerin %10'u 6,5 dk'yı aşıyordu; yasin kararı Claude'a bıraktı,
-        // "oyuncunun sıkılmaması da önemli"): finalde de altın puan (avantaj kalktı) ve iki taraf da uzun rallide yorulur (Match.YorgunCarpan).
+        // "oyuncunun sıkılmaması da önemli"): finalde de altın puan (avantaj kalktı) ve iki taraf da uzun rallide yorulur (Core/Nefes.cs).
         // Ölçüm (288 maç, Yardımlı bot, medyan / %90 dk): önce tur 3,32 / 4,80, final 3,78 / 6,26; sonra tur 3,17 / 4,54, final
         // 3,34 / 4,83 (bot kazanma %65, önce %66). Elenen: finalde ikinci 40-40'ta altın puan 3,54 / 5,23; yalnız yorulma 3,64 / 5,47; tie-break maçları
         // (tur 5'lik 1,89 / 3,31, final 7'lik 2,67 / 4,00) mini seti kaldırıyordu. Final turdan güçlü rakiple oynanır, bu yüzden

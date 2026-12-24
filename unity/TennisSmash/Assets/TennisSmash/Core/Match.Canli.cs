@@ -31,7 +31,7 @@ namespace TennisSmash.Core
         public int UzakBekleyen { get { return giris.Count; } } public float UzakBekleT { get; private set; }
         public float UcusOran { get { return ucusOran; } }
         // Ölçüm (CanliTest): arkadaşın son vuruşunda çizilen top ile gerçek temas noktası arasındaki fark (m) ve sayısı.
-        public float sonSicrama; public int uzakVurus;
+        public float sonSicrama, sonNefesFark; public int uzakVurus;
         public bool CanliServisAcik { get { return !o.canli || (!canliBekle && bekleT <= 0f); } }
         public float ServisSaatKalan { get { return o.canli && faz == Faz.Servis && Servisci == 0 && servisSaat > SERVIS_UYAR ? SERVIS_SAAT - servisSaat : float.NaN; } }
         bool CanliKarsida { get { return o.canli && sonVuran == 0; } }
@@ -112,7 +112,7 @@ namespace TennisSmash.Core
                 op = CanliOp.Vurus, servis = servis, bh = bh, havada = havada, muk = g.mukemmel, super = g.super, file = me.file, tip = g.vurus, servisK = g.servisK, klip = CanliOlay.KlipNo(me.klip),
                 x = b.x, y = b.y, z = b.z, vx = b.vx, vy = b.vy, vz = b.vz, wx = b.wx, wy = b.wy, wz = b.wz,
                 ox = me.x, oy = me.y, ovx = me.vx, ovy = me.vy, thx = me.thx, thy = me.thy, topar = Math.Max(0f, Math.Min(4f, me.toparT)),
-                q = q, hiz = g.hiz, donus = g.donus, aci = g.aci, guc = g.guc, kavis = g.kavis, falso = g.falso
+                q = q, hiz = g.hiz, donus = g.donus, aci = g.aci, guc = g.guc, kavis = g.kavis, falso = g.falso, nefes = me.nefes
             });
         }
 
@@ -123,7 +123,8 @@ namespace TennisSmash.Core
             gecisT = t; gpx = gbx; gpy = gby; gpz = gbz; gvx = b.vx * ucusOran; gvy = b.vy * ucusOran; gvz = b.vz * ucusOran; gox = op.gx - e.ox; goy = op.gy - e.oy;
             b.x = kx = e.x; b.y = ky = e.y; b.z = kz = e.z; b.vx = e.vx; b.vy = e.vy; b.vz = e.vz; b.wx = e.wx; b.wy = e.wy; b.wz = e.wz; ucusKes = 1f;
             v0x = v1x = pbx = b.x; v0y = v1y = pby = b.y; v0z = v1z = pbz = b.z;
-            op.x = op.px = e.ox; op.y = op.py = e.oy; op.vx = e.ovx; op.vy = e.ovy; op.hx = e.ox; op.hy = e.oy; op.thx = e.thx; op.thy = e.thy; op.toparT = e.topar; op.file = e.file;
+            op.x = op.px = e.ox; op.y = op.py = e.oy; op.vx = e.ovx; op.vy = e.ovy; op.hx = e.ox; op.hy = e.oy; op.thx = e.thx; op.thy = e.thy; op.toparT = e.topar; op.file = e.file; sonNefesFark = op.nefes - e.nefes; op.nefes = op.nefesH = e.nefes;   // yerel öngörü yerine gerçek nefes
+           
             op.prepT = float.NaN; op.savur = false; op.klip = e.Klip; op.klipT = 0f; op.bh = e.bh;
             sonVuran = 1; sonVurus = e.tip; sekme = 0; vurusT = t; topCanli = true;
         }

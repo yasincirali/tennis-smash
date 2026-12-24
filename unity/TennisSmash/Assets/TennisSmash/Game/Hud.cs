@@ -140,13 +140,13 @@ namespace TennisSmash.Game
             // Güç çubuğu (2026-12-12, süper vuruş): ekranın altında ortada (kadrajın boş alt bandı; üstte uzak oyuncuyu örtmesin). Dolunca yazı "Süper hazır: sert vur" olur ve çubuk
             // turuncuya döner (renk tek işaret değil: yazı da değişir). Genişlik yalnız değer %2 değişince yazılır.
             gucKutu = new VisualElement(); gucKutu.pickingMode = PickingMode.Ignore; 
-            gucKutu.style.backgroundColor = Zemin; Kose(gucKutu, Pt(10)); Dolgu(gucKutu, Pt(6), Pt(12)); gucKutu.style.width = Pt(200);
+            gucKutu.style.backgroundColor = Zemin; Kose(gucKutu, Pt(10)); Dolgu(gucKutu, Pt(6), Pt(8)); gucKutu.style.width = Pt(GUC_EN);
             gucYazi = Yazi(13, FontStyle.Bold); gucYazi.text = Dil.T("Güç"); gucYazi.style.unityTextAlign = TextAnchor.MiddleCenter; gucKutu.Add(gucYazi);
             var giz = new VisualElement(); giz.pickingMode = PickingMode.Ignore; giz.style.height = Pt(6); giz.style.marginTop = Pt(4); giz.style.backgroundColor = new Color(1, 1, 1, .18f); Kose(giz, Pt(3)); giz.style.overflow = Overflow.Hidden;
             gucDolu = new VisualElement(); gucDolu.pickingMode = PickingMode.Ignore; gucDolu.style.height = Pt(6); gucDolu.style.width = Length.Percent(0); gucDolu.style.backgroundColor = Kit.Hex("#d9f03a"); Kose(gucDolu, Pt(3)); giz.Add(gucDolu);
             gucKutu.Add(giz);
             var altSar = new VisualElement(); altSar.pickingMode = PickingMode.Ignore; altSar.style.position = Position.Absolute; altSar.style.left = 0f; altSar.style.right = 0f; altSar.style.bottom = Pt(20); altSar.style.alignItems = Align.Center;
-            altSar.Add(gucKutu); kok.Add(altSar); altSarK = altSar; nedenSarK = nedenSar;
+            gucYer = gucHedef = 0; gucA = 1f; altSar.Add(gucKutu); kok.Add(altSar); altSarK = altSar; nedenSarK = nedenSar;
             ralliYazi = Yazi(17, FontStyle.Bold); Hap(ralliYazi); ralliYazi.style.display = DisplayStyle.None; sagSut.Add(ralliYazi);
 
             bitis = new VisualElement(); bitis.pickingMode = PickingMode.Ignore; bitis.style.position = Position.Absolute;
@@ -273,6 +273,7 @@ namespace TennisSmash.Game
         public static void KocSifirla() { kocBayrak = 0; PlayerPrefs.SetInt(K_KOC, 0); PlayerPrefs.Save(); }
         const int OKUMA_UYAR = 3; const string OKUMA_YAZI = "Rakip oyununu okudu. Yönü ya da vuruşu değiştir."; int sonOkuma;
         // Menü açıkken HUD gizlenir (2026-12-10): belge kapatılmaz (kök yeniden kurulurdu), yalnız görünürlük.
+        internal VisualElement Kok { get { return kuruldu ? kok : null; } }   // NefesGosterge.cs: oyuncunun yanındaki çubuk, öteki göstergelerin altında
         public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
         public void Vurgu() { vurguT = .25f; }
 
@@ -365,6 +366,42 @@ namespace TennisSmash.Game
             if (e == null || e.worldBound.width < 1f || e.worldBound.height < 1f) return false;
             for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.opacity < .05f || p.resolvedStyle.visibility == Visibility.Hidden) return false;
             return true;
+        }
+        // Oyuncunun yanındaki nefes çubuğu (NefesGosterge.cs) için yer. UsttenIt: çubuk skor tablosuna ya da sağdaki haplara gelirse kaç piksel
+        // aşağı inmeli. Orter: çizili bir göstergeyle buluşuyor mu.
+        const float NEFES_ARA = 4f;
+        internal float UsttenIt(Rect r)
+        {
+            float y = r.y, p = Pt(NEFES_ARA); if (!kuruldu) return 0f;
+            for (int k = 0; k < 2; k++) { y = Altina(tablo, r, y, p); y = Altina(servisYazi, r, y, p); y = Altina(baskiYazi, r, y, p); y = Altina(ralliYazi, r, y, p); }
+            return y - r.y;
+        }
+        static bool Bulusur(VisualElement e, Rect r, float p) { if (e == null || !GorunurOlc(e)) return false; var b = e.worldBound; return r.x < b.xMax + p && r.xMax > b.x - p && r.y < b.yMax + p && r.yMax > b.y - p; }
+        static float Altina(VisualElement e, Rect r, float y, float p) { return Bulusur(e, new Rect(r.x, y, r.width, r.height), p - .5f) ? e.worldBound.yMax + p : y; }
+        internal bool Orter(Rect r)
+        { return kuruldu && (Bulusur(tablo, r, 0f) || Bulusur(dur, r, 0f) || Bulusur(servisYazi, r, 0f) || Bulusur(baskiYazi, r, 0f) || Bulusur(ralliYazi, r, 0f) || Bulusur(neden, r, 0f) || Bulusur(gucKutu, r, 0f) || Bulusur(bant, r, 0f) || Bulusur(degKart, r, 0f)); }
+        // Alt kutu (Güç) oyuncumu örtmez (2026-12-24, ekran turu r269: 375 noktalık telefonda Yayın kamerasında uzun ralli anlarının %70'inde
+        // oyuncunun önündeydi). Ortada durur; oyuncu altına gelince karşı köşede belirir, oyuncu çekilince ortaya döner. Kayarak değil sönüp
+        // belirerek geçer: göz topta kalır. En 200 → 160 pt: iki köşeden biri her zaman boş kalsın (ölçümde %15 → %1).
+        const float GUC_EN = 160f, GUC_KENAR = 12f, GUC_PAY = 6f, GUC_DONUS = 22f, GUC_GEC = .1f, GUC_BEKLE = .5f; int gucYer, gucHedef; float gucA = 1f, gucT;
+        static bool Ortusur(Rect o, float x, Rect b, float p) { return o.x < x + b.width + p && o.xMax > x - p && o.yMax > b.y - p && o.y < b.yMax + p; }
+        internal void GucKac(Rect oyuncu, bool acik, float dt)
+        {
+            if (!kuruldu || gucKutu == null) return; if (!acik) oyuncu = new Rect(-9999f, -9999f, 1f, 1f); var b = gucKutu.worldBound; if (b.height < 1f) return; float kw = kok.worldBound.width, yan = kw * .5f - Pt(GUC_EN * .5f + GUC_KENAR), ox = kok.worldBound.center.x, x0 = ox - b.width * .5f; gucT += dt;
+            if (gucHedef == 0) { if (Ortusur(oyuncu, x0, b, Pt(GUC_PAY))) { gucHedef = oyuncu.center.x < ox ? 1 : -1; gucT = 0f; } }
+            else if (Ortusur(oyuncu, x0 + gucHedef * yan, b, Pt(GUC_PAY)) && !Ortusur(oyuncu, x0 - gucHedef * yan, b, Pt(GUC_PAY))) { gucHedef = -gucHedef; gucT = 0f; }
+            else if (gucT > GUC_BEKLE && !Ortusur(oyuncu, x0, b, Pt(GUC_DONUS))) { gucHedef = 0; gucT = 0f; }
+            if (gucYer != gucHedef) { gucA = Mathf.MoveTowards(gucA, 0f, dt / GUC_GEC); if (gucA <= 0f) { gucYer = gucHedef; gucKutu.style.translate = new Translate(gucYer * yan, 0f); } gucKutu.style.opacity = gucA; }
+            else if (gucA < 1f) { gucA = Mathf.MoveTowards(gucA, 1f, dt / GUC_GEC); gucKutu.style.opacity = gucA; }
+        }
+        // Ekran turu: Güç kutusundaki en uzun yazının eni ve kutunun iç eni (pt).
+        public Vector2 GucYaziOlcu() { float p = Pt(1f); return new Vector2(gucYazi.MeasureTextSize(Dil.T("Süper hazır: sert vur"), 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x / p, gucYazi.resolvedStyle.width / p); }
+        // Ekran turu (NefesTuru): çizili göstergelerin yeri, "ad:x,y,en,boy;" (panel pikseli).
+        public string Yerler()
+        {
+            string s = ""; VisualElement[] el = { tablo, dur, servisYazi, baskiYazi, ralliYazi, neden, gucKutu, bant, degKart }; string[] ad = { "tablo", "dur", "servis", "baski", "ralli", "neden", "guc", "bant", "degisim" };
+            for (int i = 0; i < el.Length; i++) if (GorunurOlc(el[i])) { var r = el[i].worldBound; s += ad[i] + ":" + (int)r.x + "," + (int)r.y + "," + (int)r.width + "," + (int)r.height + ";"; }
+            return s;
         }
         public Rect BantAlan { get { return bant != null ? bant.worldBound : Rect.zero; } }   // ekran turu ölçer
         // Ekran turu (2026-12-17, "üst üste binen gösterge olmasın"): açık bant çizili göstergelerden hangisiyle kesişiyor (boş = yok).
