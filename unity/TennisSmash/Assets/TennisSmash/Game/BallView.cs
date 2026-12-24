@@ -28,6 +28,7 @@ namespace TennisSmash.Game
         const float GOLGE_ALFA = .62f, GOLGE_BUYU = .15f;
         const float KAVIS_IZ_ALFA = .5f;
         const int IZ_MIN = 6;
+        const float VURUS_TUT = .045f, VURUS_AK = .13f; float tutT = 9f; Vector3 tutYer;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
         // parmak izi ve darbe halkasıyla aynı tablo (His.TUR_RENK). Önce aynı vuruş üç yerde üç renkti (sert izde beyaz-yeşil,
@@ -101,6 +102,10 @@ namespace TennisSmash.Game
         {
             var b = M.b; var p = Kit.W(M.gbx, M.gby, M.gbz);
             cap = Ball.R * 2f * (SonCekim.Plan(M) != SonPlan.Genel ? YAKIN_K : GORSEL_K);   // maç sonu yakın planında top gerçek boyuna yakın
+            // Raket topa değsin (2026-12-23, SporcuView.Temas.cs): Core topu dokunuş anında yola çıkarır, raket temasa VURUS_TUT sn'de girer. Top o
+            // sürede raketin buluştuğu noktada görünür, sonra VURUS_AK sn'de gerçek yoluna yetişir. Yalnız çizim: saat, yol ve sekme değişmez.
+            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == 0) { tutT = 0f; tutYer = Kit.W(e.x, e.y, e.z); } }
+            if (tutT < VURUS_TUT + VURUS_AK && M.sonVuran == 0) { float u = Mathf.Clamp01((tutT - VURUS_TUT) / VURUS_AK); p = Vector3.Lerp(tutYer, p, u * u * (3f - 2f * u)); tutT += dt; }
             top.localPosition = p;
             // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
             for (int i = 0; i < M.evN; i++)
@@ -119,8 +124,8 @@ namespace TennisSmash.Game
             // Gölge: top yükseldikçe büyür ve solar (yükseklik okuması; graybox'ta tek ışık gölgesi de var).
             // Gölge (2026-12-17, "kavisi görünür yap"): koyu (.45 → GOLGE_ALFA) ve yükseldikçe daha az büyür (.25 → GOLGE_BUYU): top ile
             // gölgesi arasındaki açıklık topspinin yükselip düşüşünü ve slice'ın alçak süzülüşünü gösterir; büyük soluk gölge kayboluyordu.
-            float yuks = Mathf.Max(0f, M.gbz), k = 1f + yuks * GOLGE_BUYU;
-            golge.localPosition = Kit.W(M.gbx, M.gby, .006f); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
+            float yuks = Mathf.Max(0f, p.y), k = 1f + yuks * GOLGE_BUYU;
+            golge.localPosition = new Vector3(p.x, .006f, p.z); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
 
             // Ezilme / uzama. Dünya ekseni Kit.W ile: Core (vx, vy, vz) → (vx, vz, −vy).
             float hiz = b.Speed;

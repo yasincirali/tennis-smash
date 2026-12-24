@@ -254,14 +254,17 @@ namespace TennisSmash.Game
         IEnumerator Mac(int beden, int aci)
         {
             string et = (beden == 1 ? "kadin_" : "erkek_") + (aci == 0 ? "genis" : "yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); rng = new System.Random(7); int sev = 0;
-            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); int son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null;
+            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); var uzR = new List<float>(); int tSay = -1, rSay = -1, son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null;
             for (float t = 0f; t < MAC_SN; t += 1f / 30f)
             {
                 if (M == null || M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); of = Faz.Bitti; }
                 if (M.faz == Faz.Servis && of != Faz.Servis) { int n = 0; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Sevinc && n++ == sev % 6) Kayit.giyili[(int)Kategori.Sevinc] = i; sev++; root.Giydir(Kayit.giyili); }
                 of = M.faz; yield return new WaitForEndOfFrame();
                 var sv = root.Ben.GetComponentInChildren<SporcuView>(); bool vurdu = M.sonVuran == 0 && son == 1; son = M.sonVuran;
-                if (vurdu) { var kr = Raket(sv); if (kr != null) uz.Add(Vector3.Distance(kr.position, Kit.W(M.b.x, M.b.y, M.b.z))); }
+                // Raket–top (2026-12-23): raketin temasa girdiği karede (SporcuView.GIRIS sonrası) kafa merkezi ile temas noktası; top o ana kadar orada çizilir (BallView.VURUS_TUT).
+                var rv = root.Rakip.GetComponentInChildren<SporcuView>();
+                if (sv.TemasSay != tSay) { tSay = sv.TemasSay; if (tSay > 0) { uz.Add(sv.TemasUzak); if (png < 40 && t - pngT > 1.2f) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_temas_" + M.me.klip); } } }
+                if (rv != null && rv.TemasSay != rSay) { rSay = rv.TemasSay; if (rSay > 0) uzR.Add(rv.TemasUzak); }
                 bool sevinc = M.faz == Faz.Ara && Time.frameCount > 0;
                 if ((Time.frameCount & 1) == 0 || vurdu)
                 {
@@ -273,10 +276,10 @@ namespace TennisSmash.Game
                 yield return null;
             }
             float ort = 0f, enb = 0f; foreach (var u in uz) { ort += u; enb = Mathf.Max(enb, u); }
+            float ortR = 0f, enbR = 0f; foreach (var u in uzR) { ortR += u; enbR = Mathf.Max(enbR, u); } rap.AppendLine("MAC " + et + " rakip vuruş " + uzR.Count + ", raket kafası–top uzaklığı ort " + (uzR.Count > 0 ? ortR / uzR.Count : 0f).ToString("0.00") + " en çok " + enbR.ToString("0.00") + " m");
             rap.AppendLine("MAC " + et + " vuruş " + uz.Count + ", raket kafası–top uzaklığı ort " + (uz.Count > 0 ? ort / uz.Count : 0f).ToString("0.00") + " en çok " + enb.ToString("0.00") + " m");
             foreach (var kv in kl) rap.AppendLine("  " + kv.Key + " " + Ozet(kv.Value));
         }
-        static Transform Raket(SporcuView sv) { foreach (var t in sv.Model.GetComponentsInChildren<Transform>(true)) if (t.name == "cerceve") return t; return null; }
 
         void Png(string ad)
         {

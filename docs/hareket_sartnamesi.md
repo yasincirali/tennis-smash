@@ -317,3 +317,27 @@ Birinci oynanabilir (11 klip: yer vuruşları, servis, karşılama, uzanma, sma�
 | 2 | Karakter stili: Birdie "oyuncak 3B / sportif arcade" modelini yeniden mi kullanıyoruz, yeni ve daha gerçekçi oranlı mı? Raket ağır ve zincir uzun; tıknaz oran (3,5 baş boyu) uzuv uzunluğu ve temas yüksekliklerini (bölüm 3) değiştirir. | Aynı rig ve iskelet, oran tenis için ~5–6 baş (atletik), kıyafet yeni |
 | 3 | Sol elli oyuncu v1'de olacak mı? Raket hep sağ elde kuralı yüzünden sol elli oyuncu ayrı klip seti (veya ayrı rig) ister, aynalama yok. | v1'de yok, v2'de |
 | 4 | Çift (double) ve çift servis hattı kapsam dışı mı? Çift oyun ağ hareketi ve ikinci oyuncuyu çoğaltır. | v1 tekler, çift sonra |
+
+## 9. Fizik turu (2026-12-23, yasin: "fizikleri düzelt servis ve vuruş ve adımlamalarda")
+
+Ölçü: `python3 -I tool/karakter/vucut_olc.py -- <fbx> <clips.json> <boy m> [klipler|-] [json]` (kalça ve omuz dönüşü, ayrışma, gövde yatışı,
+diz, dirsek, kol açıları, kütle merkezi, raket başı yolu ve hızı, basan ayağın kayması). Oyunda temas: `Game/SporcuView.Temas.cs`.
+
+| Ölçü (erkek) | Önce | Şimdi | Kaynak |
+|---|---|---|---|
+| Servis: temasta gövdenin yana yatışı | ~1° | 24–31° | gövde yatayın ~48° üstünde (Kovacs ve Ellenbecker 2011) |
+| Servis: temasta kolun gövdeyle açısı | 169° | ~143° | omuz abdüksiyonu 101 ± 13° (aynı; kalan fark leğenin yatışında) |
+| Forehand: en çok kalça–omuz ayrışması / temasta | 61° / 41° | ~35° / 13° | 27–33°, temastan ~0,15 sn önce (Landlinger 2010) |
+| İki elli backhand: temasta ayrışma | 47° | ~20° | omuz ~65°, kalça ~36° döner (PMC4306773'teki tablo) |
+| Hazıra dönüşte iki ayağın birden havada kalması | 3–10 cm | yok | yürüyüşte bir ayak hep yerde |
+| Çapraz adımda basan ayağın yana kayması | 9 cm | 0,2 cm | ayak yerdeyken kaymaz |
+| Vuruşta basan ayağın klip içi toplam süpürmesi (fh_open) | 19 cm | 4 cm | taban kökünde döner |
+| Temas anında raket kafası–top (4.299 bot vuruşu, hesap) | 1,06 / 0,86 m (ben / rakip) | 0,06 / 0,02 m | raket topa değer |
+
+Kaynaklar: Kovacs ve Ellenbecker 2011 (PMC3445225), Landlinger ve ark. 2010 (PMC3761808), backhand dönüş tablosu (PMC4306773), Human Kinetics
+"major movements" (split step: önce uzak ayak basar). "Önce" değerleri #75'in FBX'inden ölçüldü. Cihazda denenmedi.
+
+Kurallar: (1) kanallar `akis()` ile kesintisiz akar; yalnız uçlarda ve bekleme karesinde hız sıfırdır. (2) Kol `kol()` ile gövde çerçevesinde
+eklem yönlerinden kurulur, dünyada bilek yazılmaz. (3) Basan ayak taban kökünde döner; iki ayak birden yer değiştirmez. (4) Temas pozunda raket
+kafası Core'un topuna yakın durur (yerde ~0,75–1,2 m, serviste ~2,7 m); kalan farkı oyun kodu kapatır. (5) Her klip `fbx_icten.py`,
+`gecis_icten.py` ve `savrul.py`'de iki gövdede 0 olmalı.

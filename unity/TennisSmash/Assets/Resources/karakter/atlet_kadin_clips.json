@@ -37,7 +37,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.5622
+   "adim": 0.5628
   },
   {
    "name": "shuffle_l",
@@ -47,7 +47,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.5622
+   "adim": 0.5628
   },
   {
    "name": "sprint_fwd",
@@ -57,7 +57,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 1.273
+   "adim": 1.1967
   },
   {
    "name": "backpedal",
@@ -67,7 +67,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.5701
+   "adim": 0.5618
   },
   {
    "name": "fh_open",
@@ -194,7 +194,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.8923
+   "adim": 0.8735
   },
   {
    "name": "kros_l",
@@ -204,7 +204,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.8923
+   "adim": 0.873
   },
   {
    "name": "step_fwd",
@@ -214,7 +214,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.7858
+   "adim": 0.7515
   },
   {
    "name": "vitrin",
@@ -349,5 +349,6 @@
   "df": -0.0039,
   "r": 0.0548
  },
- "boy": 0.8295
+ "boy": 0.8295,
+ "boyDik": 0.9898
 }

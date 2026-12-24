@@ -24,6 +24,16 @@ ORTAM = {'BS_OY_GOZ': '1.22', 'BS_OY_DUDYUK': '.00005'}
 ORTAM_TIP = {'tenisci_kadin': {'BS_OY_GOZ': '1.26'}}   # kadın yüzü: göz biraz iri (aynı ağ, aynı yöntem)
 
 
+def legen_egim(p):
+    """Pozun leğen eğimi (tenis.py insan.py yaması): 'legen' = (öne °, sağa °); yoksa birim dönüş."""
+    import math
+    from mathutils import Matrix, Vector
+    l = p.get('legen')
+    if not l or (abs(l[0]) < 1e-6 and abs(l[1]) < 1e-6): return Matrix.Identity(3)
+    x, y = math.sin(math.radians(l[1])), math.sin(math.radians(l[0]))
+    return Vector((0, 0, 1)).rotation_difference(Vector((x, y, math.sqrt(max(0, 1 - x * x - y * y))))).to_matrix()
+
+
 def dudaklar(serit, hb, J, gm, mat, tip):
     """Üst ve alt dudak: kaş ve kirpikle aynı yöntem (yüze ışınla oturan şerit), ağız çizgisinin iki yanında."""
     a, b = J['oris03.L____head'], J['oris03.R____head']; k = tip.get('dudak', 1.); zm = (a.z + b.z) / 2 - .0141; w = .0170; out = []

@@ -35,10 +35,10 @@ namespace TennisSmash.Game
         public Desen formaDesen, sortDesen; public bool formaParlak, sortParlak, raketParlak;
     }
 
-    public class SporcuView : MonoBehaviour
+    public partial class SporcuView : MonoBehaviour
     {
         [System.Serializable] class Klip { public string name; public int first, last; public bool loop; public int poses, hitK, hold; public float adim; }
-        [System.Serializable] class Meta { public int fps; public float scale; public float boy; public Klip[] clips; }
+        [System.Serializable] class Meta { public int fps; public float scale; public float boy, boyDik; public Klip[] clips; }
 
         const float POZ_SN = .1f, KARISIM = .12f, GERI_BASLA = .75f, BITIR = .55f, BITIR_KOSU = .30f, SPLIT_HIZ = 1.2f;
         // Ayak işi eşikleri (2026-12-10, m/s, Core hızı 5,2 m/s'ye kadar). Yan: 2,4–3,4 arasında yana kayma (döngü 1,2 m) → çapraz
@@ -65,7 +65,7 @@ namespace TennisSmash.Game
         readonly Dictionary<string, AnimationState> durum = new Dictionary<string, AnimationState>(); readonly Dictionary<string, Klip> klip = new Dictionary<string, Klip>();
         // Gövde katmanı kaynağı: tek klip (vuruş, servis) ya da serbest (hazır duruş (1 − m) + ayak işi m). Kaynak değişince 0,12 sn
         // karışım: önceki kaynak dondurulmuş zamanında söner (ayak işi kısmı canlı evreyle, iki kaynakta aynı evre).
-        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, zaman, hop; bool kesme; Vector3 egim;
+        AnimationState sSt, oSt; float sT, oT; bool sSerbest, oSerbest, kaynakVar; float karisim, karisimSure = KARISIM, zaman, hop; bool kesme; Vector3 egim;
         public static string TurKlip; public static float TurT;   // yalnız ekran turu (KisiTuru.Vuruslar): benim oyuncum bu klibin bu anında durur
         public string KaynakIz { get { return (sSerbest ? "serbest:" : "") + (sSt != null ? sSt.name : "-") + "@" + sT.ToString("0.00") + (karisim > 0f ? " ← " + (oSerbest ? "serbest:" : "") + (oSt != null ? oSt.name : "-") + "@" + oT.ToString("0.00") + " karışım " + karisim.ToString("0.00") : ""); } }   // ekran turu tanısı
         readonly AnimationState[] lTam = new AnimationState[NL], lAlt = new AnimationState[NL]; readonly float[] lAdim = new float[NL], lW = new float[NL];
@@ -114,7 +114,7 @@ namespace TennisSmash.Game
             // sırtı fileye dönük kuruluyordu. Kurulum boyunca dönüş sıfırlanır, sonra geri verilir.
             var don0 = g.transform.rotation; g.transform.rotation = Quaternion.identity;
             sv.Tekil(sv.durum["idle_ready"], 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
             return sv;
         }
 
@@ -131,7 +131,7 @@ namespace TennisSmash.Game
                 AnimationState st; Klip c; lAdim[i] = ADIM_YEDEK[i] * boyM / 1.85f;
                 if (!durum.TryGetValue(LOKO[i], out st)) continue;
                 lTam[i] = st;
-                if (klip.TryGetValue(LOKO[i], out c) && c.adim > 0f && meta.boy > 0f) lAdim[i] = c.adim / meta.boy * boyM;
+                if (klip.TryGetValue(LOKO[i], out c) && c.adim > 0f && meta.boy > 0f) lAdim[i] = c.adim / (GERCEK_BOY && meta.boyDik > 0f ? meta.boyDik : meta.boy) * boyM;
                 if (!bacakKatmani) continue;
                 string ad = LOKO[i] + "__bacak"; anim.AddClip(st.clip, ad); var b = anim[ad]; if (b == null) continue;
                 b.enabled = false; b.weight = 0f; b.wrapMode = WrapMode.Loop; b.layer = 1; b.blendMode = AnimationBlendMode.Blend;
@@ -151,6 +151,10 @@ namespace TennisSmash.Game
             return null;
         }
 
+        // Gerçek boy (2026-12-23): ölçü çömelik bekleme duruşunda alınıyordu (dizler bükük, baş alçak), sporcu ayağa kalkınca 1,85 yerine 2,24 m,
+        // kadın 1,76 yerine 2,10 m duruyordu; raket de topun ~40 cm üstünden geçiyordu (Core temas yükseklikleri gerçek boya göre: servis 2,70 m).
+        // Seçim yasin'de (yan yana görüntü): false = eski büyük görünüm.
+        public static bool GERCEK_BOY = true;
         // Boy ve yön iskeletten: baş kemiği kafatası tabanındadır (boyun ~%90'ı), ball kemiği taban hizasında.
         // Ekran turu: ayakların baktığı yön ile gövdenin baktığı yönün kosinüsü (1 = doğru, −1 = ters kurulmuş).
         public float Bakis { get { Transform bl = Bul("ball_l"), br = Bul("ball_r"), fl = Bul("foot_l"), fr = Bul("foot_r"); if (bl == null || br == null || fl == null || fr == null) return 0f; var v = bl.position - fl.position + br.position - fr.position; v.y = 0f; return Vector3.Dot(v.normalized, transform.forward); } }
@@ -160,7 +164,7 @@ namespace TennisSmash.Game
             if (bas == null || bl == null || fl == null) { Debug.LogWarning("Tennis Smash: atlet iskeletinde head/ball_l/foot_l yok; ölçek 1"); return; }
             Vector3 ileri = bl.position - fl.position; if (br != null && fr != null) ileri += br.position - fr.position; ileri.y = 0f;
             if (ileri.sqrMagnitude > 1e-8f) model.localRotation = Quaternion.Inverse(Quaternion.LookRotation(ileri.normalized, Vector3.up)) * model.localRotation;
-            float h = (bas.position.y - bl.position.y) / .90f; if (h > 1e-4f) model.localScale *= boyM / h;
+            float h = (bas.position.y - bl.position.y) / .90f; if (GERCEK_BOY && meta.boyDik > 0f && meta.boy > 0f) h *= meta.boyDik / meta.boy; if (h > 1e-4f) model.localScale *= boyM / h;
             model.localPosition += new Vector3(0f, -(bl.position.y - transform.position.y) + .02f, 0f);
             Debug.Log("Tennis Smash: atlet ölçü h=" + h.ToString("0.000") + " ölçek=" + model.localScale.x.ToString("0.000"));
         }
@@ -372,7 +376,7 @@ namespace TennisSmash.Game
         // de bacaklardaki ayak işi payı tam m kalır ve evre telafisi (1/m) her kipte doğru olur.
         void Ornekle()
         {
-            float f = karisim > 0f ? karisim / KARISIM : 0f;
+            float f = karisim > 0f ? karisim / karisimSure : 0f;
             acikN = 0;
             float q = KaynakEkle(sSerbest, sSt, sT, 1f - f);
             if (f > 0f) q += KaynakEkle(oSerbest, oSt, oT, f);
@@ -386,9 +390,9 @@ namespace TennisSmash.Game
             acikN = 0;
         }
 
-        void Kaynak(bool serbest, AnimationState st, float t)
+        void Kaynak(bool serbest, AnimationState st, float t, float sure = KARISIM)
         {
-            if (kaynakVar && (serbest != sSerbest || !ReferenceEquals(st, sSt))) { oSerbest = sSerbest; oSt = sSt; oT = sT; karisim = KARISIM; }
+            if (kaynakVar && (serbest != sSerbest || !ReferenceEquals(st, sSt))) { oSerbest = sSerbest; oSt = sSt; oT = sT; karisim = karisimSure = sure; }
             sSerbest = serbest; sSt = st; sT = t; kaynakVar = true;
         }
 
@@ -400,11 +404,12 @@ namespace TennisSmash.Game
         void AyakIsi(Athlete a, float dt)
         {
             if (dt <= 0f) return;
-            if (ilk) { px = a.gx; py = a.gy; ilk = false; }
-            float dx = a.gx - px, dy = a.gy - py; px = a.gx; py = a.gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
+            float gx = a.gx + yerles.x, gy = a.gy - yerles.z;   // görünen kök (yerleşme dahil, SporcuView.Temas.cs): ayak bu yolu da adımlar
+            if (ilk) { px = gx; py = gy; ilk = false; }
+            float dx = gx - px, dy = gy - py; px = gx; py = gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
             var dL3 = Quaternion.Euler(0, -(yaw0 + yuruYaw), 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = gövdenin baktığı yön (yürürken döner)
             var d = new Vector2(dL3.x, dL3.z);
-            if (d.magnitude > ISINLA * dt) { kesme = true; d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; }
+            if (d.magnitude > ISINLA * dt) { kesme = true; d = Vector2.zero; sv = Vector2.zero; ayakW = 0f; yerles = yerlesHedef = kolEk = Vector3.zero; px = a.gx; py = a.gy; }
             float vAn = d.magnitude / dt;
             sv += (d / dt - sv) * (1f - Mathf.Exp(-dt / .12f));
             ayakW += (Duz(M0, M1, vAn) - ayakW) * (1f - Mathf.Exp(-dt / .06f));
@@ -456,7 +461,10 @@ namespace TennisSmash.Game
             AyakIsi(a, dt);
             Tepki(M, a, dt);
             if (dt > 0f) { zaman += dt; if (zaman > 1000f) zaman -= 1000f; }
-            AnimationState st = null; float t = 0f; bool hazirlik = false;
+            AnimationState st = null; float t = 0f, kSure = KARISIM; bool hazirlik = false, vurusta = false;
+            // Vuruş olayı (2026-12-23, SporcuView.Temas.cs): temas noktası olaydan; bu kareden başlayarak raket GIRIS sn'de temasa girer.
+            bool vurdu = false; Vector3 vurusYer = Vector3.zero;
+            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == taraf) { vurdu = true; vurusYer = sonVurusYer = Kit.W(e.x, e.y, e.z); } }
 
             // Sevinç önizlemesi (Oyuncum > Sevinç) açıkken vitrin duruşu bırakılır, hareket hazır duruştan oynar (2026-12-17).
             // 2026-12-23: servis rutininden (#58) sonra önizleme servis duruşuna düşüyordu (oyuncu servisçi, maç saati duruyor): raket yüzün
@@ -474,7 +482,7 @@ namespace TennisSmash.Game
                 // önündeydi) kupa pozuna (hold) atış saatiyle akar: kupa pozuna top tepedeyken (ATIS_IDEAL) varılır, sonra vuruşa kadar orada beklenir.
                 // İkinci servis kick klibinin atışıyla (top başın arkasına) atılır.
                 string sk = M.IkinciServis && durum.ContainsKey("serve_kick") ? "serve_kick" : "serve_flat";
-                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) t = Mathf.Lerp(ATIS_KARE, klip[sk].hold, Mathf.Clamp01(M.atisT / Match.ATIS_IDEAL)) * POZ_SN;
+                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) { t = AtisPoz(klip[sk], M.atisT) * POZ_SN; YerlesPlan(sk, Kit.W(a.x + (taraf == 0 ? .25f : -.25f), a.y + (taraf == 0 ? -.3f : .3f), Match.SERVIS_Z), Kit.W(a.x, a.y, 0f), Match.ATIS_IDEAL - M.atisT); }
                 else if (durum.TryGetValue("serve_setup", out st)) t = zaman % Mathf.Max(.1f, st.length);
             }
             else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf && !a.savur)
@@ -491,8 +499,12 @@ namespace TennisSmash.Game
                     // dalı temas karesinden oynar). Eskiden ileri savurma tahmini temas saatine göre kendiliğinden başlıyordu:
                     // erken kaydırınca raket geride, geç kaydırınca raket çoktan önde oluyor, hareket parmağa ait hissettirmiyordu.
                     // Rakip planlı temas anında vurduğu için onun savurması saatle akmaya devam eder.
-                    float temas = c.hitK * POZ_SN, bekle = Mathf.Min(hazirT, c.hold * POZ_SN);
+                    // 2026-12-23: beklerken raket donmaz; planlı temasa BEKLE_DUS sn kala geri çekişten düşüşe akar (yüklenme, ileri savurma değil),
+                    // vuruş oradan başlar. Rakibinki saatle akar; planı kesin olduğu için raketi topa zamanında gelir.
+                    float temas = c.hitK * POZ_SN, hold = c.hold * POZ_SN, bekle = Mathf.Min(hazirT, hold);
+                    if (bekle >= hold - 1e-4f) bekle = Mathf.Lerp(hold, (c.hold + c.hitK) * .5f * POZ_SN, Duz(BEKLE_DUS, 0f, a.prepT));
                     t = Mathf.Clamp(taraf == 0 ? bekle : Mathf.Max(bekle, temas - a.prepT), 0f, temas);
+                    if (M.gelen.gecerli) YerlesPlan(ad, Kit.W(M.gelen.x, M.gelen.y, M.gelen.z), Kit.W(M.gelen.sx, M.gelen.sy, 0f), a.prepT);
                 }
             }
             // Bitiriş süresi hıza bağlı (2026-12-12, klip taraması bulgu 3, ATP videosu kare 7-9): oyuncu temastan 0,3-0,5 sn sonra
@@ -501,35 +513,62 @@ namespace TennisSmash.Game
             else if (k.Length > 0 && k != "serve_setup" && a.klipT < Mathf.Lerp(BITIR, BITIR_KOSU, Mathf.InverseLerp(1f, 4f, sur)))
             {   // temas sonrası bitiriş
                 string ad = k == "idle_ready" || k == "ready_return" ? null : Yedek(k, a.bh);
-                if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0) t = klip[ad].hitK * POZ_SN + a.klipT; else st = null;
+                if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0)
+                {
+                    vurusta = true; kSure = KARISIM_VURUS;
+                    if (vurdu || girisAd != ad || a.klipT + 1e-4f < vurusKlipT)
+                    {
+                        // Başlangıç anı: önceki kare aynı aileden bir hazırlıktaysa onun evresi (bekleme → temas payı), değilse düşüş.
+                        var c = klip[ad]; float u = .5f; Klip o;
+                        if (kaynakVar && !sSerbest && sSt != null && klip.TryGetValue(sSt.name, out o) && o.hitK > o.hold && o.hold > 0) u = Mathf.Clamp01((sT / POZ_SN - o.hold) / (o.hitK - o.hold));
+                        Vector3 kok = Kit.W(a.gx, a.gy, 0f), top = vurdu ? vurusYer : kok + yerles + transform.localRotation * TemasNokta(ad);
+                        if (vurdu && a.klipT > GIRIS * 2f && girisAd == ad) { kolEk = Vector3.zero; }   // süren boş savurma topu karşıladı: klip baştan başlamaz
+                        else VurusBasla(ad, Mathf.Lerp(c.hold, c.hitK, u) * POZ_SN, top, kok);
+                    }
+                    vurusKlipT = a.klipT; t = VurusAni(a.klipT, dtGercek);
+                }
+                else st = null;
             }
             if (!hazirlik) hazirSt = null;   // hazırlık bitti: sonraki top birim dönüşten başlar
-            if (st != null) Kaynak(false, st, t);
+            if (!vurusta) { vurusKlipT = -1f; girisAd = null; if (!hazirlik && !(M.faz == Faz.Servis && M.atisT >= 0f)) yerlesHedef = Vector3.zero; }
+            if (st != null) Kaynak(false, st, t, kSure);
             else
             {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
                 string ad = M.faz == Faz.Servis && k == "ready_return" ? karsiAd : macSonu && M.MacSonuT >= 0f && durum.ContainsKey("bekle_dik") ? "bekle_dik" : bekleAd;
                 // Split step (2026-12-12, klip taraması + yasin'in ATP videosu): rakip vururken (Core a.split 1 → 0, 1/3 sn) oyuncu
                 // yerindeyse split klibi oynar: küçük sıçrama, geniş iniş. Eskiden klip hiç oynamıyor, yalnız gövde 10 cm zıplıyordu.
-                if (a.split > 0f && sur < SPLIT_HIZ && durum.TryGetValue("split", out st)) Kaynak(false, st, (1f - Mathf.Clamp01(a.split)) * st.length);
+                // 2026-12-23: sıçrama rakibin temasından SPLIT_ON sn önce başlar, havadaki an temasa denk gelir, iniş hemen sonra (gerçek
+                // zamanlama); eskiden temasta başlıyor, iniş top yarı yoldayken geliyordu.
+                var rk = taraf == 0 ? M.op : M.me; bool rakipServis = M.faz == Faz.Servis && M.Servisci == 1 - taraf && M.atisT >= 0f && taraf == 0;
+                float kala = rakipServis ? Match.ATIS_IDEAL - M.atisT : M.topCanli && taraf == 0 ? rk.prepT : float.NaN;
+                float sp = a.split > 0f ? SPLIT_TEPE + (1f - SPLIT_TEPE) * (1f - Mathf.Clamp01(a.split)) : kala >= 0f && kala < SPLIT_ON ? SPLIT_TEPE * (1f - kala / SPLIT_ON) : -1f;
+                if (sp >= 0f && sur < SPLIT_HIZ && durum.TryGetValue("split", out st)) Kaynak(false, st, sp * st.length);
                 else
                 {
                     if (!durum.TryGetValue(ad, out st)) st = durum["idle_ready"];
                     Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
                 }
             }
-            if (kesme) { karisim = 0f; kesme = false; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
+            if (kesme) { karisim = 0f; kesme = false; kesmeEgim = true; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             if (TurKlip != null && taraf == 0 && durum.TryGetValue(TurKlip, out st)) { Tekil(st, TurT); transform.localPosition = Kit.W(a.gx, a.gy, 0); transform.localRotation = Quaternion.Euler(0, yaw0, 0); return; }
             Ornekle();
 
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.
-            float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * (sur < SPLIT_HIZ ? .03f : .1f) : 0f;   // klip oynarken sıçramayı klip yapar
+            float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * (sur < SPLIT_HIZ ? 0f : .08f) : 0f;   // klip oynarken sıçramayı klip yapar
             hop += (hedefHop - hop) * (1f - Mathf.Exp(-30f * dt));
-            var hedefEgim = sur > .05f ? vW / sur * Mathf.Min(14f, sur * 2.4f) * (yuru ? .4f : 1f) : Vector3.zero;   // koşu eğimi videoda ~15° (eskiden 8°); yürürken dik
+            // Yatış ivmeden (2026-12-23): gövde kalkışta gidişe, frende geriye yatar (denge: atan(a / g)); sabit koşuda öne eğim klipte.
+            if (dt > 0f) { ivme += ((vW - oncekiHiz) / dt - ivme) * (1f - Mathf.Exp(-dt / .07f)); oncekiHiz = vW; }
+            if (kesmeEgim) { ivme = Vector3.zero; oncekiHiz = vW; kesmeEgim = false; }
+            var hedefEgim = Vector3.ClampMagnitude(vW * HIZ_EGIM + ivme * IVME_EGIM, EGIM_MAX) * (yuru ? .4f : 1f);
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
-            transform.localPosition = Kit.W(a.gx, a.gy, 0) + new Vector3(0, hop, 0);
+            YerlesSur(vurusta, a.klipT, dt, dtGercek);
+            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + new Vector3(0, hop, 0);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
+            if (vurdu && vurusta) temasBekle = true;
+            if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;
+            if (temasBekle && girisT >= GIRIS) { temasBekle = false; if (vurusta) { TemasUzak = (RaketKafa - sonVurusYer).magnitude; TemasSay++; } }
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }
         }
