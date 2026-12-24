@@ -11,8 +11,8 @@ namespace TennisSmash.Game
 
     public class NefesGosterge : MonoBehaviour
     {
-        public static NefesYer Yer = NefesYer.Zemin;
-        public const float YARICAP = .72f, EN = .1f, GORUN = .97f, YUKSEK = .025f; const int N = 48;
+        public static NefesYer Yer = NefesYer.Zemin; public static bool Hemen;   // Hemen: yalnız ekran turu (belirme süresi yok)
+        public const float YARICAP = .72f, EN = .12f, GORUN = .97f, YUKSEK = .025f; const int N = 48;
         // Renk tek işaret değil: uzunluk da değişir. Eşiğin (Match.NEFES_ESIK) altında turuncu.
         public static Color Renk(float n) { return n >= Match.NEFES_ESIK ? Color.Lerp(ORTA, DINC, (n - Match.NEFES_ESIK) / (1f - Match.NEFES_ESIK)) : Color.Lerp(BITIK, ORTA, n / Match.NEFES_ESIK); }
         static readonly Color DINC = Kit.Hex("#D9F03A"), ORTA = Kit.Hex("#FFD84A"), BITIK = Kit.Hex("#FF5A3C");
@@ -37,7 +37,7 @@ namespace TennisSmash.Game
             for (int t = 0; t < 2; t++)
             {
                 float n = M.Nefes(t); bool var = Yer == NefesYer.Zemin && !gizle && !M.Antrenman && (M.faz == Faz.Ralli || M.faz == Faz.Ara && !M.skor.MacBitti) && n < GORUN;
-                a[t] = Mathf.MoveTowards(a[t], var ? 1f : 0f, dt / .25f); if (gizle) a[t] = 0f;
+                a[t] = Mathf.MoveTowards(a[t], var ? 1f : 0f, Hemen ? 1f : dt / .25f); if (gizle) a[t] = 0f;
                 bool ac = a[t] > .01f; iz[t].enabled = dolu[t].enabled = ac; if (!ac) continue;
                 var s = t == 0 ? M.me : M.op; var c = Kit.W(s.gx, s.gy, 0f); c.y = YUKSEK;
                 Yay(iz[t], c, 1f, new Color(.05f, .07f, .1f, .42f * a[t])); var r = Renk(n); r.a = .95f * a[t]; Yay(dolu[t], c, n, r);

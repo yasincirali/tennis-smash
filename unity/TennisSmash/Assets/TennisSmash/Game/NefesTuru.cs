@@ -36,13 +36,13 @@ namespace TennisSmash.Game
         IEnumerator Start()
         {
             Directory.CreateDirectory(dir); yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
-            GameRoot.Bot = Bot; Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.mac = 7; Kayit.I.galibiyet = 4; Kayit.G.Tohum(7, 4, 0); Hud.PtZorla = 1f;
+            GameRoot.Bot = Bot; Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.mac = 7; Kayit.I.galibiyet = 4; Kayit.G.Tohum(7, 4, 0); Hud.PtZorla = 1f; NefesGosterge.Hemen = !video;
             root.AcilisKapat(); yield return Gec(1f); int a0 = Kamera.Aci; var yer0 = NefesGosterge.Yer;
             if (video) yield return Video();
             else
             {
                 for (int a = 0; a < 2; a++) for (int b = 0; b < W.Length; b++) yield return Kareler(a, b);
-                yield return Icten(false); yield return Icten(true); yield return Dolum();
+                yield return Icten(false); yield return Icten(true); yield return Dolum(); yield return Yakin();
             }
             NefesGosterge.Yer = yer0; SporcuView.SolumaKapali = false; Kamera.AciAyarla(a0); rap.AppendLine("nefes bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
@@ -89,6 +89,25 @@ namespace TennisSmash.Game
             else { icKapali = ic; nKapali = n; rap.AppendLine("içten geçme soluma kapalı: " + ic + "/" + n + " kare, en çok " + enCok + " (" + en.Trim() + ")"); }
         }
         int icKapali, nKapali;
+
+        // Soluma yakından ve oyun kamerasında kaç nokta: yorgun rallide oyuncum dururken (≥ 1,1 sn) göğüs–leğen uzaklığının ekrandaki oynaması.
+        IEnumerator Yakin()
+        {
+            NefesGosterge.Yer = NefesYer.Zemin; yield return Basla(1, 390, 845, 1); Directory.CreateDirectory(Path.Combine(dir, "yakin")); int no = 0; var cam = root.Cam; float enAz = 9999f, enCok = -9999f, enBuyuk = 0f; int dur = 0;
+            for (int f = 0; f < 30 * 200 && no < 150; f++)
+            {
+                yield return new WaitForEndOfFrame(); var M = root.Mac; if (M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; continue; }
+                if (M.faz != Faz.Ralli || M.ralli < 16) { dur = 0; yield return null; continue; }
+                var sv = root.Ben.Sporcu; Transform g = null, p = null; foreach (var t in sv.Model.GetComponentsInChildren<Transform>()) { if (t.name == "neck_01") g = t; else if (t.name == "pelvis") p = t; }
+                float fark = cam.WorldToScreenPoint(g.position).y - cam.WorldToScreenPoint(p.position).y; bool sakin = M.me.Surat < .3f && M.me.klipT > .6f && M.sonVuran == 0;
+                if (!sakin) { dur = 0; enAz = 9999f; enCok = -9999f; } else if (++dur > 6) { enAz = Mathf.Min(enAz, fark); enCok = Mathf.Max(enCok, fark); enBuyuk = Mathf.Max(enBuyuk, enCok - enAz); }
+                var p0 = cam.transform.position; var r0 = cam.transform.rotation; float f0 = cam.fieldOfView; var m = Kit.W(M.me.gx, M.me.gy, 0f) + new Vector3(0f, 1f, 0f);
+                cam.transform.position = m + new Vector3(1.6f, .6f, 5.2f); cam.transform.rotation = Quaternion.LookRotation(m - cam.transform.position); cam.fieldOfView = 26f;
+                var rt = RenderTexture.GetTemporary(420, 480, 24, RenderTextureFormat.ARGB32); cam.targetTexture = rt; cam.Render(); var ak = RenderTexture.active; RenderTexture.active = rt; var tx = new Texture2D(420, 480, TextureFormat.RGB24, false); tx.ReadPixels(new Rect(0, 0, 420, 480), 0, 0); tx.Apply(); RenderTexture.active = ak; cam.targetTexture = null; RenderTexture.ReleaseTemporary(rt);
+                File.WriteAllBytes(Path.Combine(dir, "yakin", (++no).ToString("00000") + ".jpg"), tx.EncodeToJPG(90)); Destroy(tx); cam.transform.position = p0; cam.transform.rotation = r0; cam.fieldOfView = f0; yield return null;
+            }
+            rap.AppendLine("soluma oyun kamerasında: göğüs–leğen oynaması en çok " + enBuyuk.ToString("0.0") + " nokta (Yayın, 390 nokta genişlik), " + no + " yakın kare"); Yaz();
+        }
 
         IEnumerator Dolum()
         {

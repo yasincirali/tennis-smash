@@ -11,7 +11,8 @@ namespace TennisSmash.Game
 {
     public partial class SporcuView
     {
-        public const float SOLUMA_BAS = .85f, SOLUK_HZ0 = .35f, SOLUK_HZ1 = .95f, SOLUK_AL = .4f, SOLUK_GOGUS = 4.5f, SOLUK_OMUZ = 5f, SOLUK_EGIL = 8f, SOLUK_KOSU = .45f;
+        public const float SOLUMA_BAS = .85f, SOLUK_HZ0 = .35f, SOLUK_HZ1 = .95f, SOLUK_AL = .4f, SOLUK_GOGUS = 7f, SOLUK_OMUZ = 13f, SOLUK_EGIL = 13f, SOLUK_KOSU = .45f;
+        // Genlik (2026-12-24, ekran turu r263): ilk değerler (göğüs 4,5°, omuz 5°) oyun kamerasında 1–2 pt kalıyordu, seçilmiyordu.
         public static bool SolumaKapali;   // yalnız ekran turu: aynı an solumasız
         float solukFaz, solukW, solukGuc; Transform kopL, kopR; bool kopArandi;
         // His okur: bu karede soluk alma (1) ya da verme (2) başladı; güç 0..1.

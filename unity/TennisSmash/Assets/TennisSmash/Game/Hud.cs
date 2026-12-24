@@ -102,7 +102,7 @@ namespace TennisSmash.Game
                 n.style.backgroundColor = Kit.Hex("#d9f03a"); n.style.marginRight = Pt(8); nokta[t] = n; sat.Add(n);
                 var ad = Yazi(17); ad.text = t == 0 ? Dil.T("Sen") : rakipAd; ad.style.width = Pt(AD_EN); sat.Add(ad); if (t == 1) rakipYazi = ad; else senYazi = ad;
                 // Nefes çizgisi (2026-12-24, NefesGosterge adayı "Tablo"): adın altında, satırın kendi boşluğunda; tablo büyümez.
-                nefIz[t] = NefesCubuk(3f, out nefDolu[t]); nefIz[t].style.position = Position.Absolute; nefIz[t].style.left = Pt(18); nefIz[t].style.bottom = -Pt(1.5f); nefIz[t].style.width = Pt(AD_EN - 4f); sat.Add(nefIz[t]);
+                nefIz[t] = NefesCubuk(4f, out nefDolu[t]); nefIz[t].style.position = Position.Absolute; nefIz[t].style.left = Pt(18); nefIz[t].style.bottom = -Pt(2.5f); nefIz[t].style.width = Pt(AD_EN - 4f); sat.Add(nefIz[t]);
                 oyun[t] = Yazi(22, FontStyle.Bold); oyun[t].style.width = Pt(30); oyun[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(oyun[t]);
                 puan[t] = Yazi(22, FontStyle.Bold); puan[t].style.width = Pt(48); puan[t].style.unityTextAlign = TextAnchor.MiddleRight; sat.Add(puan[t]);
                 tablo.Add(sat);
