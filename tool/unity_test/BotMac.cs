@@ -1207,7 +1207,7 @@ public static class BotMac
                 var yTur = new System.Collections.Generic.List<double>(); var yFin = new System.Collections.Generic.List<double>(); int[][] yYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
                 for (int st = 0; st < Kariyer.T.Length; st++)
                 {
-                    if (Kariyer.T[st].sahne == Sahne.Zemin) continue;
+                    if (Kariyer.T[st].sahne == Sahne.Zemin || Kariyer.T[st].sahne == Sahne.Cim) continue;   // Çim yalnız görünüm (2026-12-23), güç ve biçim eskisi
                     for (int sTur = 0; sTur < Kariyer.TUR_N; sTur++) for (int sy = 0; sy < 3; sy++) for (int sd = 0; sd < 4; sd++)
                     {
                         botSkor = Kariyer.Bicim(st, sTur); botYetenek = yYet[sy];
