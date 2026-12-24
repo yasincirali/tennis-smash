@@ -1,7 +1,10 @@
 // Nefes göstergesi (2026-12-24, kural Core/Nefes.cs). yasin: "Gösterge olmalı ama animasyonları adımlama ve vuruşları etkilememeli",
 // "Başka yer yok mu, skor tablosu ... dışı bir yerde olacak", "Daha optimal bir çözüm bul". Oyuncunun yanında, onunla giden kısa çubuk:
 // gözün zaten baktığı yer. Yalnız ekran katmanı: iskelete, kliplere, ayak işine dokunmaz, yalnız kemik yerini okur.
-//  • Yer: Ayak = ekranda ayağın BOSLUK pt altı; Bas = başın BOSLUK pt üstü (servis, smaç ve el başın üstündeyken söner).
+//  • Yer: ekranda ayağın BOSLUK pt altı. Başın üstü de denendi (ekran turu r269, 1320 anlık ölçüm, iki kamera × üç telefon): orada çubuk
+//    benim raketimle anların %72'sinde, rakipte skor tablosuyla %44'ünde buluşuyordu; ayağın altında ayak, gövde ve raket %0.
+//  • Öteki göstergelerle buluşmaz: rakipteki çubuk skor tablosunun ve hapların altına iner; yine de yer yoksa söner. Alt kutu (Güç)
+//    oyuncunun önüne gelince karşı köşeye geçer (Hud.GucKac).
 //  • Yalnız gerektiğinde: nefes GOSTER'in altına inince belirir (etkinin başladığı yer), GIZLE'yi geçince söner. Kısa ralli temiz kalır.
 //  • İki oyuncuda aynı çubuk. Koyu zemin üstünde renk: çim, toprak, sert kortta aynı okunur; uzunluk da renk de azalmayı söyler.
 //  • Ayak basıp kalkarken titremez: yer oyuncunun köküne bağlıdır, ayağın payı yumuşatılır (açılırken hızlı, kapanırken yavaş).
@@ -11,17 +14,15 @@ using UnityEngine.UIElements;
 
 namespace TennisSmash.Game
 {
-    public enum NefesYer { Ayak, Bas }
-
     public class NefesGosterge
     {
-        public static NefesYer Yer = NefesYer.Ayak; public static bool Hemen;   // Hemen: yalnız ekran turu (belirme süresi yok)
-        public const float GOSTER = .62f, GIZLE = .74f, BOSLUK = 7f, BOY = 8f, SURE = .25f; static readonly float[] EN = { 48f, 40f };
+        public static bool Hemen;   // Hemen: yalnız ekran turu (belirme süresi yok)
+        public const float GOSTER = .62f, GIZLE = .74f, BOSLUK = 7f, BOY = 9f, SURE = .25f, KISI_EN = 52f; static readonly float[] EN = { 52f, 42f };
         static readonly Color DINC = Kit.Hex("#D9F03A"), ORTA = Kit.Hex("#FFD84A"), BITIK = Kit.Hex("#FF6A3C"), KAP = new Color(.04f, .06f, .09f, .82f);
 
-        class Yan { public VisualElement kap, dolu; public Transform model, bas, elR; public readonly Transform[] ayak = new Transform[4]; public float payA, payB, a; public bool ac, hazir; public int n = -1; public Rect alt, ust; }
+        class Yan { public VisualElement kap, dolu; public Transform model, bas; public readonly Transform[] ayak = new Transform[4]; public float payA, payB, it, a; public bool ac, hazir; public int n = -1; public Rect alt, kisi; }
         readonly Yan[] y = { new Yan(), new Yan() };
-        public Rect Alan(int t, NefesYer yer) { return yer == NefesYer.Ayak ? y[t].alt : y[t].ust; }   // panel pikseli; ekran turu ölçer
+        public Rect Alan(int t) { return y[t].alt; }   // panel pikseli; ekran turu ölçer
         public bool Acik(int t) { return y[t].a > .05f; }
 
         void Kur(int t, VisualElement kok)
@@ -33,8 +34,8 @@ namespace TennisSmash.Game
         static void Kose(VisualElement e, float r) { e.style.borderTopLeftRadius = e.style.borderTopRightRadius = e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r; }
         static void Kemik(Yan s, Transform m)
         {
-            s.model = m; s.bas = s.elR = null; for (int i = 0; i < 4; i++) s.ayak[i] = null; s.hazir = false; if (m == null) return;
-            foreach (var t in m.GetComponentsInChildren<Transform>(true)) switch (t.name) { case "head": s.bas = t; break; case "hand_r": s.elR = t; break; case "foot_l": s.ayak[0] = t; break; case "foot_r": s.ayak[1] = t; break; case "ball_l": s.ayak[2] = t; break; case "ball_r": s.ayak[3] = t; break; }
+            s.model = m; s.bas = null; for (int i = 0; i < 4; i++) s.ayak[i] = null; s.hazir = false; if (m == null) return;
+            foreach (var t in m.GetComponentsInChildren<Transform>(true)) switch (t.name) { case "head": s.bas = t; break; case "foot_l": s.ayak[0] = t; break; case "foot_r": s.ayak[1] = t; break; case "ball_l": s.ayak[2] = t; break; case "ball_r": s.ayak[3] = t; break; }
         }
 
         // Kamera bu karede yerine oturduktan sonra çağrılır. gizle: menü, yakın çekim.
@@ -52,11 +53,13 @@ namespace TennisSmash.Game
                 float ust = cam.WorldToScreenPoint(s.bas.position + Vector3.up * .26f).y, pa = kok3.y - az, pb = ust - kok3.y;
                 if (!s.hazir || Hemen) { s.payA = pa; s.payB = pb; s.hazir = true; } else { s.payA += (pa - s.payA) * (1f - Mathf.Exp(-(pa > s.payA ? 30f : 3f) * dt)); s.payB += (pb - s.payB) * (1f - Mathf.Exp(-(pb > s.payB ? 30f : 3f) * dt)); }
                 float w = Hud.Pt(EN[t]), h = Hud.Pt(BOY), bos = Hud.Pt(BOSLUK), H = Screen.height, x = kok3.x - w * .5f;
-                s.alt = new Rect(x, H - (kok3.y - s.payA) + bos, w, h); s.ust = new Rect(x, H - (kok3.y + s.payB) - bos - h, w, h);
-                bool elUst = Yer == NefesYer.Bas && (M.servis && M.Servisci == t && M.ralli <= 1 || s.elR != null && s.elR.position.y > s.bas.position.y);
-                s.a = Mathf.MoveTowards(s.a, s.ac && !elUst ? 1f : 0f, Hemen ? 1f : dt / SURE); if (gizle) s.a = 0f;
+                s.alt = new Rect(x, H - (kok3.y - s.payA) + bos, w, h);
+                float it = t == 1 ? hud.UsttenIt(s.alt) : 0f; s.it = Hemen ? it : s.it + (it - s.it) * (1f - Mathf.Exp(-14f * dt)); if (s.it > .5f) s.alt.y += s.it;
+                if (t == 0) { float kw = Hud.Pt(KISI_EN), ky = H - (kok3.y + s.payB); hud.GucKac(new Rect(kok3.x - kw * .5f, ky, kw, s.alt.yMax - ky), !gizle && kok3.z > 0f, Hemen ? 1f : dt); }
+                bool sig = s.alt.yMax < H - Hud.Pt(2f) && s.alt.x > 0f && s.alt.xMax < Screen.width && !hud.Orter(s.alt);
+                s.a = Mathf.MoveTowards(s.a, s.ac && sig ? 1f : 0f, Hemen ? 1f : dt / SURE); if (gizle) s.a = 0f;
                 bool ciz = s.a > .01f && kok3.z > 0f; s.kap.style.display = ciz ? DisplayStyle.Flex : DisplayStyle.None; if (!ciz) continue;
-                var r = Alan(t, Yer); var g = Hud.Guvenli; s.kap.style.translate = new Translate(r.x - g.xMin, r.y - (H - g.yMax)); s.kap.style.opacity = s.a;
+                var r = s.alt; var g = Hud.Guvenli; s.kap.style.translate = new Translate(r.x - g.xMin, r.y - (H - g.yMax)); s.kap.style.opacity = s.a;
                 int k = Mathf.RoundToInt(n * 50f); if (k == s.n) continue; s.n = k; float v = k / 50f, e = Match.NEFES_ESIK;
                 s.dolu.style.width = Length.Percent(Mathf.Max(6f, k * 2f)); s.dolu.style.backgroundColor = v >= e ? Color.Lerp(ORTA, DINC, (v - e) / (1f - e)) : Color.Lerp(BITIK, ORTA, v / e);
             }
