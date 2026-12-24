@@ -91,7 +91,7 @@ namespace TennisSmash.Game
                             + "," + S(g.xMin * w) + " " + S((1f - g.yMax) * h) + " " + S(g.width * w) + " " + S(g.height * h) + "," + S(r.xMin * w) + " " + S((1f - r.yMax) * h) + " " + S(r.width * w) + " " + S(r.height * h) + "," + P(M.gbx, M.gby, M.gbz) + "," + R(root.NefesG.Alan(t)) + "," + hud + "," + kort);
                     }
                     // dip çizginin en gerisindeki an: alt göstergeyle buluşma
-                    if (!cekildi && M.me.gy < -1.2f && M.Nefes(0) < .6f) { cekildi = true; yield return Cek(ACI[a] + "_" + W[b] + "_derin"); }
+                    if (!cekildi && M.me.gy < -.9f && M.Nefes(0) < .6f) { cekildi = true; yield return Cek(ACI[a] + "_" + W[b] + "_derin"); }
                 }
                 yield return null;
             }
@@ -134,10 +134,10 @@ namespace TennisSmash.Game
             yield return Basla(1, 390, 845, 1); Screen.SetResolution(624, 1352, false); Hud.PtZorla = 1.6f; yield return Gec(.6f); tex = new Texture2D(624, 1352, TextureFormat.RGB24, false); Directory.CreateDirectory(Path.Combine(dir, "video"));
             StartCoroutine(Yakala()); His.SesKaydi = SesGeldi; ses = new StreamWriter(Path.Combine(dir, "ses.csv")); ses.WriteLine("kare,klip,ses,perde");
             for (int d = 0; d < 14; d++)
-            {   // sayı başında kayda gir; ralli 22'yi görmezse kareleri sil, sonraki sayı
-                var M = root.Mac; for (int f = 0; f < 2000 && !(M.faz == Faz.Servis && M.ServisHazir); f++) { yield return null; M = root.Mac; if (M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); } }
+            {   // sayı başında kayda gir; ralli 20–34 arası olmazsa kareleri sil, sonraki sayı
+                var M = root.Mac; for (int f = 0; f < 12000 && !(M.faz == Faz.Servis && M.ServisHazir); f++) { yield return null; M = root.Mac; if (M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); } }
                 kare = 0; olay.Clear(); yaz = true; int en = 0; while (M.faz == Faz.Servis) yield return null; while (M.faz == Faz.Ralli) { en = Mathf.Max(en, M.ralli); yield return null; }
-                yield return Gec(2.4f); yaz = false; yield return null; if (en >= 22) { foreach (var o in olay) ses.WriteLine(o); rap.AppendLine("video: " + en + " vuruşluk ralli, " + kare + " kare"); break; }
+                yield return Gec(2.4f); yaz = false; yield return null; if (en >= 20 && en <= 34) { foreach (var o in olay) ses.WriteLine(o); rap.AppendLine("video: " + en + " vuruşluk ralli, " + kare + " kare"); break; }
                 foreach (var f in Directory.GetFiles(Path.Combine(dir, "video"))) File.Delete(f);
             }
             ses.Close();
