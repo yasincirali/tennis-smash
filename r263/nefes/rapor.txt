@@ -1,0 +1,82 @@
+genis_390 ralli 4: nefes ben 0.84 rakip 0.91, yorgun 0.00 / 0.00
+tamam  genis_390 r4 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 302,67 76x31; güç 96,773 198x52
+tamam  genis_390 r4 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 302,67 76x31; güç 96,773 198x52
+tamam  genis_390 r4 Guc: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 302,67 76x31; güç 44,773 199x52; nefes 251,773 95x52
+genis_390 ralli 12: nefes ben 0.54 rakip 0.65, yorgun 0.09 / 0.00
+tamam  genis_390 r12 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; güç 96,773 198x52
+tamam  genis_390 r12 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; güç 96,773 198x52
+tamam  genis_390 r12 Guc: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; güç 44,773 199x52; nefes 251,773 95x52
+genis_390 ralli 20: nefes ben 0.28 rakip 0.48, yorgun 0.54 / 0.20
+tamam  genis_390 r20 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 271,67 107x37; güç 96,773 198x52
+tamam  genis_390 r20 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 271,67 107x37; güç 96,773 198x52
+tamam  genis_390 r20 Guc: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 271,67 107x37; güç 44,773 199x52; nefes 251,773 95x52
+tamam  genis_390: nefes ralli uzadıkça azaldı
+genis_375 ralli 4: nefes ben 0.85 rakip 0.87, yorgun 0.00 / 0.00
+tamam  genis_375 r4 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 287,67 76x31; güç 88,595 199x52
+tamam  genis_375 r4 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 287,67 76x31; güç 88,595 199x52
+tamam  genis_375 r4 Guc: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 287,67 76x31; güç 37,595 198x52; nefes 243,595 95x52
+genis_375 ralli 12: nefes ben 0.44 rakip 0.54, yorgun 0.26 / 0.09
+tamam  genis_375 r12 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 260,67 103x37; güç 88,595 199x52
+tamam  genis_375 r12 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 260,67 103x37; güç 88,595 199x52
+tamam  genis_375 r12 Guc: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 260,67 103x37; güç 37,595 198x52; nefes 243,595 95x52
+genis_375 ralli 20: nefes ben 0.26 rakip 0.27, yorgun 0.57 / 0.55
+tamam  genis_375 r20 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 256,67 107x37; güç 88,595 199x52
+tamam  genis_375 r20 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 256,67 107x37; güç 88,595 199x52
+tamam  genis_375 r20 Guc: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 256,67 107x37; güç 37,595 198x52; nefes 243,595 95x52
+tamam  genis_375: nefes ralli uzadıkça azaldı
+genis_440 ralli 4: nefes ben 0.84 rakip 0.83, yorgun 0.00 / 0.00
+tamam  genis_440 r4 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 352,67 76x31; güç 121,884 198x52
+tamam  genis_440 r4 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 352,67 76x31; güç 121,884 198x52
+tamam  genis_440 r4 Guc: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 352,67 76x31; güç 69,884 199x52; nefes 276,884 95x52
+genis_440 ralli 12: nefes ben 0.50 rakip 0.64, yorgun 0.17 / 0.00
+tamam  genis_440 r12 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 325,67 103x37; güç 121,884 198x52
+tamam  genis_440 r12 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 325,67 103x37; güç 121,884 198x52
+tamam  genis_440 r12 Guc: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 325,67 103x37; güç 69,884 199x52; nefes 276,884 95x52
+genis_440 ralli 20: nefes ben 0.23 rakip 0.43, yorgun 0.61 / 0.29
+tamam  genis_440 r20 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 321,67 107x37; güç 121,884 198x52
+tamam  genis_440 r20 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 321,67 107x37; güç 121,884 198x52
+tamam  genis_440 r20 Guc: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 321,67 107x37; güç 69,884 199x52; nefes 276,884 95x52
+tamam  genis_440: nefes ralli uzadıkça azaldı
+yayin_390 ralli 4: nefes ben 0.83 rakip 0.90, yorgun 0.00 / 0.00
+tamam  yayin_390 r4 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 302,67 76x31; güç 96,773 198x52
+tamam  yayin_390 r4 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 302,67 76x31; güç 96,773 198x52
+tamam  yayin_390 r4 Guc: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 302,67 76x31; güç 44,773 199x52; nefes 251,773 95x52
+yayin_390 ralli 12: nefes ben 0.52 rakip 0.70, yorgun 0.13 / 0.00
+tamam  yayin_390 r12 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; güç 96,773 198x52
+tamam  yayin_390 r12 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; güç 96,773 198x52
+tamam  yayin_390 r12 Guc: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; güç 44,773 199x52; nefes 251,773 95x52
+yayin_390 ralli 20: nefes ben 0.26 rakip 0.52, yorgun 0.56 / 0.14
+tamam  yayin_390 r20 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 271,67 107x37; güç 96,773 198x52
+tamam  yayin_390 r20 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 271,67 107x37; güç 96,773 198x52
+tamam  yayin_390 r20 Guc: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 271,67 107x37; güç 44,773 199x52; nefes 251,773 95x52
+tamam  yayin_390: nefes ralli uzadıkça azaldı
+yayin_375 ralli 4: nefes ben 0.88 rakip 0.81, yorgun 0.00 / 0.00
+tamam  yayin_375 r4 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 287,67 76x31; güç 88,595 199x52
+tamam  yayin_375 r4 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 287,67 76x31; güç 88,595 199x52
+tamam  yayin_375 r4 Guc: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 287,67 76x31; güç 37,595 198x52; nefes 243,595 95x52
+yayin_375 ralli 12: nefes ben 0.62 rakip 0.59, yorgun 0.00 / 0.02
+tamam  yayin_375 r12 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 260,67 103x37; güç 88,595 199x52
+tamam  yayin_375 r12 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 260,67 103x37; güç 88,595 199x52
+tamam  yayin_375 r12 Guc: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 260,67 103x37; güç 37,595 198x52; nefes 243,595 95x52
+yayin_375 ralli 20: nefes ben 0.41 rakip 0.35, yorgun 0.32 / 0.42
+tamam  yayin_375 r20 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 256,67 107x37; güç 88,595 199x52
+tamam  yayin_375 r20 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 256,67 107x37; güç 88,595 199x52
+tamam  yayin_375 r20 Guc: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 256,67 107x37; güç 37,595 198x52; nefes 243,595 95x52
+tamam  yayin_375: nefes ralli uzadıkça azaldı
+yayin_440 ralli 4: nefes ben 0.91 rakip 0.88, yorgun 0.00 / 0.00
+tamam  yayin_440 r4 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 352,67 76x31; güç 121,884 198x52
+tamam  yayin_440 r4 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 352,67 76x31; güç 121,884 198x52
+tamam  yayin_440 r4 Guc: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 352,67 76x31; güç 69,884 199x52; nefes 276,884 95x52
+yayin_440 ralli 12: nefes ben 0.63 rakip 0.68, yorgun 0.00 / 0.00
+tamam  yayin_440 r12 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 325,67 103x37; güç 121,884 198x52
+tamam  yayin_440 r12 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 325,67 103x37; güç 121,884 198x52
+tamam  yayin_440 r12 Guc: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 325,67 103x37; güç 69,884 199x52; nefes 276,884 95x52
+yayin_440 ralli 20: nefes ben 0.25 rakip 0.27, yorgun 0.59 / 0.55
+tamam  yayin_440 r20 Zemin: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 321,67 107x37; güç 121,884 198x52
+tamam  yayin_440 r20 Tablo: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 321,67 107x37; güç 121,884 198x52
+tamam  yayin_440 r20 Guc: çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 321,67 107x37; güç 69,884 199x52; nefes 276,884 95x52
+tamam  yayin_440: nefes ralli uzadıkça azaldı
+içten geçme soluma kapalı: 0/501 kare, en çok 0 ()
+tamam  içten geçme soluma açık: 0/501 kare, en çok 0 (), el 0, soluma gücü en çok 0.73
+tamam  sayı arası dolum: 0.09 → 0.72 (beklenen 0.73, taraf değişimi False)
+nefes bitti, bulgu 0
