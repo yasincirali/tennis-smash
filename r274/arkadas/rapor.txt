@@ -1,0 +1,64 @@
+tamam  arkadas_390_bos_tr: taşma yok
+mesaj: Yasin seni Tennis Smash'te maça çağırıyor. Bu mesajı kopyala, oyunda Arkadaş ekranında Kodu yapıştır'a dokun. /  / TS10089400N69PPMD80000000414J800R50W4GR000MT88008GE0E0G8GDS144RH8XEC8G
+tamam  ana_390_tr: taşma yok
+tamam  arkadas_390_tr: taşma yok
+tamam  arkadas_liste_390_tr: taşma yok
+tamam  ana_375_tr: taşma yok
+tamam  arkadas_375_tr: taşma yok
+tamam  arkadas_liste_375_tr: taşma yok
+tamam  ana_440_tr: taşma yok
+tamam  arkadas_440_tr: taşma yok
+tamam  arkadas_liste_440_tr: taşma yok
+tamam  ana_320_tr: taşma yok
+tamam  arkadas_320_tr: taşma yok
+tamam  arkadas_liste_320_tr: taşma yok
+tamam  ana_768_tr: taşma yok
+tamam  arkadas_768_tr: taşma yok
+tamam  arkadas_liste_768_tr: taşma yok
+tamam  ana_390_en: taşma yok
+tamam  arkadas_390_en: taşma yok
+tamam  arkadas_liste_390_en: taşma yok
+tamam  ana_375_en: taşma yok
+tamam  arkadas_375_en: taşma yok
+tamam  arkadas_liste_375_en: taşma yok
+tamam  ana_440_en: taşma yok
+tamam  arkadas_440_en: taşma yok
+tamam  arkadas_liste_440_en: taşma yok
+tamam  ana_320_en: taşma yok
+tamam  arkadas_320_en: taşma yok
+tamam  arkadas_liste_320_en: taşma yok
+tamam  ana_768_en: taşma yok
+tamam  arkadas_768_en: taşma yok
+tamam  arkadas_liste_768_en: taşma yok
+tamam  ileti_kod_yok: taşma yok
+tamam  ileti_eksik: taşma yok
+tamam  ileti_eklendi: taşma yok
+tamam  mac_servis_390_yayin_1: ad 'Muhammed' 49/63 pt, rakip boyu 40 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 17,711 356x53; güç 116,773 158x52
+tamam  mac_ralli_390_yayin_1: ad 'Muhammed' 49/63 pt, rakip boyu 36 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 17,711 356x53; güç 116,773 158x52
+tamam  rakip_kisi 390_yayin_1: 'Muhammed A' gövde 0 (beklenen 0), bakış 0.97, kare 180, raket içten 0, kol değmesi 0
+tamam  mac_servis_390_genis_2: ad 'Ece' 30/63 pt, rakip boyu 35 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 19,711 353x53; güç 116,773 158x52
+tamam  mac_ralli_390_genis_2: ad 'Ece' 30/63 pt, rakip boyu 36 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 116,773 158x52
+tamam  rakip_kisi 390_genis_2: 'Ece' gövde 1 (beklenen 1), bakış 0.99, kare 180, raket içten 0, kol değmesi 0
+tamam  mac_servis_375_yayin_3: ad 'Wolfgang' 60/63 pt, rakip boyu 33 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 12,533 352x53; güç 108,595 159x52
+tamam  mac_ralli_375_yayin_3: ad 'Wolfgang' 60/63 pt, rakip boyu 33 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 12,533 352x53; güç 12,595 159x52
+tamam  rakip_kisi 375_yayin_3: 'Wolfgang W' gövde 0 (beklenen 0), bakış 0.98, kare 180, raket içten 0, kol değmesi 0
+tamam  mac_servis_440_genis_4: ad 'Muhammed' 49/63 pt, rakip boyu 40 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; alt yazı 42,822 356x53; güç 141,884 158x52
+tamam  mac_ralli_440_genis_4: ad 'Muhammed' 49/63 pt, rakip boyu 39 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; alt yazı 42,822 356x53; güç 141,884 158x52
+tamam  rakip_kisi 440_genis_4: 'Muhammed A' gövde 0 (beklenen 0), bakış 0.97, kare 180, raket içten 0, kol değmesi 0
+tamam  mac_servis_768_yayin_5: ad 'Ece' 30/63 pt, rakip boyu 51 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; alt yazı 206,889 356x54; güç 305,952 158x52; skor bandı 286,121 196x115
+tamam  mac_ralli_768_yayin_5: ad 'Ece' 30/63 pt, rakip boyu 51 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; güç 305,952 158x52
+tamam  rakip_kisi 768_yayin_5: 'Ece' gövde 1 (beklenen 1), bakış 0.98, kare 180, raket içten 0, kol değmesi 0
+tamam  mac_servis_320_yayin_6: ad 'Wolfgang' 60/63 pt, rakip boyu 26 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 264,12 44x44; alt yazı 1,433 318x54; güç 81,496 158x52
+tamam  mac_ralli_320_yayin_6: ad 'Wolfgang' 60/63 pt, rakip boyu 27 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 264,12 44x44; alt yazı 1,433 318x54; güç 149,496 158x52
+tamam  rakip_kisi 320_yayin_6: 'Wolfgang W' gövde 0 (beklenen 0), bakış 0.99, kare 180, raket içten 0, kol değmesi 0
+tamam  mac_sonu_1: taşma yok
+maç sonu 1: bitti True, kazanan 0, kurdele 'Muhammed A ile aranızda 2–1'
+rövanş: arkadaş maçı True, online True
+tamam  mac_sonu_2: taşma yok
+maç sonu 2: bitti True, kazanan 1, kurdele 'Muhammed A ile aranızda 2–2'
+tamam  donus_arkadas: taşma yok
+tamam  kariyer değişmedi, iki maç arkadaşa yazıldı (2 → 4), sıradaki maç kariyer
+tamam  kariyer_rakibi: ad 'Ilgaz' 38/63 pt, rakip boyu 40 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 20,710 351x54; güç 13,773 158x52
+tamam  online: 6650 kare, yavaş 0, taraf arası 0
+  eksik çeviri: Kulüp turnuvası · Çeyrek final / Oynamak için dokun
+arkadas bitti, bulgu 0
