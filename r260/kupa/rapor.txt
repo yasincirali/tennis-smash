@@ -1,0 +1,144 @@
+tamam  1_kapali_ana_390_tr: taşma yok
+tamam  1_kapali_tur_390_tr: taşma yok
+tamam  1_kapali_kupa_390_tr: taşma yok
+tamam  2_etkinlik_ana_390_tr: taşma yok
+tamam  2_etkinlik_tur_390_tr: taşma yok
+tamam  2_etkinlik_kupa_390_tr: taşma yok
+tamam  3_hepsi_kupa_390_tr: taşma yok
+tamam  3_hepsi_kupa_alt_390_tr: taşma yok
+tamam  3_hepsi_ana_390_tr: taşma yok
+tamam  3_hepsi_tur_390_tr: taşma yok
+tamam  1_kapali_kupa_375_tr: taşma yok
+tamam  2_etkinlik_ana_375_tr: taşma yok
+tamam  2_etkinlik_tur_375_tr: taşma yok
+tamam  2_etkinlik_kupa_375_tr: taşma yok
+tamam  3_hepsi_kupa_375_tr: taşma yok
+tamam  3_hepsi_kupa_alt_375_tr: taşma yok
+tamam  1_kapali_kupa_440_tr: taşma yok
+tamam  2_etkinlik_ana_440_tr: taşma yok
+tamam  2_etkinlik_tur_440_tr: taşma yok
+tamam  2_etkinlik_kupa_440_tr: taşma yok
+tamam  3_hepsi_kupa_440_tr: taşma yok
+tamam  3_hepsi_kupa_alt_440_tr: taşma yok
+tamam  1_kapali_kupa_320_tr: taşma yok
+tamam  2_etkinlik_ana_320_tr: taşma yok
+tamam  2_etkinlik_tur_320_tr: taşma yok
+tamam  2_etkinlik_kupa_320_tr: taşma yok
+tamam  3_hepsi_kupa_320_tr: taşma yok
+tamam  3_hepsi_kupa_alt_320_tr: taşma yok
+tamam  1_kapali_kupa_768_tr: taşma yok
+tamam  2_etkinlik_ana_768_tr: taşma yok
+tamam  2_etkinlik_tur_768_tr: taşma yok
+tamam  2_etkinlik_kupa_768_tr: taşma yok
+tamam  3_hepsi_kupa_768_tr: taşma yok
+tamam  3_hepsi_kupa_alt_768_tr: taşma yok
+tamam  1_kapali_ana_390_en: taşma yok
+tamam  1_kapali_tur_390_en: taşma yok
+tamam  1_kapali_kupa_390_en: taşma yok
+tamam  2_etkinlik_ana_390_en: taşma yok
+tamam  2_etkinlik_tur_390_en: taşma yok
+tamam  2_etkinlik_kupa_390_en: taşma yok
+tamam  3_hepsi_kupa_390_en: taşma yok
+tamam  3_hepsi_kupa_alt_390_en: taşma yok
+tamam  3_hepsi_ana_390_en: taşma yok
+tamam  3_hepsi_tur_390_en: taşma yok
+tamam  1_kapali_kupa_375_en: taşma yok
+tamam  2_etkinlik_ana_375_en: taşma yok
+tamam  2_etkinlik_tur_375_en: taşma yok
+tamam  2_etkinlik_kupa_375_en: taşma yok
+tamam  3_hepsi_kupa_375_en: taşma yok
+tamam  3_hepsi_kupa_alt_375_en: taşma yok
+tamam  1_kapali_kupa_440_en: taşma yok
+tamam  2_etkinlik_ana_440_en: taşma yok
+tamam  2_etkinlik_tur_440_en: taşma yok
+tamam  2_etkinlik_kupa_440_en: taşma yok
+tamam  3_hepsi_kupa_440_en: taşma yok
+tamam  3_hepsi_kupa_alt_440_en: taşma yok
+tamam  1_kapali_kupa_320_en: taşma yok
+tamam  2_etkinlik_ana_320_en: taşma yok
+tamam  2_etkinlik_tur_320_en: taşma yok
+tamam  2_etkinlik_kupa_320_en: taşma yok
+tamam  3_hepsi_kupa_320_en: taşma yok
+tamam  3_hepsi_kupa_alt_320_en: taşma yok
+tamam  1_kapali_kupa_768_en: taşma yok
+tamam  2_etkinlik_ana_768_en: taşma yok
+tamam  2_etkinlik_tur_768_en: taşma yok
+tamam  2_etkinlik_kupa_768_en: taşma yok
+tamam  3_hepsi_kupa_768_en: taşma yok
+tamam  3_hepsi_kupa_alt_768_en: taşma yok
+tamam  maç iki_genis_390: rakip Arda Boran, final False
+tamam  mac_iki_genis_390: ad 'Boran' 47/63 pt, rakip boyu 34 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52
+tamam  duraklat_iki_genis_390: taşma yok
+tamam  çık iki_genis_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç iki_genis_375: rakip Teo Lanza, final False
+tamam  mac_iki_genis_375: ad 'Lanza' 48/63 pt, rakip boyu 31 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 9,532 358x54; güç 88,595 199x52
+tamam  çık iki_genis_375: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç iki_genis_430: rakip Viktor Hane, final True
+tamam  mac_iki_genis_430: ad 'Hane' 42/63 pt, rakip boyu 38 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; alt yazı 37,797 356x54; güç 116,860 198x52
+tamam  çık iki_genis_430: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç iki_yayin_390: rakip Arda Boran, final False
+tamam  mac_iki_yayin_390: ad 'Boran' 47/63 pt, rakip boyu 39 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52
+tamam  duraklat_iki_yayin_390: taşma yok
+tamam  çık iki_yayin_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç iki_yayin_375: rakip Teo Lanza, final False
+tamam  mac_iki_yayin_375: ad 'Lanza' 48/63 pt, rakip boyu 33 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; güç 88,595 199x52
+tamam  çık iki_yayin_375: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç iki_yayin_430: rakip Viktor Hane, final True
+tamam  mac_iki_yayin_430: ad 'Hane' 42/63 pt, rakip boyu 44 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; güç 116,860 198x52
+tamam  çık iki_yayin_430: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç maraton_genis_390: rakip Hugo Perle, final False
+tamam  mac_maraton_genis_390: ad 'Perle' 41/63 pt, rakip boyu 35 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52
+tamam  çık maraton_genis_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç maraton_yayin_390: rakip Hugo Perle, final False
+tamam  mac_maraton_yayin_390: ad 'Perle' 41/63 pt, rakip boyu 39 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 22,710 347x54; güç 96,773 198x52
+tamam  çık maraton_yayin_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç vole_genis_390: rakip Ewan Pryce, final False
+tamam  mac_vole_genis_390: ad 'Pryce' 46/63 pt, rakip boyu 35 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 15,710 360x54; güç 96,773 198x52
+tamam  çık vole_genis_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç vole_yayin_390: rakip Ewan Pryce, final False
+tamam  mac_vole_yayin_390: ad 'Pryce' 46/63 pt, rakip boyu 40 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 15,710 360x54; güç 96,773 198x52
+tamam  çık vole_yayin_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç projektor_genis_390: rakip Stefan Kranz, final False
+tamam  mac_projektor_genis_390: ad 'Kranz' 46/63 pt, rakip boyu 34 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 19,710 353x54; güç 96,773 198x52
+tamam  çık projektor_genis_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç projektor_genis_375: rakip Baran Uluç, final False
+tamam  mac_projektor_genis_375: ad 'Uluç' 36/63 pt, rakip boyu 32 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; güç 88,595 199x52
+tamam  çık projektor_genis_375: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç projektor_genis_430: rakip Grant Locke, final True
+tamam  mac_projektor_genis_430: ad 'Locke' 48/63 pt, rakip boyu 38 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; alt yazı 36,797 359x54; güç 116,860 198x52
+tamam  çık projektor_genis_430: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç projektor_yayin_390: rakip Stefan Kranz, final False
+tamam  mac_projektor_yayin_390: ad 'Kranz' 46/63 pt, rakip boyu 39 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 19,710 353x54; güç 96,773 198x52
+tamam  çık projektor_yayin_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç projektor_yayin_375: rakip Baran Uluç, final False
+tamam  mac_projektor_yayin_375: ad 'Uluç' 36/63 pt, rakip boyu 33 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; güç 88,595 199x52
+tamam  çık projektor_yayin_375: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç projektor_yayin_430: rakip Grant Locke, final True
+tamam  mac_projektor_yayin_430: ad 'Locke' 48/63 pt, rakip boyu 43 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; alt yazı 36,797 359x54; güç 116,860 198x52
+tamam  çık projektor_yayin_430: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç salon_genis_390: rakip Felix Brand, final False
+tamam  mac_salon_genis_390: ad 'Brand' 48/63 pt, rakip boyu 35 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; güç 96,773 198x52
+tamam  çık salon_genis_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  maç salon_yayin_390: rakip Felix Brand, final False
+tamam  mac_salon_yayin_390: ad 'Brand' 48/63 pt, rakip boyu 39 px, ekranda True, çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 17,690 356x74; güç 96,773 198x52
+tamam  çık salon_yayin_390: Özel kupalar açıldı, sonuç yazılmadı
+tamam  mac_sonu_ceyrek: taşma yok
+maç sonu ceyrek: bitti True, kazanan 0, tur 1, kupa 0, ek top 25, top 1240 → 1418
+tamam  mac_sonu_yari: taşma yok
+maç sonu yari: bitti True, kazanan 0, tur 2, kupa 0, ek top 25, top 1418 → 1543
+tamam  bağlantı maç sonu panelini kapatmadı
+tamam  panelden sonra bağlantının kupası açıldı
+tamam  mac_sonu_final: taşma yok
+maç sonu final: bitti True, kazanan 0, tur 0, kupa 1, ek top 205, top 1543 → 1846
+tamam  mac_sonu_yenilgi: taşma yok
+maç sonu yenilgi: bitti True, kazanan 1, tur 0, kupa 1, ek top 0, top 1846 → 2056
+tamam  donus_kupa: taşma yok
+tamam  Dünya turu değişmedi, sıradaki maç tur maçı (Diego Sola)
+tamam  bağlantı ana ekranda kupayı açtı
+tamam  baglanti_vole: taşma yok
+tamam  bağlantı süren maçı bozmadı
+tamam  maçtan çıkınca bağlantının kupası açıldı
+tamam  deneme bağlantısı bütün kupaları açtı
+tamam  deneme: taşma yok
+  eksik çeviri: Kulüp turnuvası · Çeyrek final / Oynamak için dokun
+kupa bitti, bulgu 0
