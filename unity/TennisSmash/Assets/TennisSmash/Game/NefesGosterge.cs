@@ -15,7 +15,9 @@ namespace TennisSmash.Game
         public const float YARICAP = .72f, EN = .12f, GORUN = .97f, YUKSEK = .025f; const int N = 48;
         // Renk tek işaret değil: uzunluk da değişir. Eşiğin (Match.NEFES_ESIK) altında turuncu.
         public static Color Renk(float n) { return n >= Match.NEFES_ESIK ? Color.Lerp(ORTA, DINC, (n - Match.NEFES_ESIK) / (1f - Match.NEFES_ESIK)) : Color.Lerp(BITIK, ORTA, n / Match.NEFES_ESIK); }
-        static readonly Color DINC = Kit.Hex("#D9F03A"), ORTA = Kit.Hex("#FFD84A"), BITIK = Kit.Hex("#FF5A3C");
+        static readonly Color DINC = Kit.Hex("#D9F03A"), ORTA = Kit.Hex("#FFD84A"), BITIK = Kit.Hex("#FF5A3C"), YERDE = Kit.Hex("#FFB92E");
+        // Yerde kırmızıya dönmez: turuncu-kırmızı, toprak kortta seçilmiyordu (ekran turu r263). Bitkinliği yayın kısalığı söyler.
+        static Color YerRenk(float n) { return n >= Match.NEFES_ESIK ? Renk(n) : Color.Lerp(YERDE, ORTA, n / Match.NEFES_ESIK); }
 
         readonly LineRenderer[] iz = new LineRenderer[2], dolu = new LineRenderer[2]; readonly float[] a = new float[2]; readonly Vector3[] nokta = new Vector3[N + 1];
 
@@ -40,7 +42,7 @@ namespace TennisSmash.Game
                 a[t] = Mathf.MoveTowards(a[t], var ? 1f : 0f, Hemen ? 1f : dt / .25f); if (gizle) a[t] = 0f;
                 bool ac = a[t] > .01f; iz[t].enabled = dolu[t].enabled = ac; if (!ac) continue;
                 var s = t == 0 ? M.me : M.op; var c = Kit.W(s.gx, s.gy, 0f); c.y = YUKSEK;
-                Yay(iz[t], c, 1f, new Color(.05f, .07f, .1f, .42f * a[t])); var r = Renk(n); r.a = .95f * a[t]; Yay(dolu[t], c, n, r);
+                Yay(iz[t], c, 1f, new Color(.05f, .07f, .1f, .6f * a[t])); var r = YerRenk(n); r.a = .95f * a[t]; Yay(dolu[t], c, n, r);
             }
         }
         void Yay(LineRenderer l, Vector3 c, float oran, Color r)
