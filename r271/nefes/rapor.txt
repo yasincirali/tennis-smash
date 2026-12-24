@@ -1,0 +1,38 @@
+genis_390 ralli 4: nefes ben 0.81 rakip 0.92, yorgun 0.00 / 0.00
+genis_390 ralli 13: nefes ben 0.49 rakip 0.69, yorgun 0.19 / 0.00
+genis_390 ralli 20: nefes ben 0.23 rakip 0.49, yorgun 0.61 / 0.18
+tamam  genis_390: nefes ralli uzadıkça azaldı
+genis_390: 110 anlık ölçüm
+genis_375 ralli 4: nefes ben 0.83 rakip 0.83, yorgun 0.00 / 0.00
+genis_375 ralli 12: nefes ben 0.55 rakip 0.61, yorgun 0.09 / 0.00
+genis_375 ralli 20: nefes ben 0.28 rakip 0.49, yorgun 0.53 / 0.18
+tamam  genis_375: nefes ralli uzadıkça azaldı
+genis_375: 110 anlık ölçüm
+genis_440 ralli 4: nefes ben 0.85 rakip 0.88, yorgun 0.00 / 0.00
+genis_440 ralli 12: nefes ben 0.55 rakip 0.62, yorgun 0.09 / 0.00
+genis_440 ralli 20: nefes ben 0.33 rakip 0.31, yorgun 0.45 / 0.48
+tamam  genis_440: nefes ralli uzadıkça azaldı
+genis_440: 110 anlık ölçüm
+yayin_390 ralli 4: nefes ben 0.84 rakip 0.84, yorgun 0.00 / 0.00
+yayin_390 ralli 12: nefes ben 0.51 rakip 0.65, yorgun 0.14 / 0.00
+yayin_390 ralli 20: nefes ben 0.11 rakip 0.43, yorgun 0.81 / 0.28
+tamam  yayin_390: nefes ralli uzadıkça azaldı
+yayin_390: 110 anlık ölçüm
+yayin_375 ralli 5: nefes ben 0.82 rakip 0.77, yorgun 0.00 / 0.00
+yayin_375 ralli 12: nefes ben 0.56 rakip 0.52, yorgun 0.06 / 0.13
+yayin_375 ralli 20: nefes ben 0.27 rakip 0.30, yorgun 0.55 / 0.51
+tamam  yayin_375: nefes ralli uzadıkça azaldı
+yayin_375: 110 anlık ölçüm
+yayin_440 ralli 4: nefes ben 0.81 rakip 0.88, yorgun 0.00 / 0.00
+yayin_440 ralli 12: nefes ben 0.53 rakip 0.65, yorgun 0.12 / 0.00
+yayin_440 ralli 20: nefes ben 0.26 rakip 0.42, yorgun 0.57 / 0.31
+tamam  yayin_440: nefes ralli uzadıkça azaldı
+yayin_440: 110 anlık ölçüm
+tamam  Güç kutusu Turkce: yazı 142.00 pt, iç en 142.00 pt
+tamam  Güç kutusu Ingilizce: yazı 139.00 pt, iç en 142.00 pt
+tamam  sayı arası dolum: 0.04 → 0.71 (beklenen 0.71, taraf değişimi False)
+ayak ölçümü dinç: 700 örnek
+ayak ölçümü bitik: 700 örnek
+ayak ölçümü dinç: 700 örnek
+ayak ölçümü bitik: 700 örnek
+nefes bitti, bulgu 0
