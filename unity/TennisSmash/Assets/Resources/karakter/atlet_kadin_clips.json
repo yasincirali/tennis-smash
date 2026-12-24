@@ -57,7 +57,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 1.1967
+   "adim": 1.1971
   },
   {
    "name": "backpedal",
@@ -194,7 +194,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.8735
+   "adim": 0.8725
   },
   {
    "name": "kros_l",
@@ -204,7 +204,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.873
+   "adim": 0.8725
   },
   {
    "name": "step_fwd",
@@ -214,7 +214,7 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0,
-   "adim": 0.7515
+   "adim": 0.7516
   },
   {
    "name": "vitrin",

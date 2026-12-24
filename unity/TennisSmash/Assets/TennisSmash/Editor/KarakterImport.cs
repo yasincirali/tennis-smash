@@ -20,7 +20,7 @@ namespace TennisSmash.EditorTools
         [System.Serializable] class Clip { public string name; public int first, last; public bool loop; }
         [System.Serializable] class Meta { public int fps; public float scale; public Clip[] clips; }
 
-        public override uint GetVersion() { return 2; }   // 2: desen UV'si (2026-12-22)
+        public override uint GetVersion() { return 3; }   // 3: kumaş açılımının teğetleri (2026-12-24); 2: desen UV'si (2026-12-22)
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -40,11 +40,13 @@ namespace TennisSmash.EditorTools
         void OnPostprocessModel(GameObject g)
         {
             if (!Karakter()) return;
-            var agl = new System.Collections.Generic.List<(Mesh m, Matrix4x4 w)>(); Vector3 ayak = Vector3.zero; int ayakN = 0;
+            var agl = new System.Collections.Generic.List<(Mesh m, Matrix4x4 w)>(); Vector3 ayak = Vector3.zero; int ayakN = 0, kumasAg = 0;
             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
             {
                 Mesh m = r is SkinnedMeshRenderer sk ? sk.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null;
                 if (m == null) continue; string ad = r.name;
+                // Kumaş (2026-12-24): kıvrım haritası ikinci açılımda (UV1); teğetler de ondan kurulur (UV0 desenindir ya da atlasın).
+                if ((ad.EndsWith("__forma") || ad.EndsWith("__sort") || ad.EndsWith("__ayakkabi")) && m.uv2 != null && m.uv2.Length == m.vertexCount) { var uv0 = m.uv; m.uv = m.uv2; m.RecalculateTangents(); m.uv = uv0; kumasAg++; }
                 if (ad.EndsWith("__forma") || ad.EndsWith("__sort")) agl.Add((m, r.transform.localToWorldMatrix));
             }
             // Ön yönü: ayak kemiğinden parmak (ball) kemiğine; bağlanma pozunda ayak ucu öndedir (Birdie r238/r239). Yoksa -Z.
@@ -67,7 +69,7 @@ namespace TennisSmash.EditorTools
                 m.uv = uv;
             }
             string yuva = ""; foreach (var (m, w) in agl) yuva += " " + m.name + ":" + m.subMeshCount;
-            if (agl.Count > 0) Debug.Log("Tennis Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + agl.Count + " ağ (alt ağ" + yuva + ") · ön " + (ayakN > 0 ? "ayak kemiğinden (" + ayakN + ")" : "-Z"));
+            if (agl.Count > 0) Debug.Log("Tennis Smash: desen UV " + Path.GetFileNameWithoutExtension(assetPath) + " · " + agl.Count + " ağ (alt ağ" + yuva + ") · ön " + (ayakN > 0 ? "ayak kemiğinden (" + ayakN + ")" : "-Z") + " · kumaş açılımı " + kumasAg + " ağ");
         }
 
         void OnPreprocessAnimation()

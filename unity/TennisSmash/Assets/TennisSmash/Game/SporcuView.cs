@@ -114,7 +114,7 @@ namespace TennisSmash.Game
             // sırtı fileye dönük kuruluyordu. Kurulum boyunca dönüş sıfırlanır, sonra geri verilir.
             var don0 = g.transform.rotation; g.transform.rotation = Quaternion.identity;
             sv.Tekil(sv.durum["idle_ready"], 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.KumasKur(); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
             return sv;
         }
 
@@ -300,6 +300,7 @@ namespace TennisSmash.Game
             kok.localPosition = merkez; kok.localRotation = Quaternion.LookRotation(eksen, normal);   // yerel z = sap ekseni, y = yüz normali
             raketKok = kok; raketRot = kok.localRotation;
             float ls = pivot.lossyScale.x; kok.localScale = Vector3.one / (Mathf.Abs(ls) > 1e-6f ? ls : 1f);   // parçalar dünya metresinde
+            if (RaketYeni(kok)) return;
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); var cyl = Kit.Cylinder(8);
             // 2026-12-22: çubuklar adlı ("tutus", "bogaz"): raket skini boğaz ve sap rengini Giy'de adından bulur. Malzeme aynı.
             Cubuk(kok, cyl, tutus, new Vector3(0, 0, -.10f), new Vector3(0, 0, .10f), .034f, "tutus");   // tutuş bandı
@@ -329,11 +330,11 @@ namespace TennisSmash.Game
             }
             return Kit.FromLists("halka", v, ix);
         }
-        static Mesh Disk(float a, float b)
+        static Mesh Disk(float a, float b, float goz = .02f)
         {
             const int N = 28; var v = new List<Vector3>(); var ix = new List<int>(); var uv = new List<Vector2>();
             v.Add(Vector3.zero); uv.Add(Vector2.zero);
-            for (int i = 0; i < N; i++) { float t = i * Mathf.PI * 2f / N; var p = new Vector3(Mathf.Cos(t) * a, 0, Mathf.Sin(t) * b); v.Add(p); uv.Add(new Vector2(p.x, p.z) / .02f); }
+            for (int i = 0; i < N; i++) { float t = i * Mathf.PI * 2f / N; var p = new Vector3(Mathf.Cos(t) * a, 0, Mathf.Sin(t) * b); v.Add(p); uv.Add(new Vector2(p.x, p.z) / goz); }
             for (int i = 0; i < N; i++) { ix.Add(0); ix.Add(1 + i); ix.Add(1 + (i + 1) % N); }
             return Kit.FromLists("kordaj", v, ix, uv);
         }

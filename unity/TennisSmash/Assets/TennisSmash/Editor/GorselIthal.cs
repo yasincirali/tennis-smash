@@ -8,7 +8,7 @@ namespace TennisSmash.EditorTools
 {
     public class GorselIthal : AssetPostprocessor
     {
-        public override uint GetVersion() { return 1; }   // 1: karakter atlası okunur (2026-12-22); ayar değişince artır
+        public override uint GetVersion() { return 2; }   // 2: kumaş dokuları (2026-12-24); 1: karakter atlası okunur (2026-12-22); ayar değişince artır
         void OnPreprocessTexture()
         {
             bool simge = assetPath == CiBuild.Icon, acilis = assetPath.StartsWith("Assets/Resources/acilis/");
@@ -18,6 +18,14 @@ namespace TennisSmash.EditorTools
                 var u = (TextureImporter)assetImporter; u.npotScale = TextureImporterNPOTScale.None; u.mipmapEnabled = true; u.sRGBTexture = true;
                 u.alphaSource = TextureImporterAlphaSource.FromInput; u.alphaIsTransparency = true; u.wrapMode = UnityEngine.TextureWrapMode.Clamp;
                 u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ; return;
+            }
+            // Kumaş, ayakkabı ve raket dokuları (2026-12-24, tool/karakter/kumas.py, kort_ayakkabisi.py, raket_agi.py): _kumas ve raket_doku gri çarpan
+            // (gölge, dikiş, örgü), _kivrim normal harita. Sıkıştırılmış; kıvrım yarı boyda yeter (dikiş gri dokuda).
+            if (assetPath.StartsWith("Assets/Resources/karakter/") && (assetPath.EndsWith("_kumas.png") || assetPath.EndsWith("_kivrim.png") || assetPath.EndsWith("raket_doku.png")))
+            {
+                var d = (TextureImporter)assetImporter; bool nrm = assetPath.EndsWith("_kivrim.png"); d.textureType = nrm ? TextureImporterType.NormalMap : TextureImporterType.Default;
+                d.npotScale = TextureImporterNPOTScale.None; d.mipmapEnabled = true; d.sRGBTexture = !nrm; d.alphaSource = TextureImporterAlphaSource.None; d.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+                d.filterMode = UnityEngine.FilterMode.Trilinear; d.anisoLevel = 2; d.maxTextureSize = nrm ? 512 : 1024; d.textureCompression = TextureImporterCompression.Compressed; d.isReadable = false; return;
             }
             // Karakter renk atlası (2026-12-12): 8×8 düz renk hücresi, yüzler hücre ortasından okur. Mip açık (hücre 64 px, uzak
             // kamerada komşu renge taşmaz). 2026-12-22 (ten ve kaş seçimi, SporcuView.GovdeMalzeme): kod hücre renklerini okur; bunun

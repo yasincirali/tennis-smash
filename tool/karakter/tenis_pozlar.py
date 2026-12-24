@@ -246,6 +246,8 @@ def _fbit(z=.418, el=0., rk=(-.42, -.80, .30), yuz=(-.30, .20, .90)):   # sol om
     p = kol(p, 'R', (-.15, .92, .30 + el), (-.75, .10, .62 + el)); p = kol(p, 'L', (-.75, -.20, -.40), (.10, .75, .65)); return D(p, rk=rk, rkFace=yuz)
 F_FOL = _fbit()
 _F_DON = D(TR, root=(0.0, 0.03, 0.408), twist=-30, pelvis=-18, wrR=(0.03, 0.30, 0.60), rk=(-0.35, 0.62, 0.70), wrL=(-0.17, 0.22, 0.60), elL=(-1, -0.3, -0.5), anR=(0.18, 0.04, 0.05), anL=(-0.16, 0.03, 0.05))
+# boş kol önden açılarak toparlanır (2026-12-24): dirsek katlanınca ön kol kendi forma koluna değiyordu (ekran turu r260, bir kare)
+_F_DON = kol(_F_DON, 'L', (-.50, .50, -.70), (.30, .92, .24))
 FH = lambda k: k / 11
 def _fara4(g, d):   # geri çekiş ile düşüş arası: raket başı tek yayla devrilir (yön iki uca göre açıda ortalanır)
     a, b = Vector(g['rk']).normalized(), Vector(d['rk']).normalized(); q = _slerp(a, b, .40); o = lambda k, u=.5: tuple(x + (y - x) * u for x, y in zip(g[k], d[k]))
@@ -327,7 +329,9 @@ SL_BACK = _sp((-.045, .01, .396), 10, -4, -84, -52, (-.10, .92, .0), (-.62, .42,
 SL_CEK = _sp((-.035, .05, .394), 12, -3, -68, -42, (.05, .97, -.18), (-.45, .82, .30), (-.62, -.42, .66), (-.30, .82, .48), (-.2, .95, -.1), ((-.85, .35, -.25), (-.30, .75, .35)), legen=(6, -1))
 SL_HIT = _sp((-.02, .085, .396), 14, -1, -54, -34, (.30, .84, -.62), (.05, .96, -.24), (-.90, .40, .07), (.36, .82, .44), (-.5, .85, -.2), ((-.95, -.25, -.15), (-.80, -.10, .25)), legen=(6, 1), fpL=-14)
 SL_FOL = _sp((-.01, .105, .404), 14, 0, -42, -26, (.45, .88, -.15), (.35, .92, .05), (-.30, .88, .36), (.25, -.25, .93), (-.2, 1, -.1), ((-.95, -.30, -.22), (-.85, -.15, .15)), legen=(5, 1), fpL=-26)
-bh1_slice = akis([(0, TR), (2 / 9, SL_BACK), (4 / 9, SL_CEK), (5 / 9, SL_HIT), (7 / 9, SL_FOL), (1, TR)], 10, hit=3, hold=1, lead=.3)
+# toparlanma: boş kol önden açılarak döner (eskiden dirsek katlanıp ön kol kendi forma koluna değiyordu; 2026-12-24, bol kesim forma)
+_SL_DON = kol(D(_B_DON, root=(.0, .075, .406), el2=0.), 'L', (-.62, .42, -.66), (.05, .96, .28))
+bh1_slice = akis([(0, TR), (2 / 9, SL_BACK), (4 / 9, SL_CEK), (5 / 9, SL_HIT), (7 / 9, SL_FOL), (8 / 9, _SL_DON), (1, TR)], 10, hit=3, hold=1, lead=.3)
 # backhand uzanması: tek el, sola geniş adım (sağ ayak çapraz öne), alçak; gövde topa yatar
 _BX = dict(anR=(-0.28, 0.21, 0.05), ftR=(-0.8, 0.6, 0), knR=(-0.75, 0.65, 0), anL=(-0.16, 0.0, 0.05))
 BX_BACK = _sp((-.09, .02, .384), 12, -10, -84, -52, (-.05, .92, -.15), (-.55, .60, .45), (-.45, -.62, .64), (.35, .75, .55), (-.4, .9, -.1), None, legen=(6, -5), **{**_BX, 'anR': (-.10, .20, .05)})

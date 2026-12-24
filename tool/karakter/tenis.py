@@ -97,6 +97,8 @@ if KIP == 'fbx':
                "adim_iz.setdefault(fklip[f], []).append((z, xy)); tenis_iz.setdefault(fklip[f], []).append((z, {k: [(mw_ @ b.head).xy.copy() for b in AYAK[k]] for k in 'rl'}))")
     # Ara kareler akis() kliplerinde eğrinin kendisinden (2026-12-23, tenis_pozlar.TENIS_ARA); öteki kliplerde eskisi gibi doğrusal karışım.
     src = yama(src, "ns['mix'](p, seq[i_ + 1], j / FR)", "ns['TENIS_ARA'](name, i_, j) or ns['mix'](p, seq[i_ + 1], j / FR)")
+    # Çözücünün eski kıyafet kopyaları (tenis_tip.kiyafet_giy) dosyaya girmez.
+    src = yama(src, "bpy.ops.export_scene.fbx(", "[bpy.data.objects.remove(o_) for o_ in list(bpy.data.objects) if o_.name.startswith('cozucu_')]; bpy.ops.export_scene.fbx(")
     AD_ = 'atlet_kadin' if os.environ.get('BS_OY_TIP') == 'tenisci_kadin' else 'atlet'   # 2026-12-22: iki gövde, iki FBX (Game/SporcuView KAYNAK)
     sys.argv = [sys.argv[0], '--', OUT, AD_]
     g = {'__name__': '__main__', '__file__': os.path.join(KAR, 'unity_fbx.py'), 'POZ': POZ, 'TENIS_LOOP_YER': None, 'tenis_iz': {}}
