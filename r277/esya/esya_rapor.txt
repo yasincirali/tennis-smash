@@ -1,0 +1,91 @@
+0 Klasik beyaz: ağ yok
+1 Toprak: ağ yok
+2 Gece: ağ yok
+3 Çim kulübü: ağ yok
+4 Kaptan: ağ yok
+5 Şampiyon: ağ yok
+6 Lacivert: ağ yok
+7 Beyaz: ağ yok
+8 Toprak: ağ yok
+9 Kömür: ağ yok
+10 Raket Klasik nokta 430 baskı 0 dolu %6
+11 Raket Toprak nokta 430 baskı 0 dolu %5
+12 Raket Neon nokta 430 baskı 0 dolu %5
+13 Raket Beyaz nokta 430 baskı 0 dolu %5
+14 Ayakkabi Beyaz nokta 912 baskı 0 dolu %32
+15 Ayakkabi Kırmızı nokta 912 baskı 0 dolu %32
+16 Ayakkabi Neon nokta 912 baskı 0 dolu %33
+17 Ayakkabi Lacivert nokta 912 baskı 0 dolu %33
+18 Bant Beyaz nokta 128 baskı 0 dolu %12
+19 Bant Limon nokta 128 baskı 0 dolu %12
+20 Bant Toprak nokta 128 baskı 0 dolu %12
+21 Bant Lacivert nokta 128 baskı 0 dolu %12
+22 Bant Kırmızı nokta 128 baskı 0 dolu %12
+23 Bant Siyah nokta 128 baskı 0 dolu %12
+30 Raket Altın nokta 430 baskı 3 dolu %5
+31 Kulüp yakası: ağ yok
+32 Kulüp: ağ yok
+33 Raket Kulüp nokta 430 baskı 3 dolu %6
+34 Ayakkabi Krem nokta 912 baskı 1 dolu %32
+35 Bant Orman nokta 128 baskı 2 dolu %12
+36 Toprak ustası: ağ yok
+37 Kil: ağ yok
+38 Raket Kil nokta 430 baskı 3 dolu %6
+39 Ayakkabi Kil nokta 912 baskı 1 dolu %32
+40 Bant Kiremit nokta 128 baskı 2 dolu %12
+41 Gece seansı: ağ yok
+42 Gece seansı: ağ yok
+43 Raket Gece seansı nokta 430 baskı 3 dolu %6
+44 Ayakkabi Mor nokta 912 baskı 1 dolu %32
+45 Bant Mor nokta 128 baskı 2 dolu %12
+46 Boğaz: ağ yok
+47 Boğaz: ağ yok
+48 Raket Boğaz nokta 430 baskı 3 dolu %6
+49 Ayakkabi Martı grisi nokta 912 baskı 1 dolu %32
+50 Bant Bordo nokta 128 baskı 2 dolu %12
+51 Retro: ağ yok
+52 Retro: ağ yok
+53 Raket Retro nokta 430 baskı 3 dolu %6
+54 Ayakkabi Turkuaz nokta 912 baskı 1 dolu %32
+55 Bant Pembe nokta 128 baskı 2 dolu %12
+56 Lav: ağ yok
+57 Lav: ağ yok
+58 Raket Lav nokta 430 baskı 3 dolu %6
+59 Ayakkabi Lav nokta 912 baskı 1 dolu %32
+60 Bant Kor nokta 128 baskı 2 dolu %12
+61 Buz: ağ yok
+62 Buz: ağ yok
+63 Raket Buz nokta 430 baskı 3 dolu %6
+64 Ayakkabi Buz nokta 912 baskı 1 dolu %33
+65 Bant Buz nokta 128 baskı 2 dolu %12
+66 Altın kuşak: ağ yok
+67 Altın kuşak: ağ yok
+68 Raket Gece altını nokta 430 baskı 3 dolu %6
+69 Ayakkabi Altın nokta 912 baskı 1 dolu %32
+70 Bant Altın nokta 128 baskı 2 dolu %12
+71 Antrenman: ağ yok
+72 Kulüp çizgisi: ağ yok
+73 Raket Orman nokta 430 baskı 0 dolu %6
+74 Ayakkabi Çim nokta 912 baskı 0 dolu %32
+75 Kort çizgisi: ağ yok
+76 Gece çizgisi: ağ yok
+77 Fırtına: ağ yok
+78 Raket Zümrüt nokta 430 baskı 0 dolu %6
+79 Gün batımı: ağ yok
+80 Bant Gümüş nokta 128 baskı 2 dolu %12
+81 Ayakkabi Gümüş nokta 912 baskı 1 dolu %32
+82 Tur şampiyonu: ağ yok
+83 Tur şampiyonu: ağ yok
+84 Raket Tur şampiyonu nokta 430 baskı 3 dolu %6
+85 Ayakkabi Tur şampiyonu nokta 912 baskı 1 dolu %32
+86 Bant Tur şampiyonu nokta 128 baskı 2 dolu %12
+87 Destekçi: ağ yok
+88 Raket Destekçi nokta 430 baskı 3 dolu %6
+89 Bant Destekçi nokta 128 baskı 2 dolu %12
+24 sevinç Yumruk dolu %5
+25 sevinç Selam dolu %5
+26 sevinç Raket selamı dolu %5
+27 sevinç Hadi! dolu %5
+28 sevinç Raket çevirme dolu %5
+29 sevinç Zafer dolu %5
+resim 64
