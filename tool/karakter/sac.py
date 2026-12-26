@@ -376,9 +376,11 @@ def gizli(B, deri):
     """saçın altında kalan deri üçgenleri: saç çizgisinin 9 mm içerisi"""
     d = np.load(deri); v = B.dv[d['f']]; q = v - B.C; az = np.degrees(np.arctan2(q[..., 0], q[..., 1])) % 360; ic = v[..., 2] > np.interp(az, np.arange(361), B.cz) + .009; return ic.all(1) & (d['bolge'] == 0) & (v[..., 2].min(1) > B.gm[2] - .09) & (np.abs(v[..., 0]).max(1) < B.kulak['x'] - .008)
 
+def deri_iz(yol): return int(np.load(yol)['f'].astype(np.int64).ravel() @ np.arange(1, np.load(yol)['f'].size + 1) % 2 ** 31)   # gizli üçgenler derinin sırasına bağlı: deri yeniden üretilince bas.npz de yenilenmeli (oyuna.py denetler; r293'te boyunda delik)
+
 
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[4], exist_ok=True); BB = [Bas(a[i], a[2], a[3], i) for i in (0, 1)]
     if not os.path.exists(a[4] + '/sac_n.png') or 'doku' in a: doku(a[4] + '/sac_n.png')
-    np.savez(a[4] + '/bas.npz', **{f'{n}_{b}': v for b, B in zip('ek', BB) for n, v in (('gizli', gizli(B, a[3])), ('C', B.C), ('R', B.R), ('cz', B.cz), ('gm', B.gm), ('kulak', np.array([B.kulak[k] for k in ('on', 'arka', 'ust', 'alt', 'x')])))})
+    np.savez(a[4] + '/bas.npz', deri_iz=deri_iz(a[3]), **{f'{n}_{b}': v for b, B in zip('ek', BB) for n, v in (('gizli', gizli(B, a[3])), ('C', B.C), ('R', B.R), ('cz', B.cz), ('gm', B.gm), ('kulak', np.array([B.kulak[k] for k in ('on', 'arka', 'ust', 'alt', 'x')])))})
     for k in [x for x in a[5:] if x != 'doku'] or SAC: s = Sac(BB); SAC[k](s); yaz(s, k, a[4])

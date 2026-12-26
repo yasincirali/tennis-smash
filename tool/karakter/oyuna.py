@@ -84,6 +84,7 @@ def gizle(par, d, V, D, vk, B):
 
 def main(kes, der, cik, adlar):
     os.makedirs(cik, exist_ok=True); D = np.load(f'{der}/deri.npz'); BB = {b: Beden(f'{os.path.dirname(os.path.abspath(kes))}/b_{b}.npz') for b in 'ek'}; top = 0; sac = os.path.join(os.path.dirname(os.path.abspath(kes)), 'sac'); ak = os.path.join(os.path.dirname(os.path.abspath(kes)), 'ak')
+    q_ = D['f'].astype(np.int64).ravel(); iz = int(q_ @ np.arange(1, q_.size + 1) % 2 ** 31); assert int(np.load(f'{sac}/bas.npz')['deri_iz']) == iz, 'deri.npz yenilenmiş, bas.npz eski: sac.py yeniden koşmalı (yoksa boyunda delik kalır)'
     for a in adlar:
         if a == 'deri':
             V = {b: D['v' + b].astype(float) for b in 'ek'}; pr = D['bolge']; N = {b: A2.normaller(V[b], D['f'], pr, ['ten', 'goz', 'kirpik']) for b in V}; r = np.zeros((len(V['e']), 4), np.uint8); r[np.unique(D['f'][pr == 0]), 0] = 255; r[np.unique(D['f'][pr == 1]), 1] = 255; s = yaz(f'{cik}/deri.bytes', V, N, D['f'], D['u'], D['w'], D['g'], renk=r, uz=False)
