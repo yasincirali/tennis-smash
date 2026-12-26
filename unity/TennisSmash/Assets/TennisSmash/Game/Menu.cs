@@ -523,17 +523,17 @@ namespace TennisSmash.Game
 
         VisualElement UstBar()
         {
-            var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(kenar); ust.style.marginTop = Pt(12); ust.style.flexShrink = 0; if (buyuk) { ust.style.flexWrap = Wrap.Wrap; ust.style.justifyContent = Justify.FlexStart; }
+            var I = Kayit.I; var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; ust.style.marginLeft = ust.style.marginRight = Pt(kenar); ust.style.marginTop = Pt(12); ust.style.flexShrink = 0; if (buyuk) { ust.style.flexWrap = Wrap.Wrap; ust.style.justifyContent = Justify.FlexStart; }   // sığmazsa ikinci sıraya iner
             // 2026-12-12: seviye hapı Gelişim yoluna, Top hapı Dükkan'a götürür (dokunma alanı 44 pt; Birdie üst barıyla aynı).
             // 2026-12-16 (GPT tasarımı): seviye hapında yıldızlı kalkan simgesi, altında limon XP çubuğu; sıra Seviye, Top, Vuruşlar.
             // Hap iç kenarı 14 → 10: üç hap simgeleriyle 320 pt'ye sığsın.
             var sv = Hap(); Dokunur(sv, () => Ac(Ekran.Yol));
-            var ys = Simge("simge_yildiz", 24, ALTIN_P); ys.style.marginRight = Pt(8); if (!buyuk) sv.Add(ys); YolNokta(ys);
+            var ys = Simge("simge_yildiz", 24, ALTIN_P); ys.style.marginRight = Pt(8); if (!buyuk && !dar) sv.Add(ys); YolNokta(ys);
             var sk = Kutu(); sk.Add(Yazi(Dil.F("Seviye {0}", I.Seviye), Y_YARDIM, KREM, true));
             int var_, gerek; I.SeviyeIci(out var_, out gerek);
             var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, LIMON); c.style.width = Pt(48); c.style.marginTop = Pt(4); if (!buyuk) sk.Add(c); sv.Add(sk);
             if (Kayit.YolHazir > 0) Erisim.Ad(sv, null, Dil.T("ödülün hazır"));
-            var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(20)); tp.Add(Yazi(Bin(I.top), dar ? Y_YARDIM : Y_GOVDE, KREM, true));
+            var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(20f / (1f + (yaziK - 1f) * .6f))); tp.Add(Yazi(Bin(I.top), dar ? Y_YARDIM : Y_GOVDE, KREM, true));
             // 2026-12-13: Vuruşlar hapı, vuruş rehberine götürür (tek elle her vuruş nasıl yapılır). Üç hap yan yana sığsın diye yazısı Y_YARDIM.
             // 2026-12-26 (tasarım bulguları, 4. madde): üçüncü hap Görevler; toplanacak ödülün sayısı burada, ana ekranda tek ödül yeri.
             // Vuruş rehberi "Diğer modlar"da, Ayarlar'da ve duraklatta durur. OynaDuzen 1 (seçenek B) eski hapı korur.
@@ -617,9 +617,9 @@ namespace TennisSmash.Game
         VisualElement Arma()
         {
             var a = Kutu(); a.style.alignItems = Align.FlexEnd; a.style.alignSelf = Align.FlexEnd;
-            a.style.marginTop = Pt(kisa ? 4 : 10); a.style.marginRight = Pt(18);
-            var u1 = Parlak("TENNIS", kisa ? 30 : 38, KREM, 2.2f); u1.style.letterSpacing = Pt(1.5f); a.Add(u1);
-            var u2 = Parlak("SMASH", kisa ? 35 : 44, KREM, 2.4f); u2.style.letterSpacing = Pt(1.5f); u2.style.marginTop = Pt(kisa ? -10 : -12); a.Add(u2);
+            a.style.marginTop = Pt(kisa ? 4 : 10); a.style.marginRight = Pt(18); bool ufak = dar && cokKisa;   // 320×568: kart uzun, ad küçülür
+            var u1 = Parlak("TENNIS", ufak ? 22 : kisa ? 30 : 38, KREM, 2.2f); u1.style.letterSpacing = Pt(1.5f); a.Add(u1);
+            var u2 = Parlak("SMASH", ufak ? 26 : kisa ? 35 : 44, KREM, 2.4f); u2.style.letterSpacing = Pt(1.5f); u2.style.marginTop = Pt(kisa ? -10 : -12); a.Add(u2);
             var sus = Kutu(true); sus.style.marginTop = Pt(-2);
             var c1 = Kutu(); c1.style.width = Pt(28); c1.style.height = Pt(2); c1.style.backgroundColor = ALTIN_P; sus.Add(c1);
             var tp = TopSimge(12); tp.style.marginLeft = tp.style.marginRight = Pt(6); sus.Add(tp);
@@ -693,7 +693,7 @@ namespace TennisSmash.Game
             // 2026-12-19 (adlı kadro): tam ad; dar (320) ekranda yalnız soyad, sütuna sığsın. Altında karşılaşma geçmişi.
             string rh = Harf(rad); if (dar && rakipNo >= 0) rad = Dil.T(Kadro.U[rakipNo].ad);
             bool basR; string gs = GecmisSatir(rakipNo, out basR);
-            vs.Add(Oyuncu(rh, rad.Length > 0 ? rad : Dil.T("Rakip"), RAKIP_RENK, false, gs, basR ? KREM : SOLUK));
+            vs.Add(Oyuncu(rh, rad.Length > 0 ? rad : Dil.T("Rakip"), RAKIP_RENK, false, dar && cokKisa ? null : gs, basR ? KREM : SOLUK));
             alt.Add(vs);
             // İpucu: rakibin tarzı, tek satır (bilgi simgesiyle). Kısa ekranda yer açmak için gösterilmez; maç başında duyuru olarak da çıkar.
             if (ipucu.Length > 0 && !kisa)
@@ -732,10 +732,10 @@ namespace TennisSmash.Game
         void OynaAltKur(VisualElement ic, VisualElement dip)
         {
             float ar = kisa ? 8 : 12;
-            var oy = Birincil("OYNA", kisa ? D_BUYUK : D_ANA, "simge_oyna", () => { if (OynaIstendi != null) OynaIstendi(); }, kisa ? 32 : 36); oy.style.marginTop = Pt(ar); oynaEl = oy;
+            var oy = Birincil("OYNA", dar && cokKisa ? D_ORTA : kisa ? D_BUYUK : D_ANA, "simge_oyna", () => { if (OynaIstendi != null) OynaIstendi(); }, kisa ? 32 : 36); oy.style.marginTop = Pt(ar); oynaEl = oy;
             if (OynaDuzen == 1)
             {
-                var sr = Kutu(true); sr.style.marginTop = Pt(ar); sr.style.alignItems = Align.Stretch; if (buyuk) sr.style.flexWrap = Wrap.Wrap;
+                var sr = Kutu(true); sr.style.marginTop = Pt(ar); sr.style.marginLeft = sr.style.marginRight = Pt(-4); sr.style.alignItems = Align.Stretch; if (buyuk) sr.style.flexWrap = Wrap.Wrap;
                 sr.Add(ModTus("simge_kupa", "Turnuvalar", () => Ac(Ekran.Kariyer))); sr.Add(ModTus("simge_raket", "Antrenman", () => Ac(Ekran.Antrenman))); sr.Add(ModTus("simge_sohbet", "Arkadaş", ArkadasAc));
                 var gt = ModTus("simge_onay", "Görevler", () => Ac(Ekran.Gorev)); GorevRozeti(gt[0], true); sr.Add(gt);
                 ic.Add(sr); oy.style.marginBottom = Pt(4); dip.Add(oy); return;
@@ -749,7 +749,7 @@ namespace TennisSmash.Game
         // Simge + ad, zeminsiz (seçenek B).
         VisualElement ModTus(string simge, string ad, System.Action tik)
         {
-            var d = new VisualElement(); d.style.flexGrow = 1; if (buyuk) d.style.width = Length.Percent(50); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center; Dolgu(d, 4, 0); Dokunur(d, tik); d.style.minHeight = Pt(56);
+            var d = new VisualElement(); d.style.flexGrow = 1; if (buyuk) d.style.width = Length.Percent(50); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center; Dolgu(d, 4, 0); d.style.marginLeft = d.style.marginRight = Pt(buyuk ? 0 : 4); if (buyuk) d.style.marginBottom = Pt(8); Dokunur(d, tik); d.style.minHeight = Pt(cokKisa ? 48 : 56);
             d.Add(Simge(simge, 26, KREM)); var l = Yazi(ad, Y_DIP, KREM, true); l.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.6f)); l.style.marginTop = Pt(4); l.style.whiteSpace = WhiteSpace.NoWrap; d.Add(l); return d;
         }
         // Kazanç şeridi (2026-12-26): üç kutu yerine tek şerit; bu maçı kazanınca gelen toplam, altında neyden geldiği. Rakamlar Core'dan
@@ -1137,7 +1137,7 @@ namespace TennisSmash.Game
         VisualElement VitrinKart(int i)
         {
             var p = Kayit.P[i];
-            var dis = Kutu(); dis.style.width = Length.Percent(buyuk ? 50f : 33.333f); Dolgu(dis, 0, 4);
+            var dis = Kutu(); dis.style.width = Length.Percent(buyuk ? 50f : 33.333f); Dolgu(dis, buyuk ? 4 : 0, 4);
             var k = new VisualElement(); k.pickingMode = PickingMode.Position; Kose(k, 16); Dolgu(k, 8, 8);
             VitrinStil(k, i); kartlar[i] = k;
             var gr = Resim(i); var or = Kutu(); or.style.height = Pt(gr != null ? 74 : 40); Kose(or, 8); or.style.overflow = Overflow.Hidden;
@@ -1447,10 +1447,10 @@ namespace TennisSmash.Game
                 else { sat.style.backgroundColor = KART; Cerceve(sat, n % 5 == 0 ? 1.5f : 1f, n % 5 == 0 ? ALTIN_P : CERCEVE); }   // 2026-12-22: beşin katı kilometre taşı (+100 top)
                 var dz = Kutu(); dz.style.width = dz.style.height = Pt(34); Kose(dz, 17); dz.style.alignItems = Align.Center; dz.style.justifyContent = Justify.Center; dz.style.flexShrink = 0; dz.style.marginRight = Pt(12);
                 if (gecti) { dz.style.backgroundColor = LIMON; dz.Add(Simge("simge_onay", 18, LIMON_YAZI)); }
-                else { dz.style.backgroundColor = sira ? ORMAN : KOYU; Cerceve(dz, 1.5f, sira ? ORMAN : CERCEVE); var dn = Yazi(n.ToString(), Y_YARDIM, sira ? ALTIN_P : SOLUK, true); dn.style.unityTextAlign = TextAnchor.MiddleCenter; dz.Add(dn); }
+                else { dz.style.backgroundColor = sira ? ORMAN : KOYU; Cerceve(dz, 1.5f, sira ? ORMAN : CERCEVE); var dn = Yazi(n.ToString(), Y_YARDIM, sira ? ALTIN_P : SOLUK, true); dn.style.fontSize = Pt(Y_YARDIM * Mathf.Min(yaziK, 1.25f)); dn.style.unityTextAlign = TextAnchor.MiddleCenter; dz.Add(dn); }
                 sat.Add(dz);
                 var sag = Kutu(); sag.style.flexGrow = 1; sag.style.flexShrink = 1; sag.style.flexBasis = 0;
-                var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween;
+                var ust = Kutu(true); ust.style.justifyContent = Justify.SpaceBetween; if (buyuk) ust.style.flexWrap = Wrap.Wrap;
                 Color yz = sira ? ORMAN : gecti ? KREM : SOLUK;
                 ust.Add(Yazi(Dil.F("Seviye {0}", n), Y_GOVDE, yz, true));
                 ust.Add(Yazi(gecti ? "Açıldı" : sira ? Dil.F("{0} XP kaldı", gerek - var_) : "", Y_DIP, sira ? ORMAN : gecti ? LIMON : SOLUK, true)); sag.Add(ust);
