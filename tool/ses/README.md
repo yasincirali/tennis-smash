@@ -5,7 +5,9 @@ Ayarlar > Ses kayıtları'nda görür (`Resources/ses/LISANSLAR.txt`). Yeni kay�
 
 ## Kaynaklar ve lisanslar
 
-Lisans metinleri kaynağın kendi dosyasından okundu (2026-12-26). Hepsi ticari kullanıma ve herkese açık depoda durmaya izin verir.
+Lisans metinleri depoların içindeki lisans dosyalarından okundu (2026-12-26). İki dolaylı yer var: 656112 numaralı kaydın lisansı
+MinimumTennis'in `Bound Sound/license.txt` dosyasında, Freesound CC0 kliplerininki ESC-50'nin LICENSE dosyasında yazıyor; Freesound
+sayfaları açılıp karşılaştırılmadı. TennisServeSound videolarında aynı kişi aynı kortta servis atıyor (sahibinin ders projesi çekimi). Hepsi ticari kullanıma ve herkese açık depoda durmaya izin verir.
 
 | Kaynak (sürüm) | Sahibi | Lisans | Ne ister | Oyunda nerede |
 |---|---|---|---|---|
