@@ -50,20 +50,21 @@ namespace TennisSmash.Game
 
         IEnumerator Dukkan()
         {
-            int[,] ek = { { 390, 845 }, { 375, 667 }, { 320, 568 }, { 440, 956 } };
-            for (int e = 0; e < 4; e++)
+            int[,] ek = { { 390, 845 }, { 375, 667 }, { 320, 568 }, { 440, 956 }, { 820, 1180 } };
+            for (int e = 0; e < 5; e++)
             {
                 Screen.SetResolution(ek[e, 0], ek[e, 1], false); yield return Gec(.6f); string b = "_" + ek[e, 0]; var kis = Kisi.Ilk; kis.beden = e & 1; Kayit.kisi = kis; root.Giydir(Kayit.giyili);
-                root.Men.Ac(Menu.Ekran.Dukkan); yield return Gec(1.2f); yield return Png("dukkan" + b); rap.AppendLine("cakisma dukkan" + b + " " + root.Men.TurCakisma());
+                root.Men.Ac(Menu.Ekran.Dukkan); yield return Gec(1.2f); yield return Png("dukkan" + b); rap.AppendLine("cakisma dukkan" + b + " " + root.Men.TurCakisma() + " | oyuncu üstü boşluk " + root.Men.TurUstBosluk().ToString("0") + " pt");
                 Kayit.HediyeAl(); int[] ts = e == 0 ? new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 } : new[] { 5, 3 };
                 foreach (int t in ts)
                 {
-                    root.Men.TurTakim(t); yield return Gec(1.2f); yield return Png("takim" + b + "_" + t + "_on"); rap.AppendLine("cakisma takim" + b + "_" + t + " " + root.Men.TurCakisma() + " baskı " + SporcuView.SkinSay);
+                    root.Men.TurTakim(t); yield return Gec(1.2f); yield return Png("takim" + b + "_" + t + "_on"); rap.AppendLine("cakisma takim" + b + "_" + t + " " + root.Men.TurCakisma() + " baskı " + SporcuView.SkinSay + " | oyuncu üstü boşluk " + root.Men.TurUstBosluk().ToString("0") + " pt");
                     root.Men.TurDon(180f); yield return Gec(.2f); yield return Png("takim" + b + "_" + t + "_arka"); root.Men.TurDon(0f);
                 }
                 foreach (int i in e == 0 ? new[] { 46, 57, 58, 59, 60 } : new[] { 58, 59 }) { root.Men.TurDukkan(i); yield return Gec(1.4f); yield return Png("parca" + b + "_" + i); rap.AppendLine("cakisma parca" + b + "_" + i + " " + root.Men.TurCakisma()); }
                 root.Men.TurAc(false, 0, 56); yield return Gec(1.2f); yield return Png("oyuncum" + b); rap.AppendLine("cakisma oyuncum" + b + " " + root.Men.TurCakisma());
                 root.Men.TurAc(false, (int)Kategori.Ayakkabi, -1); yield return Gec(1f); yield return Png("oyuncum" + b + "_ayakkabi");
+                if (e == 0) for (int k = 0; k < 6; k++) { root.Men.TurAc(false, k, -1); yield return Gec(.8f); for (int a = 0; a < (k == 0 ? 4 : 2); a++) { root.Men.TurKaydir(a * 250f); yield return Gec(.2f); yield return Png("liste_" + k + "_" + a); } }   // yeniden çizilmeyen parçalar yenilerin yanında
                 if (e == 0) { root.Men.TurAc(false, (int)Kategori.Sevinc, 25); yield return Gec(1.1f); yield return Png("oyuncum" + b + "_sevinc"); root.Men.TurAc(true, 0, -1); yield return Gec(1f); yield return Png("oyuncum" + b + "_yetenek"); root.Men.TurKarakter(kis); yield return Gec(1f); yield return Png("oyuncum" + b + "_karakter"); }
             }
             Screen.SetResolution(390, 845, false); yield return Gec(.6f);

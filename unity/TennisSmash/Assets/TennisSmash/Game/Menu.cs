@@ -409,7 +409,7 @@ namespace TennisSmash.Game
                 float yuk = (bandAlt - bandUst) / H; f = Mathf.Min(yuk * BAND_DOLU, dar ? .30f : .46f); c = (bandUst + bandAlt) * .5f / H + f * .02f;
                 x = dar ? BAND_SAG : .5f;
                 // Dükkan ve Oyuncum sahnesi (2026-12-26): bant paneller kısaldığı için iki kat yüksek; seçili parçaya yaklaşır (Menu.Vitrin.cs ODAK).
-                if (st) { f = yuk * .93f; c = (bandUst + bandAlt) * .5f / H + yuk * .015f; x = SAHNE_X; od = odak.x; oy = odak.y; }
+                if (st) { f = yuk * .97f; c = (bandUst + bandAlt) * .5f / H + yuk * .005f; x = SAHNE_X; od = odak.x; oy = odak.y; }
                 // Karakter sekmesi (2026-12-22): yüz ve saç seçilirken bütün boy banda sığınca baş ~20 px kalıyordu; ana ekrandaki gibi
                 // belden yukarısı, bandın sağında. Bacaklar panelin arkasında.
                 if (Durum == Ekran.Oyuncum && karakterSekme) { float ust = bandUst / H + .02f; f = Mathf.Clamp((bandAlt / H - ust) / KAR_BEL, .12f, .70f); c = ust + f * .5f; x = KAR_X; od = 1f; oy = .5f; }
@@ -461,7 +461,7 @@ namespace TennisSmash.Game
             if (Durum == Ekran.Duraklat) { DuraklatKur(); GovdeBasla(); return; }
             if (Durum == Ekran.Rehber) { kok.style.paddingBottom = s.yMin; RehberKur(); GovdeBasla(); return; }
             r.Insert(0, Fon());
-            var ustEl = UstBar(); kok.Add(ustEl); oynaEl = null; armaEl = null; bandUst = bandAlt = -1f;
+            var ustEl = UstBar(); kok.Add(ustEl); if (Sahneli) r.Insert(1, UstSerit(ustEl)); oynaEl = null; armaEl = null; bandUst = bandAlt = -1f;
             if (Durum == Ekran.Ana) AnaKur(); else if (Durum == Ekran.Oyuncum) OyuncumKur(); else if (Durum == Ekran.Dukkan) DukkanKur(); else if (Durum == Ekran.Yol) YolKur(); else if (Durum == Ekran.Kariyer) KariyerKur(); else if (Durum == Ekran.Kupa) KupaKur(); else if (Durum == Ekran.Antrenman) AntrenmanKur(); else if (Durum == Ekran.Gorev) GorevKur(); else if (Durum == Ekran.Arkadas) ArkadasKur(); else if (Durum == Ekran.Canli) CanliKur(); else AyarlarKur();
             kok.Add(SekmeCubugu(s.yMin)); GovdeBasla(); BandOlc(ustEl, govde); SahneAc(false);   // 2026-12-17: Ana'da da üst bardan (ad köşede, oyuncunun yanında)
         }

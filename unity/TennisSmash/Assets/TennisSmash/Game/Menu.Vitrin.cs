@@ -26,13 +26,31 @@ namespace TennisSmash.Game
 
         // ---------- kamera odağı ----------
         // Oyuncu boyunun (KAM_BOY: raket ucu dahil) oranıyla: kadraj yüksekliği ve ortası. Kategori sırası Core Kategori.
-        static readonly Vector2 TAM = new Vector2(1.08f, .53f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.74f, .79f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM };
+        static readonly Vector2 TAM = new Vector2(1.21f, .56f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.76f, .80f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM };
         Vector2 odak = TAM;
         void OdakAdim(float dt)
         {
             Vector2 h = TAM; if (secili >= 0 && !karakterSekme && !yetenekSekme) h = ODAK[(int)Kayit.P[secili].kat];
             odak = Kamera.HareketAzalt || Saat.Sabit && kamGecis >= 1f && dt <= 0f ? h : Vector2.Lerp(odak, h, 1f - Mathf.Exp(-7f * dt));
         }
+
+        // ---------- üst şerit ----------
+        // Üst düğmelerin (seviye, top, Vuruşlar) arkası kapalı: yaklaşınca bacak ya da raket düğmelerin arkasından geçmez, şeridin altında
+        // yumuşak biter (2026-12-26, koordinatör notu; yasin'in kuralı: ekranda üst üste binen öğe olmasın). Bütün boyda raket ucu şeridin altına sığar (TAM).
+        static Texture2D seritDoku;
+        VisualElement UstSerit(VisualElement ust)
+        {
+            if (seritDoku == null) { const int N = 64; seritDoku = new Texture2D(1, N, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; for (int i = 0; i < N; i++) { float y = 1f - (float)i / (N - 1); seritDoku.SetPixel(0, i, new Color(KOYU.r, KOYU.g, KOYU.b, 1f - Mathf.SmoothStep(0f, 1f, y))); } seritDoku.Apply(false, true); }
+            var k = Kutu(); k.style.position = Position.Absolute; k.style.left = k.style.right = k.style.top = 0f; k.style.height = 0f; var d = Kutu(); d.style.flexGrow = 1; d.style.backgroundColor = KOYU; k.Add(d); var g = Kutu(); g.style.height = Pt(16); g.style.flexShrink = 0; Zemin(g, seritDoku, ScaleMode.StretchToFill); k.Add(g);
+            ust.RegisterCallback<GeometryChangedEvent>(e => k.style.height = ust.worldBound.yMax + Pt(12)); return k;
+        }
+        // Ekran turu: oyuncunun (raket dahil) ekrandaki üst ucu ile üst düğmelerin altı arasındaki boşluk, pt (eksi = arkasına giriyor).
+        public float TurUstBosluk()
+        {
+            float en = -1f; foreach (var r in root.Ben.GetComponentsInChildren<Renderer>(false)) { if (r.name != "cerceve" && !r.name.Contains("sac")) continue; var mf = r.GetComponent<MeshFilter>(); if (mf != null) { var v = mf.sharedMesh.vertices; for (int i = 0; i < v.Length; i += 3) en = Mathf.Max(en, root.Cam.WorldToViewportPoint(r.transform.TransformPoint(v[i])).y); } else en = Mathf.Max(en, root.Cam.WorldToViewportPoint(r.bounds.center + Vector3.up * r.bounds.extents.y * .9f).y); }
+            float H = doc.rootVisualElement.worldBound.height; return ((1f - en) * H - bandUst) / Mathf.Max(.01f, Pt(1));
+        }
+        public void TurKaydir(float pt) { ScrollView s = null; doc.rootVisualElement.Query<ScrollView>().ForEach(x => s = x); if (s != null) s.scrollOffset = new Vector2(0f, Pt(pt)); }
 
         // ---------- çevirme ----------
         const float DON_GIT = .75f, DON_DUR = 1.25f, DON_GEL = .85f; float donus, donHiz, donT = -1f; int tutan = -1; float tutX; static bool cevirdi;
