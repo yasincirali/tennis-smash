@@ -79,8 +79,10 @@ namespace TennisSmash.Game
             var g = new GameObject("his"); g.transform.SetParent(parent, false); var h = g.AddComponent<His>();
             h.titresim = Yerel.Titresim();   // iOS: UIKit darbeleri; başka yerde boş
             h.kaynak = new AudioSource[KAYNAK_N];
-            for (int i = 0; i < KAYNAK_N; i++) { var s = dinleyici.gameObject.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; h.kaynak[i] = s; }
-            h.SesKur(dinleyici.gameObject);
+            // Kaynaklar ayrı nesnede: aynı nesnede olurlarsa Unity SesSinir ve KlipSes'i toplam karışıma değil tek bir kaynağa bağlar (çekim günlüğünde görüldü).
+            var sg = new GameObject("ses"); sg.transform.SetParent(dinleyici, false);
+            for (int i = 0; i < KAYNAK_N; i++) { var s = sg.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; h.kaynak[i] = s; }
+            dinleyici.gameObject.AddComponent<SesSinir>(); h.SesKur(sg);
             var duz = Kit.FlatQuad(); var ring = Kit.RingTex(64, .16f);
             h.halka = new Transform[HALKA_N]; h.halkaM = new Material[HALKA_N]; h.halkaT = new float[HALKA_N]; h.halkaOmur = new float[HALKA_N]; h.halkaBoy = new float[HALKA_N]; h.halkaC = new Color[HALKA_N];
             for (int i = 0; i < HALKA_N; i++)
@@ -381,7 +383,7 @@ namespace TennisSmash.Game
         // Kurulum: banka bir kez okunur (karede ayırma yok).
         void SesKur(GameObject g)
         {
-            g.AddComponent<SesSinir>(); System.Func<string, SesKume> K = Ses.Kume; int kip = Ses.Kip;   // kayıtlı ses ayarını uygular
+            System.Func<string, SesKume> K = Ses.Kume; int kip = Ses.Kip;   // kayıtlı ses ayarını uygular
             SesKume us = K("uzak_sert"), uv = K("uzak_vurus"), uy = K("uzak_yumusak"); cUzakServis = K("uzak_servis"); cCerceve = K("cerceve");
             // Tür tabloları (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis).
             turSes = new[] { K("vurus_guvenli"), K("vurus_topspin"), K("vurus_sert"), K("vurus_slice"), K("vurus_drop"), K("vurus_lob"), K("vurus_vole"), K("vurus_smac"), K("servis") };
