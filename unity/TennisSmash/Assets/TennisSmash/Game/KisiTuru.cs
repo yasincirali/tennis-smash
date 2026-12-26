@@ -228,30 +228,31 @@ namespace TennisSmash.Game
         {
             string et = (beden == 1 ? "kadin" : "erkek") + (aci == 0 ? "_genis" : "_yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); servisTut = false; rng = new System.Random(3);
             root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; Match M = root.Mac; root.Giydir(Kayit.giyili); root.Rakip.KisiKur(K(beden)); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili)); yield return null; yield return null;
-            var alindi = new HashSet<string>();
+            var alindi = new HashSet<string>(); int ks0 = M.Kesme; for (int f = 0; f < 900 && M.Kesme == ks0 && M.faz != Faz.Bitti; f++) { if (M.faz == Faz.Ralli) M.TurSayi(0); yield return null; }   // gövde değişti: yeni servisten başla
             for (int g = 0; g < 14 && alindi.Count < 4 && M.faz != Faz.Bitti; g++)
             {
                 for (int f = 0; f < 900 && !(M.faz == Faz.Servis && M.ServisHazir); f++) yield return null;
                 if (M.faz != Faz.Servis) break;
                 int kim = M.Servisci; bool sag = M.ServisSagdan; string ad = "yari_" + et + (kim == 0 ? "_ben" : "_rakip") + (sag ? "_sag" : "_sol"); bool yaz = alindi.Add(ad);
                 var pv = kim == 0 ? root.Ben : root.Rakip; var sv = pv.GetComponentInChildren<SporcuView>(); if (sv == null) { rap.AppendLine("YARI " + ad + ": sporcu yok"); break; }
-                float sg = kim == 0 ? 1f : -1f, cizgi = Kit.W(0f, kim == 0 ? Court.L : 0f, 0f).z, uc = 9f, kay = 0f, o0 = Omuz(sv, sg), oK = 0f, oT = 0f; Transform tl = Kem(sv, "ball_l"), fl = Kem(sv, "foot_l"); Vector3 a0 = tl.position; int ts = sv.TemasSay, son = -1, kn = 0; bool kupa = false, vur = false; string klip = ""; var o = new Klp();
+                float sg = kim == 0 ? 1f : -1f, cizgi = Kit.W(0f, kim == 0 ? Court.L : 0f, 0f).z, uc = 9f, kay = 0f, o0 = Omuz(sv, sg), oK = 0f, oT = 0f; Transform tl = Kem(sv, "ball_l"), fl = Kem(sv, "foot_l"); Vector3 a0 = tl.position; int ts = sv.TemasSay, son = -1, kn = 0; bool kupa = false, vur = false; string klip = ""; var o = new Klp(); Transform kalca = Kem(sv, "pelvis"); Vector3 h0 = Vector3.zero; float inis = 0f, adimMax = 0f;
                 for (int f = 0; f < 420; f++)
                 {
                     yield return new WaitForEndOfFrame(); if (M.faz == Faz.Servis || vur) Olc(sv, o); kn++;
                     if (yaz && f == 0) YariKare(ad + "_1durus", sv, sg);
-                    if (!vur)
+                    if (!vur && M.faz == Faz.Servis)   // vuruştan sonra atisT sıfırlanır, sıçrayan ayak kayma sayılmasın
                     {
                         Vector3 yon = tl.position - fl.position; yon.y = 0f; Vector3 ucu = tl.position + yon.normalized * .10f; uc = Mathf.Min(uc, (cizgi - ucu.z) * sg);
                         if (M.atisT < .36f) { Vector3 d = tl.position - a0; d.y = 0f; kay = Mathf.Max(kay, d.magnitude); }
                         if (!kupa && M.atisT >= .22f) { kupa = true; oK = Omuz(sv, sg); if (yaz) YariKare(ad + "_2kupa", sv, sg); }
                     }
-                    if (!vur && sv.TemasSay != ts) { vur = true; son = f + 9; oT = Omuz(sv, sg); klip = sv.KaynakIz; if (yaz) YariKare(ad + "_3temas", sv, sg); }
-                    if (vur && f == son) { if (yaz) YariKare(ad + "_4inis", sv, sg); break; }
+                    if (!vur && sv.TemasSay != ts) { vur = true; son = f + 4; oT = Omuz(sv, sg); klip = sv.KaynakIz; if (yaz) YariKare(ad + "_3temas", sv, sg); }
+                    if (vur && f == son) { inis = (tl.position.z - cizgi) * sg; if (yaz) YariKare(ad + "_4inis", sv, sg); }
+                    if (vur) { Vector3 h = kalca.position; h.y = 0f; if (f > son - 4) { float s = (h - h0).magnitude; adimMax = Mathf.Max(adimMax, s); } h0 = h; if (f >= son + 12) break; }
                     if (!vur && M.faz == Faz.Ara) break;
                     yield return null;
                 }
-                if (yaz) rap.AppendLine("YARI " + ad + " klip " + klip + " | omuz ° başta " + o0.ToString("0") + " kupa " + oK.ToString("0") + " temas " + oT.ToString("0") + " | ayak ucu–çizgi en az " + (uc * 100f).ToString("0.0") + " cm, atışta ayak kayması " + (kay * 100f).ToString("0.0") + " cm | raket–top " + sv.TemasUzak.ToString("0.00") + " m | " + Ozet(o));
+                if (yaz) rap.AppendLine("YARI " + ad + " klip " + klip + " | omuz ° başta " + o0.ToString("0") + " kupa " + oK.ToString("0") + " temas " + oT.ToString("0") + " | ayak ucu–çizgi en az " + (uc * 100f).ToString("0.0") + " cm, atışta ayak kayması " + (kay * 100f).ToString("0.0") + " cm | raket–top " + sv.TemasUzak.ToString("0.00") + " m | iniş ayağı çizginin " + (inis * 100f).ToString("0") + " cm önünde, sonra gövde en çok " + (adimMax * 50f).ToString("0.0") + " cm/kare | " + Ozet(o));
                 int kes = M.Kesme; for (int f = 0; f < 900 && M.Kesme == kes && M.faz != Faz.Bitti; f++) { if (f % 10 == 0 && M.faz == Faz.Ralli) M.TurSayi(kim == 0 && alindi.Contains("yari_" + et + "_ben_sol") ? 0 : g % 2); yield return null; }
             }
             if (alindi.Count < 4) rap.AppendLine("YARI " + et + ": yalnız " + alindi.Count + " servis yakalandı");
