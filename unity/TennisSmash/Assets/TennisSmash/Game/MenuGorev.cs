@@ -3,7 +3,7 @@
 // aynı anda Menu.cs'e dokunan işlerle çakışma küçük kalsın.
 // Yerleşim (Gelişim yolu ve Dünya turu ekranlarının dili): alt panel, başlık + Kapat, tek satır kural notu ("süresi dolmaz"),
 // kayan liste. Her görev zinciri bir kart: solda simge dairesi, ortada hedef cümlesi, kademe ve ilerleme çubuğu, sağda ödül.
-// Hedefe ulaşılmışsa kart altın çerçeveli, sağda limon "Topla" düğmesi (ödül + tutar yazılı); tamamlanmış zincir onaylı ve
+// Hedefe ulaşılmışsa kart altın çerçeveli, altta "Topla" düğmesi (ödül + tutar yazılı); tamamlanmış zincir onaylı ve
 // listenin sonunda. Listenin altında Game Center kartı: giriş varsa Sıralama ve Başarımlar düğmeleri, yoksa nedeni yazıyla.
 // Bilerek yok: süre, geri sayım, "bugün", kırmızı uyarı. Ödül toplanınca liste aynı kaydırma yerinde yeniden kurulur.
 using TennisSmash.Core;
@@ -18,25 +18,16 @@ namespace TennisSmash.Game
         static float gorevKaydir = -1f; // Topla'dan sonra liste aynı yerde kalsın
         ScrollView gorevSv;
 
-        // Ana ekran: Antrenman ve Görevler yan yana, eşit genişlik. Görevler'de hazır ödül sayısı rozette.
-        VisualElement AntrenmanGorevSatiri()
+        // Toplanmayı bekleyen görev ödülü sayısı; üst bardaki Görevler hapında rozet (2026-12-20: ilk adımın ödülü de sayılır).
+        // 2026-12-26: "Antrenman, Arkadaş, Görevler" satırı kalktı (Menu.cs OynaAltKur). Rozet altın: altın yalnız ödülde kullanılır.
+        static int GorevHazirAdet { get { return Kayit.G.HazirAdet + Kayit.A.HazirAdet; } }
+        static void GorevRozeti(VisualElement e, bool kosede = false)
         {
-            var sat = Kutu(true); sat.style.marginTop = Pt(kisa ? 8 : 10); sat.style.alignSelf = Align.Stretch;
-            // 2026-12-22 (arkadaş maçı): üç düğme; simgeler kalktı, adlar tek satırda sığsın (320 pt ekran dahil).
-            float yb = dar ? Y_DIP : Y_YARDIM;
-            var an = Ikincil("Antrenman", D_KUCUK, null, () => Ac(Ekran.Antrenman), yb); Dolgu(an, 0, 4);
-            an.style.flexGrow = 1; an.style.flexBasis = 0; an.style.flexShrink = 1; an.style.marginRight = Pt(6); sat.Add(an);
-            var ar = ArkadasDugmesi(yb); Dolgu(ar, 0, 4); ar.style.flexGrow = 1; ar.style.flexBasis = 0; ar.style.flexShrink = 1; ar.style.marginRight = Pt(6); sat.Add(ar);
-            var gr = Ikincil("Görevler", D_KUCUK, null, () => Ac(Ekran.Gorev), yb); Dolgu(gr, 0, 4);
-            gr.style.flexGrow = 1; gr.style.flexBasis = 0; gr.style.flexShrink = 1;
-            int hazir = Kayit.G.HazirAdet + Kayit.A.HazirAdet;   // 2026-12-20: ilk adımın ödülü de sayılır
-            if (hazir > 0)
-            {   // sayı rozeti: orman yeşili daire, krem rakam (ORMAN/KREM 10:1); düğme yazısının sağında, düğmenin içinde
-                var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22); Kose(rz, 11); rz.style.backgroundColor = ORMAN; rz.style.marginLeft = Pt(6);
-                rz.style.alignItems = Align.Center; rz.style.justifyContent = Justify.Center; rz.style.flexShrink = 0; Dolgu(rz, 0, 5);
-                var rs = Yazi(hazir.ToString(), Y_DIP, KREM, true); rs.style.unityTextAlign = TextAnchor.MiddleCenter; rz.Add(rs); gr.Add(rz);
-            }
-            sat.Add(gr); return sat;
+            int hazir = GorevHazirAdet; if (hazir <= 0) return;
+            var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22 * Mathf.Min(yaziK, 1.5f)); Kose(rz, 12 * Mathf.Min(yaziK, 1.5f)); rz.style.backgroundColor = ALTIN_P; rz.style.marginLeft = Pt(kosede ? 0 : 8);
+            rz.style.alignItems = Align.Center; rz.style.justifyContent = Justify.Center; rz.style.flexShrink = 0; Dolgu(rz, 0, 4);
+            if (kosede) { rz.style.position = Position.Absolute; rz.style.left = Pt(16); rz.style.top = Pt(-8); }
+            var rs = Yazi(hazir.ToString(), Y_DIP, ORMAN, true); rs.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.5f)); rs.style.unityTextAlign = TextAnchor.MiddleCenter; rs.style.whiteSpace = WhiteSpace.NoWrap; rz.Add(rs); e.Add(rz); Erisim.Isle(rz, ErisimRol.Metin).ad = Dil.F("{0} ödül hazır", hazir);
         }
 
         void GorevKur()
@@ -45,9 +36,9 @@ namespace TennisSmash.Game
             var bos = Kutu(); bos.style.flexGrow = 1; bos.style.minHeight = Pt(40); kok.Add(bos);
             var gv = Panel(76f);
             gv.Add(EkranBasi("simge_onay", "Görev defteri"));
-            var not = Kutu(true); not.style.marginTop = Pt(6); not.style.marginBottom = Pt(8);
-            var bs = Simge("simge_bilgi", 16, ALTIN_P); bs.style.marginRight = Pt(6); not.Add(bs);
-            var nl = Yazi("Görevlerin süresi dolmaz. Ödülün sen alana kadar bekler.", Y_DIP, SOLUK); nl.style.flexShrink = 1; not.Add(nl); gv.Add(not);
+            var not = Kutu(true); not.style.marginTop = Pt(8); not.style.marginBottom = Pt(8);
+            var bs = Simge("simge_bilgi", 16, ALTIN_P); bs.style.marginRight = Pt(8); not.Add(bs);
+            var nl = Yazi("Görevlerin süresi dolmaz. Ödülün sen alana kadar bekler.", Y_DIP, SOLUK); nl.style.flexShrink = 1; not.Add(nl); gv.Add(not); HepsiniToplaDugmesi(gv);
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
             gorevSv = sv;
             // 2026-12-20 (Core/IlkAdim.cs): yol bitene kadar listenin başında İlk adımlar kartı; son ödül alınınca bir kez "tamam" kartı.
@@ -61,34 +52,53 @@ namespace TennisSmash.Game
             gv.Add(sv); kok.Add(gv);
         }
 
+        // Hepsini topla (2026-12-26, tasarım bulguları 7. madde: üç ödül hazırken üç eşit limon düğme vardı). İki ve daha çok hazır ödülde
+        // listenin üstünde tek ana düğme; satırlardaki Topla krem kalır, isteyen tek tek toplar. Bir geçişte her hazır ödül bir kez alınır:
+        // bir görevin yeni kademesi de hazırsa düğme yeni toplamla durur.
+        void HepsiniToplaDugmesi(VisualElement gv)
+        {
+            if (GorevHazirAdet < 2) return; int t = Kayit.A.Hazir ? IlkAdim.T[Kayit.A.Sira].odul : 0;
+            for (int i = 0; i < Gorev.N; i++) if (Kayit.G.Hazir(i)) t += Kayit.G.Odul(i);
+            var d = Birincil(Dil.F("Hepsini topla: {0} top", Bin(t)), D_ORTA, "top", HepsiniTopla, Y_GOVDE); d.style.marginBottom = Pt(12); gv.Add(d);
+        }
+        public void HepsiniTopla()
+        {
+            bool aldi = false; if (Kayit.A.Hazir && Kayit.IlkAl() > 0) { aldi = true; if (Kayit.A.Bitti) ilkBittiGoster = true; }
+            for (int i = 0; i < Gorev.N; i++) if (Kayit.G.Hazir(i) && Kayit.GorevAl(i) > 0) aldi = true;
+            if (!aldi) return; root.His_Satin(); OyunMerkezi.Gonder(); if (gorevSv != null) gorevKaydir = gorevSv.scrollOffset.y; Kur();
+        }
+        // Satırdaki Topla: tek hazır ödülde ekranın ana düğmesi (limon), birden çoksa krem.
+        static VisualElement ToplaDugmesi(int top, System.Action tik)
+        { string s = Dil.F("Topla: {0} top", top); var d = GorevHazirAdet > 1 ? Ikincil(s, D_KUCUK, "top", tik, Y_YARDIM) : Birincil(s, D_KUCUK, "top", tik, Y_YARDIM); d.style.marginTop = Pt(8); return d; }
+
         VisualElement GorevKart(int i)
         {
             var G = Kayit.G; var t = Gorev.T[i]; bool hazir = G.Hazir(i), tamam = G.Tamam(i);
-            var k = Kutu(); k.style.backgroundColor = hazir ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 9, 10); k.style.marginBottom = Pt(8);
+            var k = Kutu(); k.style.backgroundColor = hazir ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 12, 12); k.style.marginBottom = Pt(8);
             Cerceve(k, hazir ? 2.5f : 1.5f, hazir ? ALTIN_P : CERCEVE);
             var ust = Kutu(true); ust.style.alignItems = Align.Center;
-            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = tamam ? LIMON : KOYU; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(10);
-            Cerceve(sd, 1.5f, tamam ? LIMON : hazir ? ALTIN_P : CERCEVE); sd.Add(Simge(tamam ? "simge_onay" : t.simge, 24, tamam ? LIMON_YAZI : ALTIN_P)); ust.Add(sd);
+            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = tamam ? LIMON : KOYU; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(12);
+            Cerceve(sd, 1.5f, tamam ? LIMON : hazir ? ALTIN_P : CERCEVE); sd.Add(Simge(tamam ? "simge_onay" : t.simge, 24, tamam ? LIMON_YAZI : hazir ? ALTIN_P : KREM)); ust.Add(sd);
             var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
             // Tamamlanan zincir son kademenin cümlesini gösterir ("100 ace at"), soluk değil: kazanılmış bir şey.
             orta.Add(Yazi(Dil.F(t.kalip, G.Hedef(i)), Y_GOVDE, KREM, true));
             int kademe = Mathf.Min(G.alinan[i] + 1, Gorev.KADEME);
-            var bl = Kutu(true); bl.style.justifyContent = Justify.SpaceBetween; bl.style.marginTop = Pt(3);
+            var bl = Kutu(true); bl.style.justifyContent = Justify.SpaceBetween; bl.style.marginTop = Pt(4); if (buyuk) bl.style.flexWrap = Wrap.Wrap;
             bl.Add(Yazi(tamam ? "Tamamlandı" : Dil.F("Kademe {0} / {1}", kademe, Gorev.KADEME), Y_DIP, tamam ? LIMON : SOLUK, tamam));
-            if (!tamam) { var sy = Yazi(Bin(Mathf.Min(G.sayac[i], G.Hedef(i))) + " / " + Bin(G.Hedef(i)), Y_DIP, hazir ? ALTIN_P : SOLUK, true); sy.style.whiteSpace = WhiteSpace.NoWrap; sy.style.marginLeft = Pt(6); bl.Add(sy); }
+            if (!tamam) { var sy = Yazi(Bin(Mathf.Min(G.sayac[i], G.Hedef(i))) + " / " + Bin(G.Hedef(i)), Y_DIP, hazir ? ALTIN_P : SOLUK, true); sy.style.whiteSpace = WhiteSpace.NoWrap; sy.style.marginLeft = Pt(8); bl.Add(sy); }
             orta.Add(bl);
             if (!tamam) { var c = Cubuk(G.Oran(i), 7, hazir ? ALTIN_P : LIMON); c.style.marginTop = Pt(4); orta.Add(c); }
             ust.Add(orta);
             if (!tamam)
             {   // ödül tutarı sağda, her kartta aynı yerde (Gelişim yolu satırı gibi)
-                var od = Kutu(true); od.style.flexShrink = 0; od.style.marginLeft = Pt(10); od.Add(TopSimge(14)); od.Add(Yazi("+" + G.Odul(i), Y_YARDIM, hazir ? ALTIN_P : KREM, true)); ust.Add(od);
+                var od = Kutu(true); od.style.flexShrink = 0; od.style.marginLeft = Pt(12); od.Add(TopSimge(14)); od.Add(Yazi("+" + G.Odul(i), Y_YARDIM, hazir ? ALTIN_P : KREM, true)); Yanina(ust, orta, od);
             }
             k.Add(ust);
-            // Hedefe ulaşıldı: kartın altında tam genişlik limon düğme (dar ekranda hedef cümlesine yer kalsın diye yanda değil).
+            // Hedefe ulaşıldı: kartın altında tam genişlik düğme (dar ekranda hedef cümlesine yer kalsın diye yanda değil).
             if (hazir)
             {
                 int ii = i;
-                var d = Birincil(Dil.F("Topla: {0} top", G.Odul(i)), D_KUCUK, "top", () => GorevTopla(ii), Y_YARDIM); d.style.marginTop = Pt(8); k.Add(d);
+                k.Add(ToplaDugmesi(G.Odul(i), () => GorevTopla(ii)));
             }
             return k;
         }
@@ -102,19 +112,19 @@ namespace TennisSmash.Game
 
         VisualElement OyunMerkeziKart()
         {
-            var k = KartKutu(16); Dolgu(k, 10, 12); k.style.marginTop = Pt(4); k.style.marginBottom = Pt(12);
+            var k = KartKutu(16); Dolgu(k, 12, 12); k.style.marginTop = Pt(4); k.style.marginBottom = Pt(12);
             var bas = Kutu(true); var sm = Simge("simge_kupa", 20, ALTIN_P); sm.style.marginRight = Pt(8); bas.Add(sm);
             bas.Add(Baslik("Game Center", Y_BASLIK3, KREM)); k.Add(bas);
             string ac = OyunMerkezi.Gorunur ? "Toplam galibiyetin ve en uzun rallin Game Center sıralamasına gider."
                 : OyunMerkezi.Destekli ? "Game Center'a giriş yapılmadı. iPhone Ayarlar'ından Game Center'a girebilirsin."
                 : "Game Center yalnız iPhone ve iPad'de açılır.";
             var al = Yazi(ac, Y_YARDIM, SOLUK); al.style.marginTop = Pt(4); k.Add(al);
-            var rk = Yazi(Dil.F("En uzun rallin: {0} vuruş", Kayit.G.enUzunRalli), Y_YARDIM, KREM, true); rk.style.marginTop = Pt(6); k.Add(rk);
+            var rk = Yazi(Dil.F("En uzun rallin: {0} vuruş", Kayit.G.enUzunRalli), Y_YARDIM, KREM, true); rk.style.marginTop = Pt(8); k.Add(rk);
             if (OyunMerkezi.Gorunur)
             {
-                var sat = Kutu(true); sat.style.marginTop = Pt(10);
-                var s1 = Ikincil("Sıralama", D_KUCUK, "simge_istatistik", OyunMerkezi.SiralamaGoster, Y_YARDIM); s1.style.flexGrow = 1; s1.style.flexBasis = 0; s1.style.flexShrink = 1; s1.style.marginRight = Pt(8); sat.Add(s1);
-                var s2 = Ikincil("Başarımlar", D_KUCUK, "simge_yildiz", OyunMerkezi.BasarimGoster, Y_YARDIM); s2.style.flexGrow = 1; s2.style.flexBasis = 0; s2.style.flexShrink = 1; sat.Add(s2);
+                var sat = Kutu(true); sat.style.marginTop = Pt(12); if (buyuk) { sat.style.flexDirection = FlexDirection.Column; sat.style.alignItems = Align.Stretch; }
+                var s1 = Ikincil("Sıralama", D_KUCUK, "simge_istatistik", OyunMerkezi.SiralamaGoster, Y_YARDIM); s1.style.flexGrow = 1; if (buyuk) s1.style.marginBottom = Pt(8); else { s1.style.flexBasis = 0; s1.style.flexShrink = 1; s1.style.marginRight = Pt(8); } sat.Add(s1);
+                var s2 = Ikincil("Başarımlar", D_KUCUK, "simge_yildiz", OyunMerkezi.BasarimGoster, Y_YARDIM); s2.style.flexGrow = 1; if (!buyuk) { s2.style.flexBasis = 0; s2.style.flexShrink = 1; } sat.Add(s2);
                 k.Add(sat);
             }
             return k;
@@ -128,45 +138,45 @@ namespace TennisSmash.Game
         VisualElement IlkKart()
         {
             var A = Kayit.A; int i = A.Sira; var t = IlkAdim.T[i]; bool hazir = A.Hazir;
-            var k = Kutu(); k.style.backgroundColor = hazir ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 10, 10); k.style.marginBottom = Pt(10);
-            Cerceve(k, hazir ? 2.5f : 2f, ALTIN_P);
+            var k = Kutu(); k.style.backgroundColor = hazir ? KART_SEC : KART; Kose(k, 16); Dolgu(k, 12, 12); k.style.marginBottom = Pt(12);
+            Cerceve(k, hazir ? 2.5f : 1.5f, hazir ? ALTIN_P : CERCEVE);
             var bas = Kutu(true); bas.style.alignItems = Align.Center; bas.style.justifyContent = Justify.SpaceBetween;
             var bs = Kutu(true); bs.style.alignItems = Align.Center; bs.style.flexShrink = 1;
-            var sm = Simge("simge_yildiz", 20, ALTIN_P); sm.style.marginRight = Pt(6); bs.Add(sm);
+            var sm = Simge("simge_yildiz", 20, ALTIN_P); sm.style.marginRight = Pt(8); bs.Add(sm);
             var bl = Baslik("İlk adımlar", Y_BASLIK3, KREM); bl.style.flexShrink = 1; bs.Add(bl); bas.Add(bs);
             var sy = Yazi(Dil.F("{0} / {1}", A.alinan, IlkAdim.N), Y_YARDIM, SOLUK, true); sy.style.whiteSpace = WhiteSpace.NoWrap; sy.style.marginLeft = Pt(8); bas.Add(sy);
             k.Add(bas);
-            var ser = Kutu(true); ser.style.marginTop = Pt(6); ser.style.marginBottom = Pt(8);
+            var ser = Kutu(true); ser.style.marginTop = Pt(8); ser.style.marginBottom = Pt(8);
             for (int j = 0; j < IlkAdim.N; j++)
             {
-                var b = Kutu(); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.height = Pt(6); Kose(b, 3); if (j < IlkAdim.N - 1) b.style.marginRight = Pt(3);
+                var b = Kutu(); b.style.flexGrow = 1; b.style.flexBasis = 0; b.style.height = Pt(6); Kose(b, 3); if (j < IlkAdim.N - 1) b.style.marginRight = Pt(4);
                 b.style.backgroundColor = j < A.alinan ? LIMON : j == A.alinan ? ALTIN_P : KOYU; ser.Add(b);
             }
             k.Add(ser);
             var ust = Kutu(true); ust.style.alignItems = Align.Center;
-            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = KOYU; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(10);
+            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = KOYU; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(12);
             Cerceve(sd, 1.5f, hazir ? ALTIN_P : CERCEVE); sd.Add(Simge(hazir ? "simge_onay" : t.simge, 24, ALTIN_P)); ust.Add(sd);
             var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
             var cl = Yazi(t.cumle, Y_GOVDE, KREM, true); cl.style.whiteSpace = WhiteSpace.Normal; orta.Add(cl);
-            var il = Yazi(hazir ? "Tamamlandı, ödülün seni bekliyor" : t.ipucu, Y_DIP, hazir ? ALTIN_P : SOLUK, hazir); il.style.whiteSpace = WhiteSpace.Normal; il.style.marginTop = Pt(2); orta.Add(il);
+            var il = Yazi(hazir ? "Tamamlandı, ödülün seni bekliyor" : t.ipucu, Y_DIP, hazir ? ALTIN_P : SOLUK, hazir); il.style.whiteSpace = WhiteSpace.Normal; il.style.marginTop = Pt(4); orta.Add(il);
             ust.Add(orta);
-            var od = Kutu(true); od.style.flexShrink = 0; od.style.marginLeft = Pt(10); od.Add(TopSimge(14)); od.Add(Yazi("+" + t.odul, Y_YARDIM, hazir ? ALTIN_P : KREM, true)); ust.Add(od);
+            var od = Kutu(true); od.style.flexShrink = 0; od.style.marginLeft = Pt(12); od.Add(TopSimge(14)); od.Add(Yazi("+" + t.odul, Y_YARDIM, hazir ? ALTIN_P : KREM, true)); Yanina(ust, orta, od);
             k.Add(ust);
-            if (hazir) { var d = Birincil(Dil.F("Topla: {0} top", t.odul), D_KUCUK, "top", IlkTopla, Y_YARDIM); d.style.marginTop = Pt(8); k.Add(d); }
+            if (hazir) k.Add(ToplaDugmesi(t.odul, IlkTopla));
             var son = Kutu(true); son.style.alignItems = Align.Center; son.style.marginTop = Pt(8);
-            var rs = Simge("simge_raket", 14, ALTIN_P); rs.style.marginRight = Pt(5); son.Add(rs);
+            var rs = Simge("simge_raket", 14, ALTIN_P); rs.style.marginRight = Pt(4); son.Add(rs);
             var sl = Yazi("Yolun sonunda Altın raket senin", Y_DIP, SOLUK); sl.style.flexShrink = 1; sl.style.whiteSpace = WhiteSpace.Normal; son.Add(sl);
             k.Add(son);
             return k;
         }
         VisualElement IlkBittiKart()
         {
-            var k = Kutu(true); k.style.backgroundColor = KART_SEC; Kose(k, 16); Dolgu(k, 10, 12); k.style.marginBottom = Pt(10); k.style.alignItems = Align.Center; Cerceve(k, 2.5f, ALTIN_P);
-            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = LIMON; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(10);
+            var k = Kutu(true); k.style.backgroundColor = KART_SEC; Kose(k, 16); Dolgu(k, 12, 12); k.style.marginBottom = Pt(12); k.style.alignItems = Align.Center; Cerceve(k, 2.5f, ALTIN_P);
+            var sd = Kutu(); sd.style.width = sd.style.height = Pt(42); Kose(sd, 21); sd.style.backgroundColor = LIMON; sd.style.alignItems = Align.Center; sd.style.justifyContent = Justify.Center; sd.style.flexShrink = 0; sd.style.marginRight = Pt(12);
             sd.Add(Simge("simge_onay", 24, LIMON_YAZI)); k.Add(sd);
             var orta = Kutu(); orta.style.flexGrow = 1; orta.style.flexShrink = 1; orta.style.flexBasis = 0;
             orta.Add(Yazi("İlk adımlar tamam", Y_GOVDE, KREM, true));
-            var al = Yazi("Altın raket senin. Oyuncum'da giyebilirsin.", Y_DIP, ALTIN_P); al.style.whiteSpace = WhiteSpace.Normal; al.style.marginTop = Pt(2); orta.Add(al);
+            var al = Yazi("Altın raket senin. Oyuncum'da giyebilirsin.", Y_DIP, ALTIN_P); al.style.whiteSpace = WhiteSpace.Normal; al.style.marginTop = Pt(4); orta.Add(al);
             k.Add(orta); return k;
         }
         void IlkTopla()
@@ -193,10 +203,10 @@ namespace TennisSmash.Game
         // vurgu: hazır ödül (altın çerçeve, açık kart); değilse bilgi satırı (soluk çerçeve). İkisi de dokununca Görev defteri.
         void GorevSatir(VisualElement kt, string metin, string simge, bool vurgu, Ekran hedef = Ekran.Gorev)
         {
-            var s = Kutu(true); s.style.marginTop = Pt(10); s.style.backgroundColor = vurgu ? KART_SEC : KART; Kose(s, 12); Dolgu(s, 6, 10); Cerceve(s, 1.5f, vurgu ? ALTIN_P : CERCEVE);
+            var s = Kutu(true); s.style.marginTop = Pt(12); s.style.backgroundColor = vurgu ? KART_SEC : KART; Kose(s, 12); Dolgu(s, 8, 12); Cerceve(s, 1.5f, vurgu ? ALTIN_P : CERCEVE);
             var sm = Simge(simge, 18, ALTIN_P); sm.style.marginRight = Pt(8); s.Add(sm);
             var l = Yazi(metin, Y_YARDIM, KREM, true); l.style.flexShrink = 1; l.style.flexGrow = 1; l.style.flexBasis = 0; s.Add(l);
-            var ok = Simge("simge_ileri", 14, ALTIN_P); ok.style.marginLeft = Pt(6); s.Add(ok);
+            var ok = Simge("simge_ileri", 14, ALTIN_P); ok.style.marginLeft = Pt(8); s.Add(ok);
             Dokunur(s, () => { gorevYeni = 0; if (DevamIstendi != null) DevamIstendi(); Ac(hedef); });
             kt.Add(s);
         }

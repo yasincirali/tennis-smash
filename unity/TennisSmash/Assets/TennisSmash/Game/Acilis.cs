@@ -27,6 +27,7 @@ namespace TennisSmash.Game
         UIDocument doc; VisualElement perde, icerik, topE, isikE; Texture2D gorsel, topDoku, isikDoku; bool kuruldu; float kapanT = -1f, aci;
         Rect sonGuvenli; int sonW, sonH;
         public bool Acik { get; private set; }
+        public System.Action Dokun; public VisualElement Kok { get { return perde; } }   // ekran okuyucu (Game/Erisim.cs)
 
         public static Acilis Build(Transform parent)
         {
@@ -66,6 +67,7 @@ namespace TennisSmash.Game
             ipucu.style.borderTopLeftRadius = ipucu.style.borderTopRightRadius = ipucu.style.borderBottomLeftRadius = ipucu.style.borderBottomRightRadius = k;
             ipucu.style.paddingTop = ipucu.style.paddingBottom = Hud.Pt(12); ipucu.style.paddingLeft = ipucu.style.paddingRight = Hud.Pt(20);
             ipucu.style.marginBottom = Hud.Pt(40); ipucu.style.marginLeft = ipucu.style.marginRight = Hud.Pt(24);
+            Erisim.Isle(baslik, ErisimRol.Baslik); Erisim.Isle(ipucu, ErisimRol.Dugme, () => { if (Dokun != null) Dokun(); });
             icerik.Add(ipucu);
             // Dönen top katmanı (perdenin ilk çocukları; yazıların altında). Yalnız arka plan görseli varsa ve Hareketi Azalt kapalıysa.
             if (gorsel != null && !His.hareketAzalt)

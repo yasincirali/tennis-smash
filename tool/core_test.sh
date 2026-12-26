@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 C=unity/TennisSmash/Assets/TennisSmash/Core
 # Dil (2026-12-18): oyuncuya görünen her Türkçe metnin İngilizce karşılığı Core/Dil.cs'te olmalı ("her yeni metin tüm dillerde").
 python3 tool/dil_kontrol.py
+# Aralık (2026-12-26): menüdeki her boşluk ve köşe tek ölçekten (4 8 12 16 24 32 48).
+python3 tool/aralik_kontrol.py
 # Mağaza metni (2026-12-23): Apple sınırları ve reklam / satın alma sözünün iki hali (store_listing/odeme.txt).
 python3 tool/asc/metin.py
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_dil.exe tool/unity_test/DilTest.cs $C/Dil.cs && LANG=C.UTF-8 mono /tmp/ts_dil.exe

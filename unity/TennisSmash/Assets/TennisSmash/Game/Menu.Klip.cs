@@ -26,7 +26,7 @@ namespace TennisSmash.Game
         void KlipDugmesi(VisualElement kt)
         {
             if (KlipIstendi == null || string.IsNullOrEmpty(klipEtiket)) return;
-            var d = Ikincil("En iyi sayını paylaş", D_ORTA, "simge_kamera", () => { if (KlipIstendi != null) KlipIstendi(); }); d.style.marginTop = Pt(10); kt.Add(d);
+            var d = Ikincil("En iyi sayını paylaş", D_ORTA, "simge_kamera", () => { if (KlipIstendi != null) KlipIstendi(); }); d.style.marginTop = Pt(12); kt.Add(d);
             var a = Yazi(klipEtiket, Y_YARDIM, SOLUK); a.style.unityTextAlign = TextAnchor.MiddleCenter; a.style.marginTop = Pt(4); kt.Add(a);
         }
 
@@ -50,7 +50,7 @@ namespace TennisSmash.Game
         // son kare çekildikten sonra yazılır).
         public static VisualElement KlipKatman(VisualElement r, string ad, string durum)
         {
-            OlcekHesapla();
+            OlcekHesapla(); yaziK = 1f; buyuk = false;   // videoya çizilen yazı telefonun yazı ayarıyla büyümez (menü açılınca yeniden hesaplanır)
             r.Clear(); r.pickingMode = PickingMode.Ignore;
             r.style.position = Position.Absolute; r.style.left = 0f; r.style.top = 0f; r.style.right = 0f; r.style.bottom = 0f;
             var s = Hud.Guvenli;

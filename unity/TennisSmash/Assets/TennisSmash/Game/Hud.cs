@@ -26,6 +26,7 @@ namespace TennisSmash.Game
         static string[] RALLI_AD = RalliAdlar(); static int ralliSurum;
         static string[] RalliAdlar() { var a = new string[100]; for (int i = 0; i < 100; i++) a[i] = Dil.F("Ralli {0}", i); ralliSurum = Dil.Surum; return a; }
         static string Puan(int i) { return Dil.T(PUAN[i]); }
+        internal static string PuanAd(int i) { return Puan(i); }   // ekran okuyucu (GameRoot.SkorOku)
         static string S(int n) { return SAYI[n < 0 ? 0 : n > 99 ? 99 : n]; }
 
         UIDocument doc; VisualElement kok, tablo, bitis; bool kuruldu;
@@ -132,7 +133,7 @@ namespace TennisSmash.Game
             // gerilim okunur; RALLI_UZUN'da top sarısına döner (renk tek işaret değil: sayı da büyür). Yalnız sayı değişince yazılır.
             // Duraklat düğmesi (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz"): sağ üst, 44×44 pt (HIG). Dokunuşu
             // GameRoot ham girdiden okur (DuraklatIcinde): düğmeye basış maça vuruş ya da servis olarak gitmez. İki çubuk şekli
-            // evrensel duraklat işaretidir; ekran okuyucu etiketi yok (UI Toolkit çalışma zamanında erişilebilirlik ağacı vermiyor).
+            // evrensel duraklat işaretidir; ekran okuyucuya adı Game/Erisim.cs verir (ErisimKopru.Mac).
             dur = new VisualElement(); dur.pickingMode = PickingMode.Ignore; dur.style.position = Position.Absolute; dur.style.right = Pt(12); dur.style.top = Pt(12);
             dur.style.width = dur.style.height = Pt(44); dur.style.backgroundColor = Zemin; Kose(dur, Pt(12)); dur.style.flexDirection = FlexDirection.Row; dur.style.justifyContent = Justify.Center; dur.style.alignItems = Align.Center;
             for (int i = 0; i < 2; i++) { var c = new VisualElement(); c.pickingMode = PickingMode.Ignore; c.style.width = Pt(5); c.style.height = Pt(18); c.style.backgroundColor = Color.white; Kose(c, Pt(1.5f)); c.style.marginLeft = c.style.marginRight = Pt(3); dur.Add(c); }
@@ -274,7 +275,9 @@ namespace TennisSmash.Game
         const int OKUMA_UYAR = 3; const string OKUMA_YAZI = "Rakip oyununu okudu. Yönü ya da vuruşu değiştir."; int sonOkuma;
         // Menü açıkken HUD gizlenir (2026-12-10): belge kapatılmaz (kök yeniden kurulurdu), yalnız görünürlük.
         internal VisualElement Kok { get { return kuruldu ? kok : null; } }   // NefesGosterge.cs: oyuncunun yanındaki çubuk, öteki göstergelerin altında
-        public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; }
+        public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; if (acik) DurGoster(true); }
+        public void DurGoster(bool acik) { if (dur != null) dur.style.visibility = acik ? Visibility.Visible : Visibility.Hidden; }   // duraklat paneli açıkken düğme görünmez
+        public float TabloAlt { get { return tablo != null ? tablo.worldBound.yMax : 0f; } }
         public void Vurgu() { vurguT = .25f; }
 
         // Maç sonu çekimi (2026-12-22, Game/SonCekim.cs): yayında kahraman planında ekran temizlenir. İlk kesmeyle birlikte skor

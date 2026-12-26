@@ -34,9 +34,26 @@ namespace TennisSmash.Game
             if (boy != ptKBoy) { ptKBoy = boy; float u = TenisEkranUzunPt(); float k = u > 1f ? boy / u : 0f; ptK = k >= 1f && k <= 4.01f ? k : 0f; }
             return ptK;
         }
+        [DllImport("__Internal")] static extern float TenisYaziOlcek();
+        [DllImport("__Internal")] static extern int TenisHareketAzalt();
+        static float SistemYazi() { return TenisYaziOlcek(); }
+        static bool SistemHareket() { return TenisHareketAzalt() == 1; }
 #else
         public static ITitresim Titresim() { return new TitresimYok(); }
         public static float PikselPt() { return 0f; }
+        static float SistemYazi() { return 1f; }
+        static bool SistemHareket() { return false; }
 #endif
+        // Telefonun erişilebilirlik ayarları (2026-12-26): yazı boyu (1 = varsayılan) ve Hareketi azalt. Açılışta ve oyuna her dönüşte
+        // okunur (oyuncu ayarı değiştirip geri gelebilir), karede okunmaz. Zorla alanları yalnız ekran turu içindir.
+        internal static float YaziZorla; internal static bool HareketZorla;
+        public static float Yazi { get; private set; } = 1f;
+        public static bool Hareket { get; private set; }
+        // Dönen: bir şey değişti mi (menü açıksa yeniden kurulsun).
+        public static bool AyarOku()
+        {
+            float y = YaziZorla > 0f ? YaziZorla : SistemYazi(); bool h = HareketZorla || SistemHareket();
+            if (y <= 0f) y = 1f; if (Mathf.Approximately(y, Yazi) && h == Hareket) return false; Yazi = y; Hareket = h; return true;
+        }
     }
 }

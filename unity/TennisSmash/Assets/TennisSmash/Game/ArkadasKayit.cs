@@ -32,7 +32,7 @@ namespace TennisSmash.Game
         public static string Mesaj() { return Dil.F("{0} seni Tennis Smash'te maça çağırıyor. Bu mesajı kopyala, oyunda Arkadaş ekranında Kodu yapıştır'a dokun.", Dil.Ad(Kayit.AD.ad)) + "\n\n" + KendiKod().Yaz(); }
         public static void Gonder() { Paylas(Mesaj()); }
         // Canlı maç odası (2026-12-23, Game/Menu.Canli.cs): kod mesajın içinde; arkadaş rakamları kendi oyununda yazar.
-        public static string OdaMesaj(int kod) { return Dil.F("{0} seni Tennis Smash'te canlı maça çağırıyor. Oyunda Arkadaş, Canlı maç, Odaya katıl'a dokun ve bu kodu yaz: {1}", Dil.Ad(Kayit.AD.ad), kod); }
+        public static string OdaMesaj(int kod) { return Dil.F("{0} seni Tennis Smash'te canlı maça çağırıyor. Oyunda Arkadaş maçı ekranında Canlı maç, sonra Odaya katıl'a dokun ve bu kodu yaz: {1}", Dil.Ad(Kayit.AD.ad), kod); }
         public static void OdaGonder(int kod) { Paylas(OdaMesaj(kod)); }
 
         public static ArkadasDefter.EkleSonuc Yapistir(out Arkadas kim) { return Ekle(GUIUtility.systemCopyBuffer, out kim); }

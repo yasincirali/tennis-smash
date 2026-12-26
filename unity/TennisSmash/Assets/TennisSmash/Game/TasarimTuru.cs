@@ -1,0 +1,114 @@
+// Menü tasarımı turu (2026-12-26, tasarım şartnamesinin Tennis Smash'e uygulanması). Ana ekran turundan ayrı ve kısa: `-tstasarim <klasör>`.
+// Saat kareye kilitli (KupaTuru yöntemi). Bütün menü ekranları telefon ve tablet boylarında, iki dilde, normal ve iki kat yazıda açılır.
+// Her karede ölçülür:
+//  • Menu.TurCakisma: taşan yazı ve kesişen kardeş öğe yok;
+//  • kesik yazı: hiçbir yazı kutusundan uzun ya da geniş değil;
+//  • sekme çubuğu: aynı boyda her ekranda aynı yerde, altı ekranın altında;
+//  • ekran okuyucu listesi (Erisim.Topla): adsız düğme yok, dokunma alanı en az 44 pt (kaydırma kenarında kalanlar sayılmaz).
+// Kareler yalnız 390 pt ve iki kat yazıda bütün ekranlar için, öteki boylarda ana ekran, duraklat ve maç sonu için yazılır.
+// Yalnız argümanla açılır; mağaza derlemesinde hiç çalışmaz, kalıcı kayda dokunmaz (Kayit.gecici).
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using TennisSmash.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace TennisSmash.Game
+{
+    public class TasarimTuru : MonoBehaviour
+    {
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); int bulgu, kare; float sekmeY = -1f; readonly List<Erisim.Dugum> liste = new List<Erisim.Dugum>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tstasarim") d = a[i + 1];
+            if (d == null) return; var g = new GameObject("tasarim_turu"); g.AddComponent<TasarimTuru>().dir = d; DontDestroyOnLoad(g);
+        }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+
+        IEnumerator Start()
+        {
+            Directory.CreateDirectory(dir);
+            yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { File.WriteAllText(Path.Combine(dir, "rapor.txt"), "GameRoot yok\n"); Application.Quit(1); yield break; }
+            Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 1240; Kayit.I.mac = 7; Kayit.I.galibiyet = 4; Kayit.G.Tohum(7, 4, 0); Kayit.K.Yukle("2;1;1;1;1;1,0,0,0,0,0,0"); Kayit.K.gal[0] = 1; Kayit.K.yen[4] = 3; Hud.PtZorla = 1f;
+            yield return Gec(.5f); root.AcilisKapat(); yield return Gec(.6f); int a0 = Kamera.Aci; Kamera.AciAyarla(1);
+
+            // En, boy, üst ve alt güvenli pay (pt), yazı katı, dil, ad. İlk ve son iki satırda bütün kareler yazılır.
+            var P = new (int w, int h, int ust, int alt, float yazi, Lisan dil, string et, bool hepsi)[] {
+                (393, 852, 59, 34, 1f, Lisan.Turkce, "390", true), (375, 667, 20, 0, 1f, Lisan.Turkce, "se", false), (320, 568, 20, 0, 1f, Lisan.Turkce, "320", false),
+                (440, 956, 62, 34, 1f, Lisan.Turkce, "440", false), (768, 1024, 24, 20, 1f, Lisan.Turkce, "ipad", false), (393, 852, 59, 34, 1f, Lisan.Ingilizce, "390_en", false),
+                (320, 568, 20, 0, 1f, Lisan.Ingilizce, "320_en", false), (393, 852, 59, 34, 1.3f, Lisan.Turkce, "390_yazi13", false), (393, 852, 59, 34, 2f, Lisan.Turkce, "390_yazi2", true), (375, 667, 20, 0, 2f, Lisan.Ingilizce, "se_en_yazi2", false) };
+            foreach (var p in P)
+            {
+                Dil.Secili = p.dil; Yerel.YaziZorla = p.yazi; Hud.GuvenliZorla = new Rect(0f, p.alt, p.w, p.h - p.ust - p.alt); Screen.SetResolution(p.w, p.h, false); yield return Gec(.4f); root.AyarYenile(); sekmeY = -1f;
+                var M = root.Men; string e = "_" + p.et; bool h = p.hepsi;
+                M.Ac(Menu.Ekran.Ana); yield return Al("01_ana" + e, true);
+                Menu.OynaDuzen = 1; M.Ac(Menu.Ekran.Ana); yield return Al("01_ana_B" + e, true); Menu.OynaDuzen = 0;
+                M.Ac(Menu.Ekran.Modlar); yield return Al("02_modlar" + e, h);
+                M.Ac(Menu.Ekran.Gorev); yield return Al("03_gorev" + e, h);
+                M.TurAc(false, 0, -1); yield return Al("04_gorunum" + e, h);
+                M.TurKarakter(Kayit.kisi, true); yield return Al("05_karakter" + e, h);
+                M.TurAc(true, 0, -1); yield return Al("06_yetenek" + e, h);
+                M.TurAc(false, (int)Kategori.Sevinc, -1); yield return Al("07_sevinc" + e, h);
+                M.Ac(Menu.Ekran.Dukkan); yield return Al("08_dukkan" + e, h); M.TurKaydir(420f); yield return Al("08_dukkan_alt" + e, h);
+                M.Ac(Menu.Ekran.Ayarlar); yield return Al("09_ayarlar" + e, h); M.TurKaydir(420f); yield return Al("09_ayarlar_alt" + e, h);
+                M.Ac(Menu.Ekran.Yol); yield return Al("10_yol" + e, h);
+                M.Ac(Menu.Ekran.Kariyer); yield return Al("11_kariyer" + e, h); M.TurRakiplereKaydir(); yield return Al("11_rakipler" + e, h);
+                Kayit.GunZorla = 20280110; M.KupaAc(-1); yield return Al("12_kupa" + e, h); Kayit.GunZorla = 0;
+                M.Ac(Menu.Ekran.Antrenman); yield return Al("13_antrenman" + e, h);
+                M.Ac(Menu.Ekran.Arkadas); yield return Al("14_arkadas" + e, h);
+                M.Ac(Menu.Ekran.Canli); yield return Al("15_canli" + e, h);
+                M.RehberAc(Menu.Ekran.Modlar); yield return Al("16_rehber" + e, h);
+                // Maç: bir oyun ve üç sayı oynanmış, sonra duraklat (iki düzen), maç sonu ve istatistik.
+                M.Ac(Menu.Ekran.Ana); root.MacaGir(); yield return Gec(.6f); var sk = root.Mac.skor; int[] sy = { 0, 0, 0, 0, 1, 0, 0 }; foreach (int t in sy) sk.SayiVer(t); yield return Gec(.2f);
+                root.Duraklat(); yield return Al("17_duraklat" + e, true); M.SurdurIstendi(); yield return Gec(.2f);
+                Menu.DuraklatDuzen = 1; root.Duraklat(); yield return Al("17_duraklat_B" + e, true); Menu.DuraklatDuzen = 0;
+                if (p.et == "390") { Yerel.HareketZorla = true; root.AyarYenile(); yield return Al("18_duraklat_telefon_hareket" + e, true); M.Ac(Menu.Ekran.Ayarlar); yield return Al("18_ayarlar_telefon_hareket" + e, true); Say(Kamera.HareketAzalt, "telefonun Hareketi Azalt ayarı oyunda da açık"); Yerel.HareketZorla = false; root.AyarYenile(); }
+                M.istat = MacIstat.Al(root.Mac); M.gorevYeni = 2;
+                { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); root.HudG.Goster(false); M.OdulGoster(od, "2 – 1"); } yield return Al("19_mac_sonu" + e, true);
+                M.Ac(Menu.Ekran.Istatistik); yield return Al("20_istatistik" + e, h); M.istat = null; M.gorevYeni = 0; root.Men.CikIstendi(); yield return Gec(.2f);
+            }
+            // Hepsini topla: bütün hazır ödüller bir dokunuşta, Top düğmede yazan kadar artar.
+            Dil.Secili = Lisan.Turkce; Yerel.YaziZorla = 1f; root.AyarYenile(); root.Men.Ac(Menu.Ekran.Gorev); yield return Gec(.3f);
+            { int n = Kayit.G.HazirAdet + Kayit.A.HazirAdet, once = Kayit.I.top, bek = Kayit.A.Hazir ? IlkAdim.T[Kayit.A.Sira].odul : 0; for (int i = 0; i < Gorev.N; i++) if (Kayit.G.Hazir(i)) bek += Kayit.G.Odul(i); root.Men.HepsiniTopla(); yield return Gec(.3f); Say(n >= 2 && Kayit.I.top - once == bek, "Hepsini topla: " + n + " ödül, " + bek + " top beklenen, " + (Kayit.I.top - once) + " geldi"); }
+            yield return Cek("21_gorev_toplandi");
+            foreach (var s in Dil.Eksik) { if (!s.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + s.Replace("\n", " / ")); }
+            Yerel.YaziZorla = 0f; Hud.GuvenliZorla = default(Rect); Kamera.AciAyarla(a0); rap.AppendLine("tasarim bitti, ekran " + kare + ", bulgu " + bulgu); Yaz(); Application.Quit(0);
+        }
+
+        IEnumerator Al(string ad, bool yaz) { yield return Gec(.4f); if (yaz) yield return Cek(ad); Olc(ad); }
+        void Olc(string ad)
+        {
+            kare++; var k = root.Men.Acik ? root.Men.Kok : null; if (k == null) return; var sb = new StringBuilder(); string c = root.Men.TurCakisma(); if (c != "taşma yok") sb.Append(c).Append(' ');
+            int kes = 0; k.Query<Label>().ForEach(l =>
+            {
+                if (string.IsNullOrEmpty(l.text) || !Gorunur(l)) return; var kt = l.contentRect; bool tek = l.resolvedStyle.whiteSpace == WhiteSpace.NoWrap;
+                float ge = l.MeasureTextSize(l.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x, yu = l.MeasureTextSize(l.text, kt.width + .5f, tek ? VisualElement.MeasureMode.Undefined : VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined).y;
+                if ((tek && ge > kt.width + 2f) || yu > kt.height + 3f) { if (kes++ < 5) sb.Append("kesik '" + (l.text.Length > 28 ? l.text.Substring(0, 28) + "…" : l.text) + "' " + ge.ToString("0") + "x" + yu.ToString("0") + " / " + kt.width.ToString("0") + "x" + kt.height.ToString("0") + "; "); }
+            });
+            var s = k.Q<VisualElement>("sekme"); if (s != null)
+            {
+                var b = s.worldBound; if (sekmeY < 0f) sekmeY = b.yMin; if (Mathf.Abs(b.yMin - sekmeY) > 1f || Mathf.Abs(b.yMax - Screen.height) > 1.5f) sb.Append("sekme çubuğu " + b.yMin.ToString("0") + "–" + b.yMax.ToString("0") + ", beklenen " + sekmeY.ToString("0") + "–" + Screen.height + "; ");
+            }
+            liste.Clear(); Erisim.Topla(k, liste); int dg = 0; foreach (var d in liste)
+            {
+                if (d.rol != ErisimRol.Dugme) continue; dg++; var r = d.oge.worldBound; if (string.IsNullOrEmpty(d.ad)) sb.Append("adsız düğme " + r + "; ");
+                if (!d.pasif && d.tik != null && (r.height < 43.5f || r.width < 43.5f)) sb.Append("küçük dokunma '" + d.ad + "' " + r.width.ToString("0") + "x" + r.height.ToString("0") + "; ");
+            }
+            Say(sb.Length == 0, ad + ": " + (sb.Length == 0 ? "düzgün, " + dg + " düğme, sekme " + (s != null ? sekmeY.ToString("0") : "yok") : sb.ToString()));
+            if (ad.EndsWith("_390")) { rap.Append("    okuyucu:"); foreach (var d in liste) rap.Append(" [" + (d.rol == ErisimRol.Dugme ? "düğme " : d.rol == ErisimRol.Baslik ? "başlık " : "") + d.ad + (d.secili ? ", seçili" : "") + (d.pasif ? ", pasif" : "") + "]"); rap.AppendLine(); }
+        }
+        static bool Gorunur(VisualElement e) { for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden) return false; return e.worldBound.width > 0f; }
+        void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
+        void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
+        IEnumerator Gec(float sn) { for (int i = 0, n = Mathf.CeilToInt(sn * 30f); i < n; i++) yield return null; }
+        IEnumerator Cek(string ad)
+        {
+            yield return new WaitForEndOfFrame(); var t = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0); t.Apply();
+            File.WriteAllBytes(Path.Combine(dir, ad + ".png"), t.EncodeToPNG()); Destroy(t);
+        }
+    }
+}
