@@ -422,7 +422,7 @@ namespace TennisSmash.Game
         {
             if (dt <= 0f) return;
             float gx = a.gx + yerles.x, gy = a.gy - yerles.z;   // görünen kök (yerleşme dahil, SporcuView.Temas.cs): ayak bu yolu da adımlar
-            if (ilk) { px = gx; py = gy; ilk = false; }
+            if (ilk) { px = gx; py = gy; ilk = false; kesme = true; }   // yeni kurulan gövde servis yerine kayarak değil, orada başlar
             float dx = gx - px, dy = gy - py; px = gx; py = gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
             var dL3 = Quaternion.Euler(0, -(yaw0 + yuruYaw), 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = gövdenin baktığı yön (yürürken döner)
             var d = new Vector2(dL3.x, dL3.z);
@@ -567,7 +567,7 @@ namespace TennisSmash.Game
                     Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
                 }
             }
-            if (kesme) { karisim = 0f; kesme = false; kesmeEgim = true; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
+            if (kesme) { karisim = 0f; kesme = false; kesmeEgim = true; if (!donuk) yuruYaw = 0f; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             if (TurKlip != null && taraf == 0 && durum.TryGetValue(TurKlip, out st)) { Tekil(st, TurT); transform.localPosition = Kit.W(a.gx, a.gy, 0); transform.localRotation = Quaternion.Euler(0, yaw0, 0); return; }
             Ornekle(); KokTasi(R0(yaw0 + yuruYaw), vurusta);
@@ -581,10 +581,11 @@ namespace TennisSmash.Game
             var hedefEgim = Vector3.ClampMagnitude(vW * HIZ_EGIM + ivme * IVME_EGIM, EGIM_MAX) * (yuru ? .4f : 1f);
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
             YerlesSur(vurusta, a.klipT, dt, dtGercek);
-            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + KokEk + new Vector3(0, hop, 0);
+            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + KokEk + new Vector3(0, hop, 0) + (vurusta ? ServisKalk(a.klipT) : Vector3.zero);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw + (vitrin || sevincOniz ? VitrinDon : 0f), 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
             if (vurdu && vurusta) temasBekle = true;
+            ServisOturt();
             if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;
             if (temasBekle && girisT >= GIRIS) { temasBekle = false; if (vurusta) { TemasUzak = (RaketKafa - sonVurusYer).magnitude; TemasSay++; } }
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
