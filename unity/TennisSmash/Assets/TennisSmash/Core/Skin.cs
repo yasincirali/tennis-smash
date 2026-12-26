@@ -19,7 +19,7 @@ namespace TennisSmash.Core
         static readonly Dictionary<int, string> TEK = new Dictionary<int, string> {
             { 4, "kaptan" }, { 5, "sampiyon" }, { Katalog.ALTIN_RAKET, "altinraket" }, { 75, "kort" }, { 77, "firtina" }, { 79, "gunbatimi" }, { 80, "gumus" }, { 81, "gumus" },
             { Katalog.DESTEK_ILK, "destek" }, { Katalog.DESTEK_ILK + 1, "destek" }, { Katalog.DESTEK_ILK + 2, "destek" } };
-        public static readonly string[] KAT_DOSYA = { "forma", "sort", "raket", "ayakkabi", "bant" };
+        public static readonly string[] KAT_DOSYA = { "forma", "sort", "raket", "ayk", "bant" };
 
         // Parçanın baskı anahtarı; yoksa null (düz renk ya da eski desen).
         public static string Anahtar(int parca)
