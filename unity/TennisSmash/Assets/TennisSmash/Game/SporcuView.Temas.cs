@@ -79,6 +79,16 @@ namespace TennisSmash.Game
         // Servis klibi kortun içinde biter (iniş ~80 cm önde). Klipten çıkarken gövde orada kalır, sonra yerine adımlarla döner; yoksa 0,12 sn'lik
         // karışımda geri ışınlanırdı.
         static Quaternion R0(float y) { return Quaternion.Euler(0f, y, 0f); }
+        // Temas sıçraması: Core servisi 2,7 m'de vurdurur, kliplerin raket kafası 2,64 / 2,50 m'de ve kol zaten uzanmış. Kalan fark kolla değil
+        // sıçramayla kapanır (ayaklar klipte zaten havada): 0,05 sn'de kalkar, temas karesinde gerçek farka oturur, inişe kadar söner.
+        const float SERVIS_KALK = .2f; Vector3 kalk;
+        Vector3 ServisKalk(float klipT) { return girisAd == null || kalk == Vector3.zero ? Vector3.zero : kalk * (girisT < GIRIS ? Duz(0f, 1f, girisT / GIRIS) : 1f - Duz(.05f, .27f, klipT)); }
+        void ServisOturt()
+        {
+            if (!temasBekle || girisT < GIRIS || girisAd == null || !girisAd.StartsWith("serve_", System.StringComparison.Ordinal)) return;
+            Vector3 e = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, SERVIS_KALK); if (kalk.y + e.y < 0f) e.y = -kalk.y;   // yere batmaz
+            kalk += e; transform.position += e;
+        }
         Vector3 KokEk { get { return karisim > 0f ? kokTas * (1f - karisim / karisimSure) : kokTas; } }
         void KokTasi(Quaternion R, bool vurusta)
         {
@@ -111,7 +121,7 @@ namespace TennisSmash.Game
                 float m = Mathf.Max(0f, k.magnitude - KOL_EK) * 3f + k.magnitude + h.magnitude * .35f + Mathf.Abs(i - YOL_GERI) * .012f;
                 if (m < enIyi) { enIyi = m; ham = h; kal = k; sec = i; }
             }
-            temasT += (sec - YOL_GERI) * YOL_SN; yerlesHedef = yerles + ham; kolEk = Vector3.ClampMagnitude(kal, KOL_EK);
+            temasT += (sec - YOL_GERI) * YOL_SN; yerlesHedef = yerles + ham; kalk = ad.StartsWith("serve_", System.StringComparison.Ordinal) ? new Vector3(0f, Mathf.Clamp(kal.y, 0f, SERVIS_KALK), 0f) : Vector3.zero; kolEk = Vector3.ClampMagnitude(kal, KOL_EK);
         }
 
         // Klip anı: girişte basladığı yerden temasa (ivmelenerek), sonra kendi hızında. klipT = temastan beri maç sn.
