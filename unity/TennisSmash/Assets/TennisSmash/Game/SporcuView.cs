@@ -259,6 +259,7 @@ namespace TennisSmash.Game
             string sacAd = "sac_" + Kisi.SAC[k.Sac] + "__sac"; Renderer ilk = null; bool acildi = false; Color renk = Kit.Hex(Kisi.RENK[k.renk]);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
+                if (r.name.StartsWith("yeni__", System.StringComparison.Ordinal)) continue;   // Blender saçı SacGiy'in (r289'da adı FBX saçına benzemediği için kapanıyordu)
                 if (r.name.EndsWith("__sac", System.StringComparison.Ordinal))
                 {
                     r.enabled = r.name == sacAd; if (r.enabled) acildi = true; if (ilk == null) ilk = r;
@@ -269,7 +270,7 @@ namespace TennisSmash.Game
                 if (degisti) r.sharedMaterials = ms;
             }
             kisiSon = k; if (Kesimli) KesimKisi(k);
-            if (!acildi && ilk != null) { ilk.enabled = true; Debug.LogWarning("Tennis Smash: " + sacAd + " FBX'te yok, " + ilk.name + " kullanılıyor"); }
+            if (!acildi && ilk != null && yeniR[K_SAC] == null) { ilk.enabled = true; Debug.LogWarning("Tennis Smash: " + sacAd + " FBX'te yok, " + ilk.name + " kullanılıyor"); }
         }
         // Gövde değişiyor: model hemen sahneden çıkar (aynı karede arayan bulmasın), kare sonunda silinir.
         public void Kaldir() { model.SetParent(null, false); model.gameObject.SetActive(false); Destroy(model.gameObject); Destroy(this); }

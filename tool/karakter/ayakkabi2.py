@@ -85,9 +85,11 @@ def normaller(V, F, pr, ad, keskin=('sert',)):
     k = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); N = np.zeros((len(F), 3, 3)); es = {}; an = np.round(V / 2e-5).astype(np.int64)
     top = {}
     for f, t in enumerate(F):
-        for c in t: q = (ad[pr[f]], *an[c]); top[q] = top.get(q, 0) + k[f]
-    for f, t in enumerate(F):
-        for j, c in enumerate(t): N[f, j] = k[f] if ad[pr[f]] in keskin else top[(ad[pr[f]], *an[c])]
+        for c in t: top.setdefault((ad[pr[f]], *an[c]), []).append(f)
+    for f, t in enumerate(F):   # iki yüzlü ince parçada (püskül, kuşak ucu) öbür yüz katılmaz: normaller birbirini götürüyordu (r289, siyah püskül)
+        for j, c in enumerate(t):
+            if ad[pr[f]] in keskin: N[f, j] = k[f]; continue
+            y = k[top[(ad[pr[f]], *an[c])]]; N[f, j] = y[(y @ k[f]) > -.25 * np.linalg.norm(y, axis=1) * np.linalg.norm(k[f])].sum(0)
     return N / np.linalg.norm(N, axis=2, keepdims=True).clip(1e-12)
 
 

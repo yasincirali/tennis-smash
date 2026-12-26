@@ -30,8 +30,8 @@ Shader "TennisSmash/Deri"
         void surf(Input i, inout SurfaceOutputStandard o)
         {
             fixed4 t = tex2D(_MainTex, i.b); fixed3 n = tex2D(_KesimN, i.b).rgb; half ten = i.rk.r, goz = i.rk.g; half3 a = lerp(t.rgb * 1.12, lerp(t.rgb * 1.25 * _Ten.rgb, _Kas.rgb, t.a), ten);
-            half2 xy = (n.xy * 2 - 1) * ten; o.Normal = half3(xy, sqrt(saturate(1 - dot(xy, xy)))); half g = lerp(1, n.b * 1.06, ten); o.Albedo = a * g; o.Smoothness = goz > .5 ? .86 : lerp(.05, .34, ten); o.Metallic = ten;
-            half3 ort = UNITY_LIGHTMODEL_AMBIENT.rgb; half f = pow(1 - saturate(dot(normalize(i.viewDir), o.Normal)), 3); o.Emission = a * g * _Dolgu * saturate(dot(ort, .33) * 3) * (1 + goz * .8) + a * half3(1, .72, .60) * f * .08 * ten;
+            half2 xy = (n.xy * 2 - 1) * ten; o.Normal = half3(xy, sqrt(saturate(1 - dot(xy, xy)))); half g = lerp(1, n.b * 1.06, ten); o.Albedo = a * g; half cuk = lerp(1, smoothstep(.32, .85, n.b), ten); o.Smoothness = goz > .5 ? .86 : lerp(.05, .34, ten) * cuk; o.Occlusion = lerp(.25, 1, cuk); o.Metallic = ten;
+            half3 ort = UNITY_LIGHTMODEL_AMBIENT.rgb; half f = pow(1 - saturate(dot(normalize(i.viewDir), o.Normal)), 3); o.Emission = a * g * _Dolgu * saturate(dot(ort, .33) * 3) * (1 + goz * .8) + a * half3(1, .72, .60) * f * .08 * ten * cuk;
         }
         ENDCG
     }
