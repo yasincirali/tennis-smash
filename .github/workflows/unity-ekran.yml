@@ -41,7 +41,7 @@ jobs:
 
       - name: Dal ağacı
         run: |
-          git fetch -q --depth 1 origin ekran/skin-tam && git worktree add --detach dal FETCH_HEAD
+          git fetch -q --depth 1 origin ekran/skin-1 && git worktree add --detach dal FETCH_HEAD
           cp unity/TennisSmash/Assets/TennisSmash/Game/HizTuru.cs dal/unity/TennisSmash/Assets/TennisSmash/Game/
           [ -d unity/TennisSmash/Library ] && cp -r unity/TennisSmash/Library dal/unity/TennisSmash/ || true
       - name: Oyuncu ana
@@ -107,3 +107,4 @@ jobs:
           cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
           git push -q -f origin sonuc-hiz
 # DENEME hız 1798292482
+# 1798293782
