@@ -1,0 +1,12 @@
+karisim kaydi True kanal 2 hz 48000 tampon 1024
+sahne s1_sert kare 1200
+sahne s2_toprak kare 900
+sahne s3_cim kare 600
+sahne s4_gece kare 540
+sahne s4_salon kare 540
+sahne k_uzun_ralli kare 183
+sahne k_uzun_ralli kare 636
+uzun_ralli: deneme 2 tamam
+sahne k11_mac_sonu kare 1729
+mac_sonu: deneme 1 kazanan 0
+bitti ses
