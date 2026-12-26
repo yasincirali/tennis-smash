@@ -61,7 +61,7 @@ namespace TennisSmash.Game
         // yarı için ayrı çizilir (tool/karakter/tenis_pozlar.py _servis): ad sağdan (eşitlik), ad_av soldan (avantaj). Slice kupaya kadar düz servisle aynıdır.
         // SERVIS_GOR: Core servisi çizginin 5 cm gerisinde vurdurur; gerçekte top kortun içinde, ön ayağın ~50 cm önünde vurulur. Yalnız çizim: atılan top ve
         // temas o kadar önde görünür, vuruştan sonra 0,13 sn'de Core'un yoluna girer (BallView). Core'da kaydırmak servis dengesini değiştiriyordu (BotMac).
-        public const float SERVIS_GOR = .4f; public static Vector3 ServisOn(int taraf) { return new Vector3(0f, 0f, taraf == 0 ? SERVIS_GOR : -SERVIS_GOR); }
+        public const float SERVIS_GOR = .6f; public static Vector3 ServisOn(int taraf) { return new Vector3(0f, 0f, taraf == 0 ? SERVIS_GOR : -SERVIS_GOR); }
         bool servisSag = true, servisSlice; Vector3 kokHazir, kokSon, kokTas; Transform kalcaK;
         string ServisKlip(string ad, bool slice)
         {

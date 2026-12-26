@@ -242,7 +242,7 @@ namespace TennisSmash.Game
                     if (yaz && f == 0) YariKare(ad + "_1durus", sv, sg);
                     if (!vur && M.faz == Faz.Servis)   // vuruştan sonra atisT sıfırlanır, sıçrayan ayak kayma sayılmasın
                     {
-                        Vector3 yon = tl.position - fl.position; yon.y = 0f; Vector3 ucu = tl.position + yon.normalized * .10f; uc = Mathf.Min(uc, (cizgi - ucu.z) * sg);
+                        Vector3 yon = tl.position - fl.position; yon.y = 0f; Vector3 ucu = tl.position + yon.normalized * .10f; if (tl.position.y < a0.y + .03f) uc = Mathf.Min(uc, (cizgi - ucu.z) * sg);   // yalnız yere basan ayak: sıçrarken çizgiyi geçmek serbest
                         if (M.atisT < .36f) { Vector3 d = tl.position - a0; d.y = 0f; kay = Mathf.Max(kay, d.magnitude); }
                         if (!kupa && M.atisT >= .22f) { kupa = true; oK = Omuz(sv, sg); if (yaz) YariKare(ad + "_2kupa", sv, sg); }
                     }
