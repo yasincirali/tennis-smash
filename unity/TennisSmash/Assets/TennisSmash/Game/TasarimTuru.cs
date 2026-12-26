@@ -116,6 +116,13 @@ namespace TennisSmash.Game
                 if (d.rol != ErisimRol.Dugme) continue; dg++; var r = d.oge.worldBound; if (string.IsNullOrEmpty(d.ad)) sb.Append("adsız düğme " + r + "; ");
                 if (!d.pasif && d.tik != null && (r.height < 43.5f || r.width < 43.5f)) sb.Append("küçük dokunma '" + d.ad + "' " + r.width.ToString("0") + "x" + r.height.ToString("0") + "; ");
             }
+            // Ana düğme (OYNA, Devam et, BİR MAÇ DAHA) kaydırmadan bütünüyle görünür; Oyuncum'da ilk kart satırı kesilmez.
+            foreach (var d in liste)
+            {
+                if (d.rol != ErisimRol.Dugme) continue; var r = d.oge.worldBound; float son = d.liste != null ? d.liste.contentViewport.worldBound.yMax : Screen.height;
+                if ((d.ad == Dil.T("BİR MAÇ DAHA") || d.ad == Dil.T("Devam et") || d.ad == "OYNA" || d.ad == Dil.T("OYNA")) && r.yMax > son + 1f) sb.Append("ana düğme görünmüyor '" + d.ad + "' " + r.yMax.ToString("0") + " > " + son.ToString("0") + "; ");
+                if (ad.StartsWith("04_gorunum") && ad.IndexOf("yazi") < 0 && d.secili && d.ad.Contains(Dil.T("Giyili")) && r.yMax > son + 1f) sb.Append("ilk kart satırı kesik " + r.yMax.ToString("0") + " > " + son.ToString("0") + "; ");
+            }
             Say(sb.Length == 0, ad + ": " + (sb.Length == 0 ? "düzgün, " + dg + " düğme, sekme " + (s != null ? sekmeY.ToString("0") : "yok") : sb.ToString()));
             if (ad.EndsWith("_390")) { rap.Append("    okuyucu:"); foreach (var d in liste) rap.Append(" [" + (d.rol == ErisimRol.Dugme ? "düğme " : d.rol == ErisimRol.Baslik ? "başlık " : "") + d.ad + (d.secili ? ", seçili" : "") + (d.pasif ? ", pasif" : "") + "]"); rap.AppendLine(); }
         }
