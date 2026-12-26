@@ -539,7 +539,7 @@ namespace TennisSmash.Game
             // Vuruş rehberi "Diğer modlar"da, Ayarlar'da ve duraklatta durur. OynaDuzen 1 (seçenek B) eski hapı korur.
             var rh = Hap();
             if (OynaDuzen == 0) { Dokunur(rh, () => { if (Durum != Ekran.Gorev) Ac(Ekran.Gorev); }); rh.Add(Yazi("Görevler", Y_DIP, KREM, true)); GorevRozeti(rh); }
-            else { Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true)); if (!dar) SagSimge(rh, "simge_raket", KREM, 18); }   // 320 pt: üç hap taşıyordu (r285), simge düşer, yazı kalır
+            else { Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true)); if (!dar && !buyuk) SagSimge(rh, "simge_raket", KREM, 18); }   // 320 pt: üç hap taşıyordu (r285), simge düşer, yazı kalır
             // 2026-12-15 (r61): büyük ölçekte 390 ve SE'de "Vuruşlar" iki satıra bölünüyordu. Çubuk 64→40, kenar 16→12, yazılar tek satır.
             foreach (var h in new[] { sv, rh, tp }) { h.style.flexShrink = 0f; Dolgu(h, 8, 8); foreach (var y in h.Children()) y.style.whiteSpace = WhiteSpace.NoWrap; }
             // 2026-12-26: üst bar sistem çubukları gibi en çok %20 büyür (üç hap tek sırada kalmalı); büyük yazıda yıldız ve XP çubuğu düşer.
@@ -713,7 +713,7 @@ namespace TennisSmash.Game
                 for (int k = 0; k < Kariyer.TUR_N; k++)
                 {
                     bool gec = k < Kayit.K.tur, simdi = k == Kayit.K.tur;
-                    var b = Kutu(true); b.style.flexGrow = 1; if (!buyuk) b.style.flexBasis = 0; b.style.justifyContent = Justify.Center; b.style.minHeight = Pt(36); Kose(b, 12);
+                    var b = Kutu(true); b.style.flexGrow = 1; b.style.paddingLeft = b.style.paddingRight = Pt(dar ? 4 : 8); b.style.justifyContent = Justify.Center; b.style.minHeight = Pt(36); Kose(b, 12);
                     if (simdi) Cerceve(b, 2f, LIMON);
                     if (gec) { var on = Simge("simge_onay", 14, LIMON); on.style.marginRight = Pt(4); b.Add(on); }
                     var ad = Yazi(dar ? kisaAd[k] : Kariyer.TUR_AD[k], Y_DIP, simdi ? LIMON : gec ? KREM : SOLUK, simdi || gec); ad.style.whiteSpace = WhiteSpace.NoWrap; b.Add(ad);
@@ -749,7 +749,7 @@ namespace TennisSmash.Game
         // Simge + ad, zeminsiz (seçenek B).
         VisualElement ModTus(string simge, string ad, System.Action tik)
         {
-            var d = new VisualElement(); d.style.flexGrow = 1; if (buyuk) d.style.width = Length.Percent(50); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center; Dolgu(d, 4, 0); d.style.marginLeft = d.style.marginRight = Pt(buyuk ? 0 : 4); if (buyuk) d.style.marginBottom = Pt(8); Dokunur(d, tik); d.style.minHeight = Pt(cokKisa ? 48 : 56);
+            var d = new VisualElement(); d.style.flexGrow = 1; if (buyuk) d.style.width = Length.Percent(46); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center; Dolgu(d, 4, 0); if (buyuk) { d.style.marginLeft = d.style.marginRight = Length.Percent(2); d.style.marginBottom = Pt(8); } else d.style.marginLeft = d.style.marginRight = Pt(4); Dokunur(d, tik); d.style.minHeight = Pt(cokKisa ? 48 : 56);
             d.Add(Simge(simge, 26, KREM)); var l = Yazi(ad, Y_DIP, KREM, true); l.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.6f)); l.style.marginTop = Pt(4); l.style.whiteSpace = WhiteSpace.NoWrap; d.Add(l); return d;
         }
         // Kazanç şeridi (2026-12-26): üç kutu yerine tek şerit; bu maçı kazanınca gelen toplam, altında neyden geldiği. Rakamlar Core'dan
@@ -965,7 +965,7 @@ namespace TennisSmash.Game
                 alt = Dil.F("Alınca {0} topun kalır", Bin(I.top - p.fiyat));
                 dg = Birincil(Dil.F("{0} · Satın al", Bin(p.fiyat)), D_ORTA, "top", () => { if (Kayit.SatinAl(i)) { Kayit.Giy(i); SatinSonra(true); } });
             }
-            bil.Add(Yazi(alt, Y_YARDIM, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; Yanina(cb, bil, dg);
+            if (!buyuk || !cokKisa) bil.Add(Yazi(alt, Y_YARDIM, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; Yanina(cb, bil, dg);
             return cb;
         }
 
@@ -1174,7 +1174,7 @@ namespace TennisSmash.Game
                 alt = Dil.F(Sev(i) ? "Alınca seçilir, {0} topun kalır" : "Alınca giyersin, {0} topun kalır", Bin(I.top - fiyat));
                 dg = Birincil(Dil.F("{0} · Satın al", Bin(fiyat)), D_ORTA, "top", () => { if (Kayit.SatinAl(i)) { Kayit.Giy(i); SatinSonra(true); } });
             }
-            bil.Add(Yazi(alt, Y_YARDIM, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; Yanina(cb, bil, dg);
+            if (!buyuk || !cokKisa) bil.Add(Yazi(alt, Y_YARDIM, SOLUK)); cb.Add(bil); dg.style.minWidth = Pt(124); dg.style.flexShrink = 0; Yanina(cb, bil, dg);
             return cb;
         }
 
