@@ -90,7 +90,7 @@ def kulup(B, A, n=2200):
     nk = B.k['neck_01']
     def yaka(P): return P[:, 2] - (nk.z - .008 - .60 * (P[:, 1] - nk.y) + 2.0 * P[:, 0] ** 2 - .030 * np.exp(-(P[:, 0] / .016) ** 2) * (P[:, 1] > nk.y))
     o = sakla('kulup_ust', lambda: ust_yuksek(B, A, yaka, kol=.46, etek=-.030, bol=(.006, .022, .013), kare=40, buyu=.04, kaba=5000, bending_stiffness=1.)); bantla(o, kol_agzi, .024, .0020); V, F = dusur(o, n); U, _ = forma_uv(V, F, B)
-    R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .15 and abs(P[:, 0].mean()) < .05)) + [polo_yaka(B, o)] + pat(B, o); return R
+    R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .15 and abs(P[:, 0].mean()) < .05)) + [polo_yaka(B, o)] + pat(B, o); return R
 
 
 def on_kapak(B, o, sol=True):
@@ -116,7 +116,7 @@ def altin(B, A, n=2200):
     nk = B.k['neck_01']; bz = B.k['spine_01'].z + .035   # klapanın bittiği bel hizası
     def yaka(P):   # derin V: önde göğüs ortasına iner, arkada enseyi sarar
         v = nk.z - .010 - .60 * (P[:, 1] - nk.y) + 2.0 * P[:, 0] ** 2; on = ss(.0, .05, P[:, 1] - nk.y); V = nk.z - .175 + np.abs(P[:, 0]) * 2.35; return P[:, 2] - np.where(on > 0, v * (1 - on) + np.minimum(v, V) * on, v)
-    o = sakla('altin_ust', lambda: ust_yuksek(B, A, yaka, kol=.40, etek=-.045, bol=(.007, .022, .018), kare=40, buyu=.045, kaba=5000, bending_stiffness=1.2)); T = agac(o); bantla(o, kol_agzi, .022, .0018); V, F = dusur(o, n); U, _ = forma_uv(V, F, B); R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
+    o = sakla('altin_ust', lambda: ust_yuksek(B, A, yaka, kol=.40, etek=-.045, bol=(.007, .020, .014), kare=40, buyu=.028, kaba=5000, bending_stiffness=1.2)); T = agac(o); bantla(o, kol_agzi, .022, .0018); V, F = dusur(o, n); U, _ = forma_uv(V, F, B); R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
     # klapa: yaka halkası boyunca kat; önde sağ klapa V ucundan sol bele çapraz iner (üstte), sol klapa altına girer
     H, on = yaka_bilgi(B, o); P, L = ornekle(H, 200, on, (1, 0, 0)); P = yumusak_halka(P, 8); cap = lambda a, b, m: np.linspace(a, b, m)[1:]
     son_l = np.array(T.find_nearest(Vector((-.105, .16, bz)))[0]); uc_ = P[0]; yol1 = np.concatenate([P[::-1][:0], P[1:], P[:1], cap(P[0], son_l, 16)])   # sağdan (0) arkaya dolanıp soldan ortaya gelir, sonra...
@@ -181,7 +181,7 @@ def uc_seridi(B, o, c, ex, d, boy, eg, s, en=.040, n=8):
 
 def dik_yaka(B, o, boy=.040, n=44, on_v=.0, ac=.004, kalin=.0032, yer='yaka', dal=None):
     """dik yaka (huni): yaka halkasından yukarı, boynu sarar. on_v: önde alçalma, dal(u): üst kenarın ek yüksekliği"""
-    H, on = yaka_bilgi(B, o); P, L = ornekle(H, n, on, (1, 0, 0)); P = yumusak_halka(P, 3); m = P.mean(0); eks = np.array([0, .10, 1.]); eks /= np.linalg.norm(eks); r = P - m; r -= (r @ eks)[:, None] * eks; r /= np.linalg.norm(r, axis=1, keepdims=True); u = np.linspace(0, 1, n + 1)[:-1]; k = np.minimum(u, 1 - u); D = boy - on_v * ss(.22, .0, k) + (dal(u) if dal else 0)
+    H, on = yaka_bilgi(B, o); P, L = ornekle(H, n * 4, on, (1, 0, 0)); P = yumusak_halka(P, 30)[::4]; m = P.mean(0); eks = np.array([0, .10, 1.]); eks /= np.linalg.norm(eks); r = P - m; r -= (r @ eks)[:, None] * eks; r /= np.linalg.norm(r, axis=1, keepdims=True); u = np.linspace(0, 1, n + 1)[:-1]; k = np.minimum(u, 1 - u); D = boy - on_v * ss(.22, .0, k) + (dal(u) if dal else 0)
     ks = [(-.0020, -.012), (.0024, -.004), (.0030, .02), (.0022, .5), (.0016, .94), (.0002, 1.), (-kalin, .97), (-kalin - .0010, .5), (-kalin - .001, .0)]; G = np.stack([P + r * (a + ac * max(0, h) + (0 if h < .02 else -.006 * h))[..., None] * 1. + eks * (np.where(h > .02, D * h, h))[..., None] if False else P + r * (a + (ac - .006) * max(0., h) * (h > .02)) + eks * ((D * h) if h > .02 else np.full(n, h * 1.))[:, None] for a, h in ks], 1); G[:, 1] = yuzey_at(agac(o), G[:, 1], .0012)
     b = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(G, axis=1), axis=2).mean(0))]); b /= b[-1]; U = np.stack([px(yer, np.linspace(0, 1, n + 1), np.full(n + 1, x)) for x in b], 1); q = izgara(G, U, True, ad='yaka'); return yonla(q, r, 3, len(ks))
 
@@ -213,12 +213,12 @@ def testere(th, n, faz=0.): x = (th / (2 * np.pi) * n + faz) % 1; return np.abs(
 
 def lav(B, A, n=2200):
     """Lav: kolsuz, boynu saran yaka, etek ucu alev gibi sivri kesik, omuzda üst üste binen volkan taşı plakalar"""
-    nk = B.k['neck_01']; kal = B.k['thigh_r'].z
+    nk = B.k['neck_01']; kal = B.k['thigh_r'].z; A2 = lambda: Alan(B, ((-.32, -.20, .86), (.32, .28, 1.66)), kolsuz=True)
     def yaka(P): return P[:, 2] - (nk.z + .004 - .50 * (P[:, 1] - nk.y) + 1.6 * P[:, 0] ** 2)
     def uc(P): th = np.arctan2(P[:, 0], P[:, 1]); return kal - .062 + .062 * testere(th, 9) ** 1.15 + .012 * np.sin(th * 4 + 1)
-    o = sakla('lav_ust', lambda: ust_yuksek(B, A, yaka, kol=0, etek=uc, bol=(.005, .018, 0), kare=30, buyu=.030, kaba=6500, bending_stiffness=1.)); bantla(o, lambda P: abs(P[:, 0].mean()) > .12, .012, .0022); V, F = dusur(o, n, adim=.012); U, _ = forma_uv(V, F, B)
-    R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .15 and abs(P[:, 0].mean()) < .05)) + [dik_yaka(B, o, .034, on_v=.006, dal=lambda u: .010 * testere(u * 2 * np.pi, 11))]
-    return R + plakalar(B, o, [(.006, .007, [(38, 44), (74, 30), (88, 2), (76, -30), (40, -46), (30, 0)]), (.012, .008, [(4, 56), (40, 40), (60, 4), (42, -40), (4, -58), (-6, 0)]), (.018, .010, [(-46, 34), (-10, 46), (24, 26), (32, -4), (22, -34), (-12, -48), (-48, -30), (-40, 2)])], 0, (0., .30, .62))
+    o = sakla('lav_ust', lambda: ust_yuksek(B, A2(), yaka, kol=0, etek=uc, bol=(.005, .018, 0), kare=30, buyu=.030, kaba=6500, bending_stiffness=1.)); bantla(o, lambda P: abs(P[:, 0].mean()) > .12, .012, .0022); V, F = dusur(o, n, adim=.012); U, _ = forma_uv(V, F, B)
+    R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .15 and abs(P[:, 0].mean()) < .05)) + [dik_yaka(B, o, .040, on_v=.012)]
+    return R + plakalar(B, o, [(.006, .007, [(34, 46), (58, 34), (71, 4), (60, -32), (36, -48), (28, 0)]), (.012, .008, [(2, 58), (30, 44), (50, 5), (32, -42), (2, -60), (-6, 0)]), (.018, .010, [(-46, 34), (-10, 46), (24, 26), (32, -4), (22, -34), (-12, -48), (-48, -30), (-40, 2)])], 0, (0., .30, .62))
 
 
 UST = dict(kulup=kulup, altin=altin, lav=lav)
@@ -253,7 +253,7 @@ def etek_genel(ad, pli=22, bel=.095, boy=.285, ac=.30, der=.013, sivri=None, kat
         Rb = np.zeros((len(ZZ), len(TH)))
         for i, z in enumerate(ZZ):
             Q = np.concatenate([yon[:, None] * rr[None, :, None], np.full((len(TH), len(rr), 1), z)], -1); Q[..., 1] += my; f = A(Q.reshape(-1, 3)).reshape(len(TH), len(rr)); son = np.where((f <= 0).any(1), len(rr) - 1 - np.argmax((f <= 0)[:, ::-1], 1), 0); Rb[i] = rr[np.minimum(son + 1, len(rr) - 1)]
-        Rb = np.maximum.accumulate(Rb, 0); Rb = sum(np.roll(Rb, k, 1) for k in range(-3, 4)) / 7; Rb += .002 + .006 * ss(kal, kal - .10, ZZ)[:, None]
+        Rb = np.maximum.accumulate(Rb, 0); Rb = sum(np.roll(Rb, k, 1) for k in range(-3, 4)) / 7; Rb += .003 + .010 * ss(kal, kal - .10, ZZ)[:, None]
         def nokta(th, t, yuv):   # t: 0 bel … 1 uç
             u = (th / (2 * np.pi)) % 1; z = z0 - t * boy * (sivri(th) if sivri else 1.); k = np.clip((z0 - z) / (z0 - ZZ[-1]), 0, 1) * (len(ZZ) - 1); i = np.minimum(k.astype(int), len(ZZ) - 2); x = u * len(TH); j = x.astype(int) % len(TH); fx, fz = x - np.floor(x), k - i; j2 = (j + 1) % len(TH)
             r = (Rb[i, j] * (1 - fx) + Rb[i, j2] * fx) * (1 - fz) + (Rb[i + 1, j] * (1 - fx) + Rb[i + 1, j2] * fx) * fz; r = r + ac * np.maximum(0, (kal - .015) - z) * .75 * (1 + .25 * np.sin(th * 3 + 1)) + .002
@@ -279,4 +279,4 @@ def etek_genel(ad, pli=22, bel=.095, boy=.285, ac=.30, der=.013, sivri=None, kat
 
 ALT = dict(kulup=sort_genel('kulup', pac=.690, bol=(.009, .032), bending_stiffness=1.), altin=sort_genel('altin', pac=.665, bol=(.009, .042), bending_stiffness=1.),
            lav=sort_genel('lav', pac=.70, bol=(.009, .030), pac_f=lambda P: .672 + .055 * testere(np.arctan2(P[:, 0] - np.sign(P[:, 0]) * .125, P[:, 1]), 6) ** 1.15, bending_stiffness=1.))
-ETEK = dict(kulup=etek_genel('kulup'), altin=etek_genel('altin', pli=16, boy=.275, ac=.34, der=.018), lav=etek_genel('lav', pli=12, boy=.300, ac=.34, der=.012, sivri=lambda th: .72 + .28 * testere(th, 12, .41) ** 1.2))
+ETEK = dict(kulup=etek_genel('kulup', ac=.38), altin=etek_genel('altin', pli=16, boy=.275, ac=.34, der=.018), lav=etek_genel('lav', pli=12, boy=.300, ac=.34, der=.012, sivri=lambda th: .72 + .28 * testere(th, 12, .41) ** 1.2))

@@ -35,9 +35,11 @@ def dizi(o):
     me = o.data; me.calc_loop_triangles(); v = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', v); t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', t); return v.reshape(-1, 3), t.reshape(-1, 3)
 
 
-def kilif(B, vok=.008, kasik=None, yum=22):
+def kilif(B, vok=.008, kasik=None, yum=22, kolsuz=False):
     """Giysinin kesildiği temiz kabuk: gövde voksele çevrilir ve yumuşatılır (kas, göbek ve göğüs ucu izi kalmaz)."""
-    o = B.nesne('ts_kilif')
+    if kolsuz:   # kolu olmayan giysi: gövde omuzda kapatılır, koltuk altında kumaş perdesi oluşmaz
+        k = [i for i, g in enumerate(B.g) if g.startswith(('upperarm', 'lowerarm', 'hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]; w = B.w[:, k].sum(1); o = ag('ts_kilif', B.v, [tuple(dict.fromkeys(q)) for q in B.f[w[B.f].mean(1) < .5].tolist()])
+    else: o = B.nesne('ts_kilif')
     if kasik is not None:
         for v in o.data.vertices:
             if v.co.z < kasik: v.co.x += (1 if v.co.x > 0 else -1) * .020 * _ss(kasik, kasik - .05, v.co.z)
@@ -70,13 +72,13 @@ def kol_t(B, c):
 
 class Alan:
     """Gövdenin işaretli uzaklık alanı. kapa: kapama yarıçapı (kürek kemiği, omurga oluğu, göğüs arası kumaşın altında kaybolur: giysi çukura girmez)."""
-    def __init__(s, B, kutu, h=.006, kapa=.045, vok=.008, kasik=None):
+    def __init__(s, B, kutu, h=.006, kapa=.045, vok=.008, kasik=None, kolsuz=False):
         from scipy.spatial import cKDTree
         from scipy.ndimage import distance_transform_edt as edt, gaussian_filter
         s.o = np.array(kutu[0], float); s.h = h; s.n = np.ceil((np.array(kutu[1]) - s.o) / h).astype(int) + 1
         G = np.stack(np.meshgrid(*[s.o[i] + np.arange(s.n[i]) * h for i in range(3)], indexing='ij'), -1).reshape(-1, 3); 
         def alan(yum):
-            V, N, F = kilif(B, vok, kasik, yum); V = np.array([tuple(x) for x in V]); N = np.array([tuple(x) for x in N]); d, i = cKDTree(V).query(G, workers=-1); q = G - V[i]; duz = (q * N[i]).sum(1); return np.where(np.abs(duz) < .02, np.where(d < .012, duz, np.sign(duz) * d), np.sign(duz) * d).reshape(s.n)
+            V, N, F = kilif(B, vok, kasik, yum, kolsuz); V = np.array([tuple(x) for x in V]); N = np.array([tuple(x) for x in N]); d, i = cKDTree(V).query(G, workers=-1); q = G - V[i]; duz = (q * N[i]).sum(1); return np.where(np.abs(duz) < .02, np.where(d < .012, duz, np.sign(duz) * d), np.sign(duz) * d).reshape(s.n)
         p = np.minimum(alan(22), gaussian_filter(alan(3), .8))   # yumuşatma göğsü ve kalçayı küçültüyordu; ham gövde de içeride kalır
         s.ham = p; s.p = p
         if kapa: s.p = np.where(p < kapa, np.minimum(p, gaussian_filter(kapa - edt(p < kapa) * h, 1.2)), p)
@@ -140,7 +142,7 @@ def sakla(ad, kur):
     return o
 
 
-def ust_yuksek(B, A, yaka, kol=.45, etek=.02, bol=(.006, .024, .012), kare=45, buyu=.03, tut=None, kaba=0, kenar_koru=None, **ay):
+def ust_yuksek(B, A, yaka, kol=.45, etek=.02, bol=(.006, .024, .012), kare=45, buyu=.03, tut=None, kaba=0, oyuk=(.076, .108, .046), **ay):
     """Üst giysi. yaka(P) > 0 = kesilen boyun bölgesi (metre). kol: üst kolun oranı; 0 = kolsuz (omuz ucundan oyulur). etek: kalça ekleminin üstü.
     bol: omuz-göğüs, etek, kol bolluğu."""
     kal, gog, a = B.k['thigh_r'].z, B.k['spine_03'].z, np.array(B.k['upperarm_r'])
@@ -148,11 +150,10 @@ def ust_yuksek(B, A, yaka, kol=.45, etek=.02, bol=(.006, .024, .012), kare=45, b
         t, r = kol_np(B, P); w = ss(.05, .40, t) * (np.abs(P[:, 0]) > .17) * (r < .16) if kol > 0 else 0.; b = bol[0] + (bol[1] - bol[0]) * ss(gog + .12, kal + .02, P[:, 2]); return .003 + b * (1 - w) + (bol[2] * ss(.1, .5, t) + .004) * w
     V, N, F = A.yuzey(bolluk); y = yaka(V); y = np.where((np.abs(V[:, 0]) < .20) & (V[:, 2] > gog), y, -1.); V, F, _ = kes(V, F, y); t, r = kol_np(B, V)
     if kol > 0: k = np.where((t > .1) & (r < .15), t - kol, -1.)
-    else: k = np.where(V[:, 2] > a[2] - .16, np.abs(V[:, 0]) - (a[0] - .030 + .55 * np.maximum(0, a[2] - .01 - V[:, 2]) ** 1.0 * .55), -1.)
+    else: k = np.where(np.abs(V[:, 0]) > .12, 1 - ((V[:, 1] - a[1]) / oyuk[0]) ** 2 - ((V[:, 2] - a[2] + oyuk[2]) / oyuk[1]) ** 2, -1.)   # kol oyuğu: omuz ekleminin çevresinde elips
     V, F, _ = kes(V, F, k); V, F, _ = kes(V, F, (etek(V) if callable(etek) else kal + etek) - V[:, 2]); V, F, _ = en_buyuk(V, F, B.k['spine_03'] + Vector((0, .13, .05)))
     if kaba:   # benzetim iri örgüde (geniş, sakin kıvrım); sonra yumuşak bölünür
         q = ag('kaba', V, [tuple(map(int, f)) for f in F]); md = q.modifiers.new('r', 'DECIMATE'); md.ratio = kaba / len(F); me = bpy.data.meshes.new_from_object(q.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(q); V = np.array([tuple(v.co) for v in me.vertices]); F = np.array([tuple(p.vertices) for p in me.polygons if len(p.vertices) == 3])
-    if callable(kenar_koru): pass
     o = kumas_nesne('ts_ust_y', V, F, tut or (lambda P: np.where(np.abs(P[:, 0]) < .17, 1 - ss(.010, .06, -yaka(P)), 0.)))
     cV, _, cF = A.yuzey(0.); c = ag('carp', cV, [tuple(map(int, f)) for f in cF[cV[cF][:, :, 2].min(1) > kal - .12]]); benzet(o, [c], kare, buyu, **ay); bpy.data.objects.remove(c)
     if kaba: bol_yumusak(o)
@@ -399,7 +400,7 @@ def pisir(R, B, en=EN, boy=BOY, engel=()):
         bpy.context.view_layer.objects.active = d; bpy.ops.object.bake(type=tur, use_selected_to_active=y is not None, cage_extrusion=.010, max_ray_distance=.03, margin=5, margin_type='EXTEND', use_clear=sil)
     def al(img): a = np.empty(en * boy * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(boy, en, 4)[..., :3].copy()
     def yeni(ad): i = bpy.data.images.new(ad, en, boy, alpha=False, float_buffer=True); i.colorspace_settings.name = 'Non-Color'; return i
-    im = yeni('n')
+    im = yeni('n'); im.generated_color = (.5, .5, 1, 1)
     for k, (d, r) in enumerate(zip(O, ana)): bir('n', d, r.yuksek, 'NORMAL', im, k == 0, 4)
     n = al(im); bos = np.abs(n).sum(-1) < 1e-4; n[bos] = (.5, .5, 1); v = n * 2 - 1; kotu = (v[..., 2] < .30) | (np.linalg.norm(v, axis=-1) < .5); n[kotu] = (.5, .5, 1); out['n'] = n
     im = yeni('p'); bir('p', hep, None, 'POSITION', im, True, 1); out['poz'] = al(im); im = yeni('a'); w = bpy.context.scene.world

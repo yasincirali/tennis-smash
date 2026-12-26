@@ -22,7 +22,12 @@ def agirlikla(B, R):
 def main(be, bk, cik, isler):
     os.makedirs(cik, exist_ok=True); t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); B, K = Beden(be), Beden(bk)
     for i in isler:
-        par, ad = i.split(':'); kur = dict(ust=UST, alt=ALT, etek=ETEK).get(par)[ad]
+        par, ad = i.split(':')
+        if par == 'ayk':
+            import ayakkabi2 as A2; R = A2.takim(ad, B, .306, 1.02); Rk = A2.takim(ad, K, .288, .96); V, F, U, P = birlestir(R); np.savez_compressed(f'{cik}/ayk_{ad}.npz', f=F, u=U, pr=P, ad=np.array([r.ad for r in R]), w=np.concatenate([r.W for r in R]).astype('f'), g=np.array(B.g), ve=V.astype('f'), vk=np.concatenate([r.V for r in Rk]).astype('f'))
+            for r in R: r.yuksek = None
+            B2 = Beden(be); B2.f = B2.f[:4]; S = pisir(R, B2, SEN2, SBOY2); np.savez_compressed(f'{cik}/ayk_{ad}_pis.npz', **{a: b.astype('f2' if b.dtype != bool else bool) for a, b in S.items()}); print(i, 'üçgen', len(F), 'pişti', round(time.time() - t), 'sn'); continue
+        kur = dict(ust=UST, alt=ALT, etek=ETEK).get(par)[ad]
         G = K if par == 'etek' else B; A = Alan(G, ((-.46, -.20, .56 if par != 'ust' else .86), (.46, .28, 1.66 if par == 'ust' else 1.16)), kasik=G.k['thigh_r'].z - .05 if par == 'alt' else None, kapa=.045 if par != 'alt' else .02)
         R = kur(G, A); V, F, U, P = birlestir(R); W = agirlikla(G, R); print(i, 'ağ', round(time.time() - t), 'sn', [(r.ad, len(r.F)) for r in R], 'üçgen', len(F))
         ek = {}; sy = f'{cik}/alt_{ad}.npz'

@@ -81,6 +81,32 @@ class Ayk(T):
     def __init__(s, zemin): super().__init__(512, 256, 1000., zemin); s.t = (s.px + .5) / s.W; s.s = (s.py + .5) / s.H; s.a = np.abs(s.s - .5) * 2; s.X = s.t * .30; s.Y = s.a * .13
 
 
+YER3 = dict(saya=(0, 0, 1024, 330), yan=(0, 336, 1024, 60), alt=(0, 402, 330, 108), bag=(340, 402, 200, 30), dil=(340, 440, 200, 68), ic=(560, 402, 100, 100), dis=(680, 402, 330, 108))   # tool/karakter/ayakkabi2.py ile aynı
+
+
+class Ayk2(T):
+    """takım ayakkabısı 1024×512: t topuk → burun, s iç kenar → dış kenar, a = 0 üst orta … 1 taban; yer(ad) öbür parçaların u, v, maskesi"""
+    def __init__(s, zemin):
+        super().__init__(1024, 512, 3345., zemin); s.t = (s.px + .5) / s.W; s.s = (s.py / SS) / 330; s.saya = s.s < 1.012; s.a = np.abs(s.s - .5) * 2; s.X = s.t * .306; s.Y = s.a * .125; s.hd = np.zeros_like(s.t)
+    def yer(s, ad): x, y, w, h = YER3[ad]; u, v = (s.px / SS - x) / w, (s.py / SS - y) / h; return u, v, (u > -.01) & (u < 1.01) & (v > -.04) & (v < 1.04)
+    def panel(s, d, renk=None, kal=.0011, metal=None, isi=None, par=None, dikis=True, k=.0011):
+        """d: panelin işaretli uzaklığı (m, içerisi +): kalın deri parça, kenarı yuvarlak, içinde sıra dikiş"""
+        m = ss(-k * .4, k * .6, d) * s.saya; s.h = s.h * (1 - m) + (s.h * .25 + kal) * m
+        if renk is not None: s.boya(m if not isinstance(renk, str) or renk != 'altin' else m, renk, metal, isi, par)
+        if dikis: q = np.exp(-((d - .0042) / .00075) ** 2) * s.saya; s.h += q * (np.where(np.sin((s.X * 1.7 + s.Y * 1.1) * 1900) > -.4, .00045, -.00045)); return m
+        return m
+    def file(s, m, r=.0026, der=.0006):
+        """nefes alan file"""
+        x, y = s.X / r, s.Y / r; q = np.hypot(np.mod(x + .5 * np.mod(np.floor(y), 2), 1) - .5, np.mod(y, 1) - .5); s.h -= m * ss(.40, .24, q) * der; s.c *= (1 - .22 * m * ss(.40, .24, q))[..., None]
+    def bitir(s, taban, lastik, bag, dil, ic, cizgi=None, corap=('#F4F0E6', [])):
+        u, v, m = s.yer('dis'); s.boya(m * 1., corap[0], 0., 0., .05); s.h += m * .0006 * np.sin(u * 2 * math.pi * 46) * (v < .97); s.c *= (1 - .10 * m * (np.sin(u * 2 * math.pi * 46) < -.2))[..., None]
+        for a, b, c in corap[1]: q = m * ((v > a) & (v < b)) * 1.; altin(s, q) if c == 'altin' else s.boya(q, c, 0., .7 if c == '#FF6A1A' else 0.)
+        u, v, m = s.yer('yan'); s.boya(m * 1., taban, 0., 0., .25); s.boya(m * (v < .30) * 1., lastik, 0., 0., .2); s.h += m * (np.exp(-((v - .335) / .03) ** 2) * -.0012 + np.exp(-((v - .90) / .03) ** 2) * -.0009 + (v < .27) * .0007 * np.sign(np.sin(u * 2 * math.pi * 88)))
+        if cizgi: s.boya(m * ((v > .60) & (v < .72)) * 1., cizgi, 0., 0.)
+        u, v, m = s.yer('alt'); s.boya(m * 1., lastik, 0., 0., .2); z = np.mod(u * 26 + np.abs(np.mod(v * 6, 1) - .5) * 1.4, 1); s.h += m * ss(.10, .22, np.abs(z - .5)) * .0018; s.c *= (1 - .25 * m * (np.abs(z - .5) < .14))[..., None]
+        u, v, m = s.yer('bag'); s.boya(m * 1., bag, 0., 0., .15); s.h += m * .0003 * np.sin((u * 60 + v * 3) * 2 * math.pi); u, v, m = s.yer('dil'); s.boya(m * 1., dil, 0., 0., .2); s.h += m * .0011 * ss(.05, .16, np.minimum(v, 1 - v)); u, v, m = s.yer('ic'); s.boya(m * 1., ic, 0., 0., .1)
+
+
 class Raket(T):
     """raket_agi.py doku yerleşimi: v .02-.24 sap, .28-.48 boğaz, .52-.98 çerçeve; çerçevede u = çember (0 boğaz, .5 tepe)"""
     def __init__(s, sap, bogaz, cer): super().__init__(512, 256, 512., cer); s.u = (s.px + .5) / s.W; s.v = (s.py + .5) / s.H; s.cer = s.v > .5; s.bog = (s.v > .26) & (s.v < .5); s.sap = s.v <= .26; s.boya(s.bog * 1., bogaz); s.boya(s.sap * 1., sap); s.yy = np.abs((s.v - .52) / .46 - .5) * 2; s.tepe = np.abs(s.u - .5) * 2; s.g = np.where(s.sap, .15, .62).astype(np.float32)

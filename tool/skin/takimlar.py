@@ -10,15 +10,29 @@ def lav_forma(D):
     d, i, N = voronoi(X, Y, 330, (-.35, 2.3, -.05, .72), 5); ton = np.random.default_rng(2).random(len(N)).astype(np.float32)[i]; n = gurultu(t.H, t.W, 26 * SS, 3)
     t.boya(np.ones_like(X), hx('#141417') * (1 - ton[..., None]) + hx('#2C2A30') * ton[..., None]); t.c *= (.82 + .36 * n)[..., None]; t.g = (.22 + .30 * ton).astype(np.float32)
     kabart = ss(0, .007, d); t.c *= (.55 + .45 * kabart)[..., None]
-    isi = ss(.36, .02, Y) * .95; r = np.hypot(t.X, t.Y - .33); isi = np.where(t.arka, np.maximum(isi, ss(.23, .07, r) * .95), isi); isi = np.where(t.kol, ss(.10, .0, t.Y) * .8, isi); isi = np.clip(isi * (.55 + .9 * gurultu(t.H, t.W, 55 * SS, 9)), 0, 1); catlak(t, X, Y, d, isi, .0052)
+    isi = ss(.36, .02, Y) * .95; r = np.hypot(t.X, t.Y - .33); isi = np.where(t.arka, np.maximum(isi, ss(.23, .07, r) * .95), isi); isi = np.where(t.kol, ss(.10, .0, t.Y) * .8, isi); isi = np.clip(isi * (.55 + .9 * gurultu(t.H, t.W, 55 * SS, 9)), 0, 1); catlak(t, X, Y, d, isi, .0052); t.h += ss(0, .0075, d) * .0024 * ~t.sus + gurultu(t.H, t.W, 9 * SS, 21, 3) * .0008 * kabart
     # sırtta kor top: turuncu-kırmızı ve kısık ışıma (oyundaki top sarı-yeşil; maçta karışmasın, r279)
     R = .072; m = t.arka * t.aa(r - R); g = ss(R, 0, r); t.boya(t.arka * np.exp(-np.clip(r - R, 0, 9) / .02) * .85, '#C4230E', 0., .6); t.boya(m, hx('#D92C0C') * (1 - g[..., None]) + hx('#FF6A1C') * g[..., None], 0., .55, .5)
-    k = t.cokgen(kay(top_dikis(R), 0, .33, .5), t.yer('arka')) * m; t.boya(k, '#FFB878', 0., .6); t.kaydet(D, 'lav_forma')
+    k = t.cokgen(kay(top_dikis(R), 0, .33, .5), t.yer('arka')) * m; t.boya(k, '#FFB878', 0., .6); t.h = np.where(m > .5, .0026 * np.sqrt(np.clip(1 - (r / R) ** 2, 0, 1)) + .0015, t.h) - gaussian_filter(k, 1.5) * .0012
+    # dik yaka ve omuz plakaları: volkan taşı, dipte ve kenarda kor
+    for ad, sy, sx, tk in (('yaka', .124, .56, 41), ('plaka', .124, .40, 47)):
+        u, v, m = t.yer_sus(ad); d, i, N = voronoi(u * sx, v * sy, 60 if ad == 'yaka' else 34, (-.02, sx + .02, -.02, sy + .02), tk); ton = np.random.default_rng(tk).random(len(N)).astype(np.float32)[i]; t.boya(m * 1., hx('#17171B') * (1 - ton[..., None]) + hx('#34323A') * ton[..., None], 0., 0., .45)
+        if ad == 'yaka': q = ss(.42, .16, v) * (v > .1)
+        else: uu = np.mod(u * 3, 1) * 2 - 1; q = ss(.62, .98, np.maximum(np.abs(uu), np.abs(v * 2 - 1))) * 1.
+        e = t.e.copy(); c = t.c.copy(); catlak(t, u, v, d, np.clip(q * (.6 + .7 * gurultu(t.H, t.W, 40 * SS, tk)), 0, 1) * m, .0046); t.e = np.where(m, t.e, e); t.c = np.where(m[..., None], t.c, c); t.h += m * (ss(0, .006, d) * .0016 + gurultu(t.H, t.W, 7 * SS, tk, 3) * .0009)
+        if ad == 'plaka': k = m * ss(.90, .99, np.maximum(np.abs(uu), np.abs(v * 2 - 1))); t.boya(k, '#FF5A14', 0., .8)
+    susle(t, None, None, None, '#7A1E0C'); t.kaydet(D, 'lav_forma')
 
 
 def lav_sort(D):
     t = Sort('#1A1A1E'); d, i, N = voronoi(t.X + np.where(t.px < 512 * SS, 0, .7), t.Y, 130, (-.3, 1.0, -.05, .4), 8); ton = np.random.default_rng(4).random(len(N)).astype(np.float32)[i]; t.boya(np.ones_like(t.X), hx('#141417') * (1 - ton[..., None]) + hx('#2A282E') * ton[..., None]); t.c *= (.6 + .4 * ss(0, .007, d))[..., None]
-    isi = np.clip(ss(.15, .0, t.Y) * 1.0 * (.5 + .9 * gurultu(t.H, t.W, 40 * SS, 5)), 0, 1); catlak(t, t.X, t.Y, d, isi, .006); t.g += .12; t.kaydet(D, 'lav_sort')
+    isi = np.clip(ss(.15, .0, t.Y) * 1.0 * (.5 + .9 * gurultu(t.H, t.W, 40 * SS, 5)), 0, 1); catlak(t, t.X, t.Y, d, isi, .006); t.g += .12; t.h += ss(0, .0075, d) * .0022; alt_susle(t, ('#141417', [(.42, .58, '#C4230E')]), None, '#7A1E0C'); t.kaydet(D, 'lav_sort')
+
+
+def lav_etek(D):
+    t = Etek('#1A1A1E'); d, i, N = voronoi(t.u * 1.1, t.Y, 190, (-.05, 1.15, -.05, .4), 18); ton = np.random.default_rng(6).random(len(N)).astype(np.float32)[i]; t.boya(np.ones_like(t.X), hx('#141417') * (1 - ton[..., None]) + hx('#2C2A30') * ton[..., None]); t.c *= (.6 + .4 * ss(0, .007, d))[..., None]
+    uc = .300 * (1 - .72 - .28 * (np.abs(np.mod(t.u * 12 + .41, 1) - .5) * 2) ** 1.2); y = t.Y - uc; isi = np.clip(ss(.16, .0, y) * (.55 + .9 * gurultu(t.H, t.W, 40 * SS, 5)), 0, 1); catlak(t, t.u, t.Y, d, isi, .006); t.boya(ss(.012, .004, y) * 1., '#FF5A14', 0., .7); t.g += .12; t.h += ss(0, .0075, d) * .0020
+    alt_susle(t, ('#141417', [(.42, .58, '#C4230E')]), '#1A1A1E', '#7A1E0C'); t.kaydet(D, 'lav_etek')
 
 
 def lav_ayakkabi(D):
@@ -82,18 +96,22 @@ def yelpaze(t, X, Y, w, y0, kat=4):
 
 
 def altin_forma(D):
-    t = Forma('#17181C'); y = yelpaze(t, t.X, t.Y, .115, 0.); sol = np.where(t.kol, 1., ss(.30, .06, t.Y)); t.boya(y * sol * .0 + y * .10, '#8A7440'); altin(t, y * np.where(t.kol, .85, ss(.225, .10, t.Y) * 0 + (t.Y < .165) * .9) * ~t.kol + y * t.kol * (t.Y < .055) * .9)
-    # kuşak
-    for a, b in ((.165, .172), (.180, .232), (.240, .247)): altin(t, ((t.Y > a) & (t.Y < b) & t.govde) * 1.)
-    z = np.abs(np.mod(t.X / .026, 1) - .5) * 2; t.boya(((t.Y > .188) & (t.Y < .224) & t.govde) * (np.abs((t.Y - .206) / .016) + z < 1.) * 1., '#17181C', 0., None, .4)
-    # sırtta güneş: kuşaktan yükselen ışınlar, ortasında çapraz raketler
-    a = np.arctan2(t.X, t.Y - .247); r = np.hypot(t.X, t.Y - .247); n = 15; f = np.abs(np.mod(a / math.pi * n + .5, 1) - .5) * math.pi / n * r; L = np.where(np.mod(np.round(a / math.pi * n), 2) == 0, .335, .265); isn = t.aa(f - .0085 * ss(.05, .3, r) - .0016) * ((r > np.where(t.arka, .125, .030)) & (r < np.where(t.arka, L, L * .40))) * (t.Y > .25) * t.govde; altin(t, isn)
-    altin(t, t.arka * t.aa(np.abs(r - .118) - .0035) * (t.Y > .247)); altin(t, t.arka * t.aa(np.abs(r - .106) - .0012) * (t.Y > .247)); q = np.hypot(t.X, t.Y - .300); t.boya(t.arka * t.aa(q - .046), '#17181C', 0.); altin(t, t.arka * t.aa(np.abs(q - .042) - .003)); altin(t, t.cokgen(kay(top_dikis(.042), 0, .300, .5), t.yer('arka')) * (q < .042))
+    """siyah kruvaze: klapa ve kuşak ayrı parça (kesim); sırtta kuşaktan yükselen güneş, etek ucunda altın yelpazeler"""
+    t = Forma('#17181C'); y = yelpaze(t, t.X, t.Y, .115, 0.); t.boya(y * .10, '#8A7440'); L = y * ((t.Y < .095) * ~t.kol + t.kol * (t.Y < .052)) * ~t.sus; altin(t, L); t.h += gaussian_filter(L, 1.2) * .0006
+    a = np.arctan2(t.X, t.Y - .235); r = np.hypot(t.X, t.Y - .235); n = 15; f = np.abs(np.mod(a / math.pi * n + .5, 1) - .5) * math.pi / n * r; L = np.where(np.mod(np.round(a / math.pi * n), 2) == 0, .345, .272); isn = t.aa(f - .0085 * ss(.05, .3, r) - .0016) * (r > .135) * (r < L) * (np.abs(a) < math.pi / 2) * (t.Y > .235)
+    k = np.clip(isn + t.aa(np.abs(r - .121) - .0035) * (t.Y > .235) + t.aa(np.abs(r - .109) - .0012) * (t.Y > .235), 0, 1) * t.arka; q = np.hypot(t.X, t.Y - .290); k = np.clip(k + t.arka * t.aa(np.abs(q - .042) - .0022) + t.cokgen(kay(raket_motif(.060), .018, .262, .62) + kay(raket_motif(.060), -.018, .262, -.62), t.yer('arka')) * t.arka, 0, 1); altin(t, k); t.h += gaussian_filter(k, 1.2) * .0008
+    susle(t, None, None, None, '#8A6A1E'); u, v, m = t.yer_sus('yaka'); altin(t, m * 1.); z = np.abs(np.mod(u * 26, 1) - .5) * 2 + np.abs(v - .5) * 4.2; t.boya(m * ((z < 1) | (np.abs(v - .16) < .018) | (np.abs(v - .84) < .018)) * 1., '#17181C', 0., None, .4); t.h += m * gaussian_filter(((z >= 1) & (np.abs(v - .5) < .30)) * 1., 1.5) * .0006
+    u, v, m = t.yer_sus('kusak'); altin(t, m * 1.); g = m * (v < .72); s_ = np.mod(u * 960 / 900 / .0032, 1); t.h += g * .00035 * np.sin(s_ * 2 * math.pi + v * 40); e = m * (v > .73); t.boya(e * (np.abs(np.mod(u * 960 / 900 / .024 + .5, 1) - .5) < .16) * (np.mod(u, .2) > .11) * 1., '#17181C', 0., None, .4); t.boya(m * ((np.abs(v - .755) < .008) | (np.abs(v - .985) < .008)) * 1., '#17181C', 0., None, .4)
     t.kaydet(D, 'altin_forma')
 
 
 def altin_sort(D):
-    t = Sort('#17181C'); y = yelpaze(t, t.X, t.Y, .098, 0.); t.boya(y * .10, '#8A7440'); altin(t, y * (t.Y < .049)); altin(t, ((t.Y > .058) & (t.Y < .064)) * 1.); altin(t, t.aa(np.abs(t.yan - .012) - .0055) * (t.Y > .064)); altin(t, t.aa(np.abs(t.yan - .026) - .0015) * (t.Y > .064)); t.kaydet(D, 'altin_sort')
+    t = Sort('#17181C'); y = yelpaze(t, t.X, t.Y, .098, 0.); t.boya(y * .10, '#8A7440'); altin(t, y * (t.Y < .049)); altin(t, ((t.Y > .058) & (t.Y < .064)) * 1.); altin(t, t.aa(np.abs(t.yan - .012) - .0055) * (t.Y > .064)); altin(t, t.aa(np.abs(t.yan - .026) - .0015) * (t.Y > .064)); t.h += gaussian_filter(y * (t.Y < .049) * 1., 1.2) * .0006; alt_susle(t, ('altin0', []), None, '#8A6A1E'); t.kaydet(D, 'altin_sort')
+
+
+def altin_etek(D):
+    """pililer siyah, her pilinin dibi altın; uçta yelpaze"""
+    t = Etek('#17181C'); f = np.mod(t.u * 16, 1); altin(t, ((f < .10) | (f > .80)) * 1.); y = yelpaze(t, t.X, t.Y, .068, 0.); L = y * (t.Y < .034) * (f > .10) * (f < .80); altin(t, L); t.h += gaussian_filter(L * 1., 1.2) * .0005; altin(t, ((t.Y > .040) & (t.Y < .045)) * 1.); alt_susle(t, ('altin0', []), '#17181C', '#8A6A1E'); t.kaydet(D, 'altin_etek')
 
 
 def altin_ayakkabi(D):
@@ -308,9 +326,9 @@ def kulup_sort(D):
 def alt_susle(t, kemer, ic=None, astar='#222222'):
     """şort ve etek dokusunun üstü: kemer (taban, [(v0, v1, renk)]), iç şort rengi, astar"""
     def k(ad): x, y, w, h = YER2[ad]; u, v = (t.px / SS - x) / w, (t.py / SS - y) / h; return u, v, (u > -.02) & (u < 1.02) & (v > -.12) & (v < 1.12)
-    u, v, m = k('kemer'); t.boya(m * 1., kemer[0], 0., 0.)
+    u, v, m = k('kemer'); altin(t, m * 1.) if kemer[0] == 'altin0' else t.boya(m * 1., kemer[0], 0., 0.)
     for a, b, c in kemer[1]: q = m * ((v > a) & (v < b)); altin(t, q * 1.) if c == 'altin' else t.boya(q * 1., c)
-    t.h += m * .0006 * np.sin(u * 1008 / 920 / .0042 * 2 * math.pi) * (SS > 0); u, v, m = k('ic'); t.boya(m * 1., ic or kemer[0], 0., 0.); u, v, m = k('astar'); t.boya(m * 1., astar, 0., 0.)
+    t.h += m * .0006 * np.sin(u * 1008 / 920 / .0042 * 2 * math.pi) * (SS > 0); u, v, m = k('ic'); t.boya(m * 1., ic or (kemer[0] if kemer[0][0] == '#' else '#17181C'), 0., 0.); u, v, m = k('astar'); t.boya(m * 1., astar, 0., 0.)
 
 
 def kulup_etek(D):
@@ -321,6 +339,42 @@ def kulup_ayakkabi(D):
     t = Ayk('#F4EEDF'); t.boya((t.t < .17) * 1., '#0F3B29'); m = (t.t > .22) & (t.t < .42)
     for q in range(3): t.boya(t.aa(np.abs(t.t - .27 - q * .055 - t.a * .07) * .3 - .0042) * (t.a > .42) * (t.a < .93), '#0F3B29' if q != 1 else '#D8B75E')
     t.boya(ss(.93, .94, t.a), '#0F3B29'); t.kaydet(D, 'kulup_ayakkabi')
+
+
+def deri(t, seed=3, k=.00016): t.h += t.saya * (gurultu(t.H, t.W, 7 * SS, seed, 2) - .5) * k * 2
+
+
+def ayk_ortak(t, panel, burun, topuk, goz=5, halka='#D8B75E', metal=1., file=True):
+    """tenis ayakkabısının panelleri: yan file, burun koruması, topuk kapağı, bağcık paneli, kuşgözü"""
+    if file: t.file((t.a > .34) & (t.a < .86) & (t.t > .16) & (t.t < .84) & t.saya)
+    t.panel((t.a - (.80 - .12 * np.sin(t.t * math.pi) + .10 * ss(.6, .9, t.t))) * .125, panel); t.panel(np.minimum((t.t - .835 - .055 * (1 - t.a) ** 2) * .306, 9.), burun, .0014); t.panel((.225 - .10 * (t.a - .5) - t.t) * .306, topuk, .0013)
+    ey = np.minimum(np.minimum((.56 - t.a) * .125, (t.a - .20) * .125), np.minimum((t.t - .405) * .306, (.775 - t.t - .05 * t.a) * .306)); t.panel(ey, panel, .0015)
+    for k in range(goz + 1):
+        x = .47 + k * (.235 / goz); r = np.hypot((t.t - x) * .306, (t.a - .335) * .125); t.boya(t.aa(r - .0040) * t.saya, halka, metal, 0., .8, yuk=.0018); t.boya(t.aa(r - .0020) * t.saya, '#1A1410', 0., 0., .2); t.h -= t.aa(r - .0020) * t.saya * .0016
+
+
+def kulup_ayk(D):
+    """krem deri kort ayakkabısı: yeşil topuk, altın kuşgözü, yanda küçük defne deliği sırası"""
+    t = Ayk2('#F4EEDF'); deri(t); ayk_ortak(t, '#F7F2E6', '#F4EEDF', '#0F3B29', file=False)
+    for q in range(3):
+        for k in range(9): r = np.hypot((t.t - .275 - q * .032 - k * .0085) * .306, (t.a - .80 + k * .042) * .125); t.boya(t.aa(r - .00115) * t.saya, '#0F3B29', 0.); t.h -= t.aa(r - .0013) * t.saya * .0010
+    altin(t, t.saya * t.aa((np.abs(t.t - .238 + .10 * (t.a - .5)) - .0042) * .306)); t.bitir('#F6F1E7', '#C98F52', '#FFFFFF', '#F4EEDF', '#0F3B29', '#0F3B29', ('#F6F1E7', [(.80, .86, '#0F3B29'), (.75, .775, 'altin')])); t.kaydet(D, 'kulup_ayk')
+
+
+def lav_ayk(D):
+    """taş kabuklu saya, dipten yükselen kor; taban yanında akan lav"""
+    t = Ayk2('#1A1A1E'); d, i, N = voronoi(t.X, (t.s - .5) * .26, 120, (-.01, .32, -.14, .14), 3); ton = np.random.default_rng(8).random(len(N)).astype(np.float32)[i]; S = t.saya * 1.; t.boya(S, hx('#151518') * (1 - ton[..., None]) + hx('#302E35') * ton[..., None], 0., 0., .5); t.c *= (1 - S * (1 - (.55 + .45 * ss(0, .003, d))))[..., None]
+    isi = np.clip(ss(.42, 1., t.a) * 1.1 * (.5 + .9 * gurultu(t.H, t.W, 60, 5)), 0, 1) * S; e, c = t.e.copy(), t.c.copy(); catlak(t, t.X, t.Y, d, isi, .0026); t.e = np.where(t.saya, t.e, e); t.c = np.where(t.saya[..., None], t.c, c); t.h += S * (ss(0, .0042, d) * .0021 + gurultu(t.H, t.W, 10 * SS, 4, 3) * .0007)
+    ey = np.minimum(np.minimum((.52 - t.a) * .125, (t.a - .20) * .125), np.minimum((t.t - .415) * .306, (.765 - t.t) * .306)); t.panel(ey, '#101013', .0024, par=.5)
+    for k in range(6): r = np.hypot((t.t - .47 - k * .047) * .306, (t.a - .335) * .125); t.boya(t.aa(r - .0040) * t.saya, '#FF6A1A', 0., .8, yuk=.0022)
+    t.bitir('#151518', '#D0342C', '#FF6A1A', '#1A1A1E', '#7A1E0C', None, ('#1A1A1E', [(.78, .84, '#FF6A1A')])); u, v, m = t.yer('yan'); n = gurultu(t.H, t.W, 34 * SS, 12, 3); w = ss(.12, .0, np.abs(v - .62 - (n - .5) * .5)) * m; t.boya(w * .9, '#C4230E', 0., .6); t.boya(ss(.05, .0, np.abs(v - .62 - (n - .5) * .5)) * m, '#FFB04A', 0., .95); t.kaydet(D, 'lav_ayk')
+
+
+def altin_ayk(D):
+    """siyah süet bilekli, altın burun ve topuk, yanda kabartma güneş"""
+    t = Ayk2('#1B1C21'); t.h += t.saya * (gurultu(t.H, t.W, 3 * SS, 5, 2) - .5) * .0004; ayk_ortak(t, '#1F2026', '#D8B75E', '#D8B75E', 6, file=False); m = np.maximum(ss(-.0004, .0007, (t.t - .835 - .055 * (1 - t.a) ** 2) * .306), ss(-.0004, .0007, (.225 - .10 * (t.a - .5) - t.t) * .306)) * t.saya; altin(t, m)
+    x, y = (t.t - .33) * .306, (.88 - t.a) * .125; r = np.hypot(x, y); a = np.arctan2(x, y); f = np.abs(np.mod(a / math.pi * 13 + .5, 1) - .5) * math.pi / 13 * r; k = np.clip(t.aa(f - .0016 * ss(.004, .04, r) - .0002) * (r > .013) * (r < np.where(np.mod(np.round(a / math.pi * 13), 2) == 0, .046, .034)) * (np.abs(a) < math.pi / 2) + t.aa(np.abs(r - .0105) - .0009) * (y > 0), 0, 1) * t.saya * (t.t > .24) * (t.t < .60); altin(t, k); t.h += gaussian_filter(k, 1.4) * .0007
+    t.bitir('#D8B75E', '#17181C', '#E9CF7C', '#1B1C21', '#8A6A1E', None, ('#17181C', [(.76, .90, 'altin')])); u, v, m = t.yer('yan'); altin(t, m * (v > .32)); t.boya(m * (np.abs(np.mod(u * 60, 1) - .5) * 2 + np.abs(v - .62) * 7 < 1) * 1., '#17181C', 0., 0., .4); u, v, m = t.yer('bag'); altin(t, m * 1.); t.kaydet(D, 'altin_ayk')
 
 
 def kulup_raket(D):
@@ -474,7 +528,7 @@ EK = {
     'sampiyon': ('#14213D', None, None, None, None), 'gumus': (None, '#F6F1E7', '#F6F1E7', '#14213D', '#F6F1E7'),
 }
 
-HEPSI = {k: v for k, v in list(globals().items()) if hasattr(v, '__code__') and k.rsplit('_', 1)[-1] in ('forma', 'sort', 'etek', 'ayakkabi', 'raket', 'bant', 'kordaj') and '_' in k and v.__code__.co_varnames[:1] == ('D',)}
+HEPSI = {k: v for k, v in list(globals().items()) if hasattr(v, '__code__') and k.rsplit('_', 1)[-1] in ('forma', 'sort', 'etek', 'ayakkabi', 'ayk', 'raket', 'bant', 'kordaj') and '_' in k and v.__code__.co_varnames[:1] == ('D',)}
 
 
 def _calis(a): HEPSI[a[1]](a[0]); return a[1]

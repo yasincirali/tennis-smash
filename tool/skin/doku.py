@@ -43,17 +43,18 @@ def cift(d, a, adim=.0042, dolu=.62):
 
 
 def birlestir(kes, bas, is_):
-    par, ad = is_.split(':'); g = np.load(f'{kes}/{par}_{ad}.npz'); s = {k: v.astype('f') for k, v in np.load(f'{kes}/{par}_{ad}_pis.npz').items()}; dolu = s['dolu'] > .5; H, W = dolu.shape; dosya = dict(ust='forma', alt='sort', etek='etek')[par]; pm = 900. if par == 'ust' else 920.
-    V = (g['ve'] if 've' in g.files else g['vk']).astype(float); F = g['f']; adl = [str(a) for a in g['ad']]; ana = [i for i, a in enumerate(adl) if a in ('kumas', 'etek_d')]; h = np.zeros((H, W)); y = f'{bas}/{ad}_{dosya}_h.npy'
+    par, ad = is_.split(':'); g = np.load(f'{kes}/{par}_{ad}.npz'); s = {k: v.astype('f') for k, v in np.load(f'{kes}/{par}_{ad}_pis.npz').items()}; dolu = s['dolu'] > .5; H, W = dolu.shape; dosya = dict(ust='forma', alt='sort', etek='etek', ayk='ayk')[par]; pm = dict(ust=900., ayk=3345.).get(par, 920.)
+    V = (g['ve'] if 've' in g.files else g['vk']).astype(float); F = g['f']; adl = [str(a) for a in g['ad']]; ana = [i for i, a in enumerate(adl) if a in ('kumas', 'etek_d') and par != 'ayk']; h = np.zeros((H, W)); y = f'{bas}/{ad}_{dosya}_h.npy'
     if os.path.exists(y): h += np.load(y)
     P = s['poz']; m = np.zeros((H, W), bool)   # kumaşın kendi pikselleri
     m[dolu] = True
     if par == 'ust': m[768:] = False
+    if par == 'ayk': m[:] = False; m[0, 0] = True
     X = P[m]; yer, boy, tur = [], [], []
     for i in ana:
         for K in kenarlar(V, F[g['pr'] == i]):
             q, u = ornek(K); yer.append(q); boy.append(u); c = K.mean(0); t = 'kol' if par == 'ust' and abs(c[0]) > .15 else 'ust' if c[2] > np.median(V[:, 2]) + .06 else 'alt'; tur += [t] * len(u)
-    d, i = cKDTree(np.concatenate(yer)).query(X, workers=-1); a = np.concatenate(boy)[i]; tur = np.array(tur)[i]; e = np.zeros(len(X)); hem = tur != 'ust'; e += hem * cift(d, a)
+    yer = yer or [np.zeros((1, 3)) + 9]; boy = boy or [np.zeros(1)]; tur = tur or ['ust']; d, i = cKDTree(np.concatenate(yer)).query(X, workers=-1); a = np.concatenate(boy)[i]; tur = np.array(tur)[i]; e = np.zeros(len(X)); hem = tur != 'ust'; e += hem * cift(d, a)
     if ad in RIBANA and par == 'ust': r = (tur == 'kol') & (d < .022); e = np.where(r, .0007 * np.sin(a / .0042 * 2 * np.pi) * ss(.0, .003, d) * ss(.022, .019, d), e); e -= (tur == 'kol') * ce(d, .0225, .0016) * .0012
     h[m] += e; n = s['n'] * 2 - 1
     _, (iy, ix) = distance_transform_edt(~dolu, return_indices=True); n = n[iy, ix]; ao = s['ao'][iy, ix]; h = h
