@@ -1,0 +1,5 @@
+ana menü | tam 143.9 ms | küçük 7.99 ms | üçgen 18332 köşe 13360 yüzey 22
+dükkan | tam 144.9 ms | küçük 9.50 ms | üçgen 25415 köşe 17650 yüzey 22
+maç geniş, Altın kuşak × Lav | tam 185.5 ms | küçük 12.40 ms | üçgen 18807 köşe 14112 yüzey 22
+maç yayın, Altın kuşak × Lav | tam 178.1 ms | küçük 9.81 ms | üçgen 18807 köşe 14112 yüzey 22
+maç yayın, oyuncusuz | tam 170.0 ms | küçük 6.03 ms | üçgen 18807 köşe 14112 yüzey 22
