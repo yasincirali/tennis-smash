@@ -42,7 +42,7 @@ namespace TennisSmash.Game
                 for (int i = 0; i < p.Length; i++) { Tekil(st, Mathf.Clamp(kv.Value.hitK * POZ_SN + (i - YOL_GERI) * YOL_SN, 0f, st.length)); p[i] = transform.InverseTransformPoint(RaketKafa); }
                 temasYol[kv.Key] = p;
             }
-            Tekil(durum["idle_ready"], 0f);
+            Tekil(durum["idle_ready"], 0f); kalcaK = Bul("pelvis"); if (kalcaK != null) kokHazir = Duzlem(transform.InverseTransformPoint(kalcaK.position));
         }
 
         Vector3 TemasNokta(string ad) { Vector3[] p; return temasYol.TryGetValue(ad, out p) ? p[YOL_GERI] : Vector3.zero; }
@@ -54,6 +54,39 @@ namespace TennisSmash.Game
             float son = taraf == 0 ? c.hitK - 1.6f : c.hitK, bas = Match.ATIS_IDEAL - (c.hitK - c.hold) * POZ_SN;
             if (at < bas) return Mathf.Lerp(ATIS_KARE, c.hold, at / bas);
             return Mathf.Min(son, c.hold + (at - bas) / POZ_SN);
+        }
+
+        // ---------- Servis: yarı, tür ve yer (2026-12-26) ----------
+        // yasin: "servis vuruş anında oyuncunun raket tutuş vücut ve bacakların duruşu servis kullandığı alana uygun durmalı". Her servis klibi iki
+        // yarı için ayrı çizilir (tool/karakter/tenis_pozlar.py _servis): ad sağdan (eşitlik), ad_av soldan (avantaj). Slice kupaya kadar düz servisle aynıdır.
+        // SERVIS_GOR: Core servisi çizginin 5 cm gerisinde vurdurur; gerçekte top kortun içinde, ön ayağın ~50 cm önünde vurulur. Yalnız çizim: atılan top ve
+        // temas o kadar önde görünür, vuruştan sonra 0,13 sn'de Core'un yoluna girer (BallView). Core'da kaydırmak servis dengesini değiştiriyordu (BotMac).
+        public const float SERVIS_GOR = .4f; public static Vector3 ServisOn(int taraf) { return new Vector3(0f, 0f, taraf == 0 ? SERVIS_GOR : -SERVIS_GOR); }
+        bool servisSag = true, servisSlice; Vector3 kokHazir, kokSon, kokTas; Transform kalcaK;
+        string ServisKlip(string ad, bool slice)
+        {
+            if (ad == null || !ad.StartsWith("serve_", System.StringComparison.Ordinal)) return ad;
+            if (slice && ad == "serve_flat" && durum.ContainsKey("serve_slice")) ad = "serve_slice";
+            return !servisSag && durum.ContainsKey(ad + "_av") ? ad + "_av" : durum.ContainsKey(ad) ? ad : "serve_flat";
+        }
+        // Gövde baştan beri vuruş noktasına göre durur: atışta ayaklar yerinden oynamaz (eskiden atış boyunca 27 cm yana kayıyordu).
+        void ServisYeri(string ad, Athlete a)
+        {
+            float sg = taraf == 0 ? 1f : -1f;
+            yerlesHedef = Vector3.ClampMagnitude(Duzlem(Kit.W(a.x + sg * Match.SERVIS_SAG, a.y - sg * Match.SERVIS_ON, 0f) + ServisOn(taraf) - Kit.W(a.x, a.y, 0f) - Yon * TemasNokta(ad)), YERLES);
+            if (kesme) { yerles = yerlesHedef; px = a.gx + yerles.x; py = a.gy - yerles.z; }
+        }
+        // Servis klibi kortun içinde biter (iniş ~80 cm önde). Klipten çıkarken gövde orada kalır, sonra yerine adımlarla döner; yoksa 0,12 sn'lik
+        // karışımda geri ışınlanırdı.
+        static Quaternion R0(float y) { return Quaternion.Euler(0f, y, 0f); }
+        Vector3 KokEk { get { return karisim > 0f ? kokTas * (1f - karisim / karisimSure) : kokTas; } }
+        void KokTasi(Quaternion R, bool vurusta)
+        {
+            if (kesmeEgim) { kokTas = kokSon = Vector3.zero; return; }   // servis kesmesi: yeni yerine taşınmaz
+            if (vurusta && girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal))
+            { if (kalcaK != null) kokSon = R * (Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir); kokTas = Vector3.zero; return; }
+            if (kokSon != Vector3.zero) { kokTas = kokSon; kokSon = Vector3.zero; }
+            if (kokTas != Vector3.zero && karisim <= 0f) { yerles += kokTas; px += kokTas.x; py -= kokTas.z; kokTas = Vector3.zero; }
         }
 
         Quaternion Yon { get { return Quaternion.Euler(0f, yaw0, 0f); } }
@@ -92,7 +125,7 @@ namespace TennisSmash.Game
         void YerlesSur(bool vurusta, float klipT, float dt, float dtGercek)
         {
             if (vurusta && girisT < GIRIS + .001f) { Vector3 o = yerles; yerles = Vector3.Lerp(yerles, yerlesHedef, Mathf.Clamp01(dtGercek / Mathf.Max(.001f, GIRIS - girisT + dtGercek))); px += yerles.x - o.x; py -= yerles.z - o.z; return; }
-            if (vurusta && klipT < DONUS_BAS) return;
+            if (vurusta && (klipT < DONUS_BAS || girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal))) return;   // servis: iniş bitene kadar yerinde
             if (vurusta || yerlesHedef.sqrMagnitude < 1e-6f) { yerlesHedef = Vector3.zero; yerles *= Mathf.Exp(-dt / DONUS_TAU); }
             else yerles = Vector3.Lerp(yerles, yerlesHedef, 1f - Mathf.Exp(-dt / .09f));
         }

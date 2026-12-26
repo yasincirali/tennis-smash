@@ -10,9 +10,9 @@ KL={c['name']:c for c in clips}; KARISIM=.12; ADIM=.02
 def poz(ad,t):   # t: sn (30 kare/sn; döngüde sarar)
     c=KL[ad]; L=c['last']-c['first']; f=t*30; f=f%L if ad in DONGU else max(0,min(L,f)); f+=c['first']; sc.frame_set(int(f),subframe=f-int(f)); return {b.name:b.matrix_basis.decompose() for b in ar.pose.bones}
 SU=lambda s: (KL[s]['last']-KL[s]['first'])/30 if s in KL else 0
-DONGU={'idle_ready','ready_return','bekle_alcak','bekle_dik','bekle_zipla','karsi_alcak','karsi_dik','shuffle_r','shuffle_l','sprint_fwd','backpedal','kros_r','kros_l','step_fwd','serve_setup'}
+DONGU={'idle_ready','ready_return','bekle_alcak','bekle_dik','bekle_zipla','karsi_alcak','karsi_dik','shuffle_r','shuffle_l','sprint_fwd','backpedal','kros_r','kros_l','step_fwd','serve_setup','serve_setup_av'}
 VURUS=['fh_open','bh2_drive','fh_volley','bh_volley','overhead']   # hazırlık dalının başlattığı klipler 0'dan; öteki vuruşlar temastan
-BITIS=['fh_open','fh_topspin','fh_slice','fh_stretch','bh2_drive','bh1_slice','bh_stretch','fh_volley','bh_volley','overhead','serve_flat','serve_kick']
+BITIS=['fh_open','fh_topspin','fh_slice','fh_stretch','bh2_drive','bh1_slice','bh_stretch','fh_volley','bh_volley','overhead','serve_flat','serve_kick','serve_slice','serve_flat_av','serve_kick_av','serve_slice_av']
 
 IS=[]
 for s in ('idle_ready','bekle_alcak','bekle_dik','bekle_zipla','ready_return'):
@@ -26,6 +26,9 @@ for s in ('shuffle_r','shuffle_l','sprint_fwd','backpedal','kros_r','kros_l','st
 for h in VURUS:   # hazırlıkta beklerken temas: hazırlık klibinden vuruşun temas karesine
     for g in BITIS:
         if h[:2]==g[:2] and h!=g and not (h.endswith('volley')!=g.endswith('volley')): IS.append((h,'hold',g,'hit'))
+for y in ('','_av'):   # servis duruşundan atışa (ATIS_KARE), sektirme döngüsünün her evresinden
+    for h in ('serve_flat','serve_kick'):
+        for e in (0,.25,.5,.75): IS.append(('serve_setup'+y,e*SU('serve_setup'+y),h+y,.5))
 from collections import defaultdict
 if '-sina' in a:   # yöntem sınaması: bilinen poz iki yoldan aynı sonucu vermeli
     for ad,t in (('fh_open',.678),('bh_stretch',.633),('serve_flat',1.411),('bh2_drive',.156)):

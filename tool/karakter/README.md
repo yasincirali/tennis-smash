@@ -152,3 +152,9 @@ Karşılama ve hazır duruşta iki el de saptadır: sağ el dipte, sol el hemen 
 - Dirsek: hazır, karşılama ve adım kliplerinde sol dirsek dışa açık ve omuzdan aşağıda (`duz`); vuruşta serbest, uçlarda hazır çözüme yaslanır (`kapan`).
   `sol_sicrama.py`: iki el sapta iken elin raketteki dönüşü (°/kare) ve dirseğin yolu (cm/kare). `sevinc_icten.py`: altı sevinç duruşların üstünde.
 - Oyunda ölçü: KisiTuru `TUTUS` satırı (sol orta parmağın sap eksenine uzaklığı, cm).
+
+## Servis iki yarıdan (2026-12-26)
+
+yasin: "servis vuruş anında oyuncunun raket tutuş vücut ve bacakların duruşu servis kullandığı alana uygun durmalı". `tenis_pozlar._servis(yari, tip)` altı klibi tek
+tariften kurar (sağdan / soldan × düz, kick, slice); `don()` pozu hedefe çevirir. Ölçü ve kaynaklar: `servis_olc.py`, `docs/hareket_sartnamesi.md` §11. Oyunda klibi
+`SporcuView.ServisKlip` seçer; oyun içi ölçü `KisiTuru` "yari" bölümü (rapor satırı `YARI`).

@@ -357,3 +357,25 @@ hizasında ve yatıktı. Oyuncularımız iki elli backhand vuruyor; bu oyuncular
 
 Uygulama: `tenis_pozlar.py` `sol` kanalı, `tenis_tip.sol_tutus_kur` (README "Sol el ve sap"). İki gövde, rakip ve bütün bekleme tipleri aynı yoldan. Duruşta iki dirsek de gövdeden açıktır; vuruş sonunda sol el rakete iki adımda döner.
 Ek düzeltme: raket vuruşa girerken elde bir karede 50–80° burulmaz (tek tutuş, `yuz_ara`). Cihazda denenmedi.
+
+## 11. Servis iki yarıdan (2026-12-26, yasin: "servis vuruş anında oyuncunun raket tutuş vücut ve bacakların duruşu servis kullandığı alana uygun durmalı")
+
+Ölçü: `vucut_olc.py … serve_flat,serve_flat_av,… /tmp/v.json`, sonra `servis_olc.py -- /tmp/v.json <clips.json>`. Kaynak: Fett ve ark. 2021, PLoS One 16(7)
+(PMC8297898), 14 elit genç, aynı oyuncu iki yarıdan; açılar taban çizgisine göre (0 = göğüs fileye, + = sola açık). Sağ / soldan:
+
+| Ölçü (erkek, düz servis) | Önce (iki yarı aynı) | Şimdi | Kaynak |
+|---|---|---|---|
+| Ön ayağın çizgiyle açısı | 57° | 40° / 30° | 40° / 31° |
+| Arka ayağın topu ön ayağınkinin solunda | −30 cm (sağında) | 16 / 27 cm | 16 / 26 cm (yan, kaynakta yalnız büyüklük; yön kapalı duruştan çıkarım) |
+| Omuz çizgisi başta | −54° | −58° / −67° | −61° / −70° |
+| Omuz çizgisi en geride | −80° | −106° / −121° | −106° / −121° |
+| Omuz çizgisi temasta | −4° | +23° / +4° | +25° / +6° |
+| Temas ön ayağın önünde / solunda | −17 / 7 cm (gerisinde) | 53 / 47 cm, 29 / −3 cm | 52 / 50 cm, 30 / 10 ± 24 cm |
+| Dirsek temasta | 33° | 21° / 6° | 18° |
+| Üst kol–gövde temasta | 130° | 121° / 126° | 114° |
+
+- **Klipler:** `serve_setup`, `serve_flat`, `serve_kick`, `serve_slice` sağdan (eşitlik); sonuna `_av` gelen soldan (avantaj). Poz iki yarının ortasına yazılır,
+  `don()` her anahtarı hedefe çevirir: ayaklar 5°, omuzlar 7,5–9,5°. Kick'te top daha solda ve daha az önde (s40798-020-00295-2), slice'ta sağda ve yüz sola dönük;
+  üçü kupaya kadar aynıdır.
+- **Tutuş:** serviste kıta (continental) tutuşu, forehand tutuşundan 45° (`tenis_tip.KLIP_KITA`).
+- **Yer:** gövde baştan vuruş noktasına göre durur (`SporcuView.ServisYeri`), atışta ayak kaymaz; iniş kortun içinde, oradan yerine adımlarla döner (`KokTasi`).
