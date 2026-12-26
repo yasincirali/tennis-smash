@@ -48,10 +48,9 @@ namespace TennisSmash.Game
                 Dil.Secili = p.dil; Yerel.YaziZorla = p.yazi; Hud.GuvenliZorla = new Rect(0f, p.alt, p.w, p.h - p.ust - p.alt); Screen.SetResolution(p.w, p.h, false); yield return Gec(.4f); root.AyarYenile(); sekmeY = -1f;
                 var M = root.Men; string e = "_" + p.et; bool h = p.hepsi;
                 M.Ac(Menu.Ekran.Ana); yield return Al("01_ana" + e, true);
-                Menu.OynaDuzen = 1; M.Ac(Menu.Ekran.Ana); yield return Al("01_ana_B" + e, true); Menu.OynaDuzen = 0;
                 M.Ac(Menu.Ekran.Modlar); yield return Al("02_modlar" + e, h);
                 M.Ac(Menu.Ekran.Gorev); yield return Al("03_gorev" + e, h);
-                M.TurAc(false, 0, -1); yield return Al("04_gorunum" + e, h);
+                M.TurAc(false, 0, -1); yield return Al("04_gorunum" + e, h || p.et == "se" || p.et == "320");
                 M.TurKarakter(Kayit.kisi, true); yield return Al("05_karakter" + e, h);
                 M.TurAc(true, 0, -1); yield return Al("06_yetenek" + e, h);
                 M.TurAc(false, (int)Kategori.Sevinc, -1); yield return Al("07_sevinc" + e, h);
@@ -64,10 +63,9 @@ namespace TennisSmash.Game
                 M.Ac(Menu.Ekran.Arkadas); yield return Al("14_arkadas" + e, h);
                 M.Ac(Menu.Ekran.Canli); yield return Al("15_canli" + e, h);
                 M.RehberAc(Menu.Ekran.Modlar); yield return Al("16_rehber" + e, h);
-                // Maç: bir oyun ve üç sayı oynanmış, sonra duraklat (iki düzen), maç sonu ve istatistik.
+                // Maç: bir oyun ve üç sayı oynanmış, sonra duraklat, maç sonu ve istatistik.
                 M.Ac(Menu.Ekran.Ana); root.MacaGir(); yield return Gec(.6f); var sk = root.Mac.skor; int[] sy = { 0, 0, 0, 0, 1, 0, 0 }; foreach (int t in sy) sk.SayiVer(t); yield return Gec(.2f);
                 root.Duraklat(); yield return Al("17_duraklat" + e, true); M.SurdurIstendi(); yield return Gec(.2f);
-                Menu.DuraklatDuzen = 1; root.Duraklat(); yield return Al("17_duraklat_B" + e, true); Menu.DuraklatDuzen = 0;
                 if (p.et == "390") { Yerel.HareketZorla = true; root.AyarYenile(); yield return Al("18_duraklat_telefon_hareket" + e, true); M.Ac(Menu.Ekran.Ayarlar); yield return Al("18_ayarlar_telefon_hareket" + e, true); Say(Kamera.HareketAzalt, "telefonun Hareketi Azalt ayarı oyunda da açık"); Yerel.HareketZorla = false; root.AyarYenile(); }
                 M.istat = MacIstat.Al(root.Mac); M.gorevYeni = 2;
                 { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); root.HudG.Goster(false); M.OdulGoster(od, "2 – 1"); } yield return Al("19_mac_sonu" + e, true);
@@ -116,12 +114,12 @@ namespace TennisSmash.Game
                 if (d.rol != ErisimRol.Dugme) continue; dg++; var r = d.oge.worldBound; if (string.IsNullOrEmpty(d.ad)) sb.Append("adsız düğme " + r + "; ");
                 if (!d.pasif && d.tik != null && (r.height < 43.5f || r.width < 43.5f)) sb.Append("küçük dokunma '" + d.ad + "' " + r.width.ToString("0") + "x" + r.height.ToString("0") + "; ");
             }
-            // Ana düğme (OYNA, Devam et, BİR MAÇ DAHA) kaydırmadan bütünüyle görünür; Oyuncum'da ilk kart satırı kesilmez.
+            // Ana düğme (OYNA, Devam et, BİR MAÇ DAHA) kaydırmadan bütünüyle görünür; Oyuncum'da ilk kart satırı kesilmez (320×568 dışında: orada satırın fiyatı kaydırınca).
             foreach (var d in liste)
             {
                 if (d.rol != ErisimRol.Dugme) continue; var r = d.oge.worldBound; float son = d.liste != null ? d.liste.contentViewport.worldBound.yMax : Screen.height;
                 if ((d.ad == Dil.T("BİR MAÇ DAHA") || d.ad == Dil.T("Devam et") || d.ad == "OYNA" || d.ad == Dil.T("OYNA")) && r.yMax > son + 1f) sb.Append("ana düğme görünmüyor '" + d.ad + "' " + r.yMax.ToString("0") + " > " + son.ToString("0") + "; ");
-                if (ad.StartsWith("04_gorunum") && ad.IndexOf("yazi") < 0 && d.secili && d.ad.Contains(Dil.T("Giyili")) && r.yMax > son + 1f) sb.Append("ilk kart satırı kesik " + r.yMax.ToString("0") + " > " + son.ToString("0") + "; ");
+                if (ad.StartsWith("04_gorunum") && ad.IndexOf("yazi") < 0 && ad.IndexOf("320") < 0 && d.secili && d.ad.Contains(Dil.T("Giyili")) && r.yMax > son + 1f) sb.Append("ilk kart satırı kesik " + r.yMax.ToString("0") + " > " + son.ToString("0") + "; ");
             }
             Say(sb.Length == 0, ad + ": " + (sb.Length == 0 ? "düzgün, " + dg + " düğme, sekme " + (s != null ? sekmeY.ToString("0") : "yok") : sb.ToString()));
             if (ad.EndsWith("_390")) { rap.Append("    okuyucu:"); foreach (var d in liste) rap.Append(" [" + (d.rol == ErisimRol.Dugme ? "düğme " : d.rol == ErisimRol.Baslik ? "başlık " : "") + d.ad + (d.secili ? ", seçili" : "") + (d.pasif ? ", pasif" : "") + "]"); rap.AppendLine(); }

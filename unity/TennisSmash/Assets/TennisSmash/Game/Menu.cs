@@ -541,10 +541,9 @@ namespace TennisSmash.Game
             var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(20f / (1f + (yaziK - 1f) * .6f))); tp.Add(Yazi(Bin(I.top), dar ? Y_YARDIM : Y_GOVDE, KREM, true));
             // 2026-12-13: Vuruşlar hapı, vuruş rehberine götürür (tek elle her vuruş nasıl yapılır). Üç hap yan yana sığsın diye yazısı Y_YARDIM.
             // 2026-12-26 (tasarım bulguları, 4. madde): üçüncü hap Görevler; toplanacak ödülün sayısı burada, ana ekranda tek ödül yeri.
-            // Vuruş rehberi "Diğer modlar"da, Ayarlar'da ve duraklatta durur. OynaDuzen 1 (seçenek B) eski hapı korur.
+            // Vuruş rehberi "Diğer modlar"da, Ayarlar'da ve duraklatta durur.
             var rh = Hap();
-            if (OynaDuzen == 0) { Dokunur(rh, () => { if (Durum != Ekran.Gorev) Ac(Ekran.Gorev); }); rh.Add(Yazi("Görevler", Y_DIP, KREM, true)); GorevRozeti(rh); }
-            else { Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true)); if (!dar && !buyuk) SagSimge(rh, "simge_raket", KREM, 18); }   // 320 pt: üç hap taşıyordu (r285), simge düşer, yazı kalır
+            Dokunur(rh, () => { if (Durum != Ekran.Gorev) Ac(Ekran.Gorev); }); rh.Add(Yazi("Görevler", Y_DIP, KREM, true)); GorevRozeti(rh);
             // 2026-12-15 (r61): büyük ölçekte 390 ve SE'de "Vuruşlar" iki satıra bölünüyordu. Çubuk 64→40, kenar 16→12, yazılar tek satır.
             foreach (var h in new[] { sv, rh, tp }) { h.style.flexShrink = 0f; Dolgu(h, 8, 8); foreach (var y in h.Children()) y.style.whiteSpace = WhiteSpace.NoWrap; }
             // 2026-12-26: üst bar sistem çubukları gibi en çok %20 büyür (üç hap tek sırada kalmalı); büyük yazıda yıldız ve XP çubuğu düşer.
@@ -731,31 +730,17 @@ namespace TennisSmash.Game
             OynaAltKur(alt, dip); kok.Add(dip); govde = dip;
         }
         // Ana ekranın alt düzeni (2026-12-26, tasarım bulguları 4. madde: ekranda 12 dokunma yeri vardı, ödüller üç ayrı yerdeydi).
-        //  0 (A, sakin): OYNA tam genişlik, altında iki ikincil: Turnuvalar ve Diğer modlar (Antrenman, Arkadaş maçı, Vuruş rehberi).
-        //  1 (B): hiçbir şey taşınmaz; dört ikincil çerçevesiz simge ve ad olarak tek sırada, altında tam genişlik OYNA.
-        public static int OynaDuzen = 0;
+        // Yasin iki düzenden sakin olanı seçti: OYNA tam genişlik, altında iki ikincil, Turnuvalar ve Diğer modlar (Antrenman, Arkadaş maçı,
+        // Vuruş rehberi).
         void OynaAltKur(VisualElement ic, VisualElement dip)
         {
             float ar = kisa ? 8 : 12;
             var oy = Birincil("OYNA", dar && cokKisa ? D_ORTA : kisa ? D_BUYUK : D_ANA, "simge_oyna", () => { if (OynaIstendi != null) OynaIstendi(); }, kisa ? 32 : 36); oy.style.marginTop = Pt(ar); oynaEl = oy;
-            if (OynaDuzen == 1)
-            {
-                var sr = Kutu(true); sr.style.marginTop = Pt(ar); sr.style.marginLeft = sr.style.marginRight = Pt(-4); sr.style.alignItems = Align.Stretch; if (buyuk) sr.style.flexWrap = Wrap.Wrap;
-                sr.Add(ModTus("simge_kupa", "Turnuvalar", () => Ac(Ekran.Kariyer))); sr.Add(ModTus("simge_raket", "Antrenman", () => Ac(Ekran.Antrenman))); sr.Add(ModTus("simge_sohbet", "Arkadaş", ArkadasAc));
-                var gt = ModTus("simge_onay", "Görevler", () => Ac(Ekran.Gorev)); GorevRozeti(gt[0], true); sr.Add(gt);
-                ic.Add(sr); oy.style.marginBottom = Pt(4); dip.Add(oy); return;
-            }
             dip.Add(oy);
             var st = Kutu(true); st.style.marginTop = Pt(ar); st.style.marginBottom = Pt(4); st.style.alignItems = Align.Stretch; if (buyuk) st.style.flexDirection = FlexDirection.Column;
             var tb = TurnuvalarDugmesi(kisa ? D_KUCUK : D_ORTA); var dm = Ikincil("Diğer modlar", kisa ? D_KUCUK : D_ORTA, null, () => Ac(Ekran.Modlar), dar ? Y_YARDIM : Y_GOVDE);
             foreach (var d in new[] { tb, dm }) { d.style.flexGrow = 1; if (!buyuk) d.style.flexBasis = 0; d.style.flexShrink = buyuk ? 0 : 1; Dolgu(d, 0, 8); }
             if (buyuk) tb.style.marginBottom = Pt(12); else tb.style.marginRight = Pt(12); st.Add(tb); st.Add(dm); (buyuk ? ic : dip).Add(st);
-        }
-        // Simge + ad, zeminsiz (seçenek B).
-        VisualElement ModTus(string simge, string ad, System.Action tik)
-        {
-            var d = new VisualElement(); d.style.flexGrow = 1; if (buyuk) d.style.width = Length.Percent(46); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center; Dolgu(d, 4, 0); if (buyuk) { d.style.marginLeft = d.style.marginRight = Length.Percent(2); d.style.marginBottom = Pt(8); } else d.style.marginLeft = d.style.marginRight = Pt(4); Dokunur(d, tik); d.style.minHeight = Pt(cokKisa ? 48 : 56);
-            d.Add(Simge(simge, 26, KREM)); var l = Yazi(ad, Y_DIP, KREM, true); l.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.6f)); l.style.marginTop = Pt(4); l.style.whiteSpace = WhiteSpace.NoWrap; d.Add(l); return d;
         }
         // Kazanç şeridi (2026-12-26): üç kutu yerine tek şerit; bu maçı kazanınca gelen toplam, altında neyden geldiği. Rakamlar Core'dan
         // (uydurma sayı yok). Kupa yalnız finalde verilir: finalden önce "Finalde kupa" diye ayrıca yazar, toplama girmez.
@@ -793,11 +778,11 @@ namespace TennisSmash.Game
         void OyuncumKur()
         {
             // Sahne boşluğu: oyuncu burada görünür (sağda). Solda ekran başlığı, set adı / önizleme etiketi.
-            var sahne = Kutu(); sahne.style.flexGrow = 1; sahne.style.minHeight = Pt(buyuk ? 64 : 150); Dolgu(sahne, 8, 16); sahneEl = sahne;
+            var sahne = Kutu(); sahne.style.flexGrow = 1; sahne.style.minHeight = Pt(buyuk ? 64 : cokKisa ? 128 : 150); Dolgu(sahne, 8, 16); sahneEl = sahne;
             OyuncumSahne(sahne); CevirKur(sahne);
             kok.Add(sahne);
 
-            var gv = Panel(yetenekSekme ? 58f : kisa ? 57f : 50f);   // 2026-12-26: çentikli 390 pt telefonda ilk kart satırı bütün görünsün ("Giyili" kesiliyordu)
+            var gv = Panel(cokKisa ? 60f : yetenekSekme ? 58f : kisa ? 57f : 50f);   // 2026-12-26: çentikli 390 pt telefonda ilk kart satırı bütün görünsün ("Giyili" kesiliyordu)
             gv.style.paddingTop = Pt(12);
             // Bölümlü denetim (2026-12-16, GPT tasarımı): seçili sekme dolu limon, kalın koyu yazı (2026-12-26: altından; seçili olan her yerde limon).
             var seg = Kutu(true); seg.style.backgroundColor = KOYU; Kose(seg, 16); Dolgu(seg, 4, 4); Cerceve(seg, 1, CERCEVE); if (buyuk) seg.style.flexWrap = Wrap.Wrap; seg.style.flexShrink = 0;
@@ -827,7 +812,7 @@ namespace TennisSmash.Game
         {
             sahne.Clear();
             var bas = Kutu(); bas.style.alignItems = Align.FlexStart;
-            if (!buyuk) bas.Add(Defne(30, ALTIN_P, false));
+            if (!buyuk && !cokKisa) bas.Add(Defne(30, ALTIN_P, false));
             bas.Add(Parlak("Oyuncum", Y_BASLIK2, KREM, 1.5f)); sahne.Add(bas); if (buyuk) return;   // büyük yazı: parçanın adı ve durumu alttaki çubukta
             if (yetenekSekme) { var yn = Yazi("Maçla gelişen beş yetenek", Y_YARDIM, KREM); yn.style.marginTop = Pt(4); SahneYazi(yn); sahne.Add(yn); return; }
             if (karakterSekme)
@@ -904,12 +889,12 @@ namespace TennisSmash.Game
             var or = Kutu(); or.style.height = Pt(gr != null ? 74 : 40); Kose(or, 8); or.style.overflow = Overflow.Hidden;
             if (!UrunResim(or, i, kilit)) or.style.backgroundColor = kilit ? Color.Lerp(c, KART, .65f) : c;
             if (gr == null && Sev(i) && !kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
-            if (p.kat >= Kategori.Bas && p.model == null) { or.style.height = Pt(74); or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kapat", 22, KREM)); }   // yuvayı boşaltan seçenek
+            if (p.kat >= Kategori.Bas && p.model == null) { or.style.height = Pt(ry); or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kapat", 22, KREM)); }   // yuvayı boşaltan seçenek
             // Kilitliyse resmin ortasında kilit (aynı bilgi altta yazıyla da durur).
             if (kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kilit", 24, KREM)); }
             if (gr != null) SinifEtiket(or, i);   // resimsiz kutuda (sevinç) etiket simgenin üstüne biniyordu (r197)
             k.Add(or);
-            var ad = Yazi(p.ad, Y_YARDIM, kilit ? SOLUK : KREM, true); ad.style.marginTop = Pt(4); ad.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(ad);
+            var ad = Yazi(p.ad, cokKisa ? Y_DIP : Y_YARDIM, kilit ? SOLUK : KREM, true); ad.style.marginTop = Pt(4); ad.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(ad);
             var dr = Kutu(true); dr.style.marginTop = Pt(4); dr.style.flexWrap = Wrap.Wrap; dr.style.justifyContent = Justify.Center;
             if (giyili) { dr.Add(Yazi(Sev(i) ? "Seçili" : "Giyili", Y_DIP, LIMON, true)); SagSimge(dr, "simge_onay", LIMON, 14); }
             else if (acik) dr.Add(Yazi("Sende var", Y_DIP, SOLUK));
@@ -1407,7 +1392,7 @@ namespace TennisSmash.Game
         //  • alttan açılan panel: başlık solda, sağ üstte "Kapat ×", ana ekrana döner;
         //  • bir panelin içinden açılan sayfa (UstEkran): sol üstte "‹ Geri", geldiği panele döner.
         // İki düğme aynı krem, aynı boy; yerleri bütün ekranlarda aynı.
-        static Ekran UstEkran(Ekran e) { return e == Ekran.Kupa ? Ekran.Kariyer : e == Ekran.Canli ? Ekran.Arkadas : OynaDuzen == 0 && (e == Ekran.Antrenman || e == Ekran.Arkadas) ? Ekran.Modlar : Ekran.Ana; }
+        static Ekran UstEkran(Ekran e) { return e == Ekran.Kupa ? Ekran.Kariyer : e == Ekran.Canli ? Ekran.Arkadas : e == Ekran.Antrenman || e == Ekran.Arkadas ? Ekran.Modlar : Ekran.Ana; }
         VisualElement EkranBasi(string simge, string baslik)
         {
             Ekran u = UstEkran(Durum); if (u != Ekran.Ana) return SayfaBasi(simge, baslik, () => Ac(u));
@@ -1564,25 +1549,21 @@ namespace TennisSmash.Game
         // (kayıt silinmez) için ayrı onay sorulmaz, yanlış basış yalnız o maçı kaybettirir. Hareketi azalt buradan da değişir.
         // 2026-12-16 (GPT tasarımı): kart yok; maçın üstünde karartma, ortada duraklat simgesi ve defneli başlık, limon Devam et,
         // krem ikincil düğmeler (simgeli), uyarı kartı ve Hareketi azalt satırı. Vuruş rehberi düğmesi korunur (tasarımda yoktu).
-        // 2026-12-26 (tasarım bulguları 3. madde): maçın skor tablosu başlığın üstüne biniyordu ve skor iki yerde yazıyordu. İki düzen:
-        //  0 (A): maç göstergesi gizlenir, skor başlığın altında tek düzenli tablo.
-        //  1 (B): skor tablosu maçtaki yerinde kalır, panel onun altından başlar, skor ayrıca yazılmaz.
-        // İkisinde de en çok iki ikincil düğme; Vuruş rehberi, Hareketi azalt ve Kamera açısı altta tek "ayar" kartında.
-        public static int DuraklatDuzen = 0;
+        // 2026-12-26 (tasarım bulguları 3. madde): maçın skor tablosu başlığın üstüne biniyordu ve skor iki yerde yazıyordu. Yasin
+        // iki düzenden birincisini seçti: maç göstergesi gizlenir, skor başlığın altında tek düzenli tablo.
+        // En çok iki ikincil düğme; Vuruş rehberi, Hareketi azalt ve Kamera açısı altta tek "ayar" kartında.
         public string[] duraklatTablo;   // {ad, oyun, puan} × 2; antrenmanda null (GameRoot yazar)
-        public string duraklatKort = ""; public System.Func<float> SkorAlt;   // skor tablosunun alt kenarı, ekran pikseli (GameRoot bağlar)
+        public string duraklatKort = "";
         void DuraklatKur()
         {
-            bool b_ = DuraklatDuzen == 1 && !duraklatCanli && duraklatTablo != null && SkorAlt != null;
-            var fon = Kutu(); fon.style.position = Position.Absolute; fon.style.left = fon.style.right = fon.style.bottom = 0f; fon.style.top = b_ ? SkorAlt() + Pt(8) : 0f; fon.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, duraklatCanli ? .90f : .86f); kok.Add(fon);   // canlı maçta arkada skor ve yazılar değişmeyi sürdürür
-            if (b_) kok.style.paddingTop = SkorAlt() + Pt(8);
-            var sv = OrtaKaydir(kok); if (b_) sv.contentContainer.style.justifyContent = Justify.FlexStart;
+            var fon = Kutu(); fon.style.position = Position.Absolute; fon.style.left = fon.style.right = fon.style.top = fon.style.bottom = 0f; fon.style.backgroundColor = new Color(KOYU.r, KOYU.g, KOYU.b, duraklatCanli ? .90f : .86f); kok.Add(fon);   // canlı maçta arkada skor ve yazılar değişmeyi sürdürür
+            var sv = OrtaKaydir(kok);
             var kt = Kutu(); kt.style.marginLeft = kt.style.marginRight = Pt(kenar); kt.style.paddingTop = kt.style.paddingBottom = Pt(16); govde = kt; sv.Add(kt);
             if (duraklatCanli) { CanliPanelKur(kt); OyunSecenek(kt); return; }   // canlı maçta oyun durmaz (Menu.Canli.cs)
             var br = Kutu(true); br.style.justifyContent = Justify.Center;
             if (!buyuk) br.Add(Defne(34, ALTIN_P, false)); var b = Parlak("Duraklat", 38, KREM, 2f); b.style.marginLeft = b.style.marginRight = Pt(8); br.Add(b); if (!buyuk) br.Add(Defne(34, ALTIN_P, true)); kt.Add(br);
-            if (duraklatTablo != null && !b_) kt.Add(SkorTablo());
-            else if (duraklatTablo == null) { var sk = Yazi(duraklatSkor, Y_GOVDE, SOLUK); sk.style.unityTextAlign = TextAnchor.MiddleCenter; sk.style.marginTop = Pt(4); kt.Add(sk); }
+            if (duraklatTablo != null) kt.Add(SkorTablo());
+            else { var sk = Yazi(duraklatSkor, Y_GOVDE, SOLUK); sk.style.unityTextAlign = TextAnchor.MiddleCenter; sk.style.marginTop = Pt(4); kt.Add(sk); }
             var dv = Birincil("Devam et", D_BUYUK, "simge_oyna", () => { if (SurdurIstendi != null) SurdurIstendi(); }, Y_BASLIK3); dv.style.marginTop = Pt(16); kt.Add(dv);
             var yn = Ikincil(duraklatAnt ? "Baştan başla" : "Maçı yeniden başlat", D_ORTA, "simge_yeniden", () => { if (YenidenIstendi != null) YenidenIstendi(); }); yn.style.marginTop = Pt(12); kt.Add(yn);
             var ck = Ikincil(duraklatAnt ? "Antrenmandan çık" : "Maçtan çık", D_ORTA, "simge_cikis", () => { if (CikIstendi != null) CikIstendi(); }); ck.style.marginTop = Pt(12); kt.Add(ck);

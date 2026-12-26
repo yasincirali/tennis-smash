@@ -71,8 +71,8 @@ namespace TennisSmash.Game
             if (match.Antrenman) menu.duraklatSkor = Dil.F("{0} · {1} kort", AntKayit.Baslik(antAyar), Dil.Zemin(match.zemin.ad));
             else { var sk = match.skor; bool tb = sk.TieBreakMi; menu.duraklatSkor = Dil.F("Sen {0} – {1} {2} · {3} kort", tb ? sk.TieBreakPuan(0) : sk.SetOyunu(0), tb ? sk.TieBreakPuan(1) : sk.SetOyunu(1), Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad));
                 menu.duraklatTablo = new[] { Dil.T("Sen"), sk.SetOyunu(0).ToString(), tb ? sk.TieBreakPuan(0).ToString() : Hud.PuanAd(sk.EkranIndeksi(0)), Dil.T(match.stil.TamAd), sk.SetOyunu(1).ToString(), tb ? sk.TieBreakPuan(1).ToString() : Hud.PuanAd(sk.EkranIndeksi(1)) }; }
-            menu.duraklatCanli = CanliMacta; menu.SkorAlt = () => hud.TabloAlt; menu.Ac(Menu.Ekran.Duraklat);
-            hud.Goster(Menu.DuraklatDuzen == 1 && !CanliMacta && !match.Antrenman); hud.DurGoster(false);   // 2026-12-26: maç göstergesi panelin altından görünmez (skor başlıkla çakışıyordu); Surdur geri açar
+            menu.duraklatCanli = CanliMacta; menu.Ac(Menu.Ekran.Duraklat);
+            hud.Goster(false); hud.DurGoster(false);   // 2026-12-26: maç göstergesi panelin altından görünmez (skor başlıkla çakışıyordu); Surdur geri açar
             his.Tik();   // canlı maçta maç sürer (GameRoot.Canli.cs)
         }
         void Surdur() { menu.Kapat(); hud.Goster(true); }
