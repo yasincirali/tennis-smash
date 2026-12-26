@@ -25,7 +25,7 @@ namespace TennisSmash.Game
             var a = System.Environment.GetCommandLineArgs(); string d = null; bool v = false; for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-tsnefes") d = a[i + 1]; if (a[i] == "-tsnefesvideo") v = true; }
             if (d == null) return; var g = new GameObject("nefes_turu"); var n = g.AddComponent<NefesTuru>(); n.dir = d; n.video = v; DontDestroyOnLoad(g);
         }
-        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; SporcuView.HepTam = true; }   // içten geçme tam ağda ölçülür
 
         float zorla = -1f;   // Kayma: nefes sabit
         void Bot(Match M)

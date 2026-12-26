@@ -47,7 +47,7 @@ namespace TennisSmash.Game
             var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tsmacsonu") d = a[i + 1];
             if (d == null) return; var g = new GameObject("mac_sonu_turu"); g.AddComponent<MacSonuTuru>().dir = d; DontDestroyOnLoad(g);
         }
-        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; SporcuView.HepTam = true; }   // içten geçme tam ağda ölçülür
 
         void Bot(Match M)
         {

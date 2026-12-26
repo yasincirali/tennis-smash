@@ -8,7 +8,7 @@ namespace TennisSmash.EditorTools
 {
     public class GorselIthal : AssetPostprocessor
     {
-        public override uint GetVersion() { return 5; }   // 5: Blender kesimlerinin normal ve ten dokuları (2026-12-26); 4: ürün resimleri ASTC 6×6; 3: skin baskıları (2026-12-26); 2: kumaş dokuları (2026-12-24); 1: karakter atlası okunur (2026-12-22); ayar değişince artır
+        public override uint GetVersion() { return 6; }   // 6: uygulama boyu (2026-12-26); 5: Blender kesimlerinin normal ve ten dokuları (2026-12-26); 4: ürün resimleri ASTC 6×6; 3: skin baskıları (2026-12-26); 2: kumaş dokuları (2026-12-24); 1: karakter atlası okunur (2026-12-22); ayar değişince artır
         void OnPreprocessTexture()
         {
             bool simge = assetPath == CiBuild.Icon, acilis = assetPath.StartsWith("Assets/Resources/acilis/");
@@ -18,8 +18,8 @@ namespace TennisSmash.EditorTools
                 var u = (TextureImporter)assetImporter; u.npotScale = TextureImporterNPOTScale.None; u.mipmapEnabled = true; u.sRGBTexture = true;
                 u.alphaSource = TextureImporterAlphaSource.FromInput; u.alphaIsTransparency = true; u.wrapMode = UnityEngine.TextureWrapMode.Clamp;
                 u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ;
-                // Ürün ve takım resimleri (2026-12-26): iPhone'da ASTC 6×6 (kartta ~340 piksel çizilir). 90 resim HQ'da (4×4) ~12,5 MB idi, şimdi takımlarla ~6,5 MB.
-                if (assetPath.Contains("/esya_") || assetPath.Contains("/takim_")) u.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "iPhone", overridden = true, maxTextureSize = 512, format = TextureImporterFormat.ASTC_6x6, compressionQuality = 100 }); return;
+                // Ürün ve takım resimleri (2026-12-26): iPhone'da ASTC 8×8 (kartta ~340 piksel çizilir; 6×6 ile yan yana ayırt edilmedi). 90 resim HQ'da (4×4) ~12,5 MB idi, şimdi 123 resim ~2,7 MB.
+                if (assetPath.Contains("/esya_") || assetPath.Contains("/takim_")) u.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "iPhone", overridden = true, maxTextureSize = 512, format = TextureImporterFormat.ASTC_8x8, compressionQuality = 100 }); return;
             }
             // Kumaş, ayakkabı ve raket dokuları (2026-12-24, tool/karakter/kumas.py, kort_ayakkabisi.py, raket_agi.py): _kumas ve raket_doku gri çarpan
             // (gölge, dikiş, örgü), _kivrim normal harita. Sıkıştırılmış; kıvrım yarı boyda yeter (dikiş gri dokuda).
@@ -32,14 +32,16 @@ namespace TennisSmash.EditorTools
             // Skin baskıları (2026-12-26, tool/skin/takimlar.py): renk ve maske. Maske veri (sRGB değil); kordaj alfalı. Kare olmayan boy korunur.
             if ((assetPath.StartsWith("Assets/Resources/skin/") || assetPath.StartsWith("Assets/Resources/kesim/")) && assetPath.EndsWith(".png"))
             {
-                var d = (TextureImporter)assetImporter; bool nor = assetPath.EndsWith("_n.png"), mas = nor || assetPath.EndsWith("_m.png") || assetPath.EndsWith("ak_arma.png") || assetPath.EndsWith("ak_bandana.png"), kor = assetPath.EndsWith("_kordaj.png"), alfali = kor || assetPath.EndsWith("sac_n.png") || assetPath.EndsWith("temel_ayk.png") || assetPath.EndsWith("deri_e.png") || assetPath.EndsWith("deri_k.png"), sik = assetPath.Contains("/kesim/");   // _n: RG normal, B gölge (veri)
+                var d = (TextureImporter)assetImporter; bool nor = assetPath.EndsWith("_n.png"), mas = nor || assetPath.EndsWith("_m.png") || assetPath.EndsWith("ak_arma.png") || assetPath.EndsWith("ak_bandana.png"), kor = assetPath.EndsWith("_kordaj.png"), alfali = kor || assetPath.EndsWith("sac_n.png") || assetPath.EndsWith("temel_ayk.png") || assetPath.EndsWith("deri_e.png") || assetPath.EndsWith("deri_k.png"), fn = assetPath.EndsWith("_forma_n.png"); int boy = fn ? 512 : 1024;   // _n: RG normal, B gölge (veri)
                 d.npotScale = TextureImporterNPOTScale.None; d.mipmapEnabled = true; d.sRGBTexture = !mas; d.isReadable = false;
-                d.alphaSource = alfali ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; d.alphaIsTransparency = kor; d.wrapMode = assetPath.EndsWith("sac_n.png") || assetPath.EndsWith("ak_kumas_n.png") || assetPath.EndsWith("ak_bandana.png") ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp; d.filterMode = UnityEngine.FilterMode.Trilinear; d.anisoLevel = 2; d.maxTextureSize = 1024;
+                d.alphaSource = alfali ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; d.alphaIsTransparency = kor; d.wrapMode = assetPath.EndsWith("sac_n.png") || assetPath.EndsWith("ak_kumas_n.png") || assetPath.EndsWith("ak_bandana.png") ? UnityEngine.TextureWrapMode.Repeat : UnityEngine.TextureWrapMode.Clamp; d.filterMode = UnityEngine.FilterMode.Trilinear; d.anisoLevel = 2; d.maxTextureSize = boy;
                 d.textureCompression = TextureImporterCompression.Compressed;
-                // iPhone: ASTC 8×8 (1024×768 forma ~260 KB mip'lerle). Forma Dükkan'da en çok ~330 piksel çizilir, doku 450: sıkıştırma göze görünmez.
-                d.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "iPhone", overridden = true, maxTextureSize = 1024, format = sik ? TextureImporterFormat.ASTC_6x6 : TextureImporterFormat.ASTC_8x8, compressionQuality = 100 });
+                // iPhone (2026-12-26, astcenc ile ölçüldü): renk, maske, ten 8×8 (tişört 36–43 dB, ten 49 dB). Forma kıvrımı yarı boyda 6×6: yumuşak yüzey, 8×8 tam
+                // boyla 1–2 dB fark, yarısından az yer. Şort, etek ve ayakkabı normali 10×10. Kıyafet dokuları toplam ~20 MB'den ~15 MB'ye indi.
+                bool on10 = nor && !fn && assetPath.StartsWith("Assets/Resources/skin/") || kor;
+                d.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "iPhone", overridden = true, maxTextureSize = boy, format = fn ? TextureImporterFormat.ASTC_6x6 : on10 ? TextureImporterFormat.ASTC_10x10 : TextureImporterFormat.ASTC_8x8, compressionQuality = 100 });
                 // Masaüstü (yalnız CI ekran turu): yazılım ekran kartı BC7'yi işlemcide açar (çim notu, r249); telefonda ASTC'yi donanım açar.
-                d.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.RGBA32 }); return;
+                d.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = boy, format = TextureImporterFormat.RGBA32 }); return;
             }
             // Karakter renk atlası (2026-12-12): 8×8 düz renk hücresi, yüzler hücre ortasından okur. Mip açık (hücre 64 px, uzak
             // kamerada komşu renge taşmaz). 2026-12-22 (ten ve kaş seçimi, SporcuView.GovdeMalzeme): kod hücre renklerini okur; bunun

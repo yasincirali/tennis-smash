@@ -134,11 +134,11 @@ def boya(Y, S, cins, kapakU, kapakA):
 
 
 def goz_doku(C, cins, H=N_):
-    """göz döşemesi (iris eski gözün rengi, #81613F … #AD8B61): .788..0,992 × .010..0,214; iris, göz bebeği, ışık"""
+    """göz döşemesi (iris koyu kahve: açık kehribar iris koyu tende içten ışıklı, dik bakışlı duruyordu, 2026-12-26): .788..0,992 × .010..0,214; iris, göz bebeği, ışık"""
     n = int(.204 * H); y, x = np.mgrid[0:n, 0:n]; u = (x + .5) / n * 2 - 1; v = (y + .5) / n * 2 - 1; r = np.hypot(u, v); a = np.arctan2(v, u); ak = np.array([.97, .955, .94]); T = np.ones((n, n, 3)) * ak; T *= (1 - .30 * ss(.55, 1., r))[..., None]; T = T * (1 - ss(.55, 1., r)[..., None] * np.array([0, .10, .10])); rng = np.random.default_rng(3); ti = sum(np.sin(a * k + rng.random() * 6.28) * rng.random() for k in (17, 23, 31, 41, 53, 67)) / 2.2; ir = .56 if cins else .53; g = r / ir
-    dis, ic = np.array([.15, .10, .055]), np.array([.62, .46, .27]); c = dis + (ic - dis) * np.clip((1 - np.abs(g - .60) * 1.7) + ti * .12, 0, 1)[..., None]; c *= (1 - .70 * ss(.84, 1., g))[..., None]; c *= (.62 + .75 * ss(.6, -.8, v / ir))[..., None]; m = ss(ir + .02, ir - .02, r)[..., None]; T = T * (1 - m) + c * m; m = ss(.40, .34, g)[..., None]; T = T * (1 - m) + .015 * m
+    dis, ic = np.array([.060, .036, .020]), np.array([.27, .165, .085]); c = dis + (ic - dis) * np.clip((1 - np.abs(g - .60) * 1.7) + ti * .12, 0, 1)[..., None]; c *= (1 - .70 * ss(.84, 1., g))[..., None]; c *= (.62 + .75 * ss(.6, -.8, v / ir))[..., None]; m = ss(ir + .02, ir - .02, r)[..., None]; T = T * (1 - m) + c * m; m = ss(.40, .34, g)[..., None]; T = T * (1 - m) + .015 * m
     T *= (1 - .42 * ss(.10, .75, v))[..., None]
-    for cx, cz, q, s in ((.17, .19, .115, 1.), (-.17, -.16, .055, .7)): m = ss(q, q * .72, np.hypot(u - cx, v - cz))[..., None] * s; T = T * (1 - m) + m
+    for cx, cz, q, s in ((.15, .17, .080, .95),): m = ss(q, q * .72, np.hypot(u - cx, v - cz))[..., None] * s; T = T * (1 - m) + m
     i, j = int(.010 * H), int(.788 * H); C[i:i + n, j:j + n] = T; k = int(.225 * H); C[k - 8:k + 9, int(.80 * H) - 8:int(.80 * H) + 9] = (.03, .02, .018); return C
 
 

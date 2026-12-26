@@ -12,40 +12,57 @@ from scipy.spatial import cKDTree
 OLCU = dict(ust=(EN, BOY), alt=(1024, 512), etek=(1024, 512), ayk=(1024, 512))
 
 
-def uzak(P, T, oran=.38, en=.006):
-    """Maç kamerasının üçgenleri: aynı köşeler, yalnız üçgen listesi sadeleşir (kenar çökertme, ikinci derece hata; dikiş ve açık kenar köşesi yerinde kalır).
-    en: izin verilen en büyük sapma (metre). İki gövdeye ve dokuya aynen uyar."""
+def uzak(P, T, en=.010, oran=.16, bol=None):
+    """Maç kamerasının ağı: kenar çökertme (ikinci derece hata), konum düzeyinde. Açılım ve normal dikişinde bir yerin birkaç köşesi vardır: hepsi dikiş
+    boyunca birlikte kayar, doku yırtılmaz; açık kenar yalnız kendi boyunca kayar. Köşeler eskilerin alt kümesidir (iki gövdeye, ağırlığa, dokuya aynen uyar).
+    en: izin verilen en büyük sapma (metre; maçta yakındaki oyuncuda bir piksel ~6 mm). bol: korunacak üçgen sınıfı (deride ten/göz/kirpik)."""
     import heapq
-    _, yer = np.unique(np.round(P, 5), axis=0, return_inverse=True); yer = yer.ravel(); kac = {}; [kac.setdefault(int(y), set()).add(i) for i, y in enumerate(yer) if True]
-    kul = np.zeros(len(P), bool); kul[T.ravel()] = True; tek = np.array([sum(kul[j] for j in kac[int(y)]) == 1 for y in yer]); e = np.sort(np.concatenate([yer[T[:, [0, 1]]], yer[T[:, [1, 2]]], yer[T[:, [2, 0]]]]), 1); u, c = np.unique(e, axis=0, return_counts=True); kn = np.zeros(yer.max() + 1, bool); kn[u[c != 2].ravel()] = True; tek &= ~kn[yer]
-    Q = np.zeros((yer.max() + 1, 4, 4)); a, b, c_ = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; n = np.cross(b - a, c_ - a); al = np.linalg.norm(n, axis=1, keepdims=True); n = n / al.clip(1e-14); pl = np.concatenate([n, -(n * a).sum(1, keepdims=True)], 1); K = pl[:, :, None] * pl[:, None, :]
-    for k in range(3): np.add.at(Q, yer[T[:, k]], K)
-    U = [list(map(int, t)) for t in T]; can = [True] * len(U); kom = [set() for _ in P]
-    for i, t in enumerate(U): [kom[x].add(i) for x in t]
-    H = lambda x: np.append(P[x], 1.); cos = lambda t: np.cross(P[t[1]] - P[t[0]], P[t[2]] - P[t[0]])
-    def mal(x, y): h = H(y); return float(h @ (Q[yer[x]] + Q[yer[y]]) @ h) + 1e-4 * float(((P[x] - P[y]) ** 2).sum())
-    q = []; say = len(U); hed = int(say * oran); surum = [0] * len(P)
+    _, yer = np.unique(np.round(P, 5), axis=0, return_inverse=True); yer = yer.ravel().tolist(); n = max(yer) + 1; X = np.zeros((n, 3)); X[yer] = P
+    U = [list(map(int, t)) for t in T]; U = [t for t in U if len({yer[x] for x in t}) == 3]; can = [True] * len(U); say = len(U); hed = max(int(say * oran), 60); kom = [set() for _ in range(n)]
+    for i, t in enumerate(U): [kom[yer[x]].add(i) for x in t]
+    kn = {}
+    for t in U:
+        for k in range(3): a, b = yer[t[k]], yer[t[k - 2]]; kn[(min(a, b), max(a, b))] = kn.get((min(a, b), max(a, b)), 0) + 1
+    acik = [False] * n; Q = np.zeros((n, 4, 4))
+    for t in U:
+        a, b, c = (X[yer[x]] for x in t); m = np.cross(b - a, c - a); l = np.linalg.norm(m)
+        if l < 1e-14: continue
+        m = m / l; h = np.append(m, -m @ a); K = np.outer(h, h)
+        for x in t: Q[yer[x]] += K
+        for k in range(3):
+            y, z = yer[t[k]], yer[t[k - 2]]
+            if kn[(min(y, z), max(y, z))] != 2: e = X[z] - X[y]; q = np.cross(e, m); q /= max(np.linalg.norm(q), 1e-14); h2 = np.append(q, -q @ X[y]); K2 = np.outer(h2, h2); Q[y] += K2; Q[z] += K2; acik[y] = acik[z] = True
+    kose = lambda x: {z for i in kom[x] for z in map(yer.__getitem__, U[i])} - {x}
+    def mal(x, y): h = np.append(X[y], 1.); d = X[x] - X[y]; return float(h @ Q[x] @ h) + 2e-3 * float(d @ d)
+    q = []; surum = [0] * n
     def ekle(x):
-        if tek[x]:
-            for y in {y for i in kom[x] for y in U[i]} - {x}: heapq.heappush(q, (mal(x, y), x, y, surum[x]))
-    for x in range(len(P)): ekle(x)
+        for y in kose(x): heapq.heappush(q, (mal(x, y), x, y, surum[x]))
+    for x in range(n):
+        if kom[x]: ekle(x)
     while q and say > hed:
         m, x, y, s = heapq.heappop(q)
-        if s != surum[x] or not kom[x]: continue
+        if s != surum[x] or not kom[x] or not kom[y]: continue
         if m > en * en: break
-        or_ = [i for i in kom[x] if y in U[i]]; kx, ky = {yer[z] for i in kom[x] for z in U[i]} - {yer[x]}, {yer[z] for w in kac[int(yer[y])] for i in kom[w] for z in U[i]}
-        if len(or_) != 2 or len(kx & ky - {yer[y]}) != 2: continue
+        or_ = [i for i in kom[x] if i in kom[y]]
+        if not or_ or acik[x] and (not acik[y] or len(or_) != 1) or not acik[x] and len(or_) != 2: continue
+        if len(kose(x) & kose(y)) != len(or_): continue
+        esle = {}   # x'in her köşesi → aynı dikiş yakasında y'nin köşesi
+        for i in or_: a = next(z for z in U[i] if yer[z] == x); b = next(z for z in U[i] if yer[z] == y); esle.setdefault(a, b)
+        if any(z not in esle for i in kom[x] if i not in or_ for z in U[i] if yer[z] == x): continue
         ok = True
         for i in kom[x]:
             if i in or_: continue
-            t = U[i]; yn = [y if z == x else z for z in t]; a, b = cos(t), cos(yn); nb = np.linalg.norm(b)
-            if nb < 1e-10 or a @ b < .35 * np.linalg.norm(a) * nb: ok = False; break
+            t = [yer[z] for z in U[i]]; a, b, c = (X[z] for z in t); e = np.cross(b - a, c - a); a, b, c = (X[y if z == x else z] for z in t); f = np.cross(b - a, c - a); nf = np.linalg.norm(f)
+            if nf < 1e-10 or e @ f < .30 * np.linalg.norm(e) * nf: ok = False; break
         if not ok: continue
-        for i in or_: can[i] = False; say -= 1; [kom[z].discard(i) for z in U[i]]
-        for i in list(kom[x]): U[i] = [y if z == x else z for z in U[i]]; kom[y].add(i)
-        kom[x] = set(); Q[yer[y]] += Q[yer[x]]
-        for z in {z for i in kom[y] for z in U[i]}: surum[z] += 1; ekle(z)
-    return np.array([t for t, c in zip(U, can) if c], int)
+        for i in or_: can[i] = False; say -= 1; [kom[yer[z]].discard(i) for z in U[i]]
+        for i in list(kom[x]): U[i] = [esle[z] if yer[z] == x else z for z in U[i]]; kom[y].add(i)
+        kom[x] = set(); Q[y] += Q[x]
+        for z in kose(y) | {y}: surum[z] += 1; ekle(z)
+    return np.array([t for t, c in zip(U, can) if c], int).reshape(-1, 3)
+
+
+def uv16(u): a = u.min(0); d = np.ptp(u, axis=0).clip(1e-6); return np.concatenate([a, d]).astype('<f4').tobytes() + np.round((u - a) / d * 65535).astype('<u2').tobytes()
 
 
 def yaz(yol, V, N, F, U, W, g, gizli=None, U2=None, renk=None, uz=True):
@@ -54,10 +71,10 @@ def yaz(yol, V, N, F, U, W, g, gizli=None, U2=None, renk=None, uz=True):
     o += struct.pack('<i', len(kul)); [o.extend(struct.pack('<i', len(str(g[k]))) + str(g[k]).encode()) for k in kul]; o += struct.pack('<iii', sum(dict(e=1, k=2)[b] for b in V), n, 3 * m); eks = [0, 2, 1]
     for b in sorted(V, key='ek'.index):
         P = V[b][kx][:, eks].astype(float); a = P.min(0); d = np.ptp(P, axis=0).clip(1e-6); o += np.concatenate([a, d]).astype('<f4').tobytes() + np.round((P - a) / d * 65535).astype('<u2').tobytes() + np.round(N[b].reshape(-1, 3)[ilk][:, eks] * 127).astype(np.int8).tobytes(); q = (gizli or {}).get(b); q = np.zeros(0, bool) if q is None else q; o += struct.pack('<i', len(q)) + np.packbits(q, bitorder='little').tobytes()
-    o += U.reshape(-1, 2)[ilk].astype('<f4').tobytes() + struct.pack('<i', U2 is not None); o += U2.reshape(-1, 2)[ilk].astype('<f4').tobytes() if U2 is not None else b''; o += struct.pack('<i', renk is not None); o += renk[kx].astype(np.uint8).tobytes() if renk is not None else b''
+    o += uv16(U.reshape(-1, 2)[ilk]) + struct.pack('<i', U2 is not None); o += uv16(U2.reshape(-1, 2)[ilk]) if U2 is not None else b''; o += struct.pack('<i', renk is not None); o += renk[kx].astype(np.uint8).tobytes() if renk is not None else b''
     w = W[kx][:, kul]; s = np.argsort(-w, 1)[:, :4]
     if s.shape[1] < 4: s = np.pad(s, ((0, 0), (0, 4 - s.shape[1])))
-    x = np.take_along_axis(w, s, 1); x[:, len(kul):] = 0; x = np.round(x / x.sum(1, keepdims=True).clip(1e-9) * 255).astype(int); x[:, 0] += 255 - x.sum(1); o += s.astype(np.uint8).tobytes() + x.clip(0, 255).astype(np.uint8).tobytes() + T[:, [0, 2, 1]].astype('<u2').tobytes(); Z = uzak(V[b0][kx], T) if uz else np.zeros((0, 3), int); o += struct.pack('<i', 3 * len(Z)) + Z[:, [0, 2, 1]].astype('<u2').tobytes(); open(yol, 'wb').write(bytes(o)); return n, m, len(o), len(Z)
+    x = np.take_along_axis(w, s, 1); x[:, len(kul):] = 0; x = np.round(x / x.sum(1, keepdims=True).clip(1e-9) * 255).astype(int); x[:, 0] += 255 - x.sum(1); o += s.astype(np.uint8).tobytes() + x.clip(0, 255).astype(np.uint8).tobytes() + T[:, [0, 2, 1]].astype('<u2').tobytes(); Z = uzak(V[b0][kx], T) if uz else np.zeros((0, 3), int); o += struct.pack('<i', 3 * len(Z)) + Z[:, [0, 2, 1]].astype('<u2').tobytes(); open(yol, 'wb').write(bytes(o)); return n, m, len(o), len(Z), V[b0][kx][Z] if len(Z) else None
 
 
 def bel_ice(V, B):
@@ -87,7 +104,9 @@ def main(kes, der, cik, adlar):
     q_ = D['f'].astype(np.int64).ravel(); iz = int(q_ @ np.arange(1, q_.size + 1) % 2 ** 31); assert int(np.load(f'{sac}/bas.npz')['deri_iz']) == iz, 'deri.npz yenilenmiş, bas.npz eski: sac.py yeniden koşmalı (yoksa boyunda delik kalır)'
     for a in adlar:
         if a == 'deri':
-            V = {b: D['v' + b].astype(float) for b in 'ek'}; pr = D['bolge']; N = {b: A2.normaller(V[b], D['f'], pr, ['ten', 'goz', 'kirpik']) for b in V}; r = np.zeros((len(V['e']), 4), np.uint8); r[np.unique(D['f'][pr == 0]), 0] = 255; r[np.unique(D['f'][pr == 1]), 1] = 255; s = yaz(f'{cik}/deri.bytes', V, N, D['f'], D['u'], D['w'], D['g'], renk=r, uz=False)
+            V = {b: D['v' + b].astype(float) for b in 'ek'}; pr = D['bolge']; N = {b: A2.normaller(V[b], D['f'], pr, ['ten', 'goz', 'kirpik']) for b in V}; r = np.zeros((len(V['e']), 4), np.uint8); r[np.unique(D['f'][pr == 0]), 0] = 255; r[np.unique(D['f'][pr == 1]), 1] = 255; s = yaz(f'{cik}/deri.bytes', V, N, D['f'], D['u'], D['w'], D['g'], renk=r)
+            c = V['e'][D['f']].mean(1); T_ = cKDTree(c); X = s[4]; m_ = X.mean(1, keepdims=True); _, kay = T_.query(np.concatenate([m_, m_ * .3 + X * .7], 1))   # sade üçgen, dört noktasının tam üçgeni de gizliyse gizlenir
+            with open(f'{cik}/deri.bytes', 'ab') as f: f.write(struct.pack('<iii', 0, 0, kay.size) + kay.astype('<u2').tobytes())
             with open(f'{cik}/eklem.bytes', 'wb') as f:   # iki bedenin eklem yerleri: oyunun iskeletine oturtma
                 ad = sorted(BB['e'].k); f.write(struct.pack('<i', len(ad)))
                 for k in ad: f.write(struct.pack('<i', len(k)) + k.encode()); [f.write(struct.pack('<3f', BB[b].k[k].x, BB[b].k[k].z, BB[b].k[k].y)) for b in 'ek']
