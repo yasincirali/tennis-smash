@@ -81,7 +81,7 @@ namespace TennisSmash.Game
             sahne.RegisterCallback<PointerCaptureOutEvent>(e => tutan = -1);
         }
         // Sahne yazısı oyuncunun solunda kalır: dar sütun, sözcük arasından kırılır (r277: tek satır oyuncunun üstünden geçiyordu; r290: yaklaşınca raket sütuna değiyordu).
-        Label SahneYazi(Label l) { l.style.maxWidth = Pt(dar || secili >= 0 ? 116 : 142); l.style.whiteSpace = WhiteSpace.Normal; return l; }
+        Label SahneYazi(Label l) { l.style.maxWidth = Pt(secili >= 0 ? 98 : dar ? 118 : 142); l.style.whiteSpace = WhiteSpace.Normal; return l; }
         // Ekran turu: oyuncuyu verilen açıya çevir (sırt kareleri).
         public void TurDon(float derece) { donT = -1f; donHiz = 0f; donus = derece; }
 

@@ -132,7 +132,7 @@ def bandana(s):
     for g_, L, e in ((-1, .080, .020), (1, .066, .034)):
         x = np.linspace(0, 1, 8); P = [np.array([p + n * (.010 + .012 * np.sin(v * 2.2)) + np.array([g_ * (.004 + e * v), 0, -L * v]) for v in x]) for p, n in uc]; w = .0145 * np.array([.35, .7, .95, 1.05, 1.05, .95, .7, .08]); O = []
         for b in 0, 1: t = bir(np.gradient(P[b], axis=0)); y = bir(np.cross(t, uc[b][1])); O.append(np.stack([P[b] + y * (k * w)[:, None] + uc[b][1] * (.003 * np.cos(k * 2.6) * w / .0145)[:, None] for k in (-1, -.5, 0, .5, 1)], 1))
-        U = np.stack(np.broadcast_arrays(np.linspace(0, .7, 5)[None], (x * L * 24)[:, None]), -1); s.yuzey(O, U, (0, 0, 0, .95)); s.yuzey([o + 0 for o in O], U, (0, 0, 0, .75), ters=True)
+        U = np.stack(np.broadcast_arrays(np.linspace(0, .7, 5)[None], (x * L * 24)[:, None]), -1); s.yuzey(O, U, (0, 0, 0, .95))   # iki yüzü de gölgelendirici çizer
 
 
 # ---- yüz ----
@@ -141,7 +141,7 @@ def gozluk(s):
     for B in s.BB:
         yb = max(float(B.dv[(np.abs(B.dv[:, 0]) < .055) & (np.abs(B.dv[:, 2] - B.gm[2] - .012) < .020), 1].max()), B.gm[1] + .024); c = np.array([0, B.gm[1] - .052, 0]); xa = B.kulak['x'] - .012 + .004; rad = np.radians(a); ya = yb + .0075 - c[1]; base = np.stack([np.sin(rad) * xa * 1.02, c[1] + np.cos(rad) ** .80 * ya, 0 * a], -1); K.append((base, B)); u = a / 76
         bur = np.exp(-(a / 9.) ** 2); ust = .0165 + .002 * np.cos(rad * 2); alt = -.0215 + .0165 * bur + .010 * np.abs(u) ** 3; h = np.linspace(0, 1, 6); O.append(np.array([base + (B.gm[2] - .002 + alt + (ust - alt) * q)[:, None] * Z + bir(base - c) * (.0030 * np.sin(np.pi * q)) for q in h]))
-    U = np.zeros((6, 33, 2)); s.yuzey(O, U, (0, 1, .55, 1)); s.yuzey(O, U, (0, 1, .55, .5), ters=True)
+    U = np.zeros((6, 33, 2)); s.yuzey(O, U, (0, 1, .55, 1))
     s.boru([o[-1] for o in O], .0030, (0, 0, 0, 1), m=6); s.boru([o[0][3:-3] for o in O], .0016, (0, 0, 0, 1), m=5)
     for g in (-1, 1):   # saplar kulağın üstüne
         P = []
