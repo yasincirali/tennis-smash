@@ -69,7 +69,7 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Gec(.6f);
             // Seçince dönüş: aynı dokunuş yolu (KartSec), kare kare.
             root.Men.Ac(Menu.Ekran.Dukkan); root.Men.TurTakim(5); yield return Gec(1f); root.Men.TurKartSec(56); for (int i = 0; i < 8; i++) { yield return Png("donus_" + i); yield return Gec(.37f); }
-            root.Men.Ac(Menu.Ekran.Ana); yield return Gec(1f); yield return Png("ana");
+            root.Men.Ac(Menu.Ekran.Ana); yield return Gec(1f); yield return Png("ana"); float kulup = KareMs(); root.Men.Ac(Menu.Ekran.Dukkan); root.Men.TurTakim(5); yield return Gec(1f); rap.AppendLine("maliyet menü: kulüp kortu (eski Dükkan sahnesi) " + kulup.ToString("0.0") + " ms, yeni Dükkan sahnesi " + KareMs().ToString("0.0") + " ms");
         }
 
         IEnumerator MacAc(int t, int rt, int aci)
@@ -107,10 +107,14 @@ namespace TennisSmash.Game
             }
             rap.AppendLine("top " + ad + ": bütün kareler " + Ozet(hep) + " | oyuncunun üstünde " + Ozet(ust));
             // Kare maliyeti: aynı an, oyun kamerası 1170×2535 hedefe, 40 çizim.
-            var cam = root.Cam; var rt = RenderTexture.GetTemporary(1170, 2535, 24); var esk = cam.targetTexture; cam.targetTexture = rt; var p1 = new Texture2D(1, 1, TextureFormat.RGB24, false); for (int i = 0; i < 4; i++) cam.Render();
-            var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 40; i++) { cam.Render(); RenderTexture.active = rt; p1.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); } float ms = (float)sw.Elapsed.TotalMilliseconds / 40f; RenderTexture.active = null; cam.targetTexture = esk; RenderTexture.ReleaseTemporary(rt); Destroy(p1);
+            float ms = KareMs();
             int uc = 0, yuz = 0; foreach (var pv in new[] { root.Ben, root.Rakip }) foreach (var r in pv.GetComponentsInChildren<Renderer>(false)) { if (!r.enabled) continue; var sk = r as SkinnedMeshRenderer; var m = sk != null ? sk.sharedMesh : r.GetComponent<MeshFilter>() != null ? r.GetComponent<MeshFilter>().sharedMesh : null; if (m == null) continue; for (int i = 0; i < m.subMeshCount; i++) uc += (int)m.GetIndexCount(i) / 3; yuz += r.sharedMaterials.Length; }
             rap.AppendLine("maliyet " + ad + ": kare " + ms.ToString("0.0") + " ms, iki oyuncu üçgen " + uc + ", yüzey " + yuz);
+        }
+        float KareMs()
+        {
+            var cam = root.Cam; var rt = RenderTexture.GetTemporary(1170, 2535, 24); var esk = cam.targetTexture; cam.targetTexture = rt; var p1 = new Texture2D(1, 1, TextureFormat.RGB24, false); for (int i = 0; i < 4; i++) cam.Render();
+            var sw = System.Diagnostics.Stopwatch.StartNew(); for (int i = 0; i < 40; i++) { cam.Render(); RenderTexture.active = rt; p1.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); } float ms = (float)sw.Elapsed.TotalMilliseconds / 40f; RenderTexture.active = null; cam.targetTexture = esk; RenderTexture.ReleaseTemporary(rt); Destroy(p1); return ms;
         }
         static float Kare(float a) { return a * a; }
         static string Ozet(List<float> l) { if (l.Count == 0) return "yok"; l.Sort(); float o = 0f; foreach (var f in l) o += f; return "n " + l.Count + " ort " + (o / l.Count).ToString("0.0") + " en düşük %10 " + l[l.Count / 10].ToString("0.0") + " en az " + l[0].ToString("0.0"); }

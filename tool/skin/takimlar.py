@@ -11,9 +11,9 @@ def lav_forma(D):
     t.boya(np.ones_like(X), hx('#141417') * (1 - ton[..., None]) + hx('#2C2A30') * ton[..., None]); t.c *= (.82 + .36 * n)[..., None]; t.g = (.22 + .30 * ton).astype(np.float32)
     kabart = ss(0, .007, d); t.c *= (.55 + .45 * kabart)[..., None]
     isi = ss(.36, .02, Y) * .95; r = np.hypot(t.X, t.Y - .33); isi = np.where(t.arka, np.maximum(isi, ss(.23, .07, r) * .95), isi); isi = np.where(t.kol, ss(.10, .0, t.Y) * .8, isi); isi = np.clip(isi * (.55 + .9 * gurultu(t.H, t.W, 55 * SS, 9)), 0, 1); catlak(t, X, Y, d, isi, .0052)
-    # sırtta kor top
-    R = .072; m = t.arka * t.aa(r - R); g = ss(R, 0, r); t.boya(t.arka * np.exp(-np.clip(r - R, 0, 9) / .02) * .85, '#C4230E', 0., .6); t.boya(m, hx('#FF5A14') * (1 - g[..., None]) + hx('#FFC24A') * g[..., None], 0., .85, .5)
-    k = t.cokgen(kay(top_dikis(R), 0, .33, .5), t.yer('arka')) * m; t.boya(k, '#FFF3CF', 0., 1.); t.kaydet(D, 'lav_forma')
+    # sırtta kor top: turuncu-kırmızı ve kısık ışıma (oyundaki top sarı-yeşil; maçta karışmasın, r279)
+    R = .072; m = t.arka * t.aa(r - R); g = ss(R, 0, r); t.boya(t.arka * np.exp(-np.clip(r - R, 0, 9) / .02) * .85, '#C4230E', 0., .6); t.boya(m, hx('#D92C0C') * (1 - g[..., None]) + hx('#FF6A1C') * g[..., None], 0., .55, .5)
+    k = t.cokgen(kay(top_dikis(R), 0, .33, .5), t.yer('arka')) * m; t.boya(k, '#FFB878', 0., .6); t.kaydet(D, 'lav_forma')
 
 
 def lav_sort(D):
