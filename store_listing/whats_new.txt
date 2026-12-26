@@ -1,3 +1,13 @@
+Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık gerçek tenis kayıtlarından geliyor.
+
+Neye bakılır:
+- Her vuruş türü ayrı duyulur, aynı ses art arda tekrar etmez. Topu tam zamanında karşılayınca ses dolgun, zorlanınca donuk ve tahta gibi. Farkı duyuyor musun?
+- Rakibin vuruşu uzaktan gelir. Ses topun sağda mı solda mı olduğunu da söyler; kulaklıkla dene.
+- Toprakta, sert kortta ve çimde ayak sesi ve sekme farklı. Toprakta sert duruşta kayma duyulur.
+- Tribün sayı arasında konuşur, servisten önce susar, sayıya göre alkışlar. Gündüz, gece ve salon kortunun kendi havası var.
+- Ayarlar'da Sesler: Açık, Seyircisiz, Kapalı.
+- Ses vuruştan geç geliyorsa, çıtırtı varsa ya da bir ses rahatsız ediyorsa hangisi olduğunu yaz. Hem telefonun hoparlöründe hem kulaklıkta dene.
+
 Bu sürümde oyuncular, takımlar ve saçlar Blender'da yeniden modellendi. Şapka, gözlük, bileklik ve küpe geldi.
 
 Neye bakılır:
