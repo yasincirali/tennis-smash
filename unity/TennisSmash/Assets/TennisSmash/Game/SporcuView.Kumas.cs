@@ -9,7 +9,7 @@ namespace TennisSmash.Game
     {
         static readonly int DET = Shader.PropertyToID("_DetailAlbedoMap"), DETN = Shader.PropertyToID("_DetailNormalMap");
         // ---------- raket ----------
-        class RaketParca { public string ad; public Mesh ag; }
+        class RaketParca { public string ad; public Mesh ag, uzAg; public Mesh Ag { get { return kesimUzak && uzAg != null ? uzAg : ag; } } }   // uzAg: maç kamerası (SporcuView.Kesim.cs)
         static List<RaketParca> raketAg;
         static List<RaketParca> RaketOku()
         {
@@ -21,8 +21,8 @@ namespace TennisSmash.Game
                 {
                     string ad = System.Text.Encoding.ASCII.GetString(o.ReadBytes(o.ReadInt32())); int nv = o.ReadInt32(), ni = o.ReadInt32(); var v = new Vector3[nv]; var nr = new Vector3[nv]; var uv = new Vector2[nv]; var ix = new int[ni];   // yüz yönü dönüşümsüz: aynı sayılar sol elli uzayda da dışarı bakar
                     for (int j = 0; j < nv; j++) { v[j] = new Vector3(o.ReadSingle(), o.ReadSingle(), o.ReadSingle()); nr[j] = new Vector3(o.ReadSingle(), o.ReadSingle(), o.ReadSingle()); uv[j] = new Vector2(o.ReadSingle(), o.ReadSingle()); }
-                    for (int j = 0; j < ni; j++) ix[j] = o.ReadInt32();
-                    var m = new Mesh { name = "raket_" + ad }; m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = ix; m.RecalculateBounds(); raketAg.Add(new RaketParca { ad = ad, ag = m });
+                    for (int j = 0; j < ni; j++) ix[j] = o.ReadInt32(); var uz = new int[o.ReadInt32()]; for (int j = 0; j < uz.Length; j++) uz[j] = o.ReadInt32();
+                    var m = new Mesh { name = "raket_" + ad }; m.vertices = v; m.normals = nr; m.uv = uv; m.triangles = ix; m.RecalculateBounds(); var y = Instantiate(m); y.name = m.name + "_uzak"; Sadele(y, uz); raketAg.Add(new RaketParca { ad = ad, ag = m, uzAg = y });
                 }
             }
             return raketAg;
@@ -32,7 +32,7 @@ namespace TennisSmash.Game
         {
             var l = RaketOku(); if (l.Count == 0) return false; var doku = Resources.Load<Texture2D>("karakter/raket_doku");
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); koyu.mainTexture = doku; tutus.mainTexture = doku;
-            foreach (var p in l) Kit.MeshObj(p.ad, kok, p.ag, p.ad == "tutus" ? tutus : koyu, true);
+            foreach (var p in l) Kit.MeshObj(p.ad, kok, p.Ag, p.ad == "tutus" ? tutus : koyu, true);
             Kit.MeshObj("kordaj", kok, Disk(.126f, .160f, .0166f), Kit.Clear(new Color(1f, 1f, 1f, .7f), Kordaj())).transform.localPosition = new Vector3(0, 0, .52f); return true;
         }
         // Kordaj: 16 dikey, 19 yatay ince tel (eski doku 2 cm'lik kalın file gibiydi); bir hücre 1,66 cm (Disk).

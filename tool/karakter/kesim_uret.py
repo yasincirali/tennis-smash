@@ -19,6 +19,12 @@ def agirlikla(B, R):
     return dort(np.concatenate(out))
 
 
+def kol_payi(V, K):
+    """kadın gövdede göğsün dış yanı: servisin hazır duruşunda sağ ön kol oraya değiyordu (kesim_icten.py); kumaş 8 mm'ye kadar içeri, tenden en az 5 mm dışarıda kalır"""
+    from scipy.spatial import cKDTree
+    o = V.copy(); p = V * [1, 1, 1]; p[:, 0] = np.abs(p[:, 0]); r = np.linalg.norm((p - [.108, .172, 1.363]) * [1, .6, .8], axis=1); w = np.clip(1 - r / .085, 0, 1); w = w * w * (3 - 2 * w); d = cKDTree(K.v).query(V)[0]; o[:, 1] -= np.minimum(.008 * w, np.clip(d - .006, 0, None)); return o
+
+
 def main(be, bk, cik, isler):
     os.makedirs(cik, exist_ok=True); t = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); B, K = Beden(be), Beden(bk)
     for i in isler:
@@ -41,6 +47,7 @@ def main(be, bk, cik, isler):
                 for q, p in enumerate(r.V): c, n, f, _ = T.find_nearest(Vector(map(float, p))); d[q] = bary(np.array(c), R[0].V[R[0].F[f]]) @ D[R[0].F[f]]
                 Y.append(r.V + (d.mean(0) if r.ad in ('dugme', 'sert') else d))
             ek['vk'] = np.concatenate(Y)
+            if par == 'ust': ek['vk'] = kol_payi(ek['vk'], K)
         np.savez_compressed(f'{cik}/{par}_{ad}.npz', f=F, u=U, pr=P, ad=np.array([r.ad for r in R]), w=W.astype('f'), g=np.array(G.g), **{a: b.astype('f') for a, b in ek.items()})
         S = pisir(R, G, *((EN, BOY) if par == 'ust' else (SEN2, SBOY2))); np.savez_compressed(f'{cik}/{par}_{ad}_pis.npz', **{a: b.astype('f2' if b.dtype != bool else bool) for a, b in S.items()}); print(i, 'pişti', round(time.time() - t), 'sn')
         for r in R:

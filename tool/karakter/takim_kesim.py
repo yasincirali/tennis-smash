@@ -116,7 +116,7 @@ def altin(B, A, n=2200):
     nk = B.k['neck_01']; bz = B.k['spine_01'].z + .035   # klapanın bittiği bel hizası
     def yaka(P):   # derin V: önde göğüs ortasına iner, arkada enseyi sarar
         v = nk.z - .010 - .60 * (P[:, 1] - nk.y) + 2.0 * P[:, 0] ** 2; on = ss(.0, .05, P[:, 1] - nk.y); V = nk.z - .175 + np.abs(P[:, 0]) * 2.35; return P[:, 2] - np.where(on > 0, v * (1 - on) + np.minimum(v, V) * on, v)
-    o = sakla('altin_ust', lambda: ust_yuksek(B, A, yaka, kol=.37, etek=-.045, bol=(.007, .020, .014), kare=40, buyu=.028, kaba=5000, bending_stiffness=1.2)); etek_duz(o, B); T = agac(o); bantla(o, kol_agzi, .022, .0018); V, F = dusur(o, n); U, _ = forma_uv(V, F, B); R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
+    o = sakla('altin_ust', lambda: ust_yuksek(B, A, yaka, kol=.33, etek=-.045, bol=(.007, .020, .014), kare=40, buyu=.028, kaba=5000, bending_stiffness=1.2)); etek_duz(o, B); T = agac(o); bantla(o, kol_agzi, .022, .0018); V, F = dusur(o, n); U, _ = forma_uv(V, F, B); R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
     # klapa: yaka halkası boyunca kat; önde sağ klapa V ucundan sol bele çapraz iner (üstte), sol klapa altına girer
     H, on = yaka_bilgi(B, o); P, L = ornekle(H, 200, on, (1, 0, 0)); P = yumusak_halka(P, 8); cap = lambda a, b, m: np.linspace(a, b, m)[1:]
     son_l = np.array(T.find_nearest(Vector((-.105, .16, bz)))[0]); uc_ = P[0]; yol1 = np.concatenate([P[::-1][:0], P[1:], P[:1], cap(P[0], son_l, 16)])   # sağdan (0) arkaya dolanıp soldan ortaya gelir, sonra...
@@ -259,7 +259,7 @@ def yama(B, o, cx, cz, w, h, yer, u0, u1, kal=.0040, on=True, sivri=.012):
 
 def toprak(B, A):
     """Toprak ustası: açık yakalı keten gömlek; geniş yatık yaka, boydan pat ve ahşap düğme, kıvrılmış kol, göğüs cebi"""
-    o, R = govde_ust('toprak', B, A, boyun(B, v=.085), kol=.47, etek=-.035, bol=(.010, .030, .020), kolbant=(.036, .0042), etekbant=(.018, .0014), kaba=5600); H, on = yaka_bilgi(B, o); boy = on[2] - (B.k['thigh_r'].z - .035) - .030
+    o, R = govde_ust('toprak', B, A, boyun(B, v=.085), kol=.43, etek=-.035, bol=(.010, .030, .020), kolbant=(.036, .0042), etekbant=(.018, .0014), kaba=5600); H, on = yaka_bilgi(B, o); boy = on[2] - (B.k['thigh_r'].z - .035) - .030
     return R + [polo_yaka(B, o, dik=.012, dus=.052, uc=.034, ara=.010)] + pat(B, o, boy, .032, .0030, 5, 26) + [yama(B, o, .088, B.k['spine_03'].z + .045, .085, .090, 'kusak', 0., .10)]
 
 
@@ -306,7 +306,7 @@ def bogaz(B, A):
 
 def retro(B, A):
     """Retro: bol, düşük omuzlu kısa tişört; kalın ribana yaka, dirseğe yakın geniş kol, belde kısa kesim"""
-    o, R = govde_ust('retro', B, A, boyun(B, .010, us=-.002, gen=1.6), kol=.50, etek=.005, bol=(.016, .040, .030), kolbant=(.030, .0032), etekbant=(.034, .0034), buyu=.045); return R + [ribana_yaka(B, o, .027)]
+    o, R = govde_ust('retro', B, A, boyun(B, .010, us=-.002, gen=1.6), kol=.45, etek=.005, bol=(.016, .040, .030), kolbant=(.030, .0032), etekbant=(.034, .0034), buyu=.045); return R + [ribana_yaka(B, o, .027)]
 
 
 def omuz(B, T, k):
@@ -378,7 +378,7 @@ def plastron(B, o, ust=.150, alt=.088, boy=.300, kal=.0034):
 
 def tur(B, A):
     """Tur şampiyonu: tören ceketi; altın kenarlı dik yaka, çift sıra altın düğmeli göğüs, omuzda püsküllü apolet"""
-    o, R = govde_ust('tur', B, A, boyun(B, us=.004, eg=.55, gen=1.8), kol=.46, etek=-.040, bol=(.006, .020, .012), kolbant=(.030, .0030), etekbant=(.026, .0024)); T = agac(o); R += [dik_yaka(B, o, .040, on_v=.004, ac=.006)] + plastron(B, o)
+    o, R = govde_ust('tur', B, A, boyun(B, us=.004, eg=.55, gen=1.8), kol=.42, etek=-.040, bol=(.006, .020, .012), kolbant=(.030, .0030), etekbant=(.026, .0024)); T = agac(o); R += [dik_yaka(B, o, .040, on_v=.004, ac=.006)] + plastron(B, o)
     for k in 'rl': R += apolet(B, T, k)
     return R
 

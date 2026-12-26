@@ -106,7 +106,7 @@ namespace TennisSmash.Game
                 var k = Kisi.Ilk; k.beden = b; Kayit.kisi = k; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; string e = b == 0 ? "e" : "k";
                 foreach (int t in new[] { 5, 6, 7, 8 })
                 {
-                    if (b == 1) k = k.SacSec(6); Kayit.kisi = k; root.Giydir(Takim(t)); SporcuView.KesimUzaklik(false); yield return null; yield return null;
+                    if (b == 1) k = k.SacSec(6); Kayit.kisi = k; root.Giydir(Takim(t)); SporcuView.HepTam = true; SporcuView.KesimUzaklik(false); yield return null; yield return null;
                     foreach (var v in VUR)
                     {
                         var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]), ic = 0, en = 0, kr = 0; string ner = ""; SporcuView.TurKlip = p[0];
@@ -122,7 +122,7 @@ namespace TennisSmash.Game
                 var bas = new List<int>(); for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Bas && Kayit.P[i].model != null) bas.Add(i);
                 for (int s = 0; s < Kisi.SAC.Length; s++)
                 {
-                    k = k.SacSec(s); Kayit.kisi = k; var gy = (int[])Kayit.giyili.Clone(); gy[(int)Kategori.Bas] = s % 2 == 0 ? Yok(Kategori.Bas) : bas[(s / 2 + b) % bas.Count]; root.Giydir(gy); SporcuView.KesimUzaklik(false); yield return null; int ic = 0, en = 0, sf = 0, kr = 0; string ner = "";
+                    k = k.SacSec(s); Kayit.kisi = k; var gy = (int[])Kayit.giyili.Clone(); gy[(int)Kategori.Bas] = s % 2 == 0 ? Yok(Kategori.Bas) : bas[(s / 2 + b) % bas.Count]; root.Giydir(gy); SporcuView.HepTam = true; SporcuView.KesimUzaklik(false); yield return null; int ic = 0, en = 0, sf = 0, kr = 0; string ner = "";
                     foreach (var v in new[] { VUR[0], VUR[3] })
                     {
                         var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]); SporcuView.TurKlip = p[0];

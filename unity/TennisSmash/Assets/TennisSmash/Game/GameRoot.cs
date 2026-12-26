@@ -416,6 +416,7 @@ namespace TennisSmash.Game
             kamera.sevincTur = sevincNo; { float ba = hud.BantAltY; kamera.bantAlt = ba > 0f ? ba / Mathf.Max(1, Screen.height) : -1f; }   // panel pikseli = ekran pikseli (Hud.GuvenliAlan)
             if (!(men && !menu.Katman)) { kamera.Sync(match, perde ? 0f : dt, his.Sarsinti); CekimIsik(); } else if (dolgu.enabled) dolgu.enabled = false;
             nefesG.Sync(match, hud, cam, ben.Sporcu, rakip.Sporcu, men || SonCekim.Plan(match) != SonPlan.Genel, dt);   // kameradan sonra (NefesGosterge.cs)
+            if (!menuSahne) SporcuView.KesimUzaklik(!dolgu.enabled);   // maç sonu yakın planında tam ağ
             kort.Yakin(dolgu.enabled, kamera.CekimYer);   // yakın plan açıkken çim telleri (Game/CimKort.cs)
         }
     }

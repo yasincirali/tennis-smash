@@ -70,7 +70,7 @@ def yumus(B):
 def yari(B, R, d): az = np.degrees(np.arctan2(d[..., 0], d[..., 1])) % 360; el = np.degrees(np.arcsin(np.clip(d[..., 2], -1, 1))); return map_coordinates(np.concatenate([R, R[:2]], 0), [np.atleast_1d(az / B.ad), np.atleast_1d((el + 90) / B.ad)], order=1).reshape(np.shape(az))
 
 
-def tepe(s, zf, don=0., uk=10., acik=True, renk=(0, 0, 0, 1), on=.007, kal=.0125, kat=13, sut=72, dikis=6, kivrim=0., uvk=4.):
+def tepe(s, zf, don=0., uk=10., acik=True, renk=(0, 0, 0, 1), on=.0045, kal=.0062, kat=13, sut=72, dikis=6, kivrim=0., uvk=4.):
     """şapkanın tepesi: çevre çizgisinden tepeye; dikis panel; acik: arkadaki açıklık. don 180 = ters"""
     A = np.linspace(0, 360, sut + 1); t = np.linspace(0, 1, kat); O = []; r = np.ones((kat, sut + 1, 4)) * np.array(renk, float); a = (A + 180) % 360 - 180; ar = np.abs(np.abs(a) - 180); r_ = np.random.default_rng(4); fz = r_.uniform(0, 6, 5)
     for B in s.BB:
@@ -85,7 +85,7 @@ def tepe(s, zf, don=0., uk=10., acik=True, renk=(0, 0, 0, 1), on=.007, kal=.0125
     U = np.stack(np.broadcast_arrays((A / 360 * uvk + uk)[None], np.r_[0, t][:, None] * uvk * .42), -1); s.yuzey(O, U, r, kapali=True, tac=True); return O
 
 
-def siper(s, zf, don=0., boy=.074, aci=64., renk=(0, 0, 0, 1), alt=(1, 0, 0, .8), kiv=.024, eg=.016, ofs=.0125):
+def siper(s, zf, don=0., boy=.074, aci=64., renk=(0, 0, 0, 1), alt=(1, 0, 0, .8), kiv=.015, eg=.007, ofs=.0075):
     """güneşlik: çevre çizgisinden öne, yanlara doğru aşağı kıvrık; üst, alt ve kenar"""
     a = np.linspace(-aci, aci, 25); q = np.linspace(0, 1, 7); D = np.array([np.sin(np.radians(don)), np.cos(np.radians(don)), 0]); X = np.array([D[1], -D[0], 0]); ust, al = [], []
     for B in s.BB:
@@ -122,7 +122,7 @@ def kayis(s, zf, don=0.):
 def bant(s): kesit_serit(s, Z_BANT, .0165, .0062)
 def sapka(s): O = tepe(s, Z_SAPKA); siper(s, Z_SAPKA); dugme(s, O); kayis(s, Z_SAPKA); arma(s, on_yer(O, 5))
 def sapka_ters(s):
-    zf = lambda B: cizgi_z(B, .056, .046, .009, .002, -.016); O = tepe(s, zf, don=180); siper(s, zf, don=180, eg=.028, kiv=.018); dugme(s, O); kayis(s, zf, don=180); arma(s, on_yer(O, 5))
+    zf = lambda B: cizgi_z(B, .056, .046, .009, .002, -.016); O = tepe(s, zf, don=180); siper(s, zf, don=180, eg=.016, kiv=.014); dugme(s, O); kayis(s, zf, don=180); arma(s, on_yer(O, 5))
 def siperlik(s): kesit_serit(s, lambda B: cizgi_z(B, .058, .053, .022, .014, .002), .0165, .0075, uk=10., en_f=lambda A: 1 - .45 * ss(70, 150, np.abs((A + 180) % 360 - 180))); siper(s, lambda B: cizgi_z(B, .046, .040, .009, .008, -.010), boy=.078, ofs=.0100); s.arma_z = .058; arma(s, lambda B, b: ((e := zyon(B, np.array([0.]), .0585)), (B.yer(e, .0088)[0], bir(B.nor(e)[0] * [0, 1, 1])))[1], r=.0135)
 def bandana(s):
     zf = lambda B: cizgi_z(B, .042, .036, .007, -.004, -.030); O = tepe(s, zf, acik=False, on=.001, kal=.0062, dikis=0, kivrim=.0014, uvk=7., uk=0.); uc = []

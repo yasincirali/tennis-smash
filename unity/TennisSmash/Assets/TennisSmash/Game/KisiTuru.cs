@@ -29,7 +29,7 @@ namespace TennisSmash.Game
         }
         // -tskisibolum menu,sevinc,mac,vurus,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
         static bool Bolum(string ad) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisibolum") return System.Array.IndexOf(a[i + 1].Split(','), ad) >= 0; return true; }
-        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; SporcuView.HepTam = true; }   // içten geçme tam ağda ölçülür
         IEnumerator Gec(float sn) { int n = Mathf.CeilToInt(sn * 30f); for (int i = 0; i < n; i++) yield return null; }
         void Kaydet() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
 
