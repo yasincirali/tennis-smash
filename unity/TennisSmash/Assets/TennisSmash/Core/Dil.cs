@@ -89,6 +89,13 @@ namespace TennisSmash.Core
             { "Ayak hızı", "Footwork" },
             { "File oyunu", "Net play" },
             { "Kapalı", "Off" },
+            { "Sesler", "Sound" },
+            { "Seyircisiz", "No crowd" },
+            { "Vuruş, sekme, kort ve tribün.", "Shots, bounces, court and crowd." },
+            { "Vuruş, sekme ve kort. Alkış ve uğultu yok.", "Shots, bounces and court. No applause or crowd." },
+            { "Oyun sessiz. Titreşim kalır.", "The game is silent. Haptics stay on." },
+            { "Ses kayıtları", "Sound recordings" },
+            { "Kayıtların sahipleri ve lisansları.", "Who made the recordings, and their licenses." },
             { "Açık", "On" },
             { "turnuva|Açık", "Open" },   // turnuva kartı: açılmış, oynanabilir (ayardaki Açık/On değil)
             { "%{0}", "{0}%" },

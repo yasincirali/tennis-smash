@@ -42,6 +42,7 @@ namespace TennisSmash.EditorTools
             ShaderEkle("Hidden/UIE-Runtime"); ShaderEkle("Hidden/UIE-AtlasBlit"); ShaderEkle("Hidden/UIE-RuntimeWorld");
             InputEski();
             PanelAyari();
+            SesAyari();
             AssetDatabase.SaveAssets();
             Debug.Log(CiBuild.UrunAdi + " demo hazır: " + Scene + " açık, Play'e bas.");
         }
@@ -54,6 +55,15 @@ namespace TennisSmash.EditorTools
             var so = new SerializedObject(gs[0]); var arr = so.FindProperty("m_AlwaysIncludedShaders"); if (arr == null) return;
             for (int i = 0; i < arr.arraySize; i++) if (arr.GetArrayElementAtIndex(i).objectReferenceValue == sh) return;
             arr.InsertArrayElementAtIndex(arr.arraySize); arr.GetArrayElementAtIndex(arr.arraySize - 1).objectReferenceValue = sh; so.ApplyModifiedProperties();
+        }
+
+        // Ses gecikmesi (2026-12-26): Unity'nin varsayılan tamponu 1024 örnek (~21 ms, birkaç katı kuyrukta). 512 örnek vuruşun sesini temasa
+        // yaklaştırır; 256 daha hızlı ama eski telefonda çıtırtı riski var. ProjectSettings depoda yok, değer her derlemede buradan yazılır.
+        static void SesAyari()
+        {
+            var a = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/AudioManager.asset"); if (a == null || a.Length == 0) { Debug.LogWarning("Tennis Smash: AudioManager yok"); return; }
+            var so = new SerializedObject(a[0]); foreach (var ad in new[] { "m_RequestedDSPBufferSize", "m_DSPBufferSize" }) { var p = so.FindProperty(ad); if (p != null) p.intValue = 512; }
+            var v = so.FindProperty("m_RealVoiceCount"); if (v != null && v.intValue < 32) v.intValue = 32; so.ApplyModifiedProperties();
         }
 
         static void PanelAyari()
