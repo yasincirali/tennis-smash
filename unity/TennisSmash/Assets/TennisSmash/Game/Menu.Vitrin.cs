@@ -26,11 +26,11 @@ namespace TennisSmash.Game
 
         // ---------- kamera odağı ----------
         // Oyuncu boyunun (KAM_BOY: raket ucu dahil) oranıyla: kadraj yüksekliği ve ortası. Kategori sırası Core Kategori.
-        static readonly Vector2 TAM = new Vector2(1.21f, .56f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.76f, .80f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM };
+        static readonly Vector2 TAM = new Vector2(1.21f, .56f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.76f, .80f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM, new Vector2(.40f, .84f), new Vector2(.34f, .83f), new Vector2(.52f, .60f), new Vector2(.34f, .82f) };
         Vector2 odak = TAM;
         void OdakAdim(float dt)
         {
-            Vector2 h = TAM; if (secili >= 0 && !karakterSekme && !yetenekSekme) h = ODAK[(int)Kayit.P[secili].kat];
+            Vector2 h = TAM; if (secili >= 0 && !karakterSekme && !yetenekSekme) h = ODAK[(int)Kayit.P[secili].kat]; else if (karakterSekme && sacOdak && Durum == Ekran.Oyuncum) h = ODAK[(int)Kategori.Bas];
             odak = Kamera.HareketAzalt || Saat.Sabit && kamGecis >= 1f && dt <= 0f ? h : Vector2.Lerp(odak, h, 1f - Mathf.Exp(-7f * dt));
         }
 
@@ -54,7 +54,7 @@ namespace TennisSmash.Game
 
         // ---------- çevirme ----------
         const float DON_GIT = .75f, DON_DUR = 1.25f, DON_GEL = .85f; float donus, donHiz, donT = -1f; int tutan = -1; float tutX; static bool cevirdi;
-        void DonBaslat(Kategori k) { if (Kamera.HareketAzalt || k == Kategori.Bant || k == Kategori.Sevinc) { if (k == Kategori.Sevinc) donus = 0f; return; } donT = 0f; donus = 0f; donHiz = 0f; }
+        void DonBaslat(Kategori k) { if (Kamera.HareketAzalt || k == Kategori.Bant || k >= Kategori.Sevinc && k != Kategori.Bas) { if (k == Kategori.Sevinc) donus = 0f; return; } donT = 0f; donus = 0f; donHiz = 0f; }
         void DonAdim(float dt)
         {
             if (donT >= 0f)

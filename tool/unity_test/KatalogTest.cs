@@ -80,6 +80,10 @@ public static class KatalogTest
         Kontrol("Harcama derinliği: her şey ≥ 180 maç, ilk takım ≤ 15 maç (237 Top/maç)", mac >= 180f && ilk <= 15f,
             "satılık " + satilik + " (eski " + eski + ") + yetenek " + yetenek + " = " + (satilik + yetenek) + " Top ≈ " + mac.ToString("0") + " maç; Kulüp takımı " + ilk.ToString("0.0") + " maç");
 
+        // 6b. Aksesuarlar (2026-12-26): dört yuva sonda; her yuvada baştan gelen en az iki seçenek (biri "yok" ya da varsayılan), seviye ve takım bağı yok, kimlik 8 bite sığar.
+        bool ak = Katalog.AKSESUAR_ILK == 6 && P.Length <= 256; int akN = 0, akTop = 0; for (int k = Katalog.AKSESUAR_ILK; k < Katalog.KATEGORI_N; k++) { int bas = 0, yok = 0; for (int i = 0; i < P.Length; i++) { if ((int)P[i].kat != k) continue; akN++; akTop += P[i].fiyat; if (i < Katalog.AKS_ILK || P[i].seviye > 0 || P[i].takim >= 0) ak = false; if (P[i].bastan) bas++; else if (P[i].fiyat <= 0) ak = false; if (P[i].model == null) { yok++; if (!P[i].bastan) ak = false; } } if (bas < 1 || yok != 1) ak = false; }
+        Kontrol("Aksesuarlar: dört yuva, her yuvada bedava 'yok' seçeneği, satılanlar bantta", ak, akN + " parça, satılık toplam " + akTop + " Top");
+
         // 7. Seviye eğrisi: 5. ve 10. seviye eskisiyle aynı, geç seviyeler tavanda, 30. seviyeye toplam XP.
         int top30 = 0; for (int s = 1; s < Ilerleme.SEVIYE_MAX; s++) top30 += Ilerleme.SeviyeXp(s);
         int top10 = 0; for (int s = 1; s < 10; s++) top10 += Ilerleme.SeviyeXp(s);

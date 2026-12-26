@@ -119,7 +119,7 @@ namespace TennisSmash.Game
                 stil = arkadas.kod.Stil(); stil.rutin = ServisRutini.BEN; sahne = Sahne.Zemin; zeminSira = Mathf.Clamp(oturum.Zemin, 0, ZEMINLER.Length - 1);   // servis öncesi duruşu benim oyuncumunki gibi: karşıda da insan var
             }
             Reklam.Hazirla(); MacKur();
-            if (ilk) { KortKur(); if (rakip != null) { rakip.KisiKur(Kisi.KodOku(arkadas.kod.kisi)); rakip.Giy(Cozumle(arkadas.kod.giyili)); } }
+            if (ilk) { KortKur(); if (rakip != null) { rakip.KisiKur(Kisi.KodOku(arkadas.kod.kisi)); rakip.Giy(Cozumle(arkadas.kod.Giyim())); } }
             menu.rakip = Dil.Ad(stil.TamAd); menu.rakipNo = -1; menu.kariyer = new Kariyer.Sonuc(); menu.canliMesaj = "";
             menu.Kapat(); hud.Goster(true); hud.canliYazi = null; hud.Rakip(match.stil.ad); hud.Duyuru(Dil.F("{0} karşında. İyi maçlar!", menu.rakip)); his.titresim.Titret(Tit.Basari);
         }

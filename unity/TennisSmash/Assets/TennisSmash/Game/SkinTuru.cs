@@ -43,6 +43,7 @@ namespace TennisSmash.Game
             Directory.CreateDirectory(dir); yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { rap.AppendLine("GameRoot yok"); Kaydet(); Application.Quit(1); yield break; }
             GameRoot.Bot = Bot; rng = new System.Random(7); Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 9200; Hud.PtZorla = 1f; root.AcilisKapat(); yield return Gec(1f);
             if (Bolum("yakin")) { yield return Yakin(); Kaydet(); }
+            if (Bolum("sac")) { yield return SacAksesuar(); Kaydet(); }
             if (Bolum("dukkan")) { yield return Dukkan(); Kaydet(); }
             int a0 = Kamera.Aci; if (Bolum("mac")) for (int aci = 0; aci < 2; aci++) for (int t = 0; t < Katalog.T.Length; t++) { yield return Mac(t, aci); Kaydet(); }
             if (Bolum("olcum")) { for (int aci = 0; aci < 2; aci++) foreach (int t in new[] { -1, 5, 7 }) { yield return Olcum(t, aci); Kaydet(); } Bellek(); }
@@ -66,6 +67,32 @@ namespace TennisSmash.Game
             }
             Destroy(g); Screen.SetResolution(390, 845, false); yield return Gec(.5f);
         }
+        // Saç ve aksesuar: on altı saç iki gövdede yalın ve başlıkla; gözlük, bileklik, küpe; menüde aksesuar yuvaları ve resimli saç seçimi.
+        IEnumerator SacAksesuar()
+        {
+            Screen.SetResolution(600, 800, false); yield return Gec(.5f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Gec(1f); var g = new GameObject("yakin_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.Cam); c.fieldOfView = 26f; c.nearClipPlane = .05f; c.enabled = false;
+            var bas = new List<int>(); var bil = new List<int>(); var goz = new List<int>(); var kul = new List<int>(); for (int i = 0; i < Kayit.P.Length; i++) { var p = Kayit.P[i]; if (p.model == null) continue; if (p.kat == Kategori.Bas) bas.Add(i); if (p.kat == Kategori.Bilek) bil.Add(i); if (p.kat == Kategori.Goz) goz.Add(i); if (p.kat == Kategori.Kulak) kul.Add(i); }
+            for (int b = 0; b < 2; b++) for (int s = 0; s < Kisi.SAC.Length; s++)
+            {
+                var k = Kisi.Ilk; k.beden = b; k.renk = (s * 3 + b) % Kisi.RENK.Length; k.ten = s % Kisi.TEN.Length; k = k.SacSec(s); Kayit.kisi = k; string ad = "sac_" + (b == 0 ? "e_" : "k_") + s.ToString("00") + "_";
+                for (int h = 0; h < 2; h++)
+                {
+                    var gy = (int[])Kayit.giyili.Clone(); foreach (var p in new[] { Kategori.Bas, Kategori.Goz, Kategori.Bilek, Kategori.Kulak }) gy[(int)p] = Yok(p);
+                    if (h == 1) { gy[(int)Kategori.Bas] = bas[(s + b * 5) % bas.Count]; gy[(int)Kategori.Goz] = goz[s % goz.Count]; gy[(int)Kategori.Bilek] = bil[s % bil.Count]; gy[(int)Kategori.Kulak] = kul[s % kul.Count]; }
+                    root.Giydir(gy); yield return Gec(.25f); var pv = root.Ben; Vector3 on = root.Cam.transform.position - pv.transform.position; on.y = 0f; on.Normalize(); Vector3 yan = Vector3.Cross(Vector3.up, on); Transform kf = Kemik(pv, "head"), el = Kemik(pv, "hand_l"); if (kf == null) yield break;
+                    Kare(c, kf.position + Vector3.up * .06f, on + yan * .45f, 1.15f, ad + (h == 0 ? "yalin" : "takili")); if (h == 0) Kare(c, kf.position, -on + yan * .5f + Vector3.up * .15f, 1.5f, ad + "arka"); if (h == 1 && s < 7) Kare(c, el.position, on + yan * .4f, .7f, ad + "bilek");
+                }
+            }
+            Destroy(g); int[,] ek = { { 390, 845 }, { 320, 568 }, { 820, 1180 } }; var kis = Kisi.Ilk; kis.beden = 1; Kayit.kisi = kis;
+            for (int e = 0; e < 3; e++)
+            {
+                Screen.SetResolution(ek[e, 0], ek[e, 1], false); yield return Gec(.6f); string x = "_" + ek[e, 0];
+                for (int k = 6; k < 10; k++) { int sec = (k == 6 ? bas : k == 7 ? goz : k == 8 ? bil : kul)[1]; root.Men.TurAc(false, k, sec); yield return Gec(1.4f); yield return Png("aks" + x + "_" + k); rap.AppendLine("cakisma aks" + x + "_" + k + " " + root.Men.TurCakisma()); if (e == 0) { root.Men.TurKaydir(250f); yield return Gec(.2f); yield return Png("aks" + x + "_" + k + "_alt"); } }
+                root.Men.TurKarakter(kis); yield return Gec(1.2f); yield return Png("sacsec" + x); rap.AppendLine("cakisma sacsec" + x + " " + root.Men.TurCakisma()); for (int a = 1; a < 4; a++) { root.Men.TurKaydir(a * 260f); yield return Gec(.2f); yield return Png("sacsec" + x + "_" + a); }
+            }
+            Screen.SetResolution(390, 845, false); yield return Gec(.5f);
+        }
+        static int Yok(Kategori k) { for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == k && Kayit.P[i].model == null) return i; return -1; }
         static Transform Kemik(PlayerView pv, string ad) { foreach (var t in pv.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t; return null; }
         void Kare(Camera c, Vector3 m, Vector3 yon, float uz, string ad)
         {
@@ -150,7 +177,8 @@ namespace TennisSmash.Game
         // Bellek: iPhone biçimi (ASTC 8×8: 16 bayt / 64 piksel, mip'lerle 4/3; kordaj da aynı). Bir takım giyiliyken ve hepsi yüklüyken.
         void Bellek()
         {
-            long hepsi = 0, enb = 0; int n = 0; for (int t = 0; t < Katalog.T.Length; t++) { long s = 0; var tmp = new int[8]; int m = Katalog.TakimParca(t, tmp); for (int j = 0; j < m; j++) { string d = Skin.Dosya(tmp[j]); if (d == null) continue; s += Bay(d, ref n) + Bay(d + "_m", ref n); if (Kayit.P[tmp[j]].kat == Kategori.Raket) s += Bay(Skin.Anahtar(tmp[j]) + "_kordaj", ref n); } hepsi += s; if (s > enb) enb = s; }
+            long hepsi = 0, enb = 0; int n = 0; for (int t = 0; t < Katalog.T.Length; t++) { long s = 0; var tmp = new int[8]; int m = Katalog.TakimParca(t, tmp); for (int j = 0; j < m; j++) { string d = Skin.Dosya(tmp[j]); if (d == null) continue; s += Bay(d, ref n) + Bay(d + "_m", ref n) + Bay(d + "_n", ref n); if (Kayit.P[tmp[j]].kat == Kategori.Raket) s += Bay(Skin.Anahtar(tmp[j]) + "_kordaj", ref n); } hepsi += s; if (s > enb) enb = s; }
+            long kes = 0, kd = 0; foreach (var t in Resources.LoadAll<TextAsset>("kesim")) kes += t.bytes.Length; foreach (var t in Resources.LoadAll<Texture2D>("kesim")) kd += (long)Mathf.CeilToInt(t.width / 8f) * Mathf.CeilToInt(t.height / 8f) * 16 * 4 / 3; rap.AppendLine("kesim dosyaları " + (kes / 1024) + " KB ağ, " + (kd / 1024) + " KB doku (ASTC 8x8)");
             rap.AppendLine("bellek (iPhone ASTC 8x8): bir takım en çok " + (enb / 1024) + " KB, dokuz takım " + (hepsi / 1024) + " KB, doku " + n);
         }
         static long Bay(string ad, ref int n) { var t = Resources.Load<Texture2D>("skin/" + ad); if (t == null) return 0; n++; return (long)Mathf.CeilToInt(t.width / 8f) * Mathf.CeilToInt(t.height / 8f) * 16 * 4 / 3; }

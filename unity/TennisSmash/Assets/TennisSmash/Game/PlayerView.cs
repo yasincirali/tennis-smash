@@ -132,7 +132,7 @@ namespace TennisSmash.Game
 
         public void Sync(Match M, float dtGercek)
         {
-            if (sporcu != null) { sporcu.Sync(M, dtGercek); return; }
+            if (sporcu != null) { sporcu.Sync(M, dtGercek); sporcu.SacSalla(dtGercek * M.zamanK); return; }
             var a = taraf == 0 ? M.me : M.op; float dt = dtGercek * M.zamanK;
             if (!ReferenceEquals(a.klip, sonKlip)) { sonKlip = a.klip; tur = Sinifla(a.klip ?? "", out klipBh); if (tur == Tur.Forehand || tur == Tur.Backhand || tur == Tur.Vole || tur == Tur.Slice) klipBh = a.bh; }
 

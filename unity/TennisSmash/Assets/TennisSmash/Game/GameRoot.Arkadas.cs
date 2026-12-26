@@ -19,7 +19,7 @@ namespace TennisSmash.Game
             if (a == null) return;
             arkadas = a; arkadasKendin = kendin; antAyar = null; stil = a.kod.Stil(); sahne = Sahne.Zemin; zeminSira = Mathf.Clamp(zemin, 0, ZEMINLER.Length - 1);
             Reklam.Hazirla();   // Oyna ile aynı: maç sonunda teklif edilebilecek video (kapalıyken boş)
-            MacKur(); KortKur(); if (rakip != null) { rakip.KisiKur(Kisi.KodOku(a.kod.kisi)); rakip.Giy(Cozumle(a.kod.giyili)); }   // önce gövde (Giydir ile aynı sıra)
+            MacKur(); KortKur(); if (rakip != null) { rakip.KisiKur(Kisi.KodOku(a.kod.kisi)); rakip.Giy(Cozumle(a.kod.Giyim())); }   // önce gövde (Giydir ile aynı sıra)
             menu.rakip = Dil.Ad(stil.TamAd); menu.rakipNo = -1; menu.kariyer = new Kariyer.Sonuc();
             menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
         }

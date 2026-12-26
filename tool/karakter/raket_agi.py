@@ -48,20 +48,25 @@ def _normal(V, F, esik=50):
 
 
 def parcalar():
-    a, b, m = .132, .166, .52; n = 28; t = np.arange(n) * 2 * math.pi / n - math.pi / 2; s = np.sin(t)
+    a, b, m = .132, .166, .52; n = 60; t = np.arange(n) * 2 * math.pi / n - math.pi / 2; s = np.sin(t)
     hoop = np.stack([np.cos(t) * a * (1 + .035 * s), 0 * t, m + s * b], -1)
     alt = (1 - s) / 2                                               # 1 = boğaz tarafı
-    cer = loft(hoop, .0068 + .0008 * alt, .0100 + .0022 * alt, 6, True, (0, 1, .52, .98))
+    cer = loft(hoop, .0068 + .0008 * alt, .0100 + .0022 * alt, 12, True, (0, 1, .52, .98))
     # boğaz: saptan çerçeveye kavisli iki kol + aralarında köprü yok (alt çember köprüdür)
     kol = []
     for y in (-1, 1):
-        q = np.linspace(0, 1, 7); p0, p1, p2, p3 = np.array((.0065 * y, .175)), np.array((.0095 * y, .262)), np.array((.060 * y, .300)), np.array((.1045 * y, .416))
+        q = np.linspace(0, 1, 16); p0, p1, p2, p3 = np.array((.0065 * y, .175)), np.array((.0095 * y, .262)), np.array((.060 * y, .300)), np.array((.1045 * y, .416))
         B = ((1 - q)[:, None] ** 3) * p0 + 3 * ((1 - q)[:, None] ** 2) * q[:, None] * p1 + 3 * (1 - q)[:, None] * (q[:, None] ** 2) * p2 + (q[:, None] ** 3) * p3
-        kol.append(loft(np.stack([B[:, 0], 0 * q, B[:, 1]], -1), .0070 + 0 * q, .0125 - .0012 * q, 6, False, (.02, .98, .28, .48)))
-    mil = loft([(0, 0, .098), (0, 0, .135), (0, 0, .185), (0, 0, .200)], np.array([.0135, .0135, .0135, .011]), np.array([.0118, .0120, .0125, .0122]), 6, False, (.02, .30, .28, .48))
+        kol.append(loft(np.stack([B[:, 0], 0 * q, B[:, 1]], -1), .0070 + 0 * q, .0125 - .0012 * q, 10, False, (.02, .98, .28, .48)))
+    mil = loft([(0, 0, .098), (0, 0, .135), (0, 0, .185), (0, 0, .200)], np.array([.0135, .0135, .0135, .011]), np.array([.0118, .0120, .0125, .0122]), 12, False, (.02, .30, .28, .48))
     bog = _birlestir(kol + [mil])
+    # sap: sekizgen, sarma bandının eğik oluğu gerçek (doku() ile aynı yer: f), dip topuzu ve üst lastik halka
     z = [-.1005, -.100, -.094, -.080, .086, .0885, .1005, .1015]; e = [.004, .0190, .0192, .0162, .0156, .0172, .0168, .0120]; k = [.003, .0168, .0170, .0142, .0138, .0152, .0148, .0110]
-    tut = loft([(0, 0, x) for x in z], np.array(e), np.array(k), 8, False, (.02, .98, .02, .24))
+    zz = np.unique(np.concatenate([z, np.linspace(-.080, .086, 58)])); tut = loft([(0, 0, x) for x in zz], np.interp(zz, z, e), np.interp(zz, z, k), 16, False, (.02, .98, .02, .24))
+    V, U, F = tut; f = np.mod(U[:, 0] * 9.5 + (U[:, 1] - .02) / .22, 1.); ic = (V[:, 2] > -.078) & (V[:, 2] < .085); V[:, :2] *= (1 - np.where(ic, .055 * np.exp(-(np.minimum(f, 1 - f) / .13) ** 2), 0))[:, None]
+    # titreşim önleyici: alt tellerin arasında küçük yuvarlak lastik (koruyucu bandın koyu rengi)
+    w = np.linspace(0, 2 * math.pi, 13)[:-1]; so = loft([(0, 0, x) for x in (.3735, .3740, .3765, .3835, .3860, .3865)], np.array([.001, .0052, .0068, .0068, .0052, .001]), np.array([.001, .0040, .0055, .0055, .0040, .001]), 10, False, (.46, .54, .72, .78))
+    cer = _birlestir([cer, so])
     return {'tutus': tut, 'bogaz': bog, 'cerceve': cer}
 
 

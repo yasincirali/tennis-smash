@@ -11,7 +11,7 @@ namespace TennisSmash.Game
 {
     public partial class Menu
     {
-        bool karakterSekme;
+        bool karakterSekme, sacOdak; SacFoto sacFoto;   // sacOdak: saç seçilince kamera başa yaklaşır (Menu.Vitrin.cs)
 
         void KarakterKur(VisualElement gv)
         {
@@ -24,10 +24,10 @@ namespace TennisSmash.Game
             sv.Clear(); var k = Kayit.kisi;
             System.Action<Kisi> sec = y => { if (!Kayit.KisiSec(y)) return; root.Giydir(onizle); KarakterDoldur(sv); if (sahneEl != null) OyuncumSahne(sahneEl); };
 
-            sv.Add(Secici(new[] { Kisi.BEDEN_AD[0], Kisi.BEDEN_AD[1] }, k.beden, i => { var y = Kayit.kisi; y.beden = i; sec(y); }));
+            sv.Add(Secici(new[] { Kisi.BEDEN_AD[0], Kisi.BEDEN_AD[1] }, k.beden, i => { sacOdak = false; var y = Kayit.kisi; y.beden = i; sec(y); }));
 
             sv.Add(KarBaslik("Ten", Dil.F("{0}. ton", k.ten + 1)));
-            sv.Add(Ornekler(Kisi.TEN, null, k.ten, 6, i => { var y = Kayit.kisi; y.ten = i; sec(y); }));
+            sv.Add(Ornekler(Kisi.TEN, null, k.ten, 6, i => { var y = Kayit.kisi; y.ten = i; sacOdak = true; sec(y); }));
 
             sv.Add(KarBaslik("Saç", Dil.T(Kisi.SAC_AD[k.Sac])));
             var iz = Kutu(true); iz.style.flexWrap = Wrap.Wrap; iz.style.marginLeft = iz.style.marginRight = Pt(-3);
@@ -35,15 +35,21 @@ namespace TennisSmash.Game
             {
                 int ss = s; bool secili_ = s == k.Sac;
                 var dis = Kutu(); dis.style.width = Length.Percent(33.333f); Dolgu(dis, 3, 3);
-                var d = SecKutu(secili_, () => sec(Kayit.kisi.SacSec(ss))); d.style.height = Pt(48);
-                if (secili_) { var on = Simge("simge_onay", 14, ALTIN_P); on.style.marginRight = Pt(4); d.Add(on); }
-                var l = Yazi(Kisi.SAC_AD[s], Y_DIP, KREM, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.flexShrink = 1; d.Add(l);
+                var d = SecKutu(secili_, () => { sacOdak = true; sec(Kayit.kisi.SacSec(ss)); }); d.style.flexDirection = FlexDirection.Column; d.style.alignItems = Align.Stretch; Dolgu(d, 4, 4);
+                // Resim kendi başında (SacFoto); kesim yoksa yalnız ad.
+                if (root.Ben != null && root.Ben.Sporcu != null && root.Ben.Sporcu.Kesimli)
+                {
+                    if (sacFoto == null) sacFoto = SacFoto.Kur(transform); Rect uv; var t = sacFoto.Resim(k, s, out uv); var or = Kutu(); or.style.height = Pt(86); Kose(or, 9); or.style.overflow = Overflow.Hidden; or.style.alignItems = Align.Center; Zemin(or, SinifZemin(0), ScaleMode.StretchToFill);
+                    var im = new Image { image = t, uv = uv, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore }; im.style.width = Pt(86); im.style.height = Pt(86); or.Add(im); d.Add(or);
+                }
+                var ad = Kutu(true); ad.style.justifyContent = Justify.Center; ad.style.minHeight = Pt(24); if (secili_) { var on = Simge("simge_onay", 14, ALTIN_P); on.style.marginRight = Pt(4); ad.Add(on); }
+                var l = Yazi(Kisi.SAC_AD[s], Y_DIP, KREM, true); l.style.unityTextAlign = TextAnchor.MiddleCenter; l.style.flexShrink = 1; ad.Add(l); d.Add(ad);
                 dis.Add(d); iz.Add(dis);
             }
             sv.Add(iz);
 
             sv.Add(KarBaslik("Saç rengi", Dil.T(Kisi.RENK_AD[k.renk])));
-            var sr = Ornekler(Kisi.RENK, Kisi.RENK_AD, k.renk, 4, i => { var y = Kayit.kisi; y.renk = i; sec(y); }); sr.style.marginBottom = Pt(14); sv.Add(sr);
+            var sr = Ornekler(Kisi.RENK, Kisi.RENK_AD, k.renk, 4, i => { var y = Kayit.kisi; y.renk = i; sacOdak = true; sec(y); }); sr.style.marginBottom = Pt(14); sv.Add(sr);
         }
 
         // Bölüm satırı: solda ad, sağda seçilenin adı.
@@ -80,7 +86,7 @@ namespace TennisSmash.Game
         // Ekran turu (EkranTuru, -tsekran): Karakter sekmesini açık çek; kisi verilirse seçilmiş gibi uygulanır (Kayit.gecici'de yalnız bellek).
         public void TurKarakter(Kisi k, bool alta = false)
         {
-            Kayit.KisiSec(k); yetenekSekme = sevincSekme = false; karakterSekme = true; Durum = Ekran.Oyuncum; secili = -1; OnizleSifirla(); Kur(); root.Giydir(onizle); root.MenuSahnesi(true);
+            Kayit.KisiSec(k); yetenekSekme = sevincSekme = false; karakterSekme = true; sacOdak = !alta; Durum = Ekran.Oyuncum; secili = -1; OnizleSifirla(); Kur(); root.Giydir(onizle); root.MenuSahnesi(true);
             if (!alta) return; var sv = doc.rootVisualElement.Q<ScrollView>(); if (sv == null) return;
             EventCallback<GeometryChangedEvent> f = null; f = e => { sv.contentContainer.UnregisterCallback(f); sv.scrollOffset = new Vector2(0f, 9999f); }; sv.contentContainer.RegisterCallback(f);
         }

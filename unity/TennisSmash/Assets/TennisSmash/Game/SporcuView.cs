@@ -33,6 +33,7 @@ namespace TennisSmash.Game
     {
         public Color forma, forma2, forma3, sort, sort2, sort3, ayakkabi, cerceve, bogaz, kordaj, bant;
         public Desen formaDesen, sortDesen; public bool formaParlak, sortParlak, raketParlak;
+        public Aksesuar bas, goz, bilek, kulak;   // 2026-12-26 (SporcuView.Aksesuar.cs)
         public string formaSkin, sortSkin, raketSkin, ayakkabiSkin, bantSkin;   // 2026-12-26: baskı anahtarı (Core/Skin.cs), null = düz renk ya da desen
     }
 
