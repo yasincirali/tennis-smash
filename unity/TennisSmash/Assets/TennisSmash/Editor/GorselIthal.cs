@@ -8,7 +8,7 @@ namespace TennisSmash.EditorTools
 {
     public class GorselIthal : AssetPostprocessor
     {
-        public override uint GetVersion() { return 3; }   // 3: skin baskıları (2026-12-26); 2: kumaş dokuları (2026-12-24); 1: karakter atlası okunur (2026-12-22); ayar değişince artır
+        public override uint GetVersion() { return 4; }   // 4: ürün resimleri ASTC 6×6; 3: skin baskıları (2026-12-26); 2: kumaş dokuları (2026-12-24); 1: karakter atlası okunur (2026-12-22); ayar değişince artır
         void OnPreprocessTexture()
         {
             bool simge = assetPath == CiBuild.Icon, acilis = assetPath.StartsWith("Assets/Resources/acilis/");
@@ -17,7 +17,9 @@ namespace TennisSmash.EditorTools
             {
                 var u = (TextureImporter)assetImporter; u.npotScale = TextureImporterNPOTScale.None; u.mipmapEnabled = true; u.sRGBTexture = true;
                 u.alphaSource = TextureImporterAlphaSource.FromInput; u.alphaIsTransparency = true; u.wrapMode = UnityEngine.TextureWrapMode.Clamp;
-                u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ; return;
+                u.maxTextureSize = 512; u.textureCompression = TextureImporterCompression.CompressedHQ;
+                // Ürün ve takım resimleri (2026-12-26): iPhone'da ASTC 6×6 (kartta ~340 piksel çizilir). 90 resim HQ'da (4×4) ~12,5 MB idi, şimdi takımlarla ~6,5 MB.
+                if (assetPath.Contains("/esya_") || assetPath.Contains("/takim_")) u.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "iPhone", overridden = true, maxTextureSize = 512, format = TextureImporterFormat.ASTC_6x6, compressionQuality = 100 }); return;
             }
             // Kumaş, ayakkabı ve raket dokuları (2026-12-24, tool/karakter/kumas.py, kort_ayakkabisi.py, raket_agi.py): _kumas ve raket_doku gri çarpan
             // (gölge, dikiş, örgü), _kivrim normal harita. Sıkıştırılmış; kıvrım yarı boyda yeter (dikiş gri dokuda).
