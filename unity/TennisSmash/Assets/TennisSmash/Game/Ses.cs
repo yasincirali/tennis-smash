@@ -6,8 +6,9 @@
 //    telefonda çalışan süzgeç ya da yankı yok, işlemci ve pil harcamaz.
 //  • Yön: ses, olduğu yerin ekrandaki sağ / sol konumundan gelir, en çok PAN_EN (tek hoparlörde de kaybolmasın).
 //  • Salon: temas ve sekmenin üstüne kısa bir kapalı alan kuyruğu biner (kuyruk_salon); açık kortta yok.
-//  • Düzey: klipler üretimde algılanan güce getirilmiştir (vuruş −15, sekme −17, ayak −25, tribün −22, ortam −40 dB dolayı); kod yalnız
-//    oyunun içindeki farkı dB olarak ekler. Çok sesli anlarda toplam 0 dBFS'i aşmasın diye çıkışta ANA_DB pay bırakılır.
+//  • Düzey: klipler üretimde algılanan güce getirilmiştir (vuruş −10, sekme −13, ayak −20, tribün −16, ortam −35 dB dolayı); kod yalnız
+//    oyunun içindeki farkı dB olarak ekler. Çıkışta SesSinir: 3 dB kazanç ve tepeyi büken yumuşak sınır. Eskiden toplam 0 dBFS'i aşıp
+//    kırpılıyordu (2026-12-26 ölçümü: yedi sahnenin altısında tepe 0,0).
 //  • Döngüler (kort ortamı, tribün mırıltısı, uzun ralli uğultusu) hedef düzeye yumuşak gider; olay işlenmeyen karede (menü, duraklat) söner.
 //  • Ses ayarı (Menu.Ses.cs): Açık / Seyircisiz / Kapalı. iPhone'un sessiz anahtarı ve çalan müzik: Unity'nin ortam oturumu kullanılır
 //    (CiBuild: muteOtherAudioSources false), anahtar sesi kapatır, oyuncunun müziği susmaz.
@@ -45,15 +46,24 @@ namespace TennisSmash.Game
         }
     }
 
+    // Ana çıkış: kazanç + yumuşak tepe. ESIK altında ses olduğu gibi geçer, üstünde bükülür ve TAVAN'ı aşamaz (kırpılma yok).
+    // Dinleyicinin üstünde, sayı klibinin kaydından (KlipSes) önce durur: klibe de aynı ses girer. Durum yok, ayırma yok.
+    public sealed class SesSinir : MonoBehaviour
+    {
+        public const float KAZANC = 1.41f, ESIK = .55f, TAVAN = .97f;
+        public static float Buk(float x) { float a = x < 0f ? -x : x; if (a <= ESIK) return x; a = ESIK + (TAVAN - ESIK) * (float)System.Math.Tanh((a - ESIK) / (TAVAN - ESIK)); return x < 0f ? -a : a; }
+        void OnAudioFilterRead(float[] d, int kanal) { for (int i = 0; i < d.Length; i++) d[i] = Buk(d[i] * KAZANC); }
+    }
+
     public static class Ses
     {
-        public const string ANAHTAR = "ts_ses"; public const float PAN_EN = .45f, ANA_DB = -2.5f;
+        public const string ANAHTAR = "ts_ses"; public const float PAN_EN = .45f;
         // 0 açık, 1 seyircisiz (alkış, coşku, uğultu, mırıltı yok; kort ortamı kalır), 2 kapalı.
         static int kip = -1;
         public static int Kip { get { if (kip < 0) { kip = Mathf.Clamp(PlayerPrefs.GetInt(ANAHTAR, 0), 0, 2); Uygula(); } return kip; } }
         public static void Ayarla(int k) { kip = Mathf.Clamp(k, 0, 2); PlayerPrefs.SetInt(ANAHTAR, kip); PlayerPrefs.Save(); Uygula(); }
         public static bool Tribun { get { return Kip == 0; } }
-        static void Uygula() { AudioListener.volume = kip == 2 ? 0f : Db(ANA_DB); }
+        static void Uygula() { AudioListener.volume = kip == 2 ? 0f : 1f; }
         public static float Db(float db) { return db <= -60f ? 0f : Mathf.Pow(10f, db * .05f); }
 
         // Banka: Resources/ses/<küme>_<n>. Açılışta bir kez; küme adı son alt çizgiye kadardır.

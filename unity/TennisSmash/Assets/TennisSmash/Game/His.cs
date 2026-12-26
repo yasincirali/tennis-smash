@@ -138,11 +138,11 @@ namespace TennisSmash.Game
                     case Ev.File: Cal(cFile, Mathf.Lerp(-9f, 0f, e.hiz / 28f), 1f, p, 50); titresim.Titret(Tit.Orta); if (kort != null) kort.Darbele(e.x, e.z, e.hiz, e.vy, e.guc > .5f, hareketAzalt ? .3f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
                     case Ev.Bant: Cal(cBant, Mathf.Lerp(-6f, 0f, e.hiz / 28f), 1f, p, 50); titresim.Titret(Tit.Hafif); if (kort != null) kort.Darbele(e.x, e.z, e.hiz, e.vy, true, hareketAzalt ? .3f : 1f); Halka(p, Kit.Hex("#fff2a0"), .5f, .25f); break;
                     case Ev.Hata: Cal(cHata, 0f); titresim.Titret(Tit.Orta); Halka(p, Kit.Hex("#ff6a5a"), .9f, .4f); if (hud != null) hud.Vurgu(); break;
-                    case Ev.CiftHata: Cal(cHata, 1f, .84f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ff6a5a"), 1.2f, .45f); if (hud != null) hud.Vurgu(); break;
+                    case Ev.CiftHata: Nota(M, e, cHata, .84f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ff6a5a"), 1.2f, .45f); if (hud != null) hud.Vurgu(); break;
                     case Ev.Let: Cal(cLet, 0f); titresim.Titret(Tit.Hafif); Halka(p, Kit.Hex("#fff2a0"), .9f, .4f); if (hud != null) hud.Vurgu(); break;
-                    case Ev.Disari: Cal(cDisari, 0f); titresim.Titret(Tit.Orta); Halka(Kit.W(e.x, e.y, .02f), Kit.Hex("#ff6a5a"), 1f, .45f); break;
+                    case Ev.Disari: Nota(M, e, cDisari); titresim.Titret(Tit.Orta); Halka(Kit.W(e.x, e.y, .02f), Kit.Hex("#ff6a5a"), 1f, .45f); break;
                     case Ev.Yetisemedi: Cal(cSavur, -4f, .85f, p); titresim.Titret(Tit.Hafif); Halka(p, new Color(.8f, .8f, .8f), .8f, .4f); break;
-                    case Ev.Ace: Cal(cAce, 0f); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ffd84a"), 1.4f, .5f); Sars(.12f); break;
+                    case Ev.Ace: Nota(M, e, cAce); titresim.Titret(Tit.Guclu); Halka(p, Kit.Hex("#ffd84a"), 1.4f, .5f); Sars(.12f); break;
                     case Ev.Mukemmel:
                         if (ben)
                         {
@@ -160,9 +160,9 @@ namespace TennisSmash.Game
                     case Ev.Super: Cal(cSuper, 0f); titresim.Titret(Tit.Guclu); HalkaGuclendir(p, SUPER_HALKA, 1.5f, .4f); Sars(.1f); Flas(FLAS_SMAC); Etiket(e.vurus, false, "Süper vuruş"); break;
                     case Ev.Savur: Cal(cSavur, -1f, 1f, p); titresim.Titret(Tit.Hafif); break;   // boş savurma: hava sesi + hafif darbe (görsel: SporcuView savurması)
                     case Ev.Split: Cal(inisS[zeminNo], ben ? -3f : -14f, 1f, p, 160); if (ben) titresim.Titret(Tit.Hafif); break;   // görsel: PlayerView sıçraması
-                    case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Cal(ben ? cKazan : cKaybet, 0f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) { hud.Vurgu(); hud.SkorBandi(M, e.taraf, 0); } Seyirci(M, ben, 0); break;
-                    case Ev.Oyun: case Ev.Set: Cal(!ben ? cKaybet : e.tip == Ev.Set ? cSet : cOyun, 0f); titresim.Titret(ben ? Tit.Basari : Tit.Orta); if (hud != null) { hud.Vurgu(); hud.SkorBandi(M, e.taraf, e.tip == Ev.Set ? 2 : 1); } Seyirci(M, ben, e.tip == Ev.Set ? 2 : 1); if (ben) Sars(.06f); break;
-                    case Ev.MacSonu: Cal(ben ? cMac : cMacKayip, 0f); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); Seyirci(M, ben, 3); if (ben) Sars(.1f); break;
+                    case Ev.Sayi: if (kort != null) kort.IzleriSoldur(); Nota(M, e, ben ? cKazan : cKaybet); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) { hud.Vurgu(); hud.SkorBandi(M, e.taraf, 0); } Seyirci(M, ben, 0); break;
+                    case Ev.Oyun: case Ev.Set: Nota(M, e, !ben ? cKaybet : e.tip == Ev.Set ? cSet : cOyun); titresim.Titret(ben ? Tit.Basari : Tit.Orta); if (hud != null) { hud.Vurgu(); hud.SkorBandi(M, e.taraf, e.tip == Ev.Set ? 2 : 1); } Seyirci(M, ben, e.tip == Ev.Set ? 2 : 1); if (ben) Sars(.06f); break;
+                    case Ev.MacSonu: Nota(M, e, ben ? cMac : cMacKayip); titresim.Titret(ben ? Tit.Basari : Tit.Hata); if (hud != null) hud.Vurgu(); Seyirci(M, ben, 3); if (ben) Sars(.1f); break;
                 }
             }
         }
@@ -373,10 +373,15 @@ namespace TennisSmash.Game
         float Pan(Vector3 p) { if (cam == null) return 0f; var v = cam.WorldToViewportPoint(p); return v.z <= 0f ? 0f : Mathf.Clamp((v.x - .5f) * 2f, -1f, 1f) * Ses.PAN_EN; }
         void Kuyruk(Vector3 p, float db) { if (salon) Cal(cKuyruk, db, 1f, null, 140); }
 
+        // Skor notası: aynı karede sayı, oyun, set ve ace birlikte gelir; üst üste iki ezgi çalmasın, yalnız en önemlisi duyulur (2026-12-26). Rakibin
+        // dışarı attığı top benim sayımdır: dışarı notası yerine kazanç notası.
+        static int NotaSira(Ev t, int taraf) { switch (t) { case Ev.MacSonu: return 7; case Ev.Set: return 6; case Ev.Oyun: return 5; case Ev.Ace: return 4; case Ev.Sayi: return taraf == 0 ? 3 : 1; case Ev.Disari: case Ev.CiftHata: return 2; default: return 0; } }
+        void Nota(Match M, GameEvent e, SesKume k, float perde = 1f) { int sira = NotaSira(e.tip, e.taraf); for (int i = 0; i < M.evN; i++) if (NotaSira(M.ev[i].tip, M.ev[i].taraf) > sira) return; Cal(k, 0f, perde, null, 30); }
+
         // Kurulum: banka bir kez okunur (karede ayırma yok).
         void SesKur(GameObject g)
         {
-            System.Func<string, SesKume> K = Ses.Kume; int kip = Ses.Kip;   // kayıtlı ses ayarını uygular
+            g.AddComponent<SesSinir>(); System.Func<string, SesKume> K = Ses.Kume; int kip = Ses.Kip;   // kayıtlı ses ayarını uygular
             SesKume us = K("uzak_sert"), uv = K("uzak_vurus"), uy = K("uzak_yumusak"); cUzakServis = K("uzak_servis"); cCerceve = K("cerceve");
             // Tür tabloları (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis).
             turSes = new[] { K("vurus_guvenli"), K("vurus_topspin"), K("vurus_sert"), K("vurus_slice"), K("vurus_drop"), K("vurus_lob"), K("vurus_vole"), K("vurus_smac"), K("servis") };
@@ -466,11 +471,11 @@ namespace TennisSmash.Game
         public float Ugultu { get { return ugultu.Duzey; } }   // ekran turu ölçer
         public Vector3 DonguOlcum { get { return new Vector3(ortam.Duzey, mirilti.Duzey, ugultu.Duzey); } }
         // Döngüler (2026-12-26). Mırıltı gerçek tenis seyircisi gibi davranır: sayı arasında konuşur, servisçi yerine geçince susar, rallide
-        // neredeyse yok, önemli sayıdan (oyun, set, maç) önce biraz daha kabarır. Ağır çekimde hepsi geri çekilir: kulak topa döner.
+        // neredeyse yok, önemli sayıdan (oyun, set, maç) önce biraz daha kabarır. Önemli sayının ağır çekiminde hepsi geri çekilir.
         public const float MIR_ARA = 1f, MIR_BEKLE = .75f, MIR_ONEMLI = 1f, MIR_SERVIS = .12f, MIR_RALLI = .16f, AGIR_KIS = .45f;
         void DonguHedefle(Match M)
         {
-            donguKare = Time.frameCount; float odak = Mathf.Lerp(AGIR_KIS, 1f, M.zamanK);
+            donguKare = Time.frameCount; float odak = M.AgirKalan > 0f ? AGIR_KIS : 1f;
             ugultu.hedef = !Ses.Tribun ? 0f : !M.Antrenman && M.faz == Faz.Ralli && M.UzunRalli ? Mathf.Min(UGULTU_TAVAN, UGULTU_TABAN + UGULTU_ADIM * (M.ralli - Match.UZUN_RALLI)) * odak
                 : M.faz == Faz.Ara && M.MacSonuT >= 0f ? (M.skor.MacKazanan == 0 ? UGULTU_KAZANC : UGULTU_KAYIP) : 0f;
             bool onemli = (M.skor.MacNoktaMaske | M.skor.SetNoktaMaske | M.skor.OyunNoktaMaske) != 0;

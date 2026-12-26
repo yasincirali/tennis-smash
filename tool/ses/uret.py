@@ -69,6 +69,15 @@ def oda(sure, tau, lpf, erken):   # yankı tepkisi: erken yansımalar (ms, dB) +
     return suz(h, 'lowpass', lpf * 1.4)   # yansımalar da havadan ve duvardan geçer: tizi azalır
 def yankila(x, h, oran_db): y = fftconvolve(x, h); return topla((x, 0, 0), (y, oran_db, 0))
 
+def sik(x, hedef, pencere, en=8.0):
+    # Hedef güce getirir. Darbe sesinin tepesi çok kısa, gücü azdır: tepe .45'in üstünde yumuşak bükülerek (doyum) güç kazanılır, kuyruk
+    # öne çıkar; telefon hoparlöründe vuruş böyle dolu duyulur. Büküm en çok `en` dB, kırpma yok.
+    x = x / tepe(x) * .89; ek = 0.0
+    if guc(x, pencere) >= hedef: return x * db(hedef - guc(x, pencere))
+    y = x
+    while guc(y, pencere) < hedef and ek < en: ek += .5; y = yumusak(x * db(ek), .45) ; y = y / tepe(y) * .89
+    return y * db(min(0, hedef - guc(y, pencere)))
+
 # ---------- yazma ----------
 yazilan = {}
 def yaz(ad, klipler, hedef, ogg=False, pencere=50):
@@ -76,8 +85,7 @@ def yaz(ad, klipler, hedef, ogg=False, pencere=50):
     os.makedirs(CIKIS, exist_ok=True)
     for f in glob.glob(os.path.join(CIKIS, ad + '_[0-9]*.*')): os.remove(f)
     for i, x in enumerate(klipler):
-        x = x * db(hedef - guc(x, pencere)); p = tepe(x)
-        if p > .89: x = yumusak(x / max(1, p / 1.25), .62)   # hedef güç tepeden önce gelir; en çok ~3 dB bükülür
+        x = sik(x, hedef, pencere)
         x = x / max(1, tepe(x) / .89); f = os.path.join(CIKIS, '%s_%d.%s' % (ad, i + 1, 'ogg' if ogg else 'wav'))
         if ogg: OGG(f, x)
         else: sf.write(f, x, SR, subtype='PCM_16')
@@ -122,29 +130,29 @@ def vur(ad, ys=0., govde=0., parlak=0., tut=25, tau=45, ms=200, fren=None, telk=
 
 def vuruslar():
     # Yardım: telefon hoparlörü ~350 Hz altını veremez; hepsi 1,3 kHz üstünde 3–7 dB parlatılır, gövde kulaklıkta kalır.
-    yaz('vurus_guvenli', [vur(a, 0, -2, 4, 22, 40, 170) for a in ('good10', 'good11', 'bad10', 'good13')], -15)
-    yaz('vurus_topspin', [vur(a, y, -3, 4, 20, 38, 190, (-20, 2400, 6400, 7, 38)) for a, y in (('good6', .5), ('good7', 0), ('bad9', .3), ('bad15', 0), ('bad16', -.4))], -15)
-    yaz('vurus_sert', [vur(a, y, -2, 7, 16, 34, 180, None, (i, -13)) for i, (a, y) in enumerate((('bad6', .8), ('bad1', .6), ('bad3', .8), ('good5', 1), ('good12', .6)))], -13)
-    yaz('vurus_slice', [vur(a, y, -5, 1, 12, 26, 260, (-18, 1700, 5200, 10, 75)) for a, y in (('good3', -2), ('bad5', -1.6), ('bad13', -2.2), ('bad14', -1.8))], -16)
-    yaz('vurus_drop', [vur(a, -1, -4, -4, 8, 20, 130, None, (i + 4, -5, -1), 1500) for i, a in enumerate(('good1', 'good8', 'bad7', 'good4'))], -19)
-    yaz('vurus_lob', [vur(a, y, -2, 0, 20, 40, 190, (-24, 1600, 4400, 9, 45), None, 3600) for a, y in (('good2', -2.5), ('good12', -3), ('bad8', -2.6), ('bad12', -3.2))], -17)
-    yaz('vurus_vole', [vur(a, y, -4, 5, 9, 16, 110, None, (i + 8, -9, 1)) for i, (a, y) in enumerate((('good9', 2), ('bad2', 1.6), ('good4', 2.2), ('bad11', 1.8)))], -15)
+    yaz('vurus_guvenli', [vur(a, 0, -2, 4, 22, 40, 170) for a in ('good10', 'good11', 'bad10', 'good13')], -10.5)
+    yaz('vurus_topspin', [vur(a, y, -3, 4, 20, 38, 190, (-20, 2400, 6400, 7, 38)) for a, y in (('good6', .5), ('good7', 0), ('bad9', .3), ('bad15', 0), ('bad16', -.4))], -10.5)
+    yaz('vurus_sert', [vur(a, y, -2, 7, 16, 34, 180, None, (i, -13)) for i, (a, y) in enumerate((('bad6', .8), ('bad1', .6), ('bad3', .8), ('good5', 1), ('good12', .6)))], -9)
+    yaz('vurus_slice', [vur(a, y, -5, 1, 12, 26, 260, (-18, 1700, 5200, 10, 75)) for a, y in (('good3', -2), ('bad5', -1.6), ('bad13', -2.2), ('bad14', -1.8))], -11.5)
+    yaz('vurus_drop', [vur(a, -1, -4, -4, 8, 20, 130, None, (i + 4, -5, -1), 1500) for i, a in enumerate(('good1', 'good8', 'bad7', 'good4'))], -14.5)
+    yaz('vurus_lob', [vur(a, y, -2, 0, 20, 40, 190, (-24, 1600, 4400, 9, 45), None, 3600) for a, y in (('good2', -2.5), ('good12', -3), ('bad8', -2.6), ('bad12', -3.2))], -12.5)
+    yaz('vurus_vole', [vur(a, y, -4, 5, 9, 16, 110, None, (i + 8, -9, 1)) for i, (a, y) in enumerate((('good9', 2), ('bad2', 1.6), ('good4', 2.2), ('bad11', 1.8)))], -10.5)
     acik = oda(.5, .10, 2600, [(21, -13), (34, -17), (58, -20)])
-    yaz('vurus_smac', [son(boy(yankila(vur(a, y, 3, 7, 26, 60, 260, None, (i, -12)), acik, -13), 420), 60) for i, (a, y) in enumerate((('bad6', -.8), ('good8', -.4), ('bad12', -1), ('good5', -.6)))], -12)
-    yaz('servis', [son(boy(yankila(vur(a, y, -1, 5, 30, 60, 300), acik, -16), 420), 60) for a, y in (('good2', 0), ('good5', .3), ('good9', 0), ('good13', -.2), ('bad1', .2), ('good6', 0))], -13)
+    yaz('vurus_smac', [son(boy(yankila(vur(a, y, 3, 7, 26, 60, 260, None, (i, -12)), acik, -13), 420), 60) for i, (a, y) in enumerate((('bad6', -.8), ('good8', -.4), ('bad12', -1), ('good5', -.6)))], -8.5)
+    yaz('servis', [son(boy(yankila(vur(a, y, -1, 5, 30, 60, 300), acik, -16), 420), 60) for a, y in (('good2', 0), ('good5', .3), ('good9', 0), ('good13', -.2), ('bad1', .2), ('good6', 0))], -9)
     # Uzak taraf (rakip, ~24 m): aynı gerçek vuruşlar hava ve kort süzgecinden; tizi azalır, ilk yansımalar ve kuyruk öne çıkar.
     uzak = oda(.45, .085, 2400, [(17, -7), (29, -11), (47, -14), (71, -18)])
     def uz(a, y, lpf, par, ms=230): return son(boy(yankila(suz(suz(vur(a, y, -4, par, 24, 45, 200), 'lowpass', lpf, 1), 'highpass', 180), uzak, -6), ms + 90), 70)
-    yaz('uzak_sert', [uz(a, y, 4200, 5) for a, y in (('bad6', .5), ('good5', .7), ('bad3', .4), ('good12', .4))], -16)
-    yaz('uzak_vurus', [uz(a, y, 3300, 2) for a, y in (('good7', 0), ('good10', -.3), ('bad16', .2), ('bad15', -.5), ('good11', .3))], -17)
-    yaz('uzak_yumusak', [uz(a, y, 2200, -2, 170) for a, y in (('good1', -1.5), ('bad7', -1), ('good4', -2))], -20)
-    yaz('uzak_servis', [uz(a, y, 3800, 4, 280) for a, y in (('good2', 0), ('good13', 0), ('bad1', .2), ('good9', -.3))], -15)
+    yaz('uzak_sert', [uz(a, y, 4200, 5) for a, y in (('bad6', .5), ('good5', .7), ('bad3', .4), ('good12', .4))], -11.5)
+    yaz('uzak_vurus', [uz(a, y, 3300, 2) for a, y in (('good7', 0), ('good10', -.3), ('bad16', .2), ('bad15', -.5), ('good11', .3))], -12.5)
+    yaz('uzak_yumusak', [uz(a, y, 2200, -2, 170) for a, y in (('good1', -1.5), ('bad7', -1), ('good4', -2))], -15.5)
+    yaz('uzak_servis', [uz(a, y, 3800, 4, 280) for a, y in (('good2', 0), ('good13', 0), ('bad1', .2), ('good9', -.3))], -11)
 
 def cerceve():
     # Temiz oturmayan vuruşun üstüne binen çerçeve teması: hafif tahta darbesi (Kenney Impact Sounds), telsiz ve kısa.
     p = 'free-sfx-library/sounds/lavender-cc0-sounds/kenney_impactsounds/Audio/impactWood_light_00%d.ogg'; k = []
     for i in range(4): x = oku(p % i); a = np.abs(x); k.append(son(sonum(boy(suz(perde(x[max(0, int(np.argmax(a > .15 * a.max())) - 24):], 3), 'highpass', 350), 90), 8, 16), 20))
-    yaz('cerceve', [bir(x) for x in k], -19)
+    yaz('cerceve', [bir(x) for x in k], -15)
 
 # ---------- top yerde ----------
 
@@ -159,16 +167,16 @@ def sekme():
         a = sonum(perde(uz[i % 2], ys), 14, kuy); b = sonum(perde(yk, ys - 1 + (i % 3) * .5), 8, kuy * .8); c = sonum(perde(lastik[i % 4], ys - 3), 6, 12)
         return suz(raf(topla((bir(a), 0, 0), (bir(boy(b, 120)), -5, 0), (bir(c), -9, 0)), 1200, par, True), 'lowpass', lpf)
     ayak = lambda z, i: suz(bir(oku(OCU + 'FEETHmn_Shoe%sRun_OS_0%d.ogg' % (z, i + 1))), 'highpass', 500)
-    yaz('sekme_sert', [son(boy(kat(i, y, 6, 9000, 22), 120), 20) for i, y in enumerate((1, .4, 1.5, .8, 0))], -17)
-    yaz('sekme_toprak', [son(boy(topla((kat(i, y, 3, 3600, 26), 0, 0), (sonum(boy(ayak('Dirt', i), 170), 10, 45), -11, 2)), 180), 40) for i, y in enumerate((-2, -2.6, -1.6, -2.3, -3))], -18)
-    yaz('sekme_cim', [son(boy(topla((kat(i, y, 1, 2300, 20), 0, 0), (sonum(boy(ayak('Grass', i), 150), 8, 40), -13, 2)), 150), 40) for i, y in enumerate((-3, -3.6, -2.6, -3.3, -4))], -20)
-    yaz('file', [son(boy(an(a, t, 330), 330), 90) for a, t in (('bad3', 2.99), ('bad11', 2.74), ('bad14', 2.83), ('bad15', 2.54), ('bad4', 3.10))], -17)
+    yaz('sekme_sert', [son(boy(kat(i, y, 6, 9000, 22), 120), 20) for i, y in enumerate((1, .4, 1.5, .8, 0))], -12.5)
+    yaz('sekme_toprak', [son(boy(topla((kat(i, y, 3, 3600, 26), 0, 0), (sonum(boy(ayak('Dirt', i), 170), 10, 45), -11, 2)), 180), 40) for i, y in enumerate((-2, -2.6, -1.6, -2.3, -3))], -13)
+    yaz('sekme_cim', [son(boy(topla((kat(i, y, 1, 2300, 20), 0, 0), (sonum(boy(ayak('Grass', i), 150), 8, 40), -13, 2)), 150), 40) for i, y in enumerate((-3, -3.6, -2.6, -3.3, -4))], -14.5)
+    yaz('file', [son(boy(an(a, t, 330), 330), 90) for a, t in (('bad3', 2.99), ('bad11', 2.74), ('bad14', 2.83), ('bad15', 2.54), ('bad4', 3.10))], -12)
     # Bant: gerçek file çarpmasının ilk anı tizleştirilir (gergin kablo ve bant) + kısa tel.
-    yaz('bant', [son(boy(topla((sonum(raf(perde(an(a, t, 200), 5), 1500, 4, True), 14, 30), 0, 0), (perde(tel(i + 3), -4), -12, 0)), 150), 30) for i, (a, t) in enumerate((('bad4', 3.10), ('bad14', 2.83), ('bad15', 2.54)))], -18)
+    yaz('bant', [son(boy(topla((sonum(raf(perde(an(a, t, 200), 5), 1500, 4, True), 14, 30), 0, 0), (perde(tel(i + 3), -4), -12, 0)), 150), 30) for i, (a, t) in enumerate((('bad4', 3.10), ('bad14', 2.83), ('bad15', 2.54)))], -13)
 
 # ---------- oyuncu ----------
 def oyuncu():
-    for z, ad, g in (('Concrete', 'sert', -24), ('Dirt', 'toprak', -25), ('Grass', 'cim', -27)):
+    for z, ad, g in (('Concrete', 'sert', -19), ('Dirt', 'toprak', -20), ('Grass', 'cim', -21.5)):
         def k(tur, i): x = oku(OCU + 'FEETHmn_Shoe%s%s_OS_0%d.ogg' % (z, tur, i)); a = np.abs(x); b = max(0, int(np.argmax(a > .15 * a.max())) - 60); return bir(son(boy(suz(x[b:], 'highpass', 120), 190), 60))
         yaz('ayak_' + ad, [k('Run', i) for i in range(1, 6)], g); yaz('inis_' + ad, [k('Land', i) for i in (1, 2)], g + 3)
     # Kayma: gerçek çakıl / asfalt adımının sürtünmesi, tane tane uzatılır.
@@ -176,10 +184,10 @@ def oyuncu():
         x = suz(oku(f)[int(t0 * SR):int(t1 * SR)], 'bandpass', [lo, hi]); n = int(SR * ms / 1000); y = np.zeros(n + 4096); w = np.hanning(2048); r = np.random.default_rng(100 + i)
         for a in range(0, n, 512): b = r.integers(0, len(x) - 2048); y[a:a + 2048] += bir(x[b:b + 2048]) * w
         t = np.linspace(0, 1, n); return y[:n] * np.minimum(1, t / .12) * (1 - t) ** 1.4
-    yaz('kayma_toprak', [kay(ESC + '3-94344-A-25.wav', .4, 4.6, m, 700, 7500, i) for i, m in enumerate((420, 520, 360))], -26)
-    yaz('kayma_sert', [kay(ESC + '3-94343-A-25.wav', .3, 4.6, m, 1500, 8000, 10 + i) for i, m in enumerate((190, 240, 160))], -30)
+    yaz('kayma_toprak', [kay(ESC + '3-94344-A-25.wav', .4, 4.6, m, 700, 7500, i) for i, m in enumerate((420, 520, 360))], -21)
+    yaz('kayma_sert', [kay(ESC + '3-94343-A-25.wav', .3, 4.6, m, 1500, 8000, 10 + i) for i, m in enumerate((190, 240, 160))], -26)
     sw = [oku(OCU + 'SWSH_Swoosh_OS_0%d.ogg' % i) for i in range(1, 7)]
-    yaz('savurma', [son(bas(boy(suz(x[max(0, int(np.abs(x).argmax()) - int(.09 * SR)):], 'highpass', 250), 230), 40), 90) for x in sw[:5]], -24)
+    yaz('savurma', [son(bas(boy(suz(x[max(0, int(np.abs(x).argmax()) - int(.09 * SR)):], 'highpass', 250), 230), 40), 90) for x in sw[:5]], -19)
 
 def soluklar():
     for kim, ad, dosya in (('Male', 'erkek', None), ('Female', 'kadin', None)):
@@ -190,7 +198,7 @@ def soluklar():
         c = [cen(p) for p in par]; print('soluk', kim, [(round(a / SR, 2), round(b / SR, 2), int(q)) for (a, b), q in zip(par, c)])
         tek, cift = par[::2], par[1::2]; ct, cc = np.mean(c[::2]), np.mean(c[1::2]) if cift else 0
         al, ver = (tek, cift) if ct > cc else (cift, tek)   # alış daha tiz
-        yaz('soluk_al_' + ad, [ce(a, b, 420) for a, b in al[:3]], -26); yaz('soluk_ver_' + ad, [ce(a, b, 520) for a, b in ver[:3]], -25)
+        yaz('soluk_al_' + ad, [ce(a, b, 420) for a, b in al[:3]], -21); yaz('soluk_ver_' + ad, [ce(a, b, 520) for a, b in ver[:3]], -20)
 
 # ---------- tribün ----------
 def seyirci():
@@ -204,21 +212,21 @@ def seyirci():
     kib, kuc, ort, ort2, uz, cos1, cos2, kal = e('3-130330-A'), e('1-115920-B'), e('3-138114-A'), e('3-149465-A'), e('3-181278-A'), e('5-221567-A'), e('5-221568-A'), e('2-25292-A')
     uzak1 = e('1-115921-A'); sld = e('2-25293-A')
     trib = lambda y: np.stack([yankila(y[:, i], oda(.7, .16, 3200, [(23 + 9 * i, -10), (41 + 7 * i, -13)]), -9) for i in (0, 1)], 1)
-    yaz('alkis_kibar', [zarf(trib(st([(perde(d(kib, a, a + 2.4), y), -2, 0, -.5), (perde(d(kuc, b, b + 2.4), -y), -4, 40, .5), (d(uzak1, a, a + 2.6), -3, 0, 0)])), .06, .75, .42, 2400) for a, b, y in ((.1, .3, 0), (.4, 1.2, .8), (.6, 2.0, -.8))], -24, True, 400)
-    yaz('alkis_orta', [zarf(trib(st([(perde(d(ort, a, a + 3.2), y), -1, 0, -.6), (perde(d(ort2, b, b + 3.2), -y), -1, 30, .6), (d(sld, 0, 2.7), -6, 0, .1), (d(uz, .2, 3.6), -4, 0, -.2)])), .10, 1.15, .55, 3200) for a, b, y in ((.2, .1, 0), (1.0, .7, .7), (1.6, 1.2, -.7))], -22, True, 400)
-    yaz('alkis_buyuk', [zarf(trib(st([(perde(d(cos1, 0, 4.2), y), 0, 0, -.6), (perde(d(cos2, 0, 4.4), -y), 0, 60, .6), (perde(d(ort, .1, 4.8), y * .5), -3, 0, .2)])), .09, 1.9, .75, 4600) for y in (0, .8)], -20, True, 400)
+    yaz('alkis_kibar', [zarf(trib(st([(perde(d(kib, a, a + 2.4), y), -2, 0, -.5), (perde(d(kuc, b, b + 2.4), -y), -4, 40, .5), (d(uzak1, a, a + 2.6), -3, 0, 0)])), .06, .75, .42, 2400) for a, b, y in ((.1, .3, 0), (.4, 1.2, .8), (.6, 2.0, -.8))], -19, True, 400)
+    yaz('alkis_orta', [zarf(trib(st([(perde(d(ort, a, a + 3.2), y), -1, 0, -.6), (perde(d(ort2, b, b + 3.2), -y), -1, 30, .6), (d(sld, 0, 2.7), -6, 0, .1), (d(uz, .2, 3.6), -4, 0, -.2)])), .10, 1.15, .55, 3200) for a, b, y in ((.2, .1, 0), (1.0, .7, .7), (1.6, 1.2, -.7))], -18, True, 400)
+    yaz('alkis_buyuk', [zarf(trib(st([(perde(d(cos1, 0, 4.2), y), 0, 0, -.6), (perde(d(cos2, 0, 4.4), -y), 0, 60, .6), (perde(d(ort, .1, 4.8), y * .5), -3, 0, .2)])), .09, 1.9, .75, 4600) for y in (0, .8)], -17, True, 400)
     # Coşku: tezahüratlı kayıtların ıslık ve "yeee" bandı; büyük alkışın üstüne biner.
-    yaz('cosku', [zarf(trib(st([(suz(perde(d(cos1, a, a + 3), y), 'bandpass', [300, 4200]), 0, 0, -.4), (suz(perde(d(cos2, b, b + 3), -y), 'bandpass', [300, 4200]), 0, 50, .4), (suz(d(kal, 2.2, 4.9), 'bandpass', [350, 4500]), -4, 80, 0)])), .14, 1.1, .6, 2900) for a, b, y in ((.2, .1, 0), (.9, 1.2, .9), (1.4, .6, -.9))], -21, True, 400)
+    yaz('cosku', [zarf(trib(st([(suz(perde(d(cos1, a, a + 3), y), 'bandpass', [300, 4200]), 0, 0, -.4), (suz(perde(d(cos2, b, b + 3), -y), 'bandpass', [300, 4200]), 0, 50, .4), (suz(d(kal, 2.2, 4.9), 'bandpass', [350, 4500]), -4, 80, 0)])), .14, 1.1, .6, 2900) for a, b, y in ((.2, .1, 0), (.9, 1.2, .9), (1.4, .6, -.9))], -18.5, True, 400)
     # Uğultu (uzun ralli, maç sonu): kalabalık kayıtlarından tane tane örülen kesintisiz gürleme; tek tek alkış seçilmez.
     def orgu(kay, sn, lo, hi, tane, tohum):
         q = np.random.default_rng(tohum); n = int(sn * SR); g = int(tane * SR); w = np.hanning(g); y = np.zeros(n + g); kay = [suz(k, 'bandpass', [lo, hi]) for k in kay]
         for a in range(0, n, g // 4): k = kay[q.integers(len(kay))]; b = q.integers(0, len(k) - g); y[a:a + g] += k[b:b + g] / (np.sqrt((k[b:b + g] ** 2).mean()) + 1e-6) * w
         y[:g] += y[n:n + g]; return y[:n]   # dikişsiz döngü
     d1 = [d(cos1, .1, 4), d(cos2, .1, 4), d(kal, .2, 4.8), d(ort, .2, 4.8)]
-    dongu('ugultu', np.stack([orgu(d1, 9, 180, 1700, .5, 1), orgu(d1, 9, 180, 1700, .5, 2)], 1), -26)
+    dongu('ugultu', np.stack([orgu(d1, 9, 180, 1700, .5, 1), orgu(d1, 9, 180, 1700, .5, 2)], 1), -20)
     # Tribün mırıltısı (kupa ve gösteri kortları): gerçek kalabalık konuşması, uzaktan; tek tek söz seçilmez.
     kon = oku(OCU + 'CRWDConv_Restaurant_LOOP_01.ogg'); mk = [kon[i:i + 6 * SR] for i in range(0, len(kon) - 6 * SR, 4 * SR)]
-    dongu('mirilti', np.stack([orgu(mk, 14, 160, 1300, .9, 3), orgu(mk, 14, 160, 1300, .9, 4)], 1), -32)
+    dongu('mirilti', np.stack([orgu(mk, 14, 160, 1300, .9, 3), orgu(mk, 14, 160, 1300, .9, 4)], 1), -26)
 
 def dongu(ad, x, hedef):
     if SECIM and ad not in SECIM: return
@@ -228,11 +236,11 @@ def dongu(ad, x, hedef):
 def dik(x, g_sn): g = int(g_sn * SR); r = np.sqrt(np.linspace(0, 1, g))[:, None]; y = x[:-g].copy(); y[:g] = y[:g] * r + x[-g:] * r[::-1]; return y   # sonu başa eşit güçlü çapraz geçer
 
 def ortam():
-    f = oku(OCU + 'AMBForst_Forest_LOOP_01.ogg', True); dongu('ortam_gunduz', dik(suz(f[:int(31 * SR)], 'highpass', 220), 1.), -38)
-    g = oku(OCU + 'AMBForst_Night_LOOP_01.ogg', True); g = suz(suz(g[:int(21 * SR)], 'highpass', 200), 'lowpass', 5200); dongu('ortam_gece', dik(g, 1.), -42)
-    s = oku(OCU + 'MACHHvac_HVAC_LOOP_01.ogg', True); s = s if s.shape[1] == 2 else np.repeat(s, 2, 1); dongu('ortam_salon', dik(suz(s[:int(13 * SR)], 'lowpass', 1800), 1.), -40)
+    f = oku(OCU + 'AMBForst_Forest_LOOP_01.ogg', True); dongu('ortam_gunduz', dik(suz(f[:int(31 * SR)], 'highpass', 220), 1.), -34)
+    g = oku(OCU + 'AMBForst_Night_LOOP_01.ogg', True); g = suz(suz(g[:int(21 * SR)], 'highpass', 200), 'lowpass', 5200); dongu('ortam_gece', dik(g, 1.), -38)
+    s = oku(OCU + 'MACHHvac_HVAC_LOOP_01.ogg', True); s = s if s.shape[1] == 2 else np.repeat(s, 2, 1); dongu('ortam_salon', dik(suz(s[:int(13 * SR)], 'lowpass', 1800), 1.), -35)
     # Salon kuyruğu: her temasın ve sekmenin üstüne binen kapalı alan yankısı (gerçek zamanlı yankı süzgeci yok: telefonda bedava).
-    h = oda(1.1, .26, 3400, [(19, -4), (31, -6), (46, -8), (73, -10)]); yaz('kuyruk_salon', [son(boy(fftconvolve(suz(temas(a, 60), 'bandpass', [220, 4200]), h), 950), 300) for a in ('good5', 'good9', 'bad6')], -24)
+    h = oda(1.1, .26, 3400, [(19, -4), (31, -6), (46, -8), (73, -10)]); yaz('kuyruk_salon', [son(boy(fftconvolve(suz(temas(a, 60), 'bandpass', [220, 4200]), h), 950), 300) for a in ('good5', 'good9', 'bad6')], -19)
 
 # ---------- menü, skor ve ödül: gerçek vibrafon ve marimba ----------
 NOTA = {'C': 0, 'C#': 1, 'D': 2, 'D#': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'G#': 8, 'A': 9, 'A#': 10, 'B': 11}
@@ -246,20 +254,20 @@ def cal(alet, nota, ms, tau=None):
 def ezgi(p, ms): return son(boy(topla(*[(cal(a, n, sure), g, t) for a, n, t, g, sure in p]), ms), 80)
 def skor():
     D = {}
-    D['tik'] = ([boy(topla((sonum(cal('mar', n, 90), 6, 16), 0, 0)), 90) for n in ('D6', 'D6', 'C#6')][:1], -27)
-    D['satin'] = ([ezgi([('vibs', 'D5', 0, -3, 500), ('vibs', 'F#5', 70, -3, 500), ('vibs', 'A5', 140, -1, 700), ('vibs', 'D6', 230, -4, 900), ('mar', 'D4', 0, -8, 300)], 1100)], -21)
-    D['mukemmel'] = ([ezgi([('vibs', 'A5', 0, -2, 450), ('vibs', 'E6', 45, 0, 600)], 620)], -26)
-    D['super'] = ([ezgi([('mar', 'D2', 0, 0, 500), ('mar', 'A2', 0, -4, 500), ('vibs', 'D5', 20, -8, 700), ('vibs', 'A5', 60, -9, 700)], 800)], -20)
-    D['kazan'] = ([ezgi([('vib', 'A4', 0, -2, 420), ('vib', 'D5', 110, 0, 650)], 720)], -24)
-    D['kaybet'] = ([ezgi([('mar', 'A4', 0, -1, 380), ('mar', 'F#4', 130, 0, 560), ('mar', 'F#3', 130, -7, 560)], 640)], -26)
-    D['oyun'] = ([ezgi([('vib', 'D5', 0, -2, 420), ('vib', 'F#5', 120, -1, 420), ('vib', 'A5', 240, 0, 900), ('mar', 'D4', 240, -9, 500)], 1050)], -22)
-    D['set'] = ([ezgi([('vib', 'D5', 0, -3, 380), ('vib', 'F#5', 110, -2, 380), ('vib', 'A5', 220, -1, 480), ('vib', 'D6', 350, 0, 1200), ('mar', 'D3', 350, -6, 700), ('vib', 'F#5', 350, -8, 1000)], 1500)], -21)
-    D['mac'] = ([ezgi([('vib', 'D5', 0, -4, 350), ('vib', 'A5', 130, -3, 350), ('vib', 'F#5', 260, -3, 350), ('vib', 'A5', 390, -2, 350), ('vib', 'D6', 540, 0, 1900), ('vib', 'F#5', 540, -5, 1700), ('vib', 'A5', 540, -5, 1700), ('mar', 'D3', 540, -5, 900), ('mar', 'D2', 540, -5, 900)], 2500)], -20)
-    D['mac_kayip'] = ([ezgi([('vib', 'A4', 0, -2, 450), ('vib', 'F#4', 170, -2, 450), ('vib', 'D4', 340, 0, 1300)], 1600)], -25)
-    D['hata'] = ([ezgi([('mar', 'E4', 0, 0, 200), ('mar', 'C#4', 120, 0, 340), ('mar', 'E3', 0, -6, 200), ('mar', 'C#3', 120, -6, 340)], 420)], -23)
-    D['disari'] = ([ezgi([('mar', 'B4', 0, 0, 180), ('mar', 'E4', 90, 0, 380), ('mar', 'E3', 90, -7, 380)], 460)], -23)
-    D['let'] = ([ezgi([('vib', 'B4', 0, -1, 260), ('vib', 'B4', 150, 0, 420)], 560)], -24)
-    D['ace'] = ([ezgi([('vibs', 'D5', 0, -3, 350), ('vibs', 'A5', 80, -2, 400), ('vibs', 'D6', 160, 0, 900), ('mar', 'D3', 0, -6, 400)], 1000)], -21)
+    D['tik'] = ([boy(topla((sonum(cal('mar', n, 90), 6, 16), 0, 0)), 90) for n in ('D6', 'D6', 'C#6')][:1], -23)
+    D['satin'] = ([ezgi([('vibs', 'D5', 0, -3, 500), ('vibs', 'F#5', 70, -3, 500), ('vibs', 'A5', 140, -1, 700), ('vibs', 'D6', 230, -4, 900), ('mar', 'D4', 0, -8, 300)], 1100)], -17)
+    D['mukemmel'] = ([ezgi([('vibs', 'A5', 0, -2, 450), ('vibs', 'E6', 45, 0, 600)], 620)], -22)
+    D['super'] = ([ezgi([('mar', 'D2', 0, 0, 500), ('mar', 'A2', 0, -4, 500), ('vibs', 'D5', 20, -8, 700), ('vibs', 'A5', 60, -9, 700)], 800)], -16)
+    D['kazan'] = ([ezgi([('vib', 'A4', 0, -2, 420), ('vib', 'D5', 110, 0, 650)], 720)], -20)
+    D['kaybet'] = ([ezgi([('mar', 'A4', 0, -1, 380), ('mar', 'F#4', 130, 0, 560), ('mar', 'F#3', 130, -7, 560)], 640)], -22)
+    D['oyun'] = ([ezgi([('vib', 'D5', 0, -2, 420), ('vib', 'F#5', 120, -1, 420), ('vib', 'A5', 240, 0, 900), ('mar', 'D4', 240, -9, 500)], 1050)], -18)
+    D['set'] = ([ezgi([('vib', 'D5', 0, -3, 380), ('vib', 'F#5', 110, -2, 380), ('vib', 'A5', 220, -1, 480), ('vib', 'D6', 350, 0, 1200), ('mar', 'D3', 350, -6, 700), ('vib', 'F#5', 350, -8, 1000)], 1500)], -17)
+    D['mac'] = ([ezgi([('vib', 'D5', 0, -4, 350), ('vib', 'A5', 130, -3, 350), ('vib', 'F#5', 260, -3, 350), ('vib', 'A5', 390, -2, 350), ('vib', 'D6', 540, 0, 1900), ('vib', 'F#5', 540, -5, 1700), ('vib', 'A5', 540, -5, 1700), ('mar', 'D3', 540, -5, 900), ('mar', 'D2', 540, -5, 900)], 2500)], -16)
+    D['mac_kayip'] = ([ezgi([('vib', 'A4', 0, -2, 450), ('vib', 'F#4', 170, -2, 450), ('vib', 'D4', 340, 0, 1300)], 1600)], -21)
+    D['hata'] = ([ezgi([('mar', 'E4', 0, 0, 200), ('mar', 'C#4', 120, 0, 340), ('mar', 'E3', 0, -6, 200), ('mar', 'C#3', 120, -6, 340)], 420)], -19)
+    D['disari'] = ([ezgi([('mar', 'B4', 0, 0, 180), ('mar', 'E4', 90, 0, 380), ('mar', 'E3', 90, -7, 380)], 460)], -19)
+    D['let'] = ([ezgi([('vib', 'B4', 0, -1, 260), ('vib', 'B4', 150, 0, 420)], 560)], -20)
+    D['ace'] = ([ezgi([('vibs', 'D5', 0, -3, 350), ('vibs', 'A5', 80, -2, 400), ('vibs', 'D6', 160, 0, 900), ('mar', 'D3', 0, -6, 400)], 1000)], -17)
     for k, (kl, h) in D.items(): yaz('t_' + k, kl, h)
 
 if __name__ == '__main__':
