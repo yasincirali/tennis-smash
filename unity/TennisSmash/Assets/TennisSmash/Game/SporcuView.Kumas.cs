@@ -9,7 +9,7 @@ namespace TennisSmash.Game
     {
         static readonly int DET = Shader.PropertyToID("_DetailAlbedoMap"), DETN = Shader.PropertyToID("_DetailNormalMap");
         // ---------- raket ----------
-        class RaketParca { public string ad; public Mesh ag, uzAg; public Mesh Ag { get { return kesimUzak && uzAg != null ? uzAg : ag; } } }   // uzAg: maç kamerası (SporcuView.Kesim.cs)
+        class RaketParca { public string ad; public Mesh ag, uzAg; public Mesh Ag(bool uz) { return uz && uzAg != null ? uzAg : ag; } }   // uzAg: maç kamerası (SporcuView.Kesim.cs)
         static List<RaketParca> raketAg;
         static List<RaketParca> RaketOku()
         {
@@ -32,7 +32,7 @@ namespace TennisSmash.Game
         {
             var l = RaketOku(); if (l.Count == 0) return false; var doku = Resources.Load<Texture2D>("karakter/raket_doku");
             var koyu = Kit.Lit(Kit.Hex("#14213D"), .5f); var tutus = Kit.Lit(Kit.Hex("#F6F1E7"), .2f); koyu.mainTexture = doku; tutus.mainTexture = doku;
-            foreach (var p in l) Kit.MeshObj(p.ad, kok, p.Ag, p.ad == "tutus" ? tutus : koyu, true);
+            foreach (var p in l) Kit.MeshObj(p.ad, kok, p.Ag(Uzak), p.ad == "tutus" ? tutus : koyu, true);
             Kit.MeshObj("kordaj", kok, Disk(.126f, .160f, .0166f), Kit.Clear(new Color(1f, 1f, 1f, .7f), Kordaj())).transform.localPosition = new Vector3(0, 0, .52f); return true;
         }
         // Kordaj: 16 dikey, 19 yatay ince tel (eski doku 2 cm'lik kalın file gibiydi); bir hücre 1,66 cm (Disk).

@@ -245,6 +245,7 @@ namespace TennisSmash.Game
             kort.gameObject.SetActive(!ayri && !st); if (vitrinS != null) vitrinS.gameObject.SetActive(st);
             if (st) vitrinS.Isikla(gunes, cam); else if (menuSahne) Kulup(); else Hava();
             if (ben != null) ben.Vitrin = menuSahne;   // 2026-12-17: menüde servis hazırlığı değil, özgüvenli vitrin duruşu
+            if (rakip != null && rakip.Sporcu != null) rakip.Sporcu.MenudeUzak(menuSahne);
         }
         // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif
         // yeşil (gölgeler çimle aynı tonda kalır). Zemin parlaklığı diğer kortların bandında: N·L ≈ .62 × 1,0 ≈ toprak .70, çim .64.
