@@ -441,9 +441,9 @@ def kita(p, d=45.):
 def _servis(yari, tip='duz'):
     """yari: +1 sağdan (eşitlik yarısı), -1 soldan (avantaj yarısı); tip: duz, kick, slice. Kupaya kadar üç tür aynıdır (kick'te top biraz geride): karşılayan okuyamaz."""
     K, S = tip == 'kick', tip == 'slice'
-    set_ = _sol_el(D(SV_SET, **_SY, root=(.03, 0, .43), twist=65, pelvis=55, wrR=(.07, .27, .56), elR=(1, -.5, -.6)), .17); set_['sol'] = (0., SAP)
+    set_ = _sol_el(D(SV_SET, **_SY, root=(.03, 0, .43), twist=65, pelvis=55, wrR=(.07, .27, .56), elR=(1, -.5, -.6)), .17); set_['sol'] = (0., SAP); set_['wrL'] = tuple(a + b for a, b in zip(set_['wrL'], (0, 0, .03)))   # top avuçta, el raketin önünde: atışa kalkarken tele değmesin
     rock = D(SV_ROCK, **_SY, root=(.02, -.035, .42), twist=74, pelvis=58, fpL=10); rock = D(kol(rock, 'R', (.78, .20, -.58), (.22, .84, .34)), rk=gv(rock, (.22, .70, .62)), rkFace=gv(rock, (1, .35, .10)))
-    toss = D(SV_TOSS, **_SY, root=(.03, .01, .412), twist=94, pelvis=62, fpL=0); toss = D(kol(toss, 'R', (.90, -.22, -.52), (.18, .55, .78)), rk=(.34, -.26, .90), rkFace=gv(toss, (.85, .5, .1)))
+    toss = D(SV_TOSS, **_SY, root=(.03, .01, .412), twist=94, pelvis=62, fpL=0); toss = D(kol(toss, 'R', (.90, -.22, -.52), (.18, .55, .78)), rk=(.44, -.24, .86), rkFace=gv(toss, (.85, .5, .1)))
     toss = kol(toss, 'L', (-.62, .38, .62), (-.45, .42, .80))
     # kupa: dizler ~70°, kalça ön ayağın üstüne itilir, sol kol topu gösterir, raket başı dik
     kupa = D(SV_KUPA, **_SY, root=(.03, .055, .362), lean=egil(-19 if K else -15, 0), legen=(-7, 1), twist=115 if K else 113, pelvis=68, fpR=-12)
@@ -471,21 +471,21 @@ def _servis(yari, tip='duz'):
     # toparlanma kortun içinde biter: gövdeyi yerine SporcuView'in adımları götürür (eskiden klibin son iki karesinde 40 cm geri kayıyordu)
     top = D(SV_TOPAR, root=(.01, .42, .400), anL=(-.02, .46, .05), ftL=_yon(86), anR=(.17, .38, .05), ftR=_yon(78)); top = D(top, wrR=tuple(a + b for a, b in zip(SV_TOPAR['wrR'], (0, .31, 0))), wrL=tuple(a + b for a, b in zip(SV_TOPAR['wrL'], (0, .31, 0))))
     son = _kaydir(TR, (.10, .42)); don_ = lambda p, g, a=5.: don(p, yari * g, yari * a)
-    rock, toss, kupa, dus, cik = map(kita, (rock, toss, kupa, dus, cik)); ara = kita(_devril(kupa, dus))
+    rock, toss, kupa, dus, cik = map(kita, (rock, toss, kupa, dus, cik)); ara = kita(_devril(kupa, dus, .10 if K else -.12))
     return akis([(0, don_(set_, 4.5)), (SV(3), don_(rock, 5)), (SV(6), don_(toss, 6.5)), (SV(9), don_(kupa, 7.5)), (SV(10), don_(ara, 7.8)), (SV(11), don_(dus, 8.2)), (SV(12), don_(cik, 8.8)),
                  (SV(13), don_(hit, 9.5, 7)), (SV(14), don_(pro, 9.5, 9)), (SV(16), don_(inis, 9.5, 9.5)), (SV(17), don_(top, 6, 6)), (1, don_(son, 0, 0))], 20, hit=7, hold=3, lead=.6, once={10: 'R'})
 def _kaydir(p, d):
     """pozu yatayda taşır (kök, eller, ayaklar)"""
     return D(p, **{k: (p[k][0] + d[0], p[k][1] + d[1], p[k][2]) for k in ('root', 'wrR', 'wrL', 'anR', 'anL')})
-def _devril(k, d):   # kupadan düşüşe: raket başı arkadan tek yayla devrilir (orta anahtar; karşıt yönler arasında yol yoktu, bir karede dönüyordu)
+def _devril(k, d, x=-.12):   # kupadan düşüşe: raket başı arkadan tek yayla devrilir (orta anahtar; karşıt yönler arasında yol yoktu, bir karede dönüyordu)
     o = lambda a, u=.45: tuple(x + (y - x) * u for x, y in zip(k[a], d[a]))
     p = D(d, root=o('root'), lean=o('lean'), legen=o('legen'), twist=k['twist'] * .55 + d['twist'] * .45, pelvis=k['pelvis'] * .55 + d['pelvis'] * .45, look=o('look'), ftR=o('ftR'), knR=o('knR'), fpR=(k['fpR'] + d['fpR']) / 2, fpL=(k['fpL'] + d['fpL']) / 2)
-    p = kol(p, 'R', (1, -.06, .10), (-.30, -.30, .90)); p = kol(p, 'L', (-.42, .42, .68), (.18, .50, .80)); return D(p, rk=gv(p, (-.12, -.93, .34)), rkFace=gv(p, (1, -.1, .1)))
+    p = kol(p, 'R', (1, -.06, .10), (-.30, -.30, .90)); p = kol(p, 'L', (-.42, .42, .68), (.18, .50, .80)); return D(p, rk=gv(p, (x, -.93, .34)), rkFace=gv(p, (1, -.1, .1)))
 # …: sağdan, …_av: soldan (avantaj yarısı). SporcuView.ServisKlip seçer. Kıta tutuşu (tenis_tip.KLIP_KITA): forehand tutuşundan ~45° backhand'e doğru.
 serve_flat, serve_flat_av = _servis(1), _servis(-1); serve_kick, serve_kick_av = _servis(1, 'kick'), _servis(-1, 'kick'); serve_slice, serve_slice_av = _servis(1, 'slice'), _servis(-1, 'slice')
 # servis duruşu (döngü): topu raketin boğazında tutar, ağırlık öne arkaya hafif sallanır
 def _servis_durus(yari):
-    a = serve_flat[0] if yari > 0 else serve_flat_av[0]; b = D(_sol_el(D(a, root=(a['root'][0] + .01, a['root'][1] - .015, .428), wrR=(a['wrR'][0] + .008, a['wrR'][1] - .012, a['wrR'][2] - .01)), .17), sol=(0., SAP)); return sample([(0, a), (.5, b), (1, a)], 6, loop=True)
+    a = serve_flat[0] if yari > 0 else serve_flat_av[0]; b = D(_sol_el(D(a, root=(a['root'][0] + .01, a['root'][1] - .015, .428), wrR=(a['wrR'][0] + .008, a['wrR'][1] - .012, a['wrR'][2] - .01)), .17), sol=(0., SAP)); b['wrL'] = tuple(a + b for a, b in zip(b['wrL'], (0, 0, .03))); return sample([(0, a), (.5, b), (1, a)], 6, loop=True)
 serve_setup, serve_setup_av = _servis_durus(1), _servis_durus(-1)
 
 # ================= SMAÇ (ayakta): servisin kısaltılmışı; sol kol topu işaret eder, yan duruş =================

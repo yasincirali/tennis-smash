@@ -252,7 +252,7 @@ namespace TennisSmash.Game
                     yield return null;
                 }
                 if (yaz) rap.AppendLine("YARI " + ad + " klip " + klip + " | omuz ° başta " + o0.ToString("0") + " kupa " + oK.ToString("0") + " temas " + oT.ToString("0") + " | ayak ucu–çizgi en az " + (uc * 100f).ToString("0.0") + " cm, atışta ayak kayması " + (kay * 100f).ToString("0.0") + " cm | raket–top " + sv.TemasUzak.ToString("0.00") + " m | " + Ozet(o));
-                int kes = M.Kesme; for (int f = 0; f < 900 && M.Kesme == kes && M.faz != Faz.Bitti; f++) { if (f % 30 == 0) M.TurSayi(kim == 0 && alindi.Contains("yari_" + et + "_ben_sol") ? 0 : g % 2); yield return null; }
+                int kes = M.Kesme; for (int f = 0; f < 900 && M.Kesme == kes && M.faz != Faz.Bitti; f++) { if (f % 10 == 0 && M.faz == Faz.Ralli) M.TurSayi(kim == 0 && alindi.Contains("yari_" + et + "_ben_sol") ? 0 : g % 2); yield return null; }
             }
             if (alindi.Count < 4) rap.AppendLine("YARI " + et + ": yalnız " + alindi.Count + " servis yakalandı");
             root.Rakip.KisiKur(Kisi.Ilk); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili));
