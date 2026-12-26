@@ -42,7 +42,15 @@ namespace TennisSmash.Game
                 for (int i = 0; i < p.Length; i++) { Tekil(st, Mathf.Clamp(kv.Value.hitK * POZ_SN + (i - YOL_GERI) * YOL_SN, 0f, st.length)); p[i] = transform.InverseTransformPoint(RaketKafa); }
                 temasYol[kv.Key] = p;
             }
-            Tekil(durum["idle_ready"], 0f); kalcaK = Bul("pelvis"); if (kalcaK != null) kokHazir = Duzlem(transform.InverseTransformPoint(kalcaK.position));
+            Tekil(durum["idle_ready"], 0f); kalcaK = Bul("pelvis"); if (kalcaK == null) return; kokHazir = Duzlem(transform.InverseTransformPoint(kalcaK.position));
+            foreach (var kv in klip)
+            {   // servis klibinde leğenin yatay yolu (KokTasi)
+                if (kv.Value.hitK < 0 || !kv.Key.StartsWith("serve_", System.StringComparison.Ordinal)) continue;
+                var st = durum[kv.Key]; var y = new Vector3[Mathf.CeilToInt(st.length / KOK_SN) + 1];
+                for (int i = 0; i < y.Length; i++) { Tekil(st, Mathf.Min(i * KOK_SN, st.length)); y[i] = Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir; }
+                kokYol[kv.Key] = y;
+            }
+            Tekil(durum["idle_ready"], 0f);
         }
 
         Vector3 TemasNokta(string ad) { Vector3[] p; return temasYol.TryGetValue(ad, out p) ? p[YOL_GERI] : Vector3.zero; }
@@ -89,14 +97,19 @@ namespace TennisSmash.Game
             Vector3 e = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, SERVIS_KALK); if (kalk.y + e.y < 0f) e.y = -kalk.y;   // yere batmaz
             kalk += e; transform.position += e;
         }
-        Vector3 KokEk { get { return karisim > 0f ? kokTas * (1f - karisim / karisimSure) : kokTas; } }
-        void KokTasi(Quaternion R, bool vurusta)
+        // Bacak katmanı koşuda leğeni ayak işi klibinden alır (yatay yeri 0): servis bitmeden koşu başlarsa gövde 80 cm geri sıçrıyordu. Leğenin olması
+        // gereken yer servis klibinden bilinir (kokYol), örneklenen iskeletle farkı köke eklenir.
+        Vector3 kokEk; readonly Dictionary<string, Vector3[]> kokYol = new Dictionary<string, Vector3[]>(); const float KOK_SN = .05f;
+        Vector3 KlipKok(string ad, float t) { Vector3[] y; if (!kokYol.TryGetValue(ad, out y)) return Vector3.zero; float u = Mathf.Clamp(t / KOK_SN, 0f, y.Length - 1.001f); int i = (int)u; return Vector3.Lerp(y[i], y[i + 1], u - i); }
+        void KokTasi(Quaternion R, bool vurusta, float t)
         {
-            if (kesmeEgim) { kokTas = kokSon = Vector3.zero; return; }   // servis kesmesi: yeni yerine taşınmaz
-            if (vurusta && girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal))
-            { if (kalcaK != null) kokSon = R * (Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir); kokTas = Vector3.zero; return; }
+            kokEk = Vector3.zero; if (kesmeEgim || kalcaK == null) { kokTas = kokSon = Vector3.zero; return; }   // servis kesmesi: yeni yerine taşınmaz
+            Vector3 h = R * (Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir);
+            if (vurusta && girisAd != null && kokYol.ContainsKey(girisAd)) { kokSon = R * KlipKok(girisAd, t); kokTas = Vector3.zero; kokEk = (kokSon - h) * (karisim > 0f ? 1f - karisim / karisimSure : 1f); return; }
             if (kokSon != Vector3.zero) { kokTas = kokSon; kokSon = Vector3.zero; }
-            if (kokTas != Vector3.zero && karisim <= 0f) { servisDon = true; yerles += kokTas; px += kokTas.x; py -= kokTas.z; kokTas = Vector3.zero; }
+            if (kokTas == Vector3.zero) return;
+            if (karisim > 0f) { kokEk = kokTas - h; return; }
+            Vector3 k = kokTas - h; servisDon = true; yerles += k; px += k.x; py -= k.z; kokTas = Vector3.zero;
         }
 
         Quaternion Yon { get { return Quaternion.Euler(0f, yaw0, 0f); } }

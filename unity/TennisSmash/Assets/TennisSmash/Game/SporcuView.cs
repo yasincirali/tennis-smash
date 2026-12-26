@@ -570,7 +570,7 @@ namespace TennisSmash.Game
             if (kesme) { karisim = 0f; kesme = false; kesmeEgim = true; if (!donuk) yuruYaw = 0f; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             if (TurKlip != null && taraf == 0 && durum.TryGetValue(TurKlip, out st)) { Tekil(st, TurT); transform.localPosition = Kit.W(a.gx, a.gy, 0); transform.localRotation = Quaternion.Euler(0, yaw0, 0); return; }
-            Ornekle(); KokTasi(R0(yaw0 + yuruYaw), vurusta);
+            Ornekle(); KokTasi(R0(yaw0 + yuruYaw), vurusta, t);
 
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.
             float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * (sur < SPLIT_HIZ ? 0f : .08f) : 0f;   // klip oynarken sıçramayı klip yapar
@@ -581,7 +581,7 @@ namespace TennisSmash.Game
             var hedefEgim = Vector3.ClampMagnitude(vW * HIZ_EGIM + ivme * IVME_EGIM, EGIM_MAX) * (yuru ? .4f : 1f);
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
             YerlesSur(vurusta, a.klipT, dt, dtGercek);
-            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + KokEk + new Vector3(0, hop, 0) + (vurusta ? ServisKalk(a.klipT) : Vector3.zero);
+            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + kokEk + new Vector3(0, hop, 0) + (vurusta ? ServisKalk(a.klipT) : Vector3.zero);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw + (vitrin || sevincOniz ? VitrinDon : 0f), 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
             if (vurdu && vurusta) temasBekle = true;
