@@ -823,13 +823,13 @@ namespace TennisSmash.Game
             bool oniz = secili >= 0 && Kayit.giyili[(int)Kayit.P[secili].kat] != secili;
             if (sevincSekme)
             {
-                var ss = Baslik(Kayit.P[onizle[(int)Kategori.Sevinc]].ad, Y_GOVDE, KREM); ss.style.marginTop = Pt(8); sahne.Add(SahneYazi(ss));
+                var ss = Baslik(Kayit.P[onizle[(int)Kategori.Sevinc]].ad, Y_GOVDE, KREM); ss.style.marginTop = Pt(8); if (!(dar && cokKisa)) sahne.Add(SahneYazi(ss));   // 320×568: ad alttaki çubukta var, sahnede satırlar biniyordu
                 sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz seçmedin" : "Önizleme, henüz senin değil") : "Sayı kazanınca oyuncun bunu yapar", Y_YARDIM, KREM)));
                 if (oniz) { var et2 = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et2.style.backgroundColor = KREM_D; Kose(et2, 8); Dolgu(et2, 4, 8); et2.style.alignSelf = Align.FlexStart; et2.style.marginTop = Pt(8); sahne.Add(et2); }
                 return;
             }
             // Denerken parçanın adı alttaki satın alma satırındadır; burada formanın adı ikinci bir ad olurdu (320 pt'de başlığa biniyordu, r285).
-            if (!oniz) { int f = onizle[(int)Kategori.Forma]; var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(8); sahne.Add(SahneYazi(sa)); }
+            if (!oniz && !(dar && cokKisa)) { int f = onizle[(int)Kategori.Forma]; var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(8); sahne.Add(SahneYazi(sa)); }
             sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz giymedin" : "Önizleme, henüz senin değil") : "Üzerindeki takım", Y_YARDIM, KREM)));
             if (oniz) { var et = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et.style.backgroundColor = KREM_D; Kose(et, 8); Dolgu(et, 4, 8); et.style.alignSelf = Align.FlexStart; et.style.marginTop = Pt(8);   /* 2026-12-26 (r278): sağ üstte oyuncunun yüzünü örtüyordu */ sahne.Add(et); }
         }
