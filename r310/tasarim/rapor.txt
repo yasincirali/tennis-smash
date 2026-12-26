@@ -1,0 +1,273 @@
+tamam  01_ana_390: düzgün, 10 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık TENNIS] [başlık SMASH] [başlık Şehir açık] [Sert] [Sen] [başlık VS] [Diego Sola] [Baş rakibin · 0–3] [Çeyrek final] [Yarı final] [Final] [Kazanırsan] [Günün ilk galibiyeti +50 içinde. Finalde kupa +180] [+155] [düğme OYNA] [düğme Turnuvalar] [düğme Diğer modlar] [düğme Oyna, seçili] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  01_ana_B_390: düzgün, 12 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Vuruşlar] [başlık TENNIS] [başlık SMASH] [başlık Şehir açık] [Sert] [Sen] [başlık VS] [Diego Sola] [Baş rakibin · 0–3] [Çeyrek final] [Yarı final] [Final] [Kazanırsan] [Günün ilk galibiyeti +50 içinde. Finalde kupa +180] [+155] [düğme Turnuvalar] [düğme Antrenman] [düğme Arkadaş] [düğme 2 ödül hazır, Görevler] [düğme OYNA] [düğme Oyna, seçili] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  02_modlar_390: düzgün, 11 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık Diğer modlar] [düğme Kapat] [düğme Antrenman, Top makinesi, hedefli drill ve serbest ralli] [düğme Arkadaş maçı, Arkadaşının oyun tarzına karşı ya da canlı oyna] [düğme Vuruş rehberi, Her vuruş tek başparmakla nasıl yapılır.] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  03_gorev_390: düzgün, 11 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık Görev defteri] [düğme Kapat] [Görevlerin süresi dolmaz. Ödülün sen alana kadar bekler.] [düğme Hepsini topla: 120 top] [İlk adımlar] [0 / 8] [İlk maçını kazan] [Ana ekranda OYNA'ya bas.] [+50] [Yolun sonunda Altın raket senin] [5 maç oyna] [Kademe 1 / 3] [5 / 5] [+60] [düğme Topla: 60 top] [3 maç kazan] [Kademe 1 / 3] [3 / 3] [+60] [düğme Topla: 60 top] [5 ace at] [Kademe 1 / 3] [0 / 5] [+60] [50 mükemmel vuruş yap] [Kademe 1 / 3] [0 / 50] [+60] [Filede 5 sayı al] [Kademe 1 / 3] [0 / 5] [+60] [Smaçla 2 sayı al] [Kademe 1 / 3] [0 / 2] [+60] [3 uzun ralli kazan] [Kademe 1 / 3] [0 / 3] [+60] [Rakibin servisini 3 kez kır] [Kademe 1 / 3] [0 / 3] [+60] [1 kupa kazan] [Kademe 1 / 3] [0 / 1] [+60] [Game Center] [Game Center yalnız iPhone ve iPad'de açılır.] [En uzun rallin: 0 vuruş] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  04_gorunum_390: düzgün, 40 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık Oyuncum] [Klasik beyaz forma] [Üzerindeki takım] [Çevirmek için sürükle] [düğme Karakter] [düğme Görünüm, seçili, pasif] [düğme Sevinç] [düğme Yetenek] [düğme Forma, seçili] [düğme Şort] [düğme Raket] [düğme Ayakkabı] [düğme Bant] [düğme Şapka] [düğme Gözlük] [düğme Bileklik] [düğme Küpe] [düğme Klasik beyaz, Giyili, seçili] [düğme Gece, 300 top] [düğme Toprak, 400 top] [düğme Kulüp yakası, 450 top] [düğme Çim kulübü, Seviye 6] [düğme Kulüp çizgisi, Seviye 7] [düğme Nadir, Kaptan, 900 top] [düğme Nadir, Toprak ustası, 1.400 top] [düğme Nadir, Gece seansı, 1.500 top] [düğme Nadir, Boğaz, 1.600 top] [düğme Nadir, Şampiyon, Seviye 12] [düğme Nadir, Kort çizgisi, Seviye 14] [düğme Nadir, Fırtına, Seviye 19] [düğme Efsane, Tur şampiyonu, Şampiyon 10] [düğme Efsane, Retro, 3.200 top] [düğme Efsane, Lav, 4.200 top] [düğme Efsane, Gün batımı, Seviye 24] [düğme Efsane, Altın kuşak, Seviye 25] [düğme Efsane, Buz, Seviye 30] [Klasik beyaz forma] [Şu an üzerinde] [düğme Giyili, pasif] [düğme Oyna] [düğme Oyuncum, seçili] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  05_karakter_390: düzgün, 43 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Oyuncum] [Erkek oyuncu] [Sadece görünüş] [Çevirmek için sürükle] [düğme Karakter, seçili, pasif] [düğme Görünüm] [düğme Sevinç] [düğme Yetenek] [düğme Erkek, seçili] [düğme Kadın] [Ten] [3. ton] [düğme 1. ton] [düğme 2. ton] [düğme 3. ton, seçili] [düğme 4. ton] [düğme 5. ton] [düğme 6. ton] [Saç] [Dağınık] [düğme Dağınık, seçili] [düğme Kısa] [düğme Yana taralı] [düğme Kabarık] [düğme Kıvırcık] [düğme Kazıtma] [düğme Sıkı örgü] [düğme Afro] [düğme Mohikan] [düğme Burgu] [düğme Topuz] [düğme Dalgalı uzun] [düğme At kuyruğu] [düğme Küt] [düğme Tek örgü] [düğme İki örgü] [Saç rengi] [Kestane] [düğme Kestane, seçili] [Kestane] [düğme Siyah] [Siyah] [düğme Koyu kahve] [Koyu kahve] [düğme Kumral] [Kumral] [düğme Sarı] [Sarı] [düğme Kızıl] [Kızıl] [düğme Platin] [Platin] [düğme Gri] [Gri] [düğme Oyna] [düğme Oyuncum, seçili] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  06_yetenek_390: düzgün, 16 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Oyuncum] [Maçla gelişen beş yetenek] [Çevirmek için sürükle] [düğme Karakter] [düğme Görünüm] [düğme Sevinç] [düğme Yetenek, seçili, pasif] [Servis] [1 / 5] [Servis hızı ve isabeti: ilk yükseltmede +%3] [düğme 150 top] [Forehand] [1 / 5] [Forehand isabeti: ilk yükseltmede +%5] [düğme 150 top] [Backhand] [1 / 5] [Backhand isabeti: ilk yükseltmede +%5] [düğme 150 top] [Ayak hızı] [1 / 5] [Topa yetişme hızı: ilk yükseltmede +%3] [düğme 150 top] [File oyunu] [1 / 5] [Vole ve smaç isabeti: ilk yükseltmede +%7] [düğme 150 top] [Yetenekler yalnız maç oynayarak gelişir. Top ve seviye gerekir.] [düğme Oyna] [düğme Oyuncum, seçili] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  07_sevinc_390: düzgün, 18 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Oyuncum] [Yumruk] [Sayı kazanınca oyuncun bunu yapar] [Çevirmek için sürükle] [düğme Karakter] [düğme Görünüm] [düğme Sevinç, seçili, pasif] [düğme Yetenek] [düğme Yumruk, Seçili, seçili] [düğme Selam, 300 top] [düğme Raket selamı, 400 top] [düğme Hadi!, 500 top] [düğme Raket çevirme, 650 top] [düğme Nadir, Zafer, 800 top] [Yumruk sevinci] [Sayı kazanınca bunu yapıyorsun] [düğme Seçili, pasif] [düğme Oyna] [düğme Oyuncum, seçili] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  08_dukkan_390: düzgün, 21 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Dükkan] [Top ile görünüm al] [Çevirmek için sürükle] [Günlük hediye] [Her gün biraz daha büyük, 7. gün 150 top] [düğme Al · +30] [1.] [30] [2.] [40] [3.] [50] [4.] [60] [5.] [80] [6.] [100] [7.] [150] [başlık Günün vitrini] [Öne çıkan parçalar. Hepsi Oyuncum'da da aynı fiyata.] [düğme Beyaz siperlik, Şapka, 300 top] [düğme Nadir, Ters şapka, Şapka, 900 top] [düğme Nadir, Kil, Ayakkabı, 1.000 top] [başlık Takımlar] [Beş parçayı tamamla, takım ödülünü bir kez al. Süresi yok.] [düğme Kulüp klasik, 0/5 parça sende, 1.800 top, Takım ödülü +150] [düğme Nadir, Toprak ustası, 0/5 parça sende, 5.700 top, Takım ödülü +500] [düğme Nadir, Gece seansı, 0/5 parça sende, 6.100 top, Takım ödülü +500] [düğme Nadir, Boğaz, 0/5 parça sende, 5.800 top, Takım ödülü +500] [düğme Efsane, Retro, 0/5 parça sende, 13.800 top, Takım ödülü +1.200] [düğme Efsane, Lav, 0/5 parça sende, 16.400 top, Takım ödülü +1.500] [düğme Efsane, Buz, 0/5 parça sende, Tur yolunda açılır] [düğme Efsane, Altın kuşak, 0/5 parça sende, Tur yolunda açılır] [düğme Efsane, Tur şampiyonu, 0/5 parça sende, Tur yolunda açılır] [düğme Top kazanmanın yolları] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır, seçili] [düğme Ayarlar]
+tamam  08_dukkan_alt_390: düzgün, 21 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Dükkan] [Top ile görünüm al] [Çevirmek için sürükle] [Günlük hediye] [Her gün biraz daha büyük, 7. gün 150 top] [düğme Al · +30] [1.] [30] [2.] [40] [3.] [50] [4.] [60] [5.] [80] [6.] [100] [7.] [150] [başlık Günün vitrini] [Öne çıkan parçalar. Hepsi Oyuncum'da da aynı fiyata.] [düğme Beyaz siperlik, Şapka, 300 top] [düğme Nadir, Ters şapka, Şapka, 900 top] [düğme Nadir, Kil, Ayakkabı, 1.000 top] [başlık Takımlar] [Beş parçayı tamamla, takım ödülünü bir kez al. Süresi yok.] [düğme Kulüp klasik, 0/5 parça sende, 1.800 top, Takım ödülü +150] [düğme Nadir, Toprak ustası, 0/5 parça sende, 5.700 top, Takım ödülü +500] [düğme Nadir, Gece seansı, 0/5 parça sende, 6.100 top, Takım ödülü +500] [düğme Nadir, Boğaz, 0/5 parça sende, 5.800 top, Takım ödülü +500] [düğme Efsane, Retro, 0/5 parça sende, 13.800 top, Takım ödülü +1.200] [düğme Efsane, Lav, 0/5 parça sende, 16.400 top, Takım ödülü +1.500] [düğme Efsane, Buz, 0/5 parça sende, Tur yolunda açılır] [düğme Efsane, Altın kuşak, 0/5 parça sende, Tur yolunda açılır] [düğme Efsane, Tur şampiyonu, 0/5 parça sende, Tur yolunda açılır] [düğme Top kazanmanın yolları] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır, seçili] [düğme Ayarlar]
+tamam  09_ayarlar_390: düzgün, 18 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Ayarlar] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili] [Zorluk] [Koşuyu oyun yapar, zamanlama ve erişim payı geniş.] [düğme Yardımlı, seçili] [düğme Yarı yardımlı] [düğme Pro] [Dil] [Oyunun yazıları bu dilde.] [düğme Türkçe, seçili] [düğme English] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç] [Koç ipuçları] [Maçta bir kez çıkan ipuçlarını yeniden göster.] [düğme Sıfırla] [başlık İstatistikler] [7] [Maç] [4] [Galibiyet] [Ekran 393 × 852 pt · 1x] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar, seçili]
+tamam  09_ayarlar_alt_390: düzgün, 18 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Ayarlar] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili] [Zorluk] [Koşuyu oyun yapar, zamanlama ve erişim payı geniş.] [düğme Yardımlı, seçili] [düğme Yarı yardımlı] [düğme Pro] [Dil] [Oyunun yazıları bu dilde.] [düğme Türkçe, seçili] [düğme English] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç] [Koç ipuçları] [Maçta bir kez çıkan ipuçlarını yeniden göster.] [düğme Sıfırla] [başlık İstatistikler] [7] [Maç] [4] [Galibiyet] [Ekran 393 × 852 pt · 1x] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar, seçili]
+tamam  10_yol_390: düzgün, 8 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Tur yolu] [düğme Kapat] [Seviye 4] [40 / 420 XP · sonraki seviyeye 380] [XP yalnız maç oynayarak gelir. Ödülün süresi dolmaz, sen alana kadar bekler.] [Seviye 2] [Açıldı] [+60 top] [Antrenman şort] [Seviye 3] [Açıldı] [+70 top] [Lacivert ayakkabı] [Yetenek 3. kademe] [Seviye 4] [Açıldı] [+80 top] [Kömür şort] [5] [Seviye 5] [380 XP kaldı] [+190 top] [Lacivert bant] [Ara ödül] [+50] [635 XP kaldı] [6] [Seviye 6] [+100 top] [Çim kulübü forma] [Yetenek 4. kademe] [Ara ödül] [+50] [7] [Seviye 7] [+110 top] [Kulüp çizgisi forma] [Ara ödül] [+50] [8] [Seviye 8] [+120 top] [Beyaz raket] [Ara ödül] [+50] [9] [Seviye 9] [+130 top] [Yetenek 5. kademe] [Ara ödül] [+50] [10] [Seviye 10] [+240 top] [Siyah bant] [Ara ödül] [+70] [11] [Seviye 11] [+150 top] [Orman raket] [Ara ödül] [+70] [12] [Seviye 12] [+160 top] [Şampiyon forma] [Ara ödül] [+70] [13] [Seviye 13] [+170 top] [Çim ayakkabı] [Ara ödül] [+70] [14] [Seviye 14] [+180 top] [Kort çizgisi forma] [Ara ödül] [+70] [15] [Seviye 15] [+290 top] [Gece altını raket] [Ara ödül] [+70] [16] [Seviye 16] [+200 top] [Altın bant] [Ara ödül] [+70] [17] [Seviye 17] [+210 top] [Gece çizgisi şort] [Ara ödül] [+70] [18] [Seviye 18] [+220 top] [Buz bant] [Ara ödül] [+70] [19] [Seviye 19] [+230 top] [Fırtına forma] [Ara ödül] [+70] [20] [Seviye 20] [+340 top] [Altın kuşak şort] [Ara ödül] [+100] [21] [Seviye 21] [+250 top] [Zümrüt raket] [Ara ödül] [+100] [22] [Seviye 22] [+260 top] [Buz ayakkabı] [Ara ödül] [+100] [23] [Seviye 23] [+270 top] [Altın ayakkabı] [Ara ödül] [+100] [24] [Seviye 24] [+280 top] [Gün batımı forma] [Ara ödül] [+100] [25] [Seviye 25] [+390 top] [Altın kuşak forma] [Ara ödül] [+100] [26] [Seviye 26] [+300 top] [Buz şort] [Ara ödül] [+100] [27] [Seviye 27] [+310 top] [Gümüş bant] [Ara ödül] [+100] [28] [Seviye 28] [+320 top] [Buz raket] [Ara ödül] [+100] [29] [Seviye 29] [+330 top] [Gümüş ayakkabı] [Ara ödül] [+100] [30] [Seviye 30] [+440 top] [Buz forma] [başlık Şampiyon basamakları] [30. seviyeden sonra yol sürer. Süresi ve sonu yok.] [Şampiyon 1] [+250 top] [Şampiyon 2] [+100 top] [Tur şampiyonu bant] [Şampiyon 3] [+250 top] [Şampiyon 4] [+100 top] [Tur şampiyonu ayakkabı] [Şampiyon 5] [+250 top] [Şampiyon 6] [+100 top] [Tur şampiyonu şort] [Şampiyon 7] [+250 top] [Şampiyon 8] [+100 top] [Tur şampiyonu raket] [Şampiyon 9] [+250 top] [Şampiyon 10] [+100 top] [Tur şampiyonu forma] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  11_kariyer_390: düzgün, 9 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Dünya turu] [düğme Kapat] [1 kupa · Finali kazanınca sıradaki turnuva açılır] [Kulüp] [×1] [Şehir] [Henüz yok] [Toprak] [Henüz yok] [Çim] [Henüz yok] [Gece] [Henüz yok] [Salon] [Henüz yok] [Dünya] [Henüz yok] [düğme Kulüp turnuvası, Toprak kort, +120 top, Açık, Oynamak için dokun. Baştan başlar.] [Şehir açık, Sert kort, +180 top, Devam ediyor, Şimdi: yarı final · her tur +25 top, seçili] [Toprak kupası, Toprak kort · İstanbul, +220 top, Kilitli, Şehir açık finalini kazanınca açılır] [Çim kupası, Çim kort, +260 top, Kilitli, Toprak kupası finalini kazanınca açılır] [Gece kupası, Sert kort · ışıklar altında, +300 top, Kilitli, Çim kupası finalini kazanınca açılır] [Salon şampiyonası, Sert kort · kapalı salon, +340 top, Kilitli, Gece kupası finalini kazanınca açılır] [Dünya finali, Sert kort, +400 top, Kilitli, Salon şampiyonası finalini kazanınca açılır] [Sıralama] [19. / 22] [Turları geçtikçe ve kupa aldıkça puanın artar. Puan hiç silinmez.] [17., Diego Sola, 210 puan] [18., Sven Ekdal, 160 puan] [19., Sen, 140 puan] [20., Luca Ferri, 80 puan] [21., Tobi Marsh, 55 puan] [Rakipler] [Seni en çok yenen rakip baş rakibin olur.] [Can Ilgaz, Duvar tarzı · Kulüp, 1G 0M] [Tobi Marsh, Topçu tarzı · Kulüp, Henüz karşılaşmadınız] [Luca Ferri, Kesici tarzı · Kulüp, Henüz karşılaşmadınız] [Sven Ekdal, Topçu tarzı · Şehir, Henüz karşılaşmadınız] [Diego Sola, Kesici tarzı · Şehir, 0G 3M, Baş rakip] [Kenji Mori, Duvar tarzı · Şehir, Henüz karşılaşmadınız] [Oskar Lind, Kesici tarzı · Çim, Henüz karşılaşmadınız] [Ilya Volk, Duvar tarzı · Çim, Henüz karşılaşmadınız] [Noah Reed, Topçu tarzı · Çim, Henüz karşılaşmadınız] [Theo Laval, Duvar tarzı · Dünya, Henüz karşılaşmadınız] [Milo Varga, Topçu tarzı · Dünya, Henüz karşılaşmadınız] [Emre Doruk, Kesici tarzı · Dünya, Henüz karşılaşmadınız] [Kerem Tunç, Topçu tarzı · Toprak, Henüz karşılaşmadınız] [Nico Avila, Kesici tarzı · Toprak, Henüz karşılaşmadınız] [Selim Aras, Duvar tarzı · Toprak, Henüz karşılaşmadınız] [Jonas Wirt, Kesici tarzı · Gece, Henüz karşılaşmadınız] [Mateo Cruz, Duvar tarzı · Gece, Henüz karşılaşmadınız] [Liam Hart, Topçu tarzı · Gece, Henüz karşılaşmadınız] [Pavel Rusu, Duvar tarzı · Salon, Henüz karşılaşmadınız] [Felix Brand, Topçu tarzı · Salon, Henüz karşılaşmadınız] [Yusuf Erol, Kesici tarzı · Salon, Henüz karşılaşmadınız] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  11_rakipler_390: düzgün, 9 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Dünya turu] [düğme Kapat] [1 kupa · Finali kazanınca sıradaki turnuva açılır] [Kulüp] [×1] [Şehir] [Henüz yok] [Toprak] [Henüz yok] [Çim] [Henüz yok] [Gece] [Henüz yok] [Salon] [Henüz yok] [Dünya] [Henüz yok] [düğme Kulüp turnuvası, Toprak kort, +120 top, Açık, Oynamak için dokun. Baştan başlar.] [Şehir açık, Sert kort, +180 top, Devam ediyor, Şimdi: yarı final · her tur +25 top, seçili] [Toprak kupası, Toprak kort · İstanbul, +220 top, Kilitli, Şehir açık finalini kazanınca açılır] [Çim kupası, Çim kort, +260 top, Kilitli, Toprak kupası finalini kazanınca açılır] [Gece kupası, Sert kort · ışıklar altında, +300 top, Kilitli, Çim kupası finalini kazanınca açılır] [Salon şampiyonası, Sert kort · kapalı salon, +340 top, Kilitli, Gece kupası finalini kazanınca açılır] [Dünya finali, Sert kort, +400 top, Kilitli, Salon şampiyonası finalini kazanınca açılır] [Sıralama] [19. / 22] [Turları geçtikçe ve kupa aldıkça puanın artar. Puan hiç silinmez.] [17., Diego Sola, 210 puan] [18., Sven Ekdal, 160 puan] [19., Sen, 140 puan] [20., Luca Ferri, 80 puan] [21., Tobi Marsh, 55 puan] [Rakipler] [Seni en çok yenen rakip baş rakibin olur.] [Can Ilgaz, Duvar tarzı · Kulüp, 1G 0M] [Tobi Marsh, Topçu tarzı · Kulüp, Henüz karşılaşmadınız] [Luca Ferri, Kesici tarzı · Kulüp, Henüz karşılaşmadınız] [Sven Ekdal, Topçu tarzı · Şehir, Henüz karşılaşmadınız] [Diego Sola, Kesici tarzı · Şehir, 0G 3M, Baş rakip] [Kenji Mori, Duvar tarzı · Şehir, Henüz karşılaşmadınız] [Oskar Lind, Kesici tarzı · Çim, Henüz karşılaşmadınız] [Ilya Volk, Duvar tarzı · Çim, Henüz karşılaşmadınız] [Noah Reed, Topçu tarzı · Çim, Henüz karşılaşmadınız] [Theo Laval, Duvar tarzı · Dünya, Henüz karşılaşmadınız] [Milo Varga, Topçu tarzı · Dünya, Henüz karşılaşmadınız] [Emre Doruk, Kesici tarzı · Dünya, Henüz karşılaşmadınız] [Kerem Tunç, Topçu tarzı · Toprak, Henüz karşılaşmadınız] [Nico Avila, Kesici tarzı · Toprak, Henüz karşılaşmadınız] [Selim Aras, Duvar tarzı · Toprak, Henüz karşılaşmadınız] [Jonas Wirt, Kesici tarzı · Gece, Henüz karşılaşmadınız] [Mateo Cruz, Duvar tarzı · Gece, Henüz karşılaşmadınız] [Liam Hart, Topçu tarzı · Gece, Henüz karşılaşmadınız] [Pavel Rusu, Duvar tarzı · Salon, Henüz karşılaşmadınız] [Felix Brand, Topçu tarzı · Salon, Henüz karşılaşmadınız] [Yusuf Erol, Kesici tarzı · Salon, Henüz karşılaşmadınız] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  12_kupa_390: düzgün, 13 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [düğme Geri] [başlık Özel kupalar] [Açılan kupa hep burada kalır. Gücü ve ödülü, turda açtığın en ileri turnuvayla aynıdır.] [Salon Sezonu Kupası] [Sert kort · kapalı salon] [Kapalı salonda rövanş. Turda seni en çok yenenler burada karşına çıkar.] [Çeyrek final: Yusuf Erol] [Kupan henüz yok] [+180 kupa ödülü] [düğme Oyna] [Projektör Kupası] [Sert kort · ışıklar altında] [Işıklar altında mavi sert kort. Üç rakip de sert servis atar.] [Çeyrek final: Stefan Kranz] [Kupan henüz yok] [+180 kupa ödülü] [düğme Oyna] [Çim ve Vole Kupası] [Çim kort] [Hızlı çim kort. Üç rakip de fırsat bulunca fileye gelir.] [Çeyrek final: Ewan Pryce] [Kupan henüz yok] [+180 kupa ödülü] [düğme Oyna] [Toprak Maratonu] [Toprak kort] [Toprakta uzun ralliler. Üç rakip de her topu geri yollar.] [Çeyrek final: Hugo Perle] [Kupan henüz yok] [+180 kupa ödülü] [düğme Oyna] [İki Yaka Kupası] [Toprak kort · gün batımı] [Gün batımında toprak kort. Üç rakip, üç ayrı oyun tarzı.] [Çeyrek final: Arda Boran] [Kupan henüz yok] [+180 kupa ödülü] [düğme Oyna] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  13_antrenman_390: düzgün, 22 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [düğme Geri] [başlık Antrenman] [Skor yok, ödül yok. Top ve XP yalnız maçta kazanılır.] [düğme Top makinesi, Makine karşıdan top atar. Seçtiğin vuruşu tekrar tekrar çalış., Seçili, seçili] [düğme Hedefli drill, Kortta altın halka çıkar. 10 topluk sette halkaya 3, içeriye 1 puan., Henüz rekor yok] [düğme Serbest ralli, Rakiple sayı saymadan ralli at. Servis yok, top kaçınca yenisi gelir.] [Hangi vuruş?] [düğme Karışık, seçili] [düğme Güvenli] [düğme Topspin] [düğme Sert] [düğme Slice] [düğme Drop] [düğme Lob] [düğme Vole] [düğme Smaç] [düğme Servis] [Makine derin, kısa ve yüksek top karıştırır. Her vuruşun sayılır.] [düğme BAŞLA] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  14_arkadas_390: düzgün, 11 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [düğme Geri] [başlık Arkadaş maçı] [Canlı maç] [Arkadaşınla aynı anda oyna] [düğme Aç] [Arkadaşının kayıtlı oyun tarzına karşı oynarsın. Onun o an oyunda olması gerekmez.] [Senin tarzın] [Tarzın ilk maçından sonra kaydedilir.] [düğme Adını yaz] [düğme Kodu yapıştır] [Arkadaşının mesajını kopyala, sonra buraya dokun.] [Henüz arkadaşın yok. Kodunu gönder, onunkini iste.] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  15_canli_390: düzgün, 14 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [düğme Geri] [başlık Canlı maç] [Arkadaşınla aynı anda, aynı kortta oynarsın. Güçleriniz eşitlenir.] [Kort] [düğme Toprak] [düğme Sert, seçili] [düğme Çim] [Kortu daveti gönderen ya da odayı kuran seçer.] [düğme Arkadaşını davet et] [Davet Game Center'dan gider.] [düğme Oda kur] [düğme Odaya katıl] [Oda kurunca bir kod çıkar. Kodu mesajla gönder, arkadaşın yazınca maç başlar.] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar]
+tamam  16_rehber_390: düzgün, 13 düğme, sekme yok
+    okuyucu: [düğme Geri] [başlık Vuruş rehberi] [Her vuruş tek başparmakla, ekranın her yerinden. Aynı hareket her zorlukta aynı vuruşu verir. Karta dokun, vuruşun ne işe yaradığı açılır.] [başlık VURUŞLAR] [düğme Güvenli, Ekrana dokun.] [düğme Topspin, Yukarı, rakibe doğru kaydır.] [düğme Sert, Yukarı çok hızlı kaydır.] [düğme Slice, Aşağı doğru kaydır.] [düğme Drop, Kısa kaydır (bir başparmak boyu).] [düğme Lob, Yukarı it, bırakmadan önce bir an dur.] [düğme Yön, Kaydırmanın eğimi beş şeritten birini seçer.] [başlık FİLEDE] [düğme Vole, Top sekmeden önce aynı kaydırmalardan birini yap.] [düğme Smaç, Başının üstündeki yüksek topa hızlı kaydır.] [başlık SERVİS] [düğme 1. Bas, Parmağını ekrana bas: top havalanır.] [düğme 2. Tepede kaydır, Top en yükseğe çıktığı an rakibe doğru kaydır.] [düğme Slice servis, İlk serviste yana kaydır.] [başlık MÜKEMMEL VURUŞ] [Top sana gelirken etrafında bir halka daralır. Halka topa kapandığı an parmağını kaldır: vuruş Mükemmel olur, daha hızlı ve daha isabetli gider.] [Erken yazarsa biraz bekle, Geç yazarsa daha önce kaydır. Uzandın ya da Koşarken yazarsa topun yanına daha erken git: dengesiz vuruş mükemmel olmaz.] [Her vuruş alttaki güç çubuğunu doldurur, mükemmel vuruş çok daha fazla. Çubuk dolunca ilk sert vuruşun ya da smaçın Süper vuruş olur.] [Aynı vuruşu hep aynı yere atarsan rakip okumaya başlar. Yönü ya da vuruşu değiştir.]
+tamam  17_duraklat_390: düzgün, 8 düğme, sekme yok
+    okuyucu: [başlık Duraklat] [Sen: oyun 1, puan 30] [Diego Sola: oyun 0, puan 15] [düğme Devam et] [düğme Maçı yeniden başlat] [düğme Maçtan çık] [Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili]
+tamam  17_duraklat_B_390: düzgün, 8 düğme, sekme yok
+    okuyucu: [başlık Duraklat] [düğme Devam et] [düğme Maçı yeniden başlat] [düğme Maçtan çık] [Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili]
+tamam  18_duraklat_telefon_hareket_390: düzgün, 6 düğme, sekme yok
+    okuyucu: [başlık Duraklat] [Sen: oyun 1, puan 30] [Diego Sola: oyun 0, puan 15] [düğme Devam et] [düğme Maçı yeniden başlat] [düğme Maçtan çık] [Çıkarsan ya da yeniden başlatırsan bu maçtan ödül almazsın.] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç] [Hareketi azalt] [Telefonunun ayarında açık, oyun da ona uyuyor.] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili]
+tamam  18_ayarlar_telefon_hareket_390: düzgün, 16 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 3 ödül hazır] [başlık Ayarlar] [Hareketi azalt] [Telefonunun ayarında açık, oyun da ona uyuyor.] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili] [Zorluk] [Koşuyu oyun yapar, zamanlama ve erişim payı geniş.] [düğme Yardımlı, seçili] [düğme Yarı yardımlı] [düğme Pro] [Dil] [Oyunun yazıları bu dilde.] [düğme Türkçe, seçili] [düğme English] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç] [Koç ipuçları] [Maçta bir kez çıkan ipuçlarını yeniden göster.] [düğme Sıfırla] [başlık İstatistikler] [7] [Maç] [4] [Galibiyet] [Ekran 393 × 852 pt · 1x] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar, seçili]
+tamam  telefonun Hareketi Azalt ayarı oyunda da açık
+tamam  19_mac_sonu_390: düzgün, 4 düğme, sekme yok
+    okuyucu: [başlık GALİBİYET] [Sen] [başlık 2 – 1] [Diego Sola] [Galibiyet, +80 top, +100, XP] [34 sayı, +34 top, +68, XP] [Beceri: 2 ace, 11 mükemmel, +20 top, +27, XP] [Günün ilk galibiyeti, +50 top, –] [Toplam, +184 top, +195, XP] [düğme 3 görev tamam · ödülü Görev defterinde topla] [düğme Maç istatistiği, İlk servis – · 0 hata] [Seviye 0] [40 / 420 XP] [düğme BİR MAÇ DAHA] [düğme Ana menü]
+tamam  20_istatistik_390: düzgün, 1 düğme, sekme yok
+    okuyucu: [düğme Geri] [başlık Maç istatistiği] [2 – 1] [Servis ve sayılar] [Sen] [Rakip] [İlk servis] [–] [–] [Ace] [0] [0] [Çift hata] [0] [0] [Kazanan vuruş] [0] [0] [Ralli hatası] [0] [0] [Kazanılan sayı] [0] [0] [Vuruşların] [Bu maçta ralli vuruşun yok.] [Hataların] [Hiç hata yapmadın.]
+BULGU  01_ana_se: kesik 'Şehir açık' 95x29 / 95x24; 
+BULGU  01_ana_B_se: kesik 'Şehir açık' 95x29 / 95x24; 
+tamam  02_modlar_se: düzgün, 11 düğme, sekme 588
+tamam  03_gorev_se: düzgün, 12 düğme, sekme 588
+tamam  04_gorunum_se: düzgün, 40 düğme, sekme 588
+tamam  05_karakter_se: düzgün, 43 düğme, sekme 588
+tamam  06_yetenek_se: düzgün, 16 düğme, sekme 588
+tamam  07_sevinc_se: düzgün, 18 düğme, sekme 588
+tamam  08_dukkan_se: düzgün, 21 düğme, sekme 588
+tamam  08_dukkan_alt_se: düzgün, 21 düğme, sekme 588
+tamam  09_ayarlar_se: düzgün, 18 düğme, sekme 588
+tamam  09_ayarlar_alt_se: düzgün, 18 düğme, sekme 588
+tamam  10_yol_se: düzgün, 8 düğme, sekme 588
+tamam  11_kariyer_se: düzgün, 9 düğme, sekme 588
+tamam  11_rakipler_se: düzgün, 9 düğme, sekme 588
+tamam  12_kupa_se: düzgün, 13 düğme, sekme 588
+tamam  13_antrenman_se: düzgün, 22 düğme, sekme 588
+tamam  14_arkadas_se: düzgün, 11 düğme, sekme 588
+tamam  15_canli_se: düzgün, 14 düğme, sekme 588
+tamam  16_rehber_se: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_se: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_se: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_se: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_se: düzgün, 1 düğme, sekme yok
+BULGU  01_ana_320: kesik 'Şehir açık' 88x27 / 88x17; 
+BULGU  01_ana_B_320: kesik 'Şehir açık' 88x27 / 88x16; 
+tamam  02_modlar_320: düzgün, 11 düğme, sekme 495
+tamam  03_gorev_320: düzgün, 12 düğme, sekme 495
+BULGU  04_gorunum_320: kesik 'Şampiyon 10' 76x17 / 70x17; 
+BULGU  05_karakter_320: küçük dokunma '1. ton' 41x46; küçük dokunma '2. ton' 40x46; küçük dokunma '4. ton' 41x46; küçük dokunma '5. ton' 40x46; küçük dokunma '6. ton' 41x46; 
+tamam  06_yetenek_320: düzgün, 16 düğme, sekme 495
+tamam  07_sevinc_320: düzgün, 18 düğme, sekme 495
+tamam  08_dukkan_320: düzgün, 21 düğme, sekme 495
+tamam  08_dukkan_alt_320: düzgün, 21 düğme, sekme 495
+tamam  09_ayarlar_320: düzgün, 18 düğme, sekme 495
+tamam  09_ayarlar_alt_320: düzgün, 18 düğme, sekme 495
+tamam  10_yol_320: düzgün, 8 düğme, sekme 495
+tamam  11_kariyer_320: düzgün, 9 düğme, sekme 495
+tamam  11_rakipler_320: düzgün, 9 düğme, sekme 495
+tamam  12_kupa_320: düzgün, 13 düğme, sekme 495
+tamam  13_antrenman_320: düzgün, 22 düğme, sekme 495
+tamam  14_arkadas_320: düzgün, 11 düğme, sekme 495
+tamam  15_canli_320: düzgün, 14 düğme, sekme 495
+BULGU  16_rehber_320: kesik 'Vuruş rehberi' 143x32 / 123x32; 
+tamam  17_duraklat_320: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_320: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_320: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_320: düzgün, 1 düğme, sekme yok
+tamam  01_ana_440: düzgün, 10 düğme, sekme 848
+tamam  01_ana_B_440: düzgün, 12 düğme, sekme 848
+tamam  02_modlar_440: düzgün, 11 düğme, sekme 848
+tamam  03_gorev_440: düzgün, 12 düğme, sekme 848
+tamam  04_gorunum_440: düzgün, 40 düğme, sekme 848
+tamam  05_karakter_440: düzgün, 43 düğme, sekme 848
+tamam  06_yetenek_440: düzgün, 16 düğme, sekme 848
+tamam  07_sevinc_440: düzgün, 18 düğme, sekme 848
+tamam  08_dukkan_440: düzgün, 21 düğme, sekme 848
+tamam  08_dukkan_alt_440: düzgün, 21 düğme, sekme 848
+tamam  09_ayarlar_440: düzgün, 18 düğme, sekme 848
+tamam  09_ayarlar_alt_440: düzgün, 18 düğme, sekme 848
+tamam  10_yol_440: düzgün, 8 düğme, sekme 848
+tamam  11_kariyer_440: düzgün, 9 düğme, sekme 848
+tamam  11_rakipler_440: düzgün, 9 düğme, sekme 848
+tamam  12_kupa_440: düzgün, 13 düğme, sekme 848
+tamam  13_antrenman_440: düzgün, 22 düğme, sekme 848
+tamam  14_arkadas_440: düzgün, 11 düğme, sekme 848
+tamam  15_canli_440: düzgün, 14 düğme, sekme 848
+tamam  16_rehber_440: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_440: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_440: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_440: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_440: düzgün, 1 düğme, sekme yok
+tamam  01_ana_ipad: düzgün, 10 düğme, sekme 930
+tamam  01_ana_B_ipad: düzgün, 12 düğme, sekme 930
+tamam  02_modlar_ipad: düzgün, 11 düğme, sekme 930
+tamam  03_gorev_ipad: düzgün, 12 düğme, sekme 930
+tamam  04_gorunum_ipad: düzgün, 40 düğme, sekme 930
+tamam  05_karakter_ipad: düzgün, 43 düğme, sekme 930
+tamam  06_yetenek_ipad: düzgün, 16 düğme, sekme 930
+tamam  07_sevinc_ipad: düzgün, 18 düğme, sekme 930
+tamam  08_dukkan_ipad: düzgün, 21 düğme, sekme 930
+tamam  08_dukkan_alt_ipad: düzgün, 21 düğme, sekme 930
+tamam  09_ayarlar_ipad: düzgün, 18 düğme, sekme 930
+tamam  09_ayarlar_alt_ipad: düzgün, 18 düğme, sekme 930
+tamam  10_yol_ipad: düzgün, 8 düğme, sekme 930
+tamam  11_kariyer_ipad: düzgün, 9 düğme, sekme 930
+tamam  11_rakipler_ipad: düzgün, 9 düğme, sekme 930
+tamam  12_kupa_ipad: düzgün, 13 düğme, sekme 930
+tamam  13_antrenman_ipad: düzgün, 22 düğme, sekme 930
+tamam  14_arkadas_ipad: düzgün, 11 düğme, sekme 930
+tamam  15_canli_ipad: düzgün, 14 düğme, sekme 930
+tamam  16_rehber_ipad: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_ipad: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_ipad: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_ipad: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_ipad: düzgün, 1 düğme, sekme yok
+tamam  01_ana_390_en: düzgün, 10 düğme, sekme 745
+BULGU  01_ana_B_390_en: kesik 'Tournaments' 93x19 / 89x19; 
+tamam  02_modlar_390_en: düzgün, 11 düğme, sekme 745
+tamam  03_gorev_390_en: düzgün, 12 düğme, sekme 745
+tamam  04_gorunum_390_en: düzgün, 40 düğme, sekme 745
+tamam  05_karakter_390_en: düzgün, 43 düğme, sekme 745
+tamam  06_yetenek_390_en: düzgün, 16 düğme, sekme 745
+tamam  07_sevinc_390_en: düzgün, 18 düğme, sekme 745
+tamam  08_dukkan_390_en: düzgün, 21 düğme, sekme 745
+tamam  08_dukkan_alt_390_en: düzgün, 21 düğme, sekme 745
+tamam  09_ayarlar_390_en: düzgün, 18 düğme, sekme 745
+tamam  09_ayarlar_alt_390_en: düzgün, 18 düğme, sekme 745
+tamam  10_yol_390_en: düzgün, 8 düğme, sekme 745
+tamam  11_kariyer_390_en: düzgün, 9 düğme, sekme 745
+tamam  11_rakipler_390_en: düzgün, 9 düğme, sekme 745
+tamam  12_kupa_390_en: düzgün, 13 düğme, sekme 745
+tamam  13_antrenman_390_en: düzgün, 22 düğme, sekme 745
+tamam  14_arkadas_390_en: düzgün, 11 düğme, sekme 745
+tamam  15_canli_390_en: düzgün, 14 düğme, sekme 745
+tamam  16_rehber_390_en: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_390_en: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_390_en: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_390_en: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_390_en: düzgün, 1 düğme, sekme yok
+BULGU  01_ana_320_en: kesik 'Downtown Cup' 132x27 / 132x17; 
+BULGU  01_ana_B_320_en: kesik 'Downtown Cup' 132x27 / 132x16; kesik 'Tournaments' 83x17 / 71x17; 
+tamam  02_modlar_320_en: düzgün, 11 düğme, sekme 495
+tamam  03_gorev_320_en: düzgün, 12 düğme, sekme 495
+BULGU  04_gorunum_320_en: kesik 'Champion 10' 78x17 / 70x17; 
+BULGU  05_karakter_320_en: küçük dokunma 'Tone 1' 41x46; küçük dokunma 'Tone 2' 40x46; küçük dokunma 'Tone 4' 41x46; küçük dokunma 'Tone 5' 40x46; küçük dokunma 'Tone 6' 41x46; 
+tamam  06_yetenek_320_en: düzgün, 16 düğme, sekme 495
+tamam  07_sevinc_320_en: düzgün, 18 düğme, sekme 495
+tamam  08_dukkan_320_en: düzgün, 21 düğme, sekme 495
+tamam  08_dukkan_alt_320_en: düzgün, 21 düğme, sekme 495
+tamam  09_ayarlar_320_en: düzgün, 18 düğme, sekme 495
+tamam  09_ayarlar_alt_320_en: düzgün, 18 düğme, sekme 495
+tamam  10_yol_320_en: düzgün, 8 düğme, sekme 495
+tamam  11_kariyer_320_en: düzgün, 9 düğme, sekme 495
+tamam  11_rakipler_320_en: düzgün, 9 düğme, sekme 495
+tamam  12_kupa_320_en: düzgün, 13 düğme, sekme 495
+tamam  13_antrenman_320_en: düzgün, 22 düğme, sekme 495
+tamam  14_arkadas_320_en: düzgün, 11 düğme, sekme 495
+tamam  15_canli_320_en: düzgün, 14 düğme, sekme 495
+tamam  16_rehber_320_en: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_320_en: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_320_en: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_320_en: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_320_en: düzgün, 1 düğme, sekme yok
+tamam  01_ana_390_yazi13: düzgün, 10 düğme, sekme 745
+tamam  01_ana_B_390_yazi13: düzgün, 12 düğme, sekme 745
+tamam  02_modlar_390_yazi13: düzgün, 11 düğme, sekme 745
+tamam  03_gorev_390_yazi13: düzgün, 12 düğme, sekme 745
+BULGU  04_gorunum_390_yazi13: kesik 'Oyuncum' 123x40 / 123x22; 
+tamam  05_karakter_390_yazi13: düzgün, 43 düğme, sekme 745
+tamam  06_yetenek_390_yazi13: düzgün, 16 düğme, sekme 745
+BULGU  07_sevinc_390_yazi13: kesik 'Oyuncum' 123x40 / 123x26; 
+tamam  08_dukkan_390_yazi13: düzgün, 21 düğme, sekme 745
+tamam  08_dukkan_alt_390_yazi13: düzgün, 21 düğme, sekme 745
+tamam  09_ayarlar_390_yazi13: düzgün, 18 düğme, sekme 745
+tamam  09_ayarlar_alt_390_yazi13: düzgün, 18 düğme, sekme 745
+tamam  10_yol_390_yazi13: düzgün, 8 düğme, sekme 745
+BULGU  11_kariyer_390_yazi13: kesik 'Kulüp turnuvası' 183x32 / 255x0; kesik 'Toprak kort' 103x25 / 103x0; kesik '+120' 47x29 / 47x0; kesik 'Açık' 41x25 / 41x0; kesik 'Oynamak için dokun. Baştan b…' 360x57 / 321x32; 
+BULGU  11_rakipler_390_yazi13: kesik 'Kulüp turnuvası' 183x32 / 255x0; kesik 'Toprak kort' 103x25 / 103x0; kesik '+120' 47x29 / 47x0; kesik 'Açık' 41x25 / 41x0; kesik 'Oynamak için dokun. Baştan b…' 360x57 / 321x32; 
+tamam  12_kupa_390_yazi13: düzgün, 13 düğme, sekme 745
+tamam  13_antrenman_390_yazi13: düzgün, 22 düğme, sekme 745
+tamam  14_arkadas_390_yazi13: düzgün, 11 düğme, sekme 745
+tamam  15_canli_390_yazi13: düzgün, 14 düğme, sekme 745
+tamam  16_rehber_390_yazi13: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_390_yazi13: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_390_yazi13: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_390_yazi13: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_390_yazi13: düzgün, 1 düğme, sekme yok
+tamam  01_ana_390_yazi2: düzgün, 10 düğme, sekme 745
+tamam  01_ana_B_390_yazi2: düzgün, 12 düğme, sekme 745
+tamam  02_modlar_390_yazi2: düzgün, 11 düğme, sekme 745
+tamam  03_gorev_390_yazi2: düzgün, 12 düğme, sekme 745
+BULGU  04_gorunum_390_yazi2: kesik 'Oyuncum' 154x50 / 154x0; kesik 'Klasik beyaz forma' 309x147 / 160x143; kesik 'Şampiyon 10' 171x38 / 150x38; kesik 'Klasik beyaz forma' 338x49 / 353x36; kesik 'Şu an üzerinde' 230x44 / 353x36; 
+tamam  05_karakter_390_yazi2: düzgün, 43 düğme, sekme 745
+BULGU  06_yetenek_390_yazi2: kesik 'Oyuncum' 154x50 / 154x0; kesik 'Maçla gelişen beş yetenek' 408x174 / 160x147; 
+BULGU  07_sevinc_390_yazi2: kesik 'Oyuncum' 154x50 / 154x0; kesik 'Sayı kazanınca oyuncun bunu …' 550x217 / 160x158; 
+BULGU  08_dukkan_390_yazi2: kesik 'Dükkan' 123x50 / 123x0; kesik 'Top ile görünüm al' 286x131 / 160x102; 
+BULGU  08_dukkan_alt_390_yazi2: kesik 'Dükkan' 123x50 / 123x0; kesik 'Top ile görünüm al' 286x131 / 160x102; 
+tamam  09_ayarlar_390_yazi2: düzgün, 18 düğme, sekme 745
+tamam  09_ayarlar_alt_390_yazi2: düzgün, 18 düğme, sekme 745
+BULGU  10_yol_390_yazi2: kesik 'XP yalnız maç oynayarak geli…' 1035x152 / 315x144; kesik 'Seviye 2' 150x49 / 150x0; kesik 'Açıldı' 79x38 / 79x0; kesik '+60 top' 119x44 / 119x0; kesik 'Antrenman şort' 249x87 / 233x0; 
+BULGU  11_kariyer_390_yazi2: kesik 'Kulüp' 81x38 / 81x12; kesik '×1' 26x38 / 26x17; kesik 'Şehir' 74x38 / 74x12; kesik 'Henüz yok' 141x38 / 141x17; kesik 'Toprak' 97x38 / 97x12; 
+BULGU  11_rakipler_390_yazi2: kesik 'Kulüp' 81x38 / 81x12; kesik '×1' 26x38 / 26x17; kesik 'Şehir' 74x38 / 74x12; kesik 'Henüz yok' 141x38 / 141x17; kesik 'Toprak' 97x38 / 97x12; 
+tamam  12_kupa_390_yazi2: düzgün, 13 düğme, sekme 745
+tamam  13_antrenman_390_yazi2: düzgün, 22 düğme, sekme 745
+tamam  14_arkadas_390_yazi2: düzgün, 11 düğme, sekme 745
+tamam  15_canli_390_yazi2: düzgün, 14 düğme, sekme 745
+tamam  16_rehber_390_yazi2: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_390_yazi2: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_390_yazi2: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_390_yazi2: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_390_yazi2: düzgün, 1 düğme, sekme yok
+tamam  01_ana_se_en_yazi2: düzgün, 10 düğme, sekme 588
+BULGU  01_ana_B_se_en_yazi2: kesik 'Tournaments' 178x37 / 169x37; 
+tamam  02_modlar_se_en_yazi2: düzgün, 11 düğme, sekme 588
+BULGU  03_gorev_se_en_yazi2: kesik 'Missions never expire. Your …' 777x109 / 300x92; kesik 'First steps' 174x49 / 174x0; kesik '0 / 8' 69x42 / 69x0; kesik 'Win your first match' 348x94 / 247x0; kesik 'Done, your reward is waiting' 376x73 / 247x0; 
+BULGU  04_gorunum_se_en_yazi2: kesik 'Player' 99x48 / 99x0; kesik 'Champion 10' 167x37 / 143x37; kesik 'Classic white shirt' 317x47 / 337x0; kesik 'Wearing it now' 222x42 / 337x0; kesik 'Wearing' 128x47 / 128x41; 
+tamam  05_karakter_se_en_yazi2: düzgün, 43 düğme, sekme 588
+BULGU  06_yetenek_se_en_yazi2: kesik 'Player' 99x48 / 99x0; kesik 'Five skills that grow as you…' 467x166 / 153x140; 
+BULGU  07_sevinc_se_en_yazi2: kesik 'Player' 99x48 / 99x0; kesik 'Your player does this after …' 627x249 / 153x181; kesik 'Fist pump celebration' 376x94 / 337x0; kesik 'You do this after winning a …' 481x83 / 337x0; kesik 'Selected' 138x47 / 138x41; 
+BULGU  08_dukkan_se_en_yazi2: kesik 'Shop' 80x48 / 80x14; kesik 'Legendary' 144x37 / 136x37; kesik 'Legendary' 144x37 / 136x37; kesik 'Legendary' 144x37 / 136x37; kesik 'Legendary' 144x37 / 136x37; 
+BULGU  08_dukkan_alt_se_en_yazi2: kesik 'Shop' 80x48 / 80x14; kesik 'Legendary' 144x37 / 136x37; kesik 'Legendary' 144x37 / 136x37; kesik 'Legendary' 144x37 / 136x37; kesik 'Legendary' 144x37 / 136x37; 
+tamam  09_ayarlar_se_en_yazi2: düzgün, 18 düğme, sekme 588
+tamam  09_ayarlar_alt_se_en_yazi2: düzgün, 18 düğme, sekme 588
+BULGU  10_yol_se_en_yazi2: kesik 'XP only comes from playing m…' 1014x145 / 300x103; kesik 'Level 2' 123x47 / 123x0; kesik 'Unlocked' 125x37 / 125x0; kesik '+60 balls' 134x42 / 134x0; kesik 'Practice shorts' 232x83 / 223x0; 
+BULGU  11_kariyer_se_en_yazi2: kesik 'Club' 60x37 / 60x7; kesik '×1' 25x37 / 25x11; kesik 'Downtown' 143x37 / 143x7; kesik 'None yet' 117x37 / 117x11; kesik 'Clay' 57x37 / 57x7; 
+BULGU  11_rakipler_se_en_yazi2: kesik 'Club' 60x37 / 60x7; kesik '×1' 25x37 / 25x11; kesik 'Downtown' 143x37 / 143x7; kesik 'None yet' 117x37 / 117x11; kesik 'Clay' 57x37 / 57x7; 
+tamam  12_kupa_se_en_yazi2: düzgün, 13 düğme, sekme 588
+tamam  13_antrenman_se_en_yazi2: düzgün, 22 düğme, sekme 588
+tamam  14_arkadas_se_en_yazi2: düzgün, 11 düğme, sekme 588
+tamam  15_canli_se_en_yazi2: düzgün, 14 düğme, sekme 588
+tamam  16_rehber_se_en_yazi2: düzgün, 13 düğme, sekme yok
+tamam  17_duraklat_se_en_yazi2: düzgün, 8 düğme, sekme yok
+tamam  17_duraklat_B_se_en_yazi2: düzgün, 8 düğme, sekme yok
+tamam  19_mac_sonu_se_en_yazi2: düzgün, 4 düğme, sekme yok
+tamam  20_istatistik_se_en_yazi2: düzgün, 1 düğme, sekme yok
+tamam  Hepsini topla: 3 ödül, 170 top beklenen, 170 geldi
+  eksik çeviri: Şehir açık · Yarı final / Oynamak için dokun
+  eksik çeviri: Includes first win of the day +50. Trophy in the final +180
+tasarim bitti, ekran 242, bulgu 35
