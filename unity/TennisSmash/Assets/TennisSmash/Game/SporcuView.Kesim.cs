@@ -16,7 +16,7 @@ namespace TennisSmash.Game
 {
     public partial class SporcuView
     {
-        class KesimAg { public string[] kemik; public Mesh[] ag = new Mesh[2]; public byte[][] gizli = new byte[2][]; public string[] eklem; public int[] eklemUst; public Vector3[][] eklemYer; public ushort[][] sinir; public Vector3[] merkez; }
+        class KesimAg { public string[] kemik; public Mesh[] ag = new Mesh[2]; public byte[][] gizli = new byte[2][]; public string[] eklem; public int[] eklemUst; public Vector3[][] eklemYer; public ushort[][] sinir; public Vector3[] merkez; public int[] tam, uzak; }
         static readonly Dictionary<string, KesimAg> kesimler = new Dictionary<string, KesimAg>();
         static readonly Dictionary<string, Matrix4x4>[] baglar = new Dictionary<string, Matrix4x4>[2];   // gövde başına: kemik → bağlama (metre uzayından)
         static readonly int S_KN = Shader.PropertyToID("_KesimN"), S_YENI = Shader.PropertyToID("_Yeni"), S_TEN = Shader.PropertyToID("_Ten"), S_KAS = Shader.PropertyToID("_Kas");
@@ -41,8 +41,8 @@ namespace TennisSmash.Game
                 }
                 Vector2[] uv = Uv(o, n), uv2 = o.ReadInt32() != 0 ? Uv(o, n) : null; Color32[] rk = null; if (o.ReadInt32() != 0) { rk = new Color32[n]; for (int i = 0; i < n; i++) rk[i] = new Color32(o.ReadByte(), o.ReadByte(), o.ReadByte(), o.ReadByte()); }
                 byte[] ki = o.ReadBytes(4 * n), ka = o.ReadBytes(4 * n); var bw = new BoneWeight[n]; for (int i = 0; i < n; i++) { int j = 4 * i; bw[i] = new BoneWeight { boneIndex0 = ki[j], boneIndex1 = ki[j + 1], boneIndex2 = ki[j + 2], boneIndex3 = ki[j + 3], weight0 = ka[j] / 255f, weight1 = ka[j + 1] / 255f, weight2 = ka[j + 2] / 255f, weight3 = ka[j + 3] / 255f }; }
-                var ix = new int[m]; for (int i = 0; i < m; i++) ix[i] = o.ReadUInt16();
-                for (int b = 0; b < 2; b++) { if (V[b] == null) continue; var g = new Mesh { name = "kesim_" + ad + "_" + b }; g.vertices = V[b]; g.normals = N[b]; g.uv = uv; if (uv2 != null) g.uv2 = uv2; if (rk != null) g.colors32 = rk; g.boneWeights = bw; g.triangles = ix; g.RecalculateTangents(); g.RecalculateBounds(); k.ag[b] = g; }
+                var ix = new int[m]; for (int i = 0; i < m; i++) ix[i] = o.ReadUInt16(); var uz = new int[o.ReadInt32()]; for (int i = 0; i < uz.Length; i++) uz[i] = o.ReadUInt16(); k.tam = ix; k.uzak = uz.Length > 0 ? uz : null;
+                for (int b = 0; b < 2; b++) { if (V[b] == null) continue; var g = new Mesh { name = "kesim_" + ad + "_" + b }; g.vertices = V[b]; g.normals = N[b]; g.uv = uv; if (uv2 != null) g.uv2 = uv2; if (rk != null) g.colors32 = rk; g.boneWeights = bw; g.triangles = ix; g.RecalculateTangents(); g.RecalculateBounds(); if (kesimUzak && k.uzak != null) g.SetTriangles(k.uzak, 0, false); k.ag[b] = g; }
                 if (o.BaseStream.Position + 4 <= o.BaseStream.Length)   // saç: kuyruk ve örgü eklemleri (ad, üst, iki gövdede yeri)
                 {
                     int e = o.ReadInt32(); k.eklem = new string[e]; k.eklemUst = new int[e]; k.eklemYer = new[] { new Vector3[e], new Vector3[e] };
@@ -52,6 +52,14 @@ namespace TennisSmash.Game
                 }
             }
             kesimler[ad] = k; return k;
+        }
+        // Maçta kamera uzaktadır: aynı köşeler, daha az üçgen (tool/karakter/oyuna.py uzak, sapma en çok 6 mm; ekranda bir pikselden küçük). Menüde ve Dükkan'da tamı.
+        static bool kesimUzak;
+        public static bool KesimUzakMi { get { return kesimUzak; } }
+        public static void KesimUzaklik(bool uzak)
+        {
+            if (uzak == kesimUzak) return; kesimUzak = uzak; foreach (var k in kesimler.Values) if (k != null && k.uzak != null) foreach (var m in k.ag) if (m != null) m.SetTriangles(uzak ? k.uzak : k.tam, 0, false);
+            foreach (var c in basikSac) { if (c.Value == null) continue; var k = KesimOku(c.Key.Substring(0, c.Key.IndexOf('|'))); if (k != null && k.uzak != null) c.Value.SetTriangles(uzak ? k.uzak : k.tam, 0, false); }   // şapka altındaki saç (SacAgi)
         }
         static Vector2[] Uv(BinaryReader o, int n) { var u = new Vector2[n]; for (int i = 0; i < n; i++) u[i] = new Vector2(o.ReadSingle(), o.ReadSingle()); return u; }
 
@@ -94,7 +102,8 @@ namespace TennisSmash.Game
         void Bagla(SkinnedMeshRenderer r, KesimAg k, Mesh m)
         {
             var b = new Transform[k.kemik.Length]; var p = new Matrix4x4[b.Length]; for (int i = 0; i < b.Length; i++) { kemikler.TryGetValue(k.kemik[i], out b[i]); Matrix4x4 x; if (baglar[beden].TryGetValue(k.kemik[i], out x)) p[i] = x; else Debug.LogWarning("Tennis Smash: kesimde bilinmeyen kemik " + k.kemik[i]); }
-            m.bindposes = p; r.sharedMesh = m; r.bones = b; r.rootBone = kesimKok; r.localBounds = kesimKutu;
+            m.bindposes = p; r.sharedMesh = m; r.bones = b; // Kutu bütün oyuncuyu alır (leğenin çevresi 1,3 m): FBX parçasının kutusu küçüktü, yalnız baş görünürken kamera teni ve formayı eliyordu (r284).
+            Transform leg; if (kemikler.TryGetValue("pelvis", out leg)) { r.rootBone = leg; float o = Mathf.Abs(leg.lossyScale.x); r.localBounds = new Bounds(Vector3.zero, Vector3.one * (2.6f / Mathf.Max(o, 1e-5f))); } else { r.rootBone = kesimKok; r.localBounds = kesimKutu; }
         }
 
         static Shader SkinShader() { if (!skinArandi) { skinArandi = true; skinS = Resources.Load<Shader>("skin/Skin"); if (skinS == null || !skinS.isSupported) { Debug.LogWarning("Tennis Smash: skin shader yok ya da desteklenmiyor; düz renkler sürüyor"); skinS = null; } } return skinS; }

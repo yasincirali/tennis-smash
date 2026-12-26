@@ -4,6 +4,7 @@ gölgesi normal/AO dokusuna pişer. Kadın gövdesine yüzeye bağlı taşınır
 Uzunluklar metre, uzay = FBX'in dinlenme duruşu (beden.py çıktısı)."""
 import bpy, bmesh, math, os, sys
 import numpy as np
+from scipy.spatial import cKDTree
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 BURASI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [BURASI, os.path.join(BURASI, '..', 'skin')]
@@ -131,6 +132,31 @@ def kumas_nesne(ad, V, F, pin):
     bm.to_mesh(o.data); bm.free(); o.data.polygons.foreach_set('use_smooth', [True] * len(o.data.polygons)); P, _ = dizi(o); w = pin(P); g = o.vertex_groups.new(name='pin')
     for i in np.nonzero(w > .01)[0]: g.add([int(i)], float(w[i]), 'REPLACE')
     return o
+
+
+def etek_duz(o, B, r=.060):
+    """Alt kenarda sıkışıp katlanan kumaş (S kıvrımı): katın çevresi eğriliği en az yüzeyle yeniden dolar; gerisine dokunulmaz"""
+    from scipy.sparse import csr_matrix, diags, identity
+    from scipy.sparse.linalg import splu
+    V = dizi(o)[0].copy(); me = o.data; E = np.array([tuple(e.vertices) for e in me.edges]); ek = {tuple(sorted(e)): i for i, e in enumerate(E.tolist())}; say = np.zeros(len(E), int)
+    for p in me.polygons:
+        for k in p.edge_keys: say[ek[tuple(sorted(k))]] += 1
+    ke = say == 1; kom = {}
+    for a, b in E[ke].tolist(): kom.setdefault(a, []).append(b); kom.setdefault(b, []).append(a)
+    alt = [i for i in kom if V[i, 2] < B.k['thigh_r'].z + .06 and abs(V[i, 0]) < .32]; h = [alt[0]]; gor = set(h)
+    while True:
+        n = [x for x in kom[h[-1]] if x not in gor]
+        if not n: break
+        gor.add(n[0]); h.append(n[0])
+    H = V[h]; t = np.roll(H, -2, 0) - np.roll(H, 2, 0); t /= np.linalg.norm(t, axis=1, keepdims=True).clip(1e-9); ac = np.unwrap(np.arctan2(H[:, 0], H[:, 1] + .012)); yon = np.stack([np.cos(ac), -np.sin(ac), 0 * ac], 1) * np.sign(ac[-1] - ac[0]); kat = np.nonzero((t * yon).sum(1) < .72)[0]
+    if not len(kat): return o
+    ser = cKDTree(H[kat]).query(V)[0] < r; kn = np.zeros(len(V), bool); kn[E[ke].ravel()] = True; a, b = E[:, 0], E[:, 1]
+    i = np.concatenate([a[~kn[a] | ke], b[~kn[b] | ke]]); j = np.concatenate([b[~kn[a] | ke], a[~kn[b] | ke]]); M = csr_matrix((np.ones(len(i)), (i, j)), (len(V), len(V))); L = (diags(1 / np.asarray(M.sum(1)).ravel().clip(1)) @ M - identity(len(V))).tocsc(); Q = (L.T @ L).tocsc()
+    x = splu(Q[ser][:, ser]).solve(-(Q[ser][:, ~ser] @ V[~ser])); V[ser] = x; print('alt kenar katı düzeldi', o.name, len(kat), int(ser.sum()))
+    for i in np.nonzero(ser)[0]:
+        q, n, f, d = B.bvh.find_nearest(Vector(V[i])); s_ = (Vector(V[i]) - q).dot(n)
+        if s_ < .005: V[i] += np.array(n) * (.005 - s_)
+    me.vertices.foreach_set('co', V.ravel()); me.update(); return o
 
 
 def sakla(ad, kur):
@@ -375,14 +401,16 @@ def tasi(B1, B2, V, F, pay=.0065, tur=14, A2=None, alt=None):
     return it(B2, V, F, pay)
 
 
-def disina(V, F, aV, aF, pay=.005, yay=40):
+def disina(V, F, aV, aF, pay=.007, yay=40):
     """üst giysi alt giysinin (etek, şort) dışında kalır; itme kumaşa yayılır"""
     T = BVHTree.FromPolygons([tuple(map(float, v)) for v in aV], [tuple(map(int, f)) for f in aF]); E = np.unique(np.sort(np.concatenate([F[:, :2], F[:, 1:], F[:, [2, 0]]]), 1), axis=0); der = np.bincount(E.ravel(), minlength=len(V)).clip(1)[:, None]; zu = aV[:, 2].max() + .01; za = aV[:, 2].min(); V = V.copy(); mer = np.array([0, -.012])
     for tur in range(4):
         u = np.zeros_like(V)
-        for i in np.nonzero((V[:, 2] < zu) & (V[:, 2] > za))[0]:   # yatay dışarı ışın: alttaki giysinin en dış yüzü nerede
-            d = V[i, :2] - mer; r = np.linalg.norm(d); d = Vector((*(d / r), 0)); h = T.ray_cast(Vector((mer[0], mer[1], float(V[i, 2]))) + d * .6, -d, .6)
-            if h[0] is not None: g = (.6 - h[3]) + pay - r; u[i] = np.array(d) * max(0, g)
+        m = V[E].mean(1); X = np.concatenate([V, m]); uz = np.zeros(len(X)); yo = np.zeros_like(X)
+        for i in np.nonzero((X[:, 2] < zu) & (X[:, 2] > za))[0]:   # yatay dışarı ışın: alttaki giysinin en dış yüzü nerede (köşe ve kenar ortası)
+            d = X[i, :2] - mer; r = np.linalg.norm(d); d = Vector((*(d / r), 0)); yo[i] = d; h = T.ray_cast(Vector((mer[0], mer[1], float(X[i, 2]))) + d * .6, -d, .6)
+            if h[0] is not None: uz[i] = max(0, (.6 - h[3]) + pay - r)
+        g = uz[:len(V)].copy(); gm = uz[len(V):]; np.maximum.at(g, E[:, 0], gm); np.maximum.at(g, E[:, 1], gm); yy = V[:, :2] - mer; u[:, :2] = yy / np.linalg.norm(yy, axis=1, keepdims=True) * g[:, None]
         if tur == 0:
             f = u.copy()
             for _ in range(yay): k = np.zeros_like(f); np.add.at(k, E[:, 0], f[E[:, 1]]); np.add.at(k, E[:, 1], f[E[:, 0]]); k /= der; f = np.where((np.linalg.norm(u, axis=1) > np.linalg.norm(k, axis=1))[:, None], u, k * .985)
@@ -420,12 +448,12 @@ def uvli(ad, V, F, U, en=EN, boy=BOY):
     me = bpy.data.meshes.new(ad); me.from_pydata(V.tolist(), [], F.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', (U.reshape(-1, 2) / (en, boy)).ravel().astype('f')); me.polygons.foreach_set('use_smooth', [True] * len(F)); me.validate(); o = bpy.data.objects.new(ad, me); bpy.context.scene.collection.objects.link(o); return o
 
 
-def pisir(R, B, en=EN, boy=BOY, engel=(), kafes=.010, ray=.03):
+def pisir(R, B, en=EN, boy=BOY, engel=(), kafes=.010, ray=.03, govde=True):
     """Döner dict: n (h×w×3 teğet normali), ao, poz (metre), dolu. Satır 0 = dokunun ALTI. engel: gölge düşüren başka nesneler"""
-    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.use_denoising = False; out = {}; ana = [r for r in R if r.yuksek is not None]; hep = uvli('hep', *birlestir(R)[:3], en, boy); O = [uvli('p%d' % i, r.V, r.F, r.U, en, boy) for i, r in enumerate(ana)]; bed = B.nesne('ts_golge'); nb_ = nrm(B.v, B.tri); bed.data.vertices.foreach_set('co', (B.v - nb_ * .004).ravel()) if len(bed.data.vertices) == len(B.v) else None;   # gölge gövdesi 4 mm içeride: kumaşa değen deri leke bırakmaz
+    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.use_denoising = False; out = {}; ana = [r for r in R if r.yuksek is not None]; hep = uvli('hep', *birlestir(R)[:3], en, boy); O = [uvli('p%d' % i, r.V, r.F, r.U, en, boy) for i, r in enumerate(ana)]; bed = B.nesne('ts_golge'); nb_ = nrm(B.v, B.tri); bed.data.vertices.foreach_set('co', (B.v - nb_ * .004).ravel()) if len(bed.data.vertices) == len(B.v) else print('UYARI gölge gövdesi kaydırılmadı', len(bed.data.vertices), len(B.v));   # gölge gövdesi 4 mm içeride: kumaşa değen deri leke bırakmaz
     gizli = {o: o.hide_render for o in bpy.data.objects}
     def bir(ad, d, y, tur, img, sil, ornek):
-        m = bpy.data.materials.new('pis'); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t; d.data.materials.clear(); d.data.materials.append(m); sc.cycles.samples = ornek; bpy.ops.object.select_all(action='DESELECT'); ac_ = (d, y) if y else (d, bed, *engel)
+        m = bpy.data.materials.new('pis'); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t; d.data.materials.clear(); d.data.materials.append(m); sc.cycles.samples = ornek; bpy.ops.object.select_all(action='DESELECT'); ac_ = (d, y) if y else (d, *((bed,) if govde else ()), *engel)
         for o in bpy.data.objects: o.hide_render = o not in ac_
         d.hide_set(False); d.select_set(True)
         if y: y.hide_set(False); y.select_set(True)

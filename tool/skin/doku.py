@@ -3,8 +3,8 @@
   python3 -I doku.py <kesim klasörü> <baskı klasörü> <parça:anahtar> ..."""
 import os, sys
 import numpy as np
-from PIL import Image
-from scipy.ndimage import gaussian_filter, distance_transform_edt, sobel
+from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter, distance_transform_edt, sobel, binary_erosion, binary_dilation, label
 from scipy.spatial import cKDTree
 ss = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
 ce = lambda d, c, w: np.exp(-((d - c) / w) ** 2)
@@ -42,6 +42,22 @@ def cift(d, a, adim=.0042, dolu=.62):
     return h
 
 
+def golge(ao, dolu, g, adl, par):
+    """Köşe karanlığının temizliği: ada kenarı içeriden dolar (kenarda ince koyu çizgi olmaz); gövdenin düşük ağı deldiği küçük keskin leke çevresiyle kapanır;
+    iki yüzü aynı açılımı kullanan küçük parçalar (kuşak ucu, levha, dil, bağ) koyu yüzünü almaz."""
+    H, W = ao.shape; ic = binary_erosion(dolu, iterations=3); ic |= dolu & ~binary_dilation(ic, iterations=6); ao = ao[tuple(distance_transform_edt(~ic, return_indices=True)[1])]
+    for ad, taban in (('yaka', .55), ('sert', .66), ('sert2', .66), ('dugum', .5), ('dil', .70), ('bag', .62), ('pat', .6), ('biye', .66)):
+        t = [i for i, a in enumerate(adl) if a == ad]
+        if not t: continue
+        im = Image.new('1', (W, H)); dr = ImageDraw.Draw(im)
+        for q in g['u'][np.isin(g['pr'], t)]: dr.polygon([tuple(x) for x in q], fill=1, outline=1)
+        m = binary_dilation(np.asarray(im), iterations=3); ao = np.where(m, np.maximum(ao, taban + .25 * np.clip(ao, 0, 1)).clip(0, 1), ao)
+    L, n = label((ao < .42) & dolu); say = np.bincount(L.ravel(), minlength=n + 1); kck = np.nonzero((say < 1500) & (say > 0))[0]; m = np.isin(L, kck[kck > 0])
+    if m.any():
+        m = binary_dilation(m, iterations=4); dol = ao[tuple(distance_transform_edt(m, return_indices=True)[1])]; ao = np.where(m, gaussian_filter(dol, 2.5), ao)
+    return ao
+
+
 def birlestir(kes, bas, is_):
     par, ad = is_.split(':'); g = np.load(f'{kes}/{par}_{ad}.npz'); s = {k: v.astype('f') for k, v in np.load(f'{kes}/{par}_{ad}_pis.npz').items()}; dolu = s['dolu'] > .5; H, W = dolu.shape; dosya = dict(ust='forma', alt='sort', etek='etek', ayk='ayk')[par]; pm = dict(ust=900., ayk=3345.).get(par, 920.)
     V = (g['ve'] if 've' in g.files else g['vk']).astype(float); F = g['f']; adl = [str(a) for a in g['ad']]; ana = [i for i, a in enumerate(adl) if a in ('kumas', 'etek_d') and par != 'ayk']; h = np.zeros((H, W)); y = f'{bas}/{ad}_{dosya}_h.npy'
@@ -57,7 +73,7 @@ def birlestir(kes, bas, is_):
     yer = yer or [np.zeros((1, 3)) + 9]; boy = boy or [np.zeros(1)]; tur = tur or ['ust']; d, i = cKDTree(np.concatenate(yer)).query(X, workers=-1); a = np.concatenate(boy)[i]; tur = np.array(tur)[i]; e = np.zeros(len(X)); hem = tur != 'ust'; e += hem * cift(d, a)
     if ad in RIBANA and par == 'ust': r = (tur == 'kol') & (d < .022); e = np.where(r, .0007 * np.sin(a / .0042 * 2 * np.pi) * ss(.0, .003, d) * ss(.022, .019, d), e); e -= (tur == 'kol') * ce(d, .0225, .0016) * .0012
     h[m] += e; n = s['n'] * 2 - 1
-    _, (iy, ix) = distance_transform_edt(~dolu, return_indices=True); n = n[iy, ix]; ao = s['ao'][iy, ix]; h = h
+    _, (iy, ix) = distance_transform_edt(~dolu, return_indices=True); n = n[iy, ix]; ao = golge(s['ao'], dolu, g, adl, par)
     k = yuk_normal(gaussian_filter(h, .6), pm); nx = n[..., 0] / n[..., 2].clip(.2) + k[..., 0] / k[..., 2]; ny = n[..., 1] / n[..., 2].clip(.2) + k[..., 1] / k[..., 2]; L = np.sqrt(nx ** 2 + ny ** 2 + 1)
     # kıvrım çukuru: normalin ıraksaması (tepe +, çukur −)
     f = 1 / np.sqrt(nx ** 2 + ny ** 2 + 1); cu = np.zeros((H, W))

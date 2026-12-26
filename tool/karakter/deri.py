@@ -144,7 +144,7 @@ def main(be, bk, D, cik):
     print('ten üçgen', len(T)); out = {}
     for g, Y, V in (('e', YE, VE), ('k', YK, VK)):
         o = ag('yuk', Y.v, [tuple(dict.fromkeys(q)) for q in F.tolist()]); md = o.modifiers.new('s', 'SUBSURF'); md.levels = md.render_levels = 2; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o); o = bpy.data.objects.new('yuk', me); bpy.context.scene.collection.objects.link(o); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
-        S = pisir([Parca(V, T, W * N_, o, 'ten')], Y.B, N_, N_, kafes=.004, ray=.010); bpy.data.objects.remove(o); kap = [kapak(Y, Y.B, y, 15) for y in 'lr']
+        S = pisir([Parca(V, T, W * N_, o, 'ten')], Y.B, N_, N_, kafes=.004, ray=.010, govde=False); bpy.data.objects.remove(o); kap = [kapak(Y, Y.B, y, 15) for y in 'lr']
         alt = []
         for y, K in zip('lr', kap):   # alt kapak: aynı yöntem, aşağı doğru
             Q = K.copy(); c = Y.goz[y]; t_ = np.linspace(-1, 1, len(K)); Q[:, 2] = c[2] - Y.gr * .42 * (1 - t_ ** 2 * .75); alt.append(Q)

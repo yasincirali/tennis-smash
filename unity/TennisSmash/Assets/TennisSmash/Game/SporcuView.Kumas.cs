@@ -1,9 +1,5 @@
-// Kumaş, ayakkabı ve raket görünüşü (2026-12-24, yasin: "oyuncuları ve skinleri blenderla üret"). Ağlar FBX'te (tool/karakter/kumas.py
-// Blender'ın kumaş benzetimiyle, kort_ayakkabisi.py); burada yalnız ikinci açılımın dokuları malzemeye bağlanır: gri doku (.5 = etkisiz:
-// gölge, dikiş, yaka fitili, örgü) ve kıvrım normali, Standard shader'ın "detail" yuvası. Renk ve desen eskisi gibi UV0'dan gelir:
-// Dükkan'ın bütün parçaları aynı yoldan çalışır (Giy, DesenDoku değişmedi). Oyuncu ve rakip aynı dokuyu paylaşır, ek katman yok.
-// Raket tool/karakter/raket_agi.py'nin yazdığı raket.bytes ağıdır: parça adları eski (tutus, bogaz, cerceve, kordaj), renk skinden, desen
-// (sarma bandı, koruyucu bant, tel oluğu) gri dokudan. Dosyalar yoksa eski görünüş sürer.
+// Raket tool/karakter/raket_agi.py'nin yazdığı raket.bytes ağıdır (2026-12-24): parça adları eski (tutus, bogaz, cerceve, kordaj), renk skinden,
+// desen (sarma bandı, koruyucu bant, tel oluğu) gri dokudan. Dosya yoksa eski görünüş sürer. Kumaş ve ayakkabı SporcuView.Kesim.cs'te (2026-12-26).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,23 +7,7 @@ namespace TennisSmash.Game
 {
     public partial class SporcuView
     {
-        public static int KumasSay;   // ekran turu: son kurulan sporcuda kumaş dokusu bağlanan parça (forma, şort, ayakkabı = 3)
-        static readonly int DET = Shader.PropertyToID("_DetailAlbedoMap"), DETN = Shader.PropertyToID("_DetailNormalMap"), DETK = Shader.PropertyToID("_DetailNormalMapScale");
-        void KumasKur()
-        {
-            KumasSay = 0;
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-            {
-                bool ayk = r.name.EndsWith("__ayakkabi", System.StringComparison.Ordinal);
-                if (!ayk && !r.name.EndsWith("__forma", System.StringComparison.Ordinal) && !r.name.EndsWith("__sort", System.StringComparison.Ordinal)) continue;
-                var ag = r.sharedMesh; if (ag == null || !ag.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1)) continue;   // eski FBX
-                string k = ayk ? "karakter/ayakkabi" : KAYNAK[beden]; var a = Resources.Load<Texture2D>(k + "_kumas"); var n = Resources.Load<Texture2D>(k + "_kivrim"); if (a == null) continue;
-                var ms = r.materials; if (ms.Length == 0 || !ms[0].HasProperty(DET)) continue; var m = ms[0];   // ayakkabıda yuva 0 = saya
-                m.SetTexture(DET, a); if (n != null) { m.SetTexture(DETN, n); m.SetFloat(DETK, 1f); m.EnableKeyword("_NORMALMAP"); }
-                m.SetFloat("_UVSec", 1f); m.EnableKeyword("_DETAIL_MULX2"); r.materials = ms; KumasSay++;
-            }
-        }
-
+        static readonly int DET = Shader.PropertyToID("_DetailAlbedoMap"), DETN = Shader.PropertyToID("_DetailNormalMap");
         // ---------- raket ----------
         class RaketParca { public string ad; public Mesh ag; }
         static List<RaketParca> raketAg;

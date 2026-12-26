@@ -89,7 +89,7 @@ etek_agzi = lambda B: (lambda P: abs(P[:, 0].mean()) < .1 and P[:, 2].mean() < B
 def kulup(B, A, n=2200):
     nk = B.k['neck_01']
     def yaka(P): return P[:, 2] - (nk.z - .008 - .60 * (P[:, 1] - nk.y) + 2.0 * P[:, 0] ** 2 - .030 * np.exp(-(P[:, 0] / .016) ** 2) * (P[:, 1] > nk.y))
-    o = sakla('kulup_ust', lambda: ust_yuksek(B, A, yaka, kol=.46, etek=-.030, bol=(.006, .022, .013), kare=40, buyu=.04, kaba=5000, bending_stiffness=1.)); bantla(o, kol_agzi, .024, .0020); V, F = dusur(o, n); U, _ = forma_uv(V, F, B)
+    o = sakla('kulup_ust', lambda: ust_yuksek(B, A, yaka, kol=.46, etek=-.030, bol=(.006, .022, .013), kare=40, buyu=.04, kaba=5000, bending_stiffness=1.)); etek_duz(o, B); bantla(o, kol_agzi, .024, .0020); V, F = dusur(o, n); U, _ = forma_uv(V, F, B)
     R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .15 and abs(P[:, 0].mean()) < .05)) + [polo_yaka(B, o)] + pat(B, o); return R
 
 
@@ -116,7 +116,7 @@ def altin(B, A, n=2200):
     nk = B.k['neck_01']; bz = B.k['spine_01'].z + .035   # klapanın bittiği bel hizası
     def yaka(P):   # derin V: önde göğüs ortasına iner, arkada enseyi sarar
         v = nk.z - .010 - .60 * (P[:, 1] - nk.y) + 2.0 * P[:, 0] ** 2; on = ss(.0, .05, P[:, 1] - nk.y); V = nk.z - .175 + np.abs(P[:, 0]) * 2.35; return P[:, 2] - np.where(on > 0, v * (1 - on) + np.minimum(v, V) * on, v)
-    o = sakla('altin_ust', lambda: ust_yuksek(B, A, yaka, kol=.40, etek=-.045, bol=(.007, .020, .014), kare=40, buyu=.028, kaba=5000, bending_stiffness=1.2)); T = agac(o); bantla(o, kol_agzi, .022, .0018); V, F = dusur(o, n); U, _ = forma_uv(V, F, B); R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
+    o = sakla('altin_ust', lambda: ust_yuksek(B, A, yaka, kol=.40, etek=-.045, bol=(.007, .020, .014), kare=40, buyu=.028, kaba=5000, bending_stiffness=1.2)); etek_duz(o, B); T = agac(o); bantla(o, kol_agzi, .022, .0018); V, F = dusur(o, n); U, _ = forma_uv(V, F, B); R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
     # klapa: yaka halkası boyunca kat; önde sağ klapa V ucundan sol bele çapraz iner (üstte), sol klapa altına girer
     H, on = yaka_bilgi(B, o); P, L = ornekle(H, 200, on, (1, 0, 0)); P = yumusak_halka(P, 8); cap = lambda a, b, m: np.linspace(a, b, m)[1:]
     son_l = np.array(T.find_nearest(Vector((-.105, .16, bz)))[0]); uc_ = P[0]; yol1 = np.concatenate([P[::-1][:0], P[1:], P[:1], cap(P[0], son_l, 16)])   # sağdan (0) arkaya dolanıp soldan ortaya gelir, sonra...
@@ -158,10 +158,10 @@ def yumru(c, ex, ey, ez, rx, ry, rz, a=12, b=6):
     G = np.zeros((a, b, 3)); U = np.zeros((a + 1, b, 2)); x, y, w, h = YER['kusak']
     for i in range(a):
         t = 2 * np.pi * i / a
-        for j in range(b): p = np.pi / 2 * (1 - j / (b - 1)) * 1.15 - .15; k = 1 + .10 * np.cos(3 * t); G[i, j] = c + ex * np.cos(t) * np.cos(p) * rx * k + ey * np.sin(t) * np.cos(p) * ry * k + ez * np.sin(p) * rz
+        for j in range(b): p = min(np.pi / 2 - .02, np.pi / 2 * (1 - j / (b - 1)) * 1.15 - .15); k = 1 + .10 * np.cos(3 * t); G[i, j] = c + ex * np.cos(t) * np.cos(p) * rx * k + ey * np.sin(t) * np.cos(p) * ry * k + ez * np.sin(p) * rz
     for i in range(a + 1):
-        for j in range(b): p = np.pi / 2 * (1 - j / (b - 1)); t = 2 * np.pi * i / a; U[i, j] = (x + w * .06 + np.cos(t) * np.cos(p) * 34, y + h * .34 + np.sin(t) * np.cos(p) * 34)
-    q = izgara(G, U, True, ad='sert'); s = sum(np.cross(q.V[f[1]] - q.V[f[0]], q.V[f[2]] - q.V[f[0]]) @ (q.V[f].mean(0) - c + ez * rz) for f in q.F)
+        for j in range(b): p = np.pi / 2 * (1 - j / (b - 1)); t = 2 * np.pi * i / a; U[i, j] = (x + w * .60 + np.cos(t) * np.cos(p) * 44, y + h * .87 + np.sin(t) * np.cos(p) * 14)   # kuşak şeridinin üstündeki boş yer: kuşağın dikişine binmez
+    q = izgara(G, U, True, ad='dugum'); s = sum(np.cross(q.V[f[1]] - q.V[f[0]], q.V[f[2]] - q.V[f[0]]) @ (q.V[f].mean(0) - c + ez * rz) for f in q.F)
     if s < 0: q.F = q.F[:, ::-1]; q.U = q.U[:, ::-1]
     return q
 
@@ -236,7 +236,7 @@ def boyun(B, on=0., v=0., gen=2.0, eg=.60, us=0.):
 
 
 def govde_ust(ad, B, A, yaka, n=2200, kolbant=(.022, .0018), etekbant=None, adim=.015, **ay):
-    ay.setdefault('kaba', 5000); ay.setdefault('bending_stiffness', 1.); ay.setdefault('kare', 40); ay.setdefault('buyu', .035); o = sakla(ad + '_ust', lambda: ust_yuksek(B, A, yaka, **ay)); bantla(o, kol_agzi, *kolbant)
+    ay.setdefault('kaba', 5000); ay.setdefault('bending_stiffness', 1.); ay.setdefault('kare', 40); ay.setdefault('buyu', .035); o = sakla(ad + '_ust', lambda: ust_yuksek(B, A, yaka, **ay)); callable(ay.get('etek')) or etek_duz(o, B); bantla(o, kol_agzi, *kolbant)
     if etekbant: bantla(o, etek_agzi(B), *etekbant)
     V, F = dusur(o, n, adim=adim); U, _ = forma_uv(V, F, B); return o, [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=yaka_disi(B))
 

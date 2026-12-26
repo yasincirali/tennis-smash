@@ -127,6 +127,9 @@ public static class KatalogTest
                 en++; var e = Skin.EkRenk(m.Groups[1].Value); var py5 = m.Groups[2].Value.Split(','); var cs5 = new[] { e.biye, e.corap, e.taban, e.lastik, e.bagcik };
                 for (int j = 0; j < 5; j++) { string v = py5[j].Trim().Trim('\''); if (v == "None") v = null; if (!string.Equals(v, cs5[j], StringComparison.OrdinalIgnoreCase)) farkE += " " + m.Groups[1].Value + "." + j; }
             }
+            string kk = "unity/TennisSmash/Assets/Resources/kesim/", eksikK = ""; int kn = 0;   // her saç ve aksesuarın Blender ağı oyunda (tool/karakter/oyuna.py)
+            foreach (var h in Kisi.SAC) { kn++; if (!System.IO.File.Exists(kk + "sac_" + h + ".bytes")) eksikK += " sac_" + h; } foreach (var p in Katalog.P) if (p.model != null) { kn++; if (!System.IO.File.Exists(kk + "ak_" + p.model + ".bytes")) eksikK += " ak_" + p.model; }
+            Kontrol("Saç ve aksesuar ağları eksiksiz", eksikK == "", kn + " ağ" + eksikK);
             Kontrol("Skin hücre renkleri: Core/Skin.cs ile tool/skin/takimlar.py aynı", farkE == "" && en >= 10, en + " takım" + farkE);
             Kontrol("Kor ışıması sınırda (0,8–1,35), Hareket Azalt'ta sabit", Skin.Isi(.3f, 40, false) <= 1.351f && Skin.Isi(2f, 0, false) >= .79f && Skin.Isi(1f, 0, true) == Skin.Isi(5f, 0, true), "");
         }
