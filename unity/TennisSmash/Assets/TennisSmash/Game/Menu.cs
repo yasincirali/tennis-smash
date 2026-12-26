@@ -778,11 +778,11 @@ namespace TennisSmash.Game
         void OyuncumKur()
         {
             // Sahne boşluğu: oyuncu burada görünür (sağda). Solda ekran başlığı, set adı / önizleme etiketi.
-            var sahne = Kutu(); sahne.style.flexGrow = 1; sahne.style.minHeight = Pt(buyuk ? 64 : 150); Dolgu(sahne, 8, 16); sahneEl = sahne;
+            var sahne = Kutu(); sahne.style.flexGrow = 1; sahne.style.minHeight = Pt(buyuk ? 64 : cokKisa ? 128 : 150); Dolgu(sahne, 8, 16); sahneEl = sahne;
             OyuncumSahne(sahne); CevirKur(sahne);
             kok.Add(sahne);
 
-            var gv = Panel(yetenekSekme ? 58f : kisa ? 57f : 50f);   // 2026-12-26: çentikli 390 pt telefonda ilk kart satırı bütün görünsün ("Giyili" kesiliyordu)
+            var gv = Panel(cokKisa ? 60f : yetenekSekme ? 58f : kisa ? 57f : 50f);   // 2026-12-26: çentikli 390 pt telefonda ilk kart satırı bütün görünsün ("Giyili" kesiliyordu)
             gv.style.paddingTop = Pt(12);
             // Bölümlü denetim (2026-12-16, GPT tasarımı): seçili sekme dolu limon, kalın koyu yazı (2026-12-26: altından; seçili olan her yerde limon).
             var seg = Kutu(true); seg.style.backgroundColor = KOYU; Kose(seg, 16); Dolgu(seg, 4, 4); Cerceve(seg, 1, CERCEVE); if (buyuk) seg.style.flexWrap = Wrap.Wrap; seg.style.flexShrink = 0;
@@ -812,7 +812,7 @@ namespace TennisSmash.Game
         {
             sahne.Clear();
             var bas = Kutu(); bas.style.alignItems = Align.FlexStart;
-            if (!buyuk) bas.Add(Defne(30, ALTIN_P, false));
+            if (!buyuk && !cokKisa) bas.Add(Defne(30, ALTIN_P, false));
             bas.Add(Parlak("Oyuncum", Y_BASLIK2, KREM, 1.5f)); sahne.Add(bas); if (buyuk) return;   // büyük yazı: parçanın adı ve durumu alttaki çubukta
             if (yetenekSekme) { var yn = Yazi("Maçla gelişen beş yetenek", Y_YARDIM, KREM); yn.style.marginTop = Pt(4); SahneYazi(yn); sahne.Add(yn); return; }
             if (karakterSekme)
@@ -889,12 +889,12 @@ namespace TennisSmash.Game
             var or = Kutu(); or.style.height = Pt(gr != null ? 74 : 40); Kose(or, 8); or.style.overflow = Overflow.Hidden;
             if (!UrunResim(or, i, kilit)) or.style.backgroundColor = kilit ? Color.Lerp(c, KART, .65f) : c;
             if (gr == null && Sev(i) && !kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
-            if (p.kat >= Kategori.Bas && p.model == null) { or.style.height = Pt(74); or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kapat", 22, KREM)); }   // yuvayı boşaltan seçenek
+            if (p.kat >= Kategori.Bas && p.model == null) { or.style.height = Pt(ry); or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kapat", 22, KREM)); }   // yuvayı boşaltan seçenek
             // Kilitliyse resmin ortasında kilit (aynı bilgi altta yazıyla da durur).
             if (kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kilit", 24, KREM)); }
             if (gr != null) SinifEtiket(or, i);   // resimsiz kutuda (sevinç) etiket simgenin üstüne biniyordu (r197)
             k.Add(or);
-            var ad = Yazi(p.ad, Y_YARDIM, kilit ? SOLUK : KREM, true); ad.style.marginTop = Pt(4); ad.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(ad);
+            var ad = Yazi(p.ad, cokKisa ? Y_DIP : Y_YARDIM, kilit ? SOLUK : KREM, true); ad.style.marginTop = Pt(4); ad.style.unityTextAlign = TextAnchor.MiddleCenter; k.Add(ad);
             var dr = Kutu(true); dr.style.marginTop = Pt(4); dr.style.flexWrap = Wrap.Wrap; dr.style.justifyContent = Justify.Center;
             if (giyili) { dr.Add(Yazi(Sev(i) ? "Seçili" : "Giyili", Y_DIP, LIMON, true)); SagSimge(dr, "simge_onay", LIMON, 14); }
             else if (acik) dr.Add(Yazi("Sende var", Y_DIP, SOLUK));
