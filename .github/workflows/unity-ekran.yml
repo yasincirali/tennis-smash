@@ -97,9 +97,8 @@ jobs:
         run: |
           git config user.name "tennis-ekran"; git config user.email "ekran@users.noreply.github.com"
           W="$RUNNER_TEMP/sonuc"
-          if git fetch origin ekran-sonuc; then git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
-          else git worktree add --detach "$W" && (cd "$W" && git checkout --orphan ekran-sonuc && git rm -rfq . ); fi   # ilk koşu: boş dal
+          git worktree add --detach "$W" && (cd "$W" && git checkout --orphan sonuc-skin && git rm -rfq . )   # DENEME DALI: tek koşuluk küçük dal, hızlı
           D="r${{ github.run_number }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
           cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
-          for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc || true; done
+          git push -q -f origin sonuc-skin
