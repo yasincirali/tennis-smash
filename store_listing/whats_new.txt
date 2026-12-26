@@ -1,12 +1,15 @@
-Bu sürümde takımlar baştan çizildi ve Dükkan'ın kendi sahnesi var.
+Bu sürümde oyuncular, takımlar ve saçlar Blender'da yeniden modellendi. Şapka, gözlük, bileklik ve küpe geldi.
 
 Neye bakılır:
-- Dokuz takımın her birinin kendi teması var ve forma, şort, raket, ayakkabı ve bant birlikte aynı temayı taşıyor. Sende olan parçalar sende kaldı, adları ve fiyatları aynı, yalnız çizimleri yenilendi.
-- Büyük desen sırtta: maçta oyuncunu arkadan görürsün. İki kamera açısında da takımın tanınıyor mu?
-- Lav ve Gece seansı'nda ışıyan çizgiler var, uzun rallide biraz parlar. Topu ya da vuruş yönünü görmeni zorlaştırırsa yaz.
-- Dükkan'da ve Oyuncum'da oyuncun kaidenin üstünde, ışığın altında. Parmağınla çevir. Bir parça seçince kamera ona yaklaşır, oyuncu bir tur döner.
-- Takım kartına dokununca oyuncun takımı giyer. "Takımı al" yalnız eksik parçaların toplamını ister, önce onay sorar. İndirim ya da süre yok.
-- Rakipler de aynı çizimleri giyer. Maçta ya da Dükkan'da takılma, ısınma fark edersen yaz.
+- Dokuz takımın her birinin kendi kesimi var: yaka, kuşak, omuz taşları, pilili etek, bağcıklı ayakkabı. Sende olan parçalar sende kaldı, adları ve fiyatları aynı.
+- Oyuncum'da Karakter'e gir: on altı saç, oyuncunun kendi başında resimle görünüyor. Hepsi bedava. At kuyruğu ve örgüler koşarken sallanır.
+- Oyuncum'da Görünüm'e gir ve çip satırını yana kaydır: Şapka, Gözlük, Bileklik, Küpe. Dördünü birlikte takabilir, her birini ayrı ayrı çıkarabilirsin. Birkaçı bedava, gerisi top ile.
+- Bir saçın ya da kumaşın şapkadan, gözlükten ya da vücuttan geçtiğini görürsen hangi saç ve hangi parça olduğunu yaz.
+- Arkadaş maçında aksesuarların görünmesi için iki telefonda da bu sürüm olmalı. Eski sürüm kodu yine açar, yalnız aksesuarı göstermez.
+- Dükkan'da ve Oyuncum'da oyuncun kaidenin üstünde. Parmağınla çevir. Bir parça seçince kamera ona yaklaşır.
+- "Takımı al" yalnız eksik parçaların toplamını ister, önce onay sorar. İndirim ya da süre yok.
+- Lav ve Gece seansı'nda ışıyan çizgiler var. Topu görmeni zorlaştırırsa yaz.
+- Maçta ya da Dükkan'da takılma, ısınma fark edersen yaz.
 
 Bu sürümde ralli uzadıkça iki oyuncunun da nefesi azalıyor.
 

@@ -61,8 +61,8 @@ def yaz(yol, V, N, F, U, W, g, gizli=None, U2=None, renk=None, uz=True):
 
 
 def bel_ice(V, B):
-    """kemer ve bel hep üst giysinin altındadır: 7 mm içeri çekilir, hiçbir üstten dışarı çıkmaz (her üst her altla giyilir)"""
-    z = B.k['thigh_r'].z; d = V[:, :2] - np.array([0, -.012]); r = np.linalg.norm(d, axis=1, keepdims=True); V = V.copy(); V[:, :2] -= d / r * .007 * np.clip((V[:, 2:3] - z - .005) / .03, 0, 1); return V
+    """kemer ve bel hep üst giysinin altındadır: 11 mm içeri çekilir, hiçbir üstten dışarı çıkmaz (her üst her altla giyilir)"""
+    z = B.k['thigh_r'].z; d = V[:, :2] - np.array([0, -.012]); r = np.linalg.norm(d, axis=1, keepdims=True); V = V.copy(); V[:, :2] -= d / r * .011 * np.clip((V[:, 2:3] - z + .018) / .035, 0, 1); return V
 
 
 def gizle(par, d, V, D, vk, B):
