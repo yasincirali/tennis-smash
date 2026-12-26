@@ -74,7 +74,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           mkdir -p "$RUNNER_TEMP/ekran/kisi"
           timeout 2400 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tskisibolum yari,servis,vurus -tsdil tr || echo "çıkış kodu $?"
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tskisibolum yari -tsdil tr || echo "çıkış kodu $?"
           cat "$RUNNER_TEMP/ekran/kisi/rapor.txt" || true
 
       # Sonuçlar ayrı dala (bulut oturumu artifact indiremiyor, dalı çekebiliyor): ekran-sonuc/r<run>/
