@@ -94,7 +94,6 @@ namespace TennisSmash.Core
             { "%{0}", "{0}%" },
             { "{0} sevinci", "{0} celebration" },
             { "Seviye {0}", "Level {0}" },
-            { "Vuruşlar", "Shots" },
             { "Oyna", "Play" },
             { "Oyuncum", "Player" },
             { "Dükkan", "Shop" },

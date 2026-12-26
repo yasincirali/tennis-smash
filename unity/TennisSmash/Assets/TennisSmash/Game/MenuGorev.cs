@@ -21,13 +21,12 @@ namespace TennisSmash.Game
         // Toplanmayı bekleyen görev ödülü sayısı; üst bardaki Görevler hapında rozet (2026-12-20: ilk adımın ödülü de sayılır).
         // 2026-12-26: "Antrenman, Arkadaş, Görevler" satırı kalktı (Menu.cs OynaAltKur). Rozet altın: altın yalnız ödülde kullanılır.
         static int GorevHazirAdet { get { return Kayit.G.HazirAdet + Kayit.A.HazirAdet; } }
-        static void GorevRozeti(VisualElement e, bool kosede = false)
+        static void GorevRozeti(VisualElement e)
         {
             float bk = Mathf.Min(yaziK, 1.2f);   // üst bar gibi en çok %20 büyür
             int hazir = GorevHazirAdet; if (hazir <= 0) return;
-            var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22 * bk); Kose(rz, 12 * bk); rz.style.backgroundColor = ALTIN_P; rz.style.marginLeft = Pt(kosede ? 0 : 8);
+            var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22 * bk); Kose(rz, 12 * bk); rz.style.backgroundColor = ALTIN_P; rz.style.marginLeft = Pt(8);
             rz.style.alignItems = Align.Center; rz.style.justifyContent = Justify.Center; rz.style.flexShrink = 0; Dolgu(rz, 0, 4);
-            if (kosede) { rz.style.position = Position.Absolute; rz.style.left = Pt(16); rz.style.top = Pt(-8); }
             var rs = Yazi(hazir.ToString(), Y_DIP, ORMAN, true); rs.style.fontSize = Pt(Y_DIP * bk); rs.style.unityTextAlign = TextAnchor.MiddleCenter; rs.style.whiteSpace = WhiteSpace.NoWrap; rz.Add(rs); e.Add(rz); Erisim.Isle(rz, ErisimRol.Metin).ad = Dil.F("{0} ödül hazır", hazir);
         }
 

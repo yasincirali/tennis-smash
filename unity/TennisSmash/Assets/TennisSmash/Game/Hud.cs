@@ -277,7 +277,6 @@ namespace TennisSmash.Game
         internal VisualElement Kok { get { return kuruldu ? kok : null; } }   // NefesGosterge.cs: oyuncunun yanındaki çubuk, öteki göstergelerin altında
         public void Goster(bool acik) { if (kok != null) kok.style.display = acik ? DisplayStyle.Flex : DisplayStyle.None; if (acik) DurGoster(true); }
         public void DurGoster(bool acik) { if (dur != null) dur.style.visibility = acik ? Visibility.Visible : Visibility.Hidden; }   // duraklat paneli açıkken düğme görünmez
-        public float TabloAlt { get { return tablo != null ? tablo.worldBound.yMax : 0f; } }
         public void Vurgu() { vurguT = .25f; }
 
         // Maç sonu çekimi (2026-12-22, Game/SonCekim.cs): yayında kahraman planında ekran temizlenir. İlk kesmeyle birlikte skor
