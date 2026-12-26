@@ -3,9 +3,9 @@ Doku 1024×512 (piksel, alttan): saya 0..330 (x = topuk→burun, y = iç kenar�
 İki ayak ve iki gövde aynı dokuyu paylaşır. Marka işareti yok; bütün desen ve biçim bize ait."""
 import math
 import numpy as np
-from scipy.interpolate import PchipInterpolator as PC
+from scipy.interpolate import PchipInterpolator as PC, CubicSpline
 import kort_ayakkabisi as KA
-from kesim import Parca, izgara
+from kesim import Parca, izgara, agirlik
 YER3 = dict(saya=(0, 0, 1024, 330), yan=(0, 336, 1024, 60), alt=(0, 402, 330, 108), bag=(340, 402, 200, 30), dil=(340, 440, 200, 68), ic=(560, 402, 100, 100), dis=(680, 402, 330, 108))
 _t = KA.T; F_ = {k: PC(_t, v) for k, v in dict(dis=KA.DIS, ic=KA.IC, ust=KA.UST, yaka=KA.YAKA, taban=KA.TABAN).items()}
 yum = KA._yum
@@ -74,7 +74,7 @@ def kur(K, bag=6, dis=0.):
     p, nn = nokta(K.tD + .02, .5, .0085)
     for sg in (-1, 1):
         for yol in ([(0, 0, 0), (.012, -.008, .006), (.026, -.007, .003), (.031, .002, -.003), (.022, .009, -.002), (.008, .005, .001)], [(0, 0, 0), (.008, .010, .001), (.018, .022, -.006), (.022, .032, -.013)]):
-            P = np.array([p + np.array((sg * x, y, z)) for x, y, z in yol]); e = np.gradient(P, axis=0); e /= np.linalg.norm(e, axis=1, keepdims=True); b = np.cross(np.tile(nn, (len(P), 1)), e); b /= np.linalg.norm(b, axis=1, keepdims=True); k_ = np.cross(e, b); w = .0024; G = np.stack([P + b * w, P + k_ * w * .8, P - b * w, P - k_ * w * .8], 1); G = np.concatenate([G, G[:, :1]], 1); R.append(izgara(G, np.stack([px('bag', np.linspace(0, 1, len(P)), np.full(len(P), q)) for q in (0, .25, .5, .75, 1)], 1), ad='bag'))
+            P = np.array([p + np.array((sg * x, y, z)) for x, y, z in yol]); q_ = np.linspace(0, len(P) - 1, 12 if len(P) > 4 else 7); P = np.stack([CubicSpline(np.arange(len(P)), P[:, a_])(q_) for a_ in range(3)], 1); e = np.gradient(P, axis=0); e /= np.linalg.norm(e, axis=1, keepdims=True); b = np.cross(np.tile(nn, (len(P), 1)), e); b /= np.linalg.norm(b, axis=1, keepdims=True); k_ = np.cross(e, b); w = .0024; G = np.stack([P + b * w, P + k_ * w * .8, P - b * w, P - k_ * w * .8], 1); G = np.concatenate([G, G[:, :1]], 1); R.append(izgara(G, np.stack([px('bag', np.linspace(0, 1, len(P)), np.full(len(P), q)) for q in (0, .25, .5, .75, 1)], 1), ad='bag'))
     c = p + nn * .001; e1, e2 = np.array((1., 0, 0)), np.cross(nn, (1., 0, 0)); G = np.array([[c + (e1 * math.cos(a) * r1 + e2 * math.sin(a) * r1 * .8) + nn * h for r1, h in ((.0048, -.001), (.0042, .0026), (0, .0036))] for a in np.arange(8) * math.pi / 4]); R.append(izgara(G, np.stack([px('bag', np.linspace(0, .2, 9), np.full(9, q)) for q in (0, .5, 1)], 1), True, ad='bag'))
     for r in R: disari(r, np.array([0, .45 * L, .045]))
     return R
@@ -111,10 +111,10 @@ def iki_ayak(R, B, L=.306, yuk=1., en=1.):
     return O
 
 
-def corap(B, ust=.205, n=20):
+def corap(B, ust=.205, n=24):
     """fitilli çorap: baldırdan ayakkabının içine; gövdenin yüzeyinden 2 mm dışarıda, üstte kalın lastik"""
     from mathutils import Vector
-    O = []; zs = [ust, ust, ust - .004, ust - .026, ust - .030, .150, .125, .100, .078, .055]; pay = [.0005, .0038, .0046, .0044, .0026, .0024, .0024, .0022, .002, .002]; v = [1, .97, .94, .72, .68, .50, .36, .22, .10, 0]
+    O = []; zs = [ust, ust, ust - .004, ust - .026, ust - .030, .150, .125, .100, .078, .055]; pay = [-.0015, .0044, .0054, .0052, .0036, .0032, .0030, .0026, .002, .002]; v = [1, .97, .94, .72, .68, .50, .36, .22, .10, 0]
     for sg, k in ((1, 'r'), (-1, 'l')):
         a, c = np.array(B.k['foot_' + k]), np.array(B.k['calf_' + k]); G = np.zeros((n, len(zs), 3)); W = np.zeros((n * len(zs), len(B.g)))
         for j, (z, p) in enumerate(zip(zs, pay)):
@@ -124,11 +124,12 @@ def corap(B, ust=.205, n=20):
         for _ in range(2): G = (np.roll(G, 1, 0) + 2 * G + np.roll(G, -1, 0)) / 4
         r = izgara(G, np.stack([px('dis', np.linspace(0, 1, n + 1), np.full(n + 1, x)) for x in v], 1), True, ad='corap'); c_ = r.V[r.F]; nn = np.cross(c_[:, 1] - c_[:, 0], c_[:, 2] - c_[:, 0]); g = c_.mean(1) - np.array([a[0], a[1], 0])
         if (nn[:, :2] * g[:, :2]).sum() < 0: r.F = r.F[:, ::-1]; r.U = r.U[:, ::-1]
-        r.W = W; O.append(r)
+        g_ = agirlik(B, r.V, r.F, 1); j_ = yum(.10, .16, r.V[:, 2])[:, None]; r.W = W * (1 - j_) + g_ * j_; O.append(r)   # üst yarısı baldırın kendi ağırlığıyla oynar: deri çoraptan çıkmaz
     return O
 
 
-AYK = dict(kulup=dict(alcak=.74, taban=.88, bag=6), lav=dict(alcak=.86, taban=1.35, sivri=.8, dis=.0045, bag=5), altin=dict(alcak=.86, taban=1.05, bilek=.030, bag=7))
+AYK = dict(kulup=dict(alcak=.74, taban=.88, bag=6), lav=dict(alcak=.86, taban=1.35, sivri=.8, dis=.0045, bag=5), altin=dict(alcak=.86, taban=1.05, bilek=.030, bag=7),
+           temel=dict(alcak=.76, taban=.95, bag=6), toprak=dict(alcak=.78, taban=.92, bag=6), gece=dict(alcak=.80, taban=1.20, bag=6), bogaz=dict(alcak=.70, taban=.85, bag=5), retro=dict(alcak=.86, taban=1.25, bilek=.026, bag=7), buz=dict(alcak=.86, taban=1.25, sivri=1., dis=.0035, bag=6), tur=dict(alcak=.84, taban=1.05, bilek=.018, bag=7))
 
 
 def takim(ad, B, L, yuk):

@@ -31,7 +31,7 @@ namespace TennisSmash.Game
             else if (ad == "tutus" || ad == "bogaz" || ad == "cerceve") { an = g.raketSkin; parca = 2; detay = 0f; detayK = 1f; par = ad == "tutus" ? .15f : .55f; kenar = .04f; }
             else if (ad == "kordaj") return KordajGiy(r, g.raketSkin);
             else return false;
-            if (!skinArandi) { skinArandi = true; skinS = Resources.Load<Shader>("skin/Skin"); if (skinS == null || !skinS.isSupported) { Debug.LogWarning("Tennis Smash: skin shader yok ya da desteklenmiyor; düz renkler sürüyor"); skinS = null; } }
+            SkinShader();
             string dosya = an != null ? an + "_" + Skin.KAT_DOSYA[parca] : null; Texture2D b = dosya != null && skinS != null ? SkinDoku(dosya) : null;
             if (b != null && baski > 1.5f) { var ag = (r as SkinnedMeshRenderer) != null ? ((SkinnedMeshRenderer)r).sharedMesh : null; if (ag == null || !ag.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord2)) b = null; }   // kalıpsız eski ağ
             var ms = r.sharedMaterials; if (ms.Length == 0) return false; Material asil;
@@ -65,6 +65,6 @@ namespace TennisSmash.Game
 
         // Kor ışıması: ışıyan parça yoksa iş yok (karede en çok 8 sayı).
         public void Isit(int ralli) { if (isili.Count == 0) return; float k = Skin.Isi(Saat.T, ralli, Kamera.HareketAzalt); for (int i = 0; i < isili.Count; i++) isili[i].SetFloat(S_ISI, k); }
-        void OnDestroy() { foreach (var m in skinM.Values) if (m != null) Destroy(m); }
+        void OnDestroy() { foreach (var m in skinM.Values) if (m != null) Destroy(m); KesimSil(); }
     }
 }

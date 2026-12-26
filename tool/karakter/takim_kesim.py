@@ -53,15 +53,15 @@ def yonla(q, dis, j, b):
     return q
 
 
-def pat(B, o, boy=.150, en=.030, kal=.0028, dugme=3):
+def pat(B, o, boy=.150, en=.030, kal=.0028, dugme=3, n=12, dug=True):
     """ön pat ve düğmeler: kumaşın üstünde dikili şerit"""
-    H, on = yaka_bilgi(B, o); T = agac(o); z = np.linspace(on[2] + .001, on[2] - boy, 12); X = np.array([-en / 2 - .0006, -en / 2, -en / 2 + .0022, 0, en / 2 - .0022, en / 2, en / 2 + .0006]); K_ = np.array([-.0008, kal * .7, kal, kal, kal, kal * .7, -.0008]); G = np.zeros((len(z), 7, 3))
+    H, on = yaka_bilgi(B, o); T = agac(o); z = np.linspace(on[2] + .001, on[2] - boy, n); X = np.array([-en / 2 - .0006, -en / 2, -en / 2 + .0022, 0, en / 2 - .0022, en / 2, en / 2 + .0006]); K_ = np.array([-.0008, kal * .7, kal, kal, kal, kal * .7, -.0008]); G = np.zeros((len(z), 7, 3))
     for i, zz in enumerate(z):
         for j, x in enumerate(X):
-            q, n, f, d = T.ray_cast(Vector((x, .5, min(zz, on[2] - .004))), Vector((0, -1, 0))); G[i, j] = np.array(q) + np.array(n) * K_[j]; G[i, j, 2] = zz if i == 0 else G[i, j, 2]
+            q, nn, f, d = T.ray_cast(Vector((x, .5, min(zz, on[2] - .004))), Vector((0, -1, 0))); G[i, j] = np.array(q) + np.array(nn) * K_[j]; G[i, j, 2] = zz if i == 0 else G[i, j, 2]
     G[-1] = G[-1] * 1.; v = np.linspace(1, 0, len(z)); U = np.stack([px('pat', np.full(len(z), (x - X[0]) / (X[-1] - X[0])), v) for x in X], 1); q = izgara(G, U, ad='pat'); q = yonla(q, np.tile([0, 1., 0], (len(z), 1)), 2, 7); alt = [(len(z) - 1) * 7 + j for j in range(7)]; R = [q]
     for k in range(dugme):
-        zz = on[2] - .022 - k * (boy - .035) / max(1, dugme - 1) * .92; c, n, f, d = T.ray_cast(Vector((0, .5, zz)), Vector((0, -1, 0))); c, n = np.array(c), np.array(n); R.append(dugme_(c + n * kal, n))
+        zz = on[2] - .022 - k * (boy - .035) / max(1, dugme - 1) * .92; c, nn, f, d = T.ray_cast(Vector((0, .5, zz)), Vector((0, -1, 0))); c, nn = np.array(c), np.array(nn); R.append(dugme_(c + nn * kal, nn))
     return R
 
 
@@ -198,7 +198,7 @@ def plakalar(B, o, katlar, yuva, w):
                     q = t_.ray_cast(Vector(m) + Vector(y) * .22, -Vector(y), .22)
                     if q[0] is not None: r = max(r, .22 - q[3])
                 return m + y * (r + h)
-            n = len(kose); E = np.array(kose, float); c = E.mean(0); alt = np.array([nk(*x, -.004) for x in E]); ust = np.array([nk(*x, kot) for x in E]); ic = np.array([nk(*(c + (x - c) * .66), kot + tepe) for x in E]); mer = nk(*c, kot + tepe * 1.35); V, F, U = [], [], []; x0, y0, w0, h0 = YER['plaka']; x0 += (yuva + i) * w0 / 3; q0 = np.abs(E - c).max(0); uv = lambda x, s=1.: (x0 + w0 / 6 + (x[1] - c[1]) / q0[1] * w0 / 6 * .94 * s, y0 + h0 / 2 + (x[0] - c[0]) / q0[0] * h0 / 2 * .94 * s)
+            n = len(kose); E = np.array(kose, float); c = E.mean(0); alt = np.array([nk(*(c + (x - c) * .97), -.014) for x in E]); ust = np.array([nk(*x, kot) for x in E]); ic = np.array([nk(*(c + (x - c) * .66), kot + tepe) for x in E]); mer = nk(*c, kot + tepe * 1.35); V, F, U = [], [], []; x0, y0, w0, h0 = YER['plaka']; x0 += (yuva + i) * w0 / 3; q0 = np.abs(E - c).max(0); uv = lambda x, s=1.: (x0 + w0 / 6 + (x[1] - c[1]) / q0[1] * w0 / 6 * .94 * s, y0 + h0 / 2 + (x[0] - c[0]) / q0[0] * h0 / 2 * .94 * s)
             def yuz(p, u):   # köşeli taş: her yüz kendi köşeleriyle (keskin kenar)
                 t = np.array(p); nn = np.cross(t[1] - t[0], t[2] - t[0]); s = 1 if nn @ (t.mean(0) - m) > 0 or False else -1; o_ = [0, 1, 2] if s > 0 else [0, 2, 1]; F.append([len(V) + q for q in range(3)]); V.extend([p[q] for q in o_]); U.append([u[q] for q in o_])
             for j in range(n):
@@ -218,10 +218,172 @@ def lav(B, A, n=2200):
     def uc(P): th = np.arctan2(P[:, 0], P[:, 1]); return kal - .062 + .062 * testere(th, 9) ** 1.15 + .012 * np.sin(th * 4 + 1)
     o = sakla('lav_ust', lambda: ust_yuksek(B, A2(), yaka, kol=0, etek=uc, bol=(.005, .018, 0), kare=30, buyu=.030, kaba=6500, bending_stiffness=1.)); bantla(o, lambda P: abs(P[:, 0].mean()) > .12, .012, .0022); V, F = dusur(o, n, adim=.012); U, _ = forma_uv(V, F, B)
     R = [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .15 and abs(P[:, 0].mean()) < .05)) + [dik_yaka(B, o, .040, on_v=.012)]
-    return R + plakalar(B, o, [(.006, .007, [(34, 46), (58, 34), (71, 4), (60, -32), (36, -48), (28, 0)]), (.012, .008, [(2, 58), (30, 44), (50, 5), (32, -42), (2, -60), (-6, 0)]), (.018, .010, [(-46, 34), (-10, 46), (24, 26), (32, -4), (22, -34), (-12, -48), (-48, -30), (-40, 2)])], 0, (0., .30, .62))
+    return R + plakalar(B, o, [(.006, .007, [(34, 46), (58, 34), (71, 4), (60, -32), (36, -48), (28, 0)]), (.012, .008, [(2, 58), (30, 44), (50, 5), (32, -42), (2, -60), (-6, 0)]), (.018, .010, [(-46, 34), (-10, 46), (24, 26), (32, -4), (22, -34), (-12, -48), (-48, -30), (-40, 2)])], 0, (0., .12, .34))
 
 
-UST = dict(kulup=kulup, altin=altin, lav=lav)
+# ---------------------------------------------------------------- öbür takımlar
+yaka_disi = lambda B: (lambda P: not (P[:, 2].mean() > B.k['spine_03'].z + .10 and abs(P[:, 0].mean()) < .05))
+
+
+def boyun(B, on=0., v=0., gen=2.0, eg=.60, us=0.):
+    """yaka kesimi: on önde aşağı iniş (m), v V derinliği, gen yanlara açılma, eg öne eğim, us ek yükseklik"""
+    nk = B.k['neck_01']
+    def f(P):
+        y = P[:, 1] - nk.y; o = ss(.0, .06, y); V = nk.z - .010 + us - eg * y + gen * P[:, 0] ** 2 - on * o * np.exp(-(P[:, 0] / .07) ** 2)
+        if v: V = np.minimum(V, V * (1 - o) + (nk.z - v + np.abs(P[:, 0]) * 2.3) * o)
+        return P[:, 2] - V
+    return f
+
+
+def govde_ust(ad, B, A, yaka, n=2200, kolbant=(.022, .0018), etekbant=None, adim=.015, **ay):
+    ay.setdefault('kaba', 5000); ay.setdefault('bending_stiffness', 1.); ay.setdefault('kare', 40); ay.setdefault('buyu', .035); o = sakla(ad + '_ust', lambda: ust_yuksek(B, A, yaka, **ay)); bantla(o, kol_agzi, *kolbant)
+    if etekbant: bantla(o, etek_agzi(B), *etekbant)
+    V, F = dusur(o, n, adim=adim); U, _ = forma_uv(V, F, B); return o, [Parca(V, F, U, o, 'kumas')] + astar(V, F, derin=.030, sec=yaka_disi(B))
+
+
+def ribana_yaka(B, o, boy=.020): return dik_yaka(B, o, boy, ac=-.004, kalin=.0030)
+
+
+def temel(B, A):
+    """Düz tişört: bisiklet yaka ribana; bütün tek renkler ve tek parça formalar bu kesimle"""
+    o, R = govde_ust('temel', B, A, boyun(B, .018), kol=.46, etek=-.030, bol=(.006, .022, .013), etekbant=(.020, .0012)); return R + [ribana_yaka(B, o)]
+
+
+def yama(B, o, cx, cz, w, h, yer, u0, u1, kal=.0022, on=True, sivri=.012):
+    """dikili parça (cep): kumaşa oturan kalın dikdörtgen, altı hafif sivri"""
+    T = agac(o); y = 1 if on else -1; X = np.array([-.503, -.5, -.44, -.15, .15, .44, .5, .503]) * w; Z = np.array([.503, .5, .42, .1, -.2, -.44, -.5, -.503]) * h; G = np.zeros((8, 8, 3))
+    for i, a in enumerate(Z):
+        for j, b in enumerate(X): z = cz + a - sivri * (1 - abs(b) / w * 2) * (a < 0) * (-a / h * 2); q, n, f, d = T.ray_cast(Vector((cx + b, .5 * y, float(z))), Vector((0, -y, 0))); G[i, j] = np.array(q) + np.array(n) * (-.0008 if i in (0, 7) or j in (0, 7) else kal)
+    U = np.stack([px(yer, np.full(8, u0) + (x / w + .5) * (u1 - u0), Z / h + .5) for x in X], 1); q = izgara(G, U, ad='pat'); return yonla(q, np.tile([0, 1. * y, 0], (8, 1)), 3, 8)
+
+
+def toprak(B, A):
+    """Toprak ustası: açık yakalı keten gömlek; geniş yatık yaka, boydan pat ve ahşap düğme, kıvrılmış kol, göğüs cebi"""
+    o, R = govde_ust('toprak', B, A, boyun(B, v=.085), kol=.50, etek=-.035, bol=(.010, .030, .020), kolbant=(.036, .0042), etekbant=(.018, .0014), kaba=5600); H, on = yaka_bilgi(B, o); boy = on[2] - (B.k['thigh_r'].z - .035) - .030
+    return R + [polo_yaka(B, o, dik=.012, dus=.052, uc=.034, ara=.010)] + pat(B, o, boy, .032, .0030, 5, 26) + [yama(B, o, .088, B.k['spine_03'].z + .045, .085, .090, 'kusak', 0., .10)]
+
+
+def halka_v(B, o, n, bas=0.): H, on = yaka_bilgi(B, o); P, L = ornekle(H, n, on, (1, 0, 0)); return yumusak_halka(P, 6), L, on
+
+
+def cek_kolu(c, n, yer='dugme'):
+    """fermuar kolu: küçük yassı metal dil"""
+    G = np.zeros((4, 4, 3)); X = np.array([-.0045, -.0045, .0045, .0045]); Z = np.array([.004, -.010, -.022, -.026])
+    for i in range(4):
+        for j in range(4): G[i, j] = c + np.array([X[j] * (1 - .25 * (i == 3)), 0, Z[i]]) + n * (.0050 if j in (1, 2) else .0010)
+    return yonla(izgara(G, np.stack([px(yer, np.full(4, .5 + x * 40), .5 + Z * 8) for x in X], 1), ad='dugme'), np.tile(n, (4, 1)), 1, 4)
+
+
+def gece(B, A):
+    """Gece seansı: yarım fermuarlı teknik üst; dik yaka, önde fermuar, yakadan koltuk altına neon biye, uzun kol"""
+    nk, gz = B.k['neck_01'], B.k['spine_03'].z; o, R = govde_ust('gece', B, A, boyun(B, us=.012, eg=.50, gen=1.6), kol=.62, etek=-.020, bol=(.004, .014, .008), kolbant=(.016, .0022), etekbant=(.014, .0016), kaba=6000, buyu=.022); T = agac(o); R += [dik_yaka(B, o, .044, on_v=.006, ac=.003)] + pat(B, o, .155, .020, .0024, 0, 14)
+    H, on = yaka_bilgi(B, o); c, n, f, d = T.ray_cast(Vector((0, .5, on[2] - .140)), Vector((0, -1, 0))); R.append(cek_kolu(np.array(c) + np.array(n) * .0024, np.array(n)))
+    for s in (1, -1):   # reglan biyesi: önde ve arkada yaka ucundan koltuk altına
+        a = np.array(B.k['upperarm_' + 'rl'[s < 0]])
+        for y, yy in ((1, .045), (-1, -.055)):
+            p0 = np.array([s * .050, nk.y + yy, nk.z - .012 - .45 * yy]); p1 = np.array([s * .125, a[1] + y * .085, a[2] - .040]); p2 = np.array([s * (abs(a[0]) - .012), a[1] + y * .055, a[2] - .115]); t = np.linspace(0, 1, 14)[:, None]; R.append(serit_yol(T, (1 - t) ** 2 * p0 + 2 * t * (1 - t) * p1 + t * t * p2, .0085, .0024, 'kara', ad='biye'))
+    return R
+
+
+def denizci_yaka(B, o, kenar, n=52, m=9, kal=.0032, yer='kusak'):
+    """denizci yakası: önde V ucundan başlar, omzu geçer, sırtta kare düşer. kenar: dış kenarın yarım yolu [(x, y, z)] V ucundan sırt ortasına"""
+    T = agac(o); P, L, on = halka_v(B, o, n * 4); u = np.linspace(0, 1, 2 * n + 1); d = np.linspace(0, 1, len(P) + 1); S = np.concatenate([P, P[:1]]); C = np.stack([np.interp(u, d, S[:, k]) for k in range(3)], 1); K_ = np.array(kenar, float); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(K_, axis=0), axis=1))]); K_ = np.concatenate([K_, K_[-2::-1] * [-1, 1, 1]]); e = np.concatenate([e, 2 * e[-1] - e[-2::-1]]) / (2 * e[-1]); Q = np.stack([np.interp(u, e, K_[:, k]) for k in range(3)], 1)
+    Q = yuzey_at(T, Q, kal, .2); v = np.linspace(0, 1, m); G = C[:, None] * (1 - v[None, :, None]) + Q[:, None] * v[None, :, None]
+    for tur in range(12):
+        G[1:-1, 1:-1] = (G[1:-1, 1:-1] * 2 + G[:-2, 1:-1] + G[2:, 1:-1] + G[1:-1, :-2] + G[1:-1, 2:]) / 6
+        for j in range(1, m): G[:, j] = yuzey_at(T, G[:, j], kal + .0006 * j)
+    # iç kenar: ribana gibi içeri kıvrılır; dış kenar kumaşa döner
+    N = np.array([np.array(T.find_nearest(Vector(map(float, p)))[1]) for p in G.reshape(-1, 3)]).reshape(G.shape); ic = G[:, :1] - N[:, :1] * .004; ust = G[:, :1] + N[:, :1] * .0032; dis = G[:, -1:] - N[:, -1:] * (kal + .001); G = np.concatenate([ic, ust, G[:, 1:], dis], 1); vv = np.concatenate([[0, .02], .04 + .94 * v[1:], [1.]]); U = np.stack([px(yer, u, np.full(len(u), x)) for x in vv], 1); q = izgara(G, U, ad='yaka'); return yonla(q, N[:, 4], 4, G.shape[1])
+
+
+def bogaz(B, A):
+    """Boğaz: denizci üstü; sırtta kare düşen geniş yaka, önde bağlanan fular, düz geniş kol"""
+    nk = B.k['neck_01']; o, R = govde_ust('bogaz', B, A, boyun(B, v=.115), kol=.48, etek=-.025, bol=(.008, .026, .018), kolbant=(.030, .0020), etekbant=(.016, .0012)); H, on = yaka_bilgi(B, o); z = nk.z
+    R.append(denizci_yaka(B, o, [(on[0], on[1] + .004, on[2] - .010), (.060, .13, z - .060), (.112, .07, z - .030), (.150, -.01, z - .035), (.158, -.07, z - .070), (.155, -.16, z - .185), (.080, -.17, z - .190), (0, -.17, z - .192)])); T = agac(o); c, n, f, d = T.ray_cast(Vector((0, .5, on[2] - .018)), Vector((0, -1, 0))); c, n = np.array(c), np.array(n); n /= np.linalg.norm(n); e1 = np.array([1., 0, 0]); R.append(yumru(c + n * .009, e1, np.cross(n, e1), n, .021, .017, .012))
+    for s, boy, eg in ((-1, .115, -.34), (1, .100, .30)): R.append(uc_seridi(B, o, c + n * .006 + e1 * .006 * s, e1, n, boy, eg, s, .042))
+    return R
+
+
+def retro(B, A):
+    """Retro: bol, düşük omuzlu kısa tişört; kalın ribana yaka, dirseğe yakın geniş kol, belde kısa kesim"""
+    o, R = govde_ust('retro', B, A, boyun(B, .010, us=-.002, gen=1.6), kol=.66, etek=.005, bol=(.016, .040, .030), kolbant=(.030, .0032), etekbant=(.034, .0034), buyu=.045); return R + [ribana_yaka(B, o, .027)]
+
+
+def omuz(B, T, k):
+    """omuz çevresinin kutupsal yeri: nk(e, f, h): e kola doğru eğim (0 yukarı, 90 kol, eksi boyun), f öne açı, h yüzeyden yükseklik"""
+    a, b = np.array(B.k['upperarm_' + k]), np.array(B.k['lowerarm_' + k]); d = (b - a) / np.linalg.norm(b - a); up = np.array([0, 0, 1.]) - d * d[2]; up /= np.linalg.norm(up); on = np.array([0, 1., 0]); on -= d * (on @ d); on -= up * (on @ up); on /= np.linalg.norm(on); m = a - d * .015 - up * .012
+    def nk(e, f, h):
+        e, f = np.radians(e), np.radians(f); y = np.cos(e) * np.cos(f) * up + np.sin(e) * d + np.cos(e) * np.sin(f) * on; r = 0
+        for t_ in (T, B.bvh):
+            q = t_.ray_cast(Vector(m) + Vector(y) * .22, -Vector(y), .22)
+            if q[0] is not None: r = max(r, .22 - q[3])
+        return m + y * (r + h), y
+    return nk, (m, d, up, on)
+
+
+def omuz_agirlik(B, p, k, w): W = np.zeros((len(p.V), len(B.g))); W[:, B.g.index('clavicle_' + k)] = w; W[:, B.g.index('upperarm_' + k)] = 1 - w; p.W = W; return p
+
+
+def kristal(c, y, yan, r, h, kes_=6, ez=.72, yuva=(0, 1)):
+    """tek buz kristali: altıgen gövde, sivri uç; her yüz düz"""
+    y = y / np.linalg.norm(y); e1 = yan - y * (yan @ y); e1 /= np.linalg.norm(e1); e2 = np.cross(y, e1); a = np.arange(kes_) * 2 * math.pi / kes_ + .3; H = lambda rr, hh: c + (np.cos(a)[:, None] * e1 * rr + np.sin(a)[:, None] * e2 * rr * ez) + y * hh; A_, B_ = H(r * .78, -.012), H(r, h * .58); uc = c + y * h + e1 * r * .18; V, F, U = [], [], []; x0, y0, w0, h0 = YER['plaka']; x0 += yuva[0] * w0 / yuva[1]; w0 /= yuva[1]
+    def yuz(p, u):
+        t = np.array(p); nn = np.cross(t[1] - t[0], t[2] - t[0]); o_ = [0, 1, 2] if nn @ (t.mean(0) - (c + y * h * .4)) > 0 else [0, 2, 1]; F.append([len(V) + q for q in range(3)]); V.extend([p[q] for q in o_]); U.append([(x0 + w0 * (.03 + .94 * u[q][0]), y0 + h0 * u[q][1]) for q in o_])
+    for i in range(kes_):
+        j = (i + 1) % kes_; s, t = i / kes_, (i + 1) / kes_; yuz([A_[i], A_[j], B_[j]], [(s, 0), (t, 0), (t, .6)]); yuz([A_[i], B_[j], B_[i]], [(s, 0), (t, .6), (s, .6)]); yuz([B_[i], B_[j], uc], [(s, .6), (t, .6), ((s + t) / 2, 1)])
+    return Parca(V, F, U, ad='sert')
+
+
+def buz(B, A):
+    """Buz: boynu saran kristal yaka, omuzdan yükselen buz kristalleri, sivri kesilmiş kol ve etek ucu"""
+    nk, kal = B.k['neck_01'], B.k['thigh_r'].z
+    def uc(P): th = np.arctan2(P[:, 0], P[:, 1]); return kal - .058 + .060 * testere(th, 11, .5) ** .9 * (.55 + .45 * np.cos(th * 3) ** 2)
+    o, R = govde_ust('buz', B, A, boyun(B, us=.012, eg=.50, gen=1.6), kol=.40, etek=uc, bol=(.004, .016, .010), kolbant=(.010, .0020), kaba=6500, buyu=.022, adim=.012); T = agac(o); sv = lambda u: .020 * np.abs(((u * 9 + .5) % 1) * 2 - 1); R.append(dik_yaka(B, o, .032, on_v=.0, ac=.008, dal=sv, n=54))
+    for sg, k in ((1, 'r'), (-1, 'l')):
+        f, (m, d, up, on) = omuz(B, T, k)
+        for i, (e, g, r, h, eg, w) in enumerate(((-26, 4, .015, .050, 6, 0.), (-6, -20, .018, .072, 16, .1), (6, 18, .017, .062, 22, .15), (24, -4, .020, .088, 34, .35), (44, 20, .014, .050, 58, .7), (46, -20, .015, .056, 60, .7))): c, y = f(e, g, -.004); q = np.radians(eg); yon = np.cos(q) * up + np.sin(q) * d + on * np.sin(np.radians(g)) * .45; R.append(omuz_agirlik(B, kristal(c, yon, on, r, h, 6, .75, (i % 3, 3)), k, 1 - w))
+    return R
+
+
+def apolet(B, T, k, w=.62):
+    """şampiyon apoleti: omza oturan altın levha ve ucundan sarkan püskül"""
+    f, _ = omuz(B, T, k); E = np.linspace(-52, 40, 9); G = np.zeros((9, 7, 3)); FF = np.array([-1.02, -1, -.6, 0, .6, 1, 1.02])
+    for i, e in enumerate(E):
+        gen = 21 + 9 * ss(-52, 10, e); gen *= 1 if i < 7 else (.94 if i == 7 else .80)
+        for j, a in enumerate(FF): G[i, j] = f(e, a * gen, .0085 + .003 * (1 - a * a) if 0 < j < 6 else -.001)[0]
+    U = np.stack([px('plaka', np.linspace(.02, .48, 9), np.full(9, .5 + a * .47)) for a in FF], 1); q = yonla(izgara(G, U, ad='sert2'), np.tile(f(0, 0, 0)[1], (9, 1)), 3, 7); P = [q]; ed = [0]   # iki uç kapağı
+    for i in (0, 8):
+        ix = [i * 7 + j for j in range(1, 6)]; al = [f(E[i] + (2 if i else -2), a * 20, -.001)[0] for a in FF[1:6]]; b = len(q.V); q.V = np.concatenate([q.V, al]); Fk = [[ix[j], ix[j + 1], b + j] for j in range(4)] + [[ix[j + 1], b + j + 1, b + j] for j in range(4)]; c = q.V[ix].mean(0) - q.V[[(4 * 7) + 3]].mean(0)
+        for t in Fk:
+            nn = np.cross(q.V[t[1]] - q.V[t[0]], q.V[t[2]] - q.V[t[0]]); t = t if nn @ c > 0 else t[::-1]; q.F = np.concatenate([q.F, [t]]); q.U = np.concatenate([q.U, [[tuple(px('plaka', .5, .5))] * 3]])
+    n = 26; S = np.zeros((n, 3, 3))   # püskül: levhanın dış kenarından sarkar
+    for i, a in enumerate(np.linspace(-62, 62, n)):
+        e0 = 40 - 34 * (abs(a) / 62) ** 2.2; p, y = f(e0, a * .62, .0105); p2, y2 = f(e0 + 18, a * .86, .0125); p3, y3 = f(e0 + 34, a * .98, .0150); S[i] = p, p2, p3
+    U = np.stack([px('plaka', .53 + np.linspace(0, 1, n) * .45, np.full(n, v)) for v in (.98, .5, .03)], 1); s = yonla(izgara(S, U, ad='sert2'), np.array([f(40, a, 0)[1] for a in np.linspace(-62, 62, n)]), 0, 3); b = Parca(s.V.copy(), s.F[:, ::-1], s.U[:, ::-1], ad='sert2'); s.V = np.concatenate([s.V, b.V]); s.F = np.concatenate([s.F, b.F + len(b.V)]); s.U = np.concatenate([s.U, b.U]); return [omuz_agirlik(B, q, k, w), omuz_agirlik(B, s, k, w)]
+
+
+def plastron(B, o, ust=.150, alt=.088, boy=.300, kal=.0034):
+    """çift sıra düğmeli ön panel"""
+    H, on = yaka_bilgi(B, o); T = agac(o); z = np.concatenate([[on[2] - .006], np.linspace(on[2] - .008, on[2] - boy, 14), [on[2] - boy - .0015]]); X = np.array([-.504, -.5, -.42, -.2, 0, .2, .42, .5, .504]); G = np.zeros((16, 9, 3)); v = np.linspace(0, 1, 16)
+    for i, zz in enumerate(z):
+        w = ust + (alt - ust) * v[i] ** .8
+        for j, x in enumerate(X):
+            zq = zz + .030 * abs(x * 2) ** 2 * (1 - v[i]) ; q, n, f, d = T.ray_cast(Vector((x * w, .5, zq)), Vector((0, -1, 0))); G[i, j] = np.array(q) + np.array(n) * (-.0008 if i in (0, 15) or j in (0, 8) else kal)
+    U = np.stack([px('kusak', v * .30, np.full(16, .5 + x * .98)) for x in X], 1); R = [yonla(izgara(G, U, ad='pat'), np.tile([0, 1., 0], (16, 1)), 4, 9)]
+    for i in range(4):
+        zz = on[2] - .045 - i * (boy - .075) / 3; w = (ust + (alt - ust) * ((on[2] - zz) / boy) ** .8) * .32
+        for x in (-w, w): c, n, f, d = T.ray_cast(Vector((x, .5, zz)), Vector((0, -1, 0))); R.append(dugme_(np.array(c) + np.array(n) * kal, np.array(n), .0085, .0042))
+    return R
+
+
+def tur(B, A):
+    """Tur şampiyonu: tören ceketi; altın kenarlı dik yaka, çift sıra altın düğmeli göğüs, omuzda püsküllü apolet"""
+    o, R = govde_ust('tur', B, A, boyun(B, us=.004, eg=.55, gen=1.8), kol=.50, etek=-.040, bol=(.006, .020, .012), kolbant=(.030, .0030), etekbant=(.026, .0024)); T = agac(o); R += [dik_yaka(B, o, .040, on_v=.004, ac=.006)] + plastron(B, o)
+    for k in 'rl': R += apolet(B, T, k)
+    return R
+
+
+UST = dict(kulup=kulup, altin=altin, lav=lav, temel=temel, toprak=toprak, gece=gece, bogaz=bogaz, retro=retro, buz=buz, tur=tur)
 
 
 SEN2, SBOY2, SPX = 1024, 512, 920.   # şort ve etek dokusu: alt 330 satır kumaş, üstü kemer, iç şort, astar
@@ -240,20 +402,20 @@ def alt_astar(R):
     return R
 
 
-def sort_genel(ad, n=1500, **ay):
+def sort_genel(ad, n=1500, paca=(.024, .0014), **ay):
     def kur(B, A):
-        o = sakla(ad + '_alt', lambda: sort_yuksek(B, A, **ay)); bantla(o, lambda P: P[:, 2].mean() < B.k['thigh_r'].z - .05, .024, .0014); V, F = dusur(o, n); U, _ = sort_uv(V, F); return [Parca(V, F, U, o, 'kumas')] + alt_astar(astar(V, F, sec=lambda P: P[:, 2].mean() < B.k['thigh_r'].z - .05))
+        o = sakla(ad + '_alt', lambda: sort_yuksek(B, A, **ay)); bantla(o, lambda P: P[:, 2].mean() < B.k['thigh_r'].z - .05, *paca); V, F = dusur(o, n); U, _ = sort_uv(V, F); return [Parca(V, F, U, o, 'kumas')] + alt_astar(astar(V, F, sec=lambda P: P[:, 2].mean() < B.k['thigh_r'].z - .05))
     return kur
 
 
-def etek_genel(ad, pli=22, bel=.095, boy=.285, ac=.30, der=.013, sivri=None, kat=6):
+def etek_genel(ad, pli=22, bel=.095, boy=.285, ac=.30, der=.013, sivri=None, kat=7):
     """Pilili tenis eteği + altında iç şort. pli: pili sayısı, ac: etek ucuna açılma (m/m), der: pili derinliği (etek ucunda). sivri(theta): ucun boy çarpanı"""
     def kur(B, A):
         kal = B.k['thigh_r'].z; z0 = kal + bel; z1 = z0 - boy; my = -.012; TH = np.linspace(0, 2 * np.pi, 121)[:-1]; ZZ = np.linspace(z0, z1 - .01, 22); rr = np.linspace(.04, .30, 131); yon = np.stack([np.sin(TH), np.cos(TH)], 1)   # theta 0 = ön, + = oyuncunun sağı
         Rb = np.zeros((len(ZZ), len(TH)))
         for i, z in enumerate(ZZ):
             Q = np.concatenate([yon[:, None] * rr[None, :, None], np.full((len(TH), len(rr), 1), z)], -1); Q[..., 1] += my; f = A(Q.reshape(-1, 3)).reshape(len(TH), len(rr)); son = np.where((f <= 0).any(1), len(rr) - 1 - np.argmax((f <= 0)[:, ::-1], 1), 0); Rb[i] = rr[np.minimum(son + 1, len(rr) - 1)]
-        Rb = np.maximum.accumulate(Rb, 0); Rb = sum(np.roll(Rb, k, 1) for k in range(-3, 4)) / 7; Rb += .003 + .010 * ss(kal, kal - .10, ZZ)[:, None]
+        Rb = np.maximum.accumulate(Rb, 0); Rb = sum(np.roll(Rb, k, 1) for k in range(-3, 4)) / 7; Rb += (.0015 + .0040 * ss(kal + .06, kal + .01, ZZ) + .0085 * ss(kal, kal - .10, ZZ))[:, None]
         def nokta(th, t, yuv):   # t: 0 bel … 1 uç
             u = (th / (2 * np.pi)) % 1; z = z0 - t * boy * (sivri(th) if sivri else 1.); k = np.clip((z0 - z) / (z0 - ZZ[-1]), 0, 1) * (len(ZZ) - 1); i = np.minimum(k.astype(int), len(ZZ) - 2); x = u * len(TH); j = x.astype(int) % len(TH); fx, fz = x - np.floor(x), k - i; j2 = (j + 1) % len(TH)
             r = (Rb[i, j] * (1 - fx) + Rb[i, j2] * fx) * (1 - fz) + (Rb[i + 1, j] * (1 - fx) + Rb[i + 1, j2] * fx) * fz; r = r + ac * np.maximum(0, (kal - .015) - z) * .75 * (1 + .25 * np.sin(th * 3 + 1)) + .002
@@ -266,17 +428,24 @@ def etek_genel(ad, pli=22, bel=.095, boy=.285, ac=.30, der=.013, sivri=None, kat
         def uvg(th, ta_): b = (sivri(th) if sivri else np.ones(len(th)))[:, None]; return np.stack([12 + np.repeat(th[:, None], len(ta_), 1) / (2 * np.pi) * 1000, 20 + (1 - ta_[None] * b) * boy * SPX], -1)
         q = izgara(G, uvg(te, ta), True, ad='etek_d'); dis = np.stack([np.sin(tha), np.cos(tha), 0 * tha], 1); q = yonla(q, dis, kat - 2, kat); m2 = pli * 14; th2 = np.linspace(0, 2 * np.pi, m2 + 1)[:-1]; y = izgara(izg(th2, np.linspace(0, 1, 40), True), np.zeros((m2 + 1, 40, 2)), True); y = yonla(y, np.stack([np.sin(th2), np.cos(th2), 0 * th2], 1), 20, 40); q.yuksek = ag('ts_etek_y', y.V, [tuple(f) for f in y.F.tolist()])
         def agr(V):
-            t = np.clip((z0 - V[:, 2]) / boy, 0, 1); w = ss(.12, 1., t) * .74; s = ss(-.055, .055, V[:, 0]); W = np.zeros((len(V), len(B.g))); W[:, B.g.index('pelvis')] = 1 - w; W[:, B.g.index('thigh_r')] = w * s; W[:, B.g.index('thigh_l')] = w * (1 - s); return W
+            t = np.clip((z0 - V[:, 2]) / boy, 0, 1); w = ss(.10, .64, t) * .84; s = ss(-.055, .055, V[:, 0]); W = np.zeros((len(V), len(B.g))); W[:, B.g.index('pelvis')] = 1 - w; W[:, B.g.index('thigh_r')] = w * s; W[:, B.g.index('thigh_l')] = w * (1 - s); return W
         q.W = agr(q.V); R = [q]
         # iç yüz: aynı biçim, içeride, ters yönde
         m = pli * 2; thi = (np.linspace(0, 2 * np.pi, m + 1)[:-1] + .41 * 2 * np.pi / pli) if sivri else np.linspace(0, 2 * np.pi, m + 1)[:-1]; g = izg(thi, np.array([.12, .55, 1.]), False); c = np.stack([np.sin(thi), np.cos(thi), 0 * thi], 1)[:, None]; g = g - c * np.array([.004, .011, .0135])[None, :, None]; x, yy, w, h = YER['astar2']; U = np.zeros((m + 1, 3, 2)) + (x + w / 2, yy + h / 2); a = izgara(g, U, True, ad='ic_yuz'); a = yonla(a, -c[:, 0], 1, 3); a.W = agr(a.V); R.append(a)
         # kemer
-        P = izg(thi, np.array([0.]), False)[:, 0]; n_ = c[:, 0]; k_ = np.array([(-.001, .000), (.0032, .001), (.0040, .010), (.0040, .026), (.0030, .034), (-.0025, .034)]); G2 = np.stack([P + n_ * (a_ + .001) + np.array([0, 0, b_ - .012]) for a_, b_ in k_], 1); v = np.linspace(0, 1, len(k_)); U = np.stack([px('kemer', np.linspace(0, 1, m + 1), np.full(m + 1, z_)) for z_ in v], 1); e = izgara(G2, U, True, ad='kemer'); e = yonla(e, n_, 2, len(k_)); e.W = agr(e.V); R.append(e)
+        P = izg(thi, np.array([0.]), False)[:, 0]; n_ = c[:, 0]; k_ = np.array([(-.001, .000), (.0012, .001), (.0016, .010), (.0010, .026), (.0002, .034), (-.0030, .034)]); G2 = np.stack([P + n_ * (a_ + .001) + np.array([0, 0, b_ - .012]) for a_, b_ in k_], 1); v = np.linspace(0, 1, len(k_)); U = np.stack([px('kemer', np.linspace(0, 1, m + 1), np.full(m + 1, z_)) for z_ in v], 1); e = izgara(G2, U, True, ad='kemer'); e = yonla(e, n_, 2, len(k_)); e.W = agr(e.V); R.append(e)
         # iç şort: vücuda oturan kısa şort
-        V, _, F = A.yuzey(.0028); V, F, _ = kes(V, F, V[:, 2] - (kal + .02)); V, F, _ = kes(V, F, (kal - .135) - V[:, 2]); V, F, _ = en_buyuk(V, F, (0, .10, kal - .02)); V, F = azalt(V, F, 420); x, yy, w, h = YER['ic']; U = np.stack([x + w / 2 + V[F][..., 0] / .24 * w / 2, yy + (V[F][..., 2] - (kal - .14)) / .17 * h], -1); R.append(Parca(V, F, U, None, 'ic_sort')); R[-1].W = agirlik(B, V, F, 3); return R
+        V, _, F = A.yuzey(.0014); V, F, _ = kes(V, F, V[:, 2] - (kal - .062)); V, F, _ = kes(V, F, (kal - .135) - V[:, 2]); V, F, _ = en_buyuk(V, F, (0, .10, kal - .07)); V, F = azalt(V, F, 420); x, yy, w, h = YER['ic']; U = np.stack([x + w / 2 + V[F][..., 0] / .24 * w / 2, yy + (V[F][..., 2] - (kal - .14)) / .17 * h], -1); R.append(Parca(V, F, U, None, 'ic_sort')); R[-1].W = agirlik(B, V, F, 3); return R
     return kur
 
 
+_yan = lambda P: ss(.6, 1., np.abs(np.sin(np.arctan2(P[:, 0] - np.sign(P[:, 0]) * .115, P[:, 1] + .012))) * (np.abs(P[:, 0]) > .115))   # şortta dış yan
 ALT = dict(kulup=sort_genel('kulup', pac=.690, bol=(.009, .032), bending_stiffness=1.), altin=sort_genel('altin', pac=.665, bol=(.009, .042), bending_stiffness=1.),
-           lav=sort_genel('lav', pac=.70, bol=(.009, .030), pac_f=lambda P: .672 + .055 * testere(np.arctan2(P[:, 0] - np.sign(P[:, 0]) * .125, P[:, 1]), 6) ** 1.15, bending_stiffness=1.))
-ETEK = dict(kulup=etek_genel('kulup', ac=.38), altin=etek_genel('altin', pli=16, boy=.275, ac=.34, der=.018), lav=etek_genel('lav', pli=12, boy=.300, ac=.34, der=.012, sivri=lambda th: .72 + .28 * testere(th, 12, .41) ** 1.2))
+           lav=sort_genel('lav', pac=.70, bol=(.009, .030), pac_f=lambda P: .672 + .055 * testere(np.arctan2(P[:, 0] - np.sign(P[:, 0]) * .125, P[:, 1]), 6) ** 1.15, bending_stiffness=1.),
+           temel=sort_genel('temel', pac=.690, bol=(.009, .032), bending_stiffness=1.), toprak=sort_genel('toprak', pac=.665, bol=(.009, .036), paca=(.040, .0044), bending_stiffness=1.2), gece=sort_genel('gece', pac=.70, bol=(.009, .022), pac_f=lambda P: .690 + .040 * _yan(P), bending_stiffness=1.),
+           bogaz=sort_genel('bogaz', pac=.680, bol=(.009, .036), paca=(.034, .0024), bending_stiffness=1.), retro=sort_genel('retro', pac=.720, bol=(.009, .036), pac_f=lambda P: .706 + .060 * _yan(P), paca=(.014, .0030), bending_stiffness=.9),
+           buz=sort_genel('buz', pac=.70, bol=(.009, .026), pac_f=lambda P: .676 + .060 * testere(np.arctan2(P[:, 0] - np.sign(P[:, 0]) * .125, P[:, 1]), 5, .5) ** .9, bending_stiffness=1.), tur=sort_genel('tur', pac=.675, bol=(.009, .030), paca=(.030, .0028), bending_stiffness=1.))
+_sar = lambda th: .74 + .26 * ((th / (2 * np.pi) + .90) % 1)   # sarma etek: sol önden sağa uzar
+ETEK = dict(kulup=etek_genel('kulup', ac=.38), altin=etek_genel('altin', pli=16, boy=.275, ac=.34, der=.018), lav=etek_genel('lav', pli=12, boy=.300, ac=.34, der=.012, sivri=lambda th: .72 + .28 * testere(th, 12, .41) ** 1.2),
+            temel=etek_genel('temel', pli=22, ac=.36), toprak=etek_genel('toprak', pli=14, boy=.280, ac=.30, der=.016), gece=etek_genel('gece', pli=9, boy=.290, ac=.32, der=.010, sivri=_sar), bogaz=etek_genel('bogaz', pli=28, boy=.275, ac=.42, der=.012),
+            retro=etek_genel('retro', pli=8, boy=.265, ac=.52, der=.026), buz=etek_genel('buz', pli=14, boy=.300, ac=.42, der=.016, sivri=lambda th: .74 + .26 * testere(th, 14, .41) ** .8), tur=etek_genel('tur', pli=20, boy=.285, ac=.36, der=.014))

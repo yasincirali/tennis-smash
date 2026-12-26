@@ -115,7 +115,7 @@ namespace TennisSmash.Game
             // sırtı fileye dönük kuruluyordu. Kurulum boyunca dönüş sıfırlanır, sonra geri verilir.
             var don0 = g.transform.rotation; g.transform.rotation = Quaternion.identity;
             sv.Tekil(sv.durum["idle_ready"], 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.KumasKur(); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.KumasKur(); sv.KesimKur(); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
             return sv;
         }
 
@@ -179,8 +179,10 @@ namespace TennisSmash.Game
         public void Giy(Gorunus g)
         {
             isili.Clear(); Skin.Ek fe = Skin.EkRenk(g.formaSkin), ae = Skin.EkRenk(g.ayakkabiSkin); GovdeBoya(fe.biye, ae.corap, ae.taban, ae.lastik, ae.bagcik);
+            if (Kesimli) KesimGiy(g);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
+                if (Kesimli && (r.name.StartsWith("yeni__", System.StringComparison.Ordinal) || !r.gameObject.activeSelf)) continue;   // Blender kesimi: SporcuView.Kesim.cs
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
                 if (SkinGiy(r, ad, et, g)) continue;   // 2026-12-26: baskılı parça (SporcuView.Skin.cs)
                 if (et == "forma") Kumas(r, g.formaDesen, false, g.forma, g.forma2, g.forma3, g.formaParlak);
@@ -263,7 +265,7 @@ namespace TennisSmash.Game
                 for (int i = 0; i < ms.Length; i++) if (ms[i] != null && ms[i].name.StartsWith(GOVDE_AD, System.StringComparison.Ordinal)) { var g = r.name.EndsWith("__ayakkabi", System.StringComparison.Ordinal) ? GovdeMalzeme(beden, k.ten, k.renk, null, ekTaban, ekLastik, ekBagcik) : GovdeMalzeme(beden, k.ten, k.renk, ekBiye, ekCorap); if (g != null) { ms[i] = g; degisti = true; } }
                 if (degisti) r.sharedMaterials = ms;
             }
-            kisiSon = k;
+            kisiSon = k; if (Kesimli) KesimKisi(k);
             if (!acildi && ilk != null) { ilk.enabled = true; Debug.LogWarning("Tennis Smash: " + sacAd + " FBX'te yok, " + ilk.name + " kullanılıyor"); }
         }
         // Gövde değişiyor: model hemen sahneden çıkar (aynı karede arayan bulmasın), kare sonunda silinir.

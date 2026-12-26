@@ -254,19 +254,50 @@ def dusur(o, n, ad='ts_dusuk', adim=.015):
 ESKI = np.load(os.path.join(BURASI, 'kiyafet_veri', 'atlet.npz'))
 
 
+def yay_tablosu(V, F, cy, E):
+    """Yumuşatılmış kumaşın çevresi boyunca gerçek yay boyu: baskıdaki daire bedende daire kalsın. Döner f(P, arka) → orta çizgiden metre; yan dikişte tam E"""
+    from scipy.ndimage import gaussian_filter
+    from scipy.interpolate import RegularGridInterpolator as RG
+    T = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(map(int, f)) for f in F]); Z = np.linspace(V[:, 2].min() + .004, V[:, 2].max() - .002, 40); A = np.linspace(-np.pi, np.pi, 145); R = np.full((len(Z), len(A)), np.nan)
+    for i, z in enumerate(Z):
+        for j, a in enumerate(A):
+            h = T.ray_cast(Vector((0, cy, float(z))), Vector((math.sin(a), math.cos(a), 0)), .30)
+            if h[0] is not None: R[i, j] = h[3]
+    lim = np.sqrt(1 / ((np.sin(A) / (REF['a'] * 1.12)) ** 2 + (np.cos(A) / (REF['b'] * 1.45)) ** 2)); med = np.nanmedian(R, 0); med = np.where(np.isnan(med), lim * .85, med); R = np.where(np.isnan(R), med, R); R = np.minimum(R, lim); R = gaussian_filter(R, (1.6, 1.6), mode=('nearest', 'wrap')); sig = lambda q: q
+    P = np.stack([np.sin(A) * R, np.cos(A) * R], -1); d = np.concatenate([np.zeros((len(Z), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), 1)], 1); on = RG((Z, A), d - d[:, 72:73], bounds_error=False, fill_value=None); S1 = d[:, 108] - d[:, 72]; S1b = d[:, 72] - d[:, 36]
+    G = d - d[:, 72:73]; ta = np.empty_like(d)   # arka: orta = ±pi
+    tam = d[:, -1:]; ta = np.where(A[None] >= 0, tam - d, -(d)); ar = RG((Z, A), ta, bounds_error=False, fill_value=None); S2 = tam[:, 0] - d[:, 108]; S2b = d[:, 36]
+    def f(P, arka, m):
+        z = np.clip(P[..., 2], Z[0], Z[-1]); a = np.arctan2(P[..., 0], P[..., 1] - cy); a = m + (a - m + np.pi) % (2 * np.pi) - np.pi
+        if not arka: s = on(np.stack([z, np.clip(a, -np.pi, np.pi)], -1)); S = np.where(a >= 0, np.interp(z, Z, S1), np.interp(z, Z, S1b))
+        else:
+            isr = np.sign(m); q = np.clip(a * isr, 0, 2 * np.pi - 1e-6); s = np.where(q <= np.pi, ar(np.stack([z, np.where(isr > 0, np.minimum(q, np.pi), -np.minimum(q, np.pi))], -1)), 0) ; tas = q > np.pi; s2 = ar(np.stack([z, np.where(isr > 0, q - 2 * np.pi, 2 * np.pi - q)], -1)); s = np.where(tas, s2, s); S = np.where(isr > 0, np.interp(z, Z, S2), np.interp(z, Z, S2b)) * np.ones_like(s)
+        o = np.abs(s) / S; return s + np.sign(s) * (E - S) * np.minimum(o, 1.25) ** 3
+    return f
+
+
+def duzle(V, F, tur=22):
+    """kırışığı giderilmiş yüzey (yalnız ölçü için); açık kenar yerinde"""
+    e = np.sort(np.concatenate([F[:, :2], F[:, 1:], F[:, [2, 0]]]), 1); E, say = np.unique(e, axis=0, return_counts=True); ken = np.zeros(len(V), bool); ken[E[say == 1].ravel()] = True; der = np.bincount(E.ravel(), minlength=len(V)).clip(1)[:, None]; W = V.copy()
+    for _ in range(tur): k = np.zeros_like(W); np.add.at(k, E[:, 0], W[E[:, 1]]); np.add.at(k, E[:, 1], W[E[:, 0]]); W = np.where(ken[:, None], W, .4 * W + .6 * k / der)
+    return W
+
+
 def forma_uv(V, F, B):
     import kalip as K
+    V0, V = V, duzle(V, F)
     ev = ESKI['forma_v'].astype(float) / KU.M; zmin = REF['zmin']; a, b, cy = REF['a'], REF['b'], REF['cy']; C = V[F].mean(1); par = np.zeros(len(F), int); UV = np.zeros((len(F), 3, 2)); kol = {}
     for i, k in enumerate(('r', 'l')):
         o, e = np.array(B.k['upperarm_' + k]), np.array(B.k['lowerarm_' + k]); d = (e - o) / np.linalg.norm(e - o); kol[i] = (o, d); t = (C - o) @ d; yan = C[:, 0] * (1 if i == 0 else -1); uz = np.linalg.norm(C - o - t[:, None] * d, axis=1); par[(t > .035) & (yan > abs(o[0]) - .01) & (uz < .16)] = 2 + i
     th = np.arctan2(C[:, 0] / a, (C[:, 1] - cy) / b); par[(par == 0) & (np.abs(th) > np.pi / 2)] = 1
+    olcu = yay_tablosu(V, F, cy, K.CEYREK)
     for p in (0, 1):
-        s = par == p; P = V[F[s]]; y = (P[..., 1] - cy) / b * (1 if p == 0 else -1); t = np.clip(np.arctan2(P[..., 0] / a, y), -1.9, 1.9)
-        UV[s, :, 0] = (K.ON_X if p == 0 else K.ARKA_X) + (-1 if p == 0 else 1) * K.yay(t, a, b) * PX; UV[s, :, 1] = K.GOVDE_Y + (P[..., 2] - zmin) * PX
+        s = par == p; P = V0[F[s]]; m = np.arctan2(C[s, 0], C[s, 1] - cy)[:, None] * np.ones((1, 3))   # yer asıl köşeden (kıvrım derinliği açıyı değiştirmez), ölçü düzlenmiş yüzeyden
+        UV[s, :, 0] = (K.ON_X if p == 0 else K.ARKA_X) + (-1 if p == 0 else 1) * olcu(P, p, m) * PX; UV[s, :, 1] = K.GOVDE_Y + (P[..., 2] - zmin) * PX
     for i in (0, 1):
         s = par == 2 + i
         if not s.any(): continue
-        P = V[F[s]]; o, d = kol[i]; q = P - o; t = q @ d; tu = ((V[np.unique(F[s])] - o) @ d).max(); ust = np.array([0, 0, 1.]) - d * d[2]; ust /= np.linalg.norm(ust); on = np.array([0, 1., 0]); on -= d * (on @ d); on -= ust * (on @ ust); on /= np.linalg.norm(on)
+        P = V0[F[s]]; o, d = kol[i]; q = P - o; t = q @ d; tu = ((V0[np.unique(F[s])] - o) @ d).max(); ust = np.array([0, 0, 1.]) - d * d[2]; ust /= np.linalg.norm(ust); on = np.array([0, 1., 0]); on -= d * (on @ d); on -= ust * (on @ ust); on /= np.linalg.norm(on)
         r = .075; aci = np.arctan2(q @ on, q @ ust); m = np.arctan2((C[s] - o) @ on, (C[s] - o) @ ust)[:, None]; aci = m + (aci - m + np.pi) % (2 * np.pi) - np.pi; UV[s, :, 0] = K.KOL_X[i] + aci * r * PX; UV[s, :, 1] = K.KOL_Y + (tu - t) * PX
     return UV, par
 
@@ -389,15 +420,16 @@ def uvli(ad, V, F, U, en=EN, boy=BOY):
     me = bpy.data.meshes.new(ad); me.from_pydata(V.tolist(), [], F.tolist()); l = me.uv_layers.new(name='UVMap'); l.data.foreach_set('uv', (U.reshape(-1, 2) / (en, boy)).ravel().astype('f')); me.polygons.foreach_set('use_smooth', [True] * len(F)); me.validate(); o = bpy.data.objects.new(ad, me); bpy.context.scene.collection.objects.link(o); return o
 
 
-def pisir(R, B, en=EN, boy=BOY, engel=()):
+def pisir(R, B, en=EN, boy=BOY, engel=(), kafes=.010, ray=.03):
     """Döner dict: n (h×w×3 teğet normali), ao, poz (metre), dolu. Satır 0 = dokunun ALTI. engel: gölge düşüren başka nesneler"""
-    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.use_denoising = False; out = {}; ana = [r for r in R if r.yuksek is not None]; hep = uvli('hep', *birlestir(R)[:3], en, boy); O = [uvli('p%d' % i, r.V, r.F, r.U, en, boy) for i, r in enumerate(ana)]; bed = B.nesne('ts_golge'); gizli = {o: o.hide_render for o in bpy.data.objects}
+    sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.use_denoising = False; out = {}; ana = [r for r in R if r.yuksek is not None]; hep = uvli('hep', *birlestir(R)[:3], en, boy); O = [uvli('p%d' % i, r.V, r.F, r.U, en, boy) for i, r in enumerate(ana)]; bed = B.nesne('ts_golge'); nb_ = nrm(B.v, B.tri); bed.data.vertices.foreach_set('co', (B.v - nb_ * .004).ravel()) if len(bed.data.vertices) == len(B.v) else None;   # gölge gövdesi 4 mm içeride: kumaşa değen deri leke bırakmaz
+    gizli = {o: o.hide_render for o in bpy.data.objects}
     def bir(ad, d, y, tur, img, sil, ornek):
         m = bpy.data.materials.new('pis'); m.use_nodes = True; t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = img; m.node_tree.nodes.active = t; d.data.materials.clear(); d.data.materials.append(m); sc.cycles.samples = ornek; bpy.ops.object.select_all(action='DESELECT'); ac_ = (d, y) if y else (d, bed, *engel)
         for o in bpy.data.objects: o.hide_render = o not in ac_
         d.hide_set(False); d.select_set(True)
         if y: y.hide_set(False); y.select_set(True)
-        bpy.context.view_layer.objects.active = d; bpy.ops.object.bake(type=tur, use_selected_to_active=y is not None, cage_extrusion=.010, max_ray_distance=.03, margin=5, margin_type='EXTEND', use_clear=sil)
+        bpy.context.view_layer.objects.active = d; bpy.ops.object.bake(type=tur, use_selected_to_active=y is not None, cage_extrusion=kafes, max_ray_distance=ray, margin=5, margin_type='EXTEND', use_clear=sil)
     def al(img): a = np.empty(en * boy * 4, np.float32); img.pixels.foreach_get(a); return a.reshape(boy, en, 4)[..., :3].copy()
     def yeni(ad): i = bpy.data.images.new(ad, en, boy, alpha=False, float_buffer=True); i.colorspace_settings.name = 'Non-Color'; return i
     im = yeni('n'); im.generated_color = (.5, .5, 1, 1)

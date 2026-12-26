@@ -42,10 +42,34 @@ namespace TennisSmash.Game
         {
             Directory.CreateDirectory(dir); yield return null; root = FindFirstObjectByType<GameRoot>(); if (root == null) { rap.AppendLine("GameRoot yok"); Kaydet(); Application.Quit(1); yield break; }
             GameRoot.Bot = Bot; rng = new System.Random(7); Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 9200; Hud.PtZorla = 1f; root.AcilisKapat(); yield return Gec(1f);
+            if (Bolum("yakin")) { yield return Yakin(); Kaydet(); }
             if (Bolum("dukkan")) { yield return Dukkan(); Kaydet(); }
             int a0 = Kamera.Aci; if (Bolum("mac")) for (int aci = 0; aci < 2; aci++) for (int t = 0; t < Katalog.T.Length; t++) { yield return Mac(t, aci); Kaydet(); }
             if (Bolum("olcum")) { for (int aci = 0; aci < 2; aci++) foreach (int t in new[] { -1, 5, 7 }) { yield return Olcum(t, aci); Kaydet(); } Bellek(); }
             Kamera.AciAyarla(a0); rap.AppendLine("skin bitti"); Kaydet(); Application.Quit(0);
+        }
+
+        // Yakın plan (Blender kesimleri, yüz, el): Dükkan sahnesinde, iki gövde; baş, gövde önü ve arkası, sağ el, ayakkabı.
+        IEnumerator Yakin()
+        {
+            Screen.SetResolution(600, 800, false); yield return Gec(.5f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Gec(1f); var g = new GameObject("yakin_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.Cam); c.fieldOfView = 26f; c.nearClipPlane = .05f; c.enabled = false;
+            for (int b = 0; b < 2; b++)
+            {
+                var k = Kisi.Ilk; k.beden = b; Kayit.kisi = k; root.Giydir(Kayit.giyili); yield return Gec(.3f); rap.AppendLine("yakın " + SporcuView.KesimIz);
+                foreach (int t in new[] { -1, 0, 5, 7, 6 })
+                {
+                    root.Giydir(Takim(t)); yield return Gec(.3f); var pv = root.Ben; string ad = "yakin_" + (b == 0 ? "e_" : "k_") + (t < 0 ? "duz" : t.ToString()) + "_"; Vector3 on = root.Cam.transform.position - pv.transform.position; on.y = 0f; on.Normalize(); Vector3 yan = Vector3.Cross(Vector3.up, on);
+                    Transform bas = Kemik(pv, "head"), el = Kemik(pv, "hand_l"), ayak = Kemik(pv, "foot_r"), sirt = Kemik(pv, "spine_02"); if (bas == null) { rap.AppendLine("kemik yok"); yield break; }
+                    if (t < 0 || t == 0) { Kare(c, bas.position + Vector3.up * .09f, on + yan * .25f, 1.0f, ad + "yuz"); Kare(c, el.position, on + yan * .3f, .8f, ad + "el"); }
+                    Kare(c, sirt.position + Vector3.up * .05f, on + yan * .2f, 2.1f, ad + "on"); Kare(c, sirt.position + Vector3.up * .05f, -on + yan * .3f, 2.1f, ad + "arka"); Kare(c, ayak.position, on + Vector3.up * .5f - yan * .6f, 1.0f, ad + "ayak"); Kare(c, pv.transform.position + Vector3.up * .92f, on, 4.6f, ad + "tam");
+                }
+            }
+            Destroy(g); Screen.SetResolution(390, 845, false); yield return Gec(.5f);
+        }
+        static Transform Kemik(PlayerView pv, string ad) { foreach (var t in pv.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t; return null; }
+        void Kare(Camera c, Vector3 m, Vector3 yon, float uz, string ad)
+        {
+            c.transform.position = m + yon.normalized * uz; c.transform.LookAt(m); var rt = RenderTexture.GetTemporary(720, 960, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(720, 960, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 720, 960), 0, 0); t.Apply(); File.WriteAllBytes(Path.Combine(dir, ad + ".png"), t.EncodeToPNG()); Destroy(t); RenderTexture.active = null; c.targetTexture = null; RenderTexture.ReleaseTemporary(rt);
         }
 
         IEnumerator Dukkan()

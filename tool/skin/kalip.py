@@ -10,6 +10,7 @@ SEN, SBOY, SPXM = 1024, 512, 920.       # şort ve etek dokusu (alt 330 satır k
 ON_X, ARKA_X, GOVDE_Y = 256, 768, 212   # forma: ön ve arka parçanın orta sütunu, etek satırı (alttan)
 KOL_X = (256, 768); KOL_Y = 8           # sağ, sol kol: üst dikişin sütunu, kol ağzı satırı
 S_ON, S_ARKA, S_Y = 256, 768, 20
+CEYREK = .2360                          # forma: ön ortadan yan dikişe çevre (m); baskı çevrede kesintisiz sürer (ciz.py Forma.G)
 UST_Y = 768                             # forma: süslerin başladığı satır
 
 

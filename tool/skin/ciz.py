@@ -57,6 +57,7 @@ class Forma(T):
     def __init__(s, zemin):
         super().__init__(K.EN, K.BOY, K.PXM, zemin); s.sus = s.py >= K.UST_Y * SS; g = (s.py > 170 * SS) & ~s.sus; sol = s.px < 512 * SS; s.on, s.arka = g & sol, g & ~sol; s.kol = ~g & ~s.sus; s.govde = g
         ox = np.where(sol, 256, 768) * SS; s.X = (s.px - ox) / s.P; s.Y = (s.py - np.where(g, K.GOVDE_Y, K.KOL_Y) * SS) / s.P
+        s.per = 4 * K.CEYREK; s.G = np.where(s.kol, s.X + np.where(sol, .30, .82), np.where(sol, -s.X, 2 * K.CEYREK - s.X))   # G: bedenin çevresi (ön ortadan oyuncunun sağına), yan dikişte kesintisiz; per'de başa döner
     def yer(s, parca): cx, cy = {'on': (K.ON_X, K.GOVDE_Y), 'arka': (K.ARKA_X, K.GOVDE_Y), 'kolr': (K.KOL_X[0], K.KOL_Y), 'koll': (K.KOL_X[1], K.KOL_Y)}[parca]; return lambda x, y: (cx * SS + x * s.P, s.H - 1 - (cy * SS + y * s.P))
     def yer_sus(s, ad):
         """süs parçasının yerel u, v'si (0..1) ve maskesi (tool/karakter/kesim.py YER)"""
@@ -68,12 +69,12 @@ class Forma(T):
 
 
 class Sort(T):
-    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.X = (s.px - np.where(s.px < 512 * SS, K.S_ON, K.S_ARKA) * SS) / s.P; s.Y = (s.py - K.S_Y * SS) / s.P; s.Y2 = s.Y; s.yan = .245 - np.abs(s.X)   # yan: yan dikişe uzaklık
+    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.X = (s.px - np.where(s.px < 512 * SS, K.S_ON, K.S_ARKA) * SS) / s.P; s.Y = (s.py - K.S_Y * SS) / s.P; s.Y2 = s.Y; s.per = .98; s.G = np.where(s.px < 512 * SS, -s.X, .49 - s.X); s.yan = .245 - np.abs(s.X)   # yan: yan dikişe uzaklık
 
 
 class Etek(T):
     """etek: X = çevre (m, 0 ön orta, + oyuncunun sağı), Y = uçtan yukarı (m); pili sayısı kesimde"""
-    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.u = (s.px / SS - 12) / 1000; s.X = np.where(s.u > .5, s.u - 1, s.u) * 1000 / K.SPXM; s.Y = s.Y2 = (s.py / SS - 20) / K.SPXM
+    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.u = (s.px / SS - 12) / 1000; s.X = np.where(s.u > .5, s.u - 1, s.u) * 1000 / K.SPXM; s.Y = s.Y2 = (s.py / SS - 20) / K.SPXM; s.per = 1000 / K.SPXM; s.G = s.u * s.per
 
 
 class Ayk(T):
@@ -171,12 +172,13 @@ def kupa(b):
 def kay(L, x=0., y=0., a=0., s=1.): return [('d', p[1] * s + x, p[2] * s + y, p[3] * s) if p[0] == 'd' else don(p, a, s, x, y) for p in L]
 
 
-def voronoi(X, Y, n, kutu, tohum, uzat=1.):
-    r = np.random.default_rng(tohum); N = np.stack([r.uniform(kutu[0], kutu[1], n), r.uniform(kutu[2], kutu[3], n) * uzat], 1)
+def voronoi(X, Y, n, kutu, tohum, uzat=1., per=None):
+    """per: X yönünde bu boyda başa döner (kutu[0..1] = 0..per olmalı)"""
+    r = np.random.default_rng(tohum); N = np.stack([r.uniform(kutu[0], kutu[1], n), r.uniform(kutu[2], kutu[3], n) * uzat], 1); sar = lambda N: np.concatenate([N, N + [per, 0], N - [per, 0]]) if per else N; X = np.mod(X, per) if per else X
     for _ in range(6):   # hücreler eşitlensin (Lloyd)
-        q = np.stack([r.uniform(kutu[0], kutu[1], 9000), r.uniform(kutu[2], kutu[3], 9000) * uzat], 1); _, i = cKDTree(N).query(q); c = np.bincount(i, minlength=n).clip(1); N = np.stack([np.bincount(i, q[:, k], minlength=n) / c for k in (0, 1)], 1)
-    d, i = cKDTree(N).query(np.stack([X.ravel(), Y.ravel() * uzat], 1), k=2); a, b = N[i[:, 0]], N[i[:, 1]]; Q = np.stack([X.ravel(), Y.ravel() * uzat], 1)
-    k = np.abs(((Q - (a + b) / 2) * (b - a)).sum(1)) / np.linalg.norm(b - a, axis=1).clip(1e-9); return k.reshape(X.shape).astype(np.float32), i[:, 0].reshape(X.shape), N
+        q = np.stack([r.uniform(kutu[0], kutu[1], 9000), r.uniform(kutu[2], kutu[3], 9000) * uzat], 1); _, i = cKDTree(sar(N)).query(q); w = np.where(i >= 2 * n, -per if per else 0, np.where(i >= n, per if per else 0, 0)); i = i % n; c = np.bincount(i, minlength=n).clip(1); N = np.stack([np.bincount(i, q[:, k] - (w if k == 0 else 0), minlength=n) / c for k in (0, 1)], 1)
+    M = sar(N); Q = np.stack([X.ravel(), Y.ravel() * uzat], 1); d, i = cKDTree(M).query(Q, k=2, workers=-1); a, b = M[i[:, 0]], M[i[:, 1]]
+    k = np.abs(((Q - (a + b) / 2) * (b - a)).sum(1)) / np.linalg.norm(b - a, axis=1).clip(1e-9); return k.reshape(X.shape).astype(np.float32), (i[:, 0] % n).reshape(X.shape), N
 
 
 ALTIN, ALTIN_A, ALTIN_K = '#E3B64C', '#FFE9A8', '#8A5F14'
@@ -190,3 +192,13 @@ def altin(t, a, isi=None):
 def catlak(t, X, Y, d, isi, kal, sicak=1.):
     """kor çatlağı: d çatlağa uzaklık (m), isi 0..1 ne kadar kızgın, kal kalınlık (m)"""
     w = kal * (.25 + .75 * isi); hale = np.exp(-(d / (w * 3.2 + 1e-6)) ** 1.3) * isi; t.boya(hale * .75, '#B3200F', 0., .55 * sicak); t.boya(t.aa(d - w * .62) * ss(.02, .2, isi), '#FF6A1A', 0., .9 * sicak); t.boya(t.aa(d - w * .26) * ss(.25, .6, isi), '#FFD36B', 0., 1. * sicak)
+
+
+def kabart(t, k=.0008, m=None, yum=1.2):
+    """boyanan motif kumaştan yükselir (nakış, lastik baskı): m yoksa altın ve ışıyan yerler"""
+    m = np.clip(t.m + (t.e > .3), 0, 1) if m is None else m; t.h += gaussian_filter(np.clip(m, 0, 1).astype(np.float32), yum) * k
+
+
+def dokuma(t, m, w=.0021, k=.00016):
+    """keten / iri dokuma"""
+    t.h += m * k * (np.sin(t.px / SS / w * 2 * math.pi / t.P * SS) * np.sin(t.py / SS / w * 2 * math.pi / t.P * SS) + gurultu(t.H, t.W, 12 * SS, 91, 2) - .5)
