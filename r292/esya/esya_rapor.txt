@@ -1,0 +1,115 @@
+0 Forma Klasik beyaz nokta 2034 baskı 0 dolu %30
+1 Forma Toprak nokta 2034 baskı 0 dolu %30
+2 Forma Gece nokta 2034 baskı 0 dolu %30
+3 Forma Çim kulübü nokta 2034 baskı 0 dolu %30
+4 Forma Kaptan nokta 2034 baskı 1 dolu %30
+5 Forma Şampiyon nokta 2034 baskı 1 dolu %30
+6 Sort Lacivert nokta 1097 baskı 0 dolu %48
+7 Sort Beyaz nokta 1097 baskı 0 dolu %48
+8 Sort Toprak nokta 1097 baskı 0 dolu %48
+9 Sort Kömür nokta 1097 baskı 0 dolu %48
+10 Raket Klasik nokta 2380 baskı 0 dolu %5
+11 Raket Toprak nokta 2380 baskı 0 dolu %5
+12 Raket Neon nokta 2380 baskı 0 dolu %5
+13 Raket Beyaz nokta 2380 baskı 0 dolu %5
+14 Ayakkabi Beyaz nokta 4186 baskı 0 dolu %24
+15 Ayakkabi Kırmızı nokta 4186 baskı 0 dolu %24
+16 Ayakkabi Neon nokta 4186 baskı 0 dolu %24
+17 Ayakkabi Lacivert nokta 4186 baskı 0 dolu %24
+18 Bant Beyaz nokta 427 baskı 0 dolu %26
+19 Bant Limon nokta 427 baskı 0 dolu %26
+20 Bant Toprak nokta 427 baskı 0 dolu %26
+21 Bant Lacivert nokta 427 baskı 0 dolu %26
+22 Bant Kırmızı nokta 427 baskı 0 dolu %26
+23 Bant Siyah nokta 427 baskı 0 dolu %26
+30 Raket Altın nokta 2380 baskı 3 dolu %5
+31 Forma Kulüp yakası nokta 2362 baskı 1 dolu %29
+32 Sort Kulüp nokta 1094 baskı 1 dolu %48
+33 Raket Kulüp nokta 2380 baskı 3 dolu %6
+34 Ayakkabi Krem nokta 4196 baskı 1 dolu %24
+35 Bant Orman nokta 427 baskı 1 dolu %26
+36 Forma Toprak ustası nokta 2750 baskı 1 dolu %30
+37 Sort Kil nokta 1124 baskı 1 dolu %46
+38 Raket Kil nokta 2380 baskı 3 dolu %6
+39 Ayakkabi Kil nokta 4186 baskı 1 dolu %24
+40 Bant Kiremit nokta 427 baskı 1 dolu %26
+41 Forma Gece seansı nokta 2308 baskı 1 dolu %28
+42 Sort Gece seansı nokta 1135 baskı 1 dolu %50
+43 Raket Gece seansı nokta 2380 baskı 3 dolu %6
+44 Ayakkabi Mor nokta 4178 baskı 1 dolu %25
+45 Bant Mor nokta 427 baskı 1 dolu %26
+46 Forma Boğaz nokta 3142 baskı 1 dolu %31
+47 Sort Boğaz nokta 1113 baskı 1 dolu %47
+48 Raket Boğaz nokta 2380 baskı 3 dolu %6
+49 Ayakkabi Martı grisi nokta 4114 baskı 1 dolu %24
+50 Bant Bordo nokta 427 baskı 1 dolu %26
+51 Forma Retro nokta 2228 baskı 1 dolu %31
+52 Sort Retro nokta 1177 baskı 1 dolu %52
+53 Raket Retro nokta 2380 baskı 3 dolu %6
+54 Ayakkabi Turkuaz nokta 4182 baskı 1 dolu %25
+55 Bant Pembe nokta 427 baskı 1 dolu %26
+56 Forma Lav nokta 2846 baskı 1 dolu %25
+57 Sort Lav nokta 1195 baskı 1 dolu %47
+58 Raket Lav nokta 2380 baskı 3 dolu %6
+59 Ayakkabi Lav nokta 4148 baskı 1 dolu %25
+60 Bant Kor nokta 427 baskı 1 dolu %26
+61 Forma Buz nokta 2955 baskı 1 dolu %27
+62 Sort Buz nokta 1163 baskı 1 dolu %47
+63 Raket Buz nokta 2380 baskı 3 dolu %6
+64 Ayakkabi Buz nokta 4310 baskı 1 dolu %25
+65 Bant Buz nokta 427 baskı 1 dolu %26
+66 Forma Altın kuşak nokta 3402 baskı 1 dolu %29
+67 Sort Altın kuşak nokta 1166 baskı 1 dolu %49
+68 Raket Gece altını nokta 2380 baskı 3 dolu %6
+69 Ayakkabi Altın nokta 4196 baskı 1 dolu %25
+70 Bant Altın nokta 427 baskı 1 dolu %26
+71 Sort Antrenman nokta 1097 baskı 0 dolu %48
+72 Forma Kulüp çizgisi nokta 2034 baskı 0 dolu %30
+73 Raket Orman nokta 2380 baskı 0 dolu %5
+74 Ayakkabi Çim nokta 4186 baskı 0 dolu %24
+75 Forma Kort çizgisi nokta 2034 baskı 1 dolu %30
+76 Sort Gece çizgisi nokta 1097 baskı 0 dolu %48
+77 Forma Fırtına nokta 2034 baskı 1 dolu %30
+78 Raket Zümrüt nokta 2380 baskı 0 dolu %5
+79 Forma Gün batımı nokta 2034 baskı 1 dolu %30
+80 Bant Gümüş nokta 427 baskı 1 dolu %26
+81 Ayakkabi Gümüş nokta 4186 baskı 1 dolu %24
+82 Forma Tur şampiyonu nokta 3158 baskı 1 dolu %28
+83 Sort Tur şampiyonu nokta 1078 baskı 1 dolu %45
+84 Raket Tur şampiyonu nokta 2380 baskı 3 dolu %6
+85 Ayakkabi Tur şampiyonu nokta 4210 baskı 1 dolu %25
+86 Bant Tur şampiyonu nokta 427 baskı 1 dolu %26
+87 Forma Destekçi nokta 2034 baskı 1 dolu %30
+88 Raket Destekçi nokta 2380 baskı 3 dolu %6
+89 Bant Destekçi nokta 427 baskı 1 dolu %26
+90 Bas Saç bandı nokta 427 baskı 0 dolu %23
+92 Bas Beyaz şapka nokta 1687 baskı 0 dolu %34
+93 Bas Lacivert şapka nokta 1687 baskı 0 dolu %34
+94 Bas Kulüp şapkası nokta 1687 baskı 0 dolu %34
+95 Bas Ters şapka nokta 1687 baskı 0 dolu %37
+96 Bas Beyaz siperlik nokta 936 baskı 0 dolu %18
+97 Bas Limon siperlik nokta 936 baskı 0 dolu %18
+98 Bas Kiremit bandana nokta 1686 baskı 0 dolu %20
+99 Bas Gece bandanası nokta 1686 baskı 0 dolu %20
+100 Bas Altın şapka nokta 1687 baskı 0 dolu %35
+102 Goz Koyu cam nokta 933 baskı 0 dolu %16
+103 Goz Turuncu cam nokta 933 baskı 0 dolu %16
+104 Goz Mavi ayna nokta 933 baskı 0 dolu %16
+105 Goz Altın ayna nokta 933 baskı 0 dolu %16
+106 Bilek Bant bilekliği nokta 406 baskı 0 dolu %39
+108 Bilek Uzun bileklik nokta 638 baskı 0 dolu %30
+109 Bilek Şeritli bileklik nokta 638 baskı 0 dolu %30
+110 Bilek Kort saati nokta 315 baskı 0 dolu %42
+111 Bilek Altın saat nokta 315 baskı 0 dolu %42
+112 Bilek Zincir bileklik nokta 1170 baskı 0 dolu %10
+114 Kulak Küçük küpe nokta 270 baskı 0 dolu %35
+115 Kulak Gümüş halka nokta 294 baskı 0 dolu %14
+116 Kulak Altın halka nokta 294 baskı 0 dolu %14
+117 Kulak Top küpe nokta 298 baskı 0 dolu %13
+24 sevinç Yumruk en 0.78 dolu %8
+25 sevinç Selam en 0.88 dolu %8
+26 sevinç Raket selamı en 1.03 dolu %6
+27 sevinç Hadi! en 0.66 dolu %8
+28 sevinç Raket çevirme en 0.37 dolu %10
+29 sevinç Zafer en 1.78 dolu %7
+resim 123
