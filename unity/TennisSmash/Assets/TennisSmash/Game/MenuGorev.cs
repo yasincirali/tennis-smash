@@ -23,11 +23,12 @@ namespace TennisSmash.Game
         static int GorevHazirAdet { get { return Kayit.G.HazirAdet + Kayit.A.HazirAdet; } }
         static void GorevRozeti(VisualElement e, bool kosede = false)
         {
+            float bk = Mathf.Min(yaziK, 1.2f);   // üst bar gibi en çok %20 büyür
             int hazir = GorevHazirAdet; if (hazir <= 0) return;
-            var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22 * Mathf.Min(yaziK, 1.5f)); Kose(rz, 12 * Mathf.Min(yaziK, 1.5f)); rz.style.backgroundColor = ALTIN_P; rz.style.marginLeft = Pt(kosede ? 0 : 8);
+            var rz = Kutu(); rz.style.minWidth = rz.style.height = Pt(22 * bk); Kose(rz, 12 * bk); rz.style.backgroundColor = ALTIN_P; rz.style.marginLeft = Pt(kosede ? 0 : 8);
             rz.style.alignItems = Align.Center; rz.style.justifyContent = Justify.Center; rz.style.flexShrink = 0; Dolgu(rz, 0, 4);
             if (kosede) { rz.style.position = Position.Absolute; rz.style.left = Pt(16); rz.style.top = Pt(-8); }
-            var rs = Yazi(hazir.ToString(), Y_DIP, ORMAN, true); rs.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.5f)); rs.style.unityTextAlign = TextAnchor.MiddleCenter; rs.style.whiteSpace = WhiteSpace.NoWrap; rz.Add(rs); e.Add(rz); Erisim.Isle(rz, ErisimRol.Metin).ad = Dil.F("{0} ödül hazır", hazir);
+            var rs = Yazi(hazir.ToString(), Y_DIP, ORMAN, true); rs.style.fontSize = Pt(Y_DIP * bk); rs.style.unityTextAlign = TextAnchor.MiddleCenter; rs.style.whiteSpace = WhiteSpace.NoWrap; rz.Add(rs); e.Add(rz); Erisim.Isle(rz, ErisimRol.Metin).ad = Dil.F("{0} ödül hazır", hazir);
         }
 
         void GorevKur()

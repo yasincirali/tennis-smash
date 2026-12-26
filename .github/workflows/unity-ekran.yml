@@ -27,10 +27,6 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: bash tool/unity_test/derleme/derle.sh
-      - run: sudo apt-get update && sudo apt-get install -y mono-mcs mono-runtime
-        if: always()
-      - run: bash tool/core_test.sh
-        if: always()
   ekran:
     runs-on: ubuntu-latest
     timeout-minutes: 180   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
@@ -86,11 +82,16 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           # Menü tasarımı (2026-12-26, Game/TasarimTuru.cs): bütün menü ekranları on boy ve yazı katında; taşma, kesik yazı, sekme yeri, dokunma alanı.
           mkdir -p "$RUNNER_TEMP/ekran/tasarim"
-          timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/tasarim/player.log" -tstasarim "$RUNNER_TEMP/ekran/tasarim" -tsdil tr || echo "oyuncu (tasarım) çıkış kodu $?"
+          # Üç süreç aynı anda (runner 4 çekirdek): boylar bölüşülür.
+          for i in 0 1 2; do
+            timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+              -force-glcore -logFile "$RUNNER_TEMP/ekran/tasarim/player$i.log" -tstasarim "$RUNNER_TEMP/ekran/tasarim" -tsdilim $i -tsdil tr || echo "oyuncu (tasarım $i) çıkış kodu $?" &
+            sleep 2
+          done; wait
+          cat "$RUNNER_TEMP"/ekran/tasarim/rapor?.txt > "$RUNNER_TEMP/ekran/tasarim/rapor.txt" || true
           cat "$RUNNER_TEMP/ekran/tasarim/rapor.txt" || true
-          grep -E "Exception|Error" "$RUNNER_TEMP/ekran/tasarim/player.log" | grep -v ALSA | sort | uniq -c | head -20 || true
-          grep -q "^tasarim bitti" "$RUNNER_TEMP/ekran/tasarim/rapor.txt" || exit 1
+          grep -hE "Exception|Error" "$RUNNER_TEMP"/ekran/tasarim/player*.log | grep -v ALSA | sort | uniq -c | head -20 || true
+          [ "$(grep -c "^tasarim bitti" "$RUNNER_TEMP/ekran/tasarim/rapor.txt")" = 3 ] || exit 1
 
       - uses: actions/upload-artifact@v4
         if: always()

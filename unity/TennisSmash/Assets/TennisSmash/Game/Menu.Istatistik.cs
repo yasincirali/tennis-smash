@@ -93,6 +93,7 @@ namespace TennisSmash.Game
         {
             var s = Kutu(true); s.style.marginTop = Pt(ust ? 4 : 8);
             var l = Yazi(ad, Y_YARDIM, KREM); l.style.flexGrow = 1; l.style.flexShrink = 1; l.style.flexBasis = 0; s.Add(l);
+            if (buyuk) { s.style.flexWrap = Wrap.Wrap; s.style.justifyContent = Justify.FlexEnd; l.style.flexBasis = StyleKeyword.Auto; l.style.width = Length.Percent(100); l.style.flexShrink = 0; if (ust) l.style.display = DisplayStyle.None; }   // büyük yazı: ad üstte, sayılar altında
             var a = ust ? Yazi(sen, Y_DIP, SOLUK, true) : Yazi(sen, Y_GOVDE, KREM, true);
             var b = ust ? Yazi(rakip, Y_DIP, SOLUK, true) : Yazi(rakip, Y_GOVDE, SOLUK);
             foreach (var e in new[] { a, b }) { e.style.width = Pt(64 * Mathf.Min(yaziK, 1.4f)); e.style.flexShrink = 0; e.style.unityTextAlign = TextAnchor.MiddleRight; e.style.whiteSpace = WhiteSpace.NoWrap; s.Add(e); }

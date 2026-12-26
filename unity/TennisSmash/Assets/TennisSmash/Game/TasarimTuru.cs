@@ -19,14 +19,15 @@ namespace TennisSmash.Game
 {
     public class TasarimTuru : MonoBehaviour
     {
-        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); int bulgu, kare; float sekmeY = -1f; readonly List<Erisim.Dugum> liste = new List<Erisim.Dugum>();
+        string dir; int dilim = -1; GameRoot root; readonly StringBuilder rap = new StringBuilder(); int bulgu, kare; float sekmeY = -1f; readonly List<Erisim.Dugum> liste = new List<Erisim.Dugum>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            var a = System.Environment.GetCommandLineArgs(); string d = null; for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tstasarim") d = a[i + 1];
-            if (d == null) return; var g = new GameObject("tasarim_turu"); g.AddComponent<TasarimTuru>().dir = d; DontDestroyOnLoad(g);
+            var a = System.Environment.GetCommandLineArgs(); string d = null; int dl = -1; for (int i = 0; i < a.Length - 1; i++) { if (a[i] == "-tstasarim") d = a[i + 1]; if (a[i] == "-tsdilim") int.TryParse(a[i + 1], out dl); }
+            if (d == null) return; var g = new GameObject("tasarim_turu"); var t = g.AddComponent<TasarimTuru>(); t.dir = d; t.dilim = dl; DontDestroyOnLoad(g);
         }
+        const int DILIM_N = 3;   // `-tsdilim 0..2`: boylar üç sürece bölünür, tur üçte bir sürede biter (dilimsiz hepsi)
         void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
 
         IEnumerator Start()
@@ -41,8 +42,9 @@ namespace TennisSmash.Game
                 (393, 852, 59, 34, 1f, Lisan.Turkce, "390", true), (375, 667, 20, 0, 1f, Lisan.Turkce, "se", false), (320, 568, 20, 0, 1f, Lisan.Turkce, "320", false),
                 (440, 956, 62, 34, 1f, Lisan.Turkce, "440", false), (768, 1024, 24, 20, 1f, Lisan.Turkce, "ipad", false), (393, 852, 59, 34, 1f, Lisan.Ingilizce, "390_en", false),
                 (320, 568, 20, 0, 1f, Lisan.Ingilizce, "320_en", false), (393, 852, 59, 34, 1.3f, Lisan.Turkce, "390_yazi13", false), (393, 852, 59, 34, 2f, Lisan.Turkce, "390_yazi2", true), (375, 667, 20, 0, 2f, Lisan.Ingilizce, "se_en_yazi2", false) };
-            foreach (var p in P)
+            for (int pi = 0; pi < P.Length; pi++)
             {
+                if (dilim >= 0 && pi % DILIM_N != dilim) continue; var p = P[pi];
                 Dil.Secili = p.dil; Yerel.YaziZorla = p.yazi; Hud.GuvenliZorla = new Rect(0f, p.alt, p.w, p.h - p.ust - p.alt); Screen.SetResolution(p.w, p.h, false); yield return Gec(.4f); root.AyarYenile(); sekmeY = -1f;
                 var M = root.Men; string e = "_" + p.et; bool h = p.hepsi;
                 M.Ac(Menu.Ekran.Ana); yield return Al("01_ana" + e, true);
@@ -71,10 +73,13 @@ namespace TennisSmash.Game
                 { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); root.HudG.Goster(false); M.OdulGoster(od, "2 – 1"); } yield return Al("19_mac_sonu" + e, true);
                 M.Ac(Menu.Ekran.Istatistik); yield return Al("20_istatistik" + e, h); M.istat = null; M.gorevYeni = 0; root.Men.CikIstendi(); yield return Gec(.2f);
             }
+            if (dilim <= 0)
+            {
             // Hepsini topla: bütün hazır ödüller bir dokunuşta, Top düğmede yazan kadar artar.
             Dil.Secili = Lisan.Turkce; Yerel.YaziZorla = 1f; root.AyarYenile(); root.Men.Ac(Menu.Ekran.Gorev); yield return Gec(.3f);
             { int n = Kayit.G.HazirAdet + Kayit.A.HazirAdet, once = Kayit.I.top, bek = Kayit.A.Hazir ? IlkAdim.T[Kayit.A.Sira].odul : 0; for (int i = 0; i < Gorev.N; i++) if (Kayit.G.Hazir(i)) bek += Kayit.G.Odul(i); root.Men.HepsiniTopla(); yield return Gec(.3f); Say(n >= 2 && Kayit.I.top - once == bek, "Hepsini topla: " + n + " ödül, " + bek + " top beklenen, " + (Kayit.I.top - once) + " geldi"); }
             yield return Cek("21_gorev_toplandi");
+            }
             foreach (var s in Dil.Eksik) { if (!s.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + s.Replace("\n", " / ")); }
             Yerel.YaziZorla = 0f; Hud.GuvenliZorla = default(Rect); Kamera.AciAyarla(a0); rap.AppendLine("tasarim bitti, ekran " + kare + ", bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
@@ -98,6 +103,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < liste.Count; i++)
             {
                 var a = liste[i]; if (a.rol != ErisimRol.Dugme || s != null && s.Contains(a.oge) || a.liste != null && a.liste.mode == ScrollViewMode.Horizontal) continue; var ra = a.oge.worldBound;
+                if (s != null && a.liste == null && ra.yMax > s.worldBound.yMin + 1f) sb.Append("sekmenin altında kalan '" + a.ad + "' " + ra.yMax.ToString("0") + " > " + s.worldBound.yMin.ToString("0") + "; ");
                 if (ra.xMin < 7.5f || ra.xMax > Screen.width - 7.5f) sb.Append("kenara taşan '" + a.ad + "' " + ra.xMin.ToString("0") + "–" + ra.xMax.ToString("0") + "; ");
                 for (int j = i + 1; j < liste.Count; j++)
                 {
@@ -117,7 +123,7 @@ namespace TennisSmash.Game
         static bool Secmeli(VisualElement p) { foreach (var c in p.Children()) { var b = c.userData as ErisimBilgi; if (b != null && b.secili) return true; } return false; }
         static bool Gorunur(VisualElement e) { for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden) return false; return e.worldBound.width > 0f; }
         void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
-        void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
+        void Yaz() { File.WriteAllText(Path.Combine(dir, dilim < 0 ? "rapor.txt" : "rapor" + dilim + ".txt"), rap.ToString()); }
         IEnumerator Gec(float sn) { for (int i = 0, n = Mathf.CeilToInt(sn * 30f); i < n; i++) yield return null; }
         IEnumerator Cek(string ad)
         {
