@@ -81,7 +81,7 @@ namespace TennisSmash.Game
         static Quaternion R0(float y) { return Quaternion.Euler(0f, y, 0f); }
         // Temas sıçraması: Core servisi 2,7 m'de vurdurur, kliplerin raket kafası 2,64 / 2,50 m'de ve kol zaten uzanmış. Kalan fark kolla değil
         // sıçramayla kapanır (ayaklar klipte zaten havada): 0,05 sn'de kalkar, temas karesinde gerçek farka oturur, inişe kadar söner.
-        const float SERVIS_KALK = .2f; Vector3 kalk;
+        const float SERVIS_KALK = .2f, SERVIS_DON = .5f; Vector3 kalk; bool servisDon;   // servisDon: inişten sonra çizginin gerisine acele etmeden adımlar
         Vector3 ServisKalk(float klipT) { return girisAd == null || kalk == Vector3.zero ? Vector3.zero : kalk * (girisT < GIRIS ? Duz(0f, 1f, girisT / GIRIS) : 1f - Duz(.05f, .27f, klipT)); }
         void ServisOturt()
         {
@@ -96,7 +96,7 @@ namespace TennisSmash.Game
             if (vurusta && girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal))
             { if (kalcaK != null) kokSon = R * (Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir); kokTas = Vector3.zero; return; }
             if (kokSon != Vector3.zero) { kokTas = kokSon; kokSon = Vector3.zero; }
-            if (kokTas != Vector3.zero && karisim <= 0f) { yerles += kokTas; px += kokTas.x; py -= kokTas.z; kokTas = Vector3.zero; }
+            if (kokTas != Vector3.zero && karisim <= 0f) { servisDon = true; yerles += kokTas; px += kokTas.x; py -= kokTas.z; kokTas = Vector3.zero; }
         }
 
         Quaternion Yon { get { return Quaternion.Euler(0f, yaw0, 0f); } }
@@ -136,8 +136,8 @@ namespace TennisSmash.Game
         {
             if (vurusta && girisT < GIRIS + .001f) { Vector3 o = yerles; yerles = Vector3.Lerp(yerles, yerlesHedef, Mathf.Clamp01(dtGercek / Mathf.Max(.001f, GIRIS - girisT + dtGercek))); px += yerles.x - o.x; py -= yerles.z - o.z; return; }
             if (vurusta && (klipT < DONUS_BAS || girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal))) return;   // servis: iniş bitene kadar yerinde
-            if (vurusta || yerlesHedef.sqrMagnitude < 1e-6f) { yerlesHedef = Vector3.zero; yerles *= Mathf.Exp(-dt / DONUS_TAU); }
-            else yerles = Vector3.Lerp(yerles, yerlesHedef, 1f - Mathf.Exp(-dt / .09f));
+            if (vurusta || yerlesHedef.sqrMagnitude < 1e-6f) { yerlesHedef = Vector3.zero; yerles *= Mathf.Exp(-dt / (servisDon ? SERVIS_DON : DONUS_TAU)); if (yerles.sqrMagnitude < 1e-3f) servisDon = false; }
+            else { servisDon = false; yerles = Vector3.Lerp(yerles, yerlesHedef, 1f - Mathf.Exp(-dt / .09f)); }
         }
 
         // Ekran turu (2026-12-24): bekleme ve karşılama duruşunda sol elin orta parmağının sap eksenine uzaklığı (cm); başka klipte ya da karışımda -1.

@@ -235,7 +235,7 @@ namespace TennisSmash.Game
                 if (M.faz != Faz.Servis) break;
                 int kim = M.Servisci; bool sag = M.ServisSagdan; string ad = "yari_" + et + (kim == 0 ? "_ben" : "_rakip") + (sag ? "_sag" : "_sol"); bool yaz = alindi.Add(ad);
                 var pv = kim == 0 ? root.Ben : root.Rakip; var sv = pv.GetComponentInChildren<SporcuView>(); if (sv == null) { rap.AppendLine("YARI " + ad + ": sporcu yok"); break; }
-                float sg = kim == 0 ? 1f : -1f, cizgi = Kit.W(0f, kim == 0 ? Court.L : 0f, 0f).z, uc = 9f, kay = 0f, o0 = Omuz(sv, sg), oK = 0f, oT = 0f; Transform tl = Kem(sv, "ball_l"), fl = Kem(sv, "foot_l"); Vector3 a0 = tl.position; int ts = sv.TemasSay, son = -1, kn = 0; bool kupa = false, vur = false; string klip = ""; var o = new Klp(); Transform kalca = Kem(sv, "pelvis"); Vector3 h0 = Vector3.zero; float inis = 0f, adimMax = 0f;
+                float sg = kim == 0 ? 1f : -1f, cizgi = Kit.W(0f, kim == 0 ? Court.L : 0f, 0f).z, uc = 9f, kay = 0f, o0 = Omuz(sv, sg), oK = 0f, oT = 0f; Transform tl = Kem(sv, "ball_l"), fl = Kem(sv, "foot_l"); Vector3 a0 = tl.position; int ts = sv.TemasSay, son = -1, kn = 0; bool kupa = false, vur = false; string klip = ""; var o = new Klp(); Transform kalca = Kem(sv, "pelvis"); Vector3 h0 = Vector3.zero; float inis = 0f, adimMax = 0f; int adimF = 0;
                 for (int f = 0; f < 420; f++)
                 {
                     yield return new WaitForEndOfFrame(); if (M.faz == Faz.Servis || vur) Olc(sv, o); kn++;
@@ -248,11 +248,11 @@ namespace TennisSmash.Game
                     }
                     if (!vur && sv.TemasSay != ts) { vur = true; son = f + 4; oT = Omuz(sv, sg); klip = sv.KaynakIz; if (yaz) YariKare(ad + "_3temas", sv, sg); }
                     if (vur && f == son) { inis = (tl.position.z - cizgi) * sg; if (yaz) YariKare(ad + "_4inis", sv, sg); }
-                    if (vur) { Vector3 h = kalca.position; h.y = 0f; if (f > son - 4) { float s = (h - h0).magnitude; adimMax = Mathf.Max(adimMax, s); } h0 = h; if (f >= son + 12) break; }
+                    if (vur) { Vector3 h = kalca.position; h.y = 0f; if (f > son - 4) { float s = (h - h0).magnitude; if (s > adimMax) { adimMax = s; adimF = f - son; } } h0 = h; if (f >= son + 12) break; }
                     if (!vur && M.faz == Faz.Ara) break;
                     yield return null;
                 }
-                if (yaz) rap.AppendLine("YARI " + ad + " klip " + klip + " | omuz ° başta " + o0.ToString("0") + " kupa " + oK.ToString("0") + " temas " + oT.ToString("0") + " | ayak ucu–çizgi en az " + (uc * 100f).ToString("0.0") + " cm, atışta ayak kayması " + (kay * 100f).ToString("0.0") + " cm | raket–top " + sv.TemasUzak.ToString("0.00") + " m | iniş ayağı çizginin " + (inis * 100f).ToString("0") + " cm önünde, sonra gövde en çok " + (adimMax * 50f).ToString("0.0") + " cm/kare | " + Ozet(o));
+                if (yaz) rap.AppendLine("YARI " + ad + " klip " + klip + " | omuz ° başta " + o0.ToString("0") + " kupa " + oK.ToString("0") + " temas " + oT.ToString("0") + " | ayak ucu–çizgi en az " + (uc * 100f).ToString("0.0") + " cm, atışta ayak kayması " + (kay * 100f).ToString("0.0") + " cm | raket–top " + sv.TemasUzak.ToString("0.00") + " m | iniş ayağı çizginin " + (inis * 100f).ToString("0") + " cm önünde, sonra gövde en çok " + (adimMax * 50f).ToString("0.0") + " cm/kare (inişten " + adimF * 2 + " kare sonra) | " + Ozet(o));
                 int kes = M.Kesme; for (int f = 0; f < 900 && M.Kesme == kes && M.faz != Faz.Bitti; f++) { if (f % 10 == 0 && M.faz == Faz.Ralli) M.TurSayi(kim == 0 && alindi.Contains("yari_" + et + "_ben_sol") ? 0 : g % 2); yield return null; }
             }
             if (alindi.Count < 4) rap.AppendLine("YARI " + et + ": yalnız " + alindi.Count + " servis yakalandı");
@@ -264,7 +264,7 @@ namespace TennisSmash.Game
         void YariKare(string ad, SporcuView sv, float sg)
         {
             Png(ad + "_oyun"); Vector3 p = sv.transform.position; p.y = 0f;
-            Yakin(ad + "_arka", new Vector3(.9f * sg, 1.7f, -4.6f * sg), 1.35f, 34f, p); Yakin(ad + "_yan", new Vector3(4.6f * sg, 1.5f, .4f * sg), 1.35f, 34f, p);
+            Yakin(ad + "_arka", new Vector3(.9f * sg, 1.7f, -4.6f * sg), 1.35f, 34f, p); Yakin(ad + "_yan", new Vector3(5.4f * sg, 1.5f, 0f), 1.45f, 34f, p + new Vector3(0f, 0f, .7f * sg));
         }
         Camera yk; RenderTexture yrt; Texture2D yt;
         void Yakin(string ad) { Yakin(ad, new Vector3(-2.1f, 1.4f, 2.9f), .95f, 34f); }
