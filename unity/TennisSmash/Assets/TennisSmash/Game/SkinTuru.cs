@@ -172,7 +172,8 @@ namespace TennisSmash.Game
         static string Ozet(List<float> l) { if (l.Count == 0) return "yok"; l.Sort(); float o = 0f; foreach (var f in l) o += f; return "n " + l.Count + " ort " + (o / l.Count).ToString("0.0") + " en düşük %10 " + l[l.Count / 10].ToString("0.0") + " en az " + l[0].ToString("0.0"); }
         bool Ustunde(PlayerView pv, Vector3 s)
         {
-            foreach (var r in pv.GetComponentsInChildren<Renderer>(false)) { if (!r.name.EndsWith("__forma") && !r.name.EndsWith("__sort")) continue; var b = r.bounds; var c = root.Cam.WorldToScreenPoint(b.center); var u = root.Cam.WorldToScreenPoint(b.center + root.Cam.transform.up * b.extents.y); var g = root.Cam.WorldToScreenPoint(b.center + root.Cam.transform.right * b.extents.x * .8f); if (Mathf.Abs(s.x - c.x) < Mathf.Abs(g.x - c.x) && Mathf.Abs(s.y - c.y) < Mathf.Abs(u.y - c.y)) return true; } return false;
+            Transform a = Kemik(pv, "neck_01"), e = Kemik(pv, "pelvis"); if (a == null || e == null) return false; Vector3 r = root.Cam.transform.right * .19f, c = root.Cam.WorldToScreenPoint((a.position + e.position) * .5f), u = root.Cam.WorldToScreenPoint(a.position), q = root.Cam.WorldToScreenPoint(e.position - Vector3.up * .22f), g = root.Cam.WorldToScreenPoint((a.position + e.position) * .5f + r);
+            if (Mathf.Abs(s.x - c.x) < Mathf.Abs(g.x - c.x) && s.y < u.y && s.y > q.y) return true; return false;
         }
         // Bellek: iPhone biçimi (ASTC 8×8: 16 bayt / 64 piksel, mip'lerle 4/3; kordaj da aynı). Bir takım giyiliyken ve hepsi yüklüyken.
         void Bellek()

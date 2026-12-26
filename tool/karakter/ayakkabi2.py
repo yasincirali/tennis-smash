@@ -60,7 +60,7 @@ def kur(K, bag=6, dis=0.):
     tl = np.linspace(.70, K.tD + .012, 5); D = []
     for t in tl: a, b, c = K.kesit(t, .36), K.kesit(t, .5), K.kesit(t, .64); D.append([a, (a + b) / 2 + [0, 0, .004], b + [0, 0, .003], (b + c) / 2 + [0, 0, .004], c])
     a, b, c = K.kesit(K.tD + .012, .36), K.kesit(K.tD + .012, .5), K.kesit(K.tD + .012, .64)
-    for y, z_, w in ((-.010, .014, 1.05), (-.024, .032, 1.12), (-.031, .037, 1.02)): D.append([np.array((q[0] * w, b[1] + y + abs(q[0]) * .10, b[2] + z_ - abs(q[0]) * .28)) for q in (a, (a + b) / 2, b, (b + c) / 2, c)])
+    for y, z_, w in ((-.007, .012, 1.05), (-.013, .024, 1.08), (-.015, .029, .98)): D.append([np.array((q[0] * w, b[1] + y + abs(q[0]) * -.18, b[2] + z_ - abs(q[0]) * .34)) for q in (a, (a + b) / 2, b, (b + c) / 2, c)])
     D.append([d + np.array((0, -.006, -.010)) for d in D[-1]]); D.append([d + np.array((0, .000, -.030)) for d in D[-1]]); D = np.array(D); R.append(izgara(D, np.stack([px('dil', np.linspace(0, 1, len(D)), np.full(len(D), q)) for q in np.linspace(0, 1, 5)], 1), ad='dil'))
     # bağcık: panelden panele yuvarlakça bant, çapraz
     ad_t = np.linspace(.700, K.tD + .035, bag)
@@ -114,7 +114,7 @@ def iki_ayak(R, B, L=.306, yuk=1., en=1.):
 def corap(B, ust=.205, n=24):
     """fitilli çorap: baldırdan ayakkabının içine; gövdenin yüzeyinden 2 mm dışarıda, üstte kalın lastik"""
     from mathutils import Vector
-    O = []; zs = [ust, ust, ust - .004, ust - .026, ust - .030, .150, .125, .100, .078, .055]; pay = [-.0015, .0044, .0054, .0052, .0036, .0032, .0030, .0026, .002, .002]; v = [1, .97, .94, .72, .68, .50, .36, .22, .10, 0]
+    O = []; zs = [ust, ust, ust - .004, ust - .026, ust - .030, .150, .125, .100, .078, .055]; pay = [-.0015, .0044, .0054, .0052, .0042, .0040, .0036, .0030, .002, .002]; v = [1, .97, .94, .72, .68, .50, .36, .22, .10, 0]
     for sg, k in ((1, 'r'), (-1, 'l')):
         a, c = np.array(B.k['foot_' + k]), np.array(B.k['calf_' + k]); G = np.zeros((n, len(zs), 3)); W = np.zeros((n * len(zs), len(B.g)))
         for j, (z, p) in enumerate(zip(zs, pay)):

@@ -230,7 +230,7 @@ namespace TennisSmash.Game
         // Neden ayrı kort ve SetActive: çim kort bir kez kurulur ve saklanır; menüye girip çıkarken yalnız iki nesne açılıp
         // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten düz çimdeyse onun kortu kullanılır.
         CourtView menuKort; bool menuSahne;
-        public void MenuSahnesi(bool acik) { if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
+        public void MenuSahnesi(bool acik) { SporcuView.KesimUzaklik(!acik); if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
         // Dükkan ve Oyuncum'un kendi sahnesi (2026-12-26, Game/VitrinSahne.cs): açıkken iki kort da çizilmez.
         VitrinSahne vitrinS; bool vitrinAcik;
         public VitrinSahne VitrinS { get { return vitrinAcik ? vitrinS : null; } }
