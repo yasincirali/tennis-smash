@@ -77,7 +77,8 @@ namespace TennisSmash.Game
                 // Onay işareti zeminle karşıt: açık renkte orman, koyuda krem.
                 if (secili_) d.Add(Simge("simge_onay", 20, c.r * .3f + c.g * .59f + c.b * .11f > .5f ? ORMAN : KREM));
                 dis.Add(d);
-                if (ad != null) { var l = Yazi(ad[i], Y_DIP, secili_ ? KREM : SOLUK, secili_); l.style.unityTextAlign = TextAnchor.UpperCenter; l.style.marginTop = Pt(4); dis.Add(l); }
+                if (ad != null) { var l = Yazi(ad[i], Y_DIP, secili_ ? KREM : SOLUK, secili_); l.style.unityTextAlign = TextAnchor.UpperCenter; l.style.marginTop = Pt(4); dis.Add(l); Erisim.Isle(l, ErisimRol.Gizli);   // adı düğmenin kendisi okur
+                }
                 iz.Add(dis);
             }
             return iz;

@@ -808,7 +808,7 @@ namespace TennisSmash.Game
                     kategori = sevincSekme ? (int)Kategori.Sevinc : kategori == (int)Kategori.Sevinc ? 0 : kategori;
                     secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); Kur();
                 }, dar ? Y_DIP : Y_YARDIM);
-                d.style.flexGrow = 1; d.style.flexShrink = 1; Dolgu(d, 0, 4); Kose(d, 12); ((ErisimBilgi)d.userData).secili = sec; if (buyuk) d.style.width = Length.Percent(48); seg.Add(d);
+                d.style.flexGrow = 1; d.style.flexShrink = 1; Dolgu(d, 0, 4); Kose(d, 12); { var eb = (ErisimBilgi)d.userData; eb.secili = sec; eb.pasif = false; } if (buyuk) d.style.width = Length.Percent(48); seg.Add(d);
             }
             gv.Add(seg);
             if (yetenekSekme) YetenekKur(gv); else if (karakterSekme) KarakterKur(gv); else GorunumKur(gv);
@@ -1000,7 +1000,7 @@ namespace TennisSmash.Game
                 else if (du == Ilerleme.Durum.SeviyeYetmez) dg = Pasif(Dil.F("Seviye {0}", Ilerleme.Kapi(k)), D_KUCUK, "simge_kilit", Y_DIP);
                 else if (du == Ilerleme.Durum.TopYetmez) dg = Pasif(Ilerleme.Bedel(k).ToString(), D_KUCUK, "top");
                 else dg = SimgeDugme(Ilerleme.Bedel(k).ToString(), D_KUCUK, "top", ALTIN_P, ORMAN, () => { if (Kayit.I.Yukselt(yy)) { Kayit.Kaydet(); root.His_Satin(); Kur(); } }, Y_GOVDE);
-                dg.style.minWidth = Pt(84); dg.style.flexShrink = 0; Yanina(sat, orta, dg);
+                Erisim.Ad(dg, null, Dil.T(YET_AD[y])); dg.style.minWidth = Pt(84); dg.style.flexShrink = 0; Yanina(sat, orta, dg);
                 sv.Add(sat);
             }
             var not = Kutu(true); not.style.marginTop = Pt(4); not.style.marginBottom = Pt(8); not.style.alignItems = Align.FlexStart;
@@ -1541,7 +1541,7 @@ namespace TennisSmash.Game
             var bil = Kutu(); bil.style.flexGrow = 1; bil.style.flexShrink = 1; bil.style.flexBasis = 0; bil.style.marginRight = Pt(8);
             bil.Add(Yazi(ad, Y_GOVDE, KREM, true)); bil.Add(Yazi(aciklama, Y_DIP, SOLUK)); sat.Add(bil);
             sat.style.flexShrink = 0;
-            if (denetim != null) { denetim.style.flexShrink = 0; Yanina(sat, bil, denetim); }
+            if (denetim != null) { Erisim.Ad(denetim, null, Dil.T(ad)); denetim.style.flexShrink = 0; Yanina(sat, bil, denetim); }
             kap.Add(sat);
         }
         // Satır düğmesi: hep aynı genişlik (Aç ile Sıfırla alt alta aynı hizada bitsin).
