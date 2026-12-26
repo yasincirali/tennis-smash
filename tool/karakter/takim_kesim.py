@@ -249,7 +249,7 @@ def temel(B, A):
     o, R = govde_ust('temel', B, A, boyun(B, .018), kol=.46, etek=-.030, bol=(.006, .022, .013), etekbant=(.020, .0012)); return R + [ribana_yaka(B, o)]
 
 
-def yama(B, o, cx, cz, w, h, yer, u0, u1, kal=.0022, on=True, sivri=.012):
+def yama(B, o, cx, cz, w, h, yer, u0, u1, kal=.0040, on=True, sivri=.012):
     """dikili parça (cep): kumaşa oturan kalın dikdörtgen, altı hafif sivri"""
     T = agac(o); y = 1 if on else -1; X = np.array([-.503, -.5, -.44, -.15, .15, .44, .5, .503]) * w; Z = np.array([.503, .5, .42, .1, -.2, -.44, -.5, -.503]) * h; G = np.zeros((8, 8, 3))
     for i, a in enumerate(Z):
