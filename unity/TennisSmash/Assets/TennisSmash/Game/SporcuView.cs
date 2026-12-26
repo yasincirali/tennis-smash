@@ -33,6 +33,7 @@ namespace TennisSmash.Game
     {
         public Color forma, forma2, forma3, sort, sort2, sort3, ayakkabi, cerceve, bogaz, kordaj, bant;
         public Desen formaDesen, sortDesen; public bool formaParlak, sortParlak, raketParlak;
+        public string formaSkin, sortSkin, raketSkin, ayakkabiSkin, bantSkin;   // 2026-12-26: baskı anahtarı (Core/Skin.cs), null = düz renk ya da desen
     }
 
     public partial class SporcuView : MonoBehaviour
@@ -177,9 +178,11 @@ namespace TennisSmash.Game
         public const float PARLAK = .5f;
         public void Giy(Gorunus g)
         {
+            isili.Clear(); Skin.Ek fe = Skin.EkRenk(g.formaSkin), ae = Skin.EkRenk(g.ayakkabiSkin); GovdeBoya(fe.biye, ae.corap, ae.taban, ae.lastik, ae.bagcik);
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 string ad = r.name; int k = ad.LastIndexOf("__", System.StringComparison.Ordinal); string et = k >= 0 ? ad.Substring(k + 2) : "";
+                if (SkinGiy(r, ad, et, g)) continue;   // 2026-12-26: baskılı parça (SporcuView.Skin.cs)
                 if (et == "forma") Kumas(r, g.formaDesen, false, g.forma, g.forma2, g.forma3, g.formaParlak);
                 else if (et == "sort") Kumas(r, g.sortDesen, true, g.sort, g.sort2, g.sort3, g.sortParlak);
                 else if (et == "taban" || et == "ayakkabi") r.material.color = g.ayakkabi;   // ayakkabı: yuva 0 = saya
@@ -213,21 +216,25 @@ namespace TennisSmash.Game
         // atlas olduğu gibi kullanılır (eski görünüş birebir). Seçimde 8×8'lik kopya: her yüz kendi hücresinin ortasını okuduğu
         // için tek piksel yeter; ten, dudak ve kaş hücreleri yeniden boyanır, göz, çorap, taban ve bağcık aynı kalır.
         // Dudak, varsayılan dudağın tene oranıyla yeni tenden; kaş saç renginden biraz koyu.
-        static readonly Dictionary<int, Material> govdeM = new Dictionary<int, Material>();
+        // 2026-12-26 (skinler): biye (yaka ve kol ağzı), çorap, ayakkabının tabanı, alt lastiği ve bağcığı da birer hücredir; parça baskısı
+        // boyarsa anahtara girer (GovdeBoya, SporcuView.Skin.cs). Aynı bileşim yine tek malzemedir.
+        static readonly Dictionary<string, Material> govdeM = new Dictionary<string, Material>();
         const string GOVDE_AD = "atlet_govde"; const int ATLAS_N = 8;
         static readonly Color TEN0 = Kit.Hex("#D9996B"), DUDAK0 = Kit.Hex("#B9674F"), KAS0 = Kit.Hex("#59483C");
-        static Material GovdeMalzeme(int beden, int ten, int renk)
+        static readonly Color BIYE0 = Kit.Hex("#F7F7F6"), CORAP0 = Kit.Hex("#F6F1E7"), LASTIK0 = Kit.Hex("#D7F23C"), BAGCIK0 = Kit.Hex("#F9F9F8");
+        static Material GovdeMalzeme(int beden, int ten, int renk, string biye = null, string corap = null, string lastik = null, string bagcik = null)
         {
-            int an = beden * 10000 + ten * 100 + renk; Material m; if (govdeM.TryGetValue(an, out m) && m != null) return m;
+            string an = beden * 10000 + ten * 100 + renk + biye + "/" + corap + "/" + lastik + "/" + bagcik; Material m; if (govdeM.TryGetValue(an, out m) && m != null) return m;
             var tx = Resources.Load<Texture2D>(KAYNAK[beden] + "_govde"); if (tx == null) return null;
-            if ((ten != Kisi.TEN_ILK || renk != 0) && tx.isReadable)
+            if ((ten != Kisi.TEN_ILK || renk != 0 || biye != null || corap != null || lastik != null || bagcik != null) && tx.isReadable)
             {
                 var px = new Color[ATLAS_N * ATLAS_N]; int nt = 0; Color t = Kit.Hex(Kisi.TEN[ten]), sac = Kit.Hex(Kisi.RENK[renk]);
                 Color dudak = new Color(Mathf.Min(1f, t.r * DUDAK0.r / TEN0.r), Mathf.Min(1f, t.g * DUDAK0.g / TEN0.g), Mathf.Min(1f, t.b * DUDAK0.b / TEN0.b)), kas = sac * .78f; kas.a = 1f;
                 for (int y = 0; y < ATLAS_N; y++) for (int x = 0; x < ATLAS_N; x++)
                 {
                     Color c = tx.GetPixelBilinear((x + .5f) / ATLAS_N, (y + .5f) / ATLAS_N);
-                    if (Yakin(c, TEN0)) { c = t; nt++; } else if (Yakin(c, DUDAK0)) c = dudak; else if (renk != 0 && Yakin(c, KAS0)) c = kas;
+                    if (biye != null && Hucre(c, BIYE0)) c = Kit.Hex(biye); else if (corap != null && Hucre(c, CORAP0)) c = Kit.Hex(corap); else if (lastik != null && Hucre(c, LASTIK0)) c = Kit.Hex(lastik); else if (bagcik != null && Hucre(c, BAGCIK0)) c = Kit.Hex(bagcik);
+                    else if (Yakin(c, TEN0)) { c = t; nt++; } else if (Yakin(c, DUDAK0)) c = dudak; else if (renk != 0 && Yakin(c, KAS0)) c = kas;
                     px[y * ATLAS_N + x] = c;
                 }
                 if (nt != 1) Debug.LogWarning("Tennis Smash: gövde atlasında ten hücresi " + nt + " (1 olmalı): " + KAYNAK[beden]);
@@ -236,6 +243,8 @@ namespace TennisSmash.Game
             }
             m = Kit.Lit(Color.white, .22f); m.name = GOVDE_AD; m.mainTexture = tx; govdeM[an] = m; return m;
         }
+        // Biye (#F7F7F6), göz akı ve bağcık (#F9F9F8) birbirine 2 birim yakın: hücre ayrımı 1 birim payla.
+        static bool Hucre(Color a, Color b) { return Mathf.Abs(a.r - b.r) < .0045f && Mathf.Abs(a.g - b.g) < .0045f && Mathf.Abs(a.b - b.b) < .0045f; }
         static bool Yakin(Color a, Color b) { return Mathf.Abs(a.r - b.r) < .02f && Mathf.Abs(a.g - b.g) < .02f && Mathf.Abs(a.b - b.b) < .02f; }
 
         // Kişi (2026-12-22): seçilen saç açılır, diğerleri kapanır (çizim çağrısı artmaz); saç ve gövde renkleri. Gövde burada
@@ -251,9 +260,10 @@ namespace TennisSmash.Game
                     r.material.color = renk; continue;
                 }
                 var ms = r.sharedMaterials; bool degisti = false;
-                for (int i = 0; i < ms.Length; i++) if (ms[i] != null && ms[i].name.StartsWith(GOVDE_AD, System.StringComparison.Ordinal)) { var g = GovdeMalzeme(beden, k.ten, k.renk); if (g != null) { ms[i] = g; degisti = true; } }
+                for (int i = 0; i < ms.Length; i++) if (ms[i] != null && ms[i].name.StartsWith(GOVDE_AD, System.StringComparison.Ordinal)) { var g = r.name.EndsWith("__ayakkabi", System.StringComparison.Ordinal) ? GovdeMalzeme(beden, k.ten, k.renk, null, ekTaban, ekLastik, ekBagcik) : GovdeMalzeme(beden, k.ten, k.renk, ekBiye, ekCorap); if (g != null) { ms[i] = g; degisti = true; } }
                 if (degisti) r.sharedMaterials = ms;
             }
+            kisiSon = k;
             if (!acildi && ilk != null) { ilk.enabled = true; Debug.LogWarning("Tennis Smash: " + sacAd + " FBX'te yok, " + ilk.name + " kullanılıyor"); }
         }
         // Gövde değişiyor: model hemen sahneden çıkar (aynı karede arayan bulmasın), kare sonunda silinir.
@@ -443,7 +453,7 @@ namespace TennisSmash.Game
 
         public void Sync(Match M, float dtGercek)
         {
-            var a = taraf == 0 ? M.me : M.op; float dt = dtGercek * M.zamanK;
+            var a = taraf == 0 ? M.me : M.op; float dt = dtGercek * M.zamanK; Isit(M.topCanli ? M.ralli : 0);
             var vW = new Vector3(a.vx, 0, -a.vy); float sur = vW.magnitude;
             string k = a.klip ?? "";
             // Servis yerine yürürken servis duruşu oynamaz (2026-12-13, yasin: servis animasyonu doğal konumdan başlamalı): yürüyüş
@@ -565,7 +575,7 @@ namespace TennisSmash.Game
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
             YerlesSur(vurusta, a.klipT, dt, dtGercek);
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + new Vector3(0, hop, 0);
-            float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw, 0);
+            float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw + (vitrin || sevincOniz ? VitrinDon : 0f), 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
             if (vurdu && vurusta) temasBekle = true;
             if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;

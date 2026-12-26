@@ -43,6 +43,7 @@ namespace TennisSmash.Game
                 sort = Kit.Hex(s.renk), sort2 = Kit.Hex(s.renk2 ?? s.renk), sort3 = Kit.Hex(s.renk3 ?? s.renk2 ?? s.renk), sortDesen = s.desen, sortParlak = s.sinif == Katalog.EFSANE,
                 ayakkabi = Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), bant = Kit.Hex(Kayit.P[parca[(int)Kategori.Bant]].renk),
                 cerceve = Kit.Hex(r.renk), bogaz = Kit.Hex(r.renk2 ?? "#14213D"), kordaj = Kit.Hex(r.renk3 ?? "#FFFFFF"), raketParlak = r.sinif == Katalog.EFSANE,
+                formaSkin = Skin.Anahtar(parca[(int)Kategori.Forma]), sortSkin = Skin.Anahtar(parca[(int)Kategori.Sort]), raketSkin = Skin.Anahtar(parca[(int)Kategori.Raket]), ayakkabiSkin = Skin.Anahtar(parca[(int)Kategori.Ayakkabi]), bantSkin = Skin.Anahtar(parca[(int)Kategori.Bant]),
             };
         }
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
@@ -228,14 +229,19 @@ namespace TennisSmash.Game
         // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten düz çimdeyse onun kortu kullanılır.
         CourtView menuKort; bool menuSahne;
         public void MenuSahnesi(bool acik) { if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
+        // Dükkan ve Oyuncum'un kendi sahnesi (2026-12-26, Game/VitrinSahne.cs): açıkken iki kort da çizilmez.
+        VitrinSahne vitrinS; bool vitrinAcik;
+        public VitrinSahne VitrinS { get { return vitrinAcik ? vitrinS : null; } }
+        public void VitrinAc(bool a, Color c, float huzme, bool hemen) { if (a && vitrinS == null) vitrinS = VitrinSahne.Kur(transform); if (vitrinS != null && a) vitrinS.Renk(c, huzme, hemen || !vitrinAcik); if (a == vitrinAcik) return; vitrinAcik = a; MenuSahneUygula(); }
+        public void VitrinParla() { if (vitrinAcik) vitrinS.Parla(); }
         void MenuSahneUygula()
         {
-            if (kort == null) return;
+            if (kort == null) return; bool st = menuSahne && vitrinAcik;
             bool ayri = menuSahne && !(match.zemin.id == "grass" && GorSahne == Sahne.Zemin);   // 2026-12-23: çim turnuva kortu menüye gelmez, menü hep kulüp kortunda
             if (ayri && menuKort == null) { Color a; menuKort = CourtView.Build(transform, Surface.Cim, out a); }
-            if (menuKort != null) menuKort.gameObject.SetActive(ayri);
-            kort.gameObject.SetActive(!ayri);
-            if (menuSahne) Kulup(); else Hava();
+            if (menuKort != null) menuKort.gameObject.SetActive(ayri && !st);
+            kort.gameObject.SetActive(!ayri && !st); if (vitrinS != null) vitrinS.gameObject.SetActive(st);
+            if (st) vitrinS.Isikla(gunes, cam); else if (menuSahne) Kulup(); else Hava();
             if (ben != null) ben.Vitrin = menuSahne;   // 2026-12-17: menüde servis hazırlığı değil, özgüvenli vitrin duruşu
         }
         // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif

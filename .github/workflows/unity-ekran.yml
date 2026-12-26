@@ -21,7 +21,7 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 140   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
+    timeout-minutes: 155   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
     steps:
       - uses: actions/checkout@v4
 
@@ -128,6 +128,11 @@ jobs:
             -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tsdil tr || echo "oyuncu (kişi) çıkış kodu $?"
           cat "$RUNNER_TEMP/ekran/kisi/rapor.txt" || echo "kişi raporu yok"
           grep -q "^kisi bitti" "$RUNNER_TEMP/ekran/kisi/rapor.txt" || { echo "::error::Kişi turu bitmedi"; exit 1; }
+          # Skin turu (2026-12-26, Game/SkinTuru.cs): baskılı takımlar maçta ve Dükkan sahnesinde, topun okunurluğu, kare maliyeti, bellek.
+          mkdir -p "$RUNNER_TEMP/ekran/skin"
+          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/skin/player.log" -tsskin "$RUNNER_TEMP/ekran/skin" -tsdil tr || echo "oyuncu (skin) çıkış kodu $?"
+          cat "$RUNNER_TEMP/ekran/skin/rapor.txt" || echo "skin raporu yok"
           for r in "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt"; do
             grep -q "^dil " "$r" || { echo "::error::Ekran turu bitmedi: $r"; exit 1; }
           done
@@ -135,6 +140,7 @@ jobs:
           grep -q "^arkadas bitti" "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || { echo "::error::Arkadaş turu bitmedi"; exit 1; }
           grep -q "^canli bitti" "$RUNNER_TEMP/ekran/canli/rapor.txt" || { echo "::error::Canlı maç turu bitmedi"; exit 1; }
           grep -q "^kupa bitti" "$RUNNER_TEMP/ekran/kupa/rapor.txt" || { echo "::error::Özel kupa turu bitmedi"; exit 1; }
+          grep -q "^skin bitti" "$RUNNER_TEMP/ekran/skin/rapor.txt" || { echo "::error::Skin turu bitmedi"; exit 1; }
           grep -q "^cim bitti" "$RUNNER_TEMP/ekran/cim/rapor.txt" || { echo "::error::Çim kort turu bitmedi"; exit 1; }
 
       - uses: actions/upload-artifact@v4

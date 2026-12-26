@@ -112,6 +112,21 @@ public static class KatalogTest
         }
         Kontrol("Oyuncum sırası: baştan gelen önde, sınıf artan, her parça bir kez", sr && toplam == P.Length, toplam + " / " + P.Length);
 
+        // 11. Baskılı skinler (2026-12-26, Core/Skin.cs): satılan her takımın beş parçasında baskı var ve dosyası depoda; hücre renkleri çizen betikle aynı.
+        {
+            string kok = "unity/TennisSmash/Assets/Resources/skin/", eksikD = ""; int dn = 0, tb = 0;
+            for (int i = 0; i < P.Length; i++) { string d = Skin.Dosya(i); if (d == null) { if (P[i].takim >= 0) eksikD += " anahtar:" + i; continue; } dn++; if (P[i].takim >= 0) tb++; if (!System.IO.File.Exists(kok + d + ".png")) eksikD += " " + d; if (P[i].kat == Kategori.Raket && !System.IO.File.Exists(kok + Skin.Anahtar(i) + "_kordaj.png")) eksikD += " " + d + "/kordaj"; }
+            Kontrol("Skin baskıları: her takım parçasının baskısı var, dosyalar yerinde", eksikD == "" && tb == Katalog.T.Length * 5, dn + " parça baskılı" + eksikD);
+            string py = System.IO.File.ReadAllText("tool/skin/takimlar.py"); py = py.Substring(py.IndexOf("EK = {")); py = py.Substring(0, py.IndexOf("\n}")); string farkE = ""; int en = 0;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(py, @"'(\w+)': *\(([^)]*)\)"))
+            {
+                en++; var e = Skin.EkRenk(m.Groups[1].Value); var py5 = m.Groups[2].Value.Split(','); var cs5 = new[] { e.biye, e.corap, e.taban, e.lastik, e.bagcik };
+                for (int j = 0; j < 5; j++) { string v = py5[j].Trim().Trim('\''); if (v == "None") v = null; if (!string.Equals(v, cs5[j], StringComparison.OrdinalIgnoreCase)) farkE += " " + m.Groups[1].Value + "." + j; }
+            }
+            Kontrol("Skin hücre renkleri: Core/Skin.cs ile tool/skin/takimlar.py aynı", farkE == "" && en >= 10, en + " takım" + farkE);
+            Kontrol("Kor ışıması sınırda (0,8–1,35), Hareket Azalt'ta sabit", Skin.Isi(.3f, 40, false) <= 1.351f && Skin.Isi(2f, 0, false) >= .79f && Skin.Isi(1f, 0, true) == Skin.Isi(5f, 0, true), "");
+        }
+
         Console.WriteLine((kalan == 0 ? "KATALOG OK" : "KATALOG FAIL") + " (" + gecen + "/" + (gecen + kalan) + ")");
         return kalan == 0 ? 0 : 1;
     }

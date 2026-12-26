@@ -26,11 +26,13 @@ def lav_ayakkabi(D):
 
 
 def lav_raket(D):
-    t = Raket('#22201F', '#1A1A1E', '#1A1A1E'); d, i, N = voronoi(t.u * 1.0, (t.v - .5) * .5, 150, (0, 1, -.27, .27), 6); y = ~t.sap; isi = np.where(t.cer, ss(.95, .1, t.tepe), .8) * (.55 + .8 * gurultu(t.H, t.W, 50, 4)); isi = np.clip(isi, 0, 1) * y; catlak(t, t.u, t.v, d, isi, .010); s = t.sap & (np.mod(t.u * 9.5 + (t.v - .02) / .22, 1) < .14); t.boya(s * 1., '#FF8A2A', 0., .5); t.kaydet(D, 'lav_raket')
+    """çatlaklar yalnız tepede; boğazda tek kor şerit (maç uzaklığında kalabalık durmasın)"""
+    t = Raket('#22201F', '#1A1A1E', '#1A1A1E'); d, i, N = voronoi(t.u * 1.0, (t.v - .5) * .5, 80, (0, 1, -.27, .27), 6); isi = np.clip(t.cer * ss(.50, .80, t.tepe) * (.75 + .5 * gurultu(t.H, t.W, 50, 4)), 0, 1); catlak(t, t.u, t.v, d, isi, .012)
+    t.boya(t.cer * (np.abs(t.tepe - .44) < .025), '#FF6A1A', 0., .9); t.boya(t.bog * (np.abs((t.v - .38) / .10) < .22), '#FF6A1A', 0., .8); t.boya(t.sap * (t.u > .93), '#FF6A1A', 0., .6); t.kaydet(D, 'lav_raket')
 
 
 def lav_bant(D):
-    t = Bant('#1A1A1E'); d, i, N = voronoi(t.u, t.v * .25, 34, (0, 1, 0, .25), 6); catlak(t, t.u, t.v, d, np.clip(.4 + .8 * gurultu(t.H, t.W, 24, 4), 0, 1), .012); t.kaydet(D, 'lav_bant')
+    t = Bant('#1A1A1E'); g = np.abs(t.v - .5) * 2; t.boya(ss(.62, .20, g), '#D0342C', 0., .55); t.boya(ss(.34, .14, g), '#FF8A2A', 0., .9); t.kaydet(D, 'lav_bant')
 
 
 # ============================================================ Buz (Efsane): donmuş kristal yüzeyler, altı raketten kar tanesi
@@ -49,7 +51,7 @@ def buz_forma(D):
     t.boya(np.ones_like(X), R); t.boya(ss(.05, .0, ken) * .55, '#FFFFFF'); t.g = (.55 + .4 * ton).astype(np.float32); t.boya(ss(.12, .0, Y) * .55 * ~t.kol, '#0E4F93')
     n = gurultu(t.H, t.W, 5 * SS, 3, 2); t.boya(ss(.80, .9, n) * ss(.30, .55, Y) * .8, '#FFFFFF', None, .25)
     r = np.hypot(t.X, t.Y - .335); t.boya(t.arka * np.exp(-(r / .12) ** 2) * .75, '#1B6FB8'); L = t.cokgen(kay(kar_raket(.165), 0, .335), t.yer('arka')); H = np.clip(gaussian_filter(L, 9) * 1.6, 0, 1); t.boya(H * .55, '#BFE6FF', None, .35); t.boya(L, '#FFFFFF', None, .75)
-    t.boya(t.cokgen(kay(kar_raket(.05), .085, .44), t.yer('on')), '#FFFFFF', None, .4); t.kaydet(D, 'buz_forma')
+    t.boya(t.cokgen(kay(kar_raket(.04), .080, .488), t.yer('on')), '#FFFFFF', None, .4); t.kaydet(D, 'buz_forma')
 
 
 def buz_sort(D):
@@ -85,9 +87,9 @@ def altin_forma(D):
     for a, b in ((.165, .172), (.180, .232), (.240, .247)): altin(t, ((t.Y > a) & (t.Y < b) & t.govde) * 1.)
     z = np.abs(np.mod(t.X / .026, 1) - .5) * 2; t.boya(((t.Y > .188) & (t.Y < .224) & t.govde) * (np.abs((t.Y - .206) / .016) + z < 1.) * 1., '#17181C', 0., None, .4)
     # sırtta güneş: kuşaktan yükselen ışınlar, ortasında çapraz raketler
-    a = np.arctan2(t.X, t.Y - .247); r = np.hypot(t.X, t.Y - .247); n = 15; f = np.abs(np.mod(a / math.pi * n + .5, 1) - .5) * math.pi / n * r; L = np.where(np.mod(np.round(a / math.pi * n), 2) == 0, .335, .265); isn = t.aa(f - .0085 * ss(.05, .3, r) - .0016) * ((r > np.where(t.arka, .125, .06)) & (r < np.where(t.arka, L, L * .62))) * (t.Y > .25) * t.govde; altin(t, isn)
+    a = np.arctan2(t.X, t.Y - .247); r = np.hypot(t.X, t.Y - .247); n = 15; f = np.abs(np.mod(a / math.pi * n + .5, 1) - .5) * math.pi / n * r; L = np.where(np.mod(np.round(a / math.pi * n), 2) == 0, .335, .265); isn = t.aa(f - .0085 * ss(.05, .3, r) - .0016) * ((r > np.where(t.arka, .125, .030)) & (r < np.where(t.arka, L, L * .40))) * (t.Y > .25) * t.govde; altin(t, isn)
     altin(t, t.arka * t.aa(np.abs(r - .118) - .0035) * (t.Y > .247)); altin(t, t.arka * t.aa(np.abs(r - .106) - .0012) * (t.Y > .247)); q = np.hypot(t.X, t.Y - .300); t.boya(t.arka * t.aa(q - .046), '#17181C', 0.); altin(t, t.arka * t.aa(np.abs(q - .042) - .003)); altin(t, t.cokgen(kay(top_dikis(.042), 0, .300, .5), t.yer('arka')) * (q < .042))
-    altin(t, t.on * t.cokgen(kay(defne(.030), .085, .43) + [('d', .085, .43, .010)], t.yer('on'))); t.kaydet(D, 'altin_forma')
+    t.kaydet(D, 'altin_forma')
 
 
 def altin_sort(D):
@@ -110,18 +112,25 @@ def altin_bant(D):
 def dalga(X, faz, b, g): return g * (np.sin((X / b + faz) * 2 * math.pi) * .6 + np.abs(np.sin((X / b * .5 + faz) * 2 * math.pi)) * .5)
 
 
+def bogaz_manzara(t, m, yer, merkez=0., R=.112, kule=.115, tepe=.425):
+    """gün batımında köprü: m = hangi parça (maske)"""
+    X, Y = t.X - merkez, t.Y; r = np.hypot(X, Y - .30); t.boya(m * np.exp(-np.clip(r - R, 0, 9) / .05) * .55, '#B3262E'); g = ss(.2, .42, Y)[..., None]; t.boya(m * t.aa(r - R - .002), hx('#E2463C') * (1 - g) + hx('#F28A55') * g)
+    for q in range(4): y = .215 + q * .022; t.boya(m * t.aa(r - R - .002) * t.aa(np.abs(Y - y) - .0055 + q * .0011), '#2A3F73')
+    P = []
+    for x in (-kule, kule): P += [serit([(x - .010, .13), (x - .010, tepe)], .0075), serit([(x + .010, .13), (x + .010, tepe)], .0075)] + [serit([(x - .013, y), (x + .013, y)], .006) for y in (.27, .33, .39, .42) if y < tepe]
+    kab = lambda x: .245 + (tepe - .255) * (abs(x) / kule) ** 2 if abs(x) <= kule else tepe - .010 - (abs(x) - kule) * 1.55
+    P.append(serit([(x, kab(x)) for x in np.linspace(-kule - .115, kule + .115, 90)], .0055)); P.append(serit([(-.36, .212), (0, .222), (.36, .212)], .0105)); P += [serit([(x, .216), (x, kab(x))], .0022) for x in np.arange(-kule - .1, kule + .1, .0143) if kab(x) > .222]
+    t.boya(t.cokgen(kay(P, merkez), t.yer(yer)) * m, '#F6F1E7')
+
+
 def bogaz_forma(D):
-    t = Forma('#14213D'); X, Y = t.X, t.Y; k = ss(.16, .60, Y); t.boya(t.govde * 1., hx('#2A3F73') * (1 - k[..., None]) + hx('#0E1730') * k[..., None])
-    A = t.arka; r = np.hypot(X, Y - .30); t.boya(A * np.exp(-np.clip(r - .11, 0, 9) / .05) * .55, '#B3262E'); t.boya(A * t.aa(r - .112), hx('#E2463C') * (1 - ss(.2, .42, Y))[..., None] + hx('#F28A55') * ss(.2, .42, Y)[..., None])
-    for q in range(4): y = .215 + q * .022; t.boya(A * t.aa(r - .112) * t.aa(np.abs(Y - y) - .0055 + q * .0011), '#2A3F73')
-    kc = '#F6F1E7'; P = []
-    for x in (-.115, .115): P += [serit([(x - .010, .13), (x - .010, .425)], .0075), serit([(x + .010, .13), (x + .010, .425)], .0075)] + [serit([(x - .013, y), (x + .013, y)], .006) for y in (.27, .33, .39, .42)]
-    kab = lambda x: .245 + (.415 - .245) * (abs(x) / .115) ** 2 if abs(x) <= .115 else .415 - (abs(x) - .115) * 1.55
-    P.append(serit([(x, kab(x)) for x in np.linspace(-.23, .23, 80)], .0055)); P.append(serit([(-.33, .212), (0, .222), (.33, .212)], .0105)); P += [serit([(x, .216), (x, kab(x))], .0022) for x in np.arange(-.2, .201, .0143) if kab(x) > .222]
-    t.boya(t.cokgen(P, t.yer('arka')) * A, kc)
+    t = Forma('#14213D'); X, Y = t.X, t.Y; k = ss(.16, .60, Y); t.boya(t.govde * 1., hx('#2A3F73') * (1 - k[..., None]) + hx('#0E1730') * k[..., None]); kc = '#F6F1E7'
+    bogaz_manzara(t, t.arka * 1., 'arka'); bogaz_manzara(t, t.on * 1., 'on', 0., .098, .150, .345)
     for i, (y, c, b, f) in enumerate(((.165, '#3B5596', .15, .1), (.125, '#B3262E', .13, .45), (.088, '#1C2C56', .15, .8), (.048, '#F6F1E7', .12, .2), (.036, '#14213D', .12, .2))): t.boya(t.govde * t.aa(Y - y - dalga(X, f, b, .014)), c)
-    for x, y, s in ((.155, .47, 1.), (.195, .445, .7), (-.17, .485, .8)): t.boya(t.cokgen([serit(yay(x - .017 * s, y - .012 * s, .017 * s, .015 * s, .2, math.pi * .95, 14), .0045 * s), serit(yay(x + .017 * s, y - .012 * s, .017 * s, .015 * s, math.pi * .05, math.pi - .2, 14), .0045 * s)], t.yer('arka')), kc)
-    on = t.on & (Y > .19); f = np.mod(Y / .052, 1); t.boya(on * t.aa((np.abs(f - .5) - .16) * .052), '#B3262E'); f2 = np.mod(t.Y / .036, 1); t.boya(t.kol * t.aa((np.abs(f2 - .5) - .2) * .036), '#B3262E'); t.kaydet(D, 'bogaz_forma')
+    marti = lambda x, y, s: [serit(yay(x - .017 * s, y - .012 * s, .017 * s, .015 * s, .2, math.pi * .95, 14), .0045 * s), serit(yay(x + .017 * s, y - .012 * s, .017 * s, .015 * s, math.pi * .05, math.pi - .2, 14), .0045 * s)]
+    for x, y, s in ((.10, .49, 1.), (.145, .465, .7), (-.12, .50, .8)): t.boya(t.cokgen(marti(x, y, s), t.yer('arka')), kc)
+    for x, y, s in ((.085, .44, .9), (.125, .418, .65)): t.boya(t.cokgen(marti(x, y, s), t.yer('on')), kc)
+    f2 = np.mod(t.Y / .036, 1); t.boya(t.kol * t.aa((np.abs(f2 - .5) - .2) * .036) * (Y < .075), '#B3262E'); t.kaydet(D, 'bogaz_forma')
 
 
 def bogaz_sort(D):
@@ -137,11 +146,11 @@ def bogaz_ayakkabi(D):
 
 
 def bogaz_raket(D):
-    t = Raket('#F6F1E7', '#14213D', '#B3262E'); t.boya(t.cer * (t.tepe < .42), '#14213D'); t.boya(t.cer * (np.abs(t.tepe - .44) < .02), '#F6F1E7'); w = .5 + .35 * np.sin(t.u * 2 * math.pi * 14); t.boya(t.cer * (t.tepe > .46) * (np.abs(t.yy - w) < .13), '#F6F1E7'); t.boya(t.bog * (np.abs(t.u - .5) < .06), '#B3262E'); t.kaydet(D, 'bogaz_raket')
+    t = Raket('#F6F1E7', '#14213D', '#B3262E'); t.boya(t.cer * (t.tepe < .42), '#14213D'); t.boya(t.cer * (np.abs(t.tepe - .45) < .03), '#F6F1E7'); t.boya(t.bog * (np.abs(t.u - .5) < .10), '#B3262E'); t.kaydet(D, 'bogaz_raket')
 
 
 def bogaz_bant(D):
-    t = Bant('#7A1E2C'); w = .5 + .22 * np.sin(t.u * 2 * math.pi * 9); t.boya(t.aa((t.v - w) * .25), '#14213D'); t.boya(t.aa((np.abs(t.v - w) - .09) * .25), '#F6F1E7'); t.kaydet(D, 'bogaz_bant')
+    t = Bant('#14213D'); t.boya((t.v > .5) * 1., '#7A1E2C'); t.boya((np.abs(t.v - .5) < .10) * 1., '#F6F1E7'); t.kaydet(D, 'bogaz_bant')
 
 
 # ============================================================ Retro (Efsane): doksanların kortu; iri şekiller, zikzak, nokta
@@ -274,7 +283,7 @@ def kulup_forma(D):
         for a, b, c in ((0, .020, '#0F3B29'), (.026, .034, '#D8B75E'), (.040, .046, '#0F3B29')): t.boya(m * ((d > a) & (d < b)) * 1., c)
     cizgi(t.govde, Y - .020); cizgi(t.on * (np.abs(X) < .17), (.478 + np.abs(X) * 1.15 - Y) * .66 - .0); cizgi(t.kol, Y - .012)
     r = np.hypot(X, Y - .385); t.boya(t.arka * t.aa(r - .098), '#0F3B29'); t.boya(t.arka * t.aa(np.abs(r - .087) - .0025), '#D8B75E'); t.boya(t.cokgen(kay(raket_motif(.145), .044, .325, .62) + kay(raket_motif(.145), -.044, .325, -.62), t.yer('arka')), '#F4EEDF'); t.boya(t.cokgen([('d', 0, .335, .0125)], t.yer('arka')), '#D7F23C')
-    r = np.hypot(X - .085, Y - .40); t.boya(t.on * t.aa(r - .026), '#0F3B29'); t.boya(t.cokgen(kay(raket_motif(.038), .096, .385, .62) + kay(raket_motif(.038), .074, .385, -.62), t.yer('on')), '#D8B75E'); t.kaydet(D, 'kulup_forma')
+    r = np.hypot(X - .085, Y - .485); t.boya(t.on * t.aa(r - .024), '#0F3B29'); t.boya(t.cokgen(kay(raket_motif(.036), .096, .471, .62) + kay(raket_motif(.036), .074, .471, -.62), t.yer('on')), '#D8B75E'); t.kaydet(D, 'kulup_forma')
 
 
 def kulup_sort(D):
@@ -301,7 +310,7 @@ def tur_forma(D):
     altin(t, t.cokgen(kay(defne(.128, 11, .30), 0, .345), t.yer('arka'))); altin(t, t.cokgen(kay(kupa(.150), 0, .275), t.yer('arka'))); t.boya(t.cokgen(kay([yildiz(.021)], 0, .386), t.yer('arka')), '#4F1C7E', 0.)
     altin(t, t.cokgen([yildiz(.013), ], lambda x, y: t.yer('arka')(x, y + .505)) + t.cokgen([yildiz(.010)], lambda x, y: t.yer('arka')(x - .035, y + .500)) + t.cokgen([yildiz(.010)], lambda x, y: t.yer('arka')(x + .035, y + .500)))
     # önde altın V ve göğüste küçük kupa
-    d = Y - (.235 + np.abs(X) * .62); altin(t, t.on * t.aa(np.abs(d) - .013)); t.boya(t.on * t.aa(np.abs(d + .026) - .0035), '#F4EEDF'); altin(t, t.cokgen(kay(kupa(.036), .085, .425), t.yer('on')))
+    d = Y - (.235 + np.abs(X) * .62); altin(t, t.on * t.aa(np.abs(d) - .013)); t.boya(t.on * t.aa(np.abs(d + .026) - .0035), '#F4EEDF'); altin(t, t.cokgen(kay(kupa(.034), .080, .470), t.yer('on')))
     altin(t, (t.govde & (Y > .012) & (Y < .026)) * 1.); altin(t, (t.kol & (Y > .012) & (Y < .024)) * 1.); t.kaydet(D, 'tur_forma')
 
 
@@ -328,7 +337,7 @@ def tur_bant(D):
 def destek_forma(D):
     t = Forma('#F4EEDF'); X, Y = t.X, t.Y; alt = .415 + .05 * np.abs(X) / .2; m = t.govde * t.aa(alt - Y); t.boya(m, '#B3262E'); u = np.abs(np.mod((X + Y) / .034, 1) - .5) + np.abs(np.mod((X - Y) / .034, 1) - .5); t.boya(t.govde * ss(.25, .43, Y) * (u < ss(.22, .42, Y) * .82) * (Y < alt), '#B3262E'); altin(t, t.govde * t.aa(np.abs(Y - alt + .004) - .0045)); t.boya(t.kol * 1., '#B3262E'); altin(t, t.kol * (np.abs(Y - .034) < .0045) * 1.)
     s = .185; h = [(16 * math.sin(q) ** 3 / 32 * s, (13 * math.cos(q) - 5 * math.cos(2 * q) - 2 * math.cos(3 * q) - math.cos(4 * q)) / 32 * s) for q in np.linspace(0, 2 * math.pi, 90)]; t.boya(t.cokgen([[(x * 1.16, y * 1.16 + .245) for x, y in h]], t.yer('arka')), '#F4EEDF'); t.boya(t.cokgen([[(x, y + .245) for x, y in h]], t.yer('arka')), '#B3262E'); altin(t, t.cokgen([[(x * 1.06, y * 1.06 + .245) for x, y in h] + [(x * .98, y * .98 + .245) for x, y in h[::-1]]], t.yer('arka'))); t.boya(t.cokgen(kay(raket_motif(.125), .040, .190, .45) + kay(raket_motif(.125), -.040, .190, -.45), t.yer('arka')), '#F4EEDF')
-    t.boya(t.cokgen([[(x * .22 + .085, y * .22 + .465) for x, y in h]], t.yer('on')), '#F4EEDF'); t.boya(t.govde * (Y < .022), '#B3262E'); t.kaydet(D, 'destek_forma')
+    t.boya(t.cokgen([[(x * .20 + .080, y * .20 + .487) for x, y in h]], t.yer('on')), '#F4EEDF'); t.boya(t.govde * (Y < .022), '#B3262E'); t.kaydet(D, 'destek_forma')
 
 
 def destek_raket(D):
