@@ -21,7 +21,7 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 140   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
+    timeout-minutes: 155   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
     steps:
       - uses: actions/checkout@v4
 
@@ -39,7 +39,12 @@ jobs:
           restore-keys: |
             unity-library-linux-v1-
 
-      - name: Unity Linux oyuncusu
+      - name: Dal ağacı
+        run: |
+          git fetch -q --depth 1 origin ekran/skin-tam && git worktree add --detach dal FETCH_HEAD
+          cp unity/TennisSmash/Assets/TennisSmash/Game/HizTuru.cs dal/unity/TennisSmash/Assets/TennisSmash/Game/
+          [ -d unity/TennisSmash/Library ] && cp -r unity/TennisSmash/Library dal/unity/TennisSmash/ || true
+      - name: Oyuncu ana
         uses: game-ci/unity-builder@v4.8.2
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -52,90 +57,36 @@ jobs:
           buildMethod: TennisSmash.EditorTools.CiBuild.Linux
           buildName: TennisSmash
           versioning: None
-
-      - name: Unity Library önbelleği (kaydet)
-        if: always()
-        uses: actions/cache/save@v4
+          allowDirtyBuild: true
+      - name: Taşı ana
+        run: sudo mv build build_ana && sudo chmod -R a+rwX build_ana
+      - name: Oyuncu dal
+        uses: game-ci/unity-builder@v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          path: unity/TennisSmash/Library
-          key: unity-library-linux-v1-${{ hashFiles('unity/TennisSmash/Assets/**', 'unity/TennisSmash/Packages/**') }}
-
-      - name: xvfb altında ekran turu
+          unityVersion: 6000.0.58f2
+          targetPlatform: StandaloneLinux64
+          projectPath: dal/unity/TennisSmash
+          buildMethod: TennisSmash.EditorTools.CiBuild.Linux
+          buildName: TennisSmash
+          versioning: None
+          allowDirtyBuild: true
+      - name: Taşı dal
+        run: sudo mv build build_dal && sudo chmod -R a+rwX build_dal
+      - name: Ölç
         run: |
-          # 2026-12-10: koşu 48581486399 "Unable to locate package libglu1-mesa" ile düştü (runner imajında paket adı/indeks
-          # değişti). Zorunlu ikili ayrı kurulur, indeks bir kez yeniden denenir; GLU isteğe bağlıdır (oyuncu onsuz da açılır).
           sudo apt-get update -qq || (sleep 10 && sudo apt-get update -qq)
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri > /dev/null
-          sudo apt-get install -y -qq libglu1-mesa > /dev/null 2>&1 || sudo apt-get install -y -qq libglu1 > /dev/null 2>&1 || echo "GLU paketi yok, onsuz devam"
-          ls -la build/StandaloneLinux64 || true
-          EXE=$(ls build/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
-          sudo chmod -R a+rwX build
-          mkdir -p "$RUNNER_TEMP/ekran"
-          export LIBGL_ALWAYS_SOFTWARE=1
-          # Maç sonu çekimi (2026-12-22, Game/MacSonuTuru.cs): kısa ayrı tur; plan kareleri, içten geçme ve kadraj ölçümü, dört kısa video.
-          mkdir -p "$RUNNER_TEMP/ekran/mac_sonu"
-          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/mac_sonu/player.log" -tsmacsonu "$RUNNER_TEMP/ekran/mac_sonu" -tsdil tr || echo "oyuncu (maç sonu) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || true
-          sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1 || true
-          for d in "$RUNNER_TEMP"/ekran/mac_sonu/video_*/; do
-            ls "$d"/*.jpg > /dev/null 2>&1 || continue
-            ffmpeg -loglevel error -y -framerate 30 -i "$d/%05d.jpg" -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "${d%/}.mp4" && rm -r "$RUNNER_TEMP/ekran/mac_sonu/$(basename "$d")"
-          done
-          # Arkadaş maçı (2026-12-22, Game/ArkadasTuru.cs): kısa ayrı tur; menü ve maç kareleri, taşma ve çakışma ölçümü, online kuralı.
-          mkdir -p "$RUNNER_TEMP/ekran/arkadas"
-          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/arkadas/player.log" -tsarkadas "$RUNNER_TEMP/ekran/arkadas" -tsdil tr || echo "oyuncu (arkadaş) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || true
-          # Özel kupalar (2026-12-23, Game/KupaTuru.cs): kısa ayrı tur; menü beş boy iki dil, beş kupanın kortu, akış ve bağlantı.
-          mkdir -p "$RUNNER_TEMP/ekran/kupa"
-          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kupa/player.log" -tskupa "$RUNNER_TEMP/ekran/kupa" -tsdil tr || echo "oyuncu (kupa) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/kupa/rapor.txt" || true
-          # Çim turnuva kortu (2026-12-23, Game/CimTuru.cs): önce / sonra kareleri, top, iz ve çizgi okunurluğu, kort maliyeti.
-          mkdir -p "$RUNNER_TEMP/ekran/cim"
-          timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/cim/player.log" -tscim "$RUNNER_TEMP/ekran/cim" -tsdil tr || echo "oyuncu (çim) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/cim/rapor.txt" || true
-          # Canlı maç (2026-12-23, Game/CanliTuru.cs): davet ve oda ekranları, sahte arkadaşla canlı maç, kopma, rövanş; iki "telefonun" skoru.
-          mkdir -p "$RUNNER_TEMP/ekran/canli"
-          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/canli/player.log" -tscanli "$RUNNER_TEMP/ekran/canli" -tsdil tr || echo "oyuncu (canlı) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/canli/rapor.txt" || true
-          timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -tsekran "$RUNNER_TEMP/ekran" -tsdil tr || echo "oyuncu çıkış kodu $?"
-          ls -la "$RUNNER_TEMP/ekran"
-          grep -E "EkranTuru|Exception|Error" "$RUNNER_TEMP/ekran/player.log" | grep -v ALSA | tail -60 || true
-          # 2026-12-18 (İngilizce): ilk tur -tsdil tr ile (runner dili İngilizce, yoksa ilk tur da İngilizce açılıyordu, r122);
-          # aynı tur İngilizce bir kez daha (ekran/en/). -tsdil kayda yazmaz; rapor.txt eksik çevirileri sayar.
-          mkdir -p "$RUNNER_TEMP/ekran/en"
-          timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/en/player.log" -tsekran "$RUNNER_TEMP/ekran/en" -tsdil en || echo "oyuncu (en) çıkış kodu $?"
-          grep -E "^dil |eksik" "$RUNNER_TEMP/ekran/en/rapor.txt" || true
-          # 2026-12-18 (r130): #48 ve #49'un kareleri turu ~15 dk'ya çıkardı; 900 sn'lik süre İngilizce turu yarıda kesti (çıkış 124)
-          # ve iş yine yeşil göründü. Süre 1500 sn; turlardan biri sonuna ("dil" satırı) varmadıysa iş kırmızı olur.
-          # 2026-12-19 (r150): sayı klibi (#56) ve rakip kadrosu (#57) kareleri birleşince Türkçe tur 1500 sn'yi aştı (54_klip
-          # karelerinde kesildi, İngilizce tur ~20 dk'da bitti). Tur başına 1800 sn, iş 85 dk.
-          # 2026-12-22 (desenli skinler): parça resimleri (Game/EsyaFoto.cs, -tsesya). Oyunun kendi dokusu ve uv'siyle 384x272 PNG;
-          # ekran-sonuc/r<N>/esya/ altına yazılır, Resources/ui/ altına elle alınır. Bitmezse iş kırmızı olmaz (resim yalnız yardımcı).
-          mkdir -p "$RUNNER_TEMP/ekran/esya"
-          timeout 600 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/esya/player.log" -tsesya "$RUNNER_TEMP/ekran/esya" -tsdil tr || echo "oyuncu (esya) çıkış kodu $?"
-          tail -3 "$RUNNER_TEMP/ekran/esya/esya_rapor.txt" || echo "esya_rapor yok"
-          # Kişi turu (2026-12-22, Game/KisiTuru.cs): kadın / erkek gövde, saç, ten föyleri; Karakter sekmesi; maçta içten geçme.
-          mkdir -p "$RUNNER_TEMP/ekran/kisi"
-          timeout 2400 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kisi/player.log" -tskisi "$RUNNER_TEMP/ekran/kisi" -tsdil tr || echo "oyuncu (kişi) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/kisi/rapor.txt" || echo "kişi raporu yok"
-          grep -q "^kisi bitti" "$RUNNER_TEMP/ekran/kisi/rapor.txt" || { echo "::error::Kişi turu bitmedi"; exit 1; }
-          for r in "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt"; do
-            grep -q "^dil " "$r" || { echo "::error::Ekran turu bitmedi: $r"; exit 1; }
-          done
-          grep -q "^macsonu bitti" "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || { echo "::error::Maç sonu turu bitmedi"; exit 1; }
-          grep -q "^arkadas bitti" "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || { echo "::error::Arkadaş turu bitmedi"; exit 1; }
-          grep -q "^canli bitti" "$RUNNER_TEMP/ekran/canli/rapor.txt" || { echo "::error::Canlı maç turu bitmedi"; exit 1; }
-          grep -q "^kupa bitti" "$RUNNER_TEMP/ekran/kupa/rapor.txt" || { echo "::error::Özel kupa turu bitmedi"; exit 1; }
-          grep -q "^cim bitti" "$RUNNER_TEMP/ekran/cim/rapor.txt" || { echo "::error::Çim kort turu bitmedi"; exit 1; }
+          sudo apt-get install -y -qq libglu1-mesa > /dev/null 2>&1 || true
+          export LIBGL_ALWAYS_SOFTWARE=1; O="$RUNNER_TEMP/ekran"; mkdir -p "$O"
+          for n in 1 2 3; do for a in ana dal; do
+            EXE=$(ls build_$a/StandaloneLinux64/TennisSmash* | grep -v '_Data' | head -1)
+            timeout 400 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 -force-glcore -logFile "$O/${a}_$n.log" -tshiz "$O/${a}_$n.txt" -tsdil tr || echo "$a $n $?"
+          done; done
+          for f in "$O"/*.txt; do echo "== $f"; cat "$f"; done; du -sk build_ana build_dal
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -150,9 +101,8 @@ jobs:
         run: |
           git config user.name "tennis-ekran"; git config user.email "ekran@users.noreply.github.com"
           W="$RUNNER_TEMP/sonuc"
-          if git fetch origin ekran-sonuc; then git worktree add -B ekran-sonuc "$W" origin/ekran-sonuc
-          else git worktree add --detach "$W" && (cd "$W" && git checkout --orphan ekran-sonuc && git rm -rfq . ); fi   # ilk koşu: boş dal
+          git worktree add --detach "$W" && (cd "$W" && git checkout --orphan sonuc-hiz && git rm -rfq . )   # DENEME DALI: tek koşuluk küçük dal, hızlı
           D="r${{ github.run_number }}"; mkdir -p "$W/$D"; cp -r "$RUNNER_TEMP/ekran/." "$W/$D/" || true
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
           cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
-          for i in 1 2 3 4 5; do git push -q origin ekran-sonuc && break; sleep $((i * 5)); git pull -q --rebase origin ekran-sonuc || true; done
+          git push -q -f origin sonuc-hiz
