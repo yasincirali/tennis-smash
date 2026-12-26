@@ -835,11 +835,12 @@ namespace TennisSmash.Game
             Kayit.giyili[(int)Kategori.Forma] = 46; Kayit.giyili[(int)Kategori.Sort] = 47; Kayit.giyili[(int)Kategori.Raket] = 48; Kayit.giyili[(int)Kategori.Ayakkabi] = 49; Kayit.giyili[(int)Kategori.Bant] = 50;
             root.Men.Ac(Menu.Ekran.Ana); root.Giydir(Kayit.giyili); yield return Bekle(.6f); desenOlc = true; yield return Cek("40h_ana_bogaz");
             foreach (var r in root.Ben.GetComponentsInChildren<Renderer>(true)) if (r.name.EndsWith("__forma") || r.name.EndsWith("__sort"))
-                rap.AppendLine("desen_ag " + r.name + " malzeme " + r.sharedMaterials.Length + " doku " + (r.sharedMaterial != null && r.sharedMaterial.mainTexture != null ? r.sharedMaterial.mainTexture.name : "yok"));
+                rap.AppendLine("desen_ag " + r.name + " malzeme " + r.sharedMaterials.Length + " doku " + (r.sharedMaterial != null && r.sharedMaterial.mainTexture != null ? r.sharedMaterial.mainTexture.name : "yok") + " · baskılı yüzey " + SporcuView.SkinSay);   // 2026-12-26: Boğaz artık baskılı (bogaz_forma)
         }
 
         // Desen ölçümü (2026-12-22): formanın ekran dikdörtgeninde Boğaz kırmızısı (#B3262E) ve lacivertine (#14213D) yakın piksel payı.
         // Desen görünüyorsa iki pay da belirgin (kırmızı ≥ %8); desen yoksa ya da uv bozuksa kırmızı ~0. Alan küçükse (uzak kamera) yazar.
+        // 2026-12-26: baskıyla (Core/Skin.cs) Boğaz forması lacivert zeminde gün batımı ve köprü; kırmızı payı turuncu-pembe göğü, lacivert payı zemini ölçer.
         bool desenOlc;
         void DesenOlc(string ad, Texture2D tex)
         {
