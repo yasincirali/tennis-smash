@@ -96,7 +96,7 @@ namespace TennisSmash.Game
             var sol = Kutu(); sol.style.flexGrow = 1; sol.style.flexShrink = 1; sol.style.flexBasis = 0;
             sol.Add(Yazi(q.kupa == 0 ? "Kupan henüz yok" : q.proKupa > 0 ? Dil.F("Kupan ×{0} · Pro ×{1}", q.kupa, q.proKupa) : Dil.F("Kupan ×{0}", q.kupa), Y_DIP, q.kupa > 0 ? ALTIN_P : SOLUK, q.kupa > 0));
             var od = Kutu(true); od.style.marginTop = Pt(4); od.Add(TopSimge(14)); od.Add(Yazi(Dil.F("+{0} kupa ödülü", OzelKupa.KupaTop(Kayit.K)), Y_DIP, KREM)); sol.Add(od); al.Add(sol);
-            var oy = Birincil(suren ? "Devam et" : "Oyna", D_KUCUK, "simge_oyna", () => root.KupaOyna(kk), Y_GOVDE); oy.style.marginLeft = Pt(8); Yanina(al, sol, oy);
+            var oy = Birincil(suren ? "Devam et" : "Oyna", D_KUCUK, "simge_oyna", () => root.KupaOyna(kk), Y_GOVDE); Erisim.Ad(oy, null, Dil.T(t.ad)); oy.style.marginLeft = Pt(8); Yanina(al, sol, oy);
             kt.Add(al); return kt;
         }
 
