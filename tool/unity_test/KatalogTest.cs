@@ -80,6 +80,10 @@ public static class KatalogTest
         Kontrol("Harcama derinliği: her şey ≥ 180 maç, ilk takım ≤ 15 maç (237 Top/maç)", mac >= 180f && ilk <= 15f,
             "satılık " + satilik + " (eski " + eski + ") + yetenek " + yetenek + " = " + (satilik + yetenek) + " Top ≈ " + mac.ToString("0") + " maç; Kulüp takımı " + ilk.ToString("0.0") + " maç");
 
+        // 6b. Aksesuarlar (2026-12-26): dört yuva sonda; her yuvada baştan gelen en az iki seçenek (biri "yok" ya da varsayılan), seviye ve takım bağı yok, kimlik 8 bite sığar.
+        bool ak = Katalog.AKSESUAR_ILK == 6 && P.Length <= 256; int akN = 0, akTop = 0; for (int k = Katalog.AKSESUAR_ILK; k < Katalog.KATEGORI_N; k++) { int bas = 0, yok = 0; for (int i = 0; i < P.Length; i++) { if ((int)P[i].kat != k) continue; akN++; akTop += P[i].fiyat; if (i < Katalog.AKS_ILK || P[i].seviye > 0 || P[i].takim >= 0) ak = false; if (P[i].bastan) bas++; else if (P[i].fiyat <= 0) ak = false; if (P[i].model == null) { yok++; if (!P[i].bastan) ak = false; } } if (bas < 1 || yok != 1) ak = false; }
+        Kontrol("Aksesuarlar: dört yuva, her yuvada bedava 'yok' seçeneği, satılanlar bantta", ak, akN + " parça, satılık toplam " + akTop + " Top");
+
         // 7. Seviye eğrisi: 5. ve 10. seviye eskisiyle aynı, geç seviyeler tavanda, 30. seviyeye toplam XP.
         int top30 = 0; for (int s = 1; s < Ilerleme.SEVIYE_MAX; s++) top30 += Ilerleme.SeviyeXp(s);
         int top10 = 0; for (int s = 1; s < 10; s++) top10 += Ilerleme.SeviyeXp(s);
@@ -111,6 +115,24 @@ public static class KatalogTest
             for (int j = 1; j < n; j++) if (!P[sira[j]].bastan && P[sira[j]].sinif < P[sira[j - 1]].sinif && !P[sira[j - 1]].bastan) sr = false;
         }
         Kontrol("Oyuncum sırası: baştan gelen önde, sınıf artan, her parça bir kez", sr && toplam == P.Length, toplam + " / " + P.Length);
+
+        // 11. Baskılı skinler (2026-12-26, Core/Skin.cs): satılan her takımın beş parçasında baskı var ve dosyası depoda; hücre renkleri çizen betikle aynı.
+        {
+            string kok = "unity/TennisSmash/Assets/Resources/skin/", eksikD = ""; int dn = 0, tb = 0;
+            for (int i = 0; i < P.Length; i++) { string d = Skin.Dosya(i); if (d == null) { if (P[i].takim >= 0) eksikD += " anahtar:" + i; continue; } dn++; if (P[i].takim >= 0) tb++; if (!System.IO.File.Exists(kok + d + ".png")) eksikD += " " + d; if (P[i].kat == Kategori.Raket && !System.IO.File.Exists(kok + Skin.Anahtar(i) + "_kordaj.png")) eksikD += " " + d + "/kordaj"; }
+            Kontrol("Skin baskıları: her takım parçasının baskısı var, dosyalar yerinde", eksikD == "" && tb == Katalog.T.Length * 5, dn + " parça baskılı" + eksikD);
+            string py = System.IO.File.ReadAllText("tool/skin/takimlar.py"); py = py.Substring(py.IndexOf("EK = {")); py = py.Substring(0, py.IndexOf("\n}")); string farkE = ""; int en = 0;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(py, @"'(\w+)': *\(([^)]*)\)"))
+            {
+                en++; var e = Skin.EkRenk(m.Groups[1].Value); var py5 = m.Groups[2].Value.Split(','); var cs5 = new[] { e.biye, e.corap, e.taban, e.lastik, e.bagcik };
+                for (int j = 0; j < 5; j++) { string v = py5[j].Trim().Trim('\''); if (v == "None") v = null; if (!string.Equals(v, cs5[j], StringComparison.OrdinalIgnoreCase)) farkE += " " + m.Groups[1].Value + "." + j; }
+            }
+            string kk = "unity/TennisSmash/Assets/Resources/kesim/", eksikK = ""; int kn = 0;   // her saç ve aksesuarın Blender ağı oyunda (tool/karakter/oyuna.py)
+            foreach (var h in Kisi.SAC) { kn++; if (!System.IO.File.Exists(kk + "sac_" + h + ".bytes")) eksikK += " sac_" + h; } foreach (var p in Katalog.P) if (p.model != null) { kn++; if (!System.IO.File.Exists(kk + "ak_" + p.model + ".bytes")) eksikK += " ak_" + p.model; }
+            Kontrol("Saç ve aksesuar ağları eksiksiz", eksikK == "", kn + " ağ" + eksikK);
+            Kontrol("Skin hücre renkleri: Core/Skin.cs ile tool/skin/takimlar.py aynı", farkE == "" && en >= 10, en + " takım" + farkE);
+            Kontrol("Kor ışıması sınırda (0,8–1,35), Hareket Azalt'ta sabit", Skin.Isi(.3f, 40, false) <= 1.351f && Skin.Isi(2f, 0, false) >= .79f && Skin.Isi(1f, 0, true) == Skin.Isi(5f, 0, true), "");
+        }
 
         Console.WriteLine((kalan == 0 ? "KATALOG OK" : "KATALOG FAIL") + " (" + gecen + "/" + (gecen + kalan) + ")");
         return kalan == 0 ? 0 : 1;

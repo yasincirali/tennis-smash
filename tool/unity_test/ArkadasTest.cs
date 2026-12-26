@@ -91,16 +91,25 @@ public static class ArkadasTest
             for (int j = 0; j < 5; j++) k.kademe[j] = r.Next(1, 6); for (int j = 0; j < TarzOzet.YER; j++) k.tarz.vurus[j] = r.Next(32);
             for (int e = 0; e < 2; e++) for (int j = 0; j < TarzOzet.SERIT; j++) k.tarz.serit[e, j] = r.Next(32); for (int j = 0; j < 3; j++) k.tarz.servisYon[j] = r.Next(32);
             for (int j = 0; j < 6; j++) { int v; do v = r.Next(Katalog.P.Length); while ((int)Katalog.P[v].kat != j); k.giyili[j] = v; }
+            for (int j = 0; j < ArkadasKod.AKS_N; j++) { int v; do v = r.Next(Katalog.P.Length); while ((int)Katalog.P[v].kat != Katalog.AKSESUAR_ILK + j); k.aksesuar[j] = v; }
             k.tarz.acik = r.Next(32); k.tarz.servisGuc = r.Next(32); k.tarz.servisSlice = r.Next(32); k.tarz.file = r.Next(32); k.tarz.hata = r.Next(32);
             string s = k.Yaz(); ornek = s; ArkadasKod o;
             if (ArkadasKod.Bul(s, out o) == ArkadasKod.Sonuc.Tamam && o.Yaz() == s && o.tarz.Ayni(k.tarz) && o.ad == ArkadasKod.Temizle(k.ad) && o.kimlik == k.kimlik && o.kisi == k.kisi && o.seviye == k.seviye) tam++;
             string mesaj = "Ahmet seni Tennis Smash'te maça çağırıyor.\n\n" + s.Substring(0, 20).ToLowerInvariant() + "\n" + s.Substring(20, 15) + " - " + s.Substring(35) + "\nTS iyi";
             if (ArkadasKod.Bul(mesaj, out o) == ArkadasKod.Sonuc.Tamam && o.Yaz() == s) bulunan++;
-            var c = s.ToCharArray(); int y = r.Next(3, c.Length); char yeni; do yeni = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[r.Next(32)]; while (yeni == c[y]); c[y] = yeni; denenen++;
+            var c = s.ToCharArray(); int y = r.Next(3, 3 + ArkadasKod.UZUN); char yeni; do yeni = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[r.Next(32)]; while (yeni == c[y]); c[y] = yeni; denenen++;
             if (ArkadasKod.Bul(new string(c), out o) == ArkadasKod.Sonuc.Bozuk && o == null) reddedilen++;
         }
         Kontrol("Kod: gidip gelir (400 rastgele oyuncu)", tam == 400, tam + "/400, uzunluk " + ornek.Length);
         Kontrol("Kod: bölünmüş, küçük harfli mesajın içinde bulunur", bulunan == 400, bulunan + "/400");
+        // Aksesuar eki (2026-12-26): eski sürümün okuduğu baş kısım aynı; ek yoksa ya da bozuksa kod yine geçer, yuvalar başlangıçta.
+        {
+            var k = new ArkadasKod { kimlik = 7, ad = "Ada" }; for (int j = 0; j < ArkadasKod.AKS_N; j++) for (int v = 0; v < Katalog.P.Length; v++) if ((int)Katalog.P[v].kat == Katalog.AKSESUAR_ILK + j) k.aksesuar[j] = v;
+            string s = k.Yaz(); ArkadasKod o, e, b; bool gel = ArkadasKod.Bul(s, out o) == ArkadasKod.Sonuc.Tamam, eski = ArkadasKod.Bul(s.Substring(0, 3 + ArkadasKod.UZUN) + " merhaba", out e) == ArkadasKod.Sonuc.Tamam; int bozuk = 0;
+            for (int y = 3 + ArkadasKod.UZUN; y < s.Length; y++) { var c = s.ToCharArray(); c[y] = c[y] == '7' ? '8' : '7'; if (ArkadasKod.Bul(new string(c), out b) == ArkadasKod.Sonuc.Tamam && b.kimlik == 7) bozuk++; }
+            bool ayni = true, bas = true; for (int j = 0; j < ArkadasKod.AKS_N; j++) { ayni &= o.aksesuar[j] == k.aksesuar[j] && o.Giyim()[Katalog.AKSESUAR_ILK + j] == k.aksesuar[j]; bas &= Katalog.P[e.aksesuar[j]].bastan; }
+            Kontrol("Kod: aksesuar eki gidip gelir; eksiz ya da bozuk ekli kod da geçer", gel && eski && ayni && bas && bozuk == ArkadasKod.EK, "ek " + ArkadasKod.EK + " harf, uzunluk " + s.Length);
+        }
         Kontrol("Kod: tek harfi değişen reddedilir", reddedilen == denenen, reddedilen + "/" + denenen);
         ArkadasKod x; Kontrol("Kod: yok, yarım ve yeni sürüm ayrı söylenir", ArkadasKod.Bul("Tennis Smash oynayalım", out x) == ArkadasKod.Sonuc.Yok && ArkadasKod.Bul(null, out x) == ArkadasKod.Sonuc.Yok && ArkadasKod.Bul(ornek.Substring(0, 40), out x) == ArkadasKod.Sonuc.Bozuk && ArkadasKod.Bul("TS2" + ornek.Substring(3), out x) == ArkadasKod.Sonuc.YeniSurum, "");
         // Sağlaması doğru ama değerleri uçta kod: Yaz her değeri olduğu gibi yazar, okuyan kırpar.

@@ -10,7 +10,7 @@
 //  • Görünüm parçası güç vermez (güç yalnız yetenekten; Ilerleme.cs başı). Seviyeyle açılan parça satılmaz (Birdie kararı,
 //    yasin 2026-11-01: seviye kapısı parayla aşılmaz). Süreli teklif, indirim, sezon ya da kaçırılınca giden parça yok.
 //  • Parça kimliği dizideki sırasıdır: sona eklenir, araya eklenmez, silinmez (kayıt kimlikle tutulur). İlk 31 parça
-//    (2026-12-10..20) olduğu gibi durur; KatalogTest değişmediklerini denetler.
+//    (2026-12-10..20) olduğu gibi durur; KatalogTest değişmediklerini denetler. Kimlik arkadaş kodunda 8 bit: en çok 256 parça.
 //  • Sınıf (Klasik / Nadir / Efsane) yalnız görünüş ve fiyat bandıdır. Efsane parça biraz parlak kumaş alır (Game/SporcuView).
 //  • Takım: beş parça (forma, şort, raket, ayakkabı, bant). Beşi de sende olunca takım ödülü bir kez alınır; süresizdir, düğme
 //    kaybolmaz. Satılan takımın ödülü fiyatının ~%8'i (yine harcamanın küçük bir geri dönüşü). Üç takım satılmaz, tur
@@ -22,7 +22,8 @@ using System;
 
 namespace TennisSmash.Core
 {
-    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant, Sevinc }
+    // 2026-12-26 (yasin: "aksesuarlar falan da seçişebilmeli"): sona dört aksesuar yuvası. Her yuvada baştan gelen "yok" seçeneği var: parça çıkarılabilir.
+    public enum Kategori { Forma, Sort, Raket, Ayakkabi, Bant, Sevinc, Bas, Goz, Bilek, Kulak }
     // Desenin uv anlamı (Editor/KarakterImport): u = 0 göğüs ortası … 1 sırt ortası (sağ ve sol aynalı), v = 0 etek … 1 yaka.
     public enum Desen { Duz, Bant, Cizgili, Ince, Panel, YanSerit, Degrade, Sevron }
 
@@ -35,10 +36,13 @@ namespace TennisSmash.Core
         // 2026-12-22: ikinci ve üçüncü renk (null = yok: forma/şortta desen rengi, rakette boğaz ve kordaj varsayılanı), desen,
         // sınıf (0 Klasik, 1 Nadir, 2 Efsane) ve takım (-1 = yok).
         public string renk2, renk3; public Desen desen; public int sinif, takim; public Kaynak kaynak;
+        public string model;   // aksesuar ağı (Resources/kesim/ak_<model>); null = yuva boş ya da (saç bandı, bant bilekliği) Bant parçasının rengi
         public Parca(Kategori k, string ad, string renk, int fiyat, int seviye, bool bastan = false)
-        { kat = k; this.ad = ad; this.renk = renk; this.fiyat = fiyat; this.seviye = seviye; this.bastan = bastan; renk2 = renk3 = null; desen = Desen.Duz; sinif = 0; takim = -1; kaynak = Kaynak.Normal; }
+        { kat = k; this.ad = ad; this.renk = renk; this.fiyat = fiyat; this.seviye = seviye; this.bastan = bastan; renk2 = renk3 = null; desen = Desen.Duz; sinif = 0; takim = -1; kaynak = Kaynak.Normal; model = null; }
         public Parca(Kategori k, string ad, Desen d, string renk, string renk2, string renk3, int sinif, int takim, int fiyat, int seviye)
-        { kat = k; this.ad = ad; desen = d; this.renk = renk; this.renk2 = renk2; this.renk3 = renk3; this.sinif = sinif; this.takim = takim; this.fiyat = fiyat; this.seviye = seviye; bastan = false; kaynak = Kaynak.Normal; }
+        { kat = k; this.ad = ad; desen = d; this.renk = renk; this.renk2 = renk2; this.renk3 = renk3; this.sinif = sinif; this.takim = takim; this.fiyat = fiyat; this.seviye = seviye; bastan = false; kaynak = Kaynak.Normal; model = null; }
+        // Aksesuar: model, üç renk (renk3 gözlükte cam), sınıf, fiyat (0 = baştan).
+        public Parca(Kategori k, string ad, string model, string renk, string renk2, string renk3, int sinif, int fiyat) : this(k, ad, renk, fiyat, 0, fiyat == 0) { this.model = model; this.renk2 = renk2; this.renk3 = renk3; this.sinif = sinif; }
     }
 
     public struct Takim
@@ -49,8 +53,8 @@ namespace TennisSmash.Core
 
     public static class Katalog
     {
-        public const int KATEGORI_N = 6;
-        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant", "Sevinç" };
+        public const int KATEGORI_N = 10, AKSESUAR_ILK = (int)Kategori.Bas;
+        public static readonly string[] KAT_AD = { "Forma", "Şort", "Raket", "Ayakkabı", "Bant", "Sevinç", "Şapka", "Gözlük", "Bileklik", "Küpe" };
         public static readonly string[] SINIF_AD = { "Klasik", "Nadir", "Efsane" };
         public const int KLASIK = 0, NADIR = 1, EFSANE = 2;
         // Fiyat bantları (satılan yeni parçalar; KatalogTest). Eski 31 parça 200–900 arasıdır.
@@ -176,7 +180,37 @@ namespace TennisSmash.Core
             new Parca(F, "Destekçi", Desen.Panel, "#F4EEDF", "#B3262E", "#D8B75E", E_, -1, 0, 0) { kaynak = Kaynak.Destek },
             new Parca(R, "Destekçi", Desen.Duz, "#B3262E", "#D8B75E", "#F4EEDF", E_, -1, 0, 0) { kaynak = Kaynak.Destek },
             new Parca(B, "Destekçi", Desen.Duz, "#B3262E", null, null, E_, -1, 0, 0) { kaynak = Kaynak.Destek },
+            // 90–117 Aksesuarlar (2026-12-26). Baştakiler bedava; fiyatlar sınıf bandında. Seviye ve takım bağı yok.
+            new Parca(Kategori.Bas, "Saç bandı", "bant", "#F6F1E7", null, null, K_, 0),   // rengi ve baskısı Bant parçasından
+            new Parca(Kategori.Bas, "Başı açık", null, "#4B7F69", null, null, K_, 0),
+            new Parca(Kategori.Bas, "Beyaz şapka", "sapka", "#F4EEDF", "#0F3B29", "#D8B75E", K_, 0),
+            new Parca(Kategori.Bas, "Lacivert şapka", "sapka", "#14213D", "#F4EEDF", "#B3262E", K_, 350),
+            new Parca(Kategori.Bas, "Kulüp şapkası", "sapka", "#0F3B29", "#D8B75E", "#F4EEDF", K_, 600),
+            new Parca(Kategori.Bas, "Ters şapka", "sapka_ters", "#B3262E", "#14213D", "#F4EEDF", N_, 900),
+            new Parca(Kategori.Bas, "Beyaz siperlik", "siperlik", "#F6F1E7", "#14213D", "#D7F23C", K_, 300),
+            new Parca(Kategori.Bas, "Limon siperlik", "siperlik", "#D7F23C", "#14213D", "#F4EEDF", K_, 450),
+            new Parca(Kategori.Bas, "Kiremit bandana", "bandana", "#A8432A", "#F4EEDF", "#F0B45A", N_, 800),
+            new Parca(Kategori.Bas, "Gece bandanası", "bandana", "#1B1F3B", "#D7F23C", "#7A4E9E", N_, 1200),
+            new Parca(Kategori.Bas, "Altın şapka", "sapka", "#D8B75E", "#17181C", "#F4EEDF", E_, 2200),
+            new Parca(Kategori.Goz, "Gözlüksüz", null, "#4B7F69", null, null, K_, 0),
+            new Parca(Kategori.Goz, "Koyu cam", "gozluk", "#17181C", "#17181C", "#23272E", K_, 500),
+            new Parca(Kategori.Goz, "Turuncu cam", "gozluk", "#F4EEDF", "#F4EEDF", "#E2571E", N_, 900),
+            new Parca(Kategori.Goz, "Mavi ayna", "gozluk", "#14213D", "#14213D", "#2E8FD0", N_, 1300),
+            new Parca(Kategori.Goz, "Altın ayna", "gozluk", "#17181C", "#17181C", "#D8A83C", E_, 2000),
+            new Parca(Kategori.Bilek, "Bant bilekliği", "bilek", "#F6F1E7", null, null, K_, 0),   // rengi ve baskısı Bant parçasından
+            new Parca(Kategori.Bilek, "Bileksiz", null, "#4B7F69", null, null, K_, 0),
+            new Parca(Kategori.Bilek, "Uzun bileklik", "bilek_genis", "#F6F1E7", "#0F3B29", "#D8B75E", K_, 250),
+            new Parca(Kategori.Bilek, "Şeritli bileklik", "bilek_genis", "#14213D", "#F4EEDF", "#D7F23C", K_, 450),
+            new Parca(Kategori.Bilek, "Kort saati", "saat", "#17181C", "#C9CED6", "#F4EEDF", N_, 1000),
+            new Parca(Kategori.Bilek, "Altın saat", "saat", "#5A2E1C", "#D8B75E", "#F4EEDF", E_, 2400),
+            new Parca(Kategori.Bilek, "Zincir bileklik", "zincir", "#D8B75E", null, null, N_, 800),
+            new Parca(Kategori.Kulak, "Küpesiz", null, "#4B7F69", null, null, K_, 0),
+            new Parca(Kategori.Kulak, "Küçük küpe", "kupe", "#D8B75E", null, null, K_, 0),
+            new Parca(Kategori.Kulak, "Gümüş halka", "kupe_halka", "#C9CED6", null, null, K_, 500),
+            new Parca(Kategori.Kulak, "Altın halka", "kupe_halka", "#D8B75E", null, null, N_, 900),
+            new Parca(Kategori.Kulak, "Top küpe", "kupe_top", "#D8B75E", "#D7F23C", "#F4EEDF", N_, 1100),
         };
+        public const int AKS_ILK = 90;
         public const int TUR_ILK = 82, DESTEK_ILK = 87, DESTEK_N = 3;
         public const int ALTIN_RAKET = 30;   // P içindeki sırası (kimlik); Kayit.IlkAl verir
         public const int ESKI_N = 31;        // 2026-12-22 öncesi parça sayısı (KatalogTest: bunlar değişmez)

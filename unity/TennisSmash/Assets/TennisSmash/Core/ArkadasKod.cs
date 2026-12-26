@@ -23,6 +23,12 @@ namespace TennisSmash.Core
         public string ad = "";
         public int seviye = 1; public Kip kip;
         public readonly int[] kademe = { 1, 1, 1, 1, 1 }, giyili = new int[GIYSI_N];
+        // Aksesuar eki (2026-12-26): kodun SONUNA eklenen 8 harf (dört yuva × 8 bit + 8 bit sağlama). Eski sürüm sabit uzunluktan sonrasını okumaz:
+        // aynı kod orada da geçer, yalnız aksesuarlar görünmez. Ek yoksa ya da bozuksa dört yuva baştaki parçasındadır.
+        public const int AKS_N = 4, EK = 8; public readonly int[] aksesuar = AksBos();
+        static int[] AksBos() { var a = new int[AKS_N]; for (int i = 0; i < AKS_N; i++) a[i] = GiysiGecer(Katalog.AKSESUAR_ILK + i, -1); return a; }
+        // Giyilenlerin tamamı, katalog yuvası sırasıyla (Game/GameRoot.Cozumle).
+        public int[] Giyim() { var g = new int[Katalog.KATEGORI_N]; for (int i = 0; i < GIYSI_N; i++) g[i] = giyili[i]; for (int i = 0; i < AKS_N; i++) g[Katalog.AKSESUAR_ILK + i] = aksesuar[i]; return g; }
         public int kisi;                // 12 bit, kişi görünümü (gövde, ten, saç); 0 = varsayılan. Game doldurur
         public TarzOzet tarz = new TarzOzet();
 
@@ -51,7 +57,7 @@ namespace TennisSmash.Core
         // Bu sürümün bilmediği ya da yanlış kategorideki parça o kategorinin baştaki parçasına döner.
         static int GiysiGecer(int kat, int v)
         {
-            if (v < Katalog.P.Length && (int)Katalog.P[v].kat == kat) return v;
+            if (v >= 0 && v < Katalog.P.Length && (int)Katalog.P[v].kat == kat) return v;
             for (int i = 0; i < Katalog.P.Length; i++) if ((int)Katalog.P[i].kat == kat && Katalog.P[i].bastan) return i; return 0;
         }
 
@@ -60,8 +66,20 @@ namespace TennisSmash.Core
         public string Yaz()
         {
             var g = new Bitler { yaz = true }; Gez(g); g.X(Ozet(g.b, BIT), SAGLAMA);
-            var sb = new StringBuilder(BAS + SURUM); for (int i = 0; i < UZUN; i++) { int v = 0; for (int j = 0; j < 5; j++) v = v << 1 | (g.b[i * 5 + j] ? 1 : 0); sb.Append(A32[v]); } return sb.ToString();
+            var sb = new StringBuilder(BAS + SURUM); for (int i = 0; i < UZUN; i++) { int v = 0; for (int j = 0; j < 5; j++) v = v << 1 | (g.b[i * 5 + j] ? 1 : 0); sb.Append(A32[v]); } EkYaz(sb); return sb.ToString();
         }
+        static int EkOzet(int[] a) { uint h = 2166136261u; foreach (int v in a) { h ^= (uint)v; h *= 16777619u; } return (int)((h ^ (h >> 13)) & 255); }
+        void EkYaz(StringBuilder sb)
+        {
+            ulong v = 0; for (int i = 0; i < AKS_N; i++) v = v << 8 | (uint)(aksesuar[i] & 255); v = v << 8 | (uint)EkOzet(aksesuar); for (int i = EK - 1; i >= 0; i--) sb.Append(A32[(int)(v >> (5 * i) & 31)]);
+        }
+        void EkOku(string m, int j)
+        {
+            ulong v = 0; int n = 0; for (; j < m.Length && n < EK; j++) { int x = Hane(m[j]); if (x == -2) continue; if (x < 0) return; v = v << 5 | (uint)x; n++; } if (n < EK) return;
+            var a = new int[AKS_N]; int o = (int)(v & 255); v >>= 8; for (int i = AKS_N - 1; i >= 0; i--) { a[i] = (int)(v & 255); v >>= 8; } if (EkOzet(a) != o) return; for (int i = 0; i < AKS_N; i++) aksesuar[i] = GiysiGecer(Katalog.AKSESUAR_ILK + i, a[i]);
+        }
+        // Kod harfinin değeri; -2 atlanır (boşluk, tire, satır sonu), -1 kod dışı.
+        static int Hane(char c) { c = char.ToUpperInvariant(c); if (c == '-' || c == ' ' || c == '\n' || c == '\r' || c == '\u00A0' || c == '\u200B') return -2; if (c == 'O') c = '0'; else if (c == 'I' || c == 'L') c = '1'; return A32.IndexOf(c); }
 
         public enum Sonuc { Tamam, Yok, Bozuk, YeniSurum }
         // Metnin (bütün mesaj olabilir) içindeki ilk geçerli kod. Harf arası boşluk, satır sonu ve tire atlanır.
@@ -72,17 +90,16 @@ namespace TennisSmash.Core
             for (int i = 0; i + 2 < metin.Length; i++)
             {
                 if ((metin[i] != 'T' && metin[i] != 't') || (metin[i + 1] != 'S' && metin[i + 1] != 's') || !char.IsDigit(metin[i + 2]) || (i > 0 && char.IsLetterOrDigit(metin[i - 1]))) continue;
-                var g = new Bitler(); int n = 0;
-                for (int j = i + 3; j < metin.Length && n < UZUN; j++)
+                var g = new Bitler(); int n = 0, j = i + 3;
+                for (; j < metin.Length && n < UZUN; j++)
                 {
-                    char c = char.ToUpperInvariant(metin[j]); if (c == '-' || c == ' ' || c == '\n' || c == '\r' || c == '\u00A0' || c == '\u200B') continue;
-                    if (c == 'O') c = '0'; else if (c == 'I' || c == 'L') c = '1'; int v = A32.IndexOf(c); if (v < 0) break;
+                    int v = Hane(metin[j]); if (v == -2) continue; if (v < 0) break;
                     for (int b = 4; b >= 0; b--) g.b[n * 5 + 4 - b] = ((v >> b) & 1) != 0; n++;
                 }
                 if (metin[i + 2] != SURUM[0]) { if (n >= 20 && metin[i + 2] > SURUM[0]) s = Sonuc.YeniSurum; continue; }
                 if (n < UZUN) { if (n >= 8) s = Sonuc.Bozuk; continue; }
                 g.n = BIT; if (g.X(0, SAGLAMA) != Ozet(g.b, BIT) || g.X(0, UZUN * 5 - BIT - SAGLAMA) != 0) { s = Sonuc.Bozuk; continue; }
-                g.n = 0; kod = new ArkadasKod(); kod.Gez(g); return Sonuc.Tamam;
+                g.n = 0; kod = new ArkadasKod(); kod.Gez(g); kod.EkOku(metin, j); return Sonuc.Tamam;
             }
             return s;
         }

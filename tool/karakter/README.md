@@ -124,6 +124,23 @@ borulardan kuruluydu. Şimdi:
   `raket.bytes` + `raket_doku.png`; ölçüler eskisiyle aynı, `Game/SporcuView.Kumas.cs` okur.
 - Marka işareti ve gerçek ürün tasarımı yoktur.
 
+## Kesimler, ten, saç ve aksesuar (2026-12-26)
+
+yasin: "Kaliteyi artıralım blender kullanmalısın", "Yine saç modelleri ve aksesuarlar falan da seçişebilmeli". Oyuncunun görünen bütün yüzeyi artık
+FBX'ten değil `Resources/kesim/*.bytes` ağlarından gelir; FBX iskeleti, klipleri ve (kapalı duran) eski ağları verir. Kumaş turunun
+`_kumas.png` / `_kivrim.png` dokuları bu yüzden kaldırıldı. Kurulum: `pip install bpy scipy pillow`; MakeHuman verisi (CC0).
+
+- `kesim.py`, `takim_kesim.py`: her takımın üst, şort, etek kalıbı erkek gövdede dikilir (kumaş benzetimi; `KESIM_SAKLA=<dizin>` benzetimi saklar), sonra
+  yüzeye bağlı olarak kadına taşınır. Köşe, üçgen, açılım ve doku iki gövdede aynı. `ayakkabi2.py`: ayakkabı ve çorap. `deri.py`: yüz, el, kol, bacak, göz.
+- `kesim_uret.py -- <b_e.npz> <b_k.npz> <kes> <parça:takım>`: ağ + pişmiş normal ve gölge. `../skin/doku.py <kes> <bas> <parça:takım>`: dikiş ve baskı kabartmasıyla birleşir (`_n.png`).
+- `sac.py`: on altı saç, iki gövde; kuyruk ve örgünün kendi eklemleri ('@' ile başlar) vardır, oyunda yayla sallanır (`SporcuView.Sac.cs`), boyna ve sırta
+  dinlenme duruşundan fazla yaklaşamaz. `aksesuar.py`: şapka, siperlik, bandana, bant, gözlük, bileklik, saat, zincir, küpe. Baş parçası saçın
+  çıkabileceği en uzak yeri de taşır: saç o sınırın altına bastırılır, böylece her baş parçası her saça oturur.
+- `oyuna.py <kes> <deri> <Resources/kesim> <ad…>`: hepsini tek biçime yazar ('TSK1', `SporcuView.Kesim.cs` okur). Kıyafetin altında kalan deri üçgenleri
+  işaretlidir ve çizilmez; sondaki iki sade üçgen listesi menünün bütün boyu (sapma ~5 mm) ve maç kamerası içindir (10 mm); köşeler eskilerin alt kümesi; oyun yalnız kullanılan köşeleri tutar. Deride her sade üçgen dört tam üçgene bağlıdır, dördü de gizliyse çizilmez. `kesim_icten.py` Unity'siz içten geçme ölçümüdür: on üst ve alt, bütün klipler. Kemer ve bel 11 mm içeri çekilir: her üst her altla giyilir.
+- Yeni saç `Core/Kisi.cs` SAC dizisinin, yeni parça `Core/Katalog.cs` dizisinin SONUNA eklenir (kayıt, iCloud ve arkadaş kodu sırayı kullanır).
+- Tasarımlar bize ait; gerçek marka, başka oyunun karakteri ya da ulusal simge yoktur.
+
 ## Sol el ve sap (2026-12-24)
 
 Karşılama ve hazır duruşta iki el de saptadır: sağ el dipte, sol el hemen üstünde; raket başı ellerden yukarıda ve önde. Kaynaklar: docs/hareket_sartnamesi.md §10.

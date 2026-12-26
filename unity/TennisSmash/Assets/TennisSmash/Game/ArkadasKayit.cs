@@ -25,7 +25,7 @@ namespace TennisSmash.Game
             var D = Kayit.AD; if (D.kimlik == 0) { D.kimlik = Random.Range(1, 1 << 24); Kayit.Kaydet(); }
             var k = new ArkadasKod { kimlik = D.kimlik, mac = D.tarz.mac, ad = D.ad, seviye = Kayit.I.Seviye, kip = Zorluk.Kip, tarz = D.tarz.Ozet(), kisi = Kayit.kisi.Kod() };
             for (int i = 0; i < k.kademe.Length; i++) k.kademe[i] = Kayit.I.kademe[i];
-            for (int i = 0; i < k.giyili.Length; i++) k.giyili[i] = Kayit.giyili[i];
+            for (int i = 0; i < k.giyili.Length; i++) k.giyili[i] = Kayit.giyili[i]; for (int i = 0; i < ArkadasKod.AKS_N; i++) k.aksesuar[i] = Kayit.giyili[Katalog.AKSESUAR_ILK + i];
             return k;
         }
         // Mesajın tamamı kopyalanıp yapıştırılabilir: ArkadasKod.Bul kodu metnin içinde bulur.

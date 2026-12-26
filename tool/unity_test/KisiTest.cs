@@ -31,7 +31,11 @@ static class KisiTest
         Kontrol("Her gövde kendi saçını hatırlar", e2.Sac == Kisi.Ilk.Sac && kd.Sac == Kisi.Saclar(Kisi.KADIN)[0] && e2.sacK == 5, Kisi.SAC[kd.Sac]);
 
         bool bozuk = Kisi.Oku(null).AyniGorunus(i) && Kisi.Oku("1,2").AyniGorunus(i) && !Kisi.Oku("1,2").secildi && Kisi.Oku("x,y,z,q,w").AyniGorunus(i);
-        var ks = Kisi.Oku("1,99,-3,3,2");   // ten ve saç bu sürümde yok, kazıma kadın listesinde değil: yalnız onlar varsayılan
+        var ks = Kisi.Oku("1,99,-3,16,2");   // ten ve iki saç bu sürümde yok: yalnız onlar varsayılan
+        // 2026-12-26: on altı saç iki gövdede de seçilir; sıra ve kimlik değişmez (eski sekiz önde), kod 4 bite sığar.
+        string[] eskiSac = { "anime", "kisa", "yan", "kazima", "orgu", "topuz", "atkuyrugu", "iki_orgu" }; bool sr16 = Kisi.SAC.Length == 16 && Kisi.SAC_AD.Length == 16; for (int j = 0; j < 8; j++) sr16 &= Kisi.SAC[j] == eskiSac[j];
+        for (int b = 0; b < 2; b++) { var g = new System.Collections.Generic.HashSet<int>(Kisi.Saclar(b)); sr16 &= g.Count == 16 && Kisi.Saclar(b).Length == 16; }
+        Kontrol("Saçlar: ilk sekiz kimlik aynı, on altısı iki gövdede de var", sr16 && Kisi.Saclar(0)[0] == 0 && Kisi.Saclar(1)[0] == 6, Kisi.SAC.Length + " saç");
         Kontrol("Bozuk ya da bilinmeyen değer varsayılana döner, kalanı durur", bozuk && ks.beden == 1 && ks.ten == Kisi.TEN_ILK && ks.sacE == i.sacE && ks.sacK == i.sacK && ks.renk == 2, ks.Yaz());
 
         const string ESKI = "1,2;0,6,10,14,18,24";

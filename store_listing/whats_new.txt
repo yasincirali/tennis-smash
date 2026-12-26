@@ -1,3 +1,16 @@
+Bu sürümde oyuncular, takımlar ve saçlar Blender'da yeniden modellendi. Şapka, gözlük, bileklik ve küpe geldi.
+
+Neye bakılır:
+- Dokuz takımın her birinin kendi kesimi var: yaka, kuşak, omuz taşları, pilili etek, bağcıklı ayakkabı. Sende olan parçalar sende kaldı, adları ve fiyatları aynı.
+- Oyuncum'da Karakter'e gir: on altı saç, oyuncunun kendi başında resimle görünüyor. Hepsi bedava. At kuyruğu ve örgüler koşarken sallanır.
+- Oyuncum'da Görünüm'e gir ve çip satırını yana kaydır: Şapka, Gözlük, Bileklik, Küpe. Dördünü birlikte takabilir, her birini ayrı ayrı çıkarabilirsin. Birkaçı bedava, gerisi top ile.
+- Bir saçın ya da kumaşın şapkadan, gözlükten ya da vücuttan geçtiğini görürsen hangi saç ve hangi parça olduğunu yaz.
+- Arkadaş maçında aksesuarların görünmesi için iki telefonda da bu sürüm olmalı. Eski sürüm kodu yine açar, yalnız aksesuarı göstermez.
+- Dükkan'da ve Oyuncum'da oyuncun kaidenin üstünde. Parmağınla çevir. Bir parça seçince kamera ona yaklaşır.
+- "Takımı al" yalnız eksik parçaların toplamını ister, önce onay sorar. İndirim ya da süre yok.
+- Lav ve Gece seansı'nda ışıyan çizgiler var. Topu görmeni zorlaştırırsa yaz.
+- Maçta ya da Dükkan'da takılma, ısınma fark edersen yaz.
+
 Bu sürümde ralli uzadıkça iki oyuncunun da nefesi azalıyor.
 
 Neye bakılır:

@@ -7,7 +7,7 @@
 //    fiziği ve erişimi gövdeden habersizdir.
 //  • Varsayılan, 2026-12-22 öncesinin oyuncusudur (erkek, TEN[2], dağınık saç, kestane): eski kayıt aynı görünür.
 //  • Sıralar kimliktir: sona eklenir, araya eklenmez, silinmez (kayıt sırayla tutulur; KisiTest denetler).
-//  • Saç biçimleri iki gövdenin FBX'inde de vardır ("sac_<id>__sac"), hepsi bandın altına oturur. Her gövde kendi saç
+//  • Saç biçimleri Resources/kesim/sac_<id>.bytes (Game/SporcuView.Sac.cs); hepsi iki gövdede de var ve her baş parçasının altına oturur. Her gövde kendi saç
 //    seçimini hatırlar: gövde değişince öbürünün saçı kaybolmaz.
 //  • Rakip aynı görünüm yolundan geçer (SporcuView), ek katman almaz. Kariyer rakibi varsayılan kişidir, arkadaş
 //    maçında rakip arkadaşın kodundaki kişidir (Kod, KodOku).
@@ -26,10 +26,13 @@ namespace TennisSmash.Core
         public static readonly string[] TEN = { "#F1CBAE", "#E6B18A", "#D9996B", "#B97B50", "#8B5636", "#5F3C28" };
         public const int TEN_ILK = 2;
         // Saç biçimi kimliği (FBX parça adı) ve oyuncunun gördüğü ad.
-        public static readonly string[] SAC = { "anime", "kisa", "yan", "kazima", "orgu", "topuz", "atkuyrugu", "iki_orgu" };
-        public static readonly string[] SAC_AD = { "Dağınık", "Kısa", "Yana taralı", "Kazıtma", "Sıkı örgü", "Topuz", "At kuyruğu", "İki örgü" };
+        public static readonly string[] SAC = { "anime", "kisa", "yan", "kazima", "orgu", "topuz", "atkuyrugu", "iki_orgu",
+            "uzun", "kut", "afro", "kivircik", "mohikan", "rasta", "tek_orgu", "pompadur" };   // 2026-12-26: 8 yeni (tool/karakter/sac.py). 16 ile dolu: arkadaş kodunda saç 4 bit
+        public static readonly string[] SAC_AD = { "Dağınık", "Kısa", "Yana taralı", "Kazıtma", "Sıkı örgü", "Topuz", "At kuyruğu", "İki örgü",
+            "Dalgalı uzun", "Küt", "Afro", "Kıvırcık", "Mohikan", "Burgu", "Tek örgü", "Kabarık" };
         // Gövdenin saç listesi (gösterim sırası; ilk = varsayılan).
-        static readonly int[] SAC_E = { 0, 1, 2, 3, 4, 5 }, SAC_K = { 6, 5, 7, 1, 2, 4 };
+        // 2026-12-26: on altı saçın hepsi iki gövdede de vardır (aynı tarif, o gövdenin başına oturur); yalnız sıra farklıdır.
+        static readonly int[] SAC_E = { 0, 1, 2, 15, 11, 3, 4, 10, 12, 13, 5, 8, 6, 9, 14, 7 }, SAC_K = { 6, 5, 7, 8, 14, 9, 11, 10, 4, 13, 1, 2, 0, 15, 12, 3 };
         public static int[] Saclar(int beden) { return beden == KADIN ? SAC_K : SAC_E; }
         public static readonly string[] RENK = { "#5B341F", "#1C1614", "#3A2416", "#8A5B34", "#CFA25A", "#A4482B", "#E6D8BC", "#8E8F92" };
         public static readonly string[] RENK_AD = { "Kestane", "Siyah", "Koyu kahve", "Kumral", "Sarı", "Kızıl", "Platin", "Gri" };

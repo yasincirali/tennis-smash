@@ -29,7 +29,7 @@ namespace TennisSmash.Game
         }
         // -tskisibolum menu,sevinc,mac,vurus,servis,macsonu: yalnız bu bölümler (kısa deneme turu); yoksa hepsi.
         static bool Bolum(string ad) { var a = System.Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-tskisibolum") return System.Array.IndexOf(a[i + 1].Split(','), ad) >= 0; return true; }
-        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; }
+        void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; Time.captureFramerate = 30; Saat.Sabit = true; SporcuView.HepTam = true; }   // içten geçme tam ağda ölçülür
         IEnumerator Gec(float sn) { int n = Mathf.CeilToInt(sn * 30f); for (int i = 0; i < n; i++) yield return null; }
         void Kaydet() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
 
@@ -199,15 +199,22 @@ namespace TennisSmash.Game
                 for (int f = 0; f < 600 && !(M.faz == Faz.Servis && M.ServisHazir); f++) yield return null;
                 if (M.Servisci != 0) break; int kes = M.Kesme; M.TurSayi(0); for (int f = 0; f < 600 && M.Kesme == kes && M.faz != Faz.Bitti; f++) yield return null;
             }
+            int kn = 0; float kt = 0f, ke = 0f;
             for (int i = 0; i < UC.Length && M.Servisci == 1 && M.faz != Faz.Bitti; i++)
             {
                 var o = new Klp(); int zip = 0; var sv = root.Rakip.GetComponentInChildren<SporcuView>(); if (sv == null || sv.Beden != beden) { rap.AppendLine("SERVIS " + ad + ": gövde kurulamadı"); break; }
                 for (int f = 0; f < 600 && float.IsNaN(M.RakipRutinT); f++) yield return null;
                 for (int f = 0; f < 150 && M.faz == Faz.Servis && M.Servisci == 1; f++)
-                { yield return new WaitForEndOfFrame(); Olc(sv, o); if (sv.SektirK >= 0) { if (zip++ == 8) Png(ad + "_" + i); } yield return null; }
+                {
+                    yield return new WaitForEndOfFrame(); Olc(sv, o); if (sv.SektirK >= 0) { if (zip++ == 8) Png(ad + "_" + i); }
+                    var ben = root.Ben.GetComponentInChildren<SporcuView>(); float d = ben != null ? ben.SolElSap() : -1f; if (d >= 0f) { kn++; kt += d; ke = Mathf.Max(ke, d); }   // karşılayan benim: sol el sapta mı
+                    if (i == 0 && f == 40) { Yakin(ad + "_karsilama_on", new Vector3(-1.0f, 1.25f, 1.9f), 1.0f, 34f); Yakin(ad + "_karsilama_arka", new Vector3(1.5f, 1.5f, -1.7f), 1.0f, 34f); }
+                    yield return null;
+                }
                 rap.AppendLine("SERVIS " + ad + " bakış " + sv.Bakis.ToString("0.00") + " rutin " + UC[i].sayi + "×" + UC[i].bel.ToString("0.00") + " eğim " + UC[i].egil.ToString("0") + " | " + Ozet(o) + " (top sekerken " + zip + ")");
                 if (i + 1 < UC.Length) { M.stil.rutin = UC[i + 1]; int kes = M.Kesme; M.TurSayi(i % 2); for (int f = 0; f < 600 && M.Kesme == kes && M.faz != Faz.Bitti; f++) yield return null; }
             }
+            rap.AppendLine("TUTUS " + ad + " karşılayan duruş kare " + kn + ", sol el–sap uzaklığı ort " + (kn > 0 ? kt / kn : 0f).ToString("0.0") + " en çok " + ke.ToString("0.0") + " cm");
             if (M.Servisci != 1) rap.AppendLine("SERVIS " + ad + ": rakibin servisine geçilemedi");
             System.Func<float, string> cm = v => (v * 100f).ToString("0.0"); rap.AppendLine("SERVIS " + ad + " kapsül cm: el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop));
             root.Rakip.KisiKur(Kisi.Ilk); root.Rakip.Giy(GameRoot.Cozumle(Kayit.giyili));
@@ -255,7 +262,7 @@ namespace TennisSmash.Game
         IEnumerator Mac(int beden, int aci)
         {
             string et = (beden == 1 ? "kadin_" : "erkek_") + (aci == 0 ? "genis" : "yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); rng = new System.Random(7); int sev = 0;
-            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); var uzR = new List<float>(); int tSay = -1, rSay = -1, son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null; var tutN = new int[2]; var tutT = new float[2]; var tutE = new float[2]; int karN = 0, karPng = 0;
+            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); var uzR = new List<float>(); int tSay = -1, rSay = -1, son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null; var tutN = new int[2]; var tutT = new float[2]; var tutE = new float[2];
             for (float t = 0f; t < MAC_SN; t += 1f / 30f)
             {
                 if (M == null || M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); of = Faz.Bitti; }
@@ -267,9 +274,8 @@ namespace TennisSmash.Game
                 if (sv.TemasSay != tSay) { tSay = sv.TemasSay; if (tSay > 0) { uz.Add(sv.TemasUzak); if (png < 40 && t - pngT > 1.2f) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_temas_" + M.me.klip); } } }
                 if (rv != null && rv.TemasSay != rSay) { rSay = rv.TemasSay; if (rSay > 0) uzR.Add(rv.TemasUzak); }
                 // Hazır ve karşılama duruşu (2026-12-24, yasin: "Karşılama pozisyonunda raket el ve diğer el sporun doğasına uygun olmalı"): sol elin orta
-                // parmağı sap eksenine ne kadar yakın (cm); iki oyuncuda da. Karşılamada iki yakın kamera ve oyun kamerası yazılır.
+                // parmağı sap eksenine ne kadar yakın (cm); iki oyuncuda da. Karşılama: RakipServis.
                 foreach (var h in new[] { sv, rv }) if (h != null) { float d = h.SolElSap(); if (d >= 0f) { int q = h == sv ? 0 : 1; tutN[q]++; tutT[q] += d; tutE[q] = Mathf.Max(tutE[q], d); } }
-                if (M.faz == Faz.Servis && M.Servisci == 1 && ++karN % 24 == 12 && karPng < 4) { string kn = "karsilama_" + et + "_" + karPng++; Yakin(kn + "_on", new Vector3(-1.0f, 1.25f, 1.9f), 1.0f, 34f); Yakin(kn + "_arka", new Vector3(1.5f, 1.5f, -1.7f), 1.0f, 34f); Png(kn + "_oyun"); }
                 bool sevinc = M.faz == Faz.Ara && Time.frameCount > 0;
                 if ((Time.frameCount & 1) == 0 || vurdu)
                 {
@@ -283,7 +289,7 @@ namespace TennisSmash.Game
             float ort = 0f, enb = 0f; foreach (var u in uz) { ort += u; enb = Mathf.Max(enb, u); }
             float ortR = 0f, enbR = 0f; foreach (var u in uzR) { ortR += u; enbR = Mathf.Max(enbR, u); } rap.AppendLine("MAC " + et + " rakip vuruş " + uzR.Count + ", raket kafası–top uzaklığı ort " + (uzR.Count > 0 ? ortR / uzR.Count : 0f).ToString("0.00") + " en çok " + enbR.ToString("0.00") + " m");
             for (int q = 0; q < 2; q++) rap.AppendLine("TUTUS " + et + (q == 0 ? "" : " rakip") + " hazır duruş kare " + tutN[q] + ", sol el–sap uzaklığı ort " + (tutN[q] > 0 ? tutT[q] / tutN[q] : 0f).ToString("0.0") + " en çok " + tutE[q].ToString("0.0") + " cm");
-            rap.AppendLine("KUMAS " + et + " dokulu parça " + SporcuView.KumasSay + "/3 (forma, şort, ayakkabı)");   // 2026-12-24: 0 ise eski FBX ya da doku içe aktarılmamış
+            rap.AppendLine("KESİM " + et + " " + SporcuView.KesimIz);
             rap.AppendLine("MAC " + et + " vuruş " + uz.Count + ", raket kafası–top uzaklığı ort " + (uz.Count > 0 ? ort / uz.Count : 0f).ToString("0.00") + " en çok " + enb.ToString("0.00") + " m");
             foreach (var kv in kl) rap.AppendLine("  " + kv.Key + " " + Ozet(kv.Value));
         }
