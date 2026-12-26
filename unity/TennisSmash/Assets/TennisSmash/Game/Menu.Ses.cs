@@ -1,6 +1,6 @@
 // Ses ayarı ve kayıt sahipleri (2026-12-26, yasin: "oyundaki sesleri profesyonel şekilde kullanmalıyız"; Game/Ses.cs).
 //  • Sesler: Açık / Seyircisiz / Kapalı. Tribünü sevmeyen vuruş ve sekmeyi duymayı sürdürür. Seçim telefonda kalır, hemen geçerli.
-//  • Ses kayıtları: kayıtların sahipleri ve lisans metni (Resources/ses/LISANSLAR.txt). MIT ve CC BY 4.0 bunu uygulamanın içinde ister;
+//  • Ses kayıtları: kayıtların sahipleri ve lisans metni (Resources/ses/LISANSLAR.txt). CC BY 4.0 bunu uygulamanın içinde ister;
 //    metin lisansın kendi dilinde (İngilizce) kalır. Satırın altında açılır, ayrı ekran yok.
 using TennisSmash.Core;
 using UnityEngine;

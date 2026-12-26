@@ -1,21 +1,22 @@
 TENNIS SMASH: SOUND RECORDINGS
 
-Real tennis serves, net and court bounces: TennisServeSound by TyeolRik, https://github.com/TyeolRik/TennisServeSound. MIT License, Copyright (c) 2021 TyeolRik. Audio taken from the videos and edited.
+Licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), edited:
 
-Tennis racket strings: Get Tension by Yukihiko Sugimura, https://github.com/sugi-juku/get-tension. MIT License, Copyright (c) 2020 Yukihiko Sugimura. Edited.
+Match, set and reward music: "Jingle_Win_00", "Jingle_Lose_00", "Jingle_Achievement_00" and "Pickup_Gold_03" by LittleRobotSoundFactory, https://freesound.org/people/LittleRobotSoundFactory/
 
-Footsteps, breathing, swings, birds, night, hall air and distant crowd talk: "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited.
+Cheering crowd: "Football-match_Crowd_Cheer_Ambience" and "Football-match_Cheering_Large-crowd_Ambience" by Dan_AudioFile, https://freesound.org/people/Dan_AudioFile/
 
-Ball bounce: "Bounceing Ball" by ItsTheGoodstuff, https://freesound.org/people/ItsTheGoodstuff/sounds/656112/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Edited.
+Breathing, birds, night and hall air: "Oculus Audio Pack 01" by Oculus VR, LLC, https://github.com/facebookincubator/Meta-open-sound
 
-Public domain (CC0 1.0), with thanks:
-Applause and cheering (Freesound, via ESC-50): issalcake 115920, 115921; freesound 25292, 25293; dianadesim 130330; snakebarney 138114; Clagnut 149465; toiletrolltube 181278; AlaskaRobotics 221567, 221568.
-Slides: Ryding 94343, 94344.
-Rubber ball: Ben Burnes, Retail Therapy Sample Pack.
-Racket frame: Kenney, Impact Sounds.
-Vibraphone and marimba: Versilian Community Sample Library, Versilian Studios.
+Public domain (CC0 1.0), with thanks to everyone who recorded real tennis:
 
-MIT License (TennisServeSound, Get Tension)
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Serves, forehands, slices, swings and grass bounces: jamesdrake89
+ATP Rotterdam crowd: huubjeroen
+Rally shots: jacklilley, drewhalasz, 13FPanska_Marval_Lukas, rasskot, GH0STY_XD
+Net: amsaenz03
+Hard court bounces: Negraovictor
+Footsteps and slides: SpliceSound, aglinder, FoleyMakers, worthahep88, shakaharu
+Applause: jayfrosting, Breviceps
+Vibraphone and marimba: Versilian Community Sample Library, Versilian Studios
+
+Freesound numbers: 88502, 114052, 170505, 245428, 264469, 319209, 333387, 338122, 379335, 379996, 394355, 462362, 594449, 662258, 662263, 662264, 662265, 662266, 662267, 662268, 662269, 662270, 788265, 800337.

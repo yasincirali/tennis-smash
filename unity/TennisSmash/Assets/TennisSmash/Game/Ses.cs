@@ -1,14 +1,13 @@
 // Ses bankası ve karışımı (2026-12-26, yasin: "oyundaki sesleri profesyonel şekilde kullanmalıyız").
 // Önce: 32 ses kodla sentezleniyordu, dosya yoktu; her vuruş türü hep aynı tek klipti, sesin yönü ve uzaklığı yoktu, kort hep sessizdi.
 // Şimdi: gerçek kayıtlar (Resources/ses/, üreten tool/ses/uret.py, kaynak ve lisanslar Resources/ses/LISANSLAR.txt).
-//  • Çeşit: her sesin 2–6 ayrı kaydı var. Aynı kayıt ve bir önceki art arda gelmez; perde ±%2,5, düzey ±1 dB oynar (Sec, Cal).
-//  • Uzaklık: rakip ~24 m ötede. Onun vuruşları ayrı kayıt kümesidir (uzak_*: tizi havada kaybolmuş, kort yansıması öne çıkmış);
+//  • Çeşit: seslerin çoğunun 3–7 ayrı kaydı var. Aynı kayıt ve bir önceki art arda gelmez; perde ±%2,5, düzey ±1 dB oynar (Sec, Cal).
+//  • Uzaklık: rakip ~24 m ötede. Onun vuruşları ayrı kayıt kümesidir (uzak_*: açık havada gerçekten uzaktan çekilmiş vuruşlar);
 //    telefonda çalışan süzgeç ya da yankı yok, işlemci ve pil harcamaz.
 //  • Yön: ses, olduğu yerin ekrandaki sağ / sol konumundan gelir, en çok PAN_EN (tek hoparlörde de kaybolmasın).
-//  • Salon: temas ve sekmenin üstüne kısa bir kapalı alan kuyruğu biner (kuyruk_salon); açık kortta yok.
 //  • Düzey: klipler üretimde algılanan güce getirilmiştir (vuruş −10, sekme −13, ayak −20, tribün −16, ortam −35 dB dolayı); kod yalnız
 //    oyunun içindeki farkı dB olarak ekler. Çıkışta SesSinir: 3 dB kazanç ve tepeyi büken yumuşak sınır. Eskiden toplam 0 dBFS'i aşıp
-//    kırpılıyordu (2026-12-26 ölçümü: yedi sahnenin altısında tepe 0,0).
+//    kırpılıyordu (2026-12-26 ölçümü: yedi sahnenin beşinde kırpık).
 //  • Döngüler (kort ortamı, tribün mırıltısı, uzun ralli uğultusu) hedef düzeye yumuşak gider; olay işlenmeyen karede (menü, duraklat) söner.
 //  • Ses ayarı (Menu.Ses.cs): Açık / Seyircisiz / Kapalı. iPhone'un sessiz anahtarı ve çalan müzik: Unity'nin ortam oturumu kullanılır
 //    (CiBuild: muteOtherAudioSources false), anahtar sesi kapatır, oyuncunun müziği susmaz.

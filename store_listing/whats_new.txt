@@ -1,7 +1,7 @@
-Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık gerçek tenis kayıtlarından geliyor.
+Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık kortta çekilmiş gerçek tenis kayıtlarından geliyor. Büyük sayılardaki alkış bir ATP turnuvasından.
 
 Neye bakılır:
-- Her vuruş türü ayrı duyulur, aynı ses art arda tekrar etmez. Topu tam zamanında karşılayınca ses dolgun, zorlanınca donuk ve tahta gibi. Farkı duyuyor musun?
+- Her vuruş türü ayrı duyulur, aynı ses art arda tekrar etmez. Topu tam zamanında karşılayınca ses dolgun, zorlanınca donuk ve çerçeveye değmiş gibi. Farkı duyuyor musun?
 - Rakibin vuruşu uzaktan gelir. Ses topun sağda mı solda mı olduğunu da söyler; kulaklıkla dene.
 - Toprakta, sert kortta ve çimde ayak sesi ve sekme farklı. Toprakta sert duruşta kayma duyulur.
 - Tribün sayı arasında konuşur, servisten önce susar, sayıya göre alkışlar. Gündüz, gece ve salon kortunun kendi havası var.
