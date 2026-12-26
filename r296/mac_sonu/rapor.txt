@@ -1,0 +1,83 @@
+SAHNE a_galibiyet 390x845 aci Yayın kort Toprak sevinc 0 kazan True final False sure 3.2
+  plan Genel kare 16 gövde boyu %7–8 üst 0.28 alt 0.20 yan 0.54..0.64 raket üst 0.29 yan 0.55..0.67 | içten yok | bant×yüz yok (bant altı 284, baş üstü 619)
+  kesme Yakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan Yakin kare 35 gövde boyu %46–67 üst 0.61 alt -0.07 yan 0.22..0.90 raket üst 0.58 yan 0.41..0.77 | içten yok | bant×yüz yok (bant altı 282, baş üstü 367) hud sönük ≥0.2 | yüz ışığı ≥98/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.83 gerçek sn sonra
+  plan Kahraman kare 99 gövde boyu %49–57 üst 0.65 alt 0.08 yan 0.20..0.84 raket üst 0.74 yan 0.30..0.62 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥100/255
+SAHNE a_galibiyet_once 390x845 aci Yayın kort Toprak sevinc 0 kazan True final False sure 3.2
+  maç sonu ekranı: sayıdan 3.83 gerçek sn sonra
+  plan Genel kare 150 gövde boyu %5–9 üst 0.19 alt 0.10 yan 0.65..0.78 raket üst 0.19 yan 0.68..0.81 | içten yok | bant×yüz yok (bant altı 284, baş üstü 700)
+SAHNE b_final 390x845 aci Yayın kort Sert sevinc 3 kazan True final True sure 4.6
+  plan Genel kare 16 gövde boyu %6–7 üst 0.27 alt 0.19 yan 0.46..0.56 raket üst 0.29 yan 0.48..0.59 | içten yok | bant×yüz yok (bant altı 284, baş üstü 620)
+  kesme Yakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan Yakin kare 35 gövde boyu %41–59 üst 0.55 alt -0.07 yan 0.18..0.81 raket üst 0.64 yan -0.10..0.47 | içten yok | bant×yüz yok (bant altı 282, baş üstü 378) hud sönük ≥0.2 | yüz ışığı ≥96/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  plan Kahraman kare 42 gövde boyu %49–57 üst 0.65 alt 0.08 yan 0.21..0.81 raket üst 0.73 yan 0.32..0.57 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥118/255
+  kesme Selam t 2.53 gerçek 3.13 zamanK 1.00
+  maç sonu ekranı: sayıdan 5.23 gerçek sn sonra
+  plan Selam kare 99 gövde boyu %29–57 üst 0.61 alt 0.04 yan 0.24..0.72 raket üst 0.71 yan 0.35..0.72 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥118/255
+SAHNE c_kayip 390x845 aci Yayın kort Sert sevinc 0 kazan False final False sure 3.0
+  plan Genel kare 16 gövde boyu %4–5 üst 0.82 alt 0.77 yan 0.53..0.60 raket üst 0.81 yan 0.56..0.57 | içten yok | bant×yüz 16 KARE (bant altı 284, baş üstü 149)
+  kesme RakipYakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan RakipYakin kare 59 gövde boyu %39–58 üst 0.66 alt 0.04 yan 0.20..0.83 raket üst 0.75 yan 0.32..0.66 | içten yok | bant×yüz yok (bant altı 282, baş üstü 359) hud sönük ≥0.2 | yüz ışığı ≥124/255
+  kesme Kaybeden t 1.93 gerçek 2.53 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.63 gerçek sn sonra
+  plan Kaybeden kare 69 gövde boyu %55–60 üst 0.52 alt -0.09 yan 0.25..0.80 raket üst 0.40 yan 0.65..0.88 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥63/255
+SAHNE c_kayip_once 390x845 aci Yayın kort Sert sevinc 0 kazan False final False sure 3.0
+  maç sonu ekranı: sayıdan 3.63 gerçek sn sonra
+  plan Genel kare 144 gövde boyu %4–5 üst 0.82 alt 0.75 yan 0.48..0.55 raket üst 0.83 yan 0.49..0.52 | içten yok | bant×yüz 43 KARE (bant altı 284, baş üstü 151)
+SAHNE d_se_galibiyet 375x667 aci Geniş kort Çim sevinc 5 kazan True final False sure 3.2
+  plan Genel kare 16 gövde boyu %8–11 üst 0.47 alt 0.36 yan 0.55..0.65 raket üst 0.48 yan 0.56..0.65 | içten yok | bant×yüz yok (bant altı 284, baş üstü 366)
+  kesme Yakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan Yakin kare 35 gövde boyu %41–60 üst 0.56 alt -0.06 yan 0.26..0.77 raket üst 0.63 yan 0.34..0.55 | içten yok | bant×yüz yok (bant altı 282, baş üstü 328) hud sönük ≥0.2 | yüz ışığı ≥138/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.83 gerçek sn sonra
+  plan Kahraman kare 99 gövde boyu %49–57 üst 0.65 alt 0.08 yan 0.28..0.68 raket üst 0.75 yan 0.35..0.60 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥140/255
+SAHNE e_se_kayip 375x667 aci Yayın kort Çim sevinc 0 kazan False final False sure 3.0
+  plan Genel kare 18 gövde boyu %5–5 üst 0.83 alt 0.78 yan 0.53..0.59 raket üst 0.82 yan 0.55..0.56 | içten yok | bant×yüz yok (bant altı 284, baş üstü 111)
+  kesme RakipYakin t 0.22 gerçek 0.63 zamanK 0.30
+  plan RakipYakin kare 57 gövde boyu %40–59 üst 0.57 alt -0.06 yan 0.25..0.77 raket üst 0.66 yan 0.35..0.63 | içten yok | bant×yüz yok (bant altı 282, baş üstü 343) hud sönük ≥0.2 | yüz ışığı ≥139/255
+  kesme Kaybeden t 1.92 gerçek 2.53 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.63 gerçek sn sonra
+  plan Kaybeden kare 69 gövde boyu %55–60 üst 0.52 alt -0.09 yan 0.30..0.75 raket üst 0.40 yan 0.62..0.81 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥57/255
+SAHNE f_promax_final 440x956 aci Geniş kort Sert sevinc 2 kazan True final True sure 4.6
+  plan Genel kare 16 gövde boyu %7–8 üst 0.26 alt 0.17 yan 0.60..0.72 raket üst 0.28 yan 0.63..0.71 | içten yok | bant×yüz yok (bant altı 284, baş üstü 712)
+  kesme Yakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan Yakin kare 35 gövde boyu %40–59 üst 0.65 alt 0.06 yan 0.23..0.78 raket üst 0.75 yan 0.35..0.59 | içten yok | bant×yüz yok (bant altı 282, baş üstü 397) hud sönük ≥0.2 | yüz ışığı ≥123/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  plan Kahraman kare 42 gövde boyu %49–57 üst 0.65 alt 0.08 yan 0.21..0.82 raket üst 0.73 yan 0.32..0.57 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥121/255
+  kesme Selam t 2.53 gerçek 3.13 zamanK 1.00
+  maç sonu ekranı: sayıdan 5.23 gerçek sn sonra
+  plan Selam kare 99 gövde boyu %29–55 üst 0.58 alt 0.04 yan 0.29..0.90 raket üst 0.50 yan 0.54..0.72 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥122/255
+SAHNE g_ipad_final 768x1024 aci Yayın kort Toprak sevinc 1 kazan True final True sure 4.6
+  plan Genel kare 16 gövde boyu %7–8 üst 0.23 alt 0.14 yan 0.58..0.64 raket üst 0.23 yan 0.60..0.67 | içten yok | bant×yüz yok (bant altı 284, baş üstü 808)
+  kesme Yakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan Yakin kare 35 gövde boyu %54–89 üst 0.62 alt -0.27 yan 0.29..0.90 raket üst 0.52 yan 0.52..0.90 | içten yok | bant×yüz yok (bant altı 282, baş üstü 459) hud sönük ≥0.2 | yüz ışığı ≥93/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  plan Kahraman kare 42 gövde boyu %49–57 üst 0.65 alt 0.08 yan 0.32..0.70 raket üst 0.73 yan 0.39..0.53 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥97/255
+  kesme Selam t 2.53 gerçek 3.13 zamanK 1.00
+  maç sonu ekranı: sayıdan 5.23 gerçek sn sonra
+  plan Selam kare 99 gövde boyu %29–60 üst 0.61 alt 0.01 yan 0.34..0.64 raket üst 0.71 yan 0.41..0.64 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥98/255
+SAHNE h_raket_cevirme 390x845 aci Geniş kort Sert sevinc 4 kazan True final False sure 3.2
+  plan Genel kare 17 gövde boyu %6–7 üst 0.34 alt 0.26 yan 0.20..0.30 raket üst 0.35 yan 0.21..0.34 | içten yok | bant×yüz yok (bant altı 284, baş üstü 563)
+  kesme Yakin t 0.23 gerçek 0.60 zamanK 0.30
+  plan Yakin kare 34 gövde boyu %42–60 üst 0.56 alt -0.07 yan 0.14..0.76 raket üst 0.59 yan -0.19..0.47 | içten yok | bant×yüz yok (bant altı 282, baş üstü 370) hud sönük ≥0.2 | yüz ışığı ≥102/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.83 gerçek sn sonra
+  plan Kahraman kare 99 gövde boyu %49–57 üst 0.65 alt 0.08 yan 0.19..0.84 raket üst 0.74 yan 0.29..0.62 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥122/255
+SAHNE i_promax_kayip 440x956 aci Geniş kort Toprak sevinc 0 kazan False final False sure 3.0
+  plan Genel kare 16 gövde boyu %4–4 üst 0.75 alt 0.71 yan 0.54..0.59 raket üst 0.74 yan 0.56..0.57 | içten yok | bant×yüz 16 KARE (bant altı 284, baş üstü 243)
+  kesme RakipYakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan RakipYakin kare 59 gövde boyu %40–58 üst 0.69 alt 0.06 yan 0.20..0.84 raket üst 0.77 yan 0.32..0.66 | içten yok | bant×yüz yok (bant altı 282, baş üstü 386) hud sönük ≥0.2 | yüz ışığı ≥100/255
+  kesme Kaybeden t 1.93 gerçek 2.53 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.63 gerçek sn sonra
+  plan Kaybeden kare 69 gövde boyu %55–60 üst 0.52 alt -0.09 yan 0.25..0.80 raket üst 0.40 yan 0.64..0.88 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥113/255
+SAHNE j_hareket_azalt 390x845 aci Yayın kort Toprak sevinc 0 kazan True final False sure 3.2
+  plan Genel kare 16 gövde boyu %7–8 üst 0.19 alt 0.10 yan 0.64..0.74 raket üst 0.19 yan 0.69..0.78 | içten yok | bant×yüz yok (bant altı 279, baş üstü 704)
+  kesme Yakin t 0.22 gerçek 0.57 zamanK 0.30
+  plan Yakin kare 35 gövde boyu %64–67 üst 0.60 alt -0.11 yan 0.23..1.03 raket üst 0.56 yan 0.51..1.08 | içten yok | bant×yüz yok (bant altı 279, baş üstü 378) hud sönük ≥0.2 | yüz ışığı ≥96/255
+  kesme Kahraman t 1.13 gerçek 1.73 zamanK 1.00
+  maç sonu ekranı: sayıdan 3.83 gerçek sn sonra
+  plan Kahraman kare 99 gövde boyu %49–57 üst 0.68 alt 0.08 yan 0.18..0.84 raket üst 0.76 yan 0.31..0.62 | içten yok | bant×yüz bant yok hud sönük ≥1.0 | yüz ışığı ≥100/255
+macsonu bitti
