@@ -1,0 +1,67 @@
+cakisma dukkan_390 taşma yok
+cakisma takim_390_0 taşma yok baskı 8
+cakisma takim_390_1 taşma yok baskı 8
+cakisma takim_390_2 taşma yok baskı 8
+cakisma takim_390_3 taşma yok baskı 8
+cakisma takim_390_4 taşma yok baskı 8
+cakisma takim_390_5 taşma yok baskı 8
+cakisma takim_390_6 taşma yok baskı 8
+cakisma takim_390_7 taşma yok baskı 8
+cakisma takim_390_8 taşma yok baskı 8
+cakisma parca_390_46 taşma yok
+cakisma parca_390_57 taşma yok
+cakisma parca_390_58 taşma yok
+cakisma parca_390_59 taşma yok
+cakisma parca_390_60 taşma yok
+cakisma oyuncum_390 taşma yok
+cakisma dukkan_375 taşma yok
+cakisma takim_375_5 taşma yok baskı 8
+cakisma takim_375_3 taşma yok baskı 8
+cakisma parca_375_58 taşma yok
+cakisma parca_375_59 taşma yok
+cakisma oyuncum_375 taşma yok
+cakisma dukkan_320 taşma yok
+cakisma takim_320_5 taşma yok baskı 8
+cakisma takim_320_3 taşma yok baskı 8
+cakisma parca_320_58 taşma yok
+cakisma parca_320_59 taşma yok
+cakisma oyuncum_320 taşma yok
+cakisma dukkan_440 taşma yok
+cakisma takim_440_5 taşma yok baskı 8
+cakisma takim_440_3 taşma yok baskı 8
+cakisma parca_440_58 taşma yok
+cakisma parca_440_59 taşma yok
+cakisma oyuncum_440 taşma yok
+maliyet menü: kulüp kortu (eski Dükkan sahnesi) 187.3 ms, yeni Dükkan sahnesi 190.1 ms
+mac_genis_0 kare 3 baskı 8
+mac_genis_1 kare 3 baskı 8
+mac_genis_2 kare 3 baskı 8
+mac_genis_3 kare 3 baskı 8
+mac_genis_4 kare 3 baskı 8
+mac_genis_5 kare 3 baskı 8
+mac_genis_6 kare 3 baskı 8
+mac_genis_7 kare 3 baskı 8
+mac_genis_8 kare 3 baskı 8
+mac_yayin_0 kare 3 baskı 8
+mac_yayin_1 kare 3 baskı 8
+mac_yayin_2 kare 3 baskı 8
+mac_yayin_3 kare 3 baskı 8
+mac_yayin_4 kare 3 baskı 8
+mac_yayin_5 kare 3 baskı 8
+mac_yayin_6 kare 3 baskı 8
+mac_yayin_7 kare 3 baskı 8
+mac_yayin_8 kare 3 baskı 8
+top düz geniş: bütün kareler n 883 ort 18.4 en düşük %10 9.4 en az 0.0 | oyuncunun üstünde n 31 ort 14.3 en düşük %10 8.4 en az 2.1
+maliyet düz geniş: kare 246.9 ms, iki oyuncu üçgen 21204, yüzey 24
+top Lav geniş: bütün kareler n 783 ort 16.4 en düşük %10 7.7 en az 0.0 | oyuncunun üstünde n 23 ort 15.4 en düşük %10 7.4 en az 6.4
+maliyet Lav geniş: kare 248.4 ms, iki oyuncu üçgen 21204, yüzey 24
+top Altın kuşak geniş: bütün kareler n 864 ort 17.0 en düşük %10 7.3 en az 0.0 | oyuncunun üstünde n 29 ort 10.4 en düşük %10 6.4 en az 2.4
+maliyet Altın kuşak geniş: kare 254.2 ms, iki oyuncu üçgen 21204, yüzey 24
+top düz yayın: bütün kareler n 631 ort 20.0 en düşük %10 10.4 en az 0.0 | oyuncunun üstünde yok
+maliyet düz yayın: kare 244.1 ms, iki oyuncu üçgen 21204, yüzey 24
+top Lav yayın: bütün kareler n 840 ort 19.5 en düşük %10 9.5 en az 0.0 | oyuncunun üstünde n 9 ort 18.6 en düşük %10 4.4 en az 4.4
+maliyet Lav yayın: kare 242.5 ms, iki oyuncu üçgen 21204, yüzey 24
+top Altın kuşak yayın: bütün kareler n 863 ort 20.3 en düşük %10 11.0 en az 0.0 | oyuncunun üstünde n 2 ort 6.3 en düşük %10 1.8 en az 1.8
+maliyet Altın kuşak yayın: kare 245.1 ms, iki oyuncu üçgen 21204, yüzey 24
+bellek (iPhone ASTC 8x8): bir takım en çok 586 KB, dokuz takım 4937 KB, doku 83
+skin bitti

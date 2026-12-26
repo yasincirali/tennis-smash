@@ -1,0 +1,123 @@
+tamam  arkadas_390_tr: taşma yok
+tamam  bosta_390_tr: taşma yok
+tamam  hata_390_tr: taşma yok
+tamam  oda_390_tr: taşma yok
+tamam  oda 96922, grup 7096922
+tamam  katil_390_tr: taşma yok
+tamam  arkadas_375_tr: taşma yok
+tamam  bosta_375_tr: taşma yok
+tamam  hata_375_tr: taşma yok
+tamam  oda_375_tr: taşma yok
+tamam  oda 13042, grup 7013042
+tamam  arkadas_440_tr: taşma yok
+tamam  bosta_440_tr: taşma yok
+tamam  hata_440_tr: taşma yok
+tamam  oda_440_tr: taşma yok
+tamam  oda 32228, grup 7032228
+tamam  arkadas_320_tr: taşma yok
+tamam  bosta_320_tr: taşma yok
+tamam  hata_320_tr: taşma yok
+tamam  oda_320_tr: taşma yok
+tamam  oda 95317, grup 7095317
+tamam  katil_320_tr: taşma yok
+tamam  arkadas_768_tr: taşma yok
+tamam  bosta_768_tr: taşma yok
+tamam  hata_768_tr: taşma yok
+tamam  oda_768_tr: taşma yok
+tamam  oda 94962, grup 7094962
+tamam  arkadas_390_en: taşma yok
+tamam  bosta_390_en: taşma yok
+tamam  hata_390_en: taşma yok
+tamam  oda_390_en: taşma yok
+tamam  oda 12521, grup 7012521
+tamam  katil_390_en: taşma yok
+tamam  arkadas_375_en: taşma yok
+tamam  bosta_375_en: taşma yok
+tamam  hata_375_en: taşma yok
+tamam  oda_375_en: taşma yok
+tamam  oda 40189, grup 7040189
+tamam  arkadas_440_en: taşma yok
+tamam  bosta_440_en: taşma yok
+tamam  hata_440_en: taşma yok
+tamam  oda_440_en: taşma yok
+tamam  oda 72611, grup 7072611
+tamam  arkadas_320_en: taşma yok
+tamam  bosta_320_en: taşma yok
+tamam  hata_320_en: taşma yok
+tamam  oda_320_en: taşma yok
+tamam  oda 97131, grup 7097131
+tamam  katil_320_en: taşma yok
+tamam  arkadas_768_en: taşma yok
+tamam  bosta_768_en: taşma yok
+tamam  hata_768_en: taşma yok
+tamam  oda_768_en: taşma yok
+tamam  oda 87977, grup 7087977
+mesaj: Yasin seni Tennis Smash'te canlı maça çağırıyor. Oyunda Arkadaş, Canlı maç, Odaya katıl'a dokun ve bu kodu yaz: 48213
+tamam  kod_eksik: taşma yok
+tamam  eksik kodla arama başlamadı
+tamam  ekrandan çıkınca bekleme bitti
+tamam  tanisma: taşma yok
+tamam  maç kuruldu: rakip 'Muhammed', kort Sert, ilk servis 0
+tamam  mac_basla_390: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 45,731 301x33; güç 116,773 158x52
+tamam  ralli_390_yayin_tr: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 17,711 356x53; güç 116,773 158x52
+tamam  zayif_390_yayin_tr: ad 49/63 pt, satır 'Bağlantı zayıf', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 127,731 136x33; güç 116,773 158x52
+tamam  zayıf bağlantı satırı 390_yayin_tr
+tamam  bağlantı dönünce satır kalktı 390_yayin_tr
+tamam  ralli_390_genis_en: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 297,67 81x31; güç 116,773 158x52
+tamam  zayif_390_genis_en: ad 49/63 pt, satır 'Bağlantı zayıf', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 297,67 81x31; alt yazı 112,731 166x33; güç 116,773 158x52
+tamam  zayıf bağlantı satırı 390_genis_en
+tamam  bağlantı dönünce satır kalktı 390_genis_en
+tamam  ralli_375_yayin_tr: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 288,67 75x31; güç 108,595 159x52
+tamam  zayif_375_yayin_tr: ad 49/63 pt, satır 'Bağlantı zayıf', çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; ralli 271,67 92x37; alt yazı 120,553 136x33; güç 108,595 159x52
+tamam  zayıf bağlantı satırı 375_yayin_tr
+tamam  bağlantı dönünce satır kalktı 375_yayin_tr
+tamam  ralli_440_genis_en: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 329,67 99x37; güç 141,884 158x52
+tamam  zayif_440_genis_en: ad 49/63 pt, satır 'Bağlantı zayıf', çakışma yok | tablo 12,12 183x98; duraklat 384,12 44x44; ralli 329,67 99x37; alt yazı 138,842 165x33; güç 141,884 158x52
+tamam  zayıf bağlantı satırı 440_genis_en
+tamam  bağlantı dönünce satır kalktı 440_genis_en
+tamam  ralli_320_yayin_tr: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 264,12 44x44; ralli 208,67 100x37; güç 81,496 158x52
+tamam  zayif_320_yayin_tr: ad 49/63 pt, satır 'Bağlantı zayıf', çakışma yok | tablo 12,12 183x98; duraklat 264,12 44x44; ralli 205,67 103x37; alt yazı 92,454 136x33; güç 81,496 158x52
+tamam  zayıf bağlantı satırı 320_yayin_tr
+tamam  bağlantı dönünce satır kalktı 320_yayin_tr
+tamam  ralli_768_genis_en: ad 49/63 pt, satır '', çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; ralli 645,67 111x37; güç 305,952 158x52
+tamam  zayif_768_genis_en: ad 49/63 pt, satır 'Bağlantı zayıf', çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; ralli 645,67 111x37; alt yazı 302,910 165x33; güç 305,952 158x52
+tamam  zayıf bağlantı satırı 768_genis_en
+tamam  bağlantı dönünce satır kalktı 768_genis_en
+tamam  arkadas_yok: ad 49/63 pt, satır 'Arkadaşın bekleniyor', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; ralli 275,67 103x37; alt yazı 98,731 195x33; güç 116,773 158x52
+tamam  servis_saati: ad 49/63 pt, satır 'Servisini at: 4', çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 127,731 137x33; güç 116,773 158x52
+tamam  servis saati: Servisini at: 4
+tamam  servis kendiliğinden atıldı
+tamam  panel_tr: taşma yok
+tamam  panel açıkken maç saati ilerledi: 1.00 sn
+tamam  panel_en: taşma yok
+tamam  panel açıkken maç saati ilerledi: 1.00 sn
+tamam  panel_320: taşma yok
+tamam  mac_sonu_1: taşma yok
+tamam  maç sonu 1: kazanan 0, arkadaşta 1, kurdele 'Muhammed A ile aranızda 1–0'
+tamam  arkadaş rövanş istiyor
+tamam  rovans_istek: taşma yok
+tamam  rövanş başladı, ilk servis 1 (önce 0)
+tamam  mac_sonu_2: taşma yok
+tamam  maç sonu 2: kazanan 1, arkadaşta 0, kurdele 'Muhammed A ile aranızda 1–1'
+tamam  rövanş istedim, bekleniyor
+tamam  rovans_bekle: taşma yok
+tamam  arkadaş ayrıldı
+tamam  rovans_ayrildi: taşma yok
+tamam  rovans_ayrildi_320_en: taşma yok
+tamam  donus: taşma yok
+tamam  arkadaş listeye eklendi, 1–1 yazıldı; kariyer değişmedi
+tamam  davet_kabul: taşma yok
+tamam  davet kabulüyle maç başladı
+tamam  yarim_ayrildi: taşma yok
+tamam  ileti: Arkadaşın maçtan ayrıldı. Maç yarım kaldı, kimseye yazılmadı.
+tamam  kopma 20.1 sn sonra bitti
+tamam  yarim_koptu: taşma yok
+tamam  yarım kalan maçlar yazılmadı
+tamam  kariyer maçına dönüldü
+tamam  iki telefonun skoru: 6 sayıda 0 fark
+tamam  canlı: 3041 kare, yavaş ya da donmuş 0, taraf arası 0
+  eksik çeviri: Kulüp turnuvası · Çeyrek final / Oynamak için dokun
+  eksik çeviri: Muhammed
+  eksik çeviri: Muhammed A
+  eksik çeviri: Muhammed A ile aranızda 1–1
+canli bitti, bulgu 0
