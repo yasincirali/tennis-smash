@@ -93,7 +93,8 @@ def yaz(dizin):
     from oyuna import uzak   # bpy ister (venv)
     P = parcalar(); b = struct.pack('<i', len(P)); top = uz_ = 0
     for ad, (V, U, F) in P.items():
-        N = _normal(V, F); a = ad.encode(); b += struct.pack('<i', len(a)) + a + struct.pack('<ii', len(V), F.size) + np.concatenate([V, N, U], 1).astype('<f4').tobytes() + F.astype('<i4').tobytes(); Z = uzak(V.astype(float), F, .004, .10); uz_ += len(Z); b += struct.pack('<i', Z.size) + Z.astype('<i4').tobytes(); top += len(F)   # sonda maç kamerasının sade üçgenleri
+        N = _normal(V, F); a = ad.encode(); b += struct.pack('<i', len(a)) + a + struct.pack('<ii', len(V), F.size) + np.concatenate([V, N, U], 1).astype('<f4').tobytes() + F.astype('<i4').tobytes(); top += len(F)
+        for e in (.002, .25), (.004, .10): Z = uzak(V.astype(float), F, *e); uz_ += len(Z); b += struct.pack('<i', Z.size) + Z.astype('<i4').tobytes()   # sonda menü ve maç düzeyinin sade üçgenleri
     open(os.path.join(dizin, 'raket.bytes'), 'wb').write(b); K.png(os.path.join(dizin, 'raket_doku.png'), doku()); print('raket:', top, 'üçgen, maçta', uz_, {k: len(x[2]) for k, x in P.items()}, len(b), 'bayt')
 
 

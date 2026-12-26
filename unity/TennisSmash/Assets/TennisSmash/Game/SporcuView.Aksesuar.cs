@@ -28,7 +28,7 @@ namespace TennisSmash.Game
                 m.mainTexture = b; m.color = b != null ? Color.white : g.bant; m.SetTexture(S_MASKE, mk != null ? mk : Texture2D.blackTexture); m.SetFloat(S_ISI, 1f); if (mk != null) isili.Add(m);
             }
             else { m.mainTexture = a.model == "bandana" ? Resources.Load<Texture2D>("kesim/ak_bandana") : a.model.StartsWith("sapka", System.StringComparison.Ordinal) || a.model == "siperlik" || a.model == "kupe_top" ? Resources.Load<Texture2D>("kesim/ak_arma") : Texture2D.blackTexture; m.SetColor(S_R1, a.r1); m.SetColor(S_R2, a.r2); m.SetColor(S_R3, a.r3); }
-            r.enabled = true; if (yeniAd[y] == ad) return; yeniAd[y] = ad; Bagla(r, k, k.Ag(beden));
+            r.enabled = true; if (yeniAd[y] == ad) return; yeniAd[y] = ad; Bagla(r, k, k.Ag(beden, Duzey));
         }
     }
 }

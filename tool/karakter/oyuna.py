@@ -2,6 +2,7 @@
   python3 -I oyuna.py <kes klasörü> <deri klasörü> <Resources/kesim> [ad ...]
 Biçim (küçük uçlu): 'TSK1'; kemik sayısı, adları; bayrak (1 erkek, 2 kadın); köşe n; üçgen köşesi m; beden başına kutu (min, boy: 6 float) + konum (n×3 ushort) +
 normal (n×3 sbyte) + gizlenen deri üçgenleri (int sayı, bit dizisi); uv (n×2 float), uv2 bayrağı + (n×2 float); renk bayrağı + (n×4 byte); kemik (n×4 byte), ağırlık (n×4 byte); üçgen (m ushort).
+Sonda menü ve maç düzeyinin sade üçgenleri (int sayı, ushort dizisi; ikisi); deri.bytes ayrıca iki düzeyde sade üçgen başına dört tam üçgen taşır.
 Eksen: x oyuncunun sağı, y yukarı, z önü (metre, dinlenme duruşu): Unity'nin sol elli düzeni; üçgen yönü buna göre ters çevrilir."""
 import sys, os, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -12,10 +13,10 @@ from scipy.spatial import cKDTree
 OLCU = dict(ust=(EN, BOY), alt=(1024, 512), etek=(1024, 512), ayk=(1024, 512))
 
 
-def uzak(P, T, en=.010, oran=.16, bol=None):
+def uzak(P, T, en=.010, oran=.16):
     """Maç kamerasının ağı: kenar çökertme (ikinci derece hata), konum düzeyinde. Açılım ve normal dikişinde bir yerin birkaç köşesi vardır: hepsi dikiş
     boyunca birlikte kayar, doku yırtılmaz; açık kenar yalnız kendi boyunca kayar. Köşeler eskilerin alt kümesidir (iki gövdeye, ağırlığa, dokuya aynen uyar).
-    en: izin verilen en büyük sapma (metre; maçta yakındaki oyuncuda bir piksel ~6 mm). bol: korunacak üçgen sınıfı (deride ten/göz/kirpik)."""
+    en: izin verilen en büyük sapma (metre; maçta yakındaki oyuncuda bir piksel ~6 mm)."""
     import heapq
     _, yer = np.unique(np.round(P, 5), axis=0, return_inverse=True); yer = yer.ravel().tolist(); n = max(yer) + 1; X = np.zeros((n, 3)); X[yer] = P
     U = [list(map(int, t)) for t in T]; U = [t for t in U if len({yer[x] for x in t}) == 3]; can = [True] * len(U); say = len(U); hed = max(int(say * oran), 60); kom = [set() for _ in range(n)]
@@ -74,7 +75,9 @@ def yaz(yol, V, N, F, U, W, g, gizli=None, U2=None, renk=None, uz=True):
     o += uv16(U.reshape(-1, 2)[ilk]) + struct.pack('<i', U2 is not None); o += uv16(U2.reshape(-1, 2)[ilk]) if U2 is not None else b''; o += struct.pack('<i', renk is not None); o += renk[kx].astype(np.uint8).tobytes() if renk is not None else b''
     w = W[kx][:, kul]; s = np.argsort(-w, 1)[:, :4]
     if s.shape[1] < 4: s = np.pad(s, ((0, 0), (0, 4 - s.shape[1])))
-    x = np.take_along_axis(w, s, 1); x[:, len(kul):] = 0; x = np.round(x / x.sum(1, keepdims=True).clip(1e-9) * 255).astype(int); x[:, 0] += 255 - x.sum(1); o += s.astype(np.uint8).tobytes() + x.clip(0, 255).astype(np.uint8).tobytes() + T[:, [0, 2, 1]].astype('<u2').tobytes(); Z = uzak(V[b0][kx], T) if uz else np.zeros((0, 3), int); o += struct.pack('<i', 3 * len(Z)) + Z[:, [0, 2, 1]].astype('<u2').tobytes(); open(yol, 'wb').write(bytes(o)); return n, m, len(o), len(Z), V[b0][kx][Z] if len(Z) else None
+    x = np.take_along_axis(w, s, 1); x[:, len(kul):] = 0; x = np.round(x / x.sum(1, keepdims=True).clip(1e-9) * 255).astype(int); x[:, 0] += 255 - x.sum(1); o += s.astype(np.uint8).tobytes() + x.clip(0, 255).astype(np.uint8).tobytes() + T[:, [0, 2, 1]].astype('<u2').tobytes(); Z = [uzak(V[b0][kx], T, *e) if uz else np.zeros((0, 3), int) for e in ((.005, .2), (.010, .16))]
+    for z in Z: o += struct.pack('<i', 3 * len(z)) + z[:, [0, 2, 1]].astype('<u2').tobytes()   # menü ve maç düzeyi
+    open(yol, 'wb').write(bytes(o)); return n, m, len(o), [len(z) for z in Z], [V[b0][kx][z] for z in Z]
 
 
 def bel_ice(V, B):
@@ -105,8 +108,8 @@ def main(kes, der, cik, adlar):
     for a in adlar:
         if a == 'deri':
             V = {b: D['v' + b].astype(float) for b in 'ek'}; pr = D['bolge']; N = {b: A2.normaller(V[b], D['f'], pr, ['ten', 'goz', 'kirpik']) for b in V}; r = np.zeros((len(V['e']), 4), np.uint8); r[np.unique(D['f'][pr == 0]), 0] = 255; r[np.unique(D['f'][pr == 1]), 1] = 255; s = yaz(f'{cik}/deri.bytes', V, N, D['f'], D['u'], D['w'], D['g'], renk=r)
-            c = V['e'][D['f']].mean(1); T_ = cKDTree(c); X = s[4]; m_ = X.mean(1, keepdims=True); _, kay = T_.query(np.concatenate([m_, m_ * .3 + X * .7], 1))   # sade üçgen, dört noktasının tam üçgeni de gizliyse gizlenir
-            with open(f'{cik}/deri.bytes', 'ab') as f: f.write(struct.pack('<iii', 0, 0, kay.size) + kay.astype('<u2').tobytes())
+            c = V['e'][D['f']].mean(1); T_ = cKDTree(c); kay = [T_.query(np.concatenate([X.mean(1, keepdims=True), X.mean(1, keepdims=True) * .3 + X * .7], 1))[1] for X in s[4]]   # sade üçgen, dört noktasının tam üçgeni de gizliyse gizlenir
+            with open(f'{cik}/deri.bytes', 'ab') as f: f.write(struct.pack('<ii', 0, 0)); [f.write(struct.pack('<i', q.size) + q.astype('<u2').tobytes()) for q in kay]
             with open(f'{cik}/eklem.bytes', 'wb') as f:   # iki bedenin eklem yerleri: oyunun iskeletine oturtma
                 ad = sorted(BB['e'].k); f.write(struct.pack('<i', len(ad)))
                 for k in ad: f.write(struct.pack('<i', len(k)) + k.encode()); [f.write(struct.pack('<3f', BB[b].k[k].x, BB[b].k[k].z, BB[b].k[k].y)) for b in 'ek']

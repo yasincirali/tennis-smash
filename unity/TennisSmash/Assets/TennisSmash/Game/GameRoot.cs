@@ -230,12 +230,13 @@ namespace TennisSmash.Game
         // Neden ayrı kort ve SetActive: çim kort bir kez kurulur ve saklanır; menüye girip çıkarken yalnız iki nesne açılıp
         // kapanır, mesh kurma ya da ayırma yok (OYNA dokunuşunda takılma olmasın). Sıradaki maç zaten düz çimdeyse onun kortu kullanılır.
         CourtView menuKort; bool menuSahne;
-        public void MenuSahnesi(bool acik) { SporcuView.KesimUzaklik(!acik); if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
+        public void MenuSahnesi(bool acik) { SporcuView.KesimDuzeyi(acik ? 1 : 2); if (acik == menuSahne) return; menuSahne = acik; MenuSahneUygula(); }
         // Dükkan ve Oyuncum'un kendi sahnesi (2026-12-26, Game/VitrinSahne.cs): açıkken iki kort da çizilmez.
         VitrinSahne vitrinS; bool vitrinAcik;
         public VitrinSahne VitrinS { get { return vitrinAcik ? vitrinS : null; } }
         public void VitrinAc(bool a, Color c, float huzme, bool hemen) { if (a && vitrinS == null) vitrinS = VitrinSahne.Kur(transform); if (vitrinS != null && a) vitrinS.Renk(c, huzme, hemen || !vitrinAcik); if (a == vitrinAcik) return; vitrinAcik = a; MenuSahneUygula(); }
         public void VitrinParla() { if (vitrinAcik) vitrinS.Parla(); }
+        public void MenuYakin(bool y) { if (menuSahne) SporcuView.KesimDuzeyi(y ? 0 : 1); }   // Menu.Vitrin.OdakAdim: parçaya yaklaşınca tam ağ
         void MenuSahneUygula()
         {
             if (kort == null) return; bool st = menuSahne && vitrinAcik;
@@ -245,6 +246,7 @@ namespace TennisSmash.Game
             kort.gameObject.SetActive(!ayri && !st); if (vitrinS != null) vitrinS.gameObject.SetActive(st);
             if (st) vitrinS.Isikla(gunes, cam); else if (menuSahne) Kulup(); else Hava();
             if (ben != null) ben.Vitrin = menuSahne;   // 2026-12-17: menüde servis hazırlığı değil, özgüvenli vitrin duruşu
+            if (rakip != null && rakip.Sporcu != null) rakip.Sporcu.MenudeUzak(menuSahne);
         }
         // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif
         // yeşil (gölgeler çimle aynı tonda kalır). Zemin parlaklığı diğer kortların bandında: N·L ≈ .62 × 1,0 ≈ toprak .70, çim .64.
@@ -416,7 +418,7 @@ namespace TennisSmash.Game
             kamera.sevincTur = sevincNo; { float ba = hud.BantAltY; kamera.bantAlt = ba > 0f ? ba / Mathf.Max(1, Screen.height) : -1f; }   // panel pikseli = ekran pikseli (Hud.GuvenliAlan)
             if (!(men && !menu.Katman)) { kamera.Sync(match, perde ? 0f : dt, his.Sarsinti); CekimIsik(); } else if (dolgu.enabled) dolgu.enabled = false;
             nefesG.Sync(match, hud, cam, ben.Sporcu, rakip.Sporcu, men || SonCekim.Plan(match) != SonPlan.Genel, dt);   // kameradan sonra (NefesGosterge.cs)
-            if (!menuSahne) SporcuView.KesimUzaklik(!dolgu.enabled);   // maç sonu yakın planında tam ağ
+            if (!menuSahne) SporcuView.KesimDuzeyi(dolgu.enabled ? 0 : 2);   // maç sonu yakın planında tam ağ
             kort.Yakin(dolgu.enabled, kamera.CekimYer);   // yakın plan açıkken çim telleri (Game/CimKort.cs)
         }
     }
