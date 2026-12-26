@@ -10,8 +10,8 @@
 // Vuruş türü hissi (2026-12-10, yasin TestFlight 1: "topspin, slice, backhand, drop, smaç ayırt edilebilmeli", "arcade",
 // "zemin ve top hissi çok kritik"): her tür kendi sesini, titreşimini ve halka rengini alır; tür ve dönüş Core olayından
 // (GameEvent.vurus / donus / mukemmel), His tahmin etmez.
-//  • Ses (tür, 2026-12-26 gerçek kayıt): topspin = gövde + kısa tel fırçası, sert = parlak çatırtı, slice = kısa gövde + uzun hışırtı,
-//    drop = tele hafif dokunuş, lob = yumuşak ve kalın, vole = çok kısa "pok", smaç ve servis = tam vuruş + açık hava kuyruğu. Düzey
+//  • Ses (tür, 2026-12-26 gerçek kayıt): her tür kendi kaydından: servis, forehand ve slice kortta ayrı ayrı çekilmiş,
+//    drop ve güvenli = rakete yumuşak değen top, vole = kısa "pok", smaç = en dolgun servis teması. Düzey
 //    normalize güçten (dB). Mükemmel vuruş 1,5 dB dolgun; zamanı kaçan ya da zorlanan vuruş kısık, kalın ve çerçeveye değmiş duyulur.
 //    Rakibin vuruşu ayrı küme (uzak_*).
 //  • Ses (zemin sekmesi): gerçek top sekmesi; toprakta kum, çimde ot katmanı. Düzey çarpma hızından, karşı alanda 5 dB kısık.
@@ -58,7 +58,7 @@ namespace TennisSmash.Game
         public const float FLAS_SURE = .12f, FLAS_SMAC = .45f, FLAS_MUKEMMEL = .3f, FLAS_AZALT = .12f, ETIKET_SURE = .9f;
         AudioSource[] kaynak; int kaynakSira;
         SesKume[] turSes, uzakSes, adimS, inisS; SesKume cUzakServis, cCerceve, cFile, cBant, cHata, cDisari, cLet, cKazan, cKaybet, cOyun, cSet, cMac, cMacKayip, cMukemmel, cSuper, cAce, cSavur, cTik, cSatin;
-        SesKume cSekmeSert, cSekmeToprak, cSekmeCim, cKaymaToprak, cKaymaSert, cKuyruk, cAlkisKibar, cAlkisOrta, cAlkisBuyuk, cCoskun; readonly SesKume[] cSolukAl = new SesKume[2], cSolukVer = new SesKume[2];
+        SesKume cSekmeSert, cSekmeToprak, cSekmeCim, cKaymaToprak, cKaymaSert, cAlkisKibar, cAlkisOrta, cAlkisBuyuk, cCoskun; readonly SesKume[] cSolukAl = new SesKume[2], cSolukVer = new SesKume[2];
         SesDongu ortam, mirilti, ugultu; AudioClip oGunduz, oGece, oSalon;
         Tit[] turTit; Color[] turRenk;
 
@@ -135,7 +135,7 @@ namespace TennisSmash.Game
                         // Zayıf vuruşun nedeni (2026-12-13): zamanlama iyiyse kalitenin baskın cezası (Uzandın, Koşarken, Zorlandın...).
                         else if (ben && e.neden != null) Etiket(e.vurus, false, e.neden, e.kavis, e.falso);
                         break;
-                    case Ev.Servis: ServisRadar(e, ben); Cal(ben ? turSes[(int)Core.Vurus.Servis] : cUzakServis, Mathf.Lerp(-5f, 0f, e.guc) - (ben ? 0f : UZAK_DB), .97f + .06f * Mathf.Clamp01(e.guc), p, 40); Kuyruk(p, -2f); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
+                    case Ev.Servis: ServisRadar(e, ben); Cal(ben ? turSes[(int)Core.Vurus.Servis] : cUzakServis, Mathf.Lerp(-5f, 0f, e.guc) - (ben ? 0f : UZAK_DB), .97f + .06f * Mathf.Clamp01(e.guc), p, 40); titresim.Titret(ben ? (e.guc > .85f ? Tit.Guclu : Tit.Orta) : Tit.Hafif); Halka(p, Color.white, .8f, .25f); break;
                     case Ev.Sekme: Sekme(e); break;
                     case Ev.File: Cal(cFile, Mathf.Lerp(-9f, 0f, e.hiz / 28f), 1f, p, 50); titresim.Titret(Tit.Orta); if (kort != null) kort.Darbele(e.x, e.z, e.hiz, e.vy, e.guc > .5f, hareketAzalt ? .3f : 1f); Halka(p, Kit.Hex("#ffb0a0"), .7f, .3f); break;
                     case Ev.Bant: Cal(cBant, Mathf.Lerp(-6f, 0f, e.hiz / 28f), 1f, p, 50); titresim.Titret(Tit.Hafif); if (kort != null) kort.Darbele(e.x, e.z, e.hiz, e.vy, true, hareketAzalt ? .3f : 1f); Halka(p, Kit.Hex("#fff2a0"), .5f, .25f); break;
@@ -175,7 +175,7 @@ namespace TennisSmash.Game
             int t = Mathf.Clamp((int)e.vurus, 0, turSes.Length - 1); float g = Mathf.Clamp01(e.guc);
             bool kotu = !e.mukemmel && (e.neden != null || (!float.IsNaN(e.zamanlama) && Mathf.Abs(e.zamanlama) > Match.ZAMAN_KOTU));
             Cal(ben ? turSes[t] : uzakSes[t], Mathf.Lerp(-7f, 0f, g) + (e.mukemmel ? 1.5f : kotu ? -3.5f : 0f) - (ben ? 0f : UZAK_DB), (kotu ? .93f : .97f) + .06f * g, p, 40);
-            if (kotu && ben) Cal(cCerceve, Mathf.Lerp(-8f, -3f, g), 1f, p, 60); Kuyruk(p, Mathf.Lerp(-9f, -3f, g));
+            if (kotu && ben) Cal(cCerceve, Mathf.Lerp(-8f, -3f, g), 1f, p, 60);
             titresim.Titret(ben ? turTit[t] : Tit.Hafif);
             bool smac = e.vurus == Core.Vurus.Smac, sert = smac || e.vurus == Core.Vurus.Sert;
             Halka(p, turRenk[t], (sert ? .75f : .5f) + .3f * g, sert ? .26f : .22f);
@@ -218,7 +218,7 @@ namespace TennisSmash.Game
         void Sekme(GameEvent e)
         {
             float g = Mathf.Clamp01(e.hiz / 30f); int z = ZeminNo(e.zemin); var yer = Kit.W(e.x, e.y, 0f);
-            Cal(z == 1 ? cSekmeToprak : z == 2 ? cSekmeCim : cSekmeSert, Mathf.Lerp(-13f, 0f, Mathf.Sqrt(g)) - (yer.z > 0f ? KARSI_DB : 0f), .96f + .08f * g, yer, 60); Kuyruk(yer, Mathf.Lerp(-14f, -6f, g));
+            Cal(z == 1 ? cSekmeToprak : z == 2 ? cSekmeCim : cSekmeSert, Mathf.Lerp(-13f, 0f, Mathf.Sqrt(g)) - (yer.z > 0f ? KARSI_DB : 0f), .96f + .08f * g, yer, 60);
             titresim.Titret(Tit.Hafif);
             if (kort != null) kort.Sekme(e.x, e.y, e.vx, e.vy, e.hiz);
             // Çizgi kararı (2026-12-13, yasin: "muhteşem vuruşu nasıl yapacağını bilebilmeli oyuncu"): ilk sekme çizgiye
@@ -373,7 +373,6 @@ namespace TennisSmash.Game
             var s = kaynak[sec]; s.Stop(); s.pitch = pit; s.volume = vol; s.priority = onem; s.panStereo = yer.HasValue ? Pan(yer.Value) : 0f; s.clip = c; s.Play();
         }
         float Pan(Vector3 p) { if (cam == null) return 0f; var v = cam.WorldToViewportPoint(p); return v.z <= 0f ? 0f : Mathf.Clamp((v.x - .5f) * 2f, -1f, 1f) * Ses.PAN_EN; }
-        void Kuyruk(Vector3 p, float db) { if (salon) Cal(cKuyruk, db, 1f, null, 140); }
 
         // Skor notası: aynı karede sayı, oyun, set ve ace birlikte gelir; üst üste iki ezgi çalmasın, yalnız en önemlisi duyulur (2026-12-26). Rakibin
         // dışarı attığı top benim sayımdır: dışarı notası yerine kazanç notası.
@@ -388,7 +387,7 @@ namespace TennisSmash.Game
             // Tür tabloları (Vurus sırası: Guvenli, Topspin, Sert, Slice, Kisa, Lob, Vole, Smac, Servis).
             turSes = new[] { K("vurus_guvenli"), K("vurus_topspin"), K("vurus_sert"), K("vurus_slice"), K("vurus_drop"), K("vurus_lob"), K("vurus_vole"), K("vurus_smac"), K("servis") };
             uzakSes = new[] { uv, uv, us, uy, uy, uy, uv, us, cUzakServis };
-            cSekmeSert = K("sekme_sert"); cSekmeToprak = K("sekme_toprak"); cSekmeCim = K("sekme_cim"); cFile = K("file"); cBant = K("bant"); cKuyruk = K("kuyruk_salon");
+            cSekmeSert = K("sekme_sert"); cSekmeToprak = K("sekme_toprak"); cSekmeCim = K("sekme_cim"); cFile = K("file"); cBant = K("bant");
             adimS = new[] { K("ayak_sert"), K("ayak_toprak"), K("ayak_cim") }; inisS = new[] { K("inis_sert"), K("inis_toprak"), K("inis_cim") }; cKaymaToprak = K("kayma_toprak"); cKaymaSert = K("kayma_sert"); cSavur = K("savurma");
             cSolukAl[0] = K("soluk_al_erkek"); cSolukAl[1] = K("soluk_al_kadin"); cSolukVer[0] = K("soluk_ver_erkek"); cSolukVer[1] = K("soluk_ver_kadin");
             cAlkisKibar = K("alkis_kibar"); cAlkisOrta = K("alkis_orta"); cAlkisBuyuk = K("alkis_buyuk"); cCoskun = K("cosku");
