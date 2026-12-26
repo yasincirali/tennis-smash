@@ -25,7 +25,7 @@ namespace TennisSmash.Game
         {
             int s = Kayit.P[i].sinif; if (s <= Katalog.KLASIK) return;
             var e = Kutu(); e.style.position = Position.Absolute; e.style.left = Pt(4); e.style.top = Pt(4); Kose(e, 8); e.style.paddingLeft = e.style.paddingRight = Pt(4);
-            e.style.backgroundColor = SinifRenk(s); var l = Yazi(Katalog.SINIF_AD[s], Y_DIP, ORMAN, true); l.style.whiteSpace = WhiteSpace.NoWrap; e.Add(l); or.Add(e);
+            e.style.backgroundColor = SinifRenk(s); var l = Yazi(Katalog.SINIF_AD[s], Y_DIP, ORMAN, true); l.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.4f)); l.style.whiteSpace = WhiteSpace.NoWrap; e.Add(l); or.Add(e);
         }
 
         void TakimlarKur(ScrollView sv)
@@ -72,7 +72,7 @@ namespace TennisSmash.Game
             var gr = Doku("takim_" + t); var or = Kutu(); or.style.position = Position.Absolute; or.style.right = 0f; or.style.top = 0f; or.style.bottom = 0f; or.style.width = Length.Percent(56f);
             if (gr != null) Zemin(or, gr, ScaleMode.ScaleToFit); else if (ilk >= 0 && Resim(ilk) != null) Zemin(or, Resim(ilk), ScaleMode.ScaleToFit); k.Add(or);
             var orta = Kutu(); orta.style.width = Length.Percent(50f); orta.style.paddingLeft = Pt(12); orta.style.justifyContent = Justify.Center;
-            if (T.sinif > Katalog.KLASIK) { var e = Kutu(); e.style.alignSelf = Align.FlexStart; Kose(e, 8); e.style.paddingLeft = e.style.paddingRight = Pt(8); e.style.backgroundColor = SinifRenk(T.sinif); var l = Yazi(Katalog.SINIF_AD[T.sinif], Y_DIP, ORMAN, true); l.style.whiteSpace = WhiteSpace.NoWrap; e.Add(l); e.style.marginBottom = Pt(4); orta.Add(e); }
+            if (T.sinif > Katalog.KLASIK) { var e = Kutu(); e.style.alignSelf = Align.FlexStart; Kose(e, 8); e.style.paddingLeft = e.style.paddingRight = Pt(8); e.style.backgroundColor = SinifRenk(T.sinif); var l = Yazi(Katalog.SINIF_AD[T.sinif], Y_DIP, ORMAN, true); l.style.fontSize = Pt(Y_DIP * Mathf.Min(yaziK, 1.4f)); l.style.whiteSpace = WhiteSpace.NoWrap; e.Add(l); e.style.marginBottom = Pt(4); orta.Add(e); }
             orta.Add(Baslik(T.ad, Y_GOVDE + 2, KREM));
             var sy = Yazi(Dil.F("{0}/{1} parça sende", sahip, n), Y_DIP, KREM); sy.style.marginTop = Pt(4); orta.Add(sy);
             var cz = Kutu(true); cz.style.marginTop = Pt(4); for (int j = 0; j < n; j++) { var c = Kutu(); c.style.width = Pt(16); c.style.height = Pt(4); Kose(c, 2); c.style.marginRight = Pt(4); c.style.backgroundColor = Kayit.Acik(takimTmp[j]) ? LIMON : new Color(1f, 1f, 1f, .22f); cz.Add(c); } orta.Add(cz);
