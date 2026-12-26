@@ -74,7 +74,8 @@ def gizle(par, d, V, D, vk, B):
         for h in doku.kenarlar(V, d['f'][d['pr'] == i]):
             if par != 'ust' and h[:, 2].mean() > B.k['thigh_r'].z - (.09 if par == 'etek' else .03): continue   # belin üstü hep üst giysinin altında
             H.append(doku.ornek(h, .004)[0])
-    dk = cKDTree(np.concatenate(H)).query(mer)[0]; z = B.k['thigh_r'].z
+    kolsuz = [h for h in H if par == 'ust' and .09 < abs(h[:, 0].mean()) < .23]   # kolsuz üstte koltuk altı açıklığı geniştir: içeriden gövde görünsün (r289'da kort görünüyordu)
+    dk = cKDTree(np.concatenate(H)).query(mer)[0]; dk = np.minimum(dk, cKDTree(np.concatenate(kolsuz)).query(mer)[0] - .055) if kolsuz else dk; z = B.k['thigh_r'].z
     for i in np.nonzero(ten & (mer[:, 2] < V[:, 2].max() + .01) & (mer[:, 2] > V[:, 2].min() - .01) & (dk > .020))[0]:
         h = T.ray_cast(Vector(mer[i]) - Vector(n[i]) * .004, Vector(n[i]), .075); q = T.find_nearest(Vector(mer[i]), .05); o[i] = (h[0] is not None or q[0] is not None and q[3] < .012) and dk[i] > (q[3] if q[0] is not None else .02) * .9 + .012
     if par != 'ust': o |= ten & (mer[:, 2] > z - .02) & (mer[:, 2] < z + .05) & (np.abs(mer[:, 0]) < .22)
