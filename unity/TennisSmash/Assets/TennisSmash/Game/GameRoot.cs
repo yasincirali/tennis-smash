@@ -49,6 +49,7 @@ namespace TennisSmash.Game
         }
         static Aksesuar Aks(int[] parca, Kategori k) { if ((int)k >= parca.Length) return new Aksesuar(); var p = Kayit.P[parca[(int)k]]; return new Aksesuar { model = p.kat == k ? p.model : null, r1 = Kit.Hex(p.renk), r2 = Kit.Hex(p.renk2 ?? p.renk), r3 = Kit.Hex(p.renk3 ?? p.renk2 ?? p.renk) }; }
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
+        internal static int Tohum = -1;   // yalnız çekim turu (VideoTuru -tssahne ses): aynı maç iki derlemede de aynı oynansın
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
         // 2026-12-19 (adlı kadro): menüde tam ad ve karşılaşma geçmişi; kariyer dışı (ZeminSec) maçta kadro sırası -1.
         string Siradaki() { menu.rakip = match.stil.TamAd; menu.rakipNo = match.stil.tamAd.Length > 0 && match.stil.tamAd == Kayit.K.SimdiRakip.tamAd ? Kayit.K.SimdiRakipNo : -1; menu.zemin = match.zemin.ad; menu.ipucu = match.stil.ipucu; return Dil.F("{0} · {1} kort", Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
@@ -189,7 +190,7 @@ namespace TennisSmash.Game
             // 2026-12-20 İlk galibiyet desteği (Core/IlkAdim.Destek): ilk galibiyete kadar, ilk 3 kariyer maçında, yalnız Yardımlı'da.
             bool kariyerMaci = antAyar == null && arkadas == null && kupaNo < 0 && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
             var mStil = IlkAdim.Destek(stil, Kayit.I.mac, Kayit.I.galibiyet, Zorluk.Kip, kariyerMaci || (kupaNo >= 0 && !Kayit.gecici));   // 2026-12-23: ilk maçını özel kupada oynayan da desteklenir
-            match = new Match(System.Environment.TickCount, CanliAyar() ?? new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar, final = kupaNo >= 0 ? Kariyer.FinalMi(Kayit.O.d[kupaNo].tur) : kariyerMaci && Kariyer.FinalMi(Kayit.K.tur), online = arkadas != null, degisimArasi = arkadas == null });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
+            match = new Match(Tohum >= 0 ? Tohum : System.Environment.TickCount, CanliAyar() ?? new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar, final = kupaNo >= 0 ? Kariyer.FinalMi(Kayit.O.d[kupaNo].tur) : kariyerMaci && Kariyer.FinalMi(Kayit.K.tur), online = arkadas != null, degisimArasi = arkadas == null });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
             antSet = 0;
             if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
             if (rakip != null) rakip.gameObject.SetActive(!match.Makineli);   // makine kiplerinde topu makine atar, rakip kortta yok

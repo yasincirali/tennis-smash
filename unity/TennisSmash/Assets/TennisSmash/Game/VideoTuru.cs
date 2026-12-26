@@ -24,6 +24,9 @@ namespace TennisSmash.Game
         // (iPhone 16 Pro Max, 3x), 2064x2752 için 1032 (iPad Pro 13", 2x). Verilmezse eski kural (393 ya da 375 pt).
         static float PT;
         static int KUCUK_W => W / 2; static int KUCUK_H => H / 2;          // kayıt dışı bekleme (maç sonunu beklerken): yazılım GL yükünü azaltır
+        // -tssahne ses (2026-12-26, ses işi): kısa liste, sabit tohum; eski ve yeni sesle aynı sayılar çekilir. Oyunun gerçek karışımı
+        // (AudioRenderer: kaynaklar, yön, döngüler, düzey) her sahnenin karisim.wav'ına yazılır; dengeyi ve kırpılmayı buradan ölçeriz.
+        static bool SES_TURU; readonly List<float> karisim = new List<float>(1 << 20); bool karVar; int karKanal = 2;
         string dir, sahne; bool yaz; int sahneKare; StreamWriter olay, ses; Texture2D tex;
         readonly HashSet<string> wavYazildi = new HashSet<string>(); readonly StringBuilder rap = new StringBuilder();
         GameRoot root; System.Random rng = new System.Random(11);
@@ -39,6 +42,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < a.Length - 1; i++)
             {
                 if (a[i] == "-tsvideo") d = a[i + 1];
+                if (a[i] == "-tssahne") SES_TURU = a[i + 1] == "ses";
                 if (a[i] == "-tspt") { float pt; if (float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pt) && pt > 100f) PT = pt; }
                 if (a[i] == "-tsboyut") { var p = a[i + 1].Split('x'); int w, h; if (p.Length == 2 && int.TryParse(p[0], out w) && int.TryParse(p[1], out h)) { W = w; H = h; } }
             }
@@ -101,7 +105,9 @@ namespace TennisSmash.Game
             for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Forma) Kayit.sahip[i] = true;
             Kamera.AciAyarla(Kadraj.VARSAYILAN_ACI); Kamera.HareketAzaltAyarla(false);   // Yayın; kıvılcım açık
             Kayit.K.Yukle("1;0;0;0;0;0,0,0,0");
+            karKanal = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2; karVar = AudioRenderer.Start(); rap.AppendLine("karisim kaydi " + karVar + " kanal " + karKanal + " hz " + AudioSettings.outputSampleRate + " tampon " + AudioSettings.GetConfiguration().dspBufferSize);
             servisBekle = true; root.AcilisKapat(); yield return Gec(1.5f);
+            if (SES_TURU) { yield return SesSahneleri(); yield break; }
 
             // K12 ana menü
             root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.5f);
@@ -159,6 +165,42 @@ namespace TennisSmash.Game
             Application.Quit(0);
         }
 
+        IEnumerator SesSahneleri()
+        {
+            dizi = DIZI; string[] ad = { "s1_sert", "s2_toprak", "s3_cim" }; int[] z = { 1, 0, 2 }; float[] sn = { 40f, 30f, 20f };
+            for (int i = 0; i < 3; i++)
+            {
+                GameRoot.Tohum = 2026 + i; rng = new System.Random(11 + i); sira = 0; root.ZeminSec(z[i]); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
+                servisBekle = false; yield return Gec(.5f); yield return Cek(ad[i], sn[i]);
+            }
+            for (int t = 0; t < Kariyer.T.Length; t++)
+            {
+                if (Kariyer.T[t].sahne != Sahne.Salon && Kariyer.T[t].sahne != Sahne.Gece) continue;
+                GameRoot.Tohum = 2040 + t; rng = new System.Random(20 + t); sira = 0; root.TurnuvaSahne(t); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir(); yield return Gec(.5f);
+                yield return Cek("s4_" + (Kariyer.T[t].sahne == Sahne.Salon ? "salon" : "gece"), 18f);
+            }
+            GameRoot.Tohum = 2050; rng = new System.Random(30); root.ZeminSec(0); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir(); yield return UzunRalli();
+            GameRoot.Tohum = 2060; rng = new System.Random(31); root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir(); yield return MacSonu();
+            rap.AppendLine("bitti ses"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); AudioRenderer.Stop(); Application.Quit(0);
+        }
+
+        // Karışım: her karede tam o karenin örnekleri (captureFramerate). Sahne dışındaki kareler de çekilir ki döngüler akmayı sürdürsün.
+        void KarisimAl()
+        {
+            if (!karVar) return; int n = AudioRenderer.GetSampleCountForCaptureFrame() * karKanal; if (n <= 0) return;
+            var b = new Unity.Collections.NativeArray<float>(n, Unity.Collections.Allocator.Temp); if (AudioRenderer.Render(b) && yaz) for (int i = 0; i < n; i++) karisim.Add(b[i]); b.Dispose();
+        }
+        void KarisimYaz()
+        {
+            if (karisim.Count == 0) return; int n = karisim.Count, sr = AudioSettings.outputSampleRate;
+            using (var w = new BinaryWriter(File.Create(Path.Combine(dir, sahne, "karisim.wav"))))
+            {   // 32 bit kayan nokta: 0 dBFS üstü de görünsün
+                w.Write(Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + n * 4); w.Write(Encoding.ASCII.GetBytes("WAVEfmt ")); w.Write(16); w.Write((short)3); w.Write((short)karKanal);
+                w.Write(sr); w.Write(sr * karKanal * 4); w.Write((short)(karKanal * 4)); w.Write((short)32); w.Write(Encoding.ASCII.GetBytes("data")); w.Write(n * 4); for (int i = 0; i < n; i++) w.Write(karisim[i]);
+            }
+            karisim.Clear();
+        }
+
         IEnumerator UzunRalli()
         {
             uzunMod = true; dizi = new[] { Vurus.Topspin }; sira = 0;
@@ -210,10 +252,10 @@ namespace TennisSmash.Game
 
         void Basla(string ad)
         {
-            sahne = ad; sahneKare = 0; Directory.CreateDirectory(Path.Combine(dir, ad));
+            sahne = ad; sahneKare = 0; karisim.Clear(); Directory.CreateDirectory(Path.Combine(dir, ad));
             olay = new StreamWriter(Path.Combine(dir, ad, "olay.csv")); olay.WriteLine("kare,olay,taraf,vurus,guc"); yaz = true;
         }
-        void Bitir() { yaz = false; if (olay != null) { olay.Close(); olay = null; } rap.AppendLine("sahne " + sahne + " kare " + sahneKare); }
+        void Bitir() { yaz = false; KarisimYaz(); if (olay != null) { olay.Close(); olay = null; } rap.AppendLine("sahne " + sahne + " kare " + sahneKare); }
         void Durdur(bool sil)
         {
             string ad = sahne; Bitir();
@@ -227,7 +269,7 @@ namespace TennisSmash.Game
             var son = new WaitForEndOfFrame();
             while (true)
             {
-                yield return son;
+                yield return son; KarisimAl();
                 if (!yaz || Screen.width != W || Screen.height != H) continue;
                 if (tex == null) tex = new Texture2D(W, H, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
