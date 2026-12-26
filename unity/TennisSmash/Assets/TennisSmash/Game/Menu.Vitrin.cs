@@ -26,7 +26,7 @@ namespace TennisSmash.Game
 
         // ---------- kamera odağı ----------
         // Oyuncu boyunun (KAM_BOY: raket ucu dahil) oranıyla: kadraj yüksekliği ve ortası. Kategori sırası Core Kategori.
-        static readonly Vector2 TAM = new Vector2(1.21f, .56f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.76f, .80f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM, new Vector2(.40f, .84f), new Vector2(.34f, .83f), new Vector2(.52f, .60f), new Vector2(.34f, .82f) };
+        static readonly Vector2 TAM = new Vector2(1.21f, .56f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.76f, .80f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM, new Vector2(.40f, .84f), new Vector2(.34f, .83f), new Vector2(.40f, .55f), new Vector2(.34f, .82f) };
         Vector2 odak = TAM;
         void OdakAdim(float dt)
         {

@@ -44,7 +44,7 @@ namespace TennisSmash.Game
             Kayit.gecici = true; Kayit.Yukle(); root.AcilisKapat(); yield return Bekle(1f);
             root.Men.TurAc(false, 0, -1); yield return Bekle(1.2f);
             var go = new GameObject("esya_kamera"); kam = go.AddComponent<Camera>(); kam.enabled = false; kam.clearFlags = CameraClearFlags.SolidColor; kam.backgroundColor = new Color(0, 0, 0, 0);
-            kam.cullingMask = 1 << KATMAN; kam.fieldOfView = 20f; kam.nearClipPlane = .03f; kam.farClipPlane = 60f; kam.allowMSAA = false;
+            kam.cullingMask = 1 << KATMAN; kam.fieldOfView = 20f; kam.nearClipPlane = .004f; kam.farClipPlane = 60f; kam.allowMSAA = false;
             // Stüdyo ışığı: kameranın sol üstünden ana ışık, sağdan soğuk kenar; sahnenin kendi ışıkları kapalı. Her parçada aynı.
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) l.enabled = false;
             Isik(go.transform, 1.05f, new Color(1f, .97f, .93f), new Vector3(.45f, -.55f, .70f), LightShadows.Soft); Isik(go.transform, .55f, new Color(.80f, .90f, 1f), new Vector3(-.85f, -.15f, .15f), LightShadows.None); RenderSettings.ambientLight = new Color(.46f, .47f, .50f);
