@@ -51,7 +51,7 @@ namespace TennisSmash.Game
                 M.Ac(Menu.Ekran.Modlar); yield return Al("02_modlar" + e, h);
                 M.Ac(Menu.Ekran.Gorev); yield return Al("03_gorev" + e, h);
                 M.TurAc(false, 0, -1); yield return Al("04_gorunum" + e, h || p.et == "se" || p.et == "320");
-                { int kr = -1; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Forma && !Kayit.Acik(i)) { kr = i; break; } if (kr >= 0) { M.TurAc(false, 0, kr); yield return Al("04b_onizleme" + e, h || p.et == "se" || p.et == "320"); } }   // 320: başlık ve durum satırı biniyordu (r324)
+                { int kr = -1; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Forma && !Kayit.Acik(i)) { kr = i; break; } if (kr >= 0) { M.TurAc(false, 0, kr); yield return Al("04b_onizleme" + e, h || p.et == "se" || p.et == "320"); } }   // önizlemede başlık ve durum satırı biniyordu (r324, r340)
                 M.TurKarakter(Kayit.kisi, true); yield return Al("05_karakter" + e, h);
                 M.TurAc(true, 0, -1); yield return Al("06_yetenek" + e, h);
                 M.TurAc(false, (int)Kategori.Sevinc, -1); yield return Al("07_sevinc" + e, h);
