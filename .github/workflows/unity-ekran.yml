@@ -140,7 +140,8 @@ jobs:
           grep -q "^kisi bitti" "$RUNNER_TEMP/ekran/kisi/rapor.txt" || { echo "::error::Kişi turu bitmedi"; exit 1; }
           # Skin turu (2026-12-26, Game/SkinTuru.cs): baskılı takımlar maçta ve Dükkan sahnesinde, topun okunurluğu, kare maliyeti, bellek.
           mkdir -p "$RUNNER_TEMP/ekran/skin"
-          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+          # 2026-12-27 (r324): makine 1,5 kat yavaştı (kare 171 ms yerine 264 ms), tur son ölçümde 1200 sn'ye takıldı; 1200 → 2100.
+          timeout 2100 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/skin/player.log" -tsskin "$RUNNER_TEMP/ekran/skin" -tsdil tr || echo "oyuncu (skin) çıkış kodu $?"
           cat "$RUNNER_TEMP/ekran/skin/rapor.txt" || echo "skin raporu yok"
           for r in "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt"; do
