@@ -71,7 +71,7 @@ namespace TennisSmash.Game
         void CevirKur(VisualElement sahne)
         {
             sahne.pickingMode = PickingMode.Position; cevirEl = null;
-            if (!cevirdi && !buyuk) { cevirEl = Yazi("Çevirmek için sürükle", Y_DIP, SOLUK); cevirEl.style.position = Position.Absolute; cevirEl.style.left = Pt(16); cevirEl.style.bottom = Pt(8); sahne.Add(cevirEl); }
+            if (!cevirdi && !buyuk && !(dar && cokKisa)) { cevirEl = Yazi("Çevirmek için sürükle", Y_DIP, SOLUK); cevirEl.style.position = Position.Absolute; cevirEl.style.left = Pt(16); cevirEl.style.bottom = Pt(8); sahne.Add(cevirEl); }
             sahne.RegisterCallback<PointerDownEvent>(e => { if (tutan >= 0) return; tutan = e.pointerId; tutX = e.position.x; donHiz = 0f; donT = -1f; sahne.CapturePointer(e.pointerId); });
             sahne.RegisterCallback<PointerMoveEvent>(e =>
             {
