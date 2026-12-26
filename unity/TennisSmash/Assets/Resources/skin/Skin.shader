@@ -17,6 +17,7 @@ Shader "TennisSmash/Skin"
         _Glossiness ("Taban parlaklik", Float) = .18
         _Isi ("Isima", Float) = 1
         _Kenar ("Kenar pariltisi", Float) = .10
+        _Dolgu ("Golgede renk", Float) = .13
     }
     SubShader
     {
@@ -24,7 +25,7 @@ Shader "TennisSmash/Skin"
         CGPROGRAM
         #pragma surface surf Standard vertex:vert nolightmap nodynlightmap nodirlightmap nometa exclude_path:deferred exclude_path:prepass
         #pragma target 3.0
-        sampler2D _MainTex, _Maske, _DetailAlbedoMap, _DetailNormalMap; fixed4 _Color; half _DetayK, _BaskiUv, _DetayUv, _Glossiness, _Isi, _Kenar;
+        sampler2D _MainTex, _Maske, _DetailAlbedoMap, _DetailNormalMap; fixed4 _Color; half _DetayK, _BaskiUv, _DetayUv, _Glossiness, _Isi, _Kenar, _Dolgu;
         struct Input { float2 b; float2 d; float3 viewDir; float3 worldRefl; INTERNAL_DATA };
         void vert(inout appdata_full v, out Input o)
         {
@@ -42,7 +43,8 @@ Shader "TennisSmash/Skin"
             half3 cev = t < 0 ? lerp(ort * .9, ort * .35, saturate(-t * 1.6)) : lerp(ort * 1.1, half3(1, .97, .90) * (dot(ort, .33) * 4.2), smoothstep(.05, .75, t));
             half f = pow(1 - saturate(dot(normalize(i.viewDir), o.Normal)), 3);
             half3 yans = cev * lerp(half3(1, 1, 1) * (.04 + .5 * f) * par * par, a * (.55 + .45 * par), m.r);
-            o.Emission = yans * det + a * m.g * _Isi + a * f * _Kenar * (1 - m.r);
+            // maçta sırt güneşe dönük değil: baskının rengi gölgede de okunsun diye küçük dolgu (iki oyuncuda aynı; ortam ışığıyla ölçekli)
+            o.Emission = a * det * _Dolgu * saturate(dot(ort, .33) * 3) + yans * det + a * m.g * _Isi + a * f * _Kenar * (1 - m.r);
         }
         ENDCG
     }
