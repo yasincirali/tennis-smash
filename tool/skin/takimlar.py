@@ -17,7 +17,7 @@ def lav_forma(D):
 
 
 def lav_sort(D):
-    t = Sort('#1A1A1E'); d, i, N = voronoi(t.X + np.where(t.px < 256 * SS, 0, .7), t.Y, 130, (-.3, 1.0, -.05, .4), 8); ton = np.random.default_rng(4).random(len(N)).astype(np.float32)[i]; t.boya(np.ones_like(t.X), hx('#141417') * (1 - ton[..., None]) + hx('#2A282E') * ton[..., None]); t.c *= (.6 + .4 * ss(0, .007, d))[..., None]
+    t = Sort('#1A1A1E'); d, i, N = voronoi(t.X + np.where(t.px < 512 * SS, 0, .7), t.Y, 130, (-.3, 1.0, -.05, .4), 8); ton = np.random.default_rng(4).random(len(N)).astype(np.float32)[i]; t.boya(np.ones_like(t.X), hx('#141417') * (1 - ton[..., None]) + hx('#2A282E') * ton[..., None]); t.c *= (.6 + .4 * ss(0, .007, d))[..., None]
     isi = np.clip(ss(.15, .0, t.Y) * 1.0 * (.5 + .9 * gurultu(t.H, t.W, 40 * SS, 5)), 0, 1); catlak(t, t.X, t.Y, d, isi, .006); t.g += .12; t.kaydet(D, 'lav_sort')
 
 
@@ -55,7 +55,7 @@ def buz_forma(D):
 
 
 def buz_sort(D):
-    t = Sort('#DDF0FB'); X = t.X + np.where(t.px < 256 * SS, 0, .7); R, ken, ton = facet(t, X, t.Y, 90, (-.3, 1.05, -.05, .4), 6, '#EAF6FD', '#4AA3E4', -.02, .24); t.boya(np.ones_like(X), R); t.boya(ss(.05, 0, ken) * .5, '#FFFFFF'); t.g = (.5 + .4 * ton).astype(np.float32); t.boya(t.aa(np.abs(t.yan - .0) - .022) * 1., '#2E6E9E'); t.kaydet(D, 'buz_sort')
+    t = Sort('#DDF0FB'); X = t.X + np.where(t.px < 512 * SS, 0, .7); R, ken, ton = facet(t, X, t.Y, 90, (-.3, 1.05, -.05, .4), 6, '#EAF6FD', '#4AA3E4', -.02, .24); t.boya(np.ones_like(X), R); t.boya(ss(.05, 0, ken) * .5, '#FFFFFF'); t.g = (.5 + .4 * ton).astype(np.float32); t.boya(t.aa(np.abs(t.yan - .0) - .022) * 1., '#2E6E9E'); t.kaydet(D, 'buz_sort')
 
 
 def buz_ayakkabi(D):
@@ -277,17 +277,44 @@ def orgu(t, X, Y, w=.030):
     u = np.mod(X / w, 1); j = np.floor(X / w); k = np.mod(j, 3) == 1; f = Y / (w * 1.5) * 2 * math.pi; a = np.where(np.sin(f) > 0, u, 1 - u); orta = .5 + .26 * np.sin(f / 2 * 2); d1, d2 = np.abs(u - orta), np.abs(u - (1 - orta)); ust = np.cos(f) > 0; h = np.where(ust, np.maximum(ss(.24, .0, d1), .75 * ss(.24, .0, d2)), np.maximum(ss(.24, .0, d2), .75 * ss(.24, .0, d1))); dz = .5 + .5 * np.cos((u * 4) * 2 * math.pi); return np.where(k, .80 + .24 * h, .90 + .10 * dz)
 
 
+def susle(t, yaka=None, pat=None, dugme=None, astar='#222222', kusak=None):
+    """yaka, pat, düğme, astar, kuşak: (taban rengi, [(v0, v1, renk, metal, kabartma)])"""
+    for ad, x in (('yaka', yaka), ('pat', pat), ('kusak', kusak)):
+        if not x: continue
+        u, v, m = t.yer_sus(ad); t.boya(m * 1., x[0], 0., 0.)
+        for (a, b, c, *k) in x[1]:
+            w = u if ad == 'pat' else v; altin(t, m * ((w > a) & (w < b))) if c == 'altin' else t.boya(m * ((w > a) & (w < b)) * 1., c)
+    if dugme: u, v, m = t.yer_sus('dugme'); altin(t, m * 1.) if dugme == 'altin' else t.boya(m * 1., dugme, 0., 0., .5)
+    if dugme:
+        for x, y in ((-.11, -.11), (.11, .11), (-.11, .11), (.11, -.11)): t.boya(m * (np.hypot(u - .5 - x, v - .5 - y) < .055), '#2A1E0A', 0.)
+    u, v, m = t.yer_sus('astar'); t.boya(m * 1., astar, 0., 0.)
+
+
 def kulup_forma(D):
-    t = Forma('#F4EEDF'); X, Y = t.X, t.Y; t.c *= orgu(t, np.where(t.kol, X, X + .015), Y)[..., None]
+    """krem polo: yeşil yakada altın çizgi, göğüste kabartma arma, sırtta büyük kulüp arması"""
+    t = Forma('#F4EEDF'); X, Y = t.X, t.Y
     def cizgi(m, d):
         for a, b, c in ((0, .020, '#0F3B29'), (.026, .034, '#D8B75E'), (.040, .046, '#0F3B29')): t.boya(m * ((d > a) & (d < b)) * 1., c)
-    cizgi(t.govde, Y - .020); cizgi(t.on * (np.abs(X) < .17), (.478 + np.abs(X) * 1.15 - Y) * .66 - .0); cizgi(t.kol, Y - .012)
-    r = np.hypot(X, Y - .385); t.boya(t.arka * t.aa(r - .098), '#0F3B29'); t.boya(t.arka * t.aa(np.abs(r - .087) - .0025), '#D8B75E'); t.boya(t.cokgen(kay(raket_motif(.145), .044, .325, .62) + kay(raket_motif(.145), -.044, .325, -.62), t.yer('arka')), '#F4EEDF'); t.boya(t.cokgen([('d', 0, .335, .0125)], t.yer('arka')), '#D7F23C')
-    r = np.hypot(X - .085, Y - .485); t.boya(t.on * t.aa(r - .024), '#0F3B29'); t.boya(t.cokgen(kay(raket_motif(.036), .096, .471, .62) + kay(raket_motif(.036), .074, .471, -.62), t.yer('on')), '#D8B75E'); t.kaydet(D, 'kulup_forma')
+    cizgi(t.govde, Y - .020); t.boya(t.kol * (Y < .0235) * 1., '#0F3B29'); t.boya(t.kol * ((Y > .010) & (Y < .0145)) * 1., '#D8B75E')
+    r = np.hypot(X, Y - .385); t.boya(t.arka * t.aa(r - .098), '#0F3B29', yuk=.0008); altin(t, t.arka * t.aa(np.abs(r - .089) - .0032)); t.h += t.arka * t.aa(np.abs(r - .089) - .0032) * .0007; L = t.cokgen(kay(raket_motif(.145), .044, .325, .62) + kay(raket_motif(.145), -.044, .325, -.62), t.yer('arka')); t.boya(L, '#F4EEDF'); t.h += gaussian_filter(L, 1.5) * .0009; t.boya(t.cokgen([('d', 0, .335, .0125)], t.yer('arka')), '#D7F23C')
+    r = np.hypot(X - .085, Y - .455); t.boya(t.on * t.aa(r - .027), '#0F3B29', yuk=.0010); altin(t, t.on * t.aa(np.abs(r - .0245) - .0016)); L = t.cokgen(kay(raket_motif(.040), .097, .440, .62) + kay(raket_motif(.040), .073, .440, -.62), t.yer('on')); altin(t, L); t.h += gaussian_filter(L, 1.2) * .0008
+    susle(t, ('#0F3B29', [(.36, .385, 'altin'), (.325, .335, '#F4EEDF')]), ('#F4EEDF', [(0, .16, '#0F3B29'), (.84, 1.02, '#0F3B29')]), 'altin', '#D9D2C0'); t.kaydet(D, 'kulup_forma')
 
 
 def kulup_sort(D):
-    t = Sort('#0F3B29'); t.boya(t.aa(t.yan - .022), '#F4EEDF'); t.boya(t.aa(np.abs(t.yan - .029) - .003), '#D8B75E'); t.boya(((t.Y > .012) & (t.Y < .022)) * 1., '#F4EEDF'); t.kaydet(D, 'kulup_sort')
+    t = Sort('#0F3B29'); t.boya(t.aa(t.yan - .022), '#F4EEDF'); t.boya(t.aa(np.abs(t.yan - .029) - .003), '#D8B75E'); t.boya(((t.Y > .012) & (t.Y < .022)) * 1., '#F4EEDF'); alt_susle(t, ('#0F3B29', [(.4, .6, 'altin')]), None, '#0A2A1D'); t.kaydet(D, 'kulup_sort')
+
+
+def alt_susle(t, kemer, ic=None, astar='#222222'):
+    """şort ve etek dokusunun üstü: kemer (taban, [(v0, v1, renk)]), iç şort rengi, astar"""
+    def k(ad): x, y, w, h = YER2[ad]; u, v = (t.px / SS - x) / w, (t.py / SS - y) / h; return u, v, (u > -.02) & (u < 1.02) & (v > -.12) & (v < 1.12)
+    u, v, m = k('kemer'); t.boya(m * 1., kemer[0], 0., 0.)
+    for a, b, c in kemer[1]: q = m * ((v > a) & (v < b)); altin(t, q * 1.) if c == 'altin' else t.boya(q * 1., c)
+    t.h += m * .0006 * np.sin(u * 1008 / 920 / .0042 * 2 * math.pi) * (SS > 0); u, v, m = k('ic'); t.boya(m * 1., ic or kemer[0], 0., 0.); u, v, m = k('astar'); t.boya(m * 1., astar, 0., 0.)
+
+
+def kulup_etek(D):
+    t = Etek('#F4EEDF'); Y = t.Y; t.boya(((Y > .012) & (Y < .034)) * 1., '#0F3B29'); altin(t, ((Y > .040) & (Y < .047)) * 1.); alt_susle(t, ('#0F3B29', [(.40, .60, 'altin')]), '#0F3B29', '#D9D2C0'); t.kaydet(D, 'kulup_etek')
 
 
 def kulup_ayakkabi(D):
@@ -447,7 +474,7 @@ EK = {
     'sampiyon': ('#14213D', None, None, None, None), 'gumus': (None, '#F6F1E7', '#F6F1E7', '#14213D', '#F6F1E7'),
 }
 
-HEPSI = {k: v for k, v in list(globals().items()) if hasattr(v, '__code__') and k.rsplit('_', 1)[-1] in ('forma', 'sort', 'ayakkabi', 'raket', 'bant', 'kordaj') and '_' in k and v.__code__.co_varnames[:1] == ('D',)}
+HEPSI = {k: v for k, v in list(globals().items()) if hasattr(v, '__code__') and k.rsplit('_', 1)[-1] in ('forma', 'sort', 'etek', 'ayakkabi', 'raket', 'bant', 'kordaj') and '_' in k and v.__code__.co_varnames[:1] == ('D',)}
 
 
 def _calis(a): HEPSI[a[1]](a[0]); return a[1]

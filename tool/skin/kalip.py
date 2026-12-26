@@ -5,11 +5,12 @@ Aynı hesap Unity'de Editor/SkinKalip.cs'te (içe aktarımda) yapılır; burası
 Eksenler (dinlenme duruşu, metre): yan = +x oyuncunun sağı, on = +y, yukarı = z."""
 import numpy as np
 
-EN, BOY, PXM = 1024, 768, 900.          # forma dokusu
-SEN, SBOY, SPXM = 512, 256, 460.        # şort dokusu
+EN, BOY, PXM = 1024, 1024, 900.         # forma dokusu (alt 768 satır kalıp, üst 256 satır süsler: yaka, pat, kuşak, plaka; tool/karakter/kesim.py YER)
+SEN, SBOY, SPXM = 1024, 512, 920.       # şort ve etek dokusu (alt 330 satır kumaş; üstü kemer, iç şort, astar: takim_kesim.py YER2)
 ON_X, ARKA_X, GOVDE_Y = 256, 768, 212   # forma: ön ve arka parçanın orta sütunu, etek satırı (alttan)
 KOL_X = (256, 768); KOL_Y = 8           # sağ, sol kol: üst dikişin sütunu, kol ağzı satırı
-S_ON, S_ARKA, S_Y = 128, 384, 10
+S_ON, S_ARKA, S_Y = 256, 768, 20
+UST_Y = 768                             # forma: süslerin başladığı satır
 
 
 def kemikler(d): return {k[2:]: d[k] for k in d.files if k.startswith('k_')}

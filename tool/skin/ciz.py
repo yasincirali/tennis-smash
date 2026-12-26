@@ -12,6 +12,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kalip as K
 
 SS = 2
+YER = dict(yaka=(8, 776, 504, 112), pat=(520, 776, 40, 200), dugme=(568, 776, 40, 40), astar=(984, 776, 32, 32), kara=(984, 816, 32, 32), kusak=(8, 896, 960, 120), plaka=(616, 776, 360, 112))   # kesim.py ile aynı
+YER2 = dict(kemer=(8, 344, 1008, 44), ic=(8, 400, 480, 104), astar=(984, 470, 32, 32), sus=(500, 400, 470, 104))   # takim_kesim.py ile aynı
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32) / 255
 ss = lambda a, b, x: (lambda u: u * u * (3 - 2 * u))(np.clip((x - a) / (b - a), 0, 1))
 
@@ -27,9 +29,12 @@ class T:
     """tuval: renk + metal + ışıma + parlaklık. olc = piksel/metre (SS'li)"""
     def __init__(s, en, boy, olc, zemin, ss_=SS):
         s.W, s.H, s.P = en * ss_, boy * ss_, olc * ss_; s.k = ss_; s.c = np.ones((s.H, s.W, 3), np.float32) * hx(zemin); s.m = np.zeros((s.H, s.W), np.float32); s.e = s.m.copy(); s.g = s.m + .18
-        s.py, s.px = np.mgrid[0:s.H, 0:s.W].astype(np.float32); s.py = s.H - 1 - s.py; s.mk = 0
-    def boya(s, a, renk, metal=None, isi=None, par=None):
-        a = np.clip(a, 0, 1); r = hx(renk) if isinstance(renk, str) else renk; s.c = s.c * (1 - a[..., None]) + r * a[..., None]
+        s.py, s.px = np.mgrid[0:s.H, 0:s.W].astype(np.float32); s.py = s.H - 1 - s.py; s.mk = 0; s.h = np.zeros((s.H, s.W), np.float32)   # h: kabartma (metre)
+    def boya(s, a, renk, metal=None, isi=None, par=None, yuk=None):
+        """yuk: kabartma (m); boyanan yer o kadar yükselir, kenarı yuvarlak"""
+        a = np.clip(a, 0, 1)
+        if yuk: s.h = s.h * (1 - a) + yuk * gaussian_filter(a, 1.6)
+        r = hx(renk) if isinstance(renk, str) else renk; s.c = s.c * (1 - a[..., None]) + r * a[..., None]
         for ad, v in (('m', metal), ('e', isi), ('g', par)):
             if v is not None: setattr(s, ad, getattr(s, ad) * (1 - a) + v * a)
     def aa(s, d): return np.clip(.5 - d * s.P, 0, 1)            # d: işaretli uzaklık (m)
@@ -43,15 +48,19 @@ class T:
     def kaydet(s, dizin, ad, maske=True):
         def kuc(a): return a.reshape(s.H // s.k, s.k, s.W // s.k, s.k, -1).mean((1, 3))
         Image.fromarray((np.clip(kuc(s.c), 0, 1) * 255 + .5).astype(np.uint8)).save(f'{dizin}/{ad}.png', optimize=True)
+        if np.abs(s.h).max() > 1e-6: np.save(f'{dizin}/{ad}_h.npy', kuc(s.h)[::-1, :, 0].astype(np.float32))
         if maske and (s.m.max() > .01 or s.e.max() > .01 or s.g.max() > .19):
             M = np.concatenate([kuc(s.m), kuc(s.e), kuc(s.g)], -1); M = M.reshape(M.shape[0] // 2, 2, M.shape[1] // 2, 2, 3).mean((1, 3)); Image.fromarray((np.clip(M, 0, 1) * 255 + .5).astype(np.uint8)).save(f'{dizin}/{ad}_m.png', optimize=True)
 
 
 class Forma(T):
     def __init__(s, zemin):
-        super().__init__(K.EN, K.BOY, K.PXM, zemin); g = s.py > 170 * SS; sol = s.px < 512 * SS; s.on, s.arka = g & sol, g & ~sol; s.kol = ~g; s.govde = g
+        super().__init__(K.EN, K.BOY, K.PXM, zemin); s.sus = s.py >= K.UST_Y * SS; g = (s.py > 170 * SS) & ~s.sus; sol = s.px < 512 * SS; s.on, s.arka = g & sol, g & ~sol; s.kol = ~g & ~s.sus; s.govde = g
         ox = np.where(sol, 256, 768) * SS; s.X = (s.px - ox) / s.P; s.Y = (s.py - np.where(g, K.GOVDE_Y, K.KOL_Y) * SS) / s.P
     def yer(s, parca): cx, cy = {'on': (K.ON_X, K.GOVDE_Y), 'arka': (K.ARKA_X, K.GOVDE_Y), 'kolr': (K.KOL_X[0], K.KOL_Y), 'koll': (K.KOL_X[1], K.KOL_Y)}[parca]; return lambda x, y: (cx * SS + x * s.P, s.H - 1 - (cy * SS + y * s.P))
+    def yer_sus(s, ad):
+        """süs parçasının yerel u, v'si (0..1) ve maskesi (tool/karakter/kesim.py YER)"""
+        x, y, w, h = YER[ad]; u, v = (s.px / SS - x) / w, (s.py / SS - y) / h; return u, v, (u > -.012) & (u < 1.012) & (v > -.03) & (v < 1.03) & s.sus
     def yaka(s, renk, renk2=None, gen=.022, metal=None, isi=None):
         """yaka çevresi: önde V, arkada yatay yay (iki gövdede de yakanın altına düşer)"""
         d = np.where(s.on, .505 + np.abs(s.X) * .75, .575 - 0 * s.X); d = s.Y - d; d = np.where(np.abs(s.X) < .13, d, -1); s.boya(s.aa(-(d)) * s.govde, renk, metal, isi)
@@ -59,7 +68,12 @@ class Forma(T):
 
 
 class Sort(T):
-    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.X = (s.px - np.where(s.px < 256 * SS, K.S_ON, K.S_ARKA) * SS) / s.P; s.Y = (s.py - K.S_Y * SS) / s.P; s.Y2 = s.Y; s.yan = .245 - np.abs(s.X)   # yan: yan dikişe uzaklık
+    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.X = (s.px - np.where(s.px < 512 * SS, K.S_ON, K.S_ARKA) * SS) / s.P; s.Y = (s.py - K.S_Y * SS) / s.P; s.Y2 = s.Y; s.yan = .245 - np.abs(s.X)   # yan: yan dikişe uzaklık
+
+
+class Etek(T):
+    """etek: X = çevre (m, 0 ön orta, + oyuncunun sağı), Y = uçtan yukarı (m); pili sayısı kesimde"""
+    def __init__(s, zemin): super().__init__(K.SEN, K.SBOY, K.SPXM, zemin); s.u = (s.px / SS - 12) / 1000; s.X = np.where(s.u > .5, s.u - 1, s.u) * 1000 / K.SPXM; s.Y = s.Y2 = (s.py / SS - 20) / K.SPXM
 
 
 class Ayk(T):
