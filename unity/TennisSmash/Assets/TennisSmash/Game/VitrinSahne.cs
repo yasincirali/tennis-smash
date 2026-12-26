@@ -20,9 +20,9 @@ namespace TennisSmash.Game
         }
         void Yap()
         {
-            var tas = Kit.Lit(Kit.Hex("#23272E"), .62f); var kaide = Kit.MeshObj("kaide", transform, Torna(new[] { new Vector2(0f, 0f), new Vector2(.70f, 0f), new Vector2(.735f, -.03f), new Vector2(.735f, -.12f), new Vector2(.93f, -.12f), new Vector2(.96f, -.145f), new Vector2(.96f, KAIDE_ALT) }, 56), tas, true);
+            var tas = Kit.Lit(Kit.Hex("#15191F"), .22f); var kaide = Kit.MeshObj("kaide", transform, Torna(new[] { new Vector2(0f, 0f), new Vector2(.70f, 0f), new Vector2(.735f, -.03f), new Vector2(.735f, -.12f), new Vector2(.93f, -.12f), new Vector2(.96f, -.145f), new Vector2(.96f, KAIDE_ALT) }, 56), tas, true);
             kaide.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-            halka = Kit.Additive(Color.white, Kit.RingTex(256, .022f)); var h = Kit.MeshObj("halka", kaide.transform, Kit.FlatQuad(), halka); h.transform.localPosition = Vector3.up * .004f; h.transform.localScale = Vector3.one * 1.36f;
+            halka = Kit.Additive(Color.white, Kit.RingTex(512, .026f)); var h = Kit.MeshObj("halka", kaide.transform, Kit.FlatQuad(), halka); h.transform.localPosition = Vector3.up * .004f; h.transform.localScale = Vector3.one * 1.36f;
             var h2 = Kit.MeshObj("halka_alt", kaide.transform, Kit.FlatQuad(), halka); h2.transform.localPosition = Vector3.up * -.115f; h2.transform.localScale = Vector3.one * 1.90f;
             zemin = Kit.Clear(Color.white, Kit.RadialTex(128)); var z = Kit.MeshObj("zemin", transform, Kit.FlatQuad(), zemin); z.transform.localPosition = Vector3.up * KAIDE_ALT; z.transform.localScale = Vector3.one * 7f;
             isik = Kit.Clear(Color.white, Kit.RadialTex(128)); fon = Kit.MeshObj("fon", transform, Dik(), isik).transform;
@@ -73,7 +73,7 @@ namespace TennisSmash.Game
             transform.position = oyuncu; var t = cam.transform; float uz = Vector3.Dot(oyuncu - t.position, t.forward), arka = 2.6f, boy = 1.6f + .4f * p; Vector3 yon = (oyuncu + Vector3.up * .85f - t.position).normalized, m = t.position + yon * (uz + arka);
             fon.SetPositionAndRotation(m, t.rotation); fon.localScale = Vector3.one * 4.6f * boy * .75f; fonHuzme.SetPositionAndRotation(m, t.rotation * Quaternion.Euler(0f, 0f, aci)); fonHuzme.localScale = Vector3.one * 6.4f;
             float gri = renk.grayscale; var ac = Color.Lerp(renk, Color.white, Mathf.Clamp01(.30f - gri * .2f)); isik.color = new Color(ac.r, ac.g, ac.b, .62f + .3f * p);
-            huzme.SetColor(TINT, new Color(ac.r, ac.g, ac.b, 1f) * (.30f * huz + .35f * p)); halka.SetColor(TINT, new Color(ac.r, ac.g, ac.b, 1f) * (.42f + .5f * p)); zemin.color = new Color(ac.r * .5f, ac.g * .5f, ac.b * .5f, .55f);
+            huzme.SetColor(TINT, new Color(ac.r, ac.g, ac.b, 1f) * (.30f * huz + .35f * p)); halka.SetColor(TINT, new Color(ac.r, ac.g, ac.b, 1f) * (1.0f + .8f * p)); zemin.color = new Color(ac.r * .5f, ac.g * .5f, ac.b * .5f, .55f);
             kenar.color = Color.Lerp(ac, Color.white, .45f); dolgu.color = Color.Lerp(ac, Color.white, .6f); cam.backgroundColor = Color.Lerp(new Color(.035f, .055f, .055f), renk, .10f);
         }
         static readonly int TINT = Shader.PropertyToID("_TintColor");

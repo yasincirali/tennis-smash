@@ -25,7 +25,7 @@ namespace TennisSmash.Game
 
         // ---------- kamera odağı ----------
         // Oyuncu boyunun (KAM_BOY: raket ucu dahil) oranıyla: kadraj yüksekliği ve ortası. Kategori sırası Core Kategori.
-        static readonly Vector2[] ODAK = { new Vector2(.70f, .55f), new Vector2(.62f, .40f), new Vector2(.80f, .60f), new Vector2(.36f, .11f), new Vector2(.42f, .74f), new Vector2(1f, .5f) };
+        static readonly Vector2[] ODAK = { new Vector2(.80f, .52f), new Vector2(.70f, .42f), new Vector2(.90f, .56f), new Vector2(.48f, .13f), new Vector2(.44f, .80f), new Vector2(1f, .5f) };
         Vector2 odak = new Vector2(1f, .5f);
         void OdakAdim(float dt)
         {
@@ -61,6 +61,8 @@ namespace TennisSmash.Game
             sahne.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId == tutan) { tutan = -1; sahne.ReleasePointer(e.pointerId); } });
             sahne.RegisterCallback<PointerCaptureOutEvent>(e => tutan = -1);
         }
+        // Sahne yazısı oyuncunun solunda kalır: dar sütun, sözcük arasından kırılır (r277: tek satır oyuncunun üstünden geçiyordu).
+        static Label SahneYazi(Label l) { l.style.maxWidth = Length.Percent(44f); l.style.whiteSpace = WhiteSpace.Normal; return l; }
         // Ekran turu: oyuncuyu verilen açıya çevir (sırt kareleri).
         public void TurDon(float derece) { donT = -1f; donHiz = 0f; donus = derece; }
 

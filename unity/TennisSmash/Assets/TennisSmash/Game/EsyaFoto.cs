@@ -33,6 +33,7 @@ namespace TennisSmash.Game
             var g = new GameObject("esya_foto"); g.AddComponent<EsyaFoto>().dir = d; DontDestroyOnLoad(g);
         }
 
+        void Awake() { Time.captureFramerate = 30; Saat.Sabit = true; }
         IEnumerator Bekle(float sn) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < sn) yield return null; }
 
         IEnumerator Start()
@@ -52,17 +53,24 @@ namespace TennisSmash.Game
             for (int i = 0; i < Kayit.P.Length; i++)
             {
                 var p = Kayit.P[i]; if (p.kat == Kategori.Sevinc) continue; var g = (int[])giy.Clone(); g[(int)p.kat] = i; root.Giydir(g); yield return null; yield return null;
-                Topla(p.kat); if (nokta.Count == 0) { rap.AppendLine(i + " " + p.ad + ": ağ yok"); continue; }
+                Topla(p.kat); if (nokta.Count == 0) { rap.AppendLine(i + " " + p.ad + ": ağ yok"); Temizle(); continue; }
                 Vector3 yon, ust = Vector3.up;
                 if (p.kat == Kategori.Raket && kordajT != null) { yon = kordajT.up; if (Vector3.Dot(yon, on) < 0f) yon = -yon; ust = Quaternion.AngleAxis(-52f, yon) * kordajT.forward; yon = Quaternion.AngleAxis(14f, ust) * yon; }
-                else { float y = p.kat == Kategori.Forma ? 196f : p.kat == Kategori.Sort ? 20f : p.kat == Kategori.Ayakkabi ? 58f : 26f, e = p.kat == Kategori.Ayakkabi ? 24f : p.kat == Kategori.Bant ? 20f : 6f; yon = Quaternion.Euler(0f, y, 0f) * on; yon = Quaternion.AngleAxis(-e, Vector3.Cross(Vector3.up, yon)) * yon; }
+                else { float y = p.kat == Kategori.Forma ? 196f : p.kat == Kategori.Sort ? 20f : p.kat == Kategori.Ayakkabi ? 58f : 26f, e = p.kat == Kategori.Ayakkabi ? 24f : p.kat == Kategori.Bant ? 34f : 6f; yon = Quaternion.Euler(0f, y, 0f) * on; yon = Quaternion.AngleAxis(-e, Vector3.Cross(Vector3.up, yon)) * yon; }
                 var px = Cek(yon, ust, EN, BOY, 1.07f, .5f, Color.Lerp(Kit.Hex(p.renk), Color.black, .62f)); Yaz(px, EN, BOY, "esya_" + i); n++; rap.AppendLine(i + " " + p.kat + " " + p.ad + " nokta " + nokta.Count + " baskı " + SporcuView.SkinSay + " dolu %" + Doluluk(px)); Temizle();
             }
             // Sevinçler: hareketin ortası, bütün oyuncu, varsayılan kıyafetle.
             for (int i = 0; i < Kayit.P.Length; i++)
             {
-                if (Kayit.P[i].kat != Kategori.Sevinc) continue; root.Men.TurAc(false, (int)Kategori.Sevinc, i); yield return Bekle(1.15f); Topla(Kategori.Sevinc);
-                var px = Cek(Quaternion.Euler(0f, -14f, 0f) * on, Vector3.up, EN, BOY, 1.06f, .5f, Color.black); Yaz(px, EN, BOY, "esya_" + i); n++; rap.AppendLine(i + " sevinç " + Kayit.P[i].ad + " dolu %" + Doluluk(px)); Temizle();
+                // En açık an: iki elin hazır duruştan uzaklığının en büyük olduğu kare (saat kareye kilitli).
+                if (Kayit.P[i].kat != Kategori.Sevinc) continue; root.Men.TurAc(false, (int)Kategori.Sevinc, i); yield return null; yield return null; Color[] px = null; float en = -1f; Vector3 e0 = Vector3.zero, f0 = Vector3.zero;
+                for (int f = 0; f < 48; f++)
+                {
+                    yield return new WaitForEndOfFrame(); Transform er = Kemik(root.Ben, "hand_r"), el = Kemik(root.Ben, "hand_l"); if (er == null || el == null) break; if (f == 0) { e0 = er.position; f0 = el.position; }
+                    float u = (er.position - e0).magnitude + (el.position - f0).magnitude + .6f * Mathf.Max(0f, Mathf.Max(er.position.y - e0.y, el.position.y - f0.y)); if (u < en * 1.06f + .02f) { yield return null; continue; } en = u;
+                    Topla(Kategori.Sevinc); px = Cek(Quaternion.Euler(0f, -14f, 0f) * on, Vector3.up, EN, BOY, 1.06f, .5f, Color.black); Temizle(); yield return null;
+                }
+                if (px == null) continue; Yaz(px, EN, BOY, "esya_" + i); n++; rap.AppendLine(i + " sevinç " + Kayit.P[i].ad + " en " + en.ToString("0.00") + " dolu %" + Doluluk(px));
             }
             // Takımlar: arkada kadın sırttan, önde erkek önden (aynı takım, aynı duruş).
             root.Men.TurAc(false, 0, -1); yield return Bekle(.4f); var tmp = new int[8]; var arka = new Color[Katalog.T.Length][];
@@ -132,6 +140,7 @@ namespace TennisSmash.Game
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { float r = 0, g = 0, b = 0, a = 0; for (int j = 0; j < KAT; j++) for (int i = 0; i < KAT; i++) { var c = s[(y * KAT + j) * W + x * KAT + i]; r += c.r; g += c.g; b += c.b; a += c.a; } o[y * w + x] = new Color(r * bol, g * bol, b * bol, a * bol); }
             return o;
         }
+        static Transform Kemik(PlayerView ben, string ad) { foreach (var t in ben.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t; return null; }
         static int Doluluk(Color[] p) { int n = 0; foreach (var c in p) if (c.a > .5f) n++; return 100 * n / p.Length; }
         void Yaz(Color[] p, int w, int h, string ad)
         {
