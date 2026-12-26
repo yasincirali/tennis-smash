@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 N_ = 1024
 # yüzün biçimi: (hedef, erkek, kadın) ağırlık; hepsi küçük, kişi değişmez
 BICIM = [('cheek/{y}-cheek-bones-incr', .35, .45), ('cheek/{y}-cheek-volume-incr', .0, .30), ('cheek/{y}-cheek-inner-decr', .25, .10), ('chin/chin-width-incr', .22, .0), ('chin/chin-bones-incr', .30, .0), ('chin/chin-prominent-incr', .28, .10), ('chin/chin-triangle', .0, .30),
-         ('nose/nose-hump-incr', .10, .0), ('nose/nose-base-up', .20, .12), ('nose/nose-compression-compress', .25, .08), ('nose/nose-flaring-decr', .25, .45), ('mouth/mouth-angles-up', 1.0, 1.1), ('mouth/mouth-upperlip-volume-incr', .0, .12), ('mouth/mouth-lowerlip-volume-incr', .0, .12), ('mouth/mouth-cupidsbow-incr', .10, .25), ('mouth/mouth-scale-horiz-incr', .22, .10),
+         ('nose/nose-hump-incr', .10, .0), ('nose/nose-base-up', .20, .0), ('nose/nose-compression-compress', .25, .0), ('nose/nose-curve-convex', .0, .25), ('nose/nose-point-down', .0, .32), ('nose/nose-width3-decr', .0, .20), ('nose/nose-flaring-decr', .25, .30), ('mouth/mouth-angles-up', 1.0, 1.1), ('mouth/mouth-upperlip-volume-incr', .0, .12), ('mouth/mouth-lowerlip-volume-incr', .0, .12), ('mouth/mouth-cupidsbow-incr', .10, .25), ('mouth/mouth-scale-horiz-incr', .22, .10),
          ('eyes/{y}-eye-eyefold-convex', .25, .30), ('eyes/{y}-eye-corner2-up', .20, .55), ('eyes/{y}-eye-height2-decr', .38, .22), ('eyes/{y}-eye-bag-decr', .30, .50), ('eyebrows/eyebrows-trans-forward', .25, .0)]
 
 
