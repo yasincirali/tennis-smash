@@ -362,6 +362,7 @@ namespace TennisSmash.Core
         }
         public const string KOC_GENEL = "Topu köşelere dağıt, onu koştur.";
         const float ANT_YURU = .35f; float antAraGecen = -1f; bool antYurudu;   // yalnız antrenman: arada hazır yere yürüyüş (eski ARA_YURU)
+        public bool ServisSagdan { get { return Sagdan; } }
         void ServisYeri()
         {
             int sv = Servisci, al = 1 - sv; bool sag = Sagdan; Athlete s = A(sv), r = A(al);
