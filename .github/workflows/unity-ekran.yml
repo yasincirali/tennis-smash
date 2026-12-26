@@ -106,3 +106,4 @@ jobs:
           echo "${{ github.sha }}" > "$W/$D/sha.txt"
           cd "$W" && git add "$D" && git commit -qm "ekran $D (${{ github.sha }})"
           git push -q -f origin sonuc-hiz
+# DENEME hız 1798292482
