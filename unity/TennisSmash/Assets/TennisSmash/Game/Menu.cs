@@ -764,13 +764,13 @@ namespace TennisSmash.Game
             {
                 var ss = Baslik(Kayit.P[onizle[(int)Kategori.Sevinc]].ad, Y_GOVDE, KREM); ss.style.marginTop = Pt(6); sahne.Add(SahneYazi(ss));
                 sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz seçmedin" : "Önizleme, henüz senin değil") : "Sayı kazanınca oyuncun bunu yapar", Y_YARDIM, KREM)));
-                if (oniz) { var et2 = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et2.style.backgroundColor = ALTIN_P; Kose(et2, 8); Dolgu(et2, 4, 9); et2.style.position = Position.Absolute; et2.style.right = Pt(16); et2.style.top = Pt(8); sahne.Add(et2); }
+                if (oniz) { var et2 = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et2.style.backgroundColor = ALTIN_P; Kose(et2, 8); Dolgu(et2, 4, 9); et2.style.alignSelf = Align.FlexStart; et2.style.marginTop = Pt(6); sahne.Add(et2); }
                 return;
             }
             int f = onizle[(int)Kategori.Forma];
             var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(6); sahne.Add(SahneYazi(sa));
             sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz giymedin" : "Önizleme, henüz senin değil") : "Üzerindeki takım", Y_YARDIM, KREM)));
-            if (oniz) { var et = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et.style.backgroundColor = ALTIN_P; Kose(et, 8); Dolgu(et, 4, 9); et.style.position = Position.Absolute; et.style.right = Pt(16); et.style.top = Pt(8); sahne.Add(et); }
+            if (oniz) { var et = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et.style.backgroundColor = ALTIN_P; Kose(et, 8); Dolgu(et, 4, 9); et.style.alignSelf = Align.FlexStart; et.style.marginTop = Pt(6);   /* 2026-12-26 (r278): sağ üstte oyuncunun yüzünü örtüyordu */ sahne.Add(et); }
         }
 
         void GorunumKur(VisualElement gv)

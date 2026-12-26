@@ -25,11 +25,11 @@ namespace TennisSmash.Game
 
         // ---------- kamera odağı ----------
         // Oyuncu boyunun (KAM_BOY: raket ucu dahil) oranıyla: kadraj yüksekliği ve ortası. Kategori sırası Core Kategori.
-        static readonly Vector2[] ODAK = { new Vector2(.80f, .52f), new Vector2(.70f, .42f), new Vector2(.90f, .56f), new Vector2(.48f, .13f), new Vector2(.44f, .80f), new Vector2(1f, .5f) };
-        Vector2 odak = new Vector2(1f, .5f);
+        static readonly Vector2 TAM = new Vector2(1.08f, .53f); static readonly Vector2[] ODAK = { new Vector2(.76f, .65f), new Vector2(.64f, .44f), new Vector2(.74f, .79f), new Vector2(.42f, .12f), new Vector2(.42f, .83f), TAM };
+        Vector2 odak = TAM;
         void OdakAdim(float dt)
         {
-            Vector2 h = new Vector2(1f, .5f); if (secili >= 0 && !karakterSekme && !yetenekSekme) h = ODAK[(int)Kayit.P[secili].kat];
+            Vector2 h = TAM; if (secili >= 0 && !karakterSekme && !yetenekSekme) h = ODAK[(int)Kayit.P[secili].kat];
             odak = Kamera.HareketAzalt || Saat.Sabit && kamGecis >= 1f && dt <= 0f ? h : Vector2.Lerp(odak, h, 1f - Mathf.Exp(-7f * dt));
         }
 
@@ -62,7 +62,7 @@ namespace TennisSmash.Game
             sahne.RegisterCallback<PointerCaptureOutEvent>(e => tutan = -1);
         }
         // Sahne yazısı oyuncunun solunda kalır: dar sütun, sözcük arasından kırılır (r277: tek satır oyuncunun üstünden geçiyordu).
-        static Label SahneYazi(Label l) { l.style.maxWidth = Length.Percent(44f); l.style.whiteSpace = WhiteSpace.Normal; return l; }
+        Label SahneYazi(Label l) { l.style.maxWidth = Pt(dar ? 122 : 158); l.style.whiteSpace = WhiteSpace.Normal; return l; }
         // Ekran turu: oyuncuyu verilen açıya çevir (sırt kareleri).
         public void TurDon(float derece) { donT = -1f; donHiz = 0f; donus = derece; }
 

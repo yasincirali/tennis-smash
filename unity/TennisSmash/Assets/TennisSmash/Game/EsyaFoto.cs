@@ -34,7 +34,7 @@ namespace TennisSmash.Game
         }
 
         void Awake() { Time.captureFramerate = 30; Saat.Sabit = true; }
-        IEnumerator Bekle(float sn) { float t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < sn) yield return null; }
+        IEnumerator Bekle(float sn) { int n = Mathf.CeilToInt(sn * 30f); for (int i = 0; i < n; i++) yield return null; }   // saat kareye kilitli (r278: gerçek saatle kamera geçişi bitmeden yön ölçülüyordu)
 
         IEnumerator Start()
         {
@@ -80,7 +80,7 @@ namespace TennisSmash.Game
                 for (int t = 0; t < Katalog.T.Length; t++)
                 {
                     var g = (int[])giy.Clone(); int m = Katalog.TakimParca(t, tmp); for (int j = 0; j < m; j++) g[(int)Kayit.P[tmp[j]].kat] = tmp[j]; root.Giydir(g); yield return null; yield return null; Topla(Kategori.Sevinc);
-                    var px = Cek(Quaternion.Euler(0f, b == 1 ? 196f : 12f, 0f) * on, Vector3.up, TEN, TBOY, b == 1 ? 1.10f : 1.02f, b == 1 ? .34f : .67f, Color.black); Temizle();
+                    var px = Cek(Quaternion.Euler(0f, b == 1 ? 196f : 12f, 0f) * on, Vector3.up, TEN, TBOY, b == 1 ? .80f : .74f, b == 1 ? .33f : .68f, Color.black, b == 1 ? .10f : .135f); Temizle();
                     if (b == 1) arka[t] = px; else { var a = arka[t]; for (int j = 0; j < px.Length; j++) { float s = 1f - px[j].a; px[j] = new Color(px[j].r + a[j].r * s, px[j].g + a[j].g * s, px[j].b + a[j].b * s, px[j].a + a[j].a * s); } Yaz(px, TEN, TBOY, "takim_" + t); n++; }
                 }
             }
@@ -94,14 +94,15 @@ namespace TennisSmash.Game
         // O anki pozdaki ağları (yalnız istenen parça; Sevinç = bütün oyuncu) durağan kopyaya alır, noktalarını toplar; asıllar çizilmez.
         void Topla(Kategori k)
         {
-            nokta.Clear(); kordajT = null; string et = k == Kategori.Forma ? "forma" : k == Kategori.Sort ? "sort" : k == Kategori.Ayakkabi ? "ayakkabi" : k == Kategori.Bant ? "bant" : null; bool hep = k == Kategori.Sevinc;
+            nokta.Clear(); kordajT = null; var pel = Kemik(root.Ben, "pelvis"); float belY = pel != null ? pel.position.y + .12f : -9f;   // biye: şort şeridi değil, yaka ve kol ağzı
+            string et = k == Kategori.Forma ? "forma" : k == Kategori.Sort ? "sort" : k == Kategori.Ayakkabi ? "ayakkabi" : k == Kategori.Bant ? "bant" : null; bool hep = k == Kategori.Sevinc;
             foreach (var r in root.Ben.GetComponentsInChildren<Renderer>(false))
             {
                 if (!r.enabled) continue; string ad = r.name; int c = ad.LastIndexOf("__", System.StringComparison.Ordinal); string e = c >= 0 ? ad.Substring(c + 2) : ""; if (ad == "kordaj") kordajT = r.transform; bool raket = ad == "tutus" || ad == "bogaz" || ad == "cerceve" || ad == "kordaj", biye = false;
                 var sk = r as SkinnedMeshRenderer; bool al = hep ? sk != null || raket : k == Kategori.Raket ? raket : e == et; if (!al && k == Kategori.Forma && sk != null && Govde(sk)) al = biye = true;
                 if (!al) continue; Mesh m;
                 if (sk != null) { m = new Mesh(); sk.BakeMesh(m, true); } else { var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null) continue; m = f.sharedMesh; }
-                if (biye) { m = Biye(m); if (m == null) continue; } if (k == Kategori.Ayakkabi) Yanastir(m, r.transform);
+                if (biye) { m = Biye(m, r.transform.localToWorldMatrix, belY); if (m == null) continue; } if (k == Kategori.Ayakkabi) Yanastir(m, r.transform);
                 var o = new GameObject("foto_" + ad); o.layer = KATMAN; o.transform.SetPositionAndRotation(r.transform.position, r.transform.rotation); o.transform.localScale = r.transform.lossyScale; o.AddComponent<MeshFilter>().sharedMesh = m; var y = o.AddComponent<MeshRenderer>(); y.sharedMaterials = r.sharedMaterials; gecici.Add(o); cizilen.Add(y);
                 var l2w = o.transform.localToWorldMatrix; var v = m.vertices; if (biye) continue; for (int i = 0; i < v.Length; i += hep ? 3 : 1) nokta.Add(l2w.MultiplyPoint3x4(v[i]));
             }
@@ -109,10 +110,10 @@ namespace TennisSmash.Game
         void Temizle() { foreach (var g in gecici) Destroy(g); gecici.Clear(); cizilen.Clear(); }
         static bool Govde(SkinnedMeshRenderer s) { var m = s.sharedMaterial; return m != null && m.name.StartsWith("atlet_govde", System.StringComparison.Ordinal) && !s.name.Contains("sac") && !s.name.EndsWith("__ayakkabi"); }
         // Gövde ağından yalnız yaka ve kol ağzı biyesi (atlas hücresi #F7F7F6).
-        static Mesh Biye(Mesh m)
+        static Mesh Biye(Mesh m, Matrix4x4 w, float belY)
         {
-            var at = Resources.Load<Texture2D>("karakter/atlet_govde"); var uv = m.uv; if (at == null || uv.Length != m.vertexCount) return null; var ix = m.triangles; var al = new List<int>(); Color b = Kit.Hex("#F7F7F6");
-            for (int i = 0; i < ix.Length; i += 3) { var u = (uv[ix[i]] + uv[ix[i + 1]] + uv[ix[i + 2]]) / 3f; var c = at.GetPixel((int)(u.x * at.width), (int)(u.y * at.height)); if (Mathf.Abs(c.r - b.r) < .0045f && Mathf.Abs(c.g - b.g) < .0045f && Mathf.Abs(c.b - b.b) < .0045f) { al.Add(ix[i]); al.Add(ix[i + 1]); al.Add(ix[i + 2]); } }
+            var at = Resources.Load<Texture2D>("karakter/atlet_govde"); var uv = m.uv; if (at == null || uv.Length != m.vertexCount) return null; var ix = m.triangles; var v = m.vertices; var al = new List<int>(); Color b = Kit.Hex("#F7F7F6");
+            for (int i = 0; i < ix.Length; i += 3) { if (w.MultiplyPoint3x4(v[ix[i]]).y < belY) continue; var u = (uv[ix[i]] + uv[ix[i + 1]] + uv[ix[i + 2]]) / 3f; var c = at.GetPixel((int)(u.x * at.width), (int)(u.y * at.height)); if (Mathf.Abs(c.r - b.r) < .0045f && Mathf.Abs(c.g - b.g) < .0045f && Mathf.Abs(c.b - b.b) < .0045f) { al.Add(ix[i]); al.Add(ix[i + 1]); al.Add(ix[i + 2]); } }
             if (al.Count == 0) return null; m.subMeshCount = 1; m.SetTriangles(al, 0); return m;
         }
         // Ayakkabı çifti: duruşta ayaklar açık; sol tek sağa yanaştırılır ki resimde ikisi de büyük dursun.
@@ -123,12 +124,12 @@ namespace TennisSmash.Game
             var kay = a + new Vector3(.155f, 0f, .05f) - b; kay.y = 0f; var ters = t.worldToLocalMatrix; for (int i = 0; i < v.Length; i++) if (w[i].x >= o) v[i] = ters.MultiplyPoint3x4(w[i] + kay); m.vertices = v; m.RecalculateBounds();
         }
         // yon: nesneden kameraya. Kadraj noktalara göre: doldurma payı, orta x (0–1; takım resminde iki oyuncu yan yana). Dönüş: ön çarpımlı alfa.
-        Color[] Cek(Vector3 yon, Vector3 ust, int w, int h, float pay, float ortaX, Color icRenk)
+        Color[] Cek(Vector3 yon, Vector3 ust, int w, int h, float pay, float ortaX, Color icRenk, float asagi = 0f)
         {
             var q = Quaternion.LookRotation(-yon.normalized, ust); Vector3 sag = q * Vector3.right, yuk = q * Vector3.up; float a0 = 1e9f, a1 = -1e9f, b0 = 1e9f, b1 = -1e9f, d0 = 1e9f, d1 = -1e9f; Vector3 ileri = q * Vector3.forward;
             foreach (var p in nokta) { float a = Vector3.Dot(p, sag), b = Vector3.Dot(p, yuk), d = Vector3.Dot(p, ileri); a0 = Mathf.Min(a0, a); a1 = Mathf.Max(a1, a); b0 = Mathf.Min(b0, b); b1 = Mathf.Max(b1, b); d0 = Mathf.Min(d0, d); d1 = Mathf.Max(d1, d); }
-            float tan = Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad), en = ortaX == .5f ? 1f : .74f, uz = Mathf.Max((b1 - b0) * .5f / tan, (a1 - a0) * .5f / (tan * en * w / h)) * pay; Vector3 m = sag * (a0 + a1) * .5f + yuk * (b0 + b1) * .5f + ileri * (d0 + d1) * .5f;
-            uz += (d1 - d0) * .5f; kam.aspect = (float)w / h; kam.transform.SetPositionAndRotation(m - ileri * uz - sag * ((ortaX - .5f) * 2f * tan * uz * w / h), q);
+            float tan = Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad), en = ortaX == .5f ? 1f : 9f, uz = Mathf.Max((b1 - b0) * .5f / tan, (a1 - a0) * .5f / (tan * en * w / h)) * pay; Vector3 m = sag * (a0 + a1) * .5f + yuk * (b0 + b1) * .5f + ileri * (d0 + d1) * .5f;
+            uz += (d1 - d0) * .5f; kam.aspect = (float)w / h; kam.transform.SetPositionAndRotation(m - ileri * uz - yuk * ((b1 - b0) * asagi * -1f) - sag * ((ortaX - .5f) * 2f * tan * uz * w / h), q);
             int W = w * KAT, H = h * KAT; var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.ARGB32); kam.targetTexture = rt; kam.aspect = (float)w / h; kam.clearFlags = CameraClearFlags.SolidColor;
             if (icM != null)
             {   // önce iç yüzler koyu (boş yaka ve kol içi), sonra dış yüzler üstüne

@@ -79,8 +79,19 @@ namespace TennisSmash.Game
         IEnumerator Mac(int t, int aci)
         {
             yield return MacAc(t, (t + 4) % Katalog.T.Length, aci); int png = 0; string ad = "mac_" + (aci == 0 ? "genis_" : "yayin_") + t;
-            for (int f = 0; f < 420 && png < 3; f++) { var M = root.Mac; bool al = png == 0 ? f > 60 : M.faz == Faz.Ralli && M.ralli >= 1 + png && f % 9 == 0; if (al) yield return Png(ad + "_" + png++); else yield return null; }
+            for (int f = 0; f < 420 && png < 3; f++) { var M = root.Mac; bool al = png == 0 ? f > 60 : M.faz == Faz.Ralli && M.ralli >= 1 + png && M.sonVuran == 1 && f % 9 == 0; if (al) { yield return Png(ad + "_" + png); Telefon(ad + "_tel_" + png++); } else yield return null; }
             rap.AppendLine(ad + " kare " + png + " baskı " + SporcuView.SkinSay);
+        }
+
+        // Telefondaki gerçek piksel (1170×2535): oyun kamerası, oyuncumun ve rakibin çevresi.
+        void Telefon(string ad)
+        {
+            var cam = root.Cam; var rt = RenderTexture.GetTemporary(1170, 2535, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 4); var esk = cam.targetTexture; cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt; int k = 0;
+            foreach (var pv in new[] { root.Ben, root.Rakip })
+            {
+                var s = cam.WorldToScreenPoint(pv.transform.position + Vector3.up * .95f); int w = k == 0 ? 330 : 220, h = k == 0 ? 440 : 294; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(Mathf.Clamp((int)s.x - w / 2, 0, 1170 - w), Mathf.Clamp((int)s.y - h / 2, 0, 2535 - h), w, h), 0, 0); t.Apply(); File.WriteAllBytes(Path.Combine(dir, ad + (k == 0 ? "" : "_rakip") + ".png"), t.EncodeToPNG()); Destroy(t); k++;
+            }
+            RenderTexture.active = null; cam.targetTexture = esk; RenderTexture.ReleaseTemporary(rt);
         }
 
         // Topun okunurluğu: ekrandaki top merkezinin rengi ile çevresindeki halkanın (2,2–3,2 yarıçap) farkı; aynı tohum, aynı vuruşlar.
