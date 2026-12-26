@@ -29,7 +29,7 @@ class Yuz:
             for y in 'lr' if '{y}' in ad else 'l': i, o = hedef(D, ad.format(y=y)); s.v[i] += w * o @ s.A
         # burun ucu ve kanatları: kaba ağın sırtı ışıkta çizgi, delik kenarı parlak halka gibi görünüyordu (r291); yalnız orada Taubin yumuşatması
         i0 = np.nonzero(h & (np.abs(s.v[:, 0]) < .004))[0]; uc = s.v[i0[np.argmax(s.v[i0, 1])]]; w = np.clip((.030 - np.linalg.norm(s.v - uc, axis=1)) / .014, 0, 1) * h; w = (w * w * (3 - 2 * w))[:, None]; q = B.f; q = q[(q < 13380).all(1)]; e = np.unique(np.sort(np.concatenate([q[:, [0, 1]], q[:, [1, 2]], q[:, [2, 3]], q[:, [3, 0]]]), 1), axis=0); e = e[e[:, 0] != e[:, 1]]; der = np.bincount(e.ravel(), minlength=len(s.v))[:, None].clip(1)
-        for t in range((2, 6)[cins]):
+        for t in range((0, 6)[cins]):
             for lam in (.55, -.50): m = np.zeros_like(s.v); np.add.at(m, e[:, 0], s.v[e[:, 1]]); np.add.at(m, e[:, 1], s.v[e[:, 0]]); s.v = s.v + w * lam * (m / der - s.v) * (der > 1)
         d = B.d; s.goz = {y: s.v[np.unique(d[f'f_helper-{y}-eye'])].mean(0) for y in 'lr'}; s.gr = np.linalg.norm(s.v[np.unique(d['f_helper-l-eye'])] - s.goz['l'], axis=1).max()
         i, o = hedef(D, 'mouth/mouth-upperlip-volume-incr'); j, q = hedef(D, 'mouth/mouth-lowerlip-volume-incr'); w = np.zeros(len(s.v)); w[i] = np.linalg.norm(o, axis=1) / np.linalg.norm(o, axis=1).max(); w[j] = np.maximum(w[j], np.linalg.norm(q, axis=1) / np.linalg.norm(q, axis=1).max()); s.dudak = w; s.agiz = (s.v * w[:, None]).sum(0) / w.sum(); s.cene = s.v[h & (np.abs(s.v[:, 0]) < .02), 2].min()
