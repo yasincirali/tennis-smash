@@ -116,7 +116,7 @@ namespace TennisSmash.Game
             // sırtı fileye dönük kuruluyordu. Kurulum boyunca dönüş sıfırlanır, sonra geri verilir.
             var don0 = g.transform.rotation; g.transform.rotation = Quaternion.identity;
             sv.Tekil(sv.durum["idle_ready"], 0f);
-            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.KumasKur(); sv.KesimKur(); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
+            sv.Olc(); sv.Boya(forma, sort, vurgu); sv.KesimKur(); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
             return sv;
         }
 

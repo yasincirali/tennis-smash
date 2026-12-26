@@ -158,10 +158,10 @@ def yumru(c, ex, ey, ez, rx, ry, rz, a=12, b=6):
     G = np.zeros((a, b, 3)); U = np.zeros((a + 1, b, 2)); x, y, w, h = YER['kusak']
     for i in range(a):
         t = 2 * np.pi * i / a
-        for j in range(b): p = np.pi / 2 * (1 - j / (b - 1)) * 1.15 - .15; k = 1 + .10 * np.cos(3 * t); G[i, j] = c + ex * np.cos(t) * np.cos(p) * rx * k + ey * np.sin(t) * np.cos(p) * ry * k + ez * np.sin(p) * rz
+        for j in range(b): p = min(np.pi / 2 - .02, np.pi / 2 * (1 - j / (b - 1)) * 1.15 - .15); k = 1 + .10 * np.cos(3 * t); G[i, j] = c + ex * np.cos(t) * np.cos(p) * rx * k + ey * np.sin(t) * np.cos(p) * ry * k + ez * np.sin(p) * rz
     for i in range(a + 1):
-        for j in range(b): p = np.pi / 2 * (1 - j / (b - 1)); t = 2 * np.pi * i / a; U[i, j] = (x + w * .06 + np.cos(t) * np.cos(p) * 34, y + h * .34 + np.sin(t) * np.cos(p) * 34)
-    q = izgara(G, U, True, ad='sert'); s = sum(np.cross(q.V[f[1]] - q.V[f[0]], q.V[f[2]] - q.V[f[0]]) @ (q.V[f].mean(0) - c + ez * rz) for f in q.F)
+        for j in range(b): p = np.pi / 2 * (1 - j / (b - 1)); t = 2 * np.pi * i / a; U[i, j] = (x + w * .60 + np.cos(t) * np.cos(p) * 44, y + h * .87 + np.sin(t) * np.cos(p) * 14)   # kuşak şeridinin üstündeki boş yer: kuşağın dikişine binmez
+    q = izgara(G, U, True, ad='dugum'); s = sum(np.cross(q.V[f[1]] - q.V[f[0]], q.V[f[2]] - q.V[f[0]]) @ (q.V[f].mean(0) - c + ez * rz) for f in q.F)
     if s < 0: q.F = q.F[:, ::-1]; q.U = q.U[:, ::-1]
     return q
 

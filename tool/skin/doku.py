@@ -46,7 +46,7 @@ def golge(ao, dolu, g, adl, par):
     """Köşe karanlığının temizliği: ada kenarı içeriden dolar (kenarda ince koyu çizgi olmaz); gövdenin düşük ağı deldiği küçük keskin leke çevresiyle kapanır;
     iki yüzü aynı açılımı kullanan küçük parçalar (kuşak ucu, levha, dil, bağ) koyu yüzünü almaz."""
     H, W = ao.shape; ic = binary_erosion(dolu, iterations=3); ic |= dolu & ~binary_dilation(ic, iterations=6); ao = ao[tuple(distance_transform_edt(~ic, return_indices=True)[1])]
-    for ad, taban in (('yaka', .55), ('sert', .66), ('sert2', .66), ('dil', .70), ('bag', .62), ('pat', .6), ('biye', .66)):
+    for ad, taban in (('yaka', .55), ('sert', .66), ('sert2', .66), ('dugum', .5), ('dil', .70), ('bag', .62), ('pat', .6), ('biye', .66)):
         t = [i for i, a in enumerate(adl) if a == ad]
         if not t: continue
         im = Image.new('1', (W, H)); dr = ImageDraw.Draw(im)

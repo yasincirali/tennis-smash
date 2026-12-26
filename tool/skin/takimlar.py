@@ -103,13 +103,18 @@ def yelpaze(t, X, Y, w, y0, kat=4):
     return o
 
 
+def dikissiz(t, u, m):
+    """kuşak gövdeyi dolanır: şeridin son dörtte biri başın aynasına geçer, birleştiği yerde ton atlamaz"""
+    q = np.nonzero(m.any(1))[0]; x = np.nonzero(m.any(0))[0]; a, b, c, d = q[0], q[-1] + 1, x[0], x[-1] + 1; P = t.c[a:b, c:d].copy(); w = np.linspace(0, 1, d - c); k = ss(.74, 1., w)[None, :, None]; t.c[a:b, c:d] = P * (1 - k) + P[:, ::-1] * k
+
+
 def altin_forma(D):
     """siyah kruvaze: klapa ve kuşak ayrı parça (kesim); sırtta kuşaktan yükselen güneş, etek ucunda altın yelpazeler"""
     t = Forma('#17181C'); y = np.where(t.kol, yelpaze(t, t.X, t.Y, .115, 0.), yelpaze(t, t.G, t.Y, t.per / 9, 0.)); t.boya(y * .10, '#8A7440'); L = y * ((t.Y < .095) * ~t.kol + t.kol * (t.Y < .052)) * ~t.sus; altin(t, L); t.h += gaussian_filter(L, 1.2) * .0006
     a = np.arctan2(t.X, t.Y - .235); r = np.hypot(t.X, t.Y - .235); n = 15; f = np.abs(np.mod(a / math.pi * n + .5, 1) - .5) * math.pi / n * r; L = np.where(np.mod(np.round(a / math.pi * n), 2) == 0, .345, .272); isn = t.aa(f - .0085 * ss(.05, .3, r) - .0016) * (r > .135) * (r < L) * (np.abs(a) < math.pi / 2) * (t.Y > .235)
     k = np.clip(isn + t.aa(np.abs(r - .121) - .0035) * (t.Y > .235) + t.aa(np.abs(r - .109) - .0012) * (t.Y > .235), 0, 1) * t.arka; q = np.hypot(t.X, t.Y - .290); k = np.clip(k + t.arka * t.aa(np.abs(q - .042) - .0022) + t.cokgen(kay(raket_motif(.060), .018, .262, .62) + kay(raket_motif(.060), -.018, .262, -.62), t.yer('arka')) * t.arka, 0, 1); altin(t, k); t.h += gaussian_filter(k, 1.2) * .0008
     susle(t, None, None, None, '#8A6A1E'); u, v, m = t.yer_sus('yaka'); altin(t, m * 1.); z = np.abs(np.mod(u * 26, 1) - .5) * 2 + np.abs(v - .5) * 4.2; t.boya(m * ((z < 1) | (np.abs(v - .16) < .018) | (np.abs(v - .84) < .018)) * 1., '#17181C', 0., None, .4); t.h += m * gaussian_filter(((z >= 1) & (np.abs(v - .5) < .30)) * 1., 1.5) * .0006
-    u, v, m = t.yer_sus('kusak'); altin(t, m * 1.); g = m * (v < .72); s_ = np.mod(u * 960 / 900 / .0032, 1); t.h += g * .00035 * np.sin(s_ * 2 * math.pi + v * 40); e = m * (v > .73); t.boya(e * (np.abs(np.mod(u * 960 / 900 / .024 + .5, 1) - .5) < .16) * (np.mod(u, .2) > .11) * 1., '#17181C', 0., None, .4); t.boya(m * ((np.abs(v - .755) < .008) | (np.abs(v - .985) < .008)) * 1., '#17181C', 0., None, .4)
+    u, v, m = t.yer_sus('kusak'); altin(t, m * 1.); dikissiz(t, u, m); g = m * (v < .72); s_ = np.mod(u * 960 / 900 / .0032, 1); t.h += g * .00035 * np.sin(s_ * 2 * math.pi + v * 40); e = m * (v > .73) * (u < .5); t.boya(e * (np.abs(np.mod(u * 960 / 900 / .024 + .5, 1) - .5) < .16) * (np.mod(u, .2) > .11) * 1., '#17181C', 0., None, .4); t.boya(m * (u < .5) * ((np.abs(v - .755) < .008) | (np.abs(v - .985) < .008)) * 1., '#17181C', 0., None, .4)
     t.kaydet(D, 'altin_forma')
 
 

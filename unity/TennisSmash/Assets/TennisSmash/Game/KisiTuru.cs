@@ -289,7 +289,7 @@ namespace TennisSmash.Game
             float ort = 0f, enb = 0f; foreach (var u in uz) { ort += u; enb = Mathf.Max(enb, u); }
             float ortR = 0f, enbR = 0f; foreach (var u in uzR) { ortR += u; enbR = Mathf.Max(enbR, u); } rap.AppendLine("MAC " + et + " rakip vuruş " + uzR.Count + ", raket kafası–top uzaklığı ort " + (uzR.Count > 0 ? ortR / uzR.Count : 0f).ToString("0.00") + " en çok " + enbR.ToString("0.00") + " m");
             for (int q = 0; q < 2; q++) rap.AppendLine("TUTUS " + et + (q == 0 ? "" : " rakip") + " hazır duruş kare " + tutN[q] + ", sol el–sap uzaklığı ort " + (tutN[q] > 0 ? tutT[q] / tutN[q] : 0f).ToString("0.0") + " en çok " + tutE[q].ToString("0.0") + " cm");
-            rap.AppendLine("KUMAS " + et + " dokulu parça " + SporcuView.KumasSay + "/3 (forma, şort, ayakkabı)");   // 2026-12-24: 0 ise eski FBX ya da doku içe aktarılmamış
+            rap.AppendLine("KESİM " + et + " " + SporcuView.KesimIz);
             rap.AppendLine("MAC " + et + " vuruş " + uz.Count + ", raket kafası–top uzaklığı ort " + (uz.Count > 0 ? ort / uz.Count : 0f).ToString("0.00") + " en çok " + enb.ToString("0.00") + " m");
             foreach (var kv in kl) rap.AppendLine("  " + kv.Key + " " + Ozet(kv.Value));
         }
