@@ -87,10 +87,10 @@ def tepe(s, zf, don=0., uk=10., acik=True, renk=(0, 0, 0, 1), on=.0045, kal=.006
 
 def siper(s, zf, don=0., boy=.074, aci=64., renk=(0, 0, 0, 1), alt=(1, 0, 0, .8), kiv=.015, eg=.007, ofs=.0075):
     """güneşlik: çevre çizgisinden öne, yanlara doğru aşağı kıvrık; üst, alt ve kenar"""
-    a = np.linspace(-aci, aci, 25); q = np.linspace(0, 1, 7); D = np.array([np.sin(np.radians(don)), np.cos(np.radians(don)), 0]); X = np.array([D[1], -D[0], 0]); ust, al = [], []
+    a = np.linspace(-aci, aci, 25); q = np.linspace(0, 1, 7); D = np.array([np.sin(np.radians(don)), np.cos(np.radians(don)), 0]); X = np.array([D[1], -D[0], 0]); ust, al = [], []   # iki uçta kalınlık sıfıra iner: yan açıklıktan içi görünmesin (r304)
     for B in s.BB:
         R = yumus(B); e = zyon(B, a + don, zf(B)(a + don) + .003); k = B.C + e * (yari(B, R, e) + ofs * .75)[:, None]; L = boy * np.sqrt(np.clip(1 - (a / (aci + 1.5)) ** 2, 0, 1)) ** .85; x = (k - B.C) @ X
-        g = k[None] + D * (q[:, None] * L)[..., None] - Z * ((q[:, None] * (eg + kiv * (x / .075) ** 2)) * (L / boy) ** .5 + .0)[..., None]; ust.append(g); al.append(g - Z * .0034 - D * (.0012 * (q[:, None] > .9))[..., None])
+        g = k[None] + D * (q[:, None] * L)[..., None] - Z * ((q[:, None] * (eg + kiv * (x / .075) ** 2)) * (L / boy) ** .5 + .0)[..., None]; ust.append(g); al.append(g - Z * (.0034 * ss(0, 10, aci - np.abs(a)))[None, :, None] - D * (.0012 * (q[:, None] > .9))[..., None])
     U = np.stack(np.broadcast_arrays((a / 40 + 12)[None], q[:, None] * 1.2), -1); r = np.ones((7, 25, 4)) * np.array(renk, float); r[0, :, 3] *= .6; ra = np.ones((7, 25, 4)) * np.array(alt, float); ra[0, :, 3] *= .5
     for i in (2, 4): r[i, :, 3] *= .80
     s.yuzey(ust, U, r, ters=True); s.yuzey(al, U, ra); s.yuzey([np.stack([u[-1], (u[-1] + w[-1]) / 2 + D * .0012, w[-1]]) for u, w in zip(ust, al)], np.full((3, 25, 2), 10.), np.array(renk) * [1, 1, 1, .9], ters=True)
