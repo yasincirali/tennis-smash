@@ -32,7 +32,7 @@ namespace TennisSmash.Game
         {
             Vector2 h = TAM; if (secili >= 0 && !karakterSekme && !yetenekSekme) h = ODAK[(int)Kayit.P[secili].kat]; else if (karakterSekme && sacOdak && Durum == Ekran.Oyuncum) h = ODAK[(int)Kategori.Bas];
             odak = Kamera.HareketAzalt || Saat.Sabit && kamGecis >= 1f && dt <= 0f ? h : Vector2.Lerp(odak, h, 1f - Mathf.Exp(-7f * dt));
-            root.MenuYakin(h != TAM || odak.x < TAM.x - .06f);
+            root.MenuDuzeyi(!Sahneli ? 2 : h != TAM || odak.x < TAM.x - .06f ? 0 : 1);
         }
 
         // ---------- üst şerit ----------

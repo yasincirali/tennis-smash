@@ -236,7 +236,7 @@ namespace TennisSmash.Game
         public VitrinSahne VitrinS { get { return vitrinAcik ? vitrinS : null; } }
         public void VitrinAc(bool a, Color c, float huzme, bool hemen) { if (a && vitrinS == null) vitrinS = VitrinSahne.Kur(transform); if (vitrinS != null && a) vitrinS.Renk(c, huzme, hemen || !vitrinAcik); if (a == vitrinAcik) return; vitrinAcik = a; MenuSahneUygula(); }
         public void VitrinParla() { if (vitrinAcik) vitrinS.Parla(); }
-        public void MenuYakin(bool y) { if (menuSahne) SporcuView.KesimDuzeyi(y ? 0 : 1); }   // Menu.Vitrin.OdakAdim: parçaya yaklaşınca tam ağ
+        public void MenuDuzeyi(int d) { if (menuSahne) SporcuView.KesimDuzeyi(d); }   // Menu.Vitrin.OdakAdim: ana ekranda oyuncu küçük (2), Dükkan'da 1, parçaya yaklaşınca tam ağ (0)
         void MenuSahneUygula()
         {
             if (kort == null) return; bool st = menuSahne && vitrinAcik;
@@ -247,6 +247,7 @@ namespace TennisSmash.Game
             if (st) vitrinS.Isikla(gunes, cam); else if (menuSahne) Kulup(); else Hava();
             if (ben != null) ben.Vitrin = menuSahne;   // 2026-12-17: menüde servis hazırlığı değil, özgüvenli vitrin duruşu
             if (rakip != null && rakip.Sporcu != null) rakip.Sporcu.MenudeUzak(menuSahne);
+            if (top != null) top.gameObject.SetActive(!menuSahne);   // 2026-12-26: maç topu menüde oyuncunun kalçasının yanında havada duruyordu (r296)
         }
         // Kulüp havası: çimin üstünde sıcak ikindi güneşi (yandan, orta yükseklikte; gölgeler uzun ve yumuşak), ortam ışığı hafif
         // yeşil (gölgeler çimle aynı tonda kalır). Zemin parlaklığı diğer kortların bandında: N·L ≈ .62 × 1,0 ≈ toprak .70, çim .64.
