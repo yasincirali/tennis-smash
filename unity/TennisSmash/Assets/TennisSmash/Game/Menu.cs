@@ -382,7 +382,7 @@ namespace TennisSmash.Game
         static float BOY_K { get { return SporcuView.GERCEK_BOY ? 1f / 1.2f : 1f; } }
         static float KAM_BOY { get { return 2.3f * BOY_K; } }
         static float ANA_GOZ { get { return 1.05f * BOY_K; } }
-        const float SAHNE_X = .64f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, KAR_BEL = .50f, KAR_X = .74f;
+        const float SAHNE_X = .69f, BAND_DOLU = .86f, BAND_SAG = .70f, ANA_BEL = .48f, ANA_X = .32f, KAR_BEL = .50f, KAR_X = .74f;
         VisualElement armaEl;
         float bandUst = -1f, bandAlt = -1f;   // sahne bandı (panel pikseli, y aşağı): üst barın altı, gövde panelinin üstü
         void BandOlc(VisualElement ust, VisualElement alt)
@@ -409,7 +409,7 @@ namespace TennisSmash.Game
                 float yuk = (bandAlt - bandUst) / H; f = Mathf.Min(yuk * BAND_DOLU, dar ? .30f : .46f); c = (bandUst + bandAlt) * .5f / H + f * .02f;
                 x = dar ? BAND_SAG : .5f;
                 // Dükkan ve Oyuncum sahnesi (2026-12-26): bant paneller kısaldığı için iki kat yüksek; seçili parçaya yaklaşır (Menu.Vitrin.cs ODAK).
-                if (st) { f = yuk * .97f; c = (bandUst + bandAlt) * .5f / H; x = SAHNE_X; od = odak.x; oy = odak.y; }
+                if (st) { f = yuk * .93f; c = (bandUst + bandAlt) * .5f / H + yuk * .015f; x = SAHNE_X; od = odak.x; oy = odak.y; }
                 // Karakter sekmesi (2026-12-22): yüz ve saç seçilirken bütün boy banda sığınca baş ~20 px kalıyordu; ana ekrandaki gibi
                 // belden yukarısı, bandın sağında. Bacaklar panelin arkasında.
                 if (Durum == Ekran.Oyuncum && karakterSekme) { float ust = bandUst / H + .02f; f = Mathf.Clamp((bandAlt / H - ust) / KAR_BEL, .12f, .70f); c = ust + f * .5f; x = KAR_X; od = 1f; oy = .5f; }
@@ -753,7 +753,7 @@ namespace TennisSmash.Game
             var bas = Kutu(); bas.style.alignItems = Align.FlexStart;
             bas.Add(Defne(30, ALTIN_P, false));
             bas.Add(Parlak("Oyuncum", Y_BASLIK2, KREM, 1.5f)); sahne.Add(bas);
-            if (yetenekSekme) { var yn = Yazi("Maçla gelişen beş yetenek", Y_YARDIM, KREM); yn.style.marginTop = Pt(4); sahne.Add(yn); return; }
+            if (yetenekSekme) { var yn = Yazi("Maçla gelişen beş yetenek", Y_YARDIM, KREM); yn.style.marginTop = Pt(4); SahneYazi(yn); sahne.Add(yn); return; }
             if (karakterSekme)
             {
                 var ks = Baslik(Kayit.kisi.beden == Kisi.KADIN ? "Kadın oyuncu" : "Erkek oyuncu", Y_GOVDE, KREM); ks.style.marginTop = Pt(6); sahne.Add(ks);
@@ -762,14 +762,14 @@ namespace TennisSmash.Game
             bool oniz = secili >= 0 && Kayit.giyili[(int)Kayit.P[secili].kat] != secili;
             if (sevincSekme)
             {
-                var ss = Baslik(Kayit.P[onizle[(int)Kategori.Sevinc]].ad, Y_GOVDE, KREM); ss.style.marginTop = Pt(6); sahne.Add(ss);
-                sahne.Add(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz seçmedin" : "Önizleme, henüz senin değil") : "Sayı kazanınca oyuncun bunu yapar", Y_YARDIM, KREM));
+                var ss = Baslik(Kayit.P[onizle[(int)Kategori.Sevinc]].ad, Y_GOVDE, KREM); ss.style.marginTop = Pt(6); sahne.Add(SahneYazi(ss));
+                sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz seçmedin" : "Önizleme, henüz senin değil") : "Sayı kazanınca oyuncun bunu yapar", Y_YARDIM, KREM)));
                 if (oniz) { var et2 = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et2.style.backgroundColor = ALTIN_P; Kose(et2, 8); Dolgu(et2, 4, 9); et2.style.position = Position.Absolute; et2.style.right = Pt(16); et2.style.top = Pt(8); sahne.Add(et2); }
                 return;
             }
             int f = onizle[(int)Kategori.Forma];
-            var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(6); sahne.Add(sa);
-            sahne.Add(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz giymedin" : "Önizleme, henüz senin değil") : "Üzerindeki takım", Y_YARDIM, KREM));
+            var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(6); sahne.Add(SahneYazi(sa));
+            sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz giymedin" : "Önizleme, henüz senin değil") : "Üzerindeki takım", Y_YARDIM, KREM)));
             if (oniz) { var et = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et.style.backgroundColor = ALTIN_P; Kose(et, 8); Dolgu(et, 4, 9); et.style.position = Position.Absolute; et.style.right = Pt(16); et.style.top = Pt(8); sahne.Add(et); }
         }
 
@@ -952,10 +952,11 @@ namespace TennisSmash.Game
             var I = Kayit.I; int gun = Kayit.Gun();
             var sahne = Kutu(); sahne.style.flexGrow = 1; sahne.style.minHeight = Pt(110); Dolgu(sahne, 8, 16);
             sahne.Add(BolumBaslik("simge_dukkan", "Dükkan"));
-            dukkanAlt = Yazi(DukkanAlt(), Y_YARDIM, KREM); dukkanAlt.style.marginTop = Pt(4); sahne.Add(dukkanAlt); CevirKur(sahne);
+            dukkanAlt = Yazi(DukkanAlt(), Y_YARDIM, KREM); dukkanAlt.style.marginTop = Pt(4); SahneYazi(dukkanAlt); sahne.Add(dukkanAlt); CevirKur(sahne);
             kok.Add(sahne);
             var gv = Panel(50f);
             var sv = new ScrollView(ScrollViewMode.Vertical); sv.style.flexGrow = 1; sv.horizontalScrollerVisibility = ScrollerVisibility.Hidden; sv.verticalScrollerVisibility = ScrollerVisibility.Hidden;
+            sv.style.flexShrink = 1; sv.style.flexBasis = 0; sv.style.minHeight = 0;   // liste paneli şişirmesin: alttaki çubuk sekmelerin altına iniyordu (r277)
 
             // Günlük hediye (2026-12-26 kısaltıldı): tek satırda ad, açıklama ve "Al"; altında yedi günlük şerit. Hazırsa en üstte, alındıysa
             // listenin altında durur (ilk bakışta ürünler görünsün). Gün kaçırmak sırayı bozmaz, süre yok.

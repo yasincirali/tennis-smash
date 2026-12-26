@@ -49,7 +49,7 @@ namespace TennisSmash.Game
                 }
             }
             // Açık takıma kaydır: yerleşim (resimler, vitrin) oturduktan sonra (r181: ilk geometri olayında kaydırınca satır yukarıda kalıyordu).
-            if (acikEl != null) { var hedef = acikEl; sv.schedule.Execute(() => { if (hedef.panel != null) sv.ScrollTo(hedef); }).ExecuteLater(120); }
+            if (acikEl != null) { var hedef = acikEl; sv.schedule.Execute(() => { if (hedef.panel != null) sv.scrollOffset = new Vector2(0f, Mathf.Max(0f, hedef.layout.y - Pt(4))); }).ExecuteLater(120); }   // açık takım en üstte, parçaları altında
         }
 
         // Ekran turu (EkranTuru, -tsekran): Dükkan'da t takımını açık çek (dokunuşla aynı yol).

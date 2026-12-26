@@ -20,7 +20,7 @@ namespace TennisSmash.EditorTools
         [System.Serializable] class Clip { public string name; public int first, last; public bool loop; }
         [System.Serializable] class Meta { public int fps; public float scale; public Clip[] clips; }
 
-        public override uint GetVersion() { return 4; }   // 4: skin kalıbı uv3 ve bant açılımı (2026-12-26); 3: kumaş açılımının teğetleri (2026-12-24); 2: desen UV'si (2026-12-22)
+        public override uint GetVersion() { return 5; }   // 5: okunur ağ (r277); 4: skin kalıbı uv3 ve bant açılımı (2026-12-26); 3: kumaş açılımının teğetleri (2026-12-24); 2: desen UV'si (2026-12-22)
 
         bool Karakter() { var p = assetPath.Replace('\\', '/'); return p.Contains("Resources/karakter/") && p.EndsWith(".fbx"); }
 
@@ -35,6 +35,7 @@ namespace TennisSmash.EditorTools
             mi.useFileScale = true; mi.globalScale = 1;
             mi.importBlendShapes = false; mi.importCameras = false; mi.importLights = false;
             mi.meshCompression = ModelImporterMeshCompression.Low;
+            mi.isReadable = true;   // 2026-12-26 (r277): dikişte köşe ayırırken Mesh.Clear'dan sonra okunmaz ağa yazılamıyor, forma ve şort boş kalıyordu. Bedeli gövde başına ~0,8 MB.
         }
 
         void OnPostprocessModel(GameObject g)
