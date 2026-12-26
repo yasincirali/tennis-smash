@@ -167,6 +167,8 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Gec(.6f);
             // Seçince dönüş: aynı dokunuş yolu (KartSec), kare kare.
             root.Men.Ac(Menu.Ekran.Dukkan); root.Men.TurTakim(5); yield return Gec(1f); root.Men.TurKartSec(56); for (int i = 0; i < 8; i++) { yield return Png("donus_" + i); yield return Gec(.37f); }
+            foreach (int en in new[] { 0, 1 }) { DilSecim.Sec(en == 1 ? Lisan.Ingilizce : Lisan.Turkce); foreach (var boy in new[] { new Vector2Int(390, 845), new Vector2Int(320, 568) }) { Screen.SetResolution(boy.x, boy.y, false); yield return Gec(.8f); root.Men.Ac(Menu.Ekran.Ayarlar); root.Men.TurSesKaynak(); yield return Gec(.6f); for (int a = 0; a < 7; a++) { root.Men.TurKaydir(a * 300f); yield return Gec(.3f); yield return Png("ayar_" + en + "_" + boy.x + "_" + a); } } }
+            DilSecim.Sec(Lisan.Turkce); Screen.SetResolution(390, 845, false); yield return Gec(.8f);
             root.Men.Ac(Menu.Ekran.Ana); yield return Gec(1f); yield return Png("ana"); float kulup = KareMs(); root.Men.Ac(Menu.Ekran.Dukkan); root.Men.TurTakim(5); yield return Gec(1f); rap.AppendLine("maliyet menü: kulüp kortu (eski Dükkan sahnesi) " + kulup.ToString("0.0") + " ms, yeni Dükkan sahnesi " + KareMs().ToString("0.0") + " ms");
         }
 

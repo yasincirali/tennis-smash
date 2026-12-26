@@ -12,7 +12,7 @@ namespace TennisSmash.Game
     {
         static readonly string[] SES_AD = { "Açık", "Seyircisiz", "Kapalı" };
         static readonly string[] SES_ACIKLAMA = { "Vuruş, sekme, kort ve tribün.", "Vuruş, sekme ve kort. Alkış ve uğultu yok.", "Oyun sessiz. Titreşim kalır." };
-        bool sesKaynakAcik;
+        bool sesKaynakAcik; internal void TurSesKaynak() { sesKaynakAcik = true; Kur(); }
         void SesSatiri(VisualElement ak)
         {
             AyarSatir(ak, "simge_ses", "Sesler", SES_ACIKLAMA[Ses.Kip], null, true);
