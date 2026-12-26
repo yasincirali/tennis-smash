@@ -27,10 +27,10 @@ namespace TennisSmash.Game
         static readonly Dictionary<string, Mesh> basikSac = new Dictionary<string, Mesh>();
         void SacAgi()
         {
-            var r = yeniR[K_SAC]; if (r == null || yeniAd[K_SAC] == null) return; var ka = KesimOku(yeniAd[K_SAC]); var m = ka.Ag(beden, Uzak); var bp = yeniAd[K_BAS] != null ? KesimOku(yeniAd[K_BAS]) : null;
+            var r = yeniR[K_SAC]; if (r == null || yeniAd[K_SAC] == null) return; var ka = KesimOku(yeniAd[K_SAC]); var m = ka.Ag(beden, Duzey); var bp = yeniAd[K_BAS] != null ? KesimOku(yeniAd[K_BAS]) : null;
             if (bp != null && bp.sinir != null)
             {
-                string an = yeniAd[K_SAC] + "|" + yeniAd[K_BAS] + "|" + beden + (Uzak ? "u" : ""); Mesh y;
+                string an = yeniAd[K_SAC] + "|" + yeniAd[K_BAS] + "|" + beden + "|" + Duzey; Mesh y;
                 if (!basikSac.TryGetValue(an, out y) || y == null)
                 {
                     y = Instantiate(m); y.name = an; var v = y.vertices; var w = y.boneWeights; Vector3 c = bp.merkez[beden]; var t = bp.sinir[beden]; const float K = .0035f; var kuy = new bool[ka.kemik.Length]; for (int i = 0; i < kuy.Length; i++) kuy[i] = ka.kemik[i][0] == '@';

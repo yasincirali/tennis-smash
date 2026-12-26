@@ -16,13 +16,13 @@ namespace TennisSmash.Game
 {
     public partial class SporcuView
     {
-        class KesimAg { public string[] kemik; public Mesh[] ag = new Mesh[2]; public byte[][] gizli = new byte[2][]; public string[] eklem; public int[] eklemUst; public Vector3[][] eklemYer; public ushort[][] sinir; public Vector3[] merkez; public int[] uzak; public ushort[] kaynak; readonly Mesh[] uzAg = new Mesh[2];
-            public Mesh Ag(int b, bool uz) { if (!uz || uzak == null || ag[b] == null) return ag[b]; if (uzAg[b] == null) { uzAg[b] = Instantiate(ag[b]); uzAg[b].name = ag[b].name + "_uzak"; Sadele(uzAg[b], uzak); } return uzAg[b]; }
+        class KesimAg { public string[] kemik; public Mesh[] ag = new Mesh[2]; public byte[][] gizli = new byte[2][]; public string[] eklem; public int[] eklemUst; public Vector3[][] eklemYer; public ushort[][] sinir; public Vector3[] merkez; public readonly int[][] duz = new int[3][]; public readonly ushort[][] kaynak = new ushort[3][]; readonly Mesh[] duzAg = new Mesh[6];
+            public Mesh Ag(int b, int d) { if (duz[d] == null || ag[b] == null) return ag[b]; int i = 2 * d + b; if (duzAg[i] == null) { duzAg[i] = Instantiate(ag[b]); duzAg[i].name = ag[b].name + "_d" + d; Sadele(duzAg[i], duz[d]); } return duzAg[i]; }   // d: 0 tam, 1 menü, 2 maç
         }
         static readonly Dictionary<string, KesimAg> kesimler = new Dictionary<string, KesimAg>();
         static readonly Dictionary<string, Matrix4x4>[] baglar = new Dictionary<string, Matrix4x4>[2];   // gövde başına: kemik → bağlama (metre uzayından)
         static readonly int S_KN = Shader.PropertyToID("_KesimN"), S_YENI = Shader.PropertyToID("_Yeni"), S_TEN = Shader.PropertyToID("_Ten"), S_KAS = Shader.PropertyToID("_Kas");
-        readonly Dictionary<string, Transform> kemikler = new Dictionary<string, Transform>(); readonly SkinnedMeshRenderer[] yeniR = new SkinnedMeshRenderer[9]; readonly string[] yeniAd = new string[9]; Mesh deriAg; int[] deriUc; bool deriUzak; Bounds kesimKutu; Transform kesimKok;
+        readonly Dictionary<string, Transform> kemikler = new Dictionary<string, Transform>(); readonly SkinnedMeshRenderer[] yeniR = new SkinnedMeshRenderer[9]; readonly string[] yeniAd = new string[9]; Mesh deriAg; int[] deriUc; int deriDuz; Bounds kesimKutu; Transform kesimKok;
         const int K_UST = 0, K_ALT = 1, K_AYK = 2, K_TEN = 3, K_SAC = 4, K_BAS = 5, K_GOZ = 6, K_BILEK = 7, K_KULAK = 8; static readonly string[] YENI_AD = { "yeni__forma", "yeni__sort", "yeni__ayakkabi", "yeni__ten", "yeni__sac", "yeni__bas", "yeni__goz", "yeni__bilek", "yeni__kulak" }, KES_DOSYA = { "ust_", "alt_", "ayk_", "deri" };
         public bool Kesimli { get { return deriAg != null; } }
         public static string KesimIz = "";   // ekran turu: son oturtmanın hatası
@@ -43,7 +43,7 @@ namespace TennisSmash.Game
                 }
                 Vector2[] uv = Uv(o, n), uv2 = o.ReadInt32() != 0 ? Uv(o, n) : null; Color32[] rk = null; if (o.ReadInt32() != 0) { rk = new Color32[n]; for (int i = 0; i < n; i++) rk[i] = new Color32(o.ReadByte(), o.ReadByte(), o.ReadByte(), o.ReadByte()); }
                 byte[] ki = o.ReadBytes(4 * n), ka = o.ReadBytes(4 * n); var bw = new BoneWeight[n]; for (int i = 0; i < n; i++) { int j = 4 * i; bw[i] = new BoneWeight { boneIndex0 = ki[j], boneIndex1 = ki[j + 1], boneIndex2 = ki[j + 2], boneIndex3 = ki[j + 3], weight0 = ka[j] / 255f, weight1 = ka[j + 1] / 255f, weight2 = ka[j + 2] / 255f, weight3 = ka[j + 3] / 255f }; }
-                var ix = new int[m]; for (int i = 0; i < m; i++) ix[i] = o.ReadUInt16(); var uz = new int[o.ReadInt32()]; for (int i = 0; i < uz.Length; i++) uz[i] = o.ReadUInt16(); k.uzak = uz.Length > 0 ? uz : null;
+                var ix = new int[m]; for (int i = 0; i < m; i++) ix[i] = o.ReadUInt16(); for (int d = 1; d < 3; d++) { var uz = new int[o.ReadInt32()]; for (int i = 0; i < uz.Length; i++) uz[i] = o.ReadUInt16(); if (uz.Length > 0) k.duz[d] = uz; }
                 for (int b = 0; b < 2; b++) { if (V[b] == null) continue; var g = new Mesh { name = "kesim_" + ad + "_" + b }; g.vertices = V[b]; g.normals = N[b]; g.uv = uv; if (uv2 != null) g.uv2 = uv2; if (rk != null) g.colors32 = rk; g.boneWeights = bw; g.triangles = ix; g.RecalculateTangents(); g.RecalculateBounds(); k.ag[b] = g; }
                 if (o.BaseStream.Position + 4 <= o.BaseStream.Length)   // saç: kuyruk ve örgü eklemleri (ad, üst, iki gövdede yeri)
                 {
@@ -51,26 +51,26 @@ namespace TennisSmash.Game
                     for (int i = 0; i < e; i++) { int l = o.ReadInt32(); k.eklemUst[i] = o.ReadInt32(); k.eklem[i] = System.Text.Encoding.ASCII.GetString(o.ReadBytes(l)); for (int b = 0; b < 2; b++) k.eklemYer[b][i] = new Vector3(o.ReadSingle(), o.ReadSingle(), o.ReadSingle()); }
                     if (o.BaseStream.Position + 4 <= o.BaseStream.Length && o.ReadInt32() != 0)   // baş parçası: saçın çıkabileceği en uzak yer (SacAgi)
                     { k.sinir = new ushort[2][]; k.merkez = new Vector3[2]; for (int b = 0; b < 2; b++) { k.merkez[b] = new Vector3(o.ReadSingle(), o.ReadSingle(), o.ReadSingle()); var t = k.sinir[b] = new ushort[73 * 37]; for (int i = 0; i < t.Length; i++) t[i] = o.ReadUInt16(); } }
-                    if (ad == "deri" && o.BaseStream.Position + 4 <= o.BaseStream.Length) { k.kaynak = new ushort[o.ReadInt32()]; for (int i = 0; i < k.kaynak.Length; i++) k.kaynak[i] = o.ReadUInt16(); }   // sade üçgen başına dört tam üçgen (DeriGizle)
+                    if (ad == "deri" && o.BaseStream.Position + 4 <= o.BaseStream.Length) for (int d = 1; d < 3; d++) { var q = k.kaynak[d] = new ushort[o.ReadInt32()]; for (int i = 0; i < q.Length; i++) q[i] = o.ReadUInt16(); }   // sade üçgen başına dört tam üçgen (DeriGizle)
                 }
             }
             kesimler[ad] = k; return k;
         }
+        // Üç düzey: 0 tam (parçaya, saça yaklaşınca ve maç sonu yakın planında), 1 menüde ve Dükkan'da bütün boy (sapma en çok ~5 mm), 2 maç.
         // Maçta kamera uzaktadır: sade ağ (tool/karakter/oyuna.py uzak, sapma en çok 10 mm; yakındaki oyuncuda bir iki piksel). Yalnız kullandığı köşeler
-        // kalır, iskelet hesabı da azalır (2026-12-26: iki oyuncu 42 bin üçgenden ~16 bine). Menüde, Dükkan'da ve maç sonu yakın planında tamı.
-        static bool kesimUzak; public static bool HepTam;   // HepTam: içten geçme turları tam ağda ölçer
-        public static bool KesimUzakMi { get { return kesimUzak; } }
-        public static void KesimUzaklik(bool uzak)
+        // kalır, iskelet hesabı da azalır (2026-12-26: iki oyuncu 42 bin üçgenden ~19 bine).
+        static int kesimDuzey; public static bool HepTam;   // HepTam: içten geçme turları tam ağda ölçer
+        public static void KesimDuzeyi(int d)
         {
-            uzak &= !HepTam; if (uzak == kesimUzak) return; kesimUzak = uzak; foreach (var v in FindObjectsByType<SporcuView>(FindObjectsInactive.Include, FindObjectsSortMode.None)) v.DuzeyYenile();
+            if (HepTam) d = 0; if (d == kesimDuzey) return; kesimDuzey = d; foreach (var v in FindObjectsByType<SporcuView>(FindObjectsInactive.Include, FindObjectsSortMode.None)) v.DuzeyYenile();
         }
         // Rakip menüde ve Dükkan'da hep uzaktadır (çoğu sahnede kadraj dışında): orada da sade ağ (GameRoot.MenuSahneUygula).
-        bool menudeUzak; bool Uzak { get { return (kesimUzak || menudeUzak) && !HepTam; } }
+        bool menudeUzak; int Duzey { get { return HepTam ? 0 : menudeUzak ? 2 : kesimDuzey; } }
         public void MenudeUzak(bool uz) { if (uz == menudeUzak) return; menudeUzak = uz; DuzeyYenile(); }
         void DuzeyYenile()
         {
-            if (deriAg == null) return; for (int p = 0; p < yeniAd.Length; p++) if (p != K_TEN && p != K_SAC && yeniAd[p] != null) { var k = KesimOku(yeniAd[p]); if (k != null && k.uzak != null) Bagla(yeniR[p], k, k.Ag(beden, Uzak)); }
-            SacAgi(); DeriGizle(); if (raketKok != null) foreach (var p in RaketOku()) { var t = raketKok.Find(p.ad); if (t != null) t.GetComponent<MeshFilter>().sharedMesh = p.Ag(Uzak); }
+            if (deriAg == null) return; for (int p = 0; p < yeniAd.Length; p++) if (p != K_TEN && p != K_SAC && yeniAd[p] != null) { var k = KesimOku(yeniAd[p]); if (k != null) Bagla(yeniR[p], k, k.Ag(beden, Duzey)); }
+            SacAgi(); DeriGizle(); if (raketKok != null) foreach (var p in RaketOku()) { var t = raketKok.Find(p.ad); if (t != null) t.GetComponent<MeshFilter>().sharedMesh = p.Ag(Duzey); }
         }
         static void Sadele(Mesh m, IList<int> ix)
         {
@@ -141,14 +141,14 @@ namespace TennisSmash.Game
             Texture2D b = an != null ? SkinDoku(an + "_" + dosya) : null, mk = b != null ? SkinDoku(an + "_" + dosya + "_m") : null, desen = b == null && p != K_AYK ? DesenDoku.Doku(d, sort, renk, r2, r3) : null; if (b != null) SkinSay++;
             if (b == null && p == K_AYK) b = SkinDoku("temel_ayk"); m.mainTexture = b != null ? b : desen; m.SetFloat(S_BUV, desen != null ? 1f : 0f); m.color = an != null && b != null && !(p == K_AYK && kes == "temel" && SkinDoku(an + "_ayk") == null) || desen != null ? Color.white : renk;
             m.SetTexture(S_MASKE, mk != null ? mk : Texture2D.blackTexture); m.SetTexture(S_KN, SkinDoku(kes + "_" + dosya + "_n")); m.SetFloat(S_PAR, par); m.SetFloat(S_ISI, 1f); if (mk != null) isili.Add(m);
-            if (yeniAd[p] == on + kes) return false; yeniAd[p] = on + kes; Bagla(r, k, k.Ag(beden, Uzak)); return true;
+            if (yeniAd[p] == on + kes) return false; yeniAd[p] = on + kes; Bagla(r, k, k.Ag(beden, Duzey)); return true;
         }
         void DeriGizle()
         {
-            var ten = KesimOku("deri"); bool uz = Uzak && ten.uzak != null && ten.kaynak != null; if (uz || deriUzak) { Destroy(deriAg); deriAg = Instantiate(ten.ag[beden]); deriAg.name = "ten"; deriUzak = uz; }
+            var ten = KesimOku("deri"); int dz = Duzey; bool uz = ten.duz[dz] != null && ten.kaynak[dz] != null; if (!uz) dz = 0; if (uz || deriDuz != 0) { Destroy(deriAg); deriAg = Instantiate(ten.ag[beden]); deriAg.name = "ten"; deriDuz = dz; }
             var g = new byte[4][]; for (int i = 0; i < 4; i++) { var k = yeniAd[i == 3 ? K_SAC : i] != null ? KesimOku(yeniAd[i == 3 ? K_SAC : i]) : null; g[i] = k != null ? k.gizli[beden] : null; } var al = new List<int>(deriUc.Length);
             var gz = new bool[deriUc.Length / 3]; for (int t = 0; t < gz.Length; t++) for (int i = 0; i < 4 && !gz[t]; i++) gz[t] = g[i] != null && t >> 3 < g[i].Length && (g[i][t >> 3] >> (t & 7) & 1) != 0;
-            var uc = uz ? ten.uzak : deriUc; for (int t = 0; t * 3 < uc.Length; t++) { if (uz ? gz[ten.kaynak[4 * t]] && gz[ten.kaynak[4 * t + 1]] && gz[ten.kaynak[4 * t + 2]] && gz[ten.kaynak[4 * t + 3]] : gz[t]) continue; al.Add(uc[3 * t]); al.Add(uc[3 * t + 1]); al.Add(uc[3 * t + 2]); }
+            var uc = uz ? ten.duz[dz] : deriUc; var ky = ten.kaynak[dz]; for (int t = 0; t * 3 < uc.Length; t++) { if (uz ? gz[ky[4 * t]] && gz[ky[4 * t + 1]] && gz[ky[4 * t + 2]] && gz[ky[4 * t + 3]] : gz[t]) continue; al.Add(uc[3 * t]); al.Add(uc[3 * t + 1]); al.Add(uc[3 * t + 2]); }
             if (uz) Sadele(deriAg, al); else deriAg.SetTriangles(al, 0, false); if (yeniR[K_TEN].sharedMesh != deriAg) Bagla(yeniR[K_TEN], ten, deriAg);
         }
         void KesimKisi(Kisi k) { var m = yeniR[K_TEN].sharedMaterial; m.SetColor(S_TEN, Kit.Hex(Kisi.TEN[k.ten])); m.SetColor(S_KAS, Kit.Hex(Kisi.RENK[k.renk]) * .62f); SacGiy(k); }
