@@ -25,6 +25,7 @@ Shader "TennisSmash/Aksesuar"
         {
             fixed2 m = tex2D(_MainTex, i.b).rg; fixed3 k = tex2D(_KesimN, i.b * 7).rgb; half met = i.rk.b, kum = 1 - saturate(met * 8);
             fixed3 a = lerp(lerp(_R1.rgb, _R2.rgb, max(i.rk.r, m.r)), _R3.rgb, max(i.rk.g, m.g)) * i.rk.a * lerp(1, k.b * 1.08, kum); half2 xy = (k.xy * 2 - 1) * kum * .5; o.Normal = half3(xy, sqrt(saturate(1 - dot(xy, xy))));
+            a *= 1 - .13 * kum * smoothstep(.55, .95, dot(a, fixed3(.333, .333, .333)));
             half par = lerp(.16, .80, saturate(met * 1.6)); o.Albedo = a; o.Metallic = met * .85; o.Smoothness = par;
             half3 r = WorldReflectionVector(i, o.Normal); half3 ort = UNITY_LIGHTMODEL_AMBIENT.rgb; half t = r.y;
             half3 cev = t < 0 ? lerp(ort * .9, ort * .35, saturate(-t * 1.6)) : lerp(ort * 1.1, half3(1, .97, .90) * (dot(ort, .33) * 4.2), smoothstep(.05, .75, t));

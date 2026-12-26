@@ -32,8 +32,10 @@ namespace TennisSmash.Game
         IEnumerator Png(string ad) { yield return new WaitForEndOfFrame(); Oku(); File.WriteAllBytes(Path.Combine(dir, ad + ".png"), tex.EncodeToPNG()); }
         static int[] Takim(int t) { var g = (int[])Kayit.giyili.Clone(); if (t < 0) return g; var tmp = new int[8]; int n = Katalog.TakimParca(t, tmp); for (int j = 0; j < n; j++) g[(int)Kayit.P[tmp[j]].kat] = tmp[j]; return g; }
 
+        bool tut;   // vuruş karelerinde maç beklesin
         void Bot(Match M)
         {
+            if (tut) return;
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
             if (M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
         }
@@ -44,6 +46,7 @@ namespace TennisSmash.Game
             GameRoot.Bot = Bot; rng = new System.Random(7); Kayit.gecici = true; Kayit.Yukle(); Kayit.I.xp = 760; Kayit.I.top = 9200; Hud.PtZorla = 1f; root.AcilisKapat(); yield return Gec(1f);
             if (Bolum("yakin")) { yield return Yakin(); Kaydet(); }
             if (Bolum("sac")) { yield return SacAksesuar(); Kaydet(); }
+            if (Bolum("vurus")) { yield return Vuruslar(); Kaydet(); }
             if (Bolum("dukkan")) { yield return Dukkan(); Kaydet(); }
             int a0 = Kamera.Aci; if (Bolum("mac")) for (int aci = 0; aci < 2; aci++) for (int t = 0; t < Katalog.T.Length; t++) { yield return Mac(t, aci); Kaydet(); }
             if (Bolum("olcum")) { for (int aci = 0; aci < 2; aci++) foreach (int t in new[] { -1, 5, 7 }) { yield return Olcum(t, aci); Kaydet(); } Bellek(); }
@@ -91,6 +94,48 @@ namespace TennisSmash.Game
                 root.Men.TurKarakter(kis); yield return Gec(1.2f); yield return Png("sacsec" + x); rap.AppendLine("cakisma sacsec" + x + " " + root.Men.TurCakisma()); for (int a = 1; a < 4; a++) { root.Men.TurKaydir(a * 260f); yield return Gec(.2f); yield return Png("sacsec" + x + "_" + a); }
             }
             Screen.SetResolution(390, 845, false); yield return Gec(.5f);
+        }
+        // Vuruşta kıyafet, saç ve aksesuar: kol yukarıdayken omuz parçaları, kuşak ve saç; içten geçme (IctenOlc) her saçta ve efsane takımlarda.
+        static readonly string[] VUR = { "serve_flat:20:13", "overhead:12:7", "fh_open:12:7", "bh2_drive:12:7" };
+        IEnumerator Vuruslar()
+        {
+            tut = true; Kamera.AciAyarla(0); var g = new GameObject("vurus_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.Cam); c.fieldOfView = 26f; c.nearClipPlane = .05f; c.enabled = false; Rect gv, rk;
+            for (int b = 0; b < 2; b++)
+            {
+                var k = Kisi.Ilk; k.beden = b; Kayit.kisi = k; root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; string e = b == 0 ? "e" : "k";
+                foreach (int t in new[] { 5, 6, 7, 8 })
+                {
+                    if (b == 1) k = k.SacSec(6); Kayit.kisi = k; root.Giydir(Takim(t)); SporcuView.KesimUzaklik(false); yield return null; yield return null;
+                    foreach (var v in VUR)
+                    {
+                        var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]), ic = 0, en = 0, kr = 0; string ner = ""; SporcuView.TurKlip = p[0];
+                        for (int i = 0; i <= (n - 1) * 3; i++)
+                        {
+                            SporcuView.TurT = i / 30f; yield return null; yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); var sb = new StringBuilder(); int x = IctenOlc.Olc(sv, root.Cam, sb, out gv, out rk); kr++; if (x > 0) { ic++; if (x > en) { en = x; ner = sb.ToString().Trim(); } }
+                            int q = i / 3; if (i % 3 != 0 || q != hit - 3 && q != hit && !(q == n - 3 && p[0] != "overhead")) continue; Vector3 m = root.Ben.transform.position + Vector3.up * 1.25f, r = root.Ben.transform.right; Kare(c, m, new Vector3(-.35f, .12f, 1f), 3.6f, "vur_" + e + "_" + t + "_" + p[0] + "_" + q.ToString("00") + "_on"); if (p[0] != "bh2_drive") Kare(c, m, new Vector3(.5f, .15f, -1f), 3.6f, "vur_" + e + "_" + t + "_" + p[0] + "_" + q.ToString("00") + "_arka");
+                        }
+                        rap.AppendLine("ICTEN takım " + e + " " + t + " " + p[0] + " kare " + kr + " içten " + ic + (ic > 0 ? " en çok " + en + ": " + ner : ""));
+                    }
+                }
+                // Bütün saçlar, yarısı başlıkla: servis ve iki elli backhand
+                var bas = new List<int>(); for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Bas && Kayit.P[i].model != null) bas.Add(i);
+                for (int s = 0; s < Kisi.SAC.Length; s++)
+                {
+                    k = k.SacSec(s); Kayit.kisi = k; var gy = (int[])Kayit.giyili.Clone(); gy[(int)Kategori.Bas] = s % 2 == 0 ? Yok(Kategori.Bas) : bas[(s / 2 + b) % bas.Count]; root.Giydir(gy); SporcuView.KesimUzaklik(false); yield return null; int ic = 0, en = 0, sf = 0, kr = 0; string ner = "";
+                    foreach (var v in new[] { VUR[0], VUR[3] })
+                    {
+                        var p = v.Split(':'); int n = int.Parse(p[1]), hit = int.Parse(p[2]); SporcuView.TurKlip = p[0];
+                        for (int i = 0; i <= (n - 1) * 3; i += 2)
+                        {
+                            SporcuView.TurT = i / 30f; yield return null; yield return new WaitForEndOfFrame(); var sv = root.Ben.GetComponentInChildren<SporcuView>(); var sb = new StringBuilder(); int x = IctenOlc.Olc(sv, root.Cam, sb, out gv, out rk); kr++; if (x > 0) { ic++; if (x > en) { en = x; ner = p[0] + " " + i + " " + sb.ToString().Trim(); } } sf = Mathf.Max(sf, IctenOlc.SacForma(sv));
+                            if (p[0] == "serve_flat" && i / 2 == hit * 3 / 2) Kare(c, root.Ben.transform.position + Vector3.up * 1.45f, new Vector3(.6f, .1f, -1f), 2.4f, "vur_" + e + "_sac" + s.ToString("00"));
+                        }
+                    }
+                    rap.AppendLine("ICTEN saç " + e + " " + Kisi.SAC[s] + (s % 2 == 0 ? "" : " + " + Kayit.P[gy[(int)Kategori.Bas]].ad) + " kare " + kr + " içten " + ic + (ic > 0 ? " en çok " + en + ": " + ner : "") + " saç×forma " + sf);
+                }
+                Kaydet();
+            }
+            SporcuView.TurKlip = null; tut = false; Destroy(g); root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.5f);
         }
         static int Yok(Kategori k) { for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == k && Kayit.P[i].model == null) return i; return -1; }
         static Transform Kemik(PlayerView pv, string ad) { foreach (var t in pv.GetComponentsInChildren<Transform>(true)) if (t.name == ad) return t; return null; }

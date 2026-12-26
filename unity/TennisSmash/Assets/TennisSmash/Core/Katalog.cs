@@ -191,7 +191,7 @@ namespace TennisSmash.Core
             new Parca(Kategori.Bas, "Limon siperlik", "siperlik", "#D7F23C", "#14213D", "#F4EEDF", K_, 450),
             new Parca(Kategori.Bas, "Kiremit bandana", "bandana", "#A8432A", "#F4EEDF", "#F0B45A", N_, 800),
             new Parca(Kategori.Bas, "Gece bandanası", "bandana", "#1B1F3B", "#D7F23C", "#7A4E9E", N_, 1200),
-            new Parca(Kategori.Bas, "Altın şapka", "sapka", "#17181C", "#D8B75E", "#D8B75E", E_, 2200),
+            new Parca(Kategori.Bas, "Altın şapka", "sapka", "#D8B75E", "#17181C", "#F4EEDF", E_, 2200),
             new Parca(Kategori.Goz, "Gözlüksüz", null, "#4B7F69", null, null, K_, 0),
             new Parca(Kategori.Goz, "Koyu cam", "gozluk", "#17181C", "#17181C", "#23272E", K_, 500),
             new Parca(Kategori.Goz, "Turuncu cam", "gozluk", "#F4EEDF", "#F4EEDF", "#E2571E", N_, 900),

@@ -338,7 +338,7 @@ namespace TennisSmash.Game
         public float TurKartSec(int i) { var sw = System.Diagnostics.Stopwatch.StartNew(); KartSec(i); return (float)sw.Elapsed.TotalMilliseconds; }
         public void TurDukkan(int sec) { Durum = Ekran.Dukkan; OnizleSifirla(); secili = sec; if (sec >= 0) onizle[(int)Kayit.P[sec].kat] = sec; Kur(); root.Giydir(onizle); root.MenuSahnesi(true); }
         static bool Sev(int i) { return Kayit.P[i].kat == Kategori.Sevinc; }
-        static string ParcaAd(int i) { var p = Kayit.P[i]; return Sev(i) ? Dil.F("{0} sevinci", Dil.T(p.ad)) : Dil.F("{0} {1}", Dil.T(p.ad), Dil.Kucuk(Dil.T(Kayit.KAT_AD[(int)p.kat]))); }
+        static string ParcaAd(int i) { var p = Kayit.P[i]; if (p.kat >= Kategori.Bas) return Dil.T(p.ad); return Sev(i) ? Dil.F("{0} sevinci", Dil.T(p.ad)) : Dil.F("{0} {1}", Dil.T(p.ad), Dil.Kucuk(Dil.T(Kayit.KAT_AD[(int)p.kat]))); }
         public int SevincOnizle
         {
             get
@@ -412,7 +412,7 @@ namespace TennisSmash.Game
                 if (st) { f = yuk * .97f; c = (bandUst + bandAlt) * .5f / H + yuk * .005f; x = SAHNE_X; od = odak.x; oy = odak.y; }
                 // Karakter sekmesi (2026-12-22): yüz ve saç seçilirken bütün boy banda sığınca baş ~20 px kalıyordu; ana ekrandaki gibi
                 // belden yukarısı, bandın sağında. Bacaklar panelin arkasında.
-                if (Durum == Ekran.Oyuncum && karakterSekme) { float ust = bandUst / H + .02f; f = Mathf.Clamp((bandAlt / H - ust) / KAR_BEL, .12f, .70f); c = ust + f * .5f; x = KAR_X; od = 1f; oy = .5f; }
+                if (Durum == Ekran.Oyuncum && karakterSekme && !sacOdak) { float ust = bandUst / H + .02f; f = Mathf.Clamp((bandAlt / H - ust) / KAR_BEL, .12f, .70f); c = ust + f * .5f; x = KAR_X; od = 1f; oy = .5f; }
                 // Ana ekran (2026-12-17, yasin: "Önce oyuncuyu görünür yap"; ekran turu r71): bütün boy banda sığdırılınca gerçek
                 // telefonda (çentik ve ev çubuğu payıyla bant ~125 pt) oyuncu ya çok küçük kalıyor ya kartın arkasına düşüyordu.
                 // GPT tasarımındaki gibi belden yukarısı görünür: raket ucu bandın üstünde, bel kartın üst kenarında; bacaklar
@@ -507,7 +507,7 @@ namespace TennisSmash.Game
             var c = Cubuk(gerek > 0 ? (float)var_ / gerek : 1f, 6, LIMON); c.style.width = Pt(58); c.style.marginTop = Pt(3); sk.Add(c); sv.Add(sk);
             var tp = Hap(); Dokunur(tp, () => Ac(Ekran.Dukkan)); tp.Add(TopSimge(20)); tp.Add(Yazi(Bin(I.top), Y_GOVDE, KREM, true));
             // 2026-12-13: Vuruşlar hapı, vuruş rehberine götürür (tek elle her vuruş nasıl yapılır). Üç hap yan yana sığsın diye yazısı Y_YARDIM.
-            var rh = Hap(); Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true)); SagSimge(rh, "simge_raket", KREM, 18);
+            var rh = Hap(); Dokunur(rh, () => RehberAc(Durum)); rh.Add(Yazi("Vuruşlar", Y_YARDIM, KREM, true)); if (!dar) SagSimge(rh, "simge_raket", KREM, 18);   // 320 pt: üç hap taşıyordu (r285), simge düşer, yazı kalır
             // 2026-12-15 (r61): büyük ölçekte 390 ve SE'de "Vuruşlar" iki satıra bölünüyordu. Çubuk 64→40, kenar 16→12, yazılar tek satır.
             foreach (var h in new[] { sv, rh, tp }) { h.style.flexShrink = 0f; foreach (var y in h.Children()) y.style.whiteSpace = WhiteSpace.NoWrap; }
             foreach (var y in sk.Children()) y.style.whiteSpace = WhiteSpace.NoWrap;
@@ -767,8 +767,8 @@ namespace TennisSmash.Game
                 if (oniz) { var et2 = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et2.style.backgroundColor = ALTIN_P; Kose(et2, 8); Dolgu(et2, 4, 9); et2.style.alignSelf = Align.FlexStart; et2.style.marginTop = Pt(6); sahne.Add(et2); }
                 return;
             }
-            int f = onizle[(int)Kategori.Forma];
-            var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(6); sahne.Add(SahneYazi(sa));
+            // Denerken parçanın adı alttaki satın alma satırındadır; burada formanın adı ikinci bir ad olurdu (320 pt'de başlığa biniyordu, r285).
+            if (!oniz) { int f = onizle[(int)Kategori.Forma]; var sa = Baslik(Dil.F("{0} forma", Dil.T(Kayit.P[f].ad)), Y_GOVDE, KREM); sa.style.marginTop = Pt(6); sahne.Add(SahneYazi(sa)); }
             sahne.Add(SahneYazi(Yazi(oniz ? (Kayit.Acik(secili) ? "Deniyorsun, henüz giymedin" : "Önizleme, henüz senin değil") : "Üzerindeki takım", Y_YARDIM, KREM)));
             if (oniz) { var et = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et.style.backgroundColor = ALTIN_P; Kose(et, 8); Dolgu(et, 4, 9); et.style.alignSelf = Align.FlexStart; et.style.marginTop = Pt(6);   /* 2026-12-26 (r278): sağ üstte oyuncunun yüzünü örtüyordu */ sahne.Add(et); }
         }
