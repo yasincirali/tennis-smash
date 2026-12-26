@@ -41,7 +41,7 @@ Shader "TennisSmash/Skin"
             fixed4 c = tex2D(_MainTex, i.b); fixed3 a = c.rgb * lerp(fixed3(1, 1, 1), _Color.rgb, c.a); half3 m = tex2D(_Maske, i.b).rgb; half det;   // alfa: seçilen rengin boyadığı yer (temel ayakkabıda yalnız saya)
             if (_Yeni > .5) { fixed3 k = tex2D(_KesimN, i.d).rgb; half2 xy = k.xy * 2 - 1; o.Normal = half3(xy, sqrt(saturate(1 - dot(xy, xy)))); det = k.b * 1.12; }   // tool/skin/doku.py
             else { det = tex2D(_DetailAlbedoMap, i.d).r * _DetayK; o.Normal = UnpackNormal(tex2D(_DetailNormalMap, i.d)); }
-            if (_Yeni > .5) { half ac = smoothstep(.55, .95, dot(a.rgb, half3(.333, .333, .333))); a.rgb *= 1 - .15 * ac; det = lerp(det, det * det * 1.02, ac); }   // beyaz kumaş sahne ışığında patlıyordu, kıvrımı görünmüyordu (r285)
+            if (_Yeni > .5) { half ac = smoothstep(.55, .95, dot(a.rgb, half3(.333, .333, .333))); a.rgb *= 1 - .27 * ac; }   // beyaz kumaş sahne ışığında patlıyordu: kıvrımı ışıkla görünsün, gölgesi leke gibi durmasın (r285, r290)
             half par = max(_Glossiness, m.b * .92); o.Albedo = a * det; o.Metallic = m.r * .85; o.Smoothness = par;
             // yansıma: zemin → ufuk → tavan; ortam ışığıyla ölçeklenir (gece kortunda parlamaz)
             half3 r = WorldReflectionVector(i, o.Normal); half3 ort = UNITY_LIGHTMODEL_AMBIENT.rgb; half t = r.y;

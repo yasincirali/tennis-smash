@@ -59,7 +59,7 @@ def kesit_serit(s, B_z, en, kal, sut=60, renk=(0, 0, 0, 1), alt=.0015, tac=True,
     A = np.linspace(0, 360, sut + 1) if az is None else az; k = np.array([[-1, 0], [-.92, .62], [-.55, .95], [0, 1.], [.55, .95], [.92, .62], [1, 0]]); O = []
     for B in s.BB:
         z = B_z(B)(A); e = en * (np.ones(len(A)) if en_f is None else en_f(A)); O.append(np.stack([B.yer(zyon(B, A, z + q[0] * e), alt + kal * q[1]) for q in k], 1))
-    O = [np.swapaxes(o, 0, 1) for o in O]; u = np.abs((A + 180) % 360 - 180) / 180; U = np.stack(np.broadcast_arrays(u[None], (k[:, 0][:, None] + 1) / 2), -1) + [uk, 0]; r = np.broadcast_to(np.array(renk, float), (7, len(A), 4)).copy(); r[[0, 6], :, 3] *= .55; r[[1, 5], :, 3] *= .85; s.yuzey(O, U, r, kapali=az is None, tac=tac, ters=True)
+    O = [np.swapaxes(o, 0, 1) for o in O]; u = np.abs((A + 180) % 360 - 180) / 180; U = np.stack(np.broadcast_arrays(u[None], (k[:, 0][:, None] + 1) / 2), -1) + [uk, 0]; r = np.broadcast_to(np.array(renk, float), (7, len(A), 4)).copy(); r[[0, 6], :, 3] *= .55; r[[1, 5], :, 3] *= .85; s.yuzey(O, U, r, kapali=az is None, tac=tac)
 
 
 Z_BANT = lambda B: cizgi_z(B, .050, .046, .020, .012, -.002)
@@ -82,7 +82,7 @@ def tepe(s, zf, don=0., uk=10., acik=True, renk=(0, 0, 0, 1), on=.007, kal=.0125
         G.insert(0, B.C + e * (yari(B, R, e) + .0015)[:, None]); O.append(np.array(G))
     r = np.concatenate([r[:1], r]); r[0, :, 3] = .35; r[1, :, 3] = .8
     if dikis: r[1:, ::sut // dikis, 3] *= .62
-    U = np.stack(np.broadcast_arrays((A / 360 * uvk + uk)[None], np.r_[0, t][:, None] * uvk * .42), -1); s.yuzey(O, U, r, kapali=True, ters=True, tac=True); return O
+    U = np.stack(np.broadcast_arrays((A / 360 * uvk + uk)[None], np.r_[0, t][:, None] * uvk * .42), -1); s.yuzey(O, U, r, kapali=True, tac=True); return O
 
 
 def siper(s, zf, don=0., boy=.074, aci=64., renk=(0, 0, 0, 1), alt=(1, 0, 0, .8), kiv=.024, eg=.016, ofs=.0125):
@@ -114,7 +114,7 @@ def dugme(s, O): c = [o[-1, 0] + Z * .0005 for o in O]; s.kure([q - Z * .003 for
 def kayis(s, zf, don=0.):
     a = np.linspace(152, 208, 15); O = []
     for B in s.BB: R = yumus(B); O.append(np.array([B.C + (e := zyon(B, a + don, zf(B)(a + don) + z)) * (yari(B, R, e) + h)[:, None] for z, h in ((-.001, .002), (.000, .0065), (.012, .0068), (.013, .002))]))
-    s.yuzey(O, np.full((4, 15, 2), 10.), (1, 0, 0, .9), ters=True, tac=True)
+    s.yuzey(O, np.full((4, 15, 2), 10.), (1, 0, 0, .9), tac=True)
     s.boru([np.array([B.C + (e := zyon(B, np.array([x + don]), zf(B)(np.array([x + don])) + .006 + w))[0] * (yari(B, yumus(B), e)[0] + .0082) for x, w in ((176, -.007), (184, -.007), (184, .007), (176, .007), (176, -.007))]) for B in s.BB], .0011, (0, 0, 1, 1), m=5)
 
 
@@ -196,7 +196,7 @@ def kulak_yer(s):
         for g in (-1, 1): v = B.dv; m = (v[:, 0] * g > B.kulak['x'] - .024) & (v[:, 2] > B.kulak['alt'] - .008) & (v[:, 2] < B.kulak['alt'] + .025) & (v[:, 1] < B.kulak['on'] + .010) & (v[:, 1] > B.kulak['arka'] - .01); q = v[m]; p = q[np.argmin(q[:, 2])]; h = B.T.ray_cast(Vector((g * .2, p[1], p[2] + .0045)), Vector((-g, 0, 0)), .2); r.append(np.array(h[0]) if h[0] is not None else p)
         O.append(r)
     return O
-def kupe(s): O = kulak_yer(s); [s.kure([o[i] + np.array([g * .0010, 0, 0]) for o in O], .0030, (0, 0, 1, 1), m=8, k=6) for i, g in enumerate((-1, 1))]
+def kupe(s): O = kulak_yer(s); [s.kure([o[i] + np.array([g * .0010, 0, 0]) for o in O], .0030, (0, 0, 1, 1), m=14, k=9) for i, g in enumerate((-1, 1))]
 def kupe_halka(s):
     O = kulak_yer(s); f = np.linspace(0, 2 * np.pi, 21)
     for i, g in enumerate((-1, 1)): s.boru([o[i] + np.array([g * .0022, 0, -.0118]) + np.stack([0 * f + g * .0015 * np.cos(f), np.sin(f) * .0125, np.cos(f) * .0125], -1) for o in O], .00125 + .0005 * (1 - np.cos(f)) / 2, (0, 0, 1, 1), m=6, kapali=True)
