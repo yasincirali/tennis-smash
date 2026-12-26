@@ -27,7 +27,7 @@ namespace TennisSmash.Game
             sv.Add(Secici(new[] { Kisi.BEDEN_AD[0], Kisi.BEDEN_AD[1] }, k.beden, i => { sacOdak = false; var y = Kayit.kisi; y.beden = i; sec(y); }));
 
             sv.Add(KarBaslik("Ten", Dil.F("{0}. ton", k.ten + 1)));
-            sv.Add(Ornekler(Kisi.TEN, null, k.ten, 6, i => { var y = Kayit.kisi; y.ten = i; sacOdak = true; sec(y); }));
+            sv.Add(Ornekler(Kisi.TEN, null, k.ten, dar ? 3 : 6, i => { var y = Kayit.kisi; y.ten = i; sacOdak = true; sec(y); }));
 
             sv.Add(KarBaslik("Saç", Dil.T(Kisi.SAC_AD[k.Sac])));
             var iz = Kutu(true); iz.style.flexWrap = Wrap.Wrap; iz.style.marginLeft = iz.style.marginRight = Pt(-4);

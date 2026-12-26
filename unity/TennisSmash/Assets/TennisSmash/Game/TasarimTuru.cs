@@ -93,7 +93,19 @@ namespace TennisSmash.Game
             {
                 var b = s.worldBound; if (sekmeY < 0f) sekmeY = b.yMin; if (Mathf.Abs(b.yMin - sekmeY) > 1f || Mathf.Abs(b.yMax - Screen.height) > 1.5f) sb.Append("sekme çubuğu " + b.yMin.ToString("0") + "–" + b.yMax.ToString("0") + ", beklenen " + sekmeY.ToString("0") + "–" + Screen.height + "; ");
             }
-            liste.Clear(); Erisim.Topla(k, liste); int dg = 0; foreach (var d in liste)
+            liste.Clear(); Erisim.Topla(k, liste); int dg = 0;
+            // Düğmeler ekran kenarından en az 8 pt içeride, komşular arasında en az 4 pt (sekme çubuğu ve yana kayan çipler dışında).
+            for (int i = 0; i < liste.Count; i++)
+            {
+                var a = liste[i]; if (a.rol != ErisimRol.Dugme || s != null && s.Contains(a.oge) || a.liste != null && a.liste.mode == ScrollViewMode.Horizontal) continue; var ra = a.oge.worldBound;
+                if (ra.xMin < 7.5f || ra.xMax > Screen.width - 7.5f) sb.Append("kenara taşan '" + a.ad + "' " + ra.xMin.ToString("0") + "–" + ra.xMax.ToString("0") + "; ");
+                for (int j = i + 1; j < liste.Count; j++)
+                {
+                    var b = liste[j]; if (b.rol != ErisimRol.Dugme || a.liste != b.liste || a.oge.Contains(b.oge) || b.oge.Contains(a.oge) || s != null && s.Contains(b.oge)) continue; var rb = b.oge.worldBound;
+                    float dx = Mathf.Max(ra.xMin, rb.xMin) - Mathf.Min(ra.xMax, rb.xMax), dy = Mathf.Max(ra.yMin, rb.yMin) - Mathf.Min(ra.yMax, rb.yMax);
+                    if ((dx < 3.5f && dy < -1f || dy < 3.5f && dx < -1f) && !(a.oge.parent == b.oge.parent && Secmeli(a.oge.parent))) sb.Append("yapışık '" + a.ad + "' / '" + b.ad + "' " + dx.ToString("0") + "," + dy.ToString("0") + "; ");
+                }
+            } foreach (var d in liste)
             {
                 if (d.rol != ErisimRol.Dugme) continue; dg++; var r = d.oge.worldBound; if (string.IsNullOrEmpty(d.ad)) sb.Append("adsız düğme " + r + "; ");
                 if (!d.pasif && d.tik != null && (r.height < 43.5f || r.width < 43.5f)) sb.Append("küçük dokunma '" + d.ad + "' " + r.width.ToString("0") + "x" + r.height.ToString("0") + "; ");
@@ -101,6 +113,8 @@ namespace TennisSmash.Game
             Say(sb.Length == 0, ad + ": " + (sb.Length == 0 ? "düzgün, " + dg + " düğme, sekme " + (s != null ? sekmeY.ToString("0") : "yok") : sb.ToString()));
             if (ad.EndsWith("_390")) { rap.Append("    okuyucu:"); foreach (var d in liste) rap.Append(" [" + (d.rol == ErisimRol.Dugme ? "düğme " : d.rol == ErisimRol.Baslik ? "başlık " : "") + d.ad + (d.secili ? ", seçili" : "") + (d.pasif ? ", pasif" : "") + "]"); rap.AppendLine(); }
         }
+        // Bölümlü seçicinin (Kapalı / Açık) bölümleri bilerek bitişik.
+        static bool Secmeli(VisualElement p) { foreach (var c in p.Children()) { var b = c.userData as ErisimBilgi; if (b != null && b.secili) return true; } return false; }
         static bool Gorunur(VisualElement e) { for (var p = e; p != null; p = p.parent) if (p.resolvedStyle.display == DisplayStyle.None || p.resolvedStyle.visibility == Visibility.Hidden) return false; return e.worldBound.width > 0f; }
         void Say(bool ok, string s) { if (!ok) bulgu++; rap.AppendLine((ok ? "tamam  " : "BULGU  ") + s); Yaz(); }
         void Yaz() { File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); }
