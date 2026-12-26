@@ -117,6 +117,8 @@ namespace TennisSmash.Game
             var don0 = g.transform.rotation; g.transform.rotation = Quaternion.identity;
             sv.Tekil(sv.durum["idle_ready"], 0f);
             sv.Olc(); sv.Boya(forma, sort, vurgu); sv.KesimKur(); sv.RaketKur(); sv.TemasOlc(); sv.AyakIsiKur(); var ilkKisi = Kisi.Ilk; ilkKisi.beden = beden; sv.KisiGiy(ilkKisi); g.transform.rotation = don0;
+            // Kariyer rakibi parça giymez, kurulduğu düz renklerle oynar: aynı kesimler, aynı yol (2026-12-26; r284'te kıyafetsiz kalıyordu).
+            if (sv.Kesimli) sv.Giy(new Gorunus { forma = forma, forma2 = forma, forma3 = forma, sort = sort, sort2 = sort, sort3 = sort, ayakkabi = Kit.Hex("#F6F1E7"), bant = vurgu, cerceve = Kit.Hex("#14213D"), bogaz = Kit.Hex("#14213D"), kordaj = Color.white, bas = new Aksesuar { model = "bant" }, bilek = new Aksesuar { model = "bilek" } });
             return sv;
         }
 

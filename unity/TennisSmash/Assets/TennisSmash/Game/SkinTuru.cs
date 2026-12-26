@@ -57,6 +57,7 @@ namespace TennisSmash.Game
         IEnumerator Yakin()
         {
             Screen.SetResolution(600, 800, false); yield return Gec(.5f); root.Men.Ac(Menu.Ekran.Dukkan); yield return Gec(1f); var g = new GameObject("yakin_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.Cam); c.fieldOfView = 26f; c.nearClipPlane = .05f; c.enabled = false;
+            { var r = root.Rakip.transform; Kare(c, r.position + Vector3.up * .95f, r.forward + r.right * .3f, 4.6f, "rakip_ilk"); int ks = 0; foreach (var x in r.GetComponentsInChildren<SkinnedMeshRenderer>()) if (x.name.StartsWith("yeni__") && x.sharedMesh != null && x.enabled) ks++; rap.AppendLine("kariyer rakibi: giyili yüzey " + ks); }
             for (int b = 0; b < 2; b++)
             {
                 var k = Kisi.Ilk; k.beden = b; Kayit.kisi = k; root.Giydir(Kayit.giyili); yield return Gec(.3f); rap.AppendLine("yakın " + SporcuView.KesimIz);
