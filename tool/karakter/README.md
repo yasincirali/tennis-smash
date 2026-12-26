@@ -137,7 +137,7 @@ FBX'ten değil `Resources/kesim/*.bytes` ağlarından gelir; FBX iskeleti, klipl
   dinlenme duruşundan fazla yaklaşamaz. `aksesuar.py`: şapka, siperlik, bandana, bant, gözlük, bileklik, saat, zincir, küpe. Baş parçası saçın
   çıkabileceği en uzak yeri de taşır: saç o sınırın altına bastırılır, böylece her baş parçası her saça oturur.
 - `oyuna.py <kes> <deri> <Resources/kesim> <ad…>`: hepsini tek biçime yazar ('TSK1', `SporcuView.Kesim.cs` okur). Kıyafetin altında kalan deri üçgenleri
-  işaretlidir ve çizilmez; ikinci üçgen listesi (`uzak`) maç kamerası içindir (sapma en çok 6 mm). Kemer ve bel 11 mm içeri çekilir: her üst her altla giyilir.
+  işaretlidir ve çizilmez; ikinci üçgen listesi (`uzak`) maç kamerası içindir (sapma en çok 10 mm, köşeler eskilerin alt kümesi; oyun yalnız kullanılan köşeleri tutar). Deride her sade üçgen dört tam üçgene bağlıdır, dördü de gizliyse çizilmez. `kesim_icten.py` Unity'siz içten geçme ölçümüdür: on üst ve alt, bütün klipler. Kemer ve bel 11 mm içeri çekilir: her üst her altla giyilir.
 - Yeni saç `Core/Kisi.cs` SAC dizisinin, yeni parça `Core/Katalog.cs` dizisinin SONUNA eklenir (kayıt, iCloud ve arkadaş kodu sırayı kullanır).
 - Tasarımlar bize ait; gerçek marka, başka oyunun karakteri ya da ulusal simge yoktur.
 

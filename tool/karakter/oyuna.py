@@ -12,10 +12,10 @@ from scipy.spatial import cKDTree
 OLCU = dict(ust=(EN, BOY), alt=(1024, 512), etek=(1024, 512), ayk=(1024, 512))
 
 
-def uzak(P, T, en=.010, oran=.16, bol=None):
+def uzak(P, T, en=.010, oran=.16):
     """Maç kamerasının ağı: kenar çökertme (ikinci derece hata), konum düzeyinde. Açılım ve normal dikişinde bir yerin birkaç köşesi vardır: hepsi dikiş
     boyunca birlikte kayar, doku yırtılmaz; açık kenar yalnız kendi boyunca kayar. Köşeler eskilerin alt kümesidir (iki gövdeye, ağırlığa, dokuya aynen uyar).
-    en: izin verilen en büyük sapma (metre; maçta yakındaki oyuncuda bir piksel ~6 mm). bol: korunacak üçgen sınıfı (deride ten/göz/kirpik)."""
+    en: izin verilen en büyük sapma (metre; maçta yakındaki oyuncuda bir piksel ~6 mm)."""
     import heapq
     _, yer = np.unique(np.round(P, 5), axis=0, return_inverse=True); yer = yer.ravel().tolist(); n = max(yer) + 1; X = np.zeros((n, 3)); X[yer] = P
     U = [list(map(int, t)) for t in T]; U = [t for t in U if len({yer[x] for x in t}) == 3]; can = [True] * len(U); say = len(U); hed = max(int(say * oran), 60); kom = [set() for _ in range(n)]
