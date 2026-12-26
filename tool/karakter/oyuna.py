@@ -41,13 +41,19 @@ def gizle(par, d, V, D, vk, B):
 
 
 def main(kes, der, cik, adlar):
-    os.makedirs(cik, exist_ok=True); D = np.load(f'{der}/deri.npz'); BB = {b: Beden(f'{os.path.dirname(os.path.abspath(kes))}/b_{b}.npz') for b in 'ek'}; top = 0
+    os.makedirs(cik, exist_ok=True); D = np.load(f'{der}/deri.npz'); BB = {b: Beden(f'{os.path.dirname(os.path.abspath(kes))}/b_{b}.npz') for b in 'ek'}; top = 0; sac = os.path.join(os.path.dirname(os.path.abspath(kes)), 'sac')
     for a in adlar:
         if a == 'deri':
             V = {b: D['v' + b].astype(float) for b in 'ek'}; pr = D['bolge']; N = {b: A2.normaller(V[b], D['f'], pr, ['ten', 'goz', 'kirpik']) for b in V}; r = np.zeros((len(V['e']), 4), np.uint8); r[np.unique(D['f'][pr == 0]), 0] = 255; r[np.unique(D['f'][pr == 1]), 1] = 255; s = yaz(f'{cik}/deri.bytes', V, N, D['f'], D['u'], D['w'], D['g'], renk=r)
             with open(f'{cik}/eklem.bytes', 'wb') as f:   # iki bedenin eklem yerleri: oyunun iskeletine oturtma
                 ad = sorted(BB['e'].k); f.write(struct.pack('<i', len(ad)))
                 for k in ad: f.write(struct.pack('<i', len(k)) + k.encode()); [f.write(struct.pack('<3f', BB[b].k[k].x, BB[b].k[k].z, BB[b].k[k].y)) for b in 'ek']
+        elif a.startswith('sac_'):   # tool/karakter/sac.py: köşesi hazır; kuyruk ve örgü eklemleri dosyanın sonunda
+            d = np.load(f'{sac}/{a[4:]}.npz'); F = d['f']; V = {b: d['v' + b].astype(float) for b in 'ek'}; N = {b: d['n' + b].astype(float)[F] for b in 'ek'}; W = d['w']; g = [str(x) for x in d['g']]
+            s = yaz(f'{cik}/{a}.bytes', V, N, F, d['u'].astype(float)[F], W, g, {b: np.load(f'{sac}/bas.npz')['gizli_' + b] for b in 'ek'}, renk=np.round(d['c'] * 255)); E = d['eklem']
+            with open(f'{cik}/{a}.bytes', 'ab') as f:
+                f.write(struct.pack('<i', len(E))); ek = [x for x in g if x[0] == '@']
+                for i, e in enumerate(E): f.write(struct.pack('<ii', len(ek[i]), -1 if str(d['ust'][i]) == 'head' else ek.index(str(d['ust'][i]))) + ek[i].encode()); [f.write(struct.pack('<3f', e[b][0], e[b][2], e[b][1])) for b in (0, 1)]
         else:
             par, ad = a.split('_', 1); d = np.load(f'{kes}/{a}.npz'); V = {b: d['v' + b].astype(float) for b in 'ek' if 'v' + b in d.files}; al = [str(x) for x in d['ad']]; N = {b: A2.normaller(V[b], d['f'], d['pr'], al) for b in V}; U = d['u'] / np.array(OLCU[par]); U2 = None
             if ad == 'temel' and par != 'ayk': b = 'e' if 'e' in V else 'k'; P = V[b][d['f']]; cy = np.median(V[b][:, 1]); z0, z1 = V[b][:, 2].min(), V[b][:, 2].max(); U2 = np.stack([np.abs(np.arctan2(P[..., 0], P[..., 1] - cy)) / np.pi, (P[..., 2] - z0) / (z1 - z0)], -1)   # eski desenlerin açılımı

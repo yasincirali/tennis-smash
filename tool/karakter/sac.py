@@ -22,7 +22,8 @@ class Bas:
     """kafatasının (kulaksız) yarıçap tablosu, saç çizgisi, omuz ve sırt"""
     def __init__(s, yol, D, deri, cins):
         s.cins = cins; Y = Yuz(yol, D, cins); s.Y = Y; V = Y.v; B = Y.B; s.B = B; s.gm = (Y.goz['l'] + Y.goz['r']) / 2; kul = [hedef(D, f'ears/{y}-ear-scale-incr')[0] for y in 'lr']; kv = V[kul[0]]
-        s.kulak = dict(ust=kv[:, 2].max(), on=kv[:, 1].max(), arka=kv[:, 1].min(), alt=kv[:, 2].min(), x=np.abs(kv[:, 0]).max()); s.C = np.array([0, (s.kulak['on'] + s.kulak['arka']) / 2 + .004, s.gm[2] + .022])
+        X = np.abs(kv[:, 0]); ka, ky = kv[X > .078, 2].min(), kv[X > .087, 1].mean()   # hedef kulağın çevresini de oynatır: kepçe en dış köşelerden
+        s.kulak = dict(ust=ka + .076, on=ky + .027, arka=ky - .033, alt=ka, x=X.max()); s.C = np.array([0, ky + .012, s.gm[2] + .022])
         m = np.ones(len(V), bool); m[np.concatenate(kul)] = False; bw = B.w[:, [B.g.index('head'), B.g.index('neck_01')]].sum(1); f = B.tri[m[B.tri].all(1) & (bw[B.tri].min(1) > .3) & (B.tri < 13380).all(1)]
         d = np.load(deri); vd = d['ve' if cins == 0 else 'vk'].astype(float); fd = d['f'][d['bolge'] == 0]; fd = fd[(vd[fd][..., 2].min(1) > s.gm[2] - .12)]; kd = np.abs(vd[fd][..., 0]).max(1) < s.kulak['x'] - .012; fd = fd[kd]
         T = [BVHTree.FromPolygons([tuple(x) for x in a], [tuple(map(int, t)) for t in b]) for a, b in ((V, f), (vd, fd))]; s.ad = 3.; A, E = np.arange(0, 360, s.ad), np.arange(-90, 90.1, s.ad); R = np.full((len(A), len(E)), np.nan)
@@ -66,22 +67,22 @@ class Sac:
         s.F.append(np.asarray(F) + s.n); s.U.append(U); s.K.append(K); s.W.append(W); s.n += len(V[0])
 
     # ---- kabuk ----
-    def kabuk(s, kal=lambda q, t: .0035 + 0 * t, ek=0., sut=48, sat=9, tepe=(0, -.25, 1), doku=.5, yog=1., gol=.55, cizgi=None, solma=(.0, .007), ton=.5, tas=.004):
+    def kabuk(s, kal=lambda q, t: .0035 + 0 * t, ek=0., sut=48, sat=10, tepe=(0, -.25, 1), doku=.5, yog=1., gol=.55, cizgi=None, solma=(.0, .007), ton=.5, tas=.004):
         """saç çizgisine kadar inen ince kabuk; kal(yön, t: 0 tepe..1 çizgi) kalınlık; doku .5 kısa kıl, .0 tutam, .75 kıvırcık"""
         az = np.arange(sut + 1) * 360. / sut; t = np.concatenate([np.linspace(0, 1, sat) ** .9, [1.]]); T = bir(np.array(tepe, float)); V, N = [], []
         for B in s.BB:
             c = B.cizgi(az, ek) if cizgi is None else cizgi(B, az); alt = B.cizgi(az, ek - tas) if cizgi is None else cizgi(B, az, -tas); P, Q = [], []
             for i, x in enumerate(t):
-                d = bir(T * (1 - x) + c * x) if i < len(t) - 1 else alt; k = kal(d, x) * (1 - ss(.80, 1., x)) + .0014 if i < len(t) - 1 else np.full(len(az), .0003); P.append(B.yer(d, k)); Q.append(B.nor(d))
+                d = bir(T * (1 - x) + c * x) if i < len(t) - 1 else alt; k = kal(d, x) * (1 - ss(.80, 1., x)) + .0016 if i < len(t) - 1 else np.full(len(az), .0003); P.append(B.yer(d, k)); Q.append(B.nor(d))
             V.append(np.concatenate(P)); N.append(np.concatenate(Q))
         m = sut + 1; F = [(i * m + j, (i + 1) * m + j, (i + 1) * m + j + 1, i * m + j + 1) for i in range(len(t) - 1) for j in range(sut)]; boy = np.array([.13 * x for x in t]); boy[-1] = .135
         kat = 3 if doku == .5 else 4; u = az / 360 * kat; u = np.abs((u + .5) % 2 - 1) if doku else az / 360 * 2 % 1; gen = .5 if doku == 0 else .25; U = np.stack([np.tile(doku + .01 + u * (gen - .02), len(t)), np.repeat(boy / .10, m)], -1)
         yo = np.ones(len(t)) * yog; yo[-2], yo[-1] = .55 * yog, 0; r = np.stack([np.repeat(gol + (.25 * ss(.6, 1, t)), m), np.full(m * len(t), ton), np.repeat(yo, m), np.ones(m * len(t))], -1); s.ekle(V, N, tri(F), U, r)
 
     # ---- tutam ----
-    def tutam(s, P, N, gen, kal, uv=None, ton=None, gol=(.35, 1.), u0=0., yum=.45, kes=None, W=None, vo=.22, uc=True, yog=(1., 1.), toka=False):
+    def tutam(s, P, N, gen, kal, uv=None, uw=None, ton=None, gol=(.35, 1.), u0=0., yum=.45, kes=None, W=None, vo=.22, uc=True, yog=(1., 1.), toka=False):
         """P, N: gövde başına (n×3) yol ve dışa normal; gen yarı en, kal kalınlık (n) metre"""
-        n = len(P[0]); tn = s.rng.uniform(.2, .8) if ton is None else ton; w = min(.46, max(gen) * 2 / .085 * .5 + .04); a0 = s.rng.uniform(.0, .5 - w) if uv is None else uv; ks = np.array([[-1, 0], [-.55, .72], [0, 1], [.55, .72], [1, 0], [0, -.45]]) if kes is None else np.array(kes, float); m = len(ks); V, M = [], []
+        n = len(P[0]); tn = s.rng.uniform(.2, .8) if ton is None else ton; w = min(.46, max(gen) * 2 / .085 * .5 + .04) if uw is None else uw; a0 = s.rng.uniform(.0, .5 - w) if uv is None else uv; ks = np.array([[-1, 0], [-.55, .72], [0, 1], [.55, .72], [1, 0], [0, -.45]]) if kes is None else np.array(kes, float); m = len(ks); V, M = [], []
         for b in 0, 1:
             p, nn = np.asarray(P[b], float), bir(np.asarray(N[b], float)); t = bir(np.gradient(p, axis=0)); y = bir(np.cross(t, nn)); k = bir(np.cross(y, t)); q = p[:, None] + y[:, None] * (ks[:, 0][None] * np.asarray(gen)[:, None])[..., None] + k[:, None] * (ks[:, 1][None] * np.asarray(kal)[:, None])[..., None]
             e = np.roll(q, -1, 1) - np.roll(q, 1, 1); r = bir(np.cross(np.broadcast_to(t[:, None], e.shape), e)); r *= np.sign((r * (q - p[:, None])).sum(-1, keepdims=True) + 1e-9); r = bir(r * (1 - yum) + k[:, None] * yum * np.where(ks[:, 1] >= 0, 1, -1)[None, :, None]); V.append(q.reshape(-1, 3)); M.append(r.reshape(-1, 3))
@@ -249,7 +250,7 @@ def dokum(s, kok, az, zson, h=.010, kabar=.010, gen=.022, kal=.009, dalga=0., fa
         d0, d1 = bir(np.array(kok, float)), yon(az, 12.); K = [B.yer(d0, h)]; ac = np.arccos(np.clip(d0 @ d1, -1, 1)); m = max(1, int(ac / .5))
         for k in range(1, m + 1): t = k / (m + 1); K.append(B.yer(bir(d0 * np.sin((1 - t) * ac) + d1 * np.sin(t * ac)) if orta is None else bir(d0 * (1 - t) + d1 * t + np.array(orta) * np.sin(np.pi * t)), h + kabar * np.sin(np.pi * (.25 + .6 * t))))
         q = B.yer(d1, h + kabar * .55); K.append(q); r = bir((q - B.C) * [1, 1, 0]); R = np.linalg.norm((q - B.C)[:2]) * genis; z1 = B.gm[2] + zson; mm = max(1, int((q[2] - z1) / .045))
-        for k in range(1, mm + 1): t = k / mm; u = B.C * [1, 1, 0] + r * (R * (1 - .10 * t) - ic * t ** 3) + Z * (q[2] + (z1 - q[2]) * t); K.append(B.it(u, pay + h * .4))
+        for k in range(1, mm + 1): t = k / mm; u = K[-1] - r * (R * .16 / mm + ic * (t ** 3 - (t - 1 / mm) ** 3)) - Z * (q[2] - z1) / mm; K.append(B.it(u, pay + h * .4))
         g = tasi_yol(np.array(K), x); y = np.cross(Z, r); g = g + y * (dalga * np.sin((g[:, 2] - B.gm[2]) * 62 + faz) * ss(.02, -.08, g[:, 2] - B.gm[2]))[:, None] + r * (dalga * .5 * np.cos((g[:, 2] - B.gm[2]) * 62 + faz) * ss(.0, -.10, g[:, 2] - B.gm[2]))[:, None]
         nr = B.nor(bir(g - B.C)); w = ss(-.02, .03, g[:, 2] - B.gm[2])[:, None]; P.append(g); N.append(bir(nr * w + r * (1 - w)))
     f = np.array([sivri(v, yer) for v in x]); s.tutam(P, N, gen * f, kal * f ** .7 + .0004, **a)
@@ -267,14 +268,14 @@ def kisa(s):   # Kısa: yanlar kısa, üstü öne taranmış kısa kâkül
     for d in s.kokler(lambda B, p, az, el: el_(p, B) > .058 and (el > 24 or abs(az) < 55), .0185):
         s.akis(d, karisim(f, (.18, .75, .05), .35), s.rng.uniform(.036, .048), lambda x, d=d: .005 + .007 * d[2] + .004 * x + (.010 * x if d[1] > .55 else 0), .0115, .0062, dag=.14)
 def yan(s):   # Yana taralı: solda ayrım, üstü sağa ve geriye taranır
-    kisa_yan(s, .0062); a = -.38; r = s.rng
-    for k, fi in enumerate(np.linspace(150, 34, 13)):
-        d = bir(np.array([a, np.cos(np.radians(fi)), np.sin(np.radians(fi))])); on = fi < 70; s.akis(d, lambda B, p, x, on=on: np.array([1., (.12 if on else -.25) - .9 * x, -.1 - .9 * x]), .105 if on else .10, lambda x, on=on: .006 + (.021 if on else .013) * np.sin(np.pi * min(1, .12 + .9 * x)) * (1 - .3 * x), .0165, .0085, n=8, yer=.5, dag=.05)
-    for k, fi in enumerate(np.linspace(140, 40, 9)): d = bir(np.array([.12, np.cos(np.radians(fi)), np.sin(np.radians(fi))])); s.akis(d, lambda B, p, x: np.array([1., -.5 - .4 * x, -.4 - .8 * x]), .075, lambda x: .017 + .004 * np.sin(np.pi * x) - .010 * x, .0145, .0075, dag=.08)
-    for k, fi in enumerate(np.linspace(40, 140, 8)): d = bir(np.array([a - .05, np.cos(np.radians(fi)), np.sin(np.radians(fi))])); s.akis(d, lambda B, p, x: np.array([-.8, -.5, -.8]), .045, lambda x: .006 - .002 * x, .012, .0045, dag=.05)
-def kazima(s): s.kabuk(lambda q, t: .0022 + 0 * t, doku=.5, yog=.80, gol=.80, sat=8)
+    kisa_yan(s, .0062); a = -.42; Y = lambda x0, fi: bir(np.array([x0, np.cos(np.radians(fi)), np.sin(np.radians(fi))]))
+    for fi in np.linspace(148, 40, 10): s.akis(Y(.30, fi), lambda B, p, x: np.array([1., -.35 - .4 * x, -.5 - .8 * x]), .060, lambda x: .010 - .004 * x, .0150, .0065, dag=.06)
+    for fi in np.linspace(150, 28, 14): on = fi < 66; s.akis(Y(a, fi), lambda B, p, x, on=on: np.array([1., (.05 if on else -.3) - .7 * x, .05 - .75 * x]), .112 if on else .10, lambda x, on=on: .006 + (.022 if on else .014) * np.sin(np.pi * min(1, .10 + .88 * x)), .0185, .009, n=8, yer=.55, dag=.04)
+    for fi in np.linspace(140, 30, 11): on = fi < 66; s.akis(Y(-.02, fi), lambda B, p, x, on=on: np.array([1., (.0 if on else -.4) - .6 * x, -.15 - .7 * x]), .090, lambda x, on=on: (.026 if on else .019) * (1 - .55 * x * x), .0165, .008, dag=.06, gol=(.7, 1.))
+    for fi in np.linspace(34, 150, 9): s.akis(Y(a - .05, fi), lambda B, p, x: np.array([-.8, -.45, -.8]), .042, lambda x: .006 - .002 * x, .0125, .0045, dag=.05)
+def kazima(s): s.kabuk(lambda q, t: .0022 + 0 * t, doku=.5, yog=.80, gol=.80, sut=60, sat=13)
 def orgu(s):   # Sıkı örgü: önden enseye paralel sıralar, ensede kısa uçlar
-    s.kabuk(lambda q, t: .0018 + 0 * t, doku=.5, yog=.62, gol=.55, sat=8)
+    s.kabuk(lambda q, t: .0018 + 0 * t, doku=.5, yog=.62, gol=.55, sat=11)
     for i, a in enumerate((-.90, -.66, -.40, -.135, .135, .40, .66, .90)):
         P, N = [], []; c = np.sqrt(1 - a * a)
         for B in s.BB:
@@ -289,7 +290,7 @@ def topuz(s):   # Topuz: tepede sarmal topuz
             s.tutam(Pp, Nn, .0135 * np.sin(np.linspace(.25, np.pi - .2, 9)) + .001, np.full(9, .0072), yum=.35, gol=(.8, 1.))
     s.halka([[p - n * .001, p + n * .01] for p, n in zip(P, N)], [np.tile(bir(np.cross(n, [1., 0, 0])), (2, 1)) for n in N], .017, .0035); [tel(s, az, .006, 0, L) for az, L in ((66, .07), (-64, .078), (150, .035), (-148, .03))]
 def atkuyrugu(s):   # At kuyruğu
-    P, N = toplu(s, (0, -.86, .50)); Q, M = [], []
+    P, N = toplu(s, (0, -.95, .27)); Q, M = [], []
     for b, B in enumerate(s.BB): n = N[b]; p = P[b]; h = np.array([0, -1., 0]); q = np.array([p, p + n * .024, p + n * .042 + h * .006 - Z * .010, p + n * .050 + h * .020 - Z * .055, p + n * .046 + h * .026 - Z * .120, p + n * .040 + h * .028 - Z * .195, p + n * .030 + h * .022 - Z * .275]); Q.append(q); t = bir(np.gradient(q, axis=0)); M.append(bir(np.cross(np.array([1., 0, 0]), t) * -1))
     kuyruk(s, Q, M, [.011, .022, .030, .029, .023, .015, .007], 19, .0165, .004); s.halka([q[:2] for q in Q], M, .0125, .0042); [tel(s, az, .006, 0, L) for az, L in ((66, .075), (-64, .082))]
 def iki_orgu(s):   # İki örgü: ortadan ayrık, kulak arkasında iki kalın örgü
@@ -297,7 +298,7 @@ def iki_orgu(s):   # İki örgü: ortadan ayrık, kulak arkasında iki kalın ö
     for gi, g in enumerate((-1, 1)):
         for i, fi in enumerate([-7, -17, -28, -40, -52] + list(np.linspace(48, 178, 10))):
             P, N = [], []; x = np.linspace(0, .95, 7); d0 = s.BB[0].cizgi(np.array([-fi * g * 1.]), .005)[0] if fi < 0 else bir(np.array([g * .045, np.cos(np.radians(fi)), np.sin(np.radians(fi))])); fi = 60 if fi < 0 else fi
-            for B in s.BB: T = H[0][gi]; d = bir(d0 * (1 - x)[:, None] + T * x[:, None] + np.outer(np.sin(x * np.pi), [g * .22, .10 * np.cos(np.radians(fi)), .1])); P.append(B.yer(d, .0035)); N.append(B.nor(d))
+            for B in s.BB: T = H[0][gi]; d = bir(d0 * (1 - x)[:, None] + T * x[:, None] + np.outer(np.sin(x * np.pi), [g * .22, .10 * np.cos(np.radians(fi)), .1] if i > 4 else [g * .10, 0, .16])); P.append(B.yer(d, .0035)); N.append(B.nor(d))
             s.tutam(P, N, .0125 * np.array([.55, 1, 1.1, 1.05, .9, .7, .4]), np.array([.002, .0055, .006, .006, .006, .006, .005]), kes=TUTAM4, gol=(.55, .95), yum=.6)
         P, N = [], []
         for B in s.BB: p = B.yer(H[0][gi], .006); q = [p, p + [g * .010, -.006, -.020], p + [g * .020, -.012, -.055]]; [q.append(B.it(q[-1] + np.array([-g * .002, -.014, -.042]), .030)) for _ in range(4)]; P.append(np.array(q)); N.append(np.tile(bir(np.array([g, -.35, .0])), (7, 1)))
@@ -305,21 +306,30 @@ def iki_orgu(s):   # İki örgü: ortadan ayrık, kulak arkasında iki kalın ö
         s.halka([u[:2] for u in uc], [N[0][:2]] * 2, .0075, .003, W=w1)
         for k in range(5): f = k * 1.257; s.tutam([np.array([u[1] + np.array([np.cos(f), np.sin(f), 0]) * .004 * (1 + 1.2 * v) - Z * .040 * v for v in np.linspace(0, 1, 4)]) for u in uc], [np.tile([np.cos(f), np.sin(f), 0.], (4, 1))] * 2, .006 * np.array([.8, 1, .8, .1]), .003 * np.array([1, 1, .8, .2]), W={A[-1]: np.ones(24)})
 def uzun(s):   # Uzun dalgalı: yan ayrım, omuzların arkasına dökülen dalgalar
-    a = -.20; s.kabuk(lambda q, t: .008 + 0 * t, doku=0., gol=.45, tepe=(a, .1, 1), sat=10); r = s.rng; K = lambda fi, g=0: np.array([a + g * .05, np.cos(np.radians(fi)), np.sin(np.radians(fi))])
-    for i, az in enumerate(np.linspace(96, 264, 13)): dokum(s, yon(az, 38), az, -.235 + .02 * np.cos(i * 2.), h=.006, gen=.026, kal=.010, dalga=.006, faz=i * .5, pay=.014, vo=.3)
-    for g, AZ in ((1, np.linspace(70, 176, 12)), (-1, np.linspace(-72, -178, 11))):
+    a = -.20; s.kabuk(lambda q, t: .0085 + 0 * t, doku=0., gol=.62, tepe=(a, .1, 1), sat=10); r = s.rng; K = lambda fi, g=0: np.array([a + g * .015, np.cos(np.radians(fi)), np.sin(np.radians(fi))]); boy = lambda az: -.190 - .085 * ss(110, 150, abs((az + 180) % 360 - 180))
+    for i, az in enumerate(np.linspace(92, 268, 13)): dokum(s, yon(az, 38), az, boy(az) + .03 + .02 * np.cos(i * 2.), h=.006, gen=.026, kal=.010, dalga=.006, faz=i * .5, pay=.014, vo=.3)
+    for g, AZ in ((1, np.linspace(72, 176, 12)), (-1, np.linspace(-74, -178, 11))):
         for i, az in enumerate(AZ):
-            t = i / (len(AZ) - 1); on = t < .15; dokum(s, K(32 + 128 * t, g), az, (-.20 if on else -.265 + .02 * r.uniform(-1, 1)), h=.012, kabar=.016 if on else .012, gen=.026, kal=.011, dalga=.0085, faz=i * .55 + g, pay=.022, n=15, vo=.3, orta=(g * .25, .22, .12) if on else None, genis=1.06 if on else 1.)
-    for g, az in ((1, 64), (-1, -66)): dokum(s, K(30, g), az, -.175, h=.016, kabar=.016, gen=.017, kal=.009, dalga=.009, faz=1., pay=.024, n=15, vo=.3, orta=(g * .3, .30, .10), genis=1.10)
+            t = i / (len(AZ) - 1); on = t < .15; dokum(s, K(30 + 132 * t, g), az, boy(az) + .012 * r.uniform(-1, 1), h=.010 if on else .013, kabar=.007 if on else .012, gen=.024 if on else .027, kal=.009 if on else .011, dalga=.0085, faz=i * .55 + g, pay=.020, n=15, vo=.3, orta=(g * .22, -.02, .16) if on else None)
+    for g, az in ((1, 66), (-1, -68)): dokum(s, K(29, g), az, -.165, h=.012, kabar=.010, gen=.015, kal=.008, dalga=.009, faz=1., pay=.022, n=15, vo=.3, orta=(g * .26, .04, .16), genis=1.03)
 def kut(s):   # Küt: çene hizasında kesik, düz kâkül
-    s.kabuk(lambda q, t: .008 + 0 * t, doku=0., gol=.45, tepe=(0, -.2, 1), sat=10); r = s.rng
+    s.kabuk(lambda q, t: .0085 + 0 * t, doku=0., gol=.6, tepe=(0, -.2, 1), sat=10); r = s.rng; T = lambda az: bir(np.array([.10 * np.sin(np.radians(az)), -.2 + .10 * np.cos(np.radians(az)), 1.]))
     for i, az in enumerate(np.linspace(80, 280, 15)): dokum(s, yon(az, 34), az, -.098, h=.007, gen=.025, kal=.010, ic=.012, yer=.86, pay=.012, n=9, vo=.3)
-    for i, az in enumerate(np.linspace(58, 302, 19)): dokum(s, yon(az, 70), az, -.088 + r.uniform(-.004, .004) - .006 * ss(90, 180, 180 - abs(az - 180) + 0), h=.013, kabar=.012, gen=.0245, kal=.011, ic=.016, yer=.88, pay=.018, n=11, vo=.3, genis=1.04)
-    for i, az in enumerate(np.linspace(-46, 46, 10)): d = yon(az * 1.1, 66 + 4 * (i % 2)); s.akis(d, lambda B, p, x, az=az: np.array([az * .004, .5, -.9]), .082 + .010 * (abs(az) / 46) ** 2, lambda x: .016 - .004 * x, .0145, .006, n=8, yer=.85, dag=.02)
+    for i, az in enumerate(np.linspace(56, 304, 20)): dokum(s, T(az), az, -.092 + r.uniform(-.003, .003), h=.014, kabar=.012, gen=.0245, kal=.011, ic=.014, yer=.90, pay=.016, n=12, vo=.3, genis=1.03)
+    for i, az in enumerate(np.linspace(-52, 52, 11)): s.akis(T(az), lambda B, p, x, az=az: np.array([np.sin(np.radians(az)) * .8, .8, -.9 * x]), .155 + .006 * (abs(az) / 46) ** 2, lambda x: .015 - .003 * x + .004 * np.sin(np.pi * x), .0155, .007, n=10, yer=.88, dag=.02)
 def afro(s):   # Afro
-    r = np.random.default_rng(8); M = bir(r.normal(0, 1, (260, 3))); Rr = r.uniform(.13, .24, 260)
-    def kal(q, t): D = np.arccos(np.clip(q @ M.T, -1, 1)); b = np.sqrt(np.clip(1 - (D / Rr) ** 2, 0, 1)).max(1); return (.044 + .012 * q[:, 2] + .011 * b) * (1 - .35 * ss(.4, 1, t))
-    s.kabuk(kal, doku=.75, gol=.80, sut=72, sat=24, ek=.002)
+    r = np.random.default_rng(8); M = bir(r.normal(0, 1, (300, 3))); Rr = r.uniform(.12, .22, 300); cz = lambda B, az, ek=0.: B.cizgi(az, ek + .012 * ss(48, 62, np.abs((az + 180) % 360 - 180)) * (1 - ss(74, 84, np.abs((az + 180) % 360 - 180))))
+    def kal(q, t): D = np.arccos(np.clip(q @ M.T, -1, 1)); b = np.sqrt(np.clip(1 - (D / Rr) ** 2, 0, 1)).max(1); return (.040 + .012 * q[:, 2] + .012 * b) * (1 - .30 * ss(.4, 1, t))
+    s.kabuk(kal, doku=.75, gol=.55, sut=60, sat=18, cizgi=cz)
+    O = []
+    for _ in range(4000):   # yüzeyi saran yuvarlak topaklar: kenar çizgisi kabarık ve düzensiz
+        q = bir(r.normal(0, 1, 3)); az = np.degrees(np.arctan2(q[0], q[1])) % 360; B0 = s.BB[0]
+        if B0.C[2] + q[2] * .115 > np.interp(az, np.arange(361), B0.cz) + .016 and all(np.arccos(np.clip(q @ o, -1, 1)) > .165 for o in O): O.append(q)
+    for q in O:
+        h = float(kal(q[None], np.array([.3]))[0]) - .0145 - .006 * ss(.1, -.5, q[2]); R = r.uniform(.0185, .0225); m = 6; te = np.array([.0, .48, 1.02]); V, N = [], []; faz = r.uniform(0, 6)
+        for B in s.BB:
+            c = B.yer(q, h); nr = B.nor(q); a = bir(np.cross(nr, [.3, .2, .9])); b = np.cross(nr, a); f = np.arange(m + 1) * 2 * np.pi / m + faz; y = nr * np.cos(te)[:, None, None] + (a * np.cos(f)[:, None] + b * np.sin(f)[:, None])[None] * np.sin(te)[:, None, None]; V.append((c + y * R).reshape(-1, 3)); N.append(bir(y * .8 + nr * .35).reshape(-1, 3))
+        F = [(i * (m + 1) + j, i * (m + 1) + j + 1, (i + 1) * (m + 1) + j + 1, (i + 1) * (m + 1) + j) for i in range(2) for j in range(m)]; u0, v0 = .77 + r.uniform(0, .02), r.uniform(0, 1); U = np.stack([np.tile(np.abs(np.arange(m + 1) / m * 2 - 1) * .19 + u0, 3), np.repeat(te * .16 + v0, m + 1)], -1); s.ekle(V, N, tri(F), U, np.stack([np.repeat([1., .9, .55], m + 1), np.full(3 * m + 3, r.uniform(.2, .8)), np.ones(3 * m + 3), np.ones(3 * m + 3)], -1))
 def bukle(s, d, L, R, tur, gen, kal, n=13, h0=.006, egil=None):
     """yay gibi kıvrılan tek bukle"""
     P, N = [], []; x = np.linspace(0, 1, n); f0 = s.rng.uniform(0, 6.3); y = s.rng.choice([-1, 1]); e = s.rng.normal(0, .35, 3) if egil is None else np.asarray(egil, float)
@@ -327,42 +337,48 @@ def bukle(s, d, L, R, tur, gen, kal, n=13, h0=.006, egil=None):
     s.tutam(P, N, gen * np.array([sivri(v, .5) for v in x]), kal * np.array([sivri(v, .5) for v in x]) + .0004, kes=TUTAM4, gol=(.55, 1.), yum=.2, vo=.10)
 def kivircik(s):   # Kıvırcık: kısa yanlar, tepede bukleler
     kisa_yan(s, .006); s.kabuk(lambda q, t: .012 + .004 * np.sin(q[:, 0] * 40) * np.cos(q[:, 1] * 37), doku=.75, gol=.4, sut=36, sat=6, cizgi=lambda B, az, ek=0: B.cizgi(az, ek + .004 + .040 * ss(40, 75, np.abs((az + 180) % 360 - 180))))
-    for d in s.kokler(lambda B, p, az, el: el_(p, B) > .056 and (el > 26 or abs(az) < 48), .0195):
-        o = d[1] > .6 and d[2] < .75; bukle(s, d, s.rng.uniform(.026, .038), s.rng.uniform(.0075, .0105), s.rng.uniform(1.3, 1.9), .0078, .0052, egil=(s.rng.normal(0, .3), .7, -.1) if o else None, h0=.007)
+    for d in s.kokler(lambda B, p, az, el: el_(p, B) > .056 and (el > 25 or abs(az) < 50), .0172):
+        o = d[1] > .6 and d[2] < .75; bukle(s, d, s.rng.uniform(.022, .034), s.rng.uniform(.0085, .0115), s.rng.uniform(1.0, 1.5), .0105, .0068, n=9, egil=(s.rng.normal(0, .3), .7, -.1) if o else None, h0=.007)
 def mohikan(s):   # Mohikan: kazınmış yanlar, ortada dik ibik
-    s.kabuk(lambda q, t: .0022 + 0 * t, doku=.5, yog=.72, gol=.75, sat=8)
+    s.kabuk(lambda q, t: .0022 + 0 * t, doku=.5, yog=.72, gol=.75, sut=56, sat=12)
     for i, fi in enumerate(np.linspace(40, 208, 19)):
         for g in (-1, 0, 1):
             f = np.radians(fi + (4 if g else 0)); d = bir(np.array([g * .20, np.cos(f), np.sin(f)])); x = np.linspace(0, 1, 6); P, N = [], []; L = (.030 + .038 * np.sin(np.pi * np.clip((fi - 20) / 200, 0, 1)) ** 1.0) * (1 if g == 0 else .80) * s.rng.uniform(.88, 1.1); sap = s.rng.normal(0, .08, 3)
             for B in s.BB: p = B.yer(d, .002); nr = B.nor(d); e = bir(nr + np.array([-g * .16, -.34, .12]) + sap); q = p + (nr * .4 + e * .6) * (x * L)[:, None] + np.array([0, -.016, 0]) * (x ** 2)[:, None] * (1 if fi < 120 else -.2); P.append(q); N.append(np.tile(bir(np.array([g * 1. + .05, .0, .0]) + (np.array([.0, -.3, 0]) if g == 0 else 0)), (6, 1)))
             s.tutam(P, N, .0125 * np.array([.9, 1, .95, .8, .55, .08]), .0075 * np.array([1, 1, .9, .75, .5, .15]), gol=(.45, 1.), yum=.25)
 def rasta(s):   # İnce burgular: arkada toplanan burgu saç
-    s.kabuk(lambda q, t: .003 + 0 * t, doku=.75, yog=1., gol=.45, sat=8, tepe=(0, -.8, .55)); T = bir(np.array([0, -.90, .28])); C5 = [[np.cos(a), np.sin(a)] for a in np.arange(5) * 2 * np.pi / 5]; Ad = None; uc = []
+    s.kabuk(lambda q, t: .003 + 0 * t, doku=.75, yog=1., gol=.45, sat=8, tepe=(0, -.8, .55)); T = bir(np.array([0, -.95, .20])); C5 = [[np.cos(a), np.sin(a)] for a in np.arange(5) * 2 * np.pi / 5]; Ad = None; uc = []
     for b, B in enumerate(s.BB): p = B.yer(T, .008); n = B.nor(T); q = [p, p + n * .022]; [q.append(B.it(q[-1] + v, .030)) for v in np.array([[0, -.018, -.030], [0, -.006, -.05], [0, .0, -.055], [0, .0, -.055]])]; uc.append(np.array(q))
     Ad = zincir(s, 'bur', uc, 3); M = [np.tile([0, -1., .1], (6, 1))] * 2; m = 30
     for i in range(m):
         az = (i + .5) * 360 / m; x = np.linspace(0, 1, 8); f = i * 2.399; r0 = np.sqrt((i + .5) / m); Pp, Nn = [], []; y = np.linspace(.04, s.rng.uniform(.80, 1), 9); w0 = zincir_w(Ad, y)
         for b, B in enumerate(s.BB):
-            c = B.cizgi(np.array([az]), .008 + .022 * (i % 2))[0]; d = bir(c * (1 - x)[:, None] + T * x[:, None]); a = B.yer(d, .0065 + .002 * (i % 2)); g = tasi_yol(uc[b], y); R = np.interp(y, [0, .15, .5, 1], [.012, .017, .024, .016]) * r0; g = g + np.stack([np.cos(f) * R, np.sin(f) * R * .7, 0 * R], -1); Pp.append(tasi_yol(np.r_[a[:-1], g], np.linspace(0, 1, 18))); Nn.append(np.tile(bir(np.array([.15, -.3, 1.])), (18, 1)))
-        xs = np.linspace(0, 1, 18); L1 = np.linalg.norm(np.diff(Pp[0], axis=0), axis=1); so = np.r_[0, np.cumsum(L1)]; so /= so[-1]; k = np.linalg.norm(np.diff(np.r_[a[:-1]], axis=0), axis=1).sum(); bas_ = 1 - .19 / (.19 + k); xx = np.clip((so - bas_) / (1 - bas_), 0, 1); w = zincir_w(Ad, .04 + xx * .9); g_ = .0052 * (1 + .14 * np.sin(xs * 60 + i)) * np.where(xs > .97, .5, 1); s.tutam(Pp, Nn, g_, g_, kes=C5, gol=(.75, 1.), yum=0., W={q: np.repeat(v, 5) for q, v in w.items()}, vo=.05)
+            c = B.cizgi(np.array([az]), .006 + .016 * (i % 2))[0]; d = bir(c * (1 - x)[:, None] + T * x[:, None]); a = B.yer(d, .0065 + .002 * (i % 2)); g = tasi_yol(uc[b], y); R = np.interp(y, [0, .15, .5, 1], [.012, .017, .024, .016]) * r0; g = g + np.stack([np.cos(f) * R, np.sin(f) * R * .7, 0 * R], -1); Pp.append(tasi_yol(np.r_[a[:-1], g], np.linspace(0, 1, 18))); Nn.append(np.tile(bir(np.array([.15, -.3, 1.])), (18, 1)))
+        xs = np.linspace(0, 1, 18); L1 = np.linalg.norm(np.diff(Pp[0], axis=0), axis=1); so = np.r_[0, np.cumsum(L1)]; so /= so[-1]; k = np.linalg.norm(np.diff(np.r_[a[:-1]], axis=0), axis=1).sum(); bas_ = 1 - .19 / (.19 + k); xx = np.clip((so - bas_) / (1 - bas_), 0, 1); w = zincir_w(Ad, .04 + xx * .9); g_ = .0072 * (1 + .14 * np.sin(xs * 60 + i)) * np.where(xs > .97, .5, 1) * (.35 + .65 * ss(0, .09, xs)); s.tutam(Pp, Nn, g_, g_, kes=C5, gol=(.75, 1.), yum=0., W={q: np.repeat(v, 5) for q, v in w.items()}, vo=.05)
     s.halka([u[:2] + (u[1] - u[0]) * .4 for u in uc], M, .0175, .0042)
 def tek_orgu(s):   # Tek örgü: sırtta tek kalın örgü
-    P, N = toplu(s, (0, -.93, .20)); Q = []
+    P, N = toplu(s, (0, -.96, .20)); Q = []
     for b, B in enumerate(s.BB): q = [P[b], P[b] + N[b] * .016 - Z * .006]; [q.append(B.it(q[-1] + np.array(v), .034)) for v in ((0, -.012, -.030), (0, -.004, -.055), (0, -.002, -.06), (0, 0, -.06), (0, 0, -.06), (0, 0, -.05))]; Q.append(np.array(q))
     M = [np.tile([0, -1., .12], (8, 1))] * 2; A = zincir(s, 'tek', Q, 4); loblar(s, Q, M, [.014, .019, .021, .021, .0195, .018, .015, .012], .0245, W=zincir_w(A, np.linspace(0, 1, 30)), aci=36); uc = [tasi_yol(q, np.linspace(.95, 1, 3)) for q in Q]; s.halka([u[:2] for u in uc], M, .0105, .0036, W={A[-1]: 1.}); s.halka([q[:2] for q in Q], M, .0150, .0036)
     for k in range(7): f = k * .9; s.tutam([np.array([u[1] + np.array([np.cos(f), np.sin(f), 0]) * .006 * (1 + v) - Z * .055 * v for v in np.linspace(0, 1, 4)]) for u in uc], [np.tile([np.cos(f), np.sin(f), 0.], (4, 1))] * 2, .008 * np.array([.8, 1, .8, .1]), .004 * np.array([1, 1, .8, .2]), W={A[-1]: np.ones(24)})
     [tel(s, az, .006, 0, L) for az, L in ((66, .075), (-64, .082))]
 def pompadur(s):   # Kabarık: önü yükselip geriye yatan hacim
     kisa_yan(s, .0055)
-    for d in s.kokler(lambda B, p, az, el: el_(p, B) > .052 and 14 < el < 34 and 50 < abs(az) < 150, .021): s.akis(d, sabit((0, -1, -.25)), .055, lambda x: .006 - .002 * x, .0125, .005, dag=.06)
-    for j, (fi, L, H) in enumerate(((112, .085, .012), (88, .100, .019), (66, .115, .027), (48, .125, .034), (38, .115, .030))):
-        m = 7 if j < 3 else 8
+    for d in s.kokler(lambda B, p, az, el: el_(p, B) > .048 and 10 < el < 36 and 50 < abs(az) < 178, .0205): s.akis(d, sabit((0, -1, -.45)), .050, lambda x: .007 - .003 * x, .0130, .0055, dag=.06)
+    for j, (fi, L, H) in enumerate(((132, .070, .008), (110, .090, .012), (88, .105, .019), (68, .118, .027), (50, .128, .034), (36, .130, .036), (27, .120, .030))):
+        m = 7
         for i in range(m):
-            u = (i - (m - 1) / 2) / ((m - 1) / 2); f = np.radians(fi - 6 * u * u * (j > 2)); d = bir(np.array([u * .62, np.cos(f), np.sin(f)])); s.akis(d, lambda B, p, x, u=u: np.array([-.12 * u, -1., .0]), L * s.rng.uniform(.93, 1.05), lambda x, H=H, u=u: .006 + H * (1 - .35 * u * u) * np.sin(np.pi * min(1, .10 + x * .95)) ** .8 * (1 - .25 * x), .0165, .0085, n=9, yer=.6, dag=.05)
+            u = (i - (m - 1) / 2) / ((m - 1) / 2) + (.08 if j % 2 else -.08); f = np.radians(fi); d = bir(np.array([u * .60, np.cos(f), np.sin(f)])); s.akis(d, lambda B, p, x, u=u: np.array([-.10 * u, -1., .0]), L * s.rng.uniform(.93, 1.05), lambda x, H=H, u=u: .006 + H * (1 - .35 * u * u) * np.sin(np.pi * min(1, .06 + x * .94)) ** .75, .0168, .0085, n=9, yer=.5, dag=.05)
 
 
 SAC = dict(anime=anime, kisa=kisa, yan=yan, kazima=kazima, orgu=orgu, topuz=topuz, atkuyrugu=atkuyrugu, iki_orgu=iki_orgu, uzun=uzun, kut=kut, afro=afro, kivircik=kivircik, mohikan=mohikan, rasta=rasta, tek_orgu=tek_orgu, pompadur=pompadur)
+def gizli(B, deri):
+    """saçın altında kalan deri üçgenleri: saç çizgisinin 9 mm içerisi"""
+    d = np.load(deri); v = B.dv[d['f']]; q = v - B.C; az = np.degrees(np.arctan2(q[..., 0], q[..., 1])) % 360; ic = v[..., 2] > np.interp(az, np.arange(361), B.cz) + .009; return ic.all(1) & (d['bolge'] == 0) & (v[..., 2].min(1) > B.gm[2] - .09) & (np.abs(v[..., 0]).max(1) < B.kulak['x'] - .008)
+
+
 if __name__ == '__main__':
     a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[4], exist_ok=True); BB = [Bas(a[i], a[2], a[3], i) for i in (0, 1)]
     if not os.path.exists(a[4] + '/sac_n.png') or 'doku' in a: doku(a[4] + '/sac_n.png')
+    np.savez(a[4] + '/bas.npz', **{f'{n}_{b}': v for b, B in zip('ek', BB) for n, v in (('gizli', gizli(B, a[3])), ('C', B.C), ('R', B.R), ('cz', B.cz), ('gm', B.gm), ('kulak', np.array([B.kulak[k] for k in ('on', 'arka', 'ust', 'alt', 'x')])))})
     for k in [x for x in a[5:] if x != 'doku'] or SAC: s = Sac(BB); SAC[k](s); yaz(s, k, a[4])
