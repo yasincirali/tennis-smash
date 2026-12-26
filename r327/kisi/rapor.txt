@@ -1,0 +1,109 @@
+VURUS erkek_genis fh_open kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis fh_topspin kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis fh_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis fh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis bh2_drive kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis bh1_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 2
+VURUS erkek_genis bh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 3
+VURUS erkek_genis fh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_genis bh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 4
+VURUS erkek_genis overhead kare 67 içten 0 saç×forma 10 iki elli tutuşta el teması 0
+VURUS erkek_genis serve_flat kare 115 içten 0 saç×forma 27 iki elli tutuşta el teması 3
+VURUS erkek_genis serve_kick kare 115 içten 0 saç×forma 10 iki elli tutuşta el teması 3
+VURUS erkek_genis serve_flat_av kare 115 içten 0 saç×forma 32 iki elli tutuşta el teması 4
+VURUS erkek_genis serve_kick_av kare 115 içten 0 saç×forma 24 iki elli tutuşta el teması 2
+VURUS erkek_genis serve_slice kare 115 içten 0 saç×forma 23 iki elli tutuşta el teması 3
+VURUS erkek_genis serve_slice_av kare 115 içten 0 saç×forma 33 iki elli tutuşta el teması 4
+VURUS erkek_yayin fh_open kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_topspin kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin fh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin bh2_drive kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin bh1_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 2
+VURUS erkek_yayin bh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 3
+VURUS erkek_yayin fh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS erkek_yayin bh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 4
+VURUS erkek_yayin overhead kare 67 içten 0 saç×forma 10 iki elli tutuşta el teması 0
+VURUS erkek_yayin serve_flat kare 115 içten 0 saç×forma 27 iki elli tutuşta el teması 3
+VURUS erkek_yayin serve_kick kare 115 içten 0 saç×forma 10 iki elli tutuşta el teması 3
+VURUS erkek_yayin serve_flat_av kare 115 içten 0 saç×forma 32 iki elli tutuşta el teması 4
+VURUS erkek_yayin serve_kick_av kare 115 içten 0 saç×forma 24 iki elli tutuşta el teması 2
+VURUS erkek_yayin serve_slice kare 115 içten 0 saç×forma 23 iki elli tutuşta el teması 3
+VURUS erkek_yayin serve_slice_av kare 115 içten 0 saç×forma 33 iki elli tutuşta el teması 4
+VURUS kadin_genis fh_open kare 67 içten 0 saç×forma 36 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_topspin kare 67 içten 0 saç×forma 33 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis fh_stretch kare 43 içten 0 saç×forma 10 iki elli tutuşta el teması 0
+VURUS kadin_genis bh2_drive kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis bh1_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis bh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 2
+VURUS kadin_genis fh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_genis bh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 2
+VURUS kadin_genis overhead kare 67 içten 0 saç×forma 370 iki elli tutuşta el teması 0
+VURUS kadin_genis serve_flat kare 115 içten 0 saç×forma 307 iki elli tutuşta el teması 5
+VURUS kadin_genis serve_kick kare 115 içten 0 saç×forma 288 iki elli tutuşta el teması 4
+VURUS kadin_genis serve_flat_av kare 115 içten 0 saç×forma 308 iki elli tutuşta el teması 5
+VURUS kadin_genis serve_kick_av kare 115 içten 0 saç×forma 404 iki elli tutuşta el teması 5
+VURUS kadin_genis serve_slice kare 115 içten 0 saç×forma 294 iki elli tutuşta el teması 5
+VURUS kadin_genis serve_slice_av kare 115 içten 0 saç×forma 322 iki elli tutuşta el teması 5
+VURUS kadin_yayin fh_open kare 67 içten 0 saç×forma 48 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_topspin kare 67 içten 0 saç×forma 33 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin fh_stretch kare 43 içten 0 saç×forma 10 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh2_drive kare 67 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh1_slice kare 55 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh_stretch kare 43 içten 0 saç×forma 0 iki elli tutuşta el teması 2
+VURUS kadin_yayin fh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 0
+VURUS kadin_yayin bh_volley kare 37 içten 0 saç×forma 0 iki elli tutuşta el teması 2
+VURUS kadin_yayin overhead kare 67 içten 0 saç×forma 370 iki elli tutuşta el teması 0
+VURUS kadin_yayin serve_flat kare 115 içten 0 saç×forma 307 iki elli tutuşta el teması 5
+VURUS kadin_yayin serve_kick kare 115 içten 0 saç×forma 288 iki elli tutuşta el teması 4
+VURUS kadin_yayin serve_flat_av kare 115 içten 0 saç×forma 308 iki elli tutuşta el teması 5
+VURUS kadin_yayin serve_kick_av kare 115 içten 0 saç×forma 404 iki elli tutuşta el teması 5
+VURUS kadin_yayin serve_slice kare 115 içten 0 saç×forma 294 iki elli tutuşta el teması 5
+VURUS kadin_yayin serve_slice_av kare 115 içten 0 saç×forma 322 iki elli tutuşta el teması 5
+SERVIS servis_erkek_genis | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 90) | atış kare 29 içten 0 saç×forma 10 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 20.8 kol 29.5 top 15.4; cep el 5.9 kol 3.3
+SERVIS servis_erkek_yayin | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 89) | atış kare 29 içten 0 saç×forma 10 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 29.5 kol 31.1 top 26.2; cep el 3.4 kol 2.8
+SERVIS servis_kadin_genis | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 90) | atış kare 29 içten 0 saç×forma 559 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 25.5 kol 24.5 top 16.7; cep el 2.7 kol 4.6
+SERVIS servis_kadin_yayin | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 89) | atış kare 29 içten 0 saç×forma 560 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 31.9 kol 26.5 top 26.1; cep el 4.2 kol 4.5
+SERVIS rakip_servis_erkek_genis bakış 0.91 rutin 3×0.75 eğim 12 | kare 84 içten 0 saç×forma 0 (top sekerken 60)
+SERVIS rakip_servis_erkek_genis bakış 0.76 rutin 2×0.75 eğim 15 | kare 64 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_erkek_genis bakış 0.90 rutin 1×1.05 eğim 3 | kare 58 içten 0 saç×forma 0 (top sekerken 26)
+SERVIS rakip_servis_erkek_genis bakış 0.77 rutin 3×0.92 eğim 8 | kare 94 içten 0 saç×forma 0 (top sekerken 65)
+TUTUS rakip_servis_erkek_genis karşılayan duruş kare 281, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_erkek_genis kapsül cm: el 25.9 kol 27.9 top 26.8
+SERVIS rakip_servis_erkek_yayin bakış 0.91 rutin 3×0.75 eğim 12 | kare 83 içten 0 saç×forma 0 (top sekerken 60)
+SERVIS rakip_servis_erkek_yayin bakış 0.77 rutin 2×0.75 eğim 15 | kare 68 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_erkek_yayin bakış 0.90 rutin 1×1.05 eğim 3 | kare 60 içten 0 saç×forma 0 (top sekerken 26)
+SERVIS rakip_servis_erkek_yayin bakış 0.78 rutin 3×0.92 eğim 8 | kare 98 içten 0 saç×forma 0 (top sekerken 65)
+TUTUS rakip_servis_erkek_yayin karşılayan duruş kare 290, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_erkek_yayin kapsül cm: el 25.8 kol 27.4 top 27.5
+SERVIS rakip_servis_kadin_genis bakış 0.88 rutin 3×0.75 eğim 12 | kare 84 içten 0 saç×forma 270 (top sekerken 60)
+SERVIS rakip_servis_kadin_genis bakış 0.75 rutin 2×0.75 eğim 15 | kare 68 içten 0 saç×forma 234 (top sekerken 41)
+SERVIS rakip_servis_kadin_genis bakış 0.87 rutin 1×1.05 eğim 3 | kare 61 içten 0 saç×forma 326 (top sekerken 26)
+SERVIS rakip_servis_kadin_genis bakış 0.75 rutin 3×0.92 eğim 8 | kare 95 içten 0 saç×forma 260 (top sekerken 65)
+TUTUS rakip_servis_kadin_genis karşılayan duruş kare 288, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_kadin_genis kapsül cm: el 28.8 kol 25.1 top 28.8
+SERVIS rakip_servis_kadin_yayin bakış 0.87 rutin 3×0.75 eğim 12 | kare 83 içten 0 saç×forma 304 (top sekerken 60)
+SERVIS rakip_servis_kadin_yayin bakış 0.75 rutin 2×0.75 eğim 15 | kare 66 içten 0 saç×forma 354 (top sekerken 41)
+SERVIS rakip_servis_kadin_yayin bakış 0.87 rutin 1×1.05 eğim 3 | kare 59 içten 0 saç×forma 282 (top sekerken 26)
+SERVIS rakip_servis_kadin_yayin bakış 0.76 rutin 3×0.92 eğim 8 | kare 93 içten 0 saç×forma 286 (top sekerken 65)
+TUTUS rakip_servis_kadin_yayin karşılayan duruş kare 281, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_kadin_yayin kapsül cm: el 28.7 kol 25.1 top 28.8
+YARI yari_erkek_genis_ben_sag klip serve_flat@1.30 | omuz ° başta -69 kupa -63 temas 38 | ayak ucu–çizgi en az 11.1 cm, atışta ayak kayması 58.5 cm | raket–top 0.13 m | kare 25 içten 0 saç×forma 78
+YARI yari_erkek_genis_ben_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 32.9 cm, atışta ayak kayması 25.1 cm | raket–top 0.16 m | kare 28 içten 0 saç×forma 65
+YARI yari_erkek_genis_rakip_sag klip serve_flat@1.30 | omuz ° başta -59 kupa -102 temas 38 | ayak ucu–çizgi en az 21.7 cm, atışta ayak kayması 25.8 cm | raket–top 0.13 m | kare 108 içten 0 saç×forma 3
+YARI yari_erkek_genis_rakip_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 32.9 cm, atışta ayak kayması 24.9 cm | raket–top 0.16 m | kare 104 içten 0 saç×forma 0
+YARI yari_erkek_yayin_ben_sag klip serve_flat@1.30 | omuz ° başta -93 kupa -105 temas 38 | ayak ucu–çizgi en az 21.7 cm, atışta ayak kayması 26.1 cm | raket–top 0.13 m | kare 25 içten 0 saç×forma 78
+YARI yari_erkek_yayin_ben_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 32.9 cm, atışta ayak kayması 24.9 cm | raket–top 0.16 m | kare 28 içten 0 saç×forma 65
+YARI yari_erkek_yayin_rakip_sag klip serve_flat@1.30 | omuz ° başta -59 kupa -101 temas 38 | ayak ucu–çizgi en az 21.7 cm, atışta ayak kayması 25.7 cm | raket–top 0.13 m | kare 108 içten 0 saç×forma 6
+YARI yari_erkek_yayin_rakip_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 32.9 cm, atışta ayak kayması 24.9 cm | raket–top 0.16 m | kare 105 içten 0 saç×forma 0
+YARI yari_kadin_genis_ben_sag klip serve_flat@1.27 | omuz ° başta -69 kupa -63 temas 26 | ayak ucu–çizgi en az 8.2 cm, atışta ayak kayması 46.7 cm | raket–top 0.20 m | kare 25 içten 0 saç×forma 671
+YARI yari_kadin_genis_ben_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -120 temas 7 | ayak ucu–çizgi en az 22.2 cm, atışta ayak kayması 29.2 cm | raket–top 0.24 m | kare 28 içten 0 saç×forma 585
+YARI yari_kadin_genis_rakip_sag klip serve_flat@1.27 | omuz ° başta -60 kupa -104 temas 26 | ayak ucu–çizgi en az 6.6 cm, atışta ayak kayması 31.6 cm | raket–top 0.20 m | kare 106 içten 0 saç×forma 326
+YARI yari_kadin_genis_rakip_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -121 temas 7 | ayak ucu–çizgi en az 21.8 cm, atışta ayak kayması 29.6 cm | raket–top 0.24 m | kare 107 içten 0 saç×forma 369
+YARI yari_kadin_yayin_ben_sag klip serve_flat@1.27 | omuz ° başta -93 kupa -105 temas 26 | ayak ucu–çizgi en az 8.0 cm, atışta ayak kayması 30.0 cm | raket–top 0.20 m | kare 25 içten 0 saç×forma 698
+YARI yari_kadin_yayin_ben_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -120 temas 7 | ayak ucu–çizgi en az 22.2 cm, atışta ayak kayması 29.2 cm | raket–top 0.24 m | kare 28 içten 0 saç×forma 585
+YARI yari_kadin_yayin_rakip_sag klip serve_flat@1.27 | omuz ° başta -60 kupa -105 temas 26 | ayak ucu–çizgi en az 7.9 cm, atışta ayak kayması 30.1 cm | raket–top 0.20 m | kare 107 içten 0 saç×forma 284
+YARI yari_kadin_yayin_rakip_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -119 temas 7 | ayak ucu–çizgi en az 20.6 cm, atışta ayak kayması 30.8 cm | raket–top 0.24 m | kare 105 içten 0 saç×forma 310
+kisi bitti
