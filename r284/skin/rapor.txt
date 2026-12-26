@@ -1,0 +1,75 @@
+yakın kesim oturtma erkek: eklem 19, en büyük hata 0.0 mm (calf_l), ölçek 0.5319, el yönü 1.5E-1
+yakın kesim oturtma kadın: eklem 19, en büyük hata 0.0 mm (foot_l), ölçek 0.5319, el yönü 1.5E-1
+cakisma dukkan_390 taşma yok | oyuncu üstü boşluk 10 pt
+cakisma takim_390_0 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_1 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_2 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_3 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_4 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_5 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_6 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_7 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma takim_390_8 taşma yok baskı 8 | oyuncu üstü boşluk 10 pt
+cakisma parca_390_46 taşma yok
+cakisma parca_390_57 taşma yok
+cakisma parca_390_58 taşma yok
+cakisma parca_390_59 taşma yok
+cakisma parca_390_60 taşma yok
+cakisma oyuncum_390 taşma yok
+cakisma dukkan_375 taşma yok | oyuncu üstü boşluk 16 pt
+cakisma takim_375_5 taşma yok baskı 8 | oyuncu üstü boşluk 15 pt
+cakisma takim_375_3 taşma yok baskı 8 | oyuncu üstü boşluk 15 pt
+cakisma parca_375_58 taşma yok
+cakisma parca_375_59 taşma yok
+cakisma oyuncum_375 taşma yok
+cakisma dukkan_320 taşma yok | oyuncu üstü boşluk 7 pt
+cakisma takim_320_5 taşma yok baskı 8 | oyuncu üstü boşluk 7 pt
+cakisma takim_320_3 taşma yok baskı 8 | oyuncu üstü boşluk 7 pt
+cakisma parca_320_58 taşma yok
+cakisma parca_320_59 taşma yok
+cakisma oyuncum_320 taşma yok
+cakisma dukkan_440 taşma yok | oyuncu üstü boşluk 24 pt
+cakisma takim_440_5 taşma yok baskı 8 | oyuncu üstü boşluk 23 pt
+cakisma takim_440_3 taşma yok baskı 8 | oyuncu üstü boşluk 24 pt
+cakisma parca_440_58 taşma yok
+cakisma parca_440_59 taşma yok
+cakisma oyuncum_440 taşma yok
+cakisma dukkan_820 taşma yok | oyuncu üstü boşluk 15 pt
+cakisma takim_820_5 taşma yok baskı 8 | oyuncu üstü boşluk 15 pt
+cakisma takim_820_3 taşma yok baskı 8 | oyuncu üstü boşluk 15 pt
+cakisma parca_820_58 taşma yok
+cakisma parca_820_59 taşma yok
+cakisma oyuncum_820 taşma yok
+maliyet menü: kulüp kortu (eski Dükkan sahnesi) 191.1 ms, yeni Dükkan sahnesi 193.8 ms
+mac_genis_0 kare 3 baskı 8
+mac_genis_1 kare 3 baskı 8
+mac_genis_2 kare 3 baskı 8
+mac_genis_3 kare 3 baskı 8
+mac_genis_4 kare 3 baskı 8
+mac_genis_5 kare 3 baskı 8
+mac_genis_6 kare 3 baskı 8
+mac_genis_7 kare 3 baskı 8
+mac_genis_8 kare 3 baskı 8
+mac_yayin_0 kare 3 baskı 8
+mac_yayin_1 kare 3 baskı 8
+mac_yayin_2 kare 3 baskı 8
+mac_yayin_3 kare 3 baskı 8
+mac_yayin_4 kare 3 baskı 8
+mac_yayin_5 kare 3 baskı 8
+mac_yayin_6 kare 3 baskı 8
+mac_yayin_7 kare 3 baskı 8
+mac_yayin_8 kare 3 baskı 8
+top düz geniş: bütün kareler n 864 ort 16.8 en düşük %10 7.7 en az 0.0 | oyuncunun üstünde n 80 ort 13.2 en düşük %10 8.8 en az 5.8
+maliyet düz geniş: kare 257.3 ms, iki oyuncu üçgen 40151, yüzey 22
+top Lav geniş: bütün kareler n 883 ort 17.8 en düşük %10 9.2 en az 0.0 | oyuncunun üstünde n 62 ort 13.9 en düşük %10 8.7 en az 6.0
+maliyet Lav geniş: kare 257.6 ms, iki oyuncu üçgen 40818, yüzey 22
+top Altın kuşak geniş: bütün kareler n 883 ort 16.5 en düşük %10 7.5 en az 0.0 | oyuncunun üstünde n 43 ort 9.6 en düşük %10 7.6 en az 5.7
+maliyet Altın kuşak geniş: kare 262.2 ms, iki oyuncu üçgen 44333, yüzey 22
+top düz yayın: bütün kareler n 835 ort 20.1 en düşük %10 10.9 en az 0.0 | oyuncunun üstünde n 17 ort 12.7 en düşük %10 9.2 en az 7.5
+maliyet düz yayın: kare 240.0 ms, iki oyuncu üçgen 40151, yüzey 22
+top Lav yayın: bütün kareler n 883 ort 20.3 en düşük %10 9.7 en az 0.0 | oyuncunun üstünde n 29 ort 12.2 en düşük %10 7.4 en az 6.7
+maliyet Lav yayın: kare 247.5 ms, iki oyuncu üçgen 40818, yüzey 22
+top Altın kuşak yayın: bütün kareler n 774 ort 20.0 en düşük %10 9.8 en az 0.0 | oyuncunun üstünde n 33 ort 14.3 en düşük %10 8.7 en az 6.9
+maliyet Altın kuşak yayın: kare 248.0 ms, iki oyuncu üçgen 44333, yüzey 22
+bellek (iPhone ASTC 8x8): bir takım en çok 1013 KB, dokuz takım 8819 KB, doku 90
+skin bitti
