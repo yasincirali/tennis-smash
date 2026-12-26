@@ -1,0 +1,156 @@
+kariyer rakibi: giyili yüzey 7
+yakın kesim oturtma erkek: eklem 19, en büyük hata 0.0 mm (calf_l), ölçek 0.5319, el yönü 1.5E-1
+yakın kesim oturtma kadın: eklem 19, en büyük hata 0.0 mm (foot_l), ölçek 0.5319, el yönü 1.5E-1
+cakisma aks_390_6 taşma yok
+cakisma aks_390_7 taşma yok
+cakisma aks_390_8 taşma yok
+cakisma aks_390_9 taşma yok
+cakisma sacsec_390 taşma yok
+cakisma aks_320_6 taşma yok
+cakisma aks_320_7 taşma yok
+cakisma aks_320_8 taşma yok
+cakisma aks_320_9 taşma yok
+cakisma sacsec_320 taşma yok
+cakisma aks_820_6 taşma yok
+cakisma aks_820_7 taşma yok
+cakisma aks_820_8 taşma yok
+cakisma aks_820_9 taşma yok
+cakisma sacsec_820 taşma yok
+ICTEN takım e 5 serve_flat kare 58 içten 0
+ICTEN takım e 5 overhead kare 34 içten 0
+ICTEN takım e 5 fh_open kare 34 içten 0
+ICTEN takım e 5 bh2_drive kare 34 içten 0
+ICTEN takım e 6 serve_flat kare 58 içten 0
+ICTEN takım e 6 overhead kare 34 içten 0
+ICTEN takım e 6 fh_open kare 34 içten 0
+ICTEN takım e 6 bh2_drive kare 34 içten 0
+ICTEN takım e 7 serve_flat kare 58 içten 0
+ICTEN takım e 7 overhead kare 34 içten 0
+ICTEN takım e 7 fh_open kare 34 içten 0
+ICTEN takım e 7 bh2_drive kare 34 içten 0
+ICTEN takım e 8 serve_flat kare 58 içten 0
+ICTEN takım e 8 overhead kare 34 içten 0
+ICTEN takım e 8 fh_open kare 34 içten 0
+ICTEN takım e 8 bh2_drive kare 34 içten 0
+ICTEN saç e anime kare 46 içten 0 saç×forma 16
+ICTEN saç e kisa + Saç bandı kare 46 içten 0 saç×forma 9
+ICTEN saç e yan kare 46 içten 0 saç×forma 13
+ICTEN saç e kazima + Beyaz şapka kare 46 içten 0 saç×forma 12
+ICTEN saç e orgu kare 46 içten 0 saç×forma 115
+ICTEN saç e topuz + Lacivert şapka kare 46 içten 0 saç×forma 64
+ICTEN saç e atkuyrugu kare 46 içten 0 saç×forma 242
+ICTEN saç e iki_orgu + Kulüp şapkası kare 46 içten 0 saç×forma 233
+ICTEN saç e uzun kare 46 içten 0 saç×forma 479
+ICTEN saç e kut + Ters şapka kare 46 içten 0 saç×forma 154
+ICTEN saç e afro kare 46 içten 0 saç×forma 100
+ICTEN saç e kivircik + Beyaz siperlik kare 46 içten 0 saç×forma 14
+ICTEN saç e mohikan kare 46 içten 0 saç×forma 102
+ICTEN saç e rasta + Limon siperlik kare 46 içten 0 saç×forma 248
+ICTEN saç e tek_orgu kare 46 içten 0 saç×forma 122
+ICTEN saç e pompadur + Kiremit bandana kare 46 içten 0 saç×forma 1
+ICTEN takım k 5 serve_flat kare 58 içten 0
+ICTEN takım k 5 overhead kare 34 içten 0
+ICTEN takım k 5 fh_open kare 34 içten 0
+ICTEN takım k 5 bh2_drive kare 34 içten 0
+ICTEN takım k 6 serve_flat kare 58 içten 0
+ICTEN takım k 6 overhead kare 34 içten 0
+ICTEN takım k 6 fh_open kare 34 içten 0
+ICTEN takım k 6 bh2_drive kare 34 içten 0
+ICTEN takım k 7 serve_flat kare 58 içten 0
+ICTEN takım k 7 overhead kare 34 içten 0
+ICTEN takım k 7 fh_open kare 34 içten 0
+ICTEN takım k 7 bh2_drive kare 34 içten 0
+ICTEN takım k 8 serve_flat kare 58 içten 0
+ICTEN takım k 8 overhead kare 34 içten 0
+ICTEN takım k 8 fh_open kare 34 içten 0
+ICTEN takım k 8 bh2_drive kare 34 içten 0
+ICTEN saç k anime kare 46 içten 0 saç×forma 9
+ICTEN saç k kisa + Beyaz şapka kare 46 içten 0 saç×forma 0
+ICTEN saç k yan kare 46 içten 0 saç×forma 8
+ICTEN saç k kazima + Lacivert şapka kare 46 içten 0 saç×forma 0
+ICTEN saç k orgu kare 46 içten 0 saç×forma 78
+ICTEN saç k topuz + Kulüp şapkası kare 46 içten 0 saç×forma 39
+ICTEN saç k atkuyrugu kare 46 içten 0 saç×forma 248
+ICTEN saç k iki_orgu + Ters şapka kare 46 içten 0 saç×forma 122
+ICTEN saç k uzun kare 46 içten 0 saç×forma 462
+ICTEN saç k kut + Beyaz siperlik kare 46 içten 0 saç×forma 162
+ICTEN saç k afro kare 46 içten 0 saç×forma 93
+ICTEN saç k kivircik + Limon siperlik kare 46 içten 0 saç×forma 5
+ICTEN saç k mohikan kare 46 içten 0 saç×forma 68
+ICTEN saç k rasta + Kiremit bandana kare 46 içten 0 saç×forma 199
+ICTEN saç k tek_orgu kare 46 içten 0 saç×forma 105
+ICTEN saç k pompadur + Gece bandanası kare 46 içten 0 saç×forma 0
+cakisma dukkan_390 taşma yok | oyuncu üstü boşluk -26 pt
+cakisma takim_390_0 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_390_1 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_390_2 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_390_3 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_390_4 taşma yok baskı 7 | oyuncu üstü boşluk -25 pt
+cakisma takim_390_5 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_390_6 taşma yok baskı 7 | oyuncu üstü boşluk -25 pt
+cakisma takim_390_7 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_390_8 taşma yok baskı 7 | oyuncu üstü boşluk -25 pt
+cakisma parca_390_46 taşma yok
+cakisma parca_390_57 taşma yok
+cakisma parca_390_58 taşma yok
+cakisma parca_390_59 taşma yok
+cakisma parca_390_60 taşma yok
+cakisma oyuncum_390 taşma yok
+cakisma dukkan_375 taşma yok | oyuncu üstü boşluk -26 pt
+cakisma takim_375_5 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma takim_375_3 taşma yok baskı 7 | oyuncu üstü boşluk -26 pt
+cakisma parca_375_58 taşma yok
+cakisma parca_375_59 taşma yok
+cakisma oyuncum_375 taşma yok
+cakisma dukkan_320 taşma yok | oyuncu üstü boşluk -16 pt
+cakisma takim_320_5 taşma yok baskı 7 | oyuncu üstü boşluk -16 pt
+cakisma takim_320_3 taşma yok baskı 7 | oyuncu üstü boşluk -16 pt
+cakisma parca_320_58 taşma yok
+cakisma parca_320_59 taşma yok
+cakisma oyuncum_320 taşma yok
+cakisma dukkan_440 taşma yok | oyuncu üstü boşluk -41 pt
+cakisma takim_440_5 taşma yok baskı 7 | oyuncu üstü boşluk -41 pt
+cakisma takim_440_3 taşma yok baskı 7 | oyuncu üstü boşluk -41 pt
+cakisma parca_440_58 taşma yok
+cakisma parca_440_59 taşma yok
+cakisma oyuncum_440 taşma yok
+cakisma dukkan_820 taşma yok | oyuncu üstü boşluk -40 pt
+cakisma takim_820_5 taşma yok baskı 7 | oyuncu üstü boşluk -41 pt
+cakisma takim_820_3 taşma yok baskı 7 | oyuncu üstü boşluk -40 pt
+cakisma parca_820_58 taşma yok
+cakisma parca_820_59 taşma yok
+cakisma oyuncum_820 taşma yok
+maliyet menü: kulüp kortu (eski Dükkan sahnesi) 135.9 ms, yeni Dükkan sahnesi 142.5 ms
+mac_genis_0 kare 3 baskı 7
+mac_genis_1 kare 3 baskı 7
+mac_genis_2 kare 3 baskı 7
+mac_genis_3 kare 3 baskı 7
+mac_genis_4 kare 3 baskı 7
+mac_genis_5 kare 3 baskı 7
+mac_genis_6 kare 3 baskı 7
+mac_genis_7 kare 3 baskı 7
+mac_genis_8 kare 3 baskı 7
+mac_yayin_0 kare 3 baskı 7
+mac_yayin_1 kare 3 baskı 7
+mac_yayin_2 kare 3 baskı 7
+mac_yayin_3 kare 3 baskı 7
+mac_yayin_4 kare 3 baskı 7
+mac_yayin_5 kare 3 baskı 7
+mac_yayin_6 kare 3 baskı 7
+mac_yayin_7 kare 3 baskı 7
+mac_yayin_8 kare 3 baskı 7
+top düz geniş: bütün kareler n 864 ort 17.2 en düşük %10 7.0 en az 0.0 | oyuncunun üstünde yok
+maliyet düz geniş: kare 171.3 ms, iki oyuncu üçgen 59619, yüzey 22
+top Lav geniş: bütün kareler n 883 ort 16.6 en düşük %10 7.8 en az 0.0 | oyuncunun üstünde yok
+maliyet Lav geniş: kare 174.1 ms, iki oyuncu üçgen 60402, yüzey 22
+top Altın kuşak geniş: bütün kareler n 883 ort 18.2 en düşük %10 8.0 en az 0.0 | oyuncunun üstünde yok
+maliyet Altın kuşak geniş: kare 187.4 ms, iki oyuncu üçgen 64049, yüzey 22
+top düz yayın: bütün kareler n 832 ort 19.3 en düşük %10 9.1 en az 0.0 | oyuncunun üstünde yok
+maliyet düz yayın: kare 164.0 ms, iki oyuncu üçgen 59619, yüzey 22
+top Lav yayın: bütün kareler n 859 ort 18.1 en düşük %10 7.0 en az 0.0 | oyuncunun üstünde yok
+maliyet Lav yayın: kare 164.7 ms, iki oyuncu üçgen 60402, yüzey 22
+top Altın kuşak yayın: bütün kareler n 860 ort 19.4 en düşük %10 8.7 en az 0.0 | oyuncunun üstünde yok
+maliyet Altın kuşak yayın: kare 161.6 ms, iki oyuncu üçgen 64049, yüzey 22
+kesim dosyaları 7910 KB ağ, 1711 KB doku (ASTC 8x8)
+bellek (iPhone ASTC 8x8): bir takım en çok 1439 KB, dokuz takım 12659 KB, doku 117
+skin bitti
