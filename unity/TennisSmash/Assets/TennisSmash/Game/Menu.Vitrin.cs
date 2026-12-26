@@ -20,7 +20,7 @@ namespace TennisSmash.Game
         {
             bool a = Sahneli; int i = secili >= 0 ? secili : Durum == Ekran.Dukkan && takimAcik >= 0 ? -1 : onizle[(int)Kategori.Forma];
             Color c = i >= 0 ? ParcaRenk(i) : takimAcik >= 0 ? TAKIM_RENK[takimAcik] : SINIF_SAHNE[0]; int s = i >= 0 ? Kayit.P[i].sinif : takimAcik >= 0 ? Katalog.T[takimAcik].sinif : 0;
-            if (cevirEl != null) cevirEl.style.display = secili >= 0 ? DisplayStyle.None : DisplayStyle.Flex;   // parçaya yaklaşınca yazı oyuncunun üstüne düşer
+            if (cevirEl != null) cevirEl.style.display = secili >= 0 || karakterSekme && sacOdak ? DisplayStyle.None : DisplayStyle.Flex;   // parçaya yaklaşınca yazı oyuncunun üstüne düşer
             root.VitrinAc(a, c, s >= Katalog.EFSANE ? 1f : s == Katalog.NADIR ? .45f : .12f, hemen); if (!a) { SporcuView.VitrinDon = donus = donHiz = 0f; donT = -1f; }
         }
 
@@ -80,8 +80,8 @@ namespace TennisSmash.Game
             sahne.RegisterCallback<PointerUpEvent>(e => { if (e.pointerId == tutan) { tutan = -1; sahne.ReleasePointer(e.pointerId); } });
             sahne.RegisterCallback<PointerCaptureOutEvent>(e => tutan = -1);
         }
-        // Sahne yazısı oyuncunun solunda kalır: dar sütun, sözcük arasından kırılır (r277: tek satır oyuncunun üstünden geçiyordu).
-        Label SahneYazi(Label l) { l.style.maxWidth = Pt(dar ? 118 : 142); l.style.whiteSpace = WhiteSpace.Normal; return l; }
+        // Sahne yazısı oyuncunun solunda kalır: dar sütun, sözcük arasından kırılır (r277: tek satır oyuncunun üstünden geçiyordu; r290: yaklaşınca raket sütuna değiyordu).
+        Label SahneYazi(Label l) { l.style.maxWidth = Pt(dar || secili >= 0 ? 116 : 142); l.style.whiteSpace = WhiteSpace.Normal; return l; }
         // Ekran turu: oyuncuyu verilen açıya çevir (sırt kareleri).
         public void TurDon(float derece) { donT = -1f; donHiz = 0f; donus = derece; }
 
