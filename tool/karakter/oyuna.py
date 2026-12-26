@@ -41,7 +41,7 @@ def gizle(par, d, V, D, vk, B):
 
 
 def main(kes, der, cik, adlar):
-    os.makedirs(cik, exist_ok=True); D = np.load(f'{der}/deri.npz'); BB = {b: Beden(f'{os.path.dirname(os.path.abspath(kes))}/b_{b}.npz') for b in 'ek'}; top = 0; sac = os.path.join(os.path.dirname(os.path.abspath(kes)), 'sac')
+    os.makedirs(cik, exist_ok=True); D = np.load(f'{der}/deri.npz'); BB = {b: Beden(f'{os.path.dirname(os.path.abspath(kes))}/b_{b}.npz') for b in 'ek'}; top = 0; sac = os.path.join(os.path.dirname(os.path.abspath(kes)), 'sac'); ak = os.path.join(os.path.dirname(os.path.abspath(kes)), 'ak')
     for a in adlar:
         if a == 'deri':
             V = {b: D['v' + b].astype(float) for b in 'ek'}; pr = D['bolge']; N = {b: A2.normaller(V[b], D['f'], pr, ['ten', 'goz', 'kirpik']) for b in V}; r = np.zeros((len(V['e']), 4), np.uint8); r[np.unique(D['f'][pr == 0]), 0] = 255; r[np.unique(D['f'][pr == 1]), 1] = 255; s = yaz(f'{cik}/deri.bytes', V, N, D['f'], D['u'], D['w'], D['g'], renk=r)
@@ -54,6 +54,12 @@ def main(kes, der, cik, adlar):
             with open(f'{cik}/{a}.bytes', 'ab') as f:
                 f.write(struct.pack('<i', len(E))); ek = [x for x in g if x[0] == '@']
                 for i, e in enumerate(E): f.write(struct.pack('<ii', len(ek[i]), -1 if str(d['ust'][i]) == 'head' else ek.index(str(d['ust'][i]))) + ek[i].encode()); [f.write(struct.pack('<3f', e[b][0], e[b][2], e[b][1])) for b in (0, 1)]
+        elif a.startswith('ak_'):   # tool/karakter/aksesuar.py; baş parçası sonda saç sınırını taşır (73×37, 0,01 mm)
+            d = np.load(f'{ak}/{a[3:]}.npz'); F = d['f']; V = {b: d['v' + b].astype(float) for b in 'ek'}; N = {b: d['n' + b].astype(float)[F] for b in 'ek'}
+            s = yaz(f'{cik}/{a}.bytes', V, N, F, d['u'].astype(float)[F], d['w'], [str(x) for x in d['g']], None, renk=np.round(d['c'] * 255)); bs = np.load(f'{sac}/bas.npz')
+            with open(f'{cik}/{a}.bytes', 'ab') as f:
+                f.write(struct.pack('<ii', 0, int('sinir_e' in d.files)))
+                if 'sinir_e' in d.files: [f.write(struct.pack('<3f', bs['C_' + b][0], bs['C_' + b][2], bs['C_' + b][1]) + np.round(d['sinir_' + b].clip(0, .65) * 1e5).astype('<u2').tobytes()) for b in 'ek']
         else:
             par, ad = a.split('_', 1); d = np.load(f'{kes}/{a}.npz'); V = {b: d['v' + b].astype(float) for b in 'ek' if 'v' + b in d.files}; al = [str(x) for x in d['ad']]; N = {b: A2.normaller(V[b], d['f'], d['pr'], al) for b in V}; U = d['u'] / np.array(OLCU[par]); U2 = None
             if ad == 'temel' and par != 'ayk': b = 'e' if 'e' in V else 'k'; P = V[b][d['f']]; cy = np.median(V[b][:, 1]); z0, z1 = V[b][:, 2].min(), V[b][:, 2].max(); U2 = np.stack([np.abs(np.arctan2(P[..., 0], P[..., 1] - cy)) / np.pi, (P[..., 2] - z0) / (z1 - z0)], -1)   # eski desenlerin açılımı

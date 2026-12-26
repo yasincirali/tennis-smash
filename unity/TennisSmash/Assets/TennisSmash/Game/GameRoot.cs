@@ -44,8 +44,10 @@ namespace TennisSmash.Game
                 ayakkabi = Kit.Hex(Kayit.P[parca[(int)Kategori.Ayakkabi]].renk), bant = Kit.Hex(Kayit.P[parca[(int)Kategori.Bant]].renk),
                 cerceve = Kit.Hex(r.renk), bogaz = Kit.Hex(r.renk2 ?? "#14213D"), kordaj = Kit.Hex(r.renk3 ?? "#FFFFFF"), raketParlak = r.sinif == Katalog.EFSANE,
                 formaSkin = Skin.Anahtar(parca[(int)Kategori.Forma]), sortSkin = Skin.Anahtar(parca[(int)Kategori.Sort]), raketSkin = Skin.Anahtar(parca[(int)Kategori.Raket]), ayakkabiSkin = Skin.Anahtar(parca[(int)Kategori.Ayakkabi]), bantSkin = Skin.Anahtar(parca[(int)Kategori.Bant]),
+                bas = Aks(parca, Kategori.Bas), goz = Aks(parca, Kategori.Goz), bilek = Aks(parca, Kategori.Bilek), kulak = Aks(parca, Kategori.Kulak),
             };
         }
+        static Aksesuar Aks(int[] parca, Kategori k) { if ((int)k >= parca.Length) return new Aksesuar(); var p = Kayit.P[parca[(int)k]]; return new Aksesuar { model = p.kat == k ? p.model : null, r1 = Kit.Hex(p.renk), r2 = Kit.Hex(p.renk2 ?? p.renk), r3 = Kit.Hex(p.renk3 ?? p.renk2 ?? p.renk) }; }
         public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
         // 2026-12-19 (adlı kadro): menüde tam ad ve karşılaşma geçmişi; kariyer dışı (ZeminSec) maçta kadro sırası -1.

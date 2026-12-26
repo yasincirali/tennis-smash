@@ -101,7 +101,7 @@ namespace TennisSmash.Game
         Transform solParmak;
         public float SolElSap()
         {
-            if (raketKok == null || karisim > 0f || sSerbest || sSt == null) return -1f;
+            if (raketKok == null || karisim > 0f || !sSerbest || ayakW > .05f || sSt == null) return -1f;   // duruş serbest kaynaktan oynar; koşarken ayak işi karışır
             string n = sSt.name; if (n != "idle_ready" && n != "ready_return" && !n.StartsWith("bekle_", System.StringComparison.Ordinal) && !n.StartsWith("karsi_", System.StringComparison.Ordinal)) return -1f;
             if (solParmak == null) solParmak = Bul("middle_02_l"); if (solParmak == null) return -1f;
             Vector3 y = raketKok.InverseTransformPoint(solParmak.position); y.z = 0f; return y.magnitude * 100f;

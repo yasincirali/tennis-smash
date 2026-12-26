@@ -20,7 +20,31 @@ namespace TennisSmash.Game
             var r = yeniR[K_SAC]; if (r == null) return; string ad = "sac_" + Kisi.SAC[k.Sac]; var ka = KesimOku(ad); if (ka == null || ka.ag[beden] == null) { ad = "sac_" + Kisi.SAC[0]; ka = KesimOku(ad); if (ka == null) return; }
             var m = r.sharedMaterial; if (m == null) { m = new Material(Resources.Load<Shader>("kesim/Sac")) { name = "sac" }; m.SetTexture(S_KN, Resources.Load<Texture2D>("kesim/sac_n")); r.sharedMaterial = m; }
             m.SetColor(S_RENK, Kit.Hex(Kisi.RENK[k.renk])); m.SetColor(S_TEN, Kit.Hex(Kisi.TEN[k.ten]));
-            if (yeniAd[K_SAC] == ad) return; yeniAd[K_SAC] = ad; Zincir(ka); Bagla(r, ka, ka.ag[beden]); DeriGizle();
+            if (yeniAd[K_SAC] == ad) return; yeniAd[K_SAC] = ad; Zincir(ka); SacAgi(); DeriGizle();
+        }
+        // Baş parçasının altındaki saç (2026-12-26): parça, başın merkezinden her yönde saçın çıkabileceği en uzak yeri taşır (tool/karakter/aksesuar.py
+        // sinir). Saç köşesi o sınırın hemen altına bastırılır; şapka, siperlik, bandana ve bant her saça böyle oturur. Kuyruk ve örgü ('@' eklemli) dışarıda kalır.
+        static readonly Dictionary<string, Mesh> basikSac = new Dictionary<string, Mesh>();
+        void SacAgi()
+        {
+            var r = yeniR[K_SAC]; if (r == null || yeniAd[K_SAC] == null) return; var ka = KesimOku(yeniAd[K_SAC]); var m = ka.ag[beden]; var bp = yeniAd[K_BAS] != null ? KesimOku(yeniAd[K_BAS]) : null;
+            if (bp != null && bp.sinir != null)
+            {
+                string an = yeniAd[K_SAC] + "|" + yeniAd[K_BAS] + "|" + beden; Mesh y;
+                if (!basikSac.TryGetValue(an, out y) || y == null)
+                {
+                    y = Instantiate(m); y.name = an; var v = y.vertices; var w = y.boneWeights; Vector3 c = bp.merkez[beden]; var t = bp.sinir[beden]; const float K = .0035f; var kuy = new bool[ka.kemik.Length]; for (int i = 0; i < kuy.Length; i++) kuy[i] = ka.kemik[i][0] == '@';
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        float ks = (kuy[w[i].boneIndex0] ? w[i].weight0 : 0f) + (kuy[w[i].boneIndex1] ? w[i].weight1 : 0f) + (kuy[w[i].boneIndex2] ? w[i].weight2 : 0f) + (kuy[w[i].boneIndex3] ? w[i].weight3 : 0f); if (ks > .5f) continue;
+                        Vector3 d = v[i] - c; float u = d.magnitude; if (u < 1e-4f) continue; d /= u; float a = Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360f) / 5f, e = (Mathf.Asin(Mathf.Clamp(d.y, -1f, 1f)) * Mathf.Rad2Deg + 90f) / 5f; int ia = Mathf.Min((int)a, 71), ie = Mathf.Min((int)e, 35); a -= ia; e -= ie;
+                        float L = Mathf.Lerp(Mathf.Lerp(t[ia * 37 + ie], t[(ia + 1) * 37 + ie], a), Mathf.Lerp(t[ia * 37 + ie + 1], t[(ia + 1) * 37 + ie + 1], a), e) * 1e-5f; if (u > L - K) v[i] = c + d * (L - K * Mathf.Exp(-(u - (L - K)) / K));
+                    }
+                    y.vertices = v; basikSac[an] = y;
+                }
+                m = y;
+            }
+            Bagla(r, ka, m);
         }
         void Zincir(KesimAg ka)
         {
@@ -35,6 +59,21 @@ namespace TennisSmash.Game
                 kemikler[ka.eklem[i]] = t; baglar[beden][ka.eklem[i]] = Matrix4x4.Translate(-p[i]); salinan.Add(h);
             }
             sacYeni = true;
+        }
+        // Saç resmi (SacFoto): baş ve saç, dinlenme duruşunda durağan. Malzemeler paylaşılan iki kopya.
+        static Material bustTen, bustSac; static readonly Dictionary<string, Mesh> bustBas = new Dictionary<string, Mesh>();
+        public static bool Bust(Kisi k, int sac, MeshFilter bas, MeshFilter sc)
+        {
+            var t = KesimOku("deri"); var s = KesimOku("sac_" + Kisi.SAC[sac]); if (t == null || s == null || t.ag[k.beden] == null || s.ag[k.beden] == null) return false;
+            if (bustTen == null) { bustTen = new Material(Resources.Load<Shader>("kesim/Deri")); bustSac = new Material(Resources.Load<Shader>("kesim/Sac")); bustSac.SetTexture(S_KN, Resources.Load<Texture2D>("kesim/sac_n")); bustSac.SetColor(S_TOKA, Kit.Hex("#F6F1E7")); }
+            string d = k.beden == 0 ? "kesim/deri_e" : "kesim/deri_k"; bustTen.mainTexture = Resources.Load<Texture2D>(d); bustTen.SetTexture(S_KN, Resources.Load<Texture2D>(d + "_n")); bustTen.SetColor(S_TEN, Kit.Hex(Kisi.TEN[k.ten])); bustTen.SetColor(S_KAS, Kit.Hex(Kisi.RENK[k.renk]) * .62f);
+            bustSac.SetColor(S_RENK, Kit.Hex(Kisi.RENK[k.renk])); bustSac.SetColor(S_TEN, Kit.Hex(Kisi.TEN[k.ten]));
+            Mesh m; string an = "bust" + k.beden; if (!bustBas.TryGetValue(an, out m) || m == null)
+            {   // yalnız baş, boyun ve omuz başı; saçın altındaki deri çizilmez (bütün saçlarda aynı üçgenler)
+                m = Instantiate(t.ag[k.beden]); m.name = an; var v = m.vertices; var ix = m.triangles; var g = s.gizli[k.beden]; var al = new List<int>(); for (int i = 0; i < ix.Length; i += 3) { int q = i / 3; if (v[ix[i]].y < 1.40f || g != null && q >> 3 < g.Length && (g[q >> 3] >> (q & 7) & 1) != 0) continue; al.Add(ix[i]); al.Add(ix[i + 1]); al.Add(ix[i + 2]); }
+                m.SetTriangles(al, 0); m.RecalculateBounds(); bustBas[an] = m;
+            }
+            bas.sharedMesh = m; bas.GetComponent<MeshRenderer>().sharedMaterial = bustTen; sc.sharedMesh = s.ag[k.beden]; sc.GetComponent<MeshRenderer>().sharedMaterial = bustSac; return true;
         }
         // Dünya uzayında yay zinciri: hedef, dinlenme yönü ile yerçekiminin arası; uzunluk sabit, sırta yaklaşma sınırı var.
         public void SacSalla(float dt)

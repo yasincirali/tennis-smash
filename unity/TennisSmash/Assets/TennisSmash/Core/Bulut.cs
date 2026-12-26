@@ -199,6 +199,8 @@ namespace TennisSmash.Core
             if (a.Length >= 2) Kimlikler(a[0], sahip); if (b.Length >= 2) Kimlikler(b[0], sahip);
             string giyili = a.Length >= 2 ? a[1] : b.Length >= 2 ? b[1] : null;
             if (giyili == null) return string.IsNullOrEmpty(on) ? (arka ?? "") : on;
+            // 2026-12-26: eski sürüm yalnız ilk altı yuvayı yazar; sonraki yuvalar (aksesuar) öbür kayıttan tamamlanır, seçim kaybolmaz.
+            if (a.Length >= 2 && b.Length >= 2) { string[] ga = a[1].Split(','), gb = b[1].Split(','); for (int i = ga.Length; i < gb.Length; i++) giyili += "," + gb[i]; }
             int t = DolapTakim(on) | DolapTakim(arka);   // 2026-12-22: alınan takım ödülleri birleşir (bir cihazda alınan ikinci kez alınmaz)
             // 2026-12-22 (Core/Kisi.cs): kişi, giyilenler gibi öndekinden; önde alan yoksa (eski sürüm ya da hiç seçilmemiş) öbüründen.
             string kisi = Kisi.DolapAlani(on) ?? Kisi.DolapAlani(arka);

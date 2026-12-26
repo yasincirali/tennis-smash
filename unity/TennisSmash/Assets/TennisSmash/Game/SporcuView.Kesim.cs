@@ -16,12 +16,12 @@ namespace TennisSmash.Game
 {
     public partial class SporcuView
     {
-        class KesimAg { public string[] kemik; public Mesh[] ag = new Mesh[2]; public byte[][] gizli = new byte[2][]; public string[] eklem; public int[] eklemUst; public Vector3[][] eklemYer; }
+        class KesimAg { public string[] kemik; public Mesh[] ag = new Mesh[2]; public byte[][] gizli = new byte[2][]; public string[] eklem; public int[] eklemUst; public Vector3[][] eklemYer; public ushort[][] sinir; public Vector3[] merkez; }
         static readonly Dictionary<string, KesimAg> kesimler = new Dictionary<string, KesimAg>();
         static readonly Dictionary<string, Matrix4x4>[] baglar = new Dictionary<string, Matrix4x4>[2];   // gövde başına: kemik → bağlama (metre uzayından)
         static readonly int S_KN = Shader.PropertyToID("_KesimN"), S_YENI = Shader.PropertyToID("_Yeni"), S_TEN = Shader.PropertyToID("_Ten"), S_KAS = Shader.PropertyToID("_Kas");
-        readonly Dictionary<string, Transform> kemikler = new Dictionary<string, Transform>(); readonly SkinnedMeshRenderer[] yeniR = new SkinnedMeshRenderer[5]; readonly string[] yeniAd = new string[5]; Mesh deriAg; int[] deriUc; Bounds kesimKutu; Transform kesimKok;
-        const int K_UST = 0, K_ALT = 1, K_AYK = 2, K_TEN = 3, K_SAC = 4; static readonly string[] YENI_AD = { "yeni__forma", "yeni__sort", "yeni__ayakkabi", "yeni__ten", "yeni__sac" }, KES_DOSYA = { "ust_", "alt_", "ayk_", "deri" };
+        readonly Dictionary<string, Transform> kemikler = new Dictionary<string, Transform>(); readonly SkinnedMeshRenderer[] yeniR = new SkinnedMeshRenderer[9]; readonly string[] yeniAd = new string[9]; Mesh deriAg; int[] deriUc; Bounds kesimKutu; Transform kesimKok;
+        const int K_UST = 0, K_ALT = 1, K_AYK = 2, K_TEN = 3, K_SAC = 4, K_BAS = 5, K_GOZ = 6, K_BILEK = 7, K_KULAK = 8; static readonly string[] YENI_AD = { "yeni__forma", "yeni__sort", "yeni__ayakkabi", "yeni__ten", "yeni__sac", "yeni__bas", "yeni__goz", "yeni__bilek", "yeni__kulak" }, KES_DOSYA = { "ust_", "alt_", "ayk_", "deri" };
         public bool Kesimli { get { return deriAg != null; } }
         public static string KesimIz = "";   // ekran turu: son oturtmanın hatası
 
@@ -47,6 +47,8 @@ namespace TennisSmash.Game
                 {
                     int e = o.ReadInt32(); k.eklem = new string[e]; k.eklemUst = new int[e]; k.eklemYer = new[] { new Vector3[e], new Vector3[e] };
                     for (int i = 0; i < e; i++) { int l = o.ReadInt32(); k.eklemUst[i] = o.ReadInt32(); k.eklem[i] = System.Text.Encoding.ASCII.GetString(o.ReadBytes(l)); for (int b = 0; b < 2; b++) k.eklemYer[b][i] = new Vector3(o.ReadSingle(), o.ReadSingle(), o.ReadSingle()); }
+                    if (o.BaseStream.Position + 4 <= o.BaseStream.Length && o.ReadInt32() != 0)   // baş parçası: saçın çıkabileceği en uzak yer (SacAgi)
+                    { k.sinir = new ushort[2][]; k.merkez = new Vector3[2]; for (int b = 0; b < 2; b++) { k.merkez[b] = new Vector3(o.ReadSingle(), o.ReadSingle(), o.ReadSingle()); var t = k.sinir[b] = new ushort[73 * 37]; for (int i = 0; i < t.Length; i++) t[i] = o.ReadUInt16(); } }
                 }
             }
             kesimler[ad] = k; return k;
@@ -83,9 +85,9 @@ namespace TennisSmash.Game
         void KesimKur()
         {
             if (SkinShader() == null || Resources.Load<Shader>("kesim/Deri") == null) return; var t = KesimOku("deri"); if (t == null || t.ag[beden] == null || KesimOku("ust_temel") == null || !Oturt()) return;
-            bool sacli = KesimOku("sac_" + Kisi.SAC[0]) != null && Resources.Load<Shader>("kesim/Sac") != null;
-            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { string a = r.name; if (a.EndsWith("__forma") || a.EndsWith("__sort") || a.EndsWith("__ayakkabi") || a.EndsWith("__govde") || sacli && a.EndsWith("__sac")) r.gameObject.SetActive(false); }
-            for (int i = 0; i < (sacli ? 5 : 4); i++) { var g = new GameObject(YENI_AD[i]); g.layer = model.gameObject.layer; g.transform.SetParent(model, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = false; yeniR[i] = r; }
+            bool sacli = KesimOku("sac_" + Kisi.SAC[0]) != null && Resources.Load<Shader>("kesim/Sac") != null && KesimOku("ak_bant") != null;
+            foreach (var r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { string a = r.name; if (a.EndsWith("__forma") || a.EndsWith("__sort") || a.EndsWith("__ayakkabi") || a.EndsWith("__govde") || sacli && (a.EndsWith("__sac") || a.EndsWith("__bant") || a.EndsWith("__bilek"))) r.gameObject.SetActive(false); }
+            for (int i = 0; i < (sacli ? 9 : 4); i++) { var g = new GameObject(YENI_AD[i]); g.layer = model.gameObject.layer; g.transform.SetParent(model, false); var r = g.AddComponent<SkinnedMeshRenderer>(); r.quality = SkinQuality.Bone4; r.updateWhenOffscreen = false; yeniR[i] = r; }
             deriAg = Instantiate(t.ag[beden]); deriAg.name = "ten"; deriUc = deriAg.triangles; Bagla(yeniR[K_TEN], t, deriAg);
             var m = new Material(Resources.Load<Shader>("kesim/Deri")) { name = "ten" }; string d = beden == 0 ? "kesim/deri_e" : "kesim/deri_k"; m.mainTexture = Resources.Load<Texture2D>(d); m.SetTexture(S_KN, Resources.Load<Texture2D>(d + "_n")); yeniR[K_TEN].sharedMaterial = m;
         }
@@ -102,7 +104,7 @@ namespace TennisSmash.Game
             bool degisti = KesimParca(K_UST, g.formaSkin, "forma", g.forma, g.formaDesen, false, g.forma2, g.forma3, g.formaParlak ? .42f : .16f);
             degisti |= KesimParca(K_ALT, g.sortSkin, "sort", g.sort, g.sortDesen, true, g.sort2, g.sort3, g.sortParlak ? .42f : .16f);
             degisti |= KesimParca(K_AYK, g.ayakkabiSkin, "ayk", g.ayakkabi, Desen.Duz, false, Color.white, Color.white, .30f);
-            if (degisti) DeriGizle();
+            if (degisti) DeriGizle(); AksesuarGiy(g);
         }
         // Bir parçanın ağı ve dokuları. Dönen: ağ değişti (gizlenen deri yenilensin).
         bool KesimParca(int p, string an, string dosya, Color renk, Desen d, bool sort, Color r2, Color r3, float par)

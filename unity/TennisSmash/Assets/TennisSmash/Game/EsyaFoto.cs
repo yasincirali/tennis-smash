@@ -52,11 +52,11 @@ namespace TennisSmash.Game
             Vector3 on = root.Cam.transform.position - root.Ben.transform.position; on.y = 0f; on.Normalize(); int n = 0; var giy = (int[])Kayit.giyili.Clone();
             for (int i = 0; i < Kayit.P.Length; i++)
             {
-                var p = Kayit.P[i]; if (p.kat == Kategori.Sevinc) continue; var g = (int[])giy.Clone(); g[(int)p.kat] = i; root.Giydir(g); yield return null; yield return null;
+                var p = Kayit.P[i]; if (p.kat == Kategori.Sevinc || p.kat >= Kategori.Bas && p.model == null) continue; var g = (int[])giy.Clone(); g[(int)p.kat] = i; root.Giydir(g); yield return null; yield return null;
                 Topla(p.kat); if (nokta.Count == 0) { rap.AppendLine(i + " " + p.ad + ": ağ yok"); Temizle(); continue; }
                 Vector3 yon, ust = Vector3.up;
                 if (p.kat == Kategori.Raket && kordajT != null) { yon = kordajT.up; if (Vector3.Dot(yon, on) < 0f) yon = -yon; ust = Quaternion.AngleAxis(-52f, yon) * kordajT.forward; yon = Quaternion.AngleAxis(14f, ust) * yon; }
-                else { float y = p.kat == Kategori.Forma ? 196f : p.kat == Kategori.Sort ? 20f : p.kat == Kategori.Ayakkabi ? 58f : 26f, e = p.kat == Kategori.Ayakkabi ? 24f : p.kat == Kategori.Bant ? 34f : 6f; yon = Quaternion.Euler(0f, y, 0f) * on; yon = Quaternion.AngleAxis(-e, Vector3.Cross(Vector3.up, yon)) * yon; }
+                else { float y = p.kat == Kategori.Forma ? 196f : p.kat == Kategori.Sort ? 20f : p.kat == Kategori.Ayakkabi ? 58f : p.kat == Kategori.Kulak ? 70f : p.model == "sapka_ters" ? 150f : 26f, e = p.kat == Kategori.Ayakkabi ? 24f : p.kat == Kategori.Bant ? 34f : p.kat == Kategori.Bilek ? 28f : p.model == "bant" ? 24f : 6f; yon = Quaternion.Euler(0f, y, 0f) * on; yon = Quaternion.AngleAxis(-e, Vector3.Cross(Vector3.up, yon)) * yon; }
                 var px = Cek(yon, ust, EN, BOY, 1.07f, .5f, Color.Lerp(Kit.Hex(p.renk), Color.black, .62f)); Yaz(px, EN, BOY, "esya_" + i); n++; rap.AppendLine(i + " " + p.kat + " " + p.ad + " nokta " + nokta.Count + " baskı " + SporcuView.SkinSay + " dolu %" + Doluluk(px)); Temizle();
             }
             // Sevinçler: hareketin ortası, bütün oyuncu, varsayılan kıyafetle.
@@ -95,14 +95,14 @@ namespace TennisSmash.Game
         void Topla(Kategori k)
         {
             nokta.Clear(); kordajT = null; var pel = Kemik(root.Ben, "pelvis"); float belY = pel != null ? pel.position.y + .12f : -9f;   // biye: şort şeridi değil, yaka ve kol ağzı
-            string et = k == Kategori.Forma ? "forma" : k == Kategori.Sort ? "sort" : k == Kategori.Ayakkabi ? "ayakkabi" : k == Kategori.Bant ? "bant" : null; bool hep = k == Kategori.Sevinc;
+            string et = k == Kategori.Forma ? "forma" : k == Kategori.Sort ? "sort" : k == Kategori.Ayakkabi ? "ayakkabi" : k == Kategori.Bant || k == Kategori.Bas ? "bas" : k == Kategori.Goz ? "goz" : k == Kategori.Bilek ? "bilek" : k == Kategori.Kulak ? "kulak" : null; bool hep = k == Kategori.Sevinc;
             foreach (var r in root.Ben.GetComponentsInChildren<Renderer>(false))
             {
                 if (!r.enabled) continue; string ad = r.name; int c = ad.LastIndexOf("__", System.StringComparison.Ordinal); string e = c >= 0 ? ad.Substring(c + 2) : ""; if (ad == "kordaj") kordajT = r.transform; bool raket = ad == "tutus" || ad == "bogaz" || ad == "cerceve" || ad == "kordaj", biye = false;
                 var sk = r as SkinnedMeshRenderer; bool al = hep ? sk != null || raket : k == Kategori.Raket ? raket : e == et; if (!al && k == Kategori.Forma && sk != null && Govde(sk)) al = biye = true;
                 if (!al) continue; Mesh m;
                 if (sk != null) { m = new Mesh(); sk.BakeMesh(m, true); } else { var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null) continue; m = f.sharedMesh; }
-                if (biye) { m = Biye(m, r.transform.localToWorldMatrix, belY); if (m == null) continue; } if (k == Kategori.Ayakkabi) Yanastir(m, r.transform);
+                if (biye) { m = Biye(m, r.transform.localToWorldMatrix, belY); if (m == null) continue; } if (k == Kategori.Ayakkabi) Yanastir(m, r.transform); if (k == Kategori.Bilek || k == Kategori.Kulak) Tek(m, r.transform);
                 var o = new GameObject("foto_" + ad); o.layer = KATMAN; o.transform.SetPositionAndRotation(r.transform.position, r.transform.rotation); o.transform.localScale = r.transform.lossyScale; o.AddComponent<MeshFilter>().sharedMesh = m; var y = o.AddComponent<MeshRenderer>(); y.sharedMaterials = r.sharedMaterials; gecici.Add(o); cizilen.Add(y);
                 var l2w = o.transform.localToWorldMatrix; var v = m.vertices; if (biye) continue; for (int i = 0; i < v.Length; i += hep ? 3 : 1) nokta.Add(l2w.MultiplyPoint3x4(v[i]));
             }
@@ -115,6 +115,12 @@ namespace TennisSmash.Game
             var at = Resources.Load<Texture2D>("karakter/atlet_govde"); var uv = m.uv; if (at == null || uv.Length != m.vertexCount) return null; var ix = m.triangles; var v = m.vertices; var al = new List<int>(); Color b = Kit.Hex("#F7F7F6");
             for (int i = 0; i < ix.Length; i += 3) { if (w.MultiplyPoint3x4(v[ix[i]]).y < belY) continue; var u = (uv[ix[i]] + uv[ix[i + 1]] + uv[ix[i + 2]]) / 3f; var c = at.GetPixel((int)(u.x * at.width), (int)(u.y * at.height)); if (Mathf.Abs(c.r - b.r) < .0045f && Mathf.Abs(c.g - b.g) < .0045f && Mathf.Abs(c.b - b.b) < .0045f) { al.Add(ix[i]); al.Add(ix[i + 1]); al.Add(ix[i + 2]); } }
             if (al.Count == 0) return null; m.subMeshCount = 1; m.SetTriangles(al, 0); return m;
+        }
+        // Bileklik ve küpe: çiftin teki (saat zaten tek; iki bilek duruşta uzak, resimde ikisi de küçük kalırdı).
+        static void Tek(Mesh m, Transform t)
+        {
+            var v = m.vertices; float x0 = 1e9f, x1 = -1e9f; var x = new float[v.Length]; for (int i = 0; i < v.Length; i++) { x[i] = t.localToWorldMatrix.MultiplyPoint3x4(v[i]).x; x0 = Mathf.Min(x0, x[i]); x1 = Mathf.Max(x1, x[i]); } if (x1 - x0 < .13f) return;
+            float o = (x0 + x1) * .5f; var ix = m.triangles; var al = new List<int>(); for (int i = 0; i < ix.Length; i += 3) if (x[ix[i]] < o) { al.Add(ix[i]); al.Add(ix[i + 1]); al.Add(ix[i + 2]); } int b = al.Count > 0 ? al[0] : 0; for (int i = 0; i < v.Length; i++) if (x[i] >= o) v[i] = v[b]; m.vertices = v; m.SetTriangles(al, 0); m.RecalculateBounds();
         }
         // Ayakkabı çifti: duruşta ayaklar açık; sol tek sağa yanaştırılır ki resimde ikisi de büyük dursun.
         static void Yanastir(Mesh m, Transform t)

@@ -59,7 +59,7 @@ namespace TennisSmash.Game
             PASIF = Kit.Hex("#BFC6C1"), PASIF_YAZI = Kit.Hex("#34433A"), BRONZ = Kit.Hex("#C98A4B"), GUMUS = Kit.Hex("#C9CED3");
         static readonly Color CERCEVE = new Color(.92f, .80f, .36f, .42f);   // kart çerçevesi: soluk altın
         static readonly string[] YET_SIMGE = { "simge_servis", "simge_forehand", "simge_backhand", "simge_ayakkabi", "simge_file" };
-        static readonly string[] KAT_SIMGE = { "simge_forma", "simge_sort", "simge_raket", "simge_ayakkabi", "simge_bant", "simge_yildiz" };
+        static readonly string[] KAT_SIMGE = { "simge_forma", "simge_sort", "simge_raket", "simge_ayakkabi", "simge_bant", "simge_yildiz", "simge_yildiz", "simge_yildiz", "simge_yildiz", "simge_yildiz" };
         static readonly string[] YET_AD = { "Servis", "Forehand", "Backhand", "Ayak hızı", "File oyunu" };
 
         public string rakip = "", zemin = "", ipucu = "";
@@ -773,23 +773,25 @@ namespace TennisSmash.Game
             if (oniz) { var et = Yazi("Önizleme", Y_YARDIM, ORMAN, true); et.style.backgroundColor = ALTIN_P; Kose(et, 8); Dolgu(et, 4, 9); et.style.alignSelf = Align.FlexStart; et.style.marginTop = Pt(6);   /* 2026-12-26 (r278): sağ üstte oyuncunun yüzünü örtüyordu */ sahne.Add(et); }
         }
 
+        static readonly int[] CIP_SIRA = { 0, 1, 2, 3, 4, 6, 7, 8, 9 }; float cipKay;
         void GorunumKur(VisualElement gv)
         {
-            // Kategori çipleri (2026-12-16): seçili dolu altın + kalın; diğerleri koyu, çerçeveli. Yazı her zaman var.
-            var ray = Kutu(true); ray.style.marginTop = Pt(8); ray.style.marginBottom = Pt(4);
-            for (int k = 0; k < (sevincSekme ? 0 : (int)Kategori.Sevinc); k++)   // sevinç kendi sekmesinde, çipi yok
+            // Kategori çipleri (2026-12-16): seçili dolu altın + kalın; diğerleri koyu, çerçeveli. Yazı her zaman var. 2026-12-26: dört aksesuar yuvası
+            // eklendi, dokuz çip 320 pt'ye sığmaz: satır yana kayar, sağda yarım görünen çip devamını söyler, seçili çip görünür yere kayar.
+            var ray = new ScrollView(ScrollViewMode.Horizontal); ray.style.marginTop = Pt(8); ray.style.marginBottom = Pt(4); ray.style.flexShrink = 0; ray.style.flexGrow = 0; ray.style.height = Pt(44); ray.horizontalScrollerVisibility = ScrollerVisibility.Hidden; ray.verticalScrollerVisibility = ScrollerVisibility.Hidden; ray.style.marginRight = Pt(-14);
+            ray.contentContainer.style.flexDirection = FlexDirection.Row; VisualElement secCip = null;
+            for (int j = 0; j < (sevincSekme ? 0 : CIP_SIRA.Length); j++)   // sevinç kendi sekmesinde, çipi yok
             {
-                int kk = k; bool sec = k == kategori;
-                // 2026-12-17 (tutarlılık): genişlik yazıya göre (flexBasis auto) ve artan yer eşit paylaşılır; eşit genişlikte "Ayakkabı"
-                // çerçevesine yapışıyordu, kısa adlar boşlukta yüzüyordu. Her çipte yazının iki yanında en az 8 pt boşluk.
-                var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 1; d.style.flexShrink = 1; d.style.height = Pt(44); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center;
-                var cip = Kutu(); cip.style.alignSelf = Align.Stretch; cip.style.height = Pt(34); cip.style.alignItems = Align.Center; cip.style.justifyContent = Justify.Center; Kose(cip, 10); cip.style.paddingLeft = cip.style.paddingRight = Pt(dar ? 5 : 8);
-                cip.style.marginLeft = cip.style.marginRight = Pt(2);
-                if (sec) cip.style.backgroundColor = ALTIN_P; else { cip.style.backgroundColor = KART; Cerceve(cip, 1, CERCEVE); }
-                var l = Yazi(Kayit.KAT_AD[k], Y_DIP, sec ? ORMAN : KREM, true); l.style.whiteSpace = WhiteSpace.NoWrap; cip.Add(l); d.Add(cip);
-                d.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (kategori != kk) { if (TikSes != null) TikSes(); kategori = kk; secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); Kur(); } });
+                int kk = CIP_SIRA[j]; bool sec = kk == kategori;
+                var d = new VisualElement(); d.pickingMode = PickingMode.Position; d.style.flexGrow = 0; d.style.flexShrink = 0; d.style.height = Pt(44); d.style.alignItems = Align.Center; d.style.justifyContent = Justify.Center;
+                var cip = Kutu(); cip.style.height = Pt(34); cip.style.alignItems = Align.Center; cip.style.justifyContent = Justify.Center; Kose(cip, 10); cip.style.paddingLeft = cip.style.paddingRight = Pt(dar ? 9 : 12);
+                cip.style.marginLeft = j == 0 ? 0f : Pt(2); cip.style.marginRight = Pt(j == CIP_SIRA.Length - 1 ? 14 : 2);
+                if (sec) { cip.style.backgroundColor = ALTIN_P; secCip = d; } else { cip.style.backgroundColor = KART; Cerceve(cip, 1, CERCEVE); }
+                var l = Yazi(Kayit.KAT_AD[kk], Y_DIP, sec ? ORMAN : KREM, true); l.style.whiteSpace = WhiteSpace.NoWrap; cip.Add(l); d.Add(cip);
+                d.RegisterCallback<ClickEvent>(e => { e.StopPropagation(); if (kategori != kk) { cipKay = ray.scrollOffset.x; if (TikSes != null) TikSes(); kategori = kk; secili = -1; OnizleSifirla(); root.Giydir(Kayit.giyili); Kur(); } });
                 ray.Add(d);
             }
+            if (secCip != null) { EventCallback<GeometryChangedEvent> f = null; f = e => { ray.contentContainer.UnregisterCallback(f); ray.scrollOffset = new Vector2(cipKay, 0f); ray.ScrollTo(secCip); }; ray.contentContainer.RegisterCallback(f); }
             if (sevincSekme) ray.style.height = Pt(4);
             gv.Add(ray);
 
@@ -824,6 +826,7 @@ namespace TennisSmash.Game
             var or = Kutu(); or.style.height = Pt(gr != null ? 74 : 40); Kose(or, 10); or.style.overflow = Overflow.Hidden;
             if (!UrunResim(or, i, kilit)) or.style.backgroundColor = kilit ? Color.Lerp(c, KART, .65f) : c;
             if (gr == null && Sev(i) && !kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_yildiz", 22, KREM)); }
+            if (p.kat >= Kategori.Bas && p.model == null) { or.style.height = Pt(74); or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kapat", 22, KREM)); }   // yuvayı boşaltan seçenek
             // Kilitliyse resmin ortasında kilit (aynı bilgi altta yazıyla da durur).
             if (kilit) { or.style.alignItems = Align.Center; or.style.justifyContent = Justify.Center; or.Add(Simge("simge_kilit", 24, KREM)); }
             if (gr != null) SinifEtiket(or, i);   // resimsiz kutuda (sevinç) etiket simgenin üstüne biniyordu (r197)
