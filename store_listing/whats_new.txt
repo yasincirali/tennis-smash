@@ -1,3 +1,15 @@
+Bu sürümde menüler sadeleşti ve tek düzene girdi. Oyun kuralları, fiyatlar ve ödüller aynı.
+
+Neye bakılır:
+- Oyna ekranı: kazancın tek şeritte, altında OYNA, Turnuvalar ve Diğer modlar. Antrenman, Arkadaş maçı ve Vuruş rehberi Diğer modlar'da. Görevler üstte, toplanacak ödül sayısı yanında. Aradığını bulmakta zorlanıyor musun?
+- Duraklat: skor başlığın altında tek tablo. Hiçbir yazı üst üste binmemeli.
+- Görev defterinde iki ve daha çok ödül hazırsa "Hepsini topla" çıkar.
+- Seçili olan her yerde limon rengi, altın yalnız top ve ödülde.
+- Alttan açılan sayfalarda Kapat sağ üstte, içeriden açılanlarda Geri sol üstte.
+- Telefonunda Ayarlar, Ekran ve Parlaklık, Metin Puntosu'nu büyüt: menü yazıları da büyür. Kesilen yazı görürsen hangi ekran olduğunu yaz.
+- Telefonunda Hareketi Azalt açıksa oyun da ona uyar.
+- VoiceOver'ı açıp menüde gezmeyi dene. Düğmelerin adı okunuyor, çift dokununca çalışıyor mu? Maçta kort doğrudan dokunuşla oynanır.
+
 Bu sürümde servis baştan çizildi. Oyuncu sağdan ve soldan ayrı durur ve hedef kareye döner. Rakip de öyle.
 
 Neye bakılır:

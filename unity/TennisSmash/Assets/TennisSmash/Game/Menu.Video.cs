@@ -25,7 +25,7 @@ namespace TennisSmash.Game
             if (!Kayit.V.MacUygun(Kayit.Gun(), Kayit.I.galibiyet, videoEk, Reklam.Hazir)) return;
             videoGoruldu = true;
             var d = Ikincil(Dil.F("Video izle: +{0} top", videoEk), D_KUCUK, "simge_video", () => VideoAc(() => { videoIzlendi = true; Kayit.VideoMac(videoEk); }), Y_YARDIM);
-            d.name = "video_dugme"; d.style.marginTop = Pt(10); kt.Add(d);
+            d.name = "video_dugme"; d.style.marginTop = Pt(12); kt.Add(d);
         }
         // Dükkan, günlük hediye kartının altı.
         void VideoHediyeDugmesi(VisualElement hk)
@@ -38,7 +38,7 @@ namespace TennisSmash.Game
         }
         static VisualElement VideoSatir(int top)
         {
-            var s = Kutu(true); s.name = "video_satir"; s.style.marginTop = Pt(10); s.style.backgroundColor = KART_SEC; Kose(s, 12); Dolgu(s, 6, 12); Cerceve(s, 1.5f, LIMON);
+            var s = Kutu(true); s.name = "video_satir"; s.style.marginTop = Pt(12); s.style.backgroundColor = KART_SEC; Kose(s, 12); Dolgu(s, 8, 12); Cerceve(s, 1.5f, LIMON);
             var sm = Simge("simge_video", 18, LIMON); sm.style.marginRight = Pt(8); s.Add(sm);
             var l = Yazi("Video ödülü", Y_YARDIM, KREM, true); l.style.flexGrow = 1; l.style.flexShrink = 1; l.style.flexBasis = 0; s.Add(l);
             s.Add(TopSimge(14)); s.Add(Yazi("+" + top, Y_GOVDE, KREM, true)); return s;

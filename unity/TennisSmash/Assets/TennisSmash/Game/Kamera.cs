@@ -143,14 +143,15 @@ namespace TennisSmash.Game
         const string ANAHTAR = "ts_hareket_azalt";
         static int azalt = -1;   // -1: henüz okunmadı
 
+        // 2026-12-26 (tasarım şartnamesi): telefonun "Hareketi azalt" ayarı da sayılır; ikisinden biri açıksa hareket azalır.
         // Hareketi azalt: tek anahtar. Okuma ilk erişimde bir kez (PlayerPrefs ana iş parçacığında, Awake'ten sonra güvenli).
         public static bool HareketAzalt
         {
-            get { if (azalt < 0) azalt = PlayerPrefs.GetInt(ANAHTAR, 0) == 1 ? 1 : 0; return azalt == 1; }
+            get { if (azalt < 0) azalt = PlayerPrefs.GetInt(ANAHTAR, 0) == 1 ? 1 : 0; return azalt == 1 || Yerel.Hareket; }
         }
         public static void HareketAzaltAyarla(bool acik)
         {
-            azalt = acik ? 1 : 0; PlayerPrefs.SetInt(ANAHTAR, azalt); PlayerPrefs.Save(); His.hareketAzalt = acik;
+            azalt = acik ? 1 : 0; PlayerPrefs.SetInt(ANAHTAR, azalt); PlayerPrefs.Save(); His.hareketAzalt = HareketAzalt;
         }
 
         Camera cam; KadrajSonuc taban; float olcek; bool tabanVar;
