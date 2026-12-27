@@ -1,0 +1,49 @@
+SERVIS servis_erkek_genis | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 87) | atış kare 29 içten 0 saç×forma 19 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 29.5 kol 31.0 top 28.9; cep el 5.3 kol 2.8
+SERVIS servis_erkek_yayin | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 89) | atış kare 29 içten 0 saç×forma 19 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 29.5 kol 31.1 top 29.0; cep el 5.0 kol 2.9
+SERVIS servis_kadin_genis | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 90) | atış kare 29 içten 0 saç×forma 599 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 33.6 kol 26.6 top 29.0; cep el 4.3 kol 4.0
+SERVIS servis_kadin_yayin | sektirme kare 200 içten 0 saç×forma 0 (top sekerken 89) | atış kare 29 içten 0 saç×forma 607 | cep kare 24 içten 0 saç×forma 0 | kapsül cm: sektirme el 33.3 kol 26.5 top 28.5; cep el 2.9 kol 4.2
+SERVIS rakip_servis_erkek_genis bakış 0.90 rutin 3×0.75 eğim 12 | kare 86 içten 0 saç×forma 8 (top sekerken 60)
+SERVIS rakip_servis_erkek_genis bakış 0.76 rutin 2×0.75 eğim 15 | kare 63 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_erkek_genis bakış 0.90 rutin 1×1.05 eğim 3 | kare 61 içten 0 saç×forma 8 (top sekerken 26)
+SERVIS rakip_servis_erkek_genis bakış 0.77 rutin 3×0.92 eğim 8 | kare 95 içten 0 saç×forma 0 (top sekerken 65)
+TUTUS rakip_servis_erkek_genis karşılayan duruş kare 287, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_erkek_genis kapsül cm: el 26.5 kol 27.9 top 27.9
+SERVIS rakip_servis_erkek_yayin bakış 0.90 rutin 3×0.75 eğim 12 | kare 85 içten 0 saç×forma 6 (top sekerken 60)
+SERVIS rakip_servis_erkek_yayin bakış 0.78 rutin 2×0.75 eğim 15 | kare 63 içten 0 saç×forma 0 (top sekerken 41)
+SERVIS rakip_servis_erkek_yayin bakış 0.89 rutin 1×1.05 eğim 3 | kare 60 içten 0 saç×forma 6 (top sekerken 26)
+SERVIS rakip_servis_erkek_yayin bakış 0.77 rutin 3×0.92 eğim 8 | kare 96 içten 0 saç×forma 0 (top sekerken 65)
+TUTUS rakip_servis_erkek_yayin karşılayan duruş kare 286, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_erkek_yayin kapsül cm: el 26.5 kol 27.9 top 27.5
+SERVIS rakip_servis_kadin_genis bakış 0.86 rutin 3×0.75 eğim 12 | kare 86 içten 0 saç×forma 317 (top sekerken 60)
+SERVIS rakip_servis_kadin_genis bakış 0.74 rutin 2×0.75 eğim 15 | kare 62 içten 0 saç×forma 338 (top sekerken 41)
+SERVIS rakip_servis_kadin_genis bakış 0.87 rutin 1×1.05 eğim 3 | kare 61 içten 0 saç×forma 298 (top sekerken 26)
+SERVIS rakip_servis_kadin_genis bakış 0.74 rutin 3×0.92 eğim 8 | kare 97 içten 0 saç×forma 389 (top sekerken 65)
+TUTUS rakip_servis_kadin_genis karşılayan duruş kare 287, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_kadin_genis kapsül cm: el 28.9 kol 25.0 top 28.8
+SERVIS rakip_servis_kadin_yayin bakış 0.88 rutin 3×0.75 eğim 12 | kare 83 içten 0 saç×forma 296 (top sekerken 60)
+SERVIS rakip_servis_kadin_yayin bakış 0.75 rutin 2×0.75 eğim 15 | kare 68 içten 0 saç×forma 326 (top sekerken 41)
+SERVIS rakip_servis_kadin_yayin bakış 0.87 rutin 1×1.05 eğim 3 | kare 61 içten 0 saç×forma 284 (top sekerken 26)
+SERVIS rakip_servis_kadin_yayin bakış 0.75 rutin 3×0.92 eğim 8 | kare 94 içten 0 saç×forma 288 (top sekerken 65)
+TUTUS rakip_servis_kadin_yayin karşılayan duruş kare 286, sol el–sap uzaklığı ort 3.6 en çok 3.9 cm
+SERVIS rakip_servis_kadin_yayin kapsül cm: el 28.7 kol 25.1 top 28.8
+YARI yari_erkek_genis_ben_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 38.4 cm, atışta ayak kayması 1.8 cm | raket–top 0.00 m | iniş ayağı çizginin 20 cm önünde, sonra gövde en çok 5.2 cm/kare (inişten 14 kare sonra) | kare 35 içten 0 saç×forma 68
+YARI yari_erkek_genis_ben_sag klip serve_flat@1.30 | omuz ° başta -59 kupa -105 temas 38 | ayak ucu–çizgi en az 24.9 cm, atışta ayak kayması 2.0 cm | raket–top 0.00 m | iniş ayağı çizginin 30 cm önünde, sonra gövde en çok 4.9 cm/kare (inişten -6 kare sonra) | kare 35 içten 0 saç×forma 86
+YARI yari_erkek_genis_rakip_sag klip serve_flat@1.30 | omuz ° başta -59 kupa -102 temas 38 | ayak ucu–çizgi en az 22.7 cm, atışta ayak kayması 2.5 cm | raket–top 0.00 m | iniş ayağı çizginin 32 cm önünde, sonra gövde en çok 6.4 cm/kare (inişten -6 kare sonra) | kare 111 içten 0 saç×forma 6
+YARI yari_erkek_genis_rakip_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -118 temas 20 | ayak ucu–çizgi en az 33.3 cm, atışta ayak kayması 2.0 cm | raket–top 0.00 m | iniş ayağı çizginin 22 cm önünde, sonra gövde en çok 8.1 cm/kare (inişten 16 kare sonra) | kare 111 içten 0 saç×forma 0
+YARI yari_erkek_yayin_ben_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 38.4 cm, atışta ayak kayması 1.8 cm | raket–top 0.00 m | iniş ayağı çizginin 20 cm önünde, sonra gövde en çok 5.2 cm/kare (inişten 14 kare sonra) | kare 35 içten 0 saç×forma 68
+YARI yari_erkek_yayin_ben_sag klip serve_flat@1.30 | omuz ° başta -59 kupa -105 temas 38 | ayak ucu–çizgi en az 24.9 cm, atışta ayak kayması 2.1 cm | raket–top 0.00 m | iniş ayağı çizginin 30 cm önünde, sonra gövde en çok 4.9 cm/kare (inişten -6 kare sonra) | kare 35 içten 0 saç×forma 86
+YARI yari_erkek_yayin_rakip_sag klip serve_flat@1.30 | omuz ° başta -59 kupa -105 temas 38 | ayak ucu–çizgi en az 21.8 cm, atışta ayak kayması 3.0 cm | raket–top 0.00 m | iniş ayağı çizginin 28 cm önünde, sonra gövde en çok 7.2 cm/kare (inişten 16 kare sonra) | kare 110 içten 0 saç×forma 6
+YARI yari_erkek_yayin_rakip_sol klip serve_flat_av@1.30 | omuz ° başta -69 kupa -120 temas 20 | ayak ucu–çizgi en az 36.3 cm, atışta ayak kayması 1.8 cm | raket–top 0.00 m | iniş ayağı çizginin 20 cm önünde, sonra gövde en çok 6.2 cm/kare (inişten 22 kare sonra) | kare 114 içten 0 saç×forma 0
+YARI yari_kadin_genis_ben_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -120 temas 7 | ayak ucu–çizgi en az 31.1 cm, atışta ayak kayması 1.0 cm | raket–top 0.00 m | iniş ayağı çizginin 39 cm önünde, sonra gövde en çok 5.2 cm/kare (inişten -6 kare sonra) | kare 35 içten 0 saç×forma 601
+YARI yari_kadin_genis_ben_sag klip serve_flat@1.27 | omuz ° başta -60 kupa -105 temas 26 | ayak ucu–çizgi en az 15.4 cm, atışta ayak kayması 1.3 cm | raket–top 0.00 m | iniş ayağı çizginin 47 cm önünde, sonra gövde en çok 5.2 cm/kare (inişten -6 kare sonra) | kare 35 içten 0 saç×forma 720
+YARI yari_kadin_genis_rakip_sag klip serve_flat@1.27 | omuz ° başta -60 kupa -105 temas 26 | ayak ucu–çizgi en az 13.7 cm, atışta ayak kayması 2.1 cm | raket–top 0.00 m | iniş ayağı çizginin 47 cm önünde, sonra gövde en çok 4.9 cm/kare (inişten -6 kare sonra) | kare 111 içten 0 saç×forma 355
+YARI yari_kadin_genis_rakip_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -120 temas 7 | ayak ucu–çizgi en az 29.2 cm, atışta ayak kayması 0.9 cm | raket–top 0.00 m | iniş ayağı çizginin 39 cm önünde, sonra gövde en çok 7.4 cm/kare (inişten 20 kare sonra) | kare 109 içten 0 saç×forma 362
+YARI yari_kadin_yayin_ben_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -120 temas 7 | ayak ucu–çizgi en az 31.1 cm, atışta ayak kayması 0.8 cm | raket–top 0.00 m | iniş ayağı çizginin 39 cm önünde, sonra gövde en çok 5.2 cm/kare (inişten -6 kare sonra) | kare 35 içten 0 saç×forma 601
+YARI yari_kadin_yayin_ben_sag klip serve_flat@1.27 | omuz ° başta -60 kupa -105 temas 26 | ayak ucu–çizgi en az 15.4 cm, atışta ayak kayması 1.0 cm | raket–top 0.00 m | iniş ayağı çizginin 47 cm önünde, sonra gövde en çok 5.2 cm/kare (inişten -6 kare sonra) | kare 35 içten 0 saç×forma 721
+YARI yari_kadin_yayin_rakip_sag klip serve_flat@1.27 | omuz ° başta -60 kupa -105 temas 26 | ayak ucu–çizgi en az 13.7 cm, atışta ayak kayması 2.1 cm | raket–top 0.00 m | iniş ayağı çizginin 47 cm önünde, sonra gövde en çok 6.8 cm/kare (inişten 16 kare sonra) | kare 109 içten 0 saç×forma 349
+YARI yari_kadin_yayin_rakip_sol klip serve_flat_av@1.27 | omuz ° başta -69 kupa -119 temas 7 | ayak ucu–çizgi en az 27.2 cm, atışta ayak kayması 0.8 cm | raket–top 0.00 m | iniş ayağı çizginin 39 cm önünde, sonra gövde en çok 6.3 cm/kare (inişten 16 kare sonra) | kare 112 içten 0 saç×forma 303
+MACSONU macsonu_kadin_atkuyrugu_genis kare 114 içten 0 saç×forma 48 | yakın kare 98 gövde üst 0.61 alt -0.07 yan 0.25..0.85 raket üst 0.69 yan 0.36..0.87 bant×yüz 0
+MACSONU macsonu_kadin_iki_orgu_genis kare 156 içten 0 saç×forma 238 | yakın kare 140 gövde üst 0.61 alt -0.07 yan 0.23..0.80 raket üst 0.69 yan -0.06..0.61 bant×yüz 0
+MACSONU macsonu_kadin_atkuyrugu_yayin kare 114 içten 0 saç×forma 463 | yakın kare 98 gövde üst 0.61 alt -0.07 yan 0.25..0.85 raket üst 0.69 yan 0.36..0.90 bant×yüz 0
+MACSONU macsonu_kadin_iki_orgu_yayin kare 156 içten 0 saç×forma 238 | yakın kare 138 gövde üst 0.61 alt -0.07 yan 0.24..0.76 raket üst 0.69 yan -0.06..0.61 bant×yüz 0
+kisi bitti
