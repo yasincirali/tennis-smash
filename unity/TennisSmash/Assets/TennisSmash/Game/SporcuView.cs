@@ -3,7 +3,7 @@
 // (Resources/karakter/atlet.fbx, klip aralıkları atlet_clips.json; üretim tool/karakter/README.md).
 // KLİPLER TENİSE ÖZGÜ (2026-12-09, yasin: "animasyonlar o sporun doğasına uygun olmalı"): FBX artık tool/karakter/tenis_pozlar.py
 // kliplerini taşır ve adlar Core/Match.cs'in yazdığı adlardır (fh_open, fh_topspin, bh2_drive iki elli, bh1_slice, fh/bh_volley,
-// overhead, serve_flat, serve_setup, ready_return…). Henüz çizilmemiş ad (serve_kick, karşılama bloğu) Yedek() ile en yakın klibe düşer.
+// overhead, serve_flat, serve_setup, ready_return…). Servis iki yarı için ayrı çizilir (…_av: soldan, ServisKlip). Henüz çizilmemiş ad (karşılama bloğu) Yedek() ile en yakın klibe düşer.
 // Zamanlama Core'dan (prosedürel yay ile aynı sözleşme, PlayerView notu): temas klibin hitK karesidir; hazırlıkta klip zamanı
 // = temas − prepT (geri çekiş pozunda bekler), temastan sonra temas + klipT. Böylece raket topa tam temas karesinde değer.
 // Legacy Animation elle örneklenir (Sample): ağır çekimde Core saati yavaşlayınca klip de yavaşlar, Time.timeScale'e dokunulmaz.
@@ -422,7 +422,7 @@ namespace TennisSmash.Game
         {
             if (dt <= 0f) return;
             float gx = a.gx + yerles.x, gy = a.gy - yerles.z;   // görünen kök (yerleşme dahil, SporcuView.Temas.cs): ayak bu yolu da adımlar
-            if (ilk) { px = gx; py = gy; ilk = false; }
+            if (ilk) { px = gx; py = gy; ilk = false; kesme = true; }   // yeni kurulan gövde servis yerine kayarak değil, orada başlar
             float dx = gx - px, dy = gy - py; px = gx; py = gy;   // görünüm konumu (Tik arası ara değer): adım evresi çizilen yolla aynı
             var dL3 = Quaternion.Euler(0, -(yaw0 + yuruYaw), 0) * new Vector3(dx, 0f, -dy);   // Kit.W: dünya z = NET − y; yerel z = gövdenin baktığı yön (yürürken döner)
             var d = new Vector2(dL3.x, dL3.z);
@@ -481,7 +481,7 @@ namespace TennisSmash.Game
             AnimationState st = null; float t = 0f, kSure = KARISIM; bool hazirlik = false, vurusta = false;
             // Vuruş olayı (2026-12-23, SporcuView.Temas.cs): temas noktası olaydan; bu kareden başlayarak raket GIRIS sn'de temasa girer.
             bool vurdu = false; Vector3 vurusYer = Vector3.zero;
-            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == taraf) { vurdu = true; vurusYer = sonVurusYer = Kit.W(e.x, e.y, e.z); } }
+            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == taraf) { vurdu = true; vurusYer = sonVurusYer = Kit.W(e.x, e.y, e.z) + (e.tip == Ev.Servis ? ServisOn(taraf) : Vector3.zero); servisSlice = e.tip == Ev.Servis && e.servisK == 2; } }
 
             // Sevinç önizlemesi (Oyuncum > Sevinç) açıkken vitrin duruşu bırakılır, hareket hazır duruştan oynar (2026-12-17).
             // 2026-12-23: servis rutininden (#58) sonra önizleme servis duruşuna düşüyordu (oyuncu servisçi, maç saati duruyor): raket yüzün
@@ -498,9 +498,10 @@ namespace TennisSmash.Game
                 // önce; Core topu dokunma anında 1,2 m'den bırakır, ekran turu r155'te poz 3'ten başlayınca kol kalçadayken top yüzün
                 // önündeydi) kupa pozuna (hold) atış saatiyle akar: kupa pozuna top tepedeyken (ATIS_IDEAL) varılır, sonra vuruşa kadar orada beklenir.
                 // İkinci servis kick klibinin atışıyla (top başın arkasına) atılır.
-                string sk = M.IkinciServis && durum.ContainsKey("serve_kick") ? "serve_kick" : "serve_flat";
-                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) { t = AtisPoz(klip[sk], M.atisT) * POZ_SN; YerlesPlan(sk, Kit.W(a.x + (taraf == 0 ? .25f : -.25f), a.y + (taraf == 0 ? -.3f : .3f), Match.SERVIS_Z), Kit.W(a.x, a.y, 0f), Match.ATIS_IDEAL - M.atisT); }
-                else if (durum.TryGetValue("serve_setup", out st)) t = zaman % Mathf.Max(.1f, st.length);
+                // 2026-12-26: klip servisin atıldığı yarıya göre seçilir (ServisKlip, SporcuView.Temas.cs) ve gövde baştan vuruş yerine göre durur.
+                servisSag = M.ServisSagdan; string sk = ServisKlip(M.IkinciServis ? "serve_kick" : "serve_flat", false); ServisYeri(sk, a);
+                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) t = AtisPoz(klip[sk], M.atisT) * POZ_SN;
+                else if (durum.TryGetValue(ServisKlip("serve_setup", false), out st)) t = zaman % Mathf.Max(.1f, st.length);
             }
             else if (!float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf && !a.savur)
             {   // hazırlık: birim dönüşten oynar, geri çekiş pozunda bekler, temasa prepT kala savurur.
@@ -529,7 +530,7 @@ namespace TennisSmash.Game
             // Geri dönüş .9 → .75 sn (video kare 13-18: dönüş temastan .3-.5 sn önce tamam, uzun donuk bekleme yok).
             else if (k.Length > 0 && k != "serve_setup" && a.klipT < Mathf.Lerp(BITIR, BITIR_KOSU, Mathf.InverseLerp(1f, 4f, sur)))
             {   // temas sonrası bitiriş
-                string ad = k == "idle_ready" || k == "ready_return" ? null : Yedek(k, a.bh);
+                string ad = k == "idle_ready" || k == "ready_return" ? null : ServisKlip(Yedek(k, a.bh), servisSlice);
                 if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0)
                 {
                     vurusta = true; kSure = KARISIM_VURUS;
@@ -547,7 +548,7 @@ namespace TennisSmash.Game
                 else st = null;
             }
             if (!hazirlik) hazirSt = null;   // hazırlık bitti: sonraki top birim dönüşten başlar
-            if (!vurusta) { vurusKlipT = -1f; girisAd = null; if (!hazirlik && !(M.faz == Faz.Servis && M.atisT >= 0f)) yerlesHedef = Vector3.zero; }
+            if (!vurusta) { vurusKlipT = -1f; girisAd = null; if (!hazirlik && !bekliyor) yerlesHedef = Vector3.zero; }
             if (st != null) Kaynak(false, st, t, kSure);
             else
             {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
@@ -566,10 +567,10 @@ namespace TennisSmash.Game
                     Kaynak(true, st, zaman % Mathf.Max(.1f, st.length));
                 }
             }
-            if (kesme) { karisim = 0f; kesme = false; kesmeEgim = true; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
+            if (kesme) { karisim = 0f; kesme = false; kesmeEgim = true; if (!donuk) yuruYaw = 0f; }   // servis kesmesinde oyuncu yer değiştirir: önceki pozdan karışım kesmenin ötesine taşınmaz (r210: raket bacaktan geçiyordu)
             if (karisim > 0f) karisim = Mathf.Max(0f, karisim - dtGercek);
             if (TurKlip != null && taraf == 0 && durum.TryGetValue(TurKlip, out st)) { Tekil(st, TurT); transform.localPosition = Kit.W(a.gx, a.gy, 0); transform.localRotation = Quaternion.Euler(0, yaw0, 0); return; }
-            Ornekle();
+            Ornekle(); KokTasi(R0(yaw0 + yuruYaw), vurusta, t);
 
             // Split step ve hıza doğru eğilme: kutu sporcudaki ile aynı (PlayerView), üstel sönümle.
             float hedefHop = a.split > 0f ? Mathf.Sin(Mathf.PI * (1f - Mathf.Clamp01(a.split))) * (sur < SPLIT_HIZ ? 0f : .08f) : 0f;   // klip oynarken sıçramayı klip yapar
@@ -580,10 +581,11 @@ namespace TennisSmash.Game
             var hedefEgim = Vector3.ClampMagnitude(vW * HIZ_EGIM + ivme * IVME_EGIM, EGIM_MAX) * (yuru ? .4f : 1f);
             egim += (hedefEgim - egim) * (1f - Mathf.Exp(-9f * dt));
             YerlesSur(vurusta, a.klipT, dt, dtGercek);
-            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + new Vector3(0, hop, 0);
+            transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + kokEk + new Vector3(0, hop, 0) + (vurusta ? ServisKalk(a.klipT) : Vector3.zero);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw + (vitrin || sevincOniz ? VitrinDon : 0f), 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
             if (vurdu && vurusta) temasBekle = true;
+            ServisOturt();
             if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;
             if (temasBekle && girisT >= GIRIS) { temasBekle = false; if (vurusta) { TemasUzak = (RaketKafa - sonVurusYer).magnitude; TemasSay++; } }
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
@@ -659,7 +661,7 @@ namespace TennisSmash.Game
             sektirT = 0f; benKes = -1;
             if (M.atisT >= 0f && M.atisT < ATIS_KARIS)
             {   // atışın başı: top elden Core yoluna geçer (Core topu 1,2 m'den bırakır, el o an daha aşağıda olabilir)
-                TopMod = 1; TopPos = Vector3.Lerp(sonSerbest ? sonTop : Avuc(), Kit.W(M.gbx, M.gby, M.gbz), Duz(0f, ATIS_KARIS, M.atisT));
+                TopMod = 1; TopPos = Vector3.Lerp(sonSerbest ? sonTop : Avuc(), Kit.W(M.gbx, M.gby, M.gbz) + ServisOn(taraf) * Mathf.Min(1f, M.atisT / Match.ATIS_IDEAL), Duz(0f, ATIS_KARIS, M.atisT));
             }
             else sonSerbest = false;
         }
