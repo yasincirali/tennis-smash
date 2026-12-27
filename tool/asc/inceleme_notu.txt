@@ -1,0 +1,36 @@
+Tennis Smash is a one-thumb tennis game with short matches against computer rivals. This is its first version.
+
+NO ACCOUNT NEEDED
+There is no login, so no demo account is needed. Every mode except Live match works offline and without Game Center.
+
+START A MATCH IN A FEW SECONDS
+1. Open the app, tap the title screen, then tap PLAY. The match starts right away.
+2. Serve: press your finger on the screen to toss the ball, then swipe up when the ball is at the top.
+3. Rally: swipe up when the ball reaches your player. The direction of the swipe picks the target. A fast swipe is a flat shot, a swipe down is a slice, a short swipe is a drop shot. Your player runs automatically.
+4. The first player to win 2 games wins the match.
+The pause button has Leave match. All shots are explained under More modes > Shot guide.
+
+WHERE TO FIND THE REST
+- Tournaments: seven tournaments with a quarterfinal, a semifinal and a final each. Winning a final unlocks the next tournament.
+- More modes > Practice: ball machine, target drills and free rally.
+- Player and Shop: skills and gear. Everything is paid with balls, the in-game currency earned by playing and from a daily gift.
+- Settings: camera, difficulty, sound, reduce motion and language (English or Turkish). The app starts in Turkish on a Turkish device and in English on all others.
+
+FRIEND MATCH (one device is enough)
+More modes > Friend match. After your first match, tap Try my style to play against a computer rival that copies your own play. Send my code opens the share sheet with a text code, and a friend adds it with Paste code. The clipboard is read only when Paste code is tapped.
+
+LIVE MATCH (needs two devices)
+More modes > Friend match > Live match > Open. Both devices need an internet connection, the same version of the app and their own Game Center account. On one device tap Create room, on the other tap Join room and type the five-digit code. Invite a friend sends a Game Center invitation instead. There is no chat and no matchmaking with strangers.
+
+GAME CENTER, ICLOUD AND PHOTOS
+- Game Center is optional. The app asks to sign in after the first finished match, or when Live match is used.
+- Progress is saved on the device and in the player's own iCloud key-value storage. The game also works without iCloud.
+- After a match, Share your best point can make a short video of a rally. Photo access is add-only and is used only if the player saves that video.
+
+PURCHASES AND ADS
+This version has no in-app purchases and no ads. The code for optional ball packs is in the app, but no products are set up, so the Shop does not show them. There is no ad SDK and no analytics SDK in the build.
+
+CONTENT THAT OPENS LATER
+Five extra tournaments, called Special cups, are already in the app. They open on fixed dates, the first on May 3, 2027, and stay open after that. No purchase is needed to play them. To see them now, open this link in Safari on the device: tennissmash://kupa/iki-yaka?deneme
+
+All rivals are fictional. The sound recordings are under open licenses and are credited in Settings > Sound recordings.
