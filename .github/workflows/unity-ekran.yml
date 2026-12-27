@@ -21,7 +21,7 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
-    timeout-minutes: 155   # 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
+    timeout-minutes: 230   # 2026-12-27: servis yarıları ve skin süresi (eski 155). 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
     steps:
       - uses: actions/checkout@v4
 
