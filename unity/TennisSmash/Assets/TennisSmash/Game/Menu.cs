@@ -1421,6 +1421,7 @@ namespace TennisSmash.Game
             var zrs = Secici(Zorluk.AD, Zorluk.Sira, i => { Zorluk.Sec(i); Kur(); }); zrs.style.marginBottom = Pt(8); ak.Add(zrs);
             // Seçenekler eşit değil yazıya göre bölünür (ekran turu r140: "Semi-assisted" SE'de dilimine sığmaya zor yetiyordu, 320'de taşardı).
             foreach (var d in zrs.Children()) d.style.flexBasis = StyleKeyword.Auto;
+            SesSatiri(ak);   // 2026-12-26 (Menu.Ses.cs)
             // Dil (2026-12-18, yasin: "Çeviri gelince İngilizce"): ilk açılışta telefonun dili (DilSecim). Seçenek adları kendi
             // dillerinde yazılır (Türkçe, English): yanlış dilde kalan oyuncu da kendi dilini tanısın. Seçim kaydedilir.
             AyarSatir(ak, "simge_kure", "Dil", "Oyunun yazıları bu dilde.", null, true);
@@ -1431,6 +1432,7 @@ namespace TennisSmash.Game
             AyarSatir(ak, "simge_sohbet", "Koç ipuçları", "Maçta bir kez çıkan ipuçlarını yeniden göster.", AyarDugme(SagSimge(Ikincil("Sıfırla", D_KUCUK, null, () => { Hud.KocSifirla(); Kur(); }, Y_YARDIM), "simge_yeniden", ORMAN, 14)), true);
             // Reklam rızası (2026-12-22): satır yalnız rızanın sorulduğu ülkelerde çıkar (Game/Reklam.cs).
             if (Reklam.GizlilikGerekli) AyarSatir(ak, "simge_kilit", "Reklam gizliliği", "Reklam için verdiğin izni değiştir.", AyarDugme(SagSimge(Ikincil("Aç", D_KUCUK, null, Reklam.GizlilikAc, Y_YARDIM), "simge_ileri", ORMAN, 14)), true);
+            SesKaynakSatiri(ak);
             asv.Add(ak);
             var I = Kayit.I;
             var ik = KartKutu(16); Dolgu(ik, 10, 12); ik.style.marginTop = Pt(10); ik.style.marginBottom = Pt(10); ik.style.flexShrink = 0;
