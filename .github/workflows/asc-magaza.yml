@@ -31,6 +31,7 @@ jobs:
           case "$DAL" in
             asc-magaza/oku-inceleme*) python tool/asc/inceleme_oku.py ;;
             asc-magaza/inceleme-uygula*) python tool/asc/inceleme_uygula.py ;;
+            asc-magaza/telif-uygula*) python tool/asc/telif_uygula.py ;;
             asc-magaza/oku*) python tool/asc/oku.py ;;
             asc-magaza/kuru*) python tool/asc/magaza.py --kuru && python tool/asc/oku.py ;;
             asc-magaza/uygula*) python tool/asc/magaza.py && python tool/asc/oku.py ;;
