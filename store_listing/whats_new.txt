@@ -10,6 +10,26 @@ Neye bakılır:
 - Telefonunda Hareketi Azalt açıksa oyun da ona uyar.
 - VoiceOver'ı açıp menüde gezmeyi dene. Düğmelerin adı okunuyor, çift dokununca çalışıyor mu? Maçta kort doğrudan dokunuşla oynanır.
 
+Bu sürümde servis baştan çizildi. Oyuncu sağdan ve soldan ayrı durur ve hedef kareye döner. Rakip de öyle.
+
+Neye bakılır:
+- Sağdan ve soldan birer servis at. Ayaklar, omuz ve raket kolu iki yanda farklı. Birinde duruş sana yanlış gelirse hangisi olduğunu yaz.
+- Ayaklar çizginin gerisinde durur ve top havadayken yerinden oynamaz. Çizgiye basan ya da kayan ayak görürsen yaz.
+- Top kortun biraz içinde, en yukarıda vurulur. Raket topa tam değiyor mu, ağır çekimde de bak.
+- Vuruştan sonra oyuncu kortun içine iner, sonra adımlayarak geri döner. Bir an yer değiştirmiş gibi görünürse yaz.
+- Düz, ikinci (kick) ve yana kaydırarak atılan slice servisin hareketi artık ayrı.
+- Servisin gücü, yönü ve zamanlaması değişmedi.
+
+Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık kortta çekilmiş gerçek tenis kayıtlarından geliyor. Büyük sayılardaki alkış bir ATP turnuvasından.
+
+Neye bakılır:
+- Her vuruş türü ayrı duyulur, aynı ses art arda tekrar etmez. Topu tam zamanında karşılayınca ses dolgun, zorlanınca donuk ve çerçeveye değmiş gibi. Farkı duyuyor musun?
+- Rakibin vuruşu uzaktan gelir. Ses topun sağda mı solda mı olduğunu da söyler; kulaklıkla dene.
+- Toprakta, sert kortta ve çimde ayak sesi ve sekme farklı. Toprakta sert duruşta kayma duyulur.
+- Tribün sayı arasında konuşur, servisten önce susar, sayıya göre alkışlar. Gündüz, gece ve salon kortunun kendi havası var.
+- Ayarlar'da Sesler: Açık, Seyircisiz, Kapalı.
+- Ses vuruştan geç geliyorsa, çıtırtı varsa ya da bir ses rahatsız ediyorsa hangisi olduğunu yaz. Hem telefonun hoparlöründe hem kulaklıkta dene.
+
 Bu sürümde oyuncular, takımlar ve saçlar Blender'da yeniden modellendi. Şapka, gözlük, bileklik ve küpe geldi.
 
 Neye bakılır:

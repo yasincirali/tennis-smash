@@ -42,6 +42,14 @@ namespace TennisSmash.Game
                 for (int i = 0; i < p.Length; i++) { Tekil(st, Mathf.Clamp(kv.Value.hitK * POZ_SN + (i - YOL_GERI) * YOL_SN, 0f, st.length)); p[i] = transform.InverseTransformPoint(RaketKafa); }
                 temasYol[kv.Key] = p;
             }
+            Tekil(durum["idle_ready"], 0f); kalcaK = Bul("pelvis"); if (kalcaK == null) return; kokHazir = Duzlem(transform.InverseTransformPoint(kalcaK.position));
+            foreach (var kv in klip)
+            {   // servis klibinde leğenin yatay yolu (KokTasi)
+                if (kv.Value.hitK < 0 || !kv.Key.StartsWith("serve_", System.StringComparison.Ordinal)) continue;
+                var st = durum[kv.Key]; var y = new Vector3[Mathf.CeilToInt(st.length / KOK_SN) + 1];
+                for (int i = 0; i < y.Length; i++) { Tekil(st, Mathf.Min(i * KOK_SN, st.length)); y[i] = Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir; }
+                kokYol[kv.Key] = y;
+            }
             Tekil(durum["idle_ready"], 0f);
         }
 
@@ -54,6 +62,54 @@ namespace TennisSmash.Game
             float son = taraf == 0 ? c.hitK - 1.6f : c.hitK, bas = Match.ATIS_IDEAL - (c.hitK - c.hold) * POZ_SN;
             if (at < bas) return Mathf.Lerp(ATIS_KARE, c.hold, at / bas);
             return Mathf.Min(son, c.hold + (at - bas) / POZ_SN);
+        }
+
+        // ---------- Servis: yarı, tür ve yer (2026-12-26) ----------
+        // yasin: "servis vuruş anında oyuncunun raket tutuş vücut ve bacakların duruşu servis kullandığı alana uygun durmalı". Her servis klibi iki
+        // yarı için ayrı çizilir (tool/karakter/tenis_pozlar.py _servis): ad sağdan (eşitlik), ad_av soldan (avantaj). Slice kupaya kadar düz servisle aynıdır.
+        // SERVIS_GOR: Core servisi çizginin 5 cm gerisinde vurdurur; gerçekte top kortun içinde, ön ayağın ~50 cm önünde vurulur. Yalnız çizim: atılan top ve
+        // temas o kadar önde görünür, vuruştan sonra 0,13 sn'de Core'un yoluna girer (BallView). Core'da kaydırmak servis dengesini değiştiriyordu (BotMac).
+        public const float SERVIS_GOR = .6f; public static Vector3 ServisOn(int taraf) { return new Vector3(0f, 0f, taraf == 0 ? SERVIS_GOR : -SERVIS_GOR); }
+        bool servisSag = true, servisSlice; Vector3 kokHazir, kokSon, kokTas; Transform kalcaK;
+        string ServisKlip(string ad, bool slice)
+        {
+            if (ad == null || !ad.StartsWith("serve_", System.StringComparison.Ordinal)) return ad;
+            if (slice && ad == "serve_flat" && durum.ContainsKey("serve_slice")) ad = "serve_slice";
+            return !servisSag && durum.ContainsKey(ad + "_av") ? ad + "_av" : durum.ContainsKey(ad) ? ad : "serve_flat";
+        }
+        // Gövde baştan beri vuruş noktasına göre durur: atışta ayaklar yerinden oynamaz (eskiden atış boyunca 27 cm yana kayıyordu).
+        void ServisYeri(string ad, Athlete a)
+        {
+            float sg = taraf == 0 ? 1f : -1f;
+            yerlesHedef = Vector3.ClampMagnitude(Duzlem(Kit.W(a.x + sg * Match.SERVIS_SAG, a.y - sg * Match.SERVIS_ON, 0f) + ServisOn(taraf) - Kit.W(a.x, a.y, 0f) - Yon * TemasNokta(ad)), YERLES);
+            if (kesme) { yerles = yerlesHedef; px = a.gx + yerles.x; py = a.gy - yerles.z; }
+        }
+        // Servis klibi kortun içinde biter (iniş ~80 cm önde). Klipten çıkarken gövde orada kalır, sonra yerine adımlarla döner; yoksa 0,12 sn'lik
+        // karışımda geri ışınlanırdı.
+        static Quaternion R0(float y) { return Quaternion.Euler(0f, y, 0f); }
+        // Temas sıçraması: Core servisi 2,7 m'de vurdurur, kliplerin raket kafası 2,64 / 2,50 m'de ve kol zaten uzanmış. Kalan fark kolla değil
+        // sıçramayla kapanır (ayaklar klipte zaten havada): 0,05 sn'de kalkar, temas karesinde gerçek farka oturur, inişe kadar söner.
+        const float SERVIS_KALK = .2f, SERVIS_DON = .5f; Vector3 kalk; bool servisDon;   // servisDon: inişten sonra çizginin gerisine acele etmeden adımlar
+        Vector3 ServisKalk(float klipT) { return girisAd == null || kalk == Vector3.zero ? Vector3.zero : kalk * (girisT < GIRIS ? Duz(0f, 1f, girisT / GIRIS) : 1f - Duz(.05f, .27f, klipT)); }
+        void ServisOturt()
+        {
+            if (!temasBekle || girisT < GIRIS || girisAd == null || !girisAd.StartsWith("serve_", System.StringComparison.Ordinal)) return;
+            Vector3 e = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, SERVIS_KALK); if (kalk.y + e.y < 0f) e.y = -kalk.y;   // yere batmaz
+            kalk += e; transform.position += e;
+        }
+        // Bacak katmanı koşuda leğeni ayak işi klibinden alır (yatay yeri 0): servis bitmeden koşu başlarsa gövde 80 cm geri sıçrıyordu. Leğenin olması
+        // gereken yer servis klibinden bilinir (kokYol), örneklenen iskeletle farkı köke eklenir.
+        Vector3 kokEk; readonly Dictionary<string, Vector3[]> kokYol = new Dictionary<string, Vector3[]>(); const float KOK_SN = .05f;
+        Vector3 KlipKok(string ad, float t) { Vector3[] y; if (!kokYol.TryGetValue(ad, out y)) return Vector3.zero; float u = Mathf.Clamp(t / KOK_SN, 0f, y.Length - 1.001f); int i = (int)u; return Vector3.Lerp(y[i], y[i + 1], u - i); }
+        void KokTasi(Quaternion R, bool vurusta, float t)
+        {
+            kokEk = Vector3.zero; if (kesmeEgim || kalcaK == null) { kokTas = kokSon = Vector3.zero; return; }   // servis kesmesi: yeni yerine taşınmaz
+            Vector3 h = R * (Duzlem(transform.InverseTransformPoint(kalcaK.position)) - kokHazir);
+            if (vurusta && girisAd != null && kokYol.ContainsKey(girisAd)) { kokSon = R * KlipKok(girisAd, t); kokTas = Vector3.zero; kokEk = (kokSon - h) * (karisim > 0f ? 1f - karisim / karisimSure : 1f); return; }
+            if (kokSon != Vector3.zero) { kokTas = kokSon; kokSon = Vector3.zero; }
+            if (kokTas == Vector3.zero) return;
+            if (karisim > 0f) { kokEk = kokTas - h; return; }
+            Vector3 k = kokTas - h; servisDon = true; yerles += k; px += k.x; py -= k.z; kokTas = Vector3.zero;
         }
 
         Quaternion Yon { get { return Quaternion.Euler(0f, yaw0, 0f); } }
@@ -78,7 +134,7 @@ namespace TennisSmash.Game
                 float m = Mathf.Max(0f, k.magnitude - KOL_EK) * 3f + k.magnitude + h.magnitude * .35f + Mathf.Abs(i - YOL_GERI) * .012f;
                 if (m < enIyi) { enIyi = m; ham = h; kal = k; sec = i; }
             }
-            temasT += (sec - YOL_GERI) * YOL_SN; yerlesHedef = yerles + ham; kolEk = Vector3.ClampMagnitude(kal, KOL_EK);
+            temasT += (sec - YOL_GERI) * YOL_SN; yerlesHedef = yerles + ham; kalk = ad.StartsWith("serve_", System.StringComparison.Ordinal) ? new Vector3(0f, Mathf.Clamp(kal.y, 0f, SERVIS_KALK), 0f) : Vector3.zero; kolEk = Vector3.ClampMagnitude(kal, KOL_EK);
         }
 
         // Klip anı: girişte basladığı yerden temasa (ivmelenerek), sonra kendi hızında. klipT = temastan beri maç sn.
@@ -92,9 +148,9 @@ namespace TennisSmash.Game
         void YerlesSur(bool vurusta, float klipT, float dt, float dtGercek)
         {
             if (vurusta && girisT < GIRIS + .001f) { Vector3 o = yerles; yerles = Vector3.Lerp(yerles, yerlesHedef, Mathf.Clamp01(dtGercek / Mathf.Max(.001f, GIRIS - girisT + dtGercek))); px += yerles.x - o.x; py -= yerles.z - o.z; return; }
-            if (vurusta && klipT < DONUS_BAS) return;
-            if (vurusta || yerlesHedef.sqrMagnitude < 1e-6f) { yerlesHedef = Vector3.zero; yerles *= Mathf.Exp(-dt / DONUS_TAU); }
-            else yerles = Vector3.Lerp(yerles, yerlesHedef, 1f - Mathf.Exp(-dt / .09f));
+            if (vurusta && (klipT < DONUS_BAS || girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal))) return;   // servis: iniş bitene kadar yerinde
+            if (vurusta || yerlesHedef.sqrMagnitude < 1e-6f) { yerlesHedef = Vector3.zero; yerles *= Mathf.Exp(-dt / (servisDon ? SERVIS_DON : DONUS_TAU)); if (yerles.sqrMagnitude < 1e-3f) servisDon = false; }
+            else { servisDon = false; yerles = Vector3.Lerp(yerles, yerlesHedef, 1f - Mathf.Exp(-dt / .09f)); }
         }
 
         // Ekran turu (2026-12-24): bekleme ve karşılama duruşunda sol elin orta parmağının sap eksenine uzaklığı (cm); başka klipte ya da karışımda -1.
