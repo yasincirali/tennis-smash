@@ -6,17 +6,19 @@ Match, set and reward music: "Jingle_Win_00", "Jingle_Lose_00", "Jingle_Achievem
 
 Cheering crowd: "Football-match_Crowd_Cheer_Ambience" and "Football-match_Cheering_Large-crowd_Ambience" by Dan_AudioFile, https://freesound.org/people/Dan_AudioFile/
 
+Big applause: "Clapping in Concert Hall" by Jormarp, https://freesound.org/people/Jormarp/
+
 Breathing, birds, night and hall air: "Oculus Audio Pack 01" by Oculus VR, LLC, https://github.com/facebookincubator/Meta-open-sound
 
 Public domain (CC0 1.0), with thanks to everyone who recorded real tennis:
 
-Serves, forehands, slices, swings and grass bounces: jamesdrake89
-ATP Rotterdam crowd: huubjeroen
-Rally shots: jacklilley, drewhalasz, 13FPanska_Marval_Lukas, rasskot, GH0STY_XD
+Serves, forehands, slices, volleys, swings and grass bounces: jamesdrake89
+Rally shots: jacklilley, drewhalasz, rasskot, GH0STY_XD
 Net: amsaenz03
 Hard court bounces: Negraovictor
 Footsteps and slides: SpliceSound, aglinder, FoleyMakers, worthahep88, shakaharu
-Applause: jayfrosting, Breviceps
+Applause: Sandermotions, jayfrosting, Breviceps
+Crowd murmur: klankbeeld
 Vibraphone and marimba: Versilian Community Sample Library, Versilian Studios
 
-Freesound numbers: 88502, 114052, 170505, 245428, 264469, 319209, 333387, 338122, 379335, 379996, 394355, 462362, 594449, 662258, 662263, 662264, 662265, 662266, 662267, 662268, 662269, 662270, 788265, 800337.
+Freesound numbers: 88502, 170505, 171462, 245428, 264469, 277019, 277021, 277022, 319209, 333387, 338122, 379996, 394355, 462362, 594449, 662258, 662263, 662264, 662265, 662266, 662267, 662268, 662269, 662270, 788265, 800337.

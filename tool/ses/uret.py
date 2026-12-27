@@ -94,7 +94,7 @@ def parca(no, t0, t1, alt=90, gir=8, cik=60, stereo=False): return son(bas(suz(f
 def ton(x, govde, parlak): return raf(raf(x, 250, govde, False), 1600, parlak, True)   # telefon hoparlörü 350 Hz altını veremez: gövde kısılır, üst açılır
 
 def vuruslar():
-    # jamesdrake89'un kort kaydı (48 kHz / 24 bit): servis, forehand ve slice ayrı ayrı çekilmiş; 13FPanska ve rasskot rakete vuran top.
+    # jamesdrake89'un kort kaydı (48 kHz / 24 bit): servis, forehand ve slice ayrı ayrı çekilmiş; rasskot rakete vuran top.
     v = lambda no, ts, ms, gv, pr, y=0: [ton(perde(kes(no, t, ms), y), gv, pr) for t in ts]
     yaz('servis', v(662264, (.07, 1.80, 3.71, 6.00, 8.48, 11.66, 14.30), 330, -1, 4), -9.5)
     yaz('vurus_smac', v(662266, (.11, 1.07, 5.75, 7.68, 10.93, 14.04), 170, 0, 4), -9)
@@ -102,7 +102,8 @@ def vuruslar():
     yaz('vurus_sert', v(662265, (.92, 1.69, 2.61, 3.08, 3.66, 4.54), 230, -1, 5), -9.5)
     yaz('vurus_slice', v(662269, (.24, 1.59, 2.70, 4.04), 260, -3, 3) + v(662270, (1.97, 2.71), 260, -3, 3), -11.5)
     yaz('vurus_lob', v(662268, (.17, 1.40, 2.47, 3.28, 3.97), 240, -1, 0), -12.5)
-    yaz('vurus_vole', v(379335, (4.55, 5.76, 7.79, 9.26), 150, -3, 1), -11)
+    # Vole: başka yerde kullanılmayan slice temasları (aynı kıta tutuşu, kısa vuruş); iki yarım ses tiz ve 150 ms. Eski kaynağı (379335) kendi çekimi olduğu belli olmadığı için çıktı.
+    yaz('vurus_vole', v(662270, (3.80, 4.53, 5.26), 150, -4, 4, 2) + v(662268, (5.01,), 150, -5, 4, 2), -11)
     yaz('vurus_drop', [suz(x, 'lowpass', 3500) for x in v(245428, (13.29, 19.35, 24.46, 32.44, 39.95), 150, 0, -2)], -14.5)   # rasskot: aynı kayıtta elle tutma sesleri de var, yalnız rakete değenler alındı
     yaz('vurus_guvenli', v(245428, (5.37, 10.62, 16.52, 22.39, 30.68), 210, -1, 3), -11.5)
     # Uzak taraf: gerçekten uzaktan ve açık havada çekilmiş vuruşlar (jacklilley: profesyonel oyuncu; drewhalasz: Sennheiser 416).
@@ -151,15 +152,16 @@ def soluklar():
         al, ver = (tek, cift) if ct > cc else (cift, tek)   # alış daha tiz
         yaz('soluk_al_' + ad, [ce(a, b, 420) for a, b in al[:3]], -21); yaz('soluk_ver_' + ad, [ce(a, b, 520) for a, b in ver[:3]], -20)
 
-# ---------- tribün: ATP Rotterdam yayın kaydı (huubjeroen) ve salon alkışları ----------
+# ---------- tribün: konser salonunda yükleyenin kendi çektiği alkışlar (Sandermotions, Jormarp), konser öncesi salon uğultusu (klankbeeld) ----------
+# 2026-12-27'ye kadar orta ve büyük alkış ile mırıltı bir ATP maçının yayın miksindendi (114052); yükleyenin yayın sesini verme hakkı belirsizdi, çıktı.
 def seyirci():
     def al(no, a, sn, gir, cik, alt=160, ust=None): x = parca(no, a, a + sn, alt, gir, cik, True); x = x if x.shape[1] == 2 else np.repeat(x, 2, 1); return suz(x, 'lowpass', ust) if ust else x
     yaz('alkis_kibar', [al(462362, 0, 2.6, 30, 1500), al(333387, .1, 2.6, 40, 1600), al(333387, 2.6, 2.6, 60, 1600), al(462362, 1.6, 2.6, 60, 1500)], -19, True, 400)
-    yaz('alkis_orta', [al(114052, 123.6, 3.6, 120, 1700, ust=15000), al(114052, 194.3, 3.8, 120, 1800, ust=15000), al(114052, 287.6, 3.8, 150, 1900, ust=15000)], -19, True, 400)
-    yaz('alkis_buyuk', [al(114052, 286.7, 6.6, 150, 2600, ust=15000), al(114052, 193.9, 4.7, 120, 2200, ust=15000)], -19, True, 400)
+    yaz('alkis_orta', [al(277019, .9, 3.6, 120, 1700, ust=15000), al(277021, .9, 3.8, 120, 1800, ust=15000), al(324594, 26, 3.8, 150, 1900, ust=15000)], -19, True, 400)
+    yaz('alkis_buyuk', [al(277022, .7, 5.9, 150, 2600, ust=15000), al(324594, 12.4, 4.7, 120, 2200, ust=15000)], -19, True, 400)
     yaz('cosku', [al(654085, .9, 3.6, 60, 2000), al(654085, 2.2, 3.4, 120, 2000), al(654083, 1.0, 3.4, 60, 2000)], -18.5, True, 400)   # Dan_AudioFile: tribünden tezahürat
     dongu('ugultu', dik(suz(suz(fs(654083, True)[int(2.9 * SR):int(9.9 * SR)], 'highpass', 160), 'lowpass', 5000), 1.2), -20)
-    dongu('mirilti', dik(suz(suz(fs(114052, True)[int(139.6 * SR):int(149.2 * SR)], 'highpass', 150), 'lowpass', 7000), 1.2), -26)
+    dongu('mirilti', dik(suz(suz(fs(171462, True)[int(5 * SR):int(18.2 * SR)], 'highpass', 150), 'lowpass', 7000), 1.2), -26)
 
 def dongu(ad, x, hedef):
     if SECIM and ad not in SECIM: return

@@ -2,21 +2,25 @@
 # Ses kaynaklarını indirir (uret.py'nin girdisi): python3 tool/ses/indir.py <klasör>
 # Freesound'un asıl WAV dosyaları giriş ister; burada sitenin herkese açık yüksek kaliteli önizlemesi (Ogg, ~190 kb/sn) alınır.
 # Lisanslar her sesin kendi sayfasından okundu (README.md). Yeni ses eklerken önce sayfasındaki lisansa bak: CC0 ya da CC BY dışında olan eklenmez.
+# Lisans yetmez: kaydı yükleyenin kendisinin çektiği sayfadan anlaşılmalı; yayından, videodan ya da oyundan alınmış görünen eklenmez.
 import os, subprocess, sys, urllib.request
 FS = {
     88502: '88502_357009-hq.ogg',
-    114052: '114052_190760-hq.ogg',
     170505: '170505_1480854-hq.ogg',
+    171462: '171462_1648170-hq.ogg',
     245428: '245428_2733790-hq.ogg',
     264469: '264469_1042839-hq.ogg',
     270402: '270402_5123851-hq.ogg',
     270403: '270403_5123851-hq.ogg',
     270404: '270404_5123851-hq.ogg',
     270405: '270405_5123851-hq.ogg',
+    277019: '277019_1402315-hq.ogg',
+    277021: '277021_1402315-hq.ogg',
+    277022: '277022_1402315-hq.ogg',
     319209: '319209_3443504-hq.ogg',
+    324594: '324594_2506290-hq.ogg',
     333387: '333387_5884138-hq.ogg',
     338122: '338122_2527347-hq.ogg',
-    379335: '379335_7020229-hq.ogg',
     379996: '379996_138-hq.ogg',
     394355: '394355_7456140-hq.ogg',
     462362: '462362_9159316-hq.ogg',
