@@ -1,3 +1,13 @@
+Bu sürümde servis baştan çizildi. Oyuncu sağdan ve soldan ayrı durur ve hedef kareye döner. Rakip de öyle.
+
+Neye bakılır:
+- Sağdan ve soldan birer servis at. Ayaklar, omuz ve raket kolu iki yanda farklı. Birinde duruş sana yanlış gelirse hangisi olduğunu yaz.
+- Ayaklar çizginin gerisinde durur ve top havadayken yerinden oynamaz. Çizgiye basan ya da kayan ayak görürsen yaz.
+- Top kortun biraz içinde, en yukarıda vurulur. Raket topa tam değiyor mu, ağır çekimde de bak.
+- Vuruştan sonra oyuncu kortun içine iner, sonra adımlayarak geri döner. Bir an yer değiştirmiş gibi görünürse yaz.
+- Düz, ikinci (kick) ve yana kaydırarak atılan slice servisin hareketi artık ayrı.
+- Servisin gücü, yönü ve zamanlaması değişmedi.
+
 Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık kortta çekilmiş gerçek tenis kayıtlarından geliyor. Büyük sayılardaki alkış bir ATP turnuvasından.
 
 Neye bakılır:
