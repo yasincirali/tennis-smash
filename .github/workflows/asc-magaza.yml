@@ -29,6 +29,7 @@ jobs:
           DAL: ${{ github.ref_name }}
         run: |
           case "$DAL" in
+            asc-magaza/oku-inceleme*) python tool/asc/inceleme_oku.py ;;
             asc-magaza/oku*) python tool/asc/oku.py ;;
             asc-magaza/kuru*) python tool/asc/magaza.py --kuru && python tool/asc/oku.py ;;
             asc-magaza/uygula*) python tool/asc/magaza.py && python tool/asc/oku.py ;;
