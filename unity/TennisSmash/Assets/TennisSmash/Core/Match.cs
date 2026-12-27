@@ -130,6 +130,8 @@ namespace TennisSmash.Core
         // çok %12 düşer, sapma en çok ×1,9 olur. ATIS_MIN'den önce gelen kaydırma o ana kadar bekler (top elden çıkmadan vurulmaz).
         // Top ATIS_SON'a kadar vurulmazsa tutulur, hak yanmaz. Dokunma (kaydırmasız) güvenli servistir ve tepe anında kendiliğinden
         // vurulur. Bot ve testler OnTouchDown çağırmadan kaydırır: atış o an başlar, tepe anında nötr zamanlamayla vurulur.
+        public const float SERVIS_ON = .3f, SERVIS_SAG = .25f;   // servis teması oyuncunun önünde ve sağında (m)
+        public bool ServisSagdan { get { return Sagdan; } }   // görünüm (2026-12-26): servis hangi yarıdan (servisçinin sağı)
         public const float ATIS_V0 = 6.1f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .62f, ATIS_MIN = .40f, ATIS_SON = 1.05f;
         public static readonly float[] SERVIS_MUK = { .10f, .07f, .06f };   // Pro .05 → .06 (2026-12-19, Pro dengesi)
         public const float SERVIS_MUK_HIZ = 1.06f, SERVIS_MUK_SAPMA = .8f, SERVIS_ZAMAN_HIZ = .12f, SERVIS_ZAMAN_SAPMA = .9f, SERVIS_ZAMAN_ARALIK = .3f;
@@ -418,7 +420,7 @@ namespace TennisSmash.Core
         // Slice servis (2026-12-13, yasin: "vuruşlar tenise uygun olmalı"): gerçek teniste ilk servisin üçüncü türü. Topun yanına
         // vurulur, yan dönüş (~2.800 rpm; profesyonel slice servis 2.000–3.000) topu nişan yönünde dışa kıvırır; düz servisten ~%8 yavaştır ama sekmeden sonra da kaçar
         // ve sağdan atılınca karşılayanı kortun dışına çeker. Hareket: hangi yöne olursa olsun yana baskın kaydırma (yön nişandır) (|dx| ≥ SLICE_SERVIS_YAN·|dy|, en az SLICE_SERVIS_MIN pt);
-        // aşağı-yukarı kaydırma eskisi gibi düz servistir. Klip serve_flat (slice servis klibi henüz çizilmedi). İkinci serviste
+        // aşağı-yukarı kaydırma eskisi gibi düz servistir. Klip adı serve_flat kalır; görünüm servisK = 2 ise serve_slice oynatır (SporcuView.ServisKlip, 2026-12-26). İkinci serviste
         // yana kaydırma kick'i değiştirmez (güvenli ikinci servis kuralı korunur). Kesen rakip (Style.kesme > 0, ör. Kesici)
         // geniş nişanlı ilk servislerinin kesme × RAKIP_SLICE kadarını slice atar; öteki rakipler eskisi gibi (denge bantları,
         // BotMac Kariyer satırı: her rakibe slice verince ilk turnuva 18/36 → 17/36 düştü). Bot (BotMac) dikey kaydırır.
@@ -459,7 +461,7 @@ namespace TennisSmash.Core
                 // (avantaj) atınca T'ye ve karşılayanın gövdesine. Raket hep sağ elde (CLAUDE.md), yani yön Sag(sv)'den gelir.
                 v *= SLICE_SERVIS_HIZ; top = SLICE_SERVIS_UST; yan = SLICE_SERVIS_RPM * YanIsaret(-Sag(sv));
             }
-            b.x = s.x + Sag(sv) * .25f; b.y = s.y + (sv == 0 ? -.3f : .3f); b.z = SERVIS_Z;
+            b.x = s.x + Sag(sv) * SERVIS_SAG; b.y = s.y + (sv == 0 ? -SERVIS_ON : SERVIS_ON); b.z = SERVIS_Z;
             float vx, vy, vz; AimInfo info;
             Court.Aim(b.x, b.y, b.z, tx, ty, v, top, yan, ikinci ? .25f : .06f, out vx, out vy, out vz, out info);
             b.vx = vx; b.vy = vy; b.vz = vz; b.wx = info.wx; b.wy = info.wy; b.wz = info.wz;
@@ -1009,7 +1011,7 @@ namespace TennisSmash.Core
                 if (atisT >= 0f)
                 {   // atış: top elden çıkar, yükselir ve düşer; gövdenin biraz önüne (fileye doğru) gider
                     atisT += dt; b.z = ATIS_Z0 + ATIS_V0 * atisT - 4.905f * atisT * atisT;
-                    b.y = s.y + (Servisci == 0 ? -.3f : .3f) * Math.Min(1f, atisT / ATIS_IDEAL);
+                    b.y = s.y + (Servisci == 0 ? -SERVIS_ON : SERVIS_ON) * Math.Min(1f, atisT / ATIS_IDEAL);
                 }
                 if (Servisci == 0)
                 {

@@ -135,7 +135,7 @@ namespace TennisSmash.Game
                 if (oturum.KarsiYok) y = oturum.KarsiArka ? "Arkadaşın bekleniyor" : "Bağlantı zayıf";
                 else if (!float.IsNaN(k)) { int sn = Mathf.Max(1, Mathf.CeilToInt(k)); if (sn != canliSn) { canliSn = sn; canliSnYazi = Dil.F("Servisini at: {0}", sn); } y = canliSnYazi; }
             }
-            else if (menu.Durum == Menu.Ekran.Duraklat || menu.Durum == Menu.Ekran.Rehber) menu.Kapat();   // panel açıkken maç bitti: maç sonu görünsün
+            else if (menu.Durum == Menu.Ekran.Duraklat || menu.Durum == Menu.Ekran.Rehber) Surdur();   // panel açıkken maç bitti: maç sonu görünsün
             hud.canliYazi = y;
             int r = CanliRovansDurum; if (r != canliRov) { canliRov = r; menu.CanliRovansYenile(); }
         }

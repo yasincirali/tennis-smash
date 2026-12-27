@@ -222,7 +222,7 @@ namespace TennisSmash.Game
             rap.AppendLine("menu_kalinti_mac " + root.Men.KapaliKalinti + " (0 olmalı: menüden maça geçince panelde fon / gölge kalmaz, 2026-12-15)");
             yield return Cek("01_acilis");
             root.Duraklat(); yield return Bekle(.5f); yield return Cek("46_duraklat");
-            root.Men.Kapat(); yield return Bekle(.2f);
+            root.Men.SurdurIstendi(); yield return Bekle(.2f);
             yield return Kadar(() => root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir, 10);
             root.Mac.OnTouchDown(); yield return Kadar(() => root.Mac.AtisKalan < .12f, 3); yield return Cek("02a_servis_atisi");
             yield return Kadar(() => root.Mac.atisT < 0f, 3);

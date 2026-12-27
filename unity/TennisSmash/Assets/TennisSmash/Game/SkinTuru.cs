@@ -97,7 +97,7 @@ namespace TennisSmash.Game
             Screen.SetResolution(390, 845, false); yield return Gec(.5f);
         }
         // Vuruşta kıyafet, saç ve aksesuar: kol yukarıdayken omuz parçaları, kuşak ve saç; içten geçme (IctenOlc) her saçta ve efsane takımlarda.
-        static readonly string[] VUR = { "serve_flat:20:13", "overhead:12:7", "fh_open:12:7", "bh2_drive:12:7" };
+        static readonly string[] VUR = { "serve_flat:20:13", "overhead:12:7", "fh_open:12:7", "bh2_drive:12:7", "serve_flat_av:20:13", "serve_kick:20:13" };
         IEnumerator Vuruslar()
         {
             tut = true; Kamera.AciAyarla(0); var g = new GameObject("vurus_kamera"); var c = g.AddComponent<Camera>(); c.CopyFrom(root.Cam); c.fieldOfView = 26f; c.nearClipPlane = .05f; c.enabled = false; Rect gv, rk;
