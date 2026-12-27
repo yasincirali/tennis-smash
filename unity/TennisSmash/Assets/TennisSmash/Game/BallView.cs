@@ -28,7 +28,7 @@ namespace TennisSmash.Game
         const float GOLGE_ALFA = .62f, GOLGE_BUYU = .15f;
         const float KAVIS_IZ_ALFA = .5f;
         const int IZ_MIN = 6;
-        const float VURUS_TUT = .045f, VURUS_AK = .13f; float tutT = 9f; Vector3 tutYer;
+        const float VURUS_TUT = .045f, VURUS_AK = .13f; float tutT = 9f, rakipServisT = 9f; Vector3 tutYer;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
         // parmak izi ve darbe halkasıyla aynı tablo (His.TUR_RENK). Önce aynı vuruş üç yerde üç renkti (sert izde beyaz-yeşil,
@@ -104,8 +104,12 @@ namespace TennisSmash.Game
             cap = Ball.R * 2f * (SonCekim.Plan(M) != SonPlan.Genel ? YAKIN_K : GORSEL_K);   // maç sonu yakın planında top gerçek boyuna yakın
             // Raket topa değsin (2026-12-23, SporcuView.Temas.cs): Core topu dokunuş anında yola çıkarır, raket temasa VURUS_TUT sn'de girer. Top o
             // sürede raketin buluştuğu noktada görünür, sonra VURUS_AK sn'de gerçek yoluna yetişir. Yalnız çizim: saat, yol ve sekme değişmez.
-            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == 0) { tutT = 0f; tutYer = Kit.W(e.x, e.y, e.z); } }
+            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == 0) { tutT = 0f; tutYer = Kit.W(e.x, e.y, e.z) + (e.tip == Ev.Servis ? SporcuView.ServisOn(0) : Vector3.zero); }
+                if (e.tip == Ev.Servis && e.taraf == 1) rakipServisT = 0f; }
             if (tutT < VURUS_TUT + VURUS_AK && M.sonVuran == 0) { float u = Mathf.Clamp01((tutT - VURUS_TUT) / VURUS_AK); p = Vector3.Lerp(tutYer, p, u * u * (3f - 2f * u)); tutT += dt; }
+            // Servis kortun içinde vurulur (SporcuView.SERVIS_GOR): atılan top fileye doğru o kadar fazla gider, rakibin topu vuruştan sonra yoluna döner.
+            if (M.faz == Faz.Servis && M.atisT >= 0f) p += SporcuView.ServisOn(M.Servisci) * Mathf.Min(1f, M.atisT / Match.ATIS_IDEAL);
+            else if (rakipServisT < VURUS_AK && M.sonVuran == 1) { float u = rakipServisT / VURUS_AK; p += SporcuView.ServisOn(1) * (1f - u * u * (3f - 2f * u)); rakipServisT += dt; }
             top.localPosition = p;
             // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
             for (int i = 0; i < M.evN; i++)

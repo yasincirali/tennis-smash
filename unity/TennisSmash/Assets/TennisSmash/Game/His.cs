@@ -122,7 +122,7 @@ namespace TennisSmash.Game
             if (hud != null && M.faz == Faz.Ralli && M.ralli >= KOC_RALLI) hud.Koc(4, KOC_DROP);
             for (int i = 0; i < M.evN; i++)
             {
-                var e = M.ev[i]; bool ben = e.taraf == 0; var p = Kit.W(e.x, e.y, e.z);
+                var e = M.ev[i]; bool ben = e.taraf == 0; var p = Kit.W(e.x, e.y, e.z) + (e.tip == Ev.Servis ? SporcuView.ServisOn(e.taraf) : Vector3.zero);
                 if (hud != null) Koc(e, ben);
                 switch (e.tip)
                 {
