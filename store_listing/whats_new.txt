@@ -1,3 +1,10 @@
+Bu sürümde alkışların, tribün mırıltısının ve vole sesinin kayıtları değişti. Yenileri, kaydı çekenin kendi paylaştığı kayıtlar. Öteki sesler aynı.
+
+Neye bakılır:
+- Güzel bir sayıdan ve maç sonundan sonra tribün alkışlar. Alkış fazla kapalı salon gibi ya da fazla yüksek geliyorsa yaz.
+- Sayı arasında tribünün mırıltısı duyulur. Tekrar ettiğini fark edersen yaz.
+- Filede vole vur. Ses kısa ve tok mu, öteki vuruşlardan ayrılıyor mu?
+
 Bu sürümde menüler sadeleşti ve tek düzene girdi. Oyun kuralları, fiyatlar ve ödüller aynı.
 
 Neye bakılır:
@@ -20,7 +27,7 @@ Neye bakılır:
 - Düz, ikinci (kick) ve yana kaydırarak atılan slice servisin hareketi artık ayrı.
 - Servisin gücü, yönü ve zamanlaması değişmedi.
 
-Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık kortta çekilmiş gerçek tenis kayıtlarından geliyor. Büyük sayılardaki alkış bir ATP turnuvasından.
+Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık kortta çekilmiş gerçek tenis kayıtlarından geliyor.
 
 Neye bakılır:
 - Her vuruş türü ayrı duyulur, aynı ses art arda tekrar etmez. Topu tam zamanında karşılayınca ses dolgun, zorlanınca donuk ve çerçeveye değmiş gibi. Farkı duyuyor musun?
