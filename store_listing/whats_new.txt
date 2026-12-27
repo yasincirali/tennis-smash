@@ -1,3 +1,35 @@
+Bu sürümde menüler sadeleşti ve tek düzene girdi. Oyun kuralları, fiyatlar ve ödüller aynı.
+
+Neye bakılır:
+- Oyna ekranı: kazancın tek şeritte, altında OYNA, Turnuvalar ve Diğer modlar. Antrenman, Arkadaş maçı ve Vuruş rehberi Diğer modlar'da. Görevler üstte, toplanacak ödül sayısı yanında. Aradığını bulmakta zorlanıyor musun?
+- Duraklat: skor başlığın altında tek tablo. Hiçbir yazı üst üste binmemeli.
+- Görev defterinde iki ve daha çok ödül hazırsa "Hepsini topla" çıkar.
+- Seçili olan her yerde limon rengi, altın yalnız top ve ödülde.
+- Alttan açılan sayfalarda Kapat sağ üstte, içeriden açılanlarda Geri sol üstte.
+- Telefonunda Ayarlar, Ekran ve Parlaklık, Metin Puntosu'nu büyüt: menü yazıları da büyür. Kesilen yazı görürsen hangi ekran olduğunu yaz.
+- Telefonunda Hareketi Azalt açıksa oyun da ona uyar.
+- VoiceOver'ı açıp menüde gezmeyi dene. Düğmelerin adı okunuyor, çift dokununca çalışıyor mu? Maçta kort doğrudan dokunuşla oynanır.
+
+Bu sürümde servis baştan çizildi. Oyuncu sağdan ve soldan ayrı durur ve hedef kareye döner. Rakip de öyle.
+
+Neye bakılır:
+- Sağdan ve soldan birer servis at. Ayaklar, omuz ve raket kolu iki yanda farklı. Birinde duruş sana yanlış gelirse hangisi olduğunu yaz.
+- Ayaklar çizginin gerisinde durur ve top havadayken yerinden oynamaz. Çizgiye basan ya da kayan ayak görürsen yaz.
+- Top kortun biraz içinde, en yukarıda vurulur. Raket topa tam değiyor mu, ağır çekimde de bak.
+- Vuruştan sonra oyuncu kortun içine iner, sonra adımlayarak geri döner. Bir an yer değiştirmiş gibi görünürse yaz.
+- Düz, ikinci (kick) ve yana kaydırarak atılan slice servisin hareketi artık ayrı.
+- Servisin gücü, yönü ve zamanlaması değişmedi.
+
+Bu sürümde oyunun bütün sesleri değişti. Vuruş, servis, file ve sekme artık kortta çekilmiş gerçek tenis kayıtlarından geliyor. Büyük sayılardaki alkış bir ATP turnuvasından.
+
+Neye bakılır:
+- Her vuruş türü ayrı duyulur, aynı ses art arda tekrar etmez. Topu tam zamanında karşılayınca ses dolgun, zorlanınca donuk ve çerçeveye değmiş gibi. Farkı duyuyor musun?
+- Rakibin vuruşu uzaktan gelir. Ses topun sağda mı solda mı olduğunu da söyler; kulaklıkla dene.
+- Toprakta, sert kortta ve çimde ayak sesi ve sekme farklı. Toprakta sert duruşta kayma duyulur.
+- Tribün sayı arasında konuşur, servisten önce susar, sayıya göre alkışlar. Gündüz, gece ve salon kortunun kendi havası var.
+- Ayarlar'da Sesler: Açık, Seyircisiz, Kapalı.
+- Ses vuruştan geç geliyorsa, çıtırtı varsa ya da bir ses rahatsız ediyorsa hangisi olduğunu yaz. Hem telefonun hoparlöründe hem kulaklıkta dene.
+
 Bu sürümde oyuncular, takımlar ve saçlar Blender'da yeniden modellendi. Şapka, gözlük, bileklik ve küpe geldi.
 
 Neye bakılır:

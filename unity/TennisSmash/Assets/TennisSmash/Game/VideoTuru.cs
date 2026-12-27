@@ -287,6 +287,7 @@ namespace TennisSmash.Game
         static string Temiz(string s) { var b = new StringBuilder(); foreach (char ch in s ?? "klip") b.Append(char.IsLetterOrDigit(ch) ? ch : '_'); return b.Length > 0 ? b.ToString() : "klip"; }
         internal static void WavYaz(AudioClip c, string yol)
         {
+            if (c.loadType != AudioClipLoadType.DecompressOnLoad) return;   // sıkıştırılmış duran uzun ses okunamaz (karisim.wav'da var)
             int n = c.samples * c.channels; var d = new float[n]; if (!c.GetData(d, 0)) return;
             using (var w = new BinaryWriter(File.Create(yol)))
             {

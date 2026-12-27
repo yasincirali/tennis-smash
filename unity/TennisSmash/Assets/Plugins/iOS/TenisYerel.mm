@@ -51,3 +51,28 @@ extern "C" float TenisEkranUzunPt(void)
     CGSize b = [UIScreen mainScreen].bounds.size;
     return (float)MAX(b.width, b.height);
 }
+
+// Telefonun yazı boyu ve Hareketi azalt ayarı (2026-12-26, tasarım bulguları; Birdie BirdieYerel.mm ile aynı tablo). Gövde metni boyu /
+// 17 pt (Apple HIG Dynamic Type: xS 14 … xxxL 23, erişilebilirlik 28 … 53). Kaça kadar büyüyeceğine menü karar verir (Menu.OlcekHesapla).
+extern "C" float TenisYaziOlcek(void)
+{
+    NSString *c = [UIApplication sharedApplication].preferredContentSizeCategory;
+    if (c == nil) return 1;
+    if ([c isEqualToString:UIContentSizeCategoryExtraSmall]) return 14 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategorySmall]) return 15 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryMedium]) return 16 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryExtraLarge]) return 19 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryExtraExtraLarge]) return 21 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryExtraExtraExtraLarge]) return 23 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryAccessibilityMedium]) return 28 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryAccessibilityLarge]) return 33 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryAccessibilityExtraLarge]) return 40 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryAccessibilityExtraExtraLarge]) return 47 / 17.0f;
+    if ([c isEqualToString:UIContentSizeCategoryAccessibilityExtraExtraExtraLarge]) return 53 / 17.0f;
+    return 1;
+}
+
+extern "C" int TenisHareketAzalt(void)
+{
+    return UIAccessibilityIsReduceMotionEnabled() ? 1 : 0;
+}

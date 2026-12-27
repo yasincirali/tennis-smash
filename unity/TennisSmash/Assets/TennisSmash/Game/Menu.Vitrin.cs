@@ -71,7 +71,7 @@ namespace TennisSmash.Game
         void CevirKur(VisualElement sahne)
         {
             sahne.pickingMode = PickingMode.Position; cevirEl = null;
-            if (!cevirdi) { cevirEl = Yazi("Çevirmek için sürükle", Y_DIP, SOLUK); cevirEl.style.position = Position.Absolute; cevirEl.style.left = Pt(16); cevirEl.style.bottom = Pt(8); sahne.Add(cevirEl); }
+            if (!cevirdi && !buyuk && !(dar && cokKisa)) { cevirEl = Yazi("Çevirmek için sürükle", Y_DIP, SOLUK); cevirEl.style.position = Position.Absolute; cevirEl.style.left = Pt(16); cevirEl.style.bottom = Pt(8); sahne.Add(cevirEl); }
             sahne.RegisterCallback<PointerDownEvent>(e => { if (tutan >= 0) return; tutan = e.pointerId; tutX = e.position.x; donHiz = 0f; donT = -1f; sahne.CapturePointer(e.pointerId); });
             sahne.RegisterCallback<PointerMoveEvent>(e =>
             {
@@ -136,8 +136,8 @@ namespace TennisSmash.Game
         {
             var T = Katalog.T[t]; int adet; bool kapali; int tutar = TakimEksik(t, out adet, out kapali), n = Katalog.TakimParca(t, takimTmp), sahip = Katalog.TakimSahip(t, Kayit.Acik), giyen = 0; var I = Kayit.I;
             for (int j = 0; j < n; j++) if (Kayit.giyili[(int)Kayit.P[takimTmp[j]].kat] == takimTmp[j]) giyen++;
-            var cb = Kutu(true); cb.style.paddingTop = Pt(8); cb.style.paddingBottom = Pt(10); cb.style.borderTopWidth = Pt(1); cb.style.borderTopColor = new Color(1, 1, 1, .08f);
-            var bil = Kutu(); bil.style.flexGrow = 1; bil.style.flexShrink = 1; bil.style.flexBasis = 0; bil.style.marginRight = Pt(10); bil.Add(Yazi(Dil.F("{0} takımı", Dil.T(T.ad)), Y_GOVDE, KREM, true));
+            var cb = Kutu(true); cb.style.paddingTop = Pt(8); cb.style.paddingBottom = Pt(12); cb.style.borderTopWidth = Pt(1); cb.style.borderTopColor = new Color(1, 1, 1, .08f);
+            var bil = Kutu(); bil.style.flexGrow = 1; bil.style.flexShrink = 1; bil.style.flexBasis = 0; bil.style.marginRight = Pt(12); bil.Add(Yazi(Dil.F("{0} takımı", Dil.T(T.ad)), Y_GOVDE, KREM, true));
             string alt; VisualElement dg;
             if (giyen == n) { alt = "Beş parça da üzerinde"; dg = SagSimge(Pasif("Giyili", D_ORTA, null, Y_GOVDE), "simge_onay", PASIF_YAZI, 18); }
             else if (sahip == n) { alt = "Hepsi senin"; dg = Birincil("Takımı giy", D_ORTA, null, () => { TakimGiy(t); SatinSonra(false); }); }

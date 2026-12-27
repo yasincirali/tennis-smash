@@ -2,7 +2,7 @@
 # oyuncak.py TIPLER notunda. Oyuncak tiplerinden farkı: gövde, kol ve bacak eksenleri bükülmez (1,0 = gerçek insan oranı);
 # baş, el ve ayak yalnız telefonda okunacak kadar büyür (yaklaşık 7 baş boyu). Konsept: /mnt/project-files/tennis-smash/
 # karakter-konsept/konsept_sade.png (atletik, geniş omuz, ince bel, belirgin ön kol ve baldır).
-import math
+import math, os as os_
 TIPLER = {
     'tenisci': dict(cins=1., kas=.82, kilo=.38, boyh=.6, etnik=(1 / 3, 1 / 3, 1 / 3), omuz=1.04, kalca=.98, sac='anime', sacRenk='#5B341F',
                     boy=1.0, bas=1.16, el=1.10, ayak=1.06, govde=(1., 1.04, 1.02), kalcaR=1., boyun=(1., 1.06), klav=1.08, kol=(1., 1.12), bacak=(1., 1.10),
@@ -193,6 +193,11 @@ def sap_yeri(tut):
     # Tutuş kare kare değişmez: Birdie bileğe sığmayan pozda forehand ↔ başparmak tutuşu arasında geçiyordu, teniste raket bir karede elde 50–80°
     # dönüyordu (yuzjump ölçümü). Tek tutuş; sığmayan burulmayı tutus.el_kur'un sürekli kayması karşılar (gerçek oyuncunun sapı elinde çevirmesi).
     if os.environ.get('TS_TEKTUT', '1') == '1': tutus.TIP['bh'] = dict(tutus.TIP['on'])
+    # Serviste kıta (continental) tutuşu (2026-12-26, yasin: "servis vuruş anında oyuncunun raket tutuş ... uygun durmalı"): işaret kökü üst sağ yüzde, yani raket
+    # yüzü avuca paralel değil, forehand tutuşundan bir yüz (45°) backhand'e dönük. Ön kol temasta içe döner (pronasyon), yassı avuçla itmez.
+    tutus.TIP['kita'] = dict(tutus.TIP['on'], yuz=tutus.TIP['on']['yuz'] + float(os.environ.get('TS_KITA', '45')))
+    tutus.KLIP_TUTUS.update({k: 'kita' for k in KLIP_KITA})
+KLIP_KITA = tuple('serve_' + t + y for t in ('setup', 'flat', 'kick', 'slice') for y in ('', '_av'))
 
 
 def sol_tutus_kur(m, insan):
@@ -204,6 +209,7 @@ def sol_tutus_kur(m, insan):
     def uygula(s, T):
         if s.tut and not getattr(s.tut, 'sap_tamam', False): sap_yeri(s.tut); s.tut.sap_tamam = True
         uyg0(s, T); w, uz = T.get('_sol', (0., 0.))
+        if s.tut and os_.environ.get('TS_SAG_IZ'): b = getattr(s.tut, 'bilgi', None); print('SAG', b and b[0], b and round(b[1], 2), 'kayma', round(getattr(s.tut, 'kayma', 0)), 'kalan', round(getattr(s.tut, 'kalan', 0)), 'acilar', getattr(s.tut, 'acilar', None), 'ekR', getattr(s.tut, 'ekR', None))
         if s.tut and w > 1e-3: _sol_kur(s, T, min(1., w), uz)
     I_.hedef, I_.uygula = hedef, uygula
 

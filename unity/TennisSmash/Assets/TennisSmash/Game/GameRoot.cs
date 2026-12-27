@@ -48,7 +48,7 @@ namespace TennisSmash.Game
             };
         }
         static Aksesuar Aks(int[] parca, Kategori k) { if ((int)k >= parca.Length) return new Aksesuar(); var p = Kayit.P[parca[(int)k]]; return new Aksesuar { model = p.kat == k ? p.model : null, r1 = Kit.Hex(p.renk), r2 = Kit.Hex(p.renk2 ?? p.renk), r3 = Kit.Hex(p.renk3 ?? p.renk2 ?? p.renk) }; }
-        public void His_Satin() { if (his != null) his.titresim.Titret(Tit.Basari); }
+        public void His_Satin() { if (his != null) his.Satin(); }
         internal static int Tohum = -1;   // yalnız çekim turu (VideoTuru -tssahne ses): aynı maç iki derlemede de aynı oynansın
         public void His_Tik() { if (his != null) his.Tik(); }   // menü dokunuşu (2026-12-11): kısa ses + hafif titreşim
         // 2026-12-19 (adlı kadro): menüde tam ad ve karşılaşma geçmişi; kariyer dışı (ZeminSec) maçta kadro sırası -1.
@@ -68,14 +68,23 @@ namespace TennisSmash.Game
         {
             if (!MacSuruyor) return;
             menu.duraklatAnt = match.Antrenman;
+            menu.duraklatTablo = null; menu.duraklatKort = Dil.F("{0} kort", Dil.Zemin(match.zemin.ad));
             if (match.Antrenman) menu.duraklatSkor = Dil.F("{0} · {1} kort", AntKayit.Baslik(antAyar), Dil.Zemin(match.zemin.ad));
-            else { var sk = match.skor; bool tb = sk.TieBreakMi; menu.duraklatSkor = Dil.F("Sen {0} – {1} {2} · {3} kort", tb ? sk.TieBreakPuan(0) : sk.SetOyunu(0), tb ? sk.TieBreakPuan(1) : sk.SetOyunu(1), Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad)); }
-            menu.duraklatCanli = CanliMacta; menu.Ac(Menu.Ekran.Duraklat); his.Tik();   // canlı maçta maç sürer (GameRoot.Canli.cs)
+            else { var sk = match.skor; bool tb = sk.TieBreakMi; menu.duraklatSkor = Dil.F("Sen {0} – {1} {2} · {3} kort", tb ? sk.TieBreakPuan(0) : sk.SetOyunu(0), tb ? sk.TieBreakPuan(1) : sk.SetOyunu(1), Dil.T(match.stil.ad), Dil.Zemin(match.zemin.ad));
+                menu.duraklatTablo = new[] { Dil.T("Sen"), sk.SetOyunu(0).ToString(), tb ? sk.TieBreakPuan(0).ToString() : Hud.PuanAd(sk.EkranIndeksi(0)), Dil.T(match.stil.TamAd), sk.SetOyunu(1).ToString(), tb ? sk.TieBreakPuan(1).ToString() : Hud.PuanAd(sk.EkranIndeksi(1)) }; }
+            menu.duraklatCanli = CanliMacta; menu.Ac(Menu.Ekran.Duraklat);
+            hud.Goster(false); hud.DurGoster(false);   // 2026-12-26: maç göstergesi panelin altından görünmez (skor başlıkla çakışıyordu); Surdur geri açar
+            his.Tik();   // canlı maçta maç sürer (GameRoot.Canli.cs)
         }
-        void Surdur() { menu.Kapat(); }
+        void Surdur() { menu.Kapat(); hud.Goster(true); }
+        // Ekran okuyucuya skor: set, oyun ya da tie-break puanı, tek cümle.
+        string SkorOku() { if (match.Antrenman) return Dil.T(AntKayit.Baslik(antAyar)); var sk = match.skor; if (sk.TieBreakMi) return Dil.F("Sen {0}, {1} {2}", sk.TieBreakPuan(0), Dil.T(match.stil.ad), sk.TieBreakPuan(1)); return Dil.F("Oyunlar {0}, {1}. Puan: sen {2}, {3} {4}", sk.SetOyunu(0), sk.SetOyunu(1), Hud.PuanAd(sk.EkranIndeksi(0)), Dil.T(match.stil.ad), Hud.PuanAd(sk.EkranIndeksi(1))); }
         void Yeniden() { if (CanliMacta) { CanliRovans(); return; } MacKur(); menu.Kapat(); hud.Goster(true); hud.Duyuru(antAyar != null ? AntDuyuru(antAyar) : match.stil.ipucu); }
         void Cik() { if (arkadas != null) { if (CanliMacta) CanliKapat(); MacKur(); ArkadasBitir(); return; } if (kupaNo >= 0) { MacKur(); KupaBitir(); return; } bool ant = antAyar != null; antAyar = null; MacKur(); if (ant) { menu.Ac(Menu.Ekran.Antrenman); hud.Goster(false); return; } menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); }
         void OnApplicationPause(bool durdu) { CanliArka(durdu); if (durdu) { if (kfaz == KlipFaz.Oynuyor) KlipIptal(); if (!CanliMacta) Duraklat(); Kayit.DiskeYaz(KayitBos); } }
+        // Telefonun yazı boyu ya da Hareketi azalt ayarı arka plandayken değişmiş olabilir (2026-12-26).
+        void OnApplicationFocus(bool odak) { if (odak) AyarYenile(); }
+        public void AyarYenile() { if (!Yerel.AyarOku()) return; His.hareketAzalt = Kamera.HareketAzalt; if (menu != null) menu.AyarDegisti(); }
         void OnApplicationQuit() { Kayit.DiskeYaz(false); }
         // iCloud'dan gelen kaydın uygulanabileceği an (2026-12-20): menü açık ve maçın üstüne açılan bir panel değil (duraklat, maç
         // sonu, maçtan açılan rehber). Süren maçın turnuvası ve turu maç ortasında değişmesin.
@@ -97,6 +106,7 @@ namespace TennisSmash.Game
 
         void Awake()
         {
+            Yerel.AyarOku();   // 2026-12-26: telefonun yazı boyu ve Hareketi azalt ayarı (Game/Yerel.cs)
             DilSecim.Kur();   // 2026-12-18: dil ilk metinden önce (telefonun dili ya da Ayarlar'daki seçim)
             // 120 Hz (2026-12-13, fikir turu 6. madde: dokunuş gecikmesi yarıya iner). iOS hedefi cihazın en yükseğine kırpar: 60 Hz
             // ekranda 60, ProMotion'da 120. iPhone'da 120'ye izin için Info.plist'e CADisableMinimumFrameDurationOnPhone gerekir
@@ -128,11 +138,12 @@ namespace TennisSmash.Game
             ben = PlayerView.Build(transform, 0, Kit.Hex("#F6F1E7")); rakip = PlayerView.Build(transform, 1, Kit.Hex("#14213D"));   // lacivert: toprak üstünde kırmızı kayboluyordu (açılıştaki rakip silüeti)
             RakipDurus();   // ilk maç rakip kurulmadan önce açıldı (YeniMac yukarıda)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
-            acilis = Acilis.Build(transform);   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
+            acilis = Acilis.Build(transform); acilis.Dokun = AcilisKapat;   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
             his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); Kayit.Degisti = BulutDegisti; menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Magaza.Degisti = menu.MagazaDegisti; Magaza.Verildi = t => His_Satin(); Magaza.Basla();   // 2026-12-22: işlem gözcüsü ve ürün listesi (ürün yoksa Dükkan'da bölüm yok)
+            ErisimKopru.Kur(transform, () => AcilisAcik ? acilis.Kok : menu.Acik ? menu.Kok : null, SkorOku, Duraklat, () => MacSuruyor && !KlipAcik);   // 2026-12-26: VoiceOver (Game/Erisim.cs)
             OyunMerkezi.Giris();   // 2026-12-19: en az bir maç bitmişse, perde açıkken (maçta değil); ilk oyuncuya ilk maç sonunda
             BaglantiKur();   // 2026-12-23: tennissmash://kupa/… (GameRoot.Kupa.cs)
             KlipKur();   // 2026-12-19: sayı klibi (GameRoot.Klip.cs)
@@ -305,6 +316,7 @@ namespace TennisSmash.Game
         }
         void Hava()
         {
+            if (his != null) his.Ortam(sahne, match.zemin, kupaNo >= 0 || match.o.final);   // 2026-12-26: kortun sesi (His.Ortam)
             if (SahneHava()) return;
             string id = match.zemin.id;
             if (id == "hard")
@@ -413,6 +425,7 @@ namespace TennisSmash.Game
             // servis rutini (ElTop): top sporcunun elinde, kemikler bu karede örneklendi. 2026-12-23: #58 bu yorumu satırın ortasına koymuştu,
             // antV.Sync ve AntrenmanIzle yorumda kalıp hiç çağrılmıyordu (antrenmanda top makinesi ve hedef halkası yok, drill rekoru yazılmıyordu).
             if (!perde) his.Soluk(match, dt, ben.Sporcu == null || ben.Sporcu.Beden == Kisi.ERKEK, rakip.Sporcu == null || rakip.Sporcu.Beden == Kisi.ERKEK);   // yalnız ses (Core/Nefes.cs)
+            if (!perde) his.Adimlar(match, ben.Sporcu, rakip.Sporcu, dt);   // ayak sesleri (2026-12-26)
             if (!perde) his.Isle(match);   // duraklatılmış maçta olay tamponu eski karede kalır: yeniden çalınmasın
             hud.Sync(match); onizle.Ciz(match, girdi);
             // Kamera yönetmeni: olaylar His ile aynı karede (olay tamponu yalnız bu Update'ten sonra geçerli). Perde açıkken

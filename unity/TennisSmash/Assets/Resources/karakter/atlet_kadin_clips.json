@@ -269,6 +269,51 @@
    "poses": 8,
    "hitK": -1,
    "hold": 0
+  },
+  {
+   "name": "serve_setup_av",
+   "first": 1065,
+   "last": 1083,
+   "loop": true,
+   "poses": 6,
+   "hitK": -1,
+   "hold": 0
+  },
+  {
+   "name": "serve_flat_av",
+   "first": 1093,
+   "last": 1150,
+   "loop": false,
+   "poses": 20,
+   "hitK": 13,
+   "hold": 9
+  },
+  {
+   "name": "serve_kick_av",
+   "first": 1160,
+   "last": 1217,
+   "loop": false,
+   "poses": 20,
+   "hitK": 13,
+   "hold": 9
+  },
+  {
+   "name": "serve_slice",
+   "first": 1227,
+   "last": 1284,
+   "loop": false,
+   "poses": 20,
+   "hitK": 13,
+   "hold": 9
+  },
+  {
+   "name": "serve_slice_av",
+   "first": 1294,
+   "last": 1351,
+   "loop": false,
+   "poses": 20,
+   "hitK": 13,
+   "hold": 9
   }
  ],
  "model": "atlet_kadin",
