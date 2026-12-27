@@ -21,6 +21,13 @@ permissions:
 jobs:
   ekran:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {ad: a, bolum: "menu,sevinc,mac"}
+          - {ad: b, bolum: "vurus"}
+          - {ad: c, bolum: "servis,yari,macsonu"}
     timeout-minutes: 230   # 2026-12-27: servis yarıları ve skin süresi (eski 155). 2026-12-23: özel kupa ve canlı maç turları eklendi (115 dk sınıra dayanıyordu)
     steps:
       - uses: actions/checkout@v4
@@ -72,11 +79,11 @@ jobs:
           sudo chmod -R a+rwX build
           mkdir -p "$RUNNER_TEMP/ekran"
           export LIBGL_ALWAYS_SOFTWARE=1
-          mkdir -p "$RUNNER_TEMP/ekran/skin"
-          timeout 3600 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/skin/player.log" -tsskin "$RUNNER_TEMP/ekran/skin" -tsdil tr || echo "çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/skin/rapor.txt" || true
-          grep -q "^skin bitti" "$RUNNER_TEMP/ekran/skin/rapor.txt" || { echo "::error::Skin turu bitmedi"; exit 1; }
+          K=kisi_${{ matrix.ad }}; mkdir -p "$RUNNER_TEMP/ekran/$K"
+          timeout 4800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+            -force-glcore -logFile "$RUNNER_TEMP/ekran/$K/player.log" -tskisi "$RUNNER_TEMP/ekran/$K" -tskisibolum ${{ matrix.bolum }} -tsdil tr || echo "çıkış kodu $?"
+          cat "$RUNNER_TEMP/ekran/$K/rapor.txt" || true
+          grep -q "^kisi bitti" "$RUNNER_TEMP/ekran/$K/rapor.txt" || { echo "::error::bitmedi"; exit 1; }
 
       # Sonuçlar ayrı dala (bulut oturumu artifact indiremiyor, dalı çekebiliyor): ekran-sonuc/r<run>/
       - name: ekran-sonuc dalına yaz
