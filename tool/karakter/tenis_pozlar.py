@@ -442,23 +442,23 @@ def _servis(yari, tip='duz'):
     """yari: +1 sağdan (eşitlik yarısı), -1 soldan (avantaj yarısı); tip: duz, kick, slice. Kupaya kadar üç tür aynıdır (kick'te top biraz geride): karşılayan okuyamaz."""
     K, S = tip == 'kick', tip == 'slice'
     set_ = _sol_el(D(SV_SET, **_SY, root=(.03, 0, .43), twist=65, pelvis=55, wrR=(.07, .27, .56), elR=(1, -.5, -.6)), .17); set_['sol'] = (0., SAP); set_['wrL'] = tuple(a + b for a, b in zip(set_['wrL'], (0, 0, .03)))   # top avuçta, el raketin önünde: atışa kalkarken tele değmesin
-    rock = D(SV_ROCK, **_SY, root=(.02, -.035, .42), twist=74, pelvis=58, fpL=10); rock = D(kol(rock, 'R', (.78, .20, -.58), (.22, .84, .34)), rk=gv(rock, (.22, .70, .62)), rkFace=gv(rock, (1, .35, .10)))
+    rock = D(SV_ROCK, **_SY, root=(.02, -.035, .42), twist=74, pelvis=58, fpL=10); rock = D(kol(rock, 'R', (.68, .32, -.66), (-.08, .92, .33)), rk=gv(rock, (-.22, .74, .62)), rkFace=gv(rock, (1, .35, .10)))
     toss = D(SV_TOSS, **_SY, root=(.03, .01, .412), twist=94, pelvis=62, fpL=0); toss = D(kol(toss, 'R', (.90, -.22, -.52), (.18, .55, .78)), rk=(.44, -.24, .86), rkFace=gv(toss, (.85, .5, .1)))
     toss = kol(toss, 'L', (-.62, .38, .62), (-.45, .42, .80))
     # kupa: dizler ~70°, kalça ön ayağın üstüne itilir, sol kol topu gösterir, raket başı dik
     kupa = D(SV_KUPA, **_SY, root=(.03, .055, .362), lean=egil(-19 if K else -15, 0), legen=(-7, 1), twist=115 if K else 113, pelvis=68, fpR=-12)
     kupa = kol(kupa, 'R', (1, -.12, -.06), (-.16, .22, 1)); kupa = kol(kupa, 'L', (-.55, .15, 1), (-.35, .15, 1)); kupa = D(kupa, rk=(-.05, .06, .99), rkFace=gv(kupa, (1, .3, .1)))
-    dus = D(SV_DUS, **_SY, root=(.0, .135, .428), lean=egil(-13 if K else -8, -15 if K else -12), legen=(0, -6), twist=66 if K else 58, pelvis=14, fpR=-26, fpL=-14); dus = D(dus, ftR=_yon(40), knR=(.85, .55, 0))
+    dus = D(SV_DUS, **_SY, root=(.0, .158, .430), lean=egil(-13 if K else -8, -15 if K else -12), legen=(0, -6), twist=56 if K else 46, pelvis=8, fpR=-26, fpL=-14); dus = D(dus, ftR=_yon(40), knR=(.85, .55, 0))
     dus = kol(dus, 'R', (1, .02, .22), (-.30, -.95, .02)); dus = kol(dus, 'L', (-.55, .55, .35), (.45, .75, .25)); dus = D(dus, rk=gv(dus, (.05, -.40, -.92)), rkFace=gv(dus, (1, -.2, 0)))
-    cik = D(SV_CIK, **_SY, root=(-.015, .20 if K else .215, .468), lean=egil(-2 if K else 4, -27 if K else -24), legen=(6, -8), twist=26 if K else 16, pelvis=-10 if K else -18, fpR=-36, fpL=-26); cik = D(cik, ftR=_yon(58), knR=(.6, .8, 0))
+    cik = D(SV_CIK, **_SY, root=(-.015, .222 if K else .238, .468), lean=egil(-2 if K else 4, -27 if K else -24), legen=(6, -8), twist=22 if K else 12, pelvis=-12 if K else -20, fpR=-36, fpL=-26); cik = D(cik, ftR=_yon(58), knR=(.6, .8, 0))
     cik = kol(cik, 'R', (.85, .30, .62), (-.05, -.35, .94)); cik = kol(cik, 'L', (-.45, .60, -.55), (.65, .65, .30)); cik = D(cik, rk=gv(cik, (.35, -.88, .05)), rkFace=gv(cik, (.9, .4, 0)))
     # temas: iki ayak yerden kesik, gövde sola ve öne yatar, kol gövdeye ~115°, dirsek ~18° bükük, top kortun içinde
-    hit = D(SV_HIT, **_SY, root=(-.06, .30 if K else .32, .478), lean=egil(9, -42) if K else egil(15, -37 if S else -39), legen=(8, -9), twist=-4 if K else -14 if S else -18, pelvis=-20 if K else -30, fpL=-34, fpR=-44)
+    hit = D(SV_HIT, **_SY, root=(-.06, .29 if K else .305, .478), lean=egil(9, -42) if K else egil(15, -37 if S else -39), legen=(8, -9), twist=-4 if K else -14 if S else -18, pelvis=-20 if K else -30, fpL=-34, fpR=-44)
     hit = D(hit, anL=(.0, .20, .105), ftL=_yon(50), anR=(-.03, -.03, .115), ftR=_yon(72), knR=(.35, .95, 0), knL=(.55, .85, 0))
     hit = kol(hit, 'R', *(((.62, .20, .76), (.30, .26, .92)) if K else ((.74, .14, .66), (.50, .26, .83)) if S else ((.72, .16, .68), (.48, .24, .845))), True); hit = D(hit, wrR=tuple(a + b * .022 for a, b in zip(hit['wrR'], (.5, .2, .84))));   # el, iki gövdenin gerçek kol boyuna kadar uzanır (dirsek ~18°)
     hit = kol(hit, 'L', (-.35, .55, -.75), (.75, .60, .10))
     hit = D(hit, rk=(-.32, .34, .885) if K else (-.08, .32, .945) if S else (-.24, .32, .915), rkFace=(.26, .95, -.02) if K else (-.30, .92, -.20) if S else (.03, .97, -.22))
-    pro = D(SV_PRO, **_SY, root=(-.05, .355 if K else .39, .455), lean=egil(18 if K else 26, -24), legen=(12, -9), twist=-26 if K else -44, pelvis=-34 if K else -40, fpL=-20, fpR=-50)
+    pro = D(SV_PRO, **_SY, root=(-.05, .35 if K else .375, .455), lean=egil(18 if K else 26, -24), legen=(12, -9), twist=-26 if K else -44, pelvis=-34 if K else -40, fpL=-20, fpR=-50)
     pro = D(pro, anL=(-.005, .33, .105), ftL=_yon(70), anR=(-.03, .02, .17), ftR=_yon(78), knR=(.25, 1, 0), knL=(.3, .95, 0))
     if K: pro = kol(pro, 'R', (.62, .50, .60), (.62, .66, .42), True); pro = D(pro, rk=(.76, .58, .28), rkFace=(.10, .35, .93))
     else: pro = kol(pro, 'R', (.22, .80, .56), (.0, .92, .38), True); pro = D(pro, rk=(-.05, .93, -.35), rkFace=(.72, .25, .64))

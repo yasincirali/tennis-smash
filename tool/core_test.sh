@@ -41,6 +41,9 @@ grep -E "rtt" /tmp/ts_canli.txt; tail -1 /tmp/ts_canli.txt
 # Özel kupalar (2026-12-23): açılış günü, akış, kayıt, bağlantı, maç süresi (Core/OzelKupa.cs). Maçları BotMac'in botu oynar.
 mcs -main:KupaTest -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kupa.exe tool/unity_test/KupaTest.cs tool/unity_test/BotMac.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kupa.exe > /tmp/ts_kupa.txt || { cat /tmp/ts_kupa.txt; exit 1; }
 grep -E "SÜRE" /tmp/ts_kupa.txt; tail -1 /tmp/ts_kupa.txt
+# Rakip temposu (2026-12-28): kaybedince yavaşlar, kazandıkça hızlanır; kişilik, kayıt, metin ve bot kariyeriyle denge (Core/Tempo.cs).
+mcs -optimize+ -main:TempoTest -nowarn:0219,0414,0649,0169 -out:/tmp/ts_tempo.exe tool/unity_test/TempoTest.cs tool/unity_test/BotMac.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_tempo.exe > /tmp/ts_tempo.txt || { cat /tmp/ts_tempo.txt; exit 1; }
+grep -E "oyuncu \(" /tmp/ts_tempo.txt; tail -1 /tmp/ts_tempo.txt
 # Kadraj (2026-12-13): skor ve Güç bantları, köşe taşması, dikey denge; 4 ekran oranı. Game/Kadraj.cs saf matematik.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kad.exe tool/unity_test/KadrajTest.cs unity/TennisSmash/Assets/TennisSmash/Game/Kadraj.cs && LANG=C.UTF-8 mono /tmp/ts_kad.exe > /tmp/ts_kad.txt || { grep FAIL /tmp/ts_kad.txt; exit 1; }
 tail -1 /tmp/ts_kad.txt

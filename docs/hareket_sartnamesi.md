@@ -379,3 +379,39 @@ Ek düzeltme: raket vuruşa girerken elde bir karede 50–80° burulmaz (tek tut
   üçü kupaya kadar aynıdır.
 - **Tutuş:** serviste kıta (continental) tutuşu, forehand tutuşundan 45° (`tenis_tip.KLIP_KITA`).
 - **Yer:** gövde baştan vuruş noktasına göre durur (`SporcuView.ServisYeri`), atışta ayak kaymaz; iniş kortun içinde, oradan yerine adımlarla döner (`KokTasi`).
+
+## 12. Oyunda oynandığı gibi (2026-12-28, yasin: "adımlamalar, backhand, forehand, overhead, servisler hepsinin süper gerçekçi olmasını istiyorum, servislerde bir sorun var")
+
+Klipler tek başına doğruydu; kusur oyunun onları birleştirmesindeydi. Ölçüm: oyunun kendi C# kodu (Core + SporcuView + BallView) Unity'siz küçük bir
+UnityEngine taklidiyle derlendi, 8 bot maçı (32 dk) 60 kare/sn oynatıldı. Telefon ölçümü değildir.
+
+| Ölçü | Önce | Sonra |
+|---|---|---|
+| Benim servisimde temastan önce en yüksek raket hızı, maç ortalaması | 73 m/s, öncesinde ~9 kare donuk | 51 m/s (tam zamanında 47), donuk kare 0 |
+| Benim servisimde gövdenin en hızlı karesi, ortalama | 11 m/s | 5,3 m/s |
+| Servis: topun vuruş karesinde atlaması | 40 cm | 0 |
+| Uzanarak vuruşta raket–top arası (benim fh / bh), ekranda çizilen top | 28 / 37 cm | 6 / 7 cm |
+| Benim volemde raket–top arası (fh / bh), ekranda çizilen top | 46 / 30 cm | 12 / 10 cm, en çok 29 |
+| Benim forehandimde temastan önce en yüksek raket hızı, ortalama | 61–71 m/s | ~30 m/s |
+| Basan ayağın kayması, bütün maç ortalaması (uçuş fazı dahil) | 1,10 m/s | 0,42 m/s |
+| Raket ya da ön kol gövdeden geçen kare | 0 | 0 |
+
+Kurallar:
+
+- **Servis saati.** Elden çıkıştan vuruşa .80 sn (`Match.ATIS_IDEAL`, eskiden .62). Top `ATIS_BIRAK`'a kadar avuçta, sonra yerçekimiyle raketin temas noktasından
+  geçer. Klip atış saatiyle durmadan akar (`AtisPoz`). Raket kolu yarım geri çekişle kupaya kalkar.
+- **Servis girdisi.** Tek harekette atıp kaydıran parmak tepeyi bekler, ceza almaz. Dokunuştan sonraki ikinci parmak güvenli servisi iptal eder, vuruşu o yapar.
+- **Vuruş ritmi** (`SporcuView.Ritim.cs`). Raket temasa kadar hızlanır, en hızlı an temastır. Savurma parmak kayarken başlar (`Parmak`).
+- **Doğru hazırlık.** Uzanma ve smaç Core'un planından önceden bilinir (`TahminKalite`, `TahminYer`); son adım vuruşun kendi hamlesidir (`HamleBacak`). Eskiden koşarken
+  leğen hep ayak işi klibinden geliyor, hamle hiç görünmüyordu: raketin topa yetişmemesinin asıl nedeni buydu.
+- **Omuz dönüşü.** Koşarken kaybolan leğen dönüşü bele eklenir (`OmuzDon`): bacaklar koşar, omuzlar yan döner.
+- **Alçak ve yüksek top.** Fark kolla değil dizle ve kısa sıçramayla kapanır (`dikey`).
+- **Plansız top.** Core dışarı gidecek topa plan yapmaz ama parmağım vurabilir: oyuncu topun hızına bakıp yine hazırlanır (`BosTop`).
+- **Son anda vurulan top.** Hamle, diz ve kol yetmezse kalan yolu top gelir (`TemasEk`, en çok 70 cm): raket savrulurken çizilen top bana doğru uçmayı sürdürür, raketin
+  olduğu yerde buluşurlar. Top, raketin o vuruştaki yolu kadar bekler (`GirisSure`, .05–.07 sn; eskiden sabit .045, raket gelmeden kalkıyordu). Core topu ve saati değişmez.
+- **Ayak kilidi** (`SporcuView.Ayak.cs`). Basan ayak yerinde kalır; dururken duruş değişirse ayak sürünmez, küçük bir düzeltme adımı atar.
+- **Tarama.** `fbx_icten.py` raketin nesne dönüşünü artık Unity gibi kare kare dörteve alır; Euler eğrisi iki kare arasında uzun yoldan dönüp oyunda olmayan bir
+  içten geçme gösteriyordu. Yeni servis: iki gövdede 0, klip geçişlerinde (11.060 kare) 0.
+
+Servis atışı uzayınca denge (aynı parmak hatası, sapma .04 sn, 450'şer maç; Yardımlı / Pro): mükemmel servis %83,5 / %60,3 → %84,1 / %60,7; servis hızı aynı;
+galibiyet %49,8 / %14,9 → %50,2 / %15,1. Mükemmel penceresi (`SERVIS_MUK`) ve cezalar değişmedi.

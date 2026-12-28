@@ -71,7 +71,27 @@ namespace TennisSmash.Core
         public static Style Rakip(int t, int tur) { return Rakip(t, tur, 0); }
         public static Style Rakip(int t, int tur, int deneme)
         {
-            return Guclendir(Kadro.U[Kadro.No(t, tur, deneme)], T[t].guc + tur * .25f);
+            return Atak(Guclendir(Kadro.U[Kadro.No(t, tur, deneme)], T[t].guc + tur * .25f), tur);
+        }
+        // Kariyer maçında rakip riske girer (2026-12-28, yasin kuralı: "normal maçlar kısa ... finaller ... 3-4 dakikayı aşmasın"): hücum
+        // eğilimi artar, topu daha sık açık köşeye oynar; ralli kısalır, maç kolaylaşmaz. Finalde çok (FINAL_*), turlarda az (TUR_*);
+        // risk rakibi biraz da kolaylaştırıyordu, *_HATA bunu geri alır: tempo 0'da, yeni servisle birlikte 1.008'er maçta kazanma tur / final
+        // main %65 / %66, hatasız payla %63 / %72 (final turdan kolay), bununla %65 / %61; final ortancası 3,1 dk, tur 3,2 dk.
+        // Sabırlı rakip (hücumu ve kesmesi az olan, Duvar) ayrıca *_SABIR payı kadar saldırır: 4 dk'yı aşan finallerin yarıya yakını onunlaydı.
+        // Duvar yine her turda en az saldıran rakiptir. Üst üste kazananın finalinde tempo onu .5 hücumun üstüne taşır: geride kalırsa kısa top
+        // yerine fileye çıkar (RakipTaktik.IlkPlan). Bunu engellemek iyi botta 4 dk'yı aşan finali %13'ten %18'e çıkardı.
+        // Ölçüm (tablo tool/unity_test/TempoTest.cs başlığında): 4 dk'yı aşan final orta botta %24 → %15, iyi botta %19 → %12; tur %24 → %14 ve %15 → %16.
+        // Denenen sayı düzenleri (mini set yerine, yalnız final; orta bot, o ölçümde mini set %16 ve kazanma %67): 7'lik maç tie-break'i %2
+        // ama final turdan belirgin kısa (ortanca 2,4 dk), kazanma %61; 8'lik %6, %56; 10'luk %32; 1–1'de 3'lük karar tie-break'i %11, %60;
+        // 1–1'de 5'lik (Fast4) %32. Mini set kaldı. Elenen öbür yollar: iki tarafın yorgunluğunu artırmak (süre aynı), finalde hatayı
+        // artırmak (%8–10 ama kazanma %81–87).
+        public const float FINAL_HUCUM = 1.5f, FINAL_HUCUM_EK = .2f, FINAL_KOSE = .3f, FINAL_SABIR = .25f, FINAL_HATA = .93f;
+        public const float TUR_KOSE = .25f, TUR_SABIR = .1f, TUR_HATA = .97f;
+        public static Style Atak(Style s, int tur)   // s kopyadır (Guclendir)
+        {
+            float sabir = Math.Max(0f, 1f - s.hucum - s.kesme);
+            if (!FinalMi(tur)) { s.hucum += sabir * TUR_SABIR; s.kose += TUR_KOSE; s.hata *= TUR_HATA; return s; }
+            s.hucum = Math.Max(s.hucum, Math.Min(Tempo.HUCUM_UST, s.hucum + Math.Min(FINAL_HUCUM_EK, s.hucum * (FINAL_HUCUM - 1f)) + sabir * FINAL_SABIR)); s.kose += FINAL_KOSE; s.hata *= FINAL_HATA; return s;
         }
         // Rakibin kopyasını g kadar sertleştirir (kişiliği aynı kalır); özel kupalar da bunu kullanır (Core/OzelKupa.cs).
         public static Style Guclendir(Style ham, float g)
@@ -155,11 +175,20 @@ namespace TennisSmash.Core
             return l;
         }
 
-        public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi, proKupa; public int ekTop, puanArti, siraOnce, siraSonra; }
+        // Rakip temposu (2026-12-28, Core/Tempo.cs): kaybedince sıradaki rakip yavaşlar, kazandıkça hızlanır. seri: üst üste galibiyet (+) / kayıp (−).
+        public int tempo = Tempo.ILK, seri;
+        public void TempoMac(bool kazandi, ref Sonuc r)
+        {
+            r.tempoOnce = tempo; seri = kazandi ? Math.Max(0, seri) + 1 : Math.Min(0, seri) - 1;
+            tempo = Tempo.Sonra(tempo, seri, kazandi); r.tempoSonra = tempo; r.seri = seri;
+        }
+
+        // seri 0 = tempo bu maçta işlenmedi (arkadaş maçı).
+        public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi, proKupa; public int ekTop, puanArti, siraOnce, siraSonra, tempoOnce, tempoSonra, seri; }
         // benOyun / oOyun: maçın (tek mini set) oyun skoru; bilinmiyorsa -1 (geçmişte yalnız galibiyet/yenilgi yazılır).
         public Sonuc MacBitti(bool kazandi, int benOyun = -1, int oOyun = -1)
         {
-            var r = new Sonuc(); proSeri = (tur == 0 || proSeri) && proMac; proMac = false; int no = SimdiRakipNo;
+            var r = new Sonuc(); TempoMac(kazandi, ref r); proSeri = (tur == 0 || proSeri) && proMac; proMac = false; int no = SimdiRakipNo;
             r.siraOnce = r.siraSonra = SiraNo;
             if (kazandi) gal[no]++; else yen[no]++;
             sonBen[no] = benOyun; sonO[no] = oOyun;
@@ -185,7 +214,7 @@ namespace TennisSmash.Core
         public string Kaydet()
         {
             var g = new string[Kadro.N]; for (int i = 0; i < g.Length; i++) g[i] = gal[i] + ":" + yen[i] + ":" + sonBen[i] + ":" + sonO[i];
-            return "2;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g) + ";e=" + string.Join(",", enIyi);
+            return "2;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g) + ";e=" + string.Join(",", enIyi) + ";h=" + tempo + "," + seri;
         }
         static int[] Dizi(string alan, int n, int ust)
         {
@@ -205,12 +234,12 @@ namespace TennisSmash.Core
             if (int.TryParse(p[3], out v)) kupaK = Math.Max(0, v);
             Array.Clear(gal, 0, gal.Length); Array.Clear(yen, 0, yen.Length);
             for (int i = 0; i < Kadro.N; i++) sonBen[i] = sonO[i] = -1;
-            string dAlan = null, gAlan = null, pAlan = null, eAlan = null; bool rAlan = false;
+            string dAlan = null, gAlan = null, pAlan = null, eAlan = null, hAlan = null; bool rAlan = false;
             for (int a = 6; a < p.Length; a++)
             {
                 if (p[a].StartsWith("d=")) dAlan = p[a].Substring(2); else if (p[a].StartsWith("g=")) gAlan = p[a].Substring(2);
                 else if (p[a].StartsWith("p=")) pAlan = p[a].Substring(2); else if (p[a].StartsWith("e=")) eAlan = p[a].Substring(2);
-                else if (p[a].StartsWith("r=")) rAlan = p[a] == "r=1";
+                else if (p[a].StartsWith("r=")) rAlan = p[a] == "r=1"; else if (p[a].StartsWith("h=")) hAlan = p[a].Substring(2);
             }
             var dK = Dizi(dAlan, n, int.MaxValue); for (int i = 0; i < n; i++) dK[i] %= Kadro.TURNUVA_BASI;
             if (gAlan != null)
@@ -241,6 +270,14 @@ namespace TennisSmash.Core
             acik = v1 ? ESKI_YENI[acikK] : acikK; turnuva = v1 ? ESKI_YENI[tK] : tK; tur = turK; kupa = kupaK; proSeri = rAlan;
             for (int t = 0; t < T.Length; t++) if (kupaT[t] > 0) enIyi[t] = ASAMA.Length - 1;
             enIyi[turnuva] = Math.Max(enIyi[turnuva], tur);
+            // Tempo (2026-12-28): eski kayıtta alan yok; hiç kazanmamış oyuncu ILK'ten, ötekiler kendi hızındaki rakipten başlar.
+            int galT = kupa + acik + tur; for (int i = 0; i < Kadro.N; i++) galT += gal[i];
+            tempo = galT > 0 ? 0 : Tempo.ILK; seri = 0;
+            if (hAlan != null)
+            {
+                var h = hAlan.Split(','); if (int.TryParse(h[0], out v)) tempo = Math.Max(Tempo.ALT[0], Math.Min(Tempo.UST, v));
+                if (h.Length > 1 && int.TryParse(h[1], out v)) seri = Math.Max(-9999, Math.Min(9999, v));
+            }
             return true;
         }
     }

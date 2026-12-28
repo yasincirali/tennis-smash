@@ -56,8 +56,10 @@ namespace TennisSmash.Game
         void Oyna()
         {   // Yetenek menüde değişmiş olabilir: maç aynı kort ve rakiple, güncel kademelerle yeniden kurulur (kort yeniden kurulmaz).
             Reklam.Hazirla();   // 2026-12-22: maç sonunda teklif edilebilecek video (SDK yokken boş)
-            antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
+            antAyar = null; MacKur(); odulVerildi = false; menu.Kapat(); hud.Goster(true); hud.Duyuru(MacDuyuru());
         }
+        // Maç başı duyurusu: rakibin ipucu. İlk maçta (2026-12-28, Core/Tempo.cs) rakibin şimdilik yavaş olduğu baştan söylenir.
+        string MacDuyuru() { string td = Kayit.I.mac == 0 && !Kayit.gecici ? Tempo.Durum(Kayit.K.tempo, Zorluk.Kip) : ""; return td.Length > 0 ? td : match.stil.ipucu; }
         void Devam() { if (arkadas != null) { if (CanliMacta) CanliKapat(); ArkadasBitir(); return; } if (kupaNo >= 0) { KupaBitir(); return; } YeniMac(); menu.siradaki = Siradaki(); menu.Ac(Menu.Ekran.Ana); hud.Goster(false); if (Kayit.I.mac >= 2) Reklam.Baslat(); }
         // Duraklat (2026-12-12, yasin: "durdurma ekranı yok, maçtan çıkamıyoruz"): maç saati durur (menü açıkken Update maçı
         // sürmez), kamera olduğu yerde kalır. Devam: kaldığı yerden. Yeniden başlat: aynı rakip ve kort, sıfırdan. Çık: ana
@@ -139,7 +141,7 @@ namespace TennisSmash.Game
             RakipDurus();   // ilk maç rakip kurulmadan önce açıldı (YeniMac yukarıda)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
             acilis = Acilis.Build(transform); acilis.Dokun = AcilisKapat;   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
-            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
+            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle; his.top = top;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); Kayit.Degisti = BulutDegisti; menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Magaza.Degisti = menu.MagazaDegisti; Magaza.Verildi = t => His_Satin(); Magaza.Basla();   // 2026-12-22: işlem gözcüsü ve ürün listesi (ürün yoksa Dükkan'da bölüm yok)
@@ -198,9 +200,9 @@ namespace TennisSmash.Game
             if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); ArkadasKayit.TarzEkle(match); Kayit.Kaydet(); }
             gorevYazildi = false;
             odulVerildi = false; uzunYazilan = 0;
-            // 2026-12-20 İlk galibiyet desteği (Core/IlkAdim.Destek): ilk galibiyete kadar, ilk 3 kariyer maçında, yalnız Yardımlı'da.
+            // 2026-12-28 Rakip temposu (Core/Tempo.cs): kaybedince rakip yavaşlar, kazandıkça hızlanır. Dünya turu ve özel kupalar; arkadaş, canlı ve antrenman hiç.
             bool kariyerMaci = antAyar == null && arkadas == null && kupaNo < 0 && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
-            var mStil = IlkAdim.Destek(stil, Kayit.I.mac, Kayit.I.galibiyet, Zorluk.Kip, kariyerMaci || (kupaNo >= 0 && !Kayit.gecici));   // 2026-12-23: ilk maçını özel kupada oynayan da desteklenir
+            var mStil = kariyerMaci || (kupaNo >= 0 && !Kayit.gecici) ? Tempo.Uygula(stil, Kayit.K.tempo, Zorluk.Kip) : stil;
             match = new Match(Tohum >= 0 ? Tohum : System.Environment.TickCount, CanliAyar() ?? new MatchOptions { kip = Zorluk.Kip, zemin = ZEMINLER[zeminSira], stil = mStil, yetenek = Kayit.I.KademeKopya(), skor = Kayit.K.SimdiBicim, ant = antAyar, final = kupaNo >= 0 ? Kariyer.FinalMi(Kayit.O.d[kupaNo].tur) : kariyerMaci && Kariyer.FinalMi(Kayit.K.tur), online = arkadas != null, degisimArasi = arkadas == null });   // kariyer biçimi: 2 oyunu ilk alan mini set, 40-40 altın puan (Kariyer.Bicim)
             antSet = 0;
             if (antAyar == null) match.KaydiBaslat(); KlipSifirla();   // 2026-12-19: sayı klibi için girdi kaydı (Core/SayiKlibi.cs)
@@ -421,6 +423,7 @@ namespace TennisSmash.Game
             if (!match.Antrenman && Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]) > uzunYazilan)
             { int hak = Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]); Kayit.I.UzunRalliOdul(hak - uzunYazilan); uzunYazilan = hak; Kayit.Kaydet(); }
             ben.Sevinc(sevincNo, men ? menu.SevincOnizle : -1);   // menüde Sevinç sekmesi / dükkanda seçili sevinç döngüde oynar
+            if (ben.Sporcu != null) ben.Sporcu.Parmak = girdi.CanliVar && !perde && !men ? (girdi.Canli.dist - 8f) / 45f : 0f;   // savurma parmakla başlar (SporcuView.Ritim.cs)
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); top.ElTop(match, ben, rakip, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             // servis rutini (ElTop): top sporcunun elinde, kemikler bu karede örneklendi. 2026-12-23: #58 bu yorumu satırın ortasına koymuştu,
             // antV.Sync ve AntrenmanIzle yorumda kalıp hiç çağrılmıyordu (antrenmanda top makinesi ve hedef halkası yok, drill rekoru yazılmıyordu).

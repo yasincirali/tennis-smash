@@ -75,7 +75,8 @@ public static class ArkadasTest
     // Profili n maç oynatıp tarz kodunu çıkarır (gerçek yol: sayaç → özet → metin → özet).
     static ArkadasKod Kodla(Profil p, int n, int[] kademe, int seviye, Kip kip)
     {
-        var t = new TarzSayac(); for (int s = 1; s <= n; s++) t.MacEkle(Oyna(900 + s, Kariyer.Rakip(1, s % 3), p, false, kip, kademe).M.TarzTopla());
+        // Tarz sabit rakiplerden öğrenilir (2026-12-28): Kariyer.Rakip'in maç kısaltma payı (Kariyer.Atak) değişince bu ölçüm oynamasın.
+        var t = new TarzSayac(); for (int s = 1; s <= n; s++) t.MacEkle(Oyna(900 + s, Kariyer.Guclendir(Kadro.U[Kadro.No(1, s % 3, 0)], Kariyer.T[1].guc + s % 3 * .25f), p, false, kip, kademe).M.TarzTopla());
         var k = new ArkadasKod { kimlik = 77 + n, mac = t.mac, ad = p.ad, seviye = seviye, kip = kip, tarz = t.Ozet() }; Array.Copy(kademe, k.kademe, 5);
         ArkadasKod o; ArkadasKod.Bul("Selam " + k.Yaz() + " hadi", out o); return o;
     }

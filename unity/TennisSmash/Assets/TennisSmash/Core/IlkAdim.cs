@@ -13,10 +13,7 @@
 //  • Ödül yalnız Top (toplam 460; görev defterinin dokuz zincirinin ilk kademeleri 9 × 60 = 540) ve yol bitince bir görünüm
 //    parçası (Altın raket, satılmaz; güç vermez). XP yok: seviye eğrisi (BotMac 6. bölüm) değişmesin.
 //  • Bot ölçümü (BotMac "İlk adımlar"): normal bot yolun sonuna 8–12 maçta varır. Gerçek oyuncu verisi yok, telefonda denenmedi.
-// İlk galibiyet desteği (Destek): ilk galibiyete kadar, en çok ilk DESTEK_MAC kariyer maçında ve yalnız Yardımlı'da rakip
-// biraz daha çok hata yapar ve biraz daha geç koşar. İlk maçı kaybeden yeni oyuncu turnuvadan elenir (Kariyer) ve oyunu
-// orada bırakabilir; destek bunu azaltır. Rakibin kişiliği (tip, taktik, servis türü) değişmez. Oyuncu ilk galibiyetini
-// alınca destek biter ve bir daha gelmez. Değerler BotMac "İlk galibiyet desteği" ölçümüyle seçildi (acemi bot).
+// İlk galibiyet desteği (2026-12-20) buradan çıktı: ilk galibiyette birden bitiyordu, yerine Core/Tempo.cs geldi (2026-12-28).
 // Yeni adım = BURADA sona eklenir (kayıt sırayla tutulur) + Dil.cs EN satırı + BotMac kontrol satırı.
 using System;
 
@@ -48,11 +45,13 @@ namespace TennisSmash.Core
             new IlkTanim(IlkTur.GorevOdul, "Görev defterinden bir ödül topla", "Aşağıdaki görevlerden birini bitir.", "simge_onay", 50),
             new IlkTanim(IlkTur.Parca, "Oyuncum'da yeni bir parça giy", "Satın al ya da seviyeyle aç.", "simge_oyuncum", 60),
             new IlkTanim(IlkTur.IlkKupa, "Kulüp turnuvasını kazan", "Çeyrek final, yarı final ve finali geç.", "simge_defne", 100),
-            new IlkTanim(IlkTur.SehirGalibiyet, "Şehir açıkta iki maç kazan", "Yeni turnuva sert kortta.", "simge_konum", 80),
+            new IlkTanim(IlkTur.SehirGalibiyet, "Şehir açıkta üç maç kazan", "Yeni turnuva sert kortta.", "simge_konum", 80),
         };
         // Son adım iki Şehir açık galibiyeti (2026-12-20): ilk ölçümde tek galibiyetle normal bot yolu medyan 6 maçta bitiriyordu,
         // hedef 8–10 (yol haritası). Kupa en az 3, Şehir'de iki galibiyet en az 2 maç daha ister.
-        public const int SEHIR_HEDEF = 2;
+        // 2026-12-28 (Core/Tempo.cs): rakip kaybedene göre yavaşlayınca normal bot yolu 6 maçta bitiriyordu; üç galibiyetle ortanca 7 (kapı 7–12,
+        // yeni ve acemi oyuncuda daha uzun). İşaret yapışkan: iki galibiyetle adımı sağlamış oyuncu geri düşmez.
+        public const int SEHIR_HEDEF = 3;
         public static int N { get { return T.Length; } }
         public static int ToplamOdul { get { int t = 0; foreach (var d in T) t += d.odul; return t; } }
 
@@ -93,19 +92,6 @@ namespace TennisSmash.Core
         {
             if (!Hazir) return 0;
             int t = T[alinan].odul; I.top += t; alinan++; return t;
-        }
-
-        // İlk galibiyet desteği. kariyer: kariyer maçı (antrenman ve ölçüm maçı değil).
-        public const int DESTEK_MAC = 3;
-        // İlk ölçüm (2026-12-20, CI): ×1,45 / −,45 / +,03 acemi botu ilk maçta yalnız %11 → %33 taşıyordu. Şimdi rakip BotMac'in
-        // "Zayıf" ölçüm rakibi bandında (hata ~1,7, hız ~4,2, tepki ~,30): normal bot onu 16 maçta en az 13 kez yener.
-        public const float DESTEK_HATA = 1.9f, DESTEK_HIZ = 1.0f, DESTEK_TEPKI = .08f, DESTEK_SERVIS = .7f;
-        public static bool DestekVar(int mac, int galibiyet, Kip kip, bool kariyer) { return kariyer && kip == Kip.Yardimli && galibiyet == 0 && mac < DESTEK_MAC; }
-        public static Style Destek(Style s, int mac, int galibiyet, Kip kip, bool kariyer)
-        {
-            if (!DestekVar(mac, galibiyet, kip, kariyer)) return s;
-            var d = s.Clone(); d.hata *= DESTEK_HATA; d.hiz = Math.Max(3.6f, d.hiz - DESTEK_HIZ); d.tepki += DESTEK_TEPKI; d.servis *= DESTEK_SERVIS;
-            return d;
         }
 
         public void Sifirla() { alinan = 0; gordu = 0; }
