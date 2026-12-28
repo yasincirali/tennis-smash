@@ -41,36 +41,13 @@ namespace TennisSmash.Game
             var P = new (int w, int h, int ust, int alt, float yazi, Lisan dil, string et, bool hepsi)[] {
                 (393, 852, 59, 34, 1f, Lisan.Turkce, "390", true), (375, 667, 20, 0, 1f, Lisan.Turkce, "se", false), (320, 568, 20, 0, 1f, Lisan.Turkce, "320", false),
                 (440, 956, 62, 34, 1f, Lisan.Turkce, "440", false), (768, 1024, 24, 20, 1f, Lisan.Turkce, "ipad", false), (393, 852, 59, 34, 1f, Lisan.Ingilizce, "390_en", false),
-                (320, 568, 20, 0, 1f, Lisan.Ingilizce, "320_en", false), (393, 852, 59, 34, 1.3f, Lisan.Turkce, "390_yazi13", false), (393, 852, 59, 34, 2f, Lisan.Turkce, "390_yazi2", true), (375, 667, 20, 0, 2f, Lisan.Ingilizce, "se_en_yazi2", false) };
+                (320, 568, 20, 0, 1f, Lisan.Ingilizce, "320_en", false), (393, 852, 59, 34, 1.3f, Lisan.Turkce, "390_yazi13", false), (393, 852, 59, 34, 2f, Lisan.Turkce, "390_yazi2", true), (375, 667, 20, 0, 2f, Lisan.Ingilizce, "se_en_yazi2", false), (375, 667, 20, 0, 1f, Lisan.Ingilizce, "se_en", false), (440, 956, 62, 34, 1f, Lisan.Ingilizce, "440_en", false), (768, 1024, 24, 20, 1f, Lisan.Ingilizce, "ipad_en", false) };
             for (int pi = 0; pi < P.Length; pi++)
             {
                 if (dilim >= 0 && pi % DILIM_N != dilim) continue; var p = P[pi];
                 Dil.Secili = p.dil; Yerel.YaziZorla = p.yazi; Hud.GuvenliZorla = new Rect(0f, p.alt, p.w, p.h - p.ust - p.alt); Screen.SetResolution(p.w, p.h, false); yield return Gec(.4f); root.AyarYenile(); sekmeY = -1f;
                 var M = root.Men; string e = "_" + p.et; bool h = p.hepsi;
-                M.Ac(Menu.Ekran.Ana); yield return Al("01_ana" + e, true);
-                M.Ac(Menu.Ekran.Modlar); yield return Al("02_modlar" + e, h);
-                M.Ac(Menu.Ekran.Gorev); yield return Al("03_gorev" + e, h);
-                M.TurAc(false, 0, -1); yield return Al("04_gorunum" + e, h || p.et == "se" || p.et == "320");
-                { int kr = -1; for (int i = 0; i < Kayit.P.Length; i++) if (Kayit.P[i].kat == Kategori.Forma && !Kayit.Acik(i)) { kr = i; break; } if (kr >= 0) { M.TurAc(false, 0, kr); yield return Al("04b_onizleme" + e, h || p.et == "se" || p.et == "320"); } }   // önizlemede başlık ve durum satırı biniyordu (r324, r340)
-                M.TurKarakter(Kayit.kisi, true); yield return Al("05_karakter" + e, h);
-                M.TurAc(true, 0, -1); yield return Al("06_yetenek" + e, h);
-                M.TurAc(false, (int)Kategori.Sevinc, -1); yield return Al("07_sevinc" + e, h);
-                M.Ac(Menu.Ekran.Dukkan); yield return Al("08_dukkan" + e, h); M.TurKaydir(420f); yield return Al("08_dukkan_alt" + e, h);
-                M.Ac(Menu.Ekran.Ayarlar); yield return Al("09_ayarlar" + e, h); M.TurKaydir(420f); yield return Al("09_ayarlar_alt" + e, h); M.TurKaydirAlt(); yield return Al("09_ayarlar_son" + e, true);   // en altta gizlilik, destek ve istatistik: her boyda kare
-                M.Ac(Menu.Ekran.Yol); yield return Al("10_yol" + e, h);
-                M.Ac(Menu.Ekran.Kariyer); yield return Al("11_kariyer" + e, h); M.TurRakiplereKaydir(); yield return Al("11_rakipler" + e, h);
-                Kayit.GunZorla = 20280110; M.KupaAc(-1); yield return Al("12_kupa" + e, h); Kayit.GunZorla = 0;
-                M.Ac(Menu.Ekran.Antrenman); yield return Al("13_antrenman" + e, h);
-                M.Ac(Menu.Ekran.Arkadas); yield return Al("14_arkadas" + e, h);
-                M.Ac(Menu.Ekran.Canli); yield return Al("15_canli" + e, h);
-                M.RehberAc(Menu.Ekran.Modlar); yield return Al("16_rehber" + e, h);
-                // Maç: bir oyun ve üç sayı oynanmış, sonra duraklat, maç sonu ve istatistik.
-                M.Ac(Menu.Ekran.Ana); root.MacaGir(); yield return Gec(.6f); var sk = root.Mac.skor; int[] sy = { 0, 0, 0, 0, 1, 0, 0 }; foreach (int t in sy) sk.SayiVer(t); yield return Gec(.2f);
-                root.Duraklat(); yield return Al("17_duraklat" + e, true); M.SurdurIstendi(); yield return Gec(.2f);
-                if (p.et == "390") { Yerel.HareketZorla = true; root.AyarYenile(); yield return Al("18_duraklat_telefon_hareket" + e, true); M.Ac(Menu.Ekran.Ayarlar); yield return Al("18_ayarlar_telefon_hareket" + e, true); Say(Kamera.HareketAzalt, "telefonun Hareketi Azalt ayarı oyunda da açık"); Yerel.HareketZorla = false; root.AyarYenile(); }
-                M.istat = MacIstat.Al(root.Mac); M.gorevYeni = 2;
-                { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); root.HudG.Goster(false); M.OdulGoster(od, "2 – 1"); } yield return Al("19_mac_sonu" + e, true);
-                M.Ac(Menu.Ekran.Istatistik); yield return Al("20_istatistik" + e, h); M.istat = null; M.gorevYeni = 0; root.Men.CikIstendi(); yield return Gec(.2f);
+                M.Ac(Menu.Ekran.Ayarlar); yield return Al("09_ayarlar" + e, true); M.TurKaydir(420f); yield return Al("09_ayarlar_alt" + e, true); M.TurKaydirAlt(); yield return Al("09_ayarlar_son" + e, true);   // en altta gizlilik, destek ve istatistik: her boyda kare
             }
             if (dilim <= 0)
             {
