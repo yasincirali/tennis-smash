@@ -16,7 +16,7 @@ namespace TennisSmash.Game
 {
     public partial class SporcuView
     {
-        const float GIRIS = .05f, KARISIM_VURUS = .05f;          // sn (gerçek süre)
+        const float GIRIS = VurusHis.GIRIS, KARISIM_VURUS = .05f;          // sn (gerçek süre)
         const float YERLES = .8f, HAMLE = .22f, HAMLE_UZAN = .42f, KOL_EK = .28f;   // m: hazırlıkta yerleşme, vuruşta kısa hamle (uzanma, vole ve smaçta adım), kolun ek erişimi üst sınırları
         const float YERLES_BAS = .55f, DONUS_BAS = .18f, DONUS_TAU = .22f, KOL_IN = .12f;   // sn
         const int YOL_GERI = 6, YOL_ILERI = 4;                   // temas karesinin çevresinde aranan yol (1/30 sn adım)

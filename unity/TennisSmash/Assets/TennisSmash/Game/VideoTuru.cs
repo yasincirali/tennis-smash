@@ -17,7 +17,7 @@ namespace TennisSmash.Game
 {
     public class VideoTuru : MonoBehaviour
     {
-        public const int FPS = 30;
+        public static int FPS = 30;
         // -tsboyut 1080x1920 (9:16, sosyal ve fragman) ya da 886x1920 (App Store önizleme boyutu). Bulut render'ı iPhone kaydı değildir.
         static int W = 1080, H = 1920;
         // -tspt <genişlik pt> (2026-12-19, mağaza görselleri): arayüz ölçeği gerçek cihazın nokta genişliğine göre. 1320x2868 için 440
@@ -26,6 +26,9 @@ namespace TennisSmash.Game
         static int KUCUK_W => W / 2; static int KUCUK_H => H / 2;          // kayıt dışı bekleme (maç sonunu beklerken): yazılım GL yükünü azaltır
         // -tssahne ses (2026-12-26, ses işi): kısa liste, sabit tohum; eski ve yeni sesle aynı sayılar çekilir. Oyunun gerçek karışımı
         // (AudioRenderer: kaynaklar, yön, döngüler, düzey) her sahnenin karisim.wav'ına yazılır; dengeyi ve kırpılmayı buradan ölçeriz.
+        // -tssahne temas (2026-12-28, vuruş hissi): top makinesiyle her vuruş türü üç temas sınıfında (mükemmel, temiz, zayıf; forehand ve backhand),
+        // 60 kare/sn, iki kamera. Kare başına ölçüm olcu.csv'de: topun ve raket kafasının yeri, donma, saat hızı. Eski ve yeni derleme aynı topları çeker.
+        static bool TEMAS_TURU; static readonly float[] TEMAS_ERKEN = { .01f, .01f, .10f, .10f, .17f, .17f }; int temasN; bool topAtildi; Vurus temasTur; StreamWriter olcu; Transform kure;
         static bool SES_TURU; readonly List<float> karisim = new List<float>(1 << 20); bool karVar; int karKanal = 2;
         string dir, sahne; bool yaz; int sahneKare; StreamWriter olay, ses; Texture2D tex;
         readonly HashSet<string> wavYazildi = new HashSet<string>(); readonly StringBuilder rap = new StringBuilder();
@@ -42,7 +45,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < a.Length - 1; i++)
             {
                 if (a[i] == "-tsvideo") d = a[i + 1];
-                if (a[i] == "-tssahne") SES_TURU = a[i + 1] == "ses";
+                if (a[i] == "-tssahne") { SES_TURU = a[i + 1] == "ses"; TEMAS_TURU = a[i + 1] == "temas"; if (TEMAS_TURU) FPS = 60; }
                 if (a[i] == "-tspt") { float pt; if (float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pt) && pt > 100f) PT = pt; }
                 if (a[i] == "-tsboyut") { var p = a[i + 1].Split('x'); int w, h; if (p.Length == 2 && int.TryParse(p[0], out w) && int.TryParse(p[1], out h)) { W = w; H = h; } }
             }
@@ -71,6 +74,7 @@ namespace TennisSmash.Game
                 var e = M.ev[i];
                 if (olay != null && yaz) olay.WriteLine(sahneKare + "," + e.tip + "," + e.taraf + "," + e.vurus + "," + e.guc.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture));
             }
+            if (TEMAS_TURU) { BotTemas(M); return; }
             if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && !servisBekle)
                 M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -160, speed = 1.6f + 1.0f * (float)rng.NextDouble(), dist = 186, ms = 120 });
             if (M.faz == Faz.Ralli && M.sonVuran != 0 && M.HitWindow() && Time.frameCount - sonVurusKare > 9)
@@ -82,6 +86,43 @@ namespace TennisSmash.Game
                     M.SwipeShot(Kaydir(v)); sonVurusKare = Time.frameCount;
                 }
             }
+        }
+
+        void BotTemas(Match M)
+        {
+            float er = TEMAS_ERKEN[temasN % TEMAS_ERKEN.Length];
+            if (M.AntServis)
+            {   // atış, sonra tepeye göre: tam zamanında, biraz ve çok erken / geç
+                if (M.faz != Faz.Servis || !M.ServisHazir) return; float sk = er < .05f ? 0f : er < .15f ? -.14f : -.27f;
+                if (M.atisT < 0f) M.OnTouchDown(); else if (M.AtisKalan <= sk) { M.SwipeServe(new SwipeInput { dx = 20, dy = -160, speed = 2.2f, dist = 186, ms = 90 }); temasN++; }
+                return;
+            }
+            if (M.sonVuran == 0 || M.faz != Faz.Ralli) { topAtildi = false; return; }
+            float k = M.BenKalan; if (topAtildi || float.IsNaN(k) || k > er) return;
+            topAtildi = true; temasN++; M.SwipeShot(Kaydir(temasTur));
+        }
+        IEnumerator TemasSahneleri()
+        {
+            PlayerPrefs.SetInt("ts_koc", int.MaxValue); kure = root.GetComponentInChildren<BallView>(true).transform.Find("kure"); root.ZeminSec(1); yield return Gec(.3f);
+            for (int kam = 0; kam < 2; kam++)
+            {
+                Kamera.AciAyarla(kam == 0 ? Kadraj.VARSAYILAN_ACI : (Kadraj.VARSAYILAN_ACI + 1) % Kadraj.ACILAR.Length); root.KadrajYenile(); yield return null;
+                Vurus[] tur = kam == 0 ? new[] { Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Vole, Vurus.Smac, Vurus.Servis } : new[] { Vurus.Topspin, Vurus.Sert };
+                foreach (var v in tur)
+                {
+                    temasTur = v == Vurus.Vole ? Vurus.Topspin : v == Vurus.Smac ? Vurus.Sert : v; temasN = 0; topAtildi = false; rng = new System.Random(7);
+                    root.AntrenmanBasla(new AntAyar { kip = AntKip.Makine, karisik = false, tip = v }); yield return null;
+                    Basla("t" + kam + "_" + v.ToString().ToLowerInvariant()); olcu = new StreamWriter(Path.Combine(dir, sahne, "olcu.csv")); olcu.WriteLine("kare,topx,topy,topz,rakx,raky,rakz,ekranx,ekrany,donma,saat,vuran");
+                    float sinir = Time.time + 26f; while (temasN < TEMAS_ERKEN.Length && Time.time < sinir) yield return null;
+                    yield return Gec(1.2f); olcu.Close(); olcu = null; Bitir();
+                }
+            }
+            rap.AppendLine("bitti temas"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0);
+        }
+        void OlcuYaz()
+        {
+            if (olcu == null || kure == null || root.Mac == null) return; var c = System.Globalization.CultureInfo.InvariantCulture; Vector3 t = kure.position, k = root.Ben.Sporcu != null ? root.Ben.Sporcu.RaketKafa : Vector3.zero, e = root.Cam.WorldToScreenPoint(t);
+            olcu.WriteLine(string.Format(c, "{0},{1:0.000},{2:0.000},{3:0.000},{4:0.000},{5:0.000},{6:0.000},{7:0.0},{8:0.0},{9:0.000},{10:0.000},{11}", sahneKare + 1, t.x, t.y, t.z, k.x, k.y, k.z, e.x, e.y, root.Mac.Donma, root.Mac.zamanK, root.Mac.sonVuran));
         }
 
         void Awake()
@@ -108,6 +149,7 @@ namespace TennisSmash.Game
             karKanal = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2; karVar = AudioRenderer.Start(); rap.AppendLine("karisim kaydi " + karVar + " kanal " + karKanal + " hz " + AudioSettings.outputSampleRate + " tampon " + AudioSettings.GetConfiguration().dspBufferSize);
             servisBekle = true; root.AcilisKapat(); yield return Gec(1.5f);
             if (SES_TURU) { yield return SesSahneleri(); yield break; }
+            if (TEMAS_TURU) { yield return TemasSahneleri(); yield break; }
 
             // K12 ana menü
             root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.5f);
@@ -271,6 +313,7 @@ namespace TennisSmash.Game
             {
                 yield return son; KarisimAl();
                 if (!yaz || Screen.width != W || Screen.height != H) continue;
+                OlcuYaz();
                 if (tex == null) tex = new Texture2D(W, H, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
                 sahneKare++; File.WriteAllBytes(Path.Combine(dir, sahne, sahneKare.ToString("00000") + ".jpg"), tex.EncodeToJPG(94));

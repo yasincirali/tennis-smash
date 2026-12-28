@@ -5,10 +5,10 @@
 // bir kare geç gelebiliyor (Birdie 2026-11-05 ölçümü), ralli vuruşları birkaç saniye arayla geldiği için her darbeden sonra yeniden.
 #import <UIKit/UIKit.h>
 
-static UIImpactFeedbackGenerator *tsAgir = nil, *tsOrta = nil, *tsHafif = nil;
+static UIImpactFeedbackGenerator *tsAgir = nil, *tsOrta = nil, *tsHafif = nil, *tsYumusak = nil, *tsKati = nil;
 static UINotificationFeedbackGenerator *tsBildirim = nil;
 
-static void tsIsit(void) { [tsAgir prepare]; [tsOrta prepare]; [tsHafif prepare]; [tsBildirim prepare]; }
+static void tsIsit(void) { [tsAgir prepare]; [tsOrta prepare]; [tsHafif prepare]; [tsYumusak prepare]; [tsKati prepare]; [tsBildirim prepare]; }
 
 static void tsHazirla(void)
 {
@@ -16,6 +16,8 @@ static void tsHazirla(void)
     tsAgir = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleHeavy];
     tsOrta = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium];
     tsHafif = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleLight];
+    tsYumusak = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleSoft];
+    tsKati = [[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleRigid];
     tsBildirim = [[UINotificationFeedbackGenerator alloc] init];
     tsIsit();
 }
@@ -37,6 +39,18 @@ extern "C" void TenisTitresim(int tur)
             case 3: [tsBildirim notificationOccurred:UINotificationFeedbackTypeSuccess]; break;
             default: [tsBildirim notificationOccurred:UINotificationFeedbackTypeError]; break;
         }
+        tsIsit();
+    });
+}
+
+// Vuruş darbesi (2026-12-28, yasin: "vuruş hissinden haz almalıyım"): temasın sınıfı elde ayırt edilsin diye tip ve şiddet ayrı verilir.
+// 0 yumuşak (zayıf temas), 1 hafif, 2 orta, 3 ağır, 4 katı (mükemmel). Soft, Rigid ve şiddet iOS 13+; alt sınırımız 15.
+extern "C" void TenisDarbe(int stil, float siddet)
+{
+    dispatch_async(dispatch_get_main_queue(), ^{
+        tsHazirla();
+        UIImpactFeedbackGenerator *g = stil == 0 ? tsYumusak : stil == 1 ? tsHafif : stil == 2 ? tsOrta : stil == 3 ? tsAgir : tsKati;
+        [g impactOccurredWithIntensity:(CGFloat)siddet];
         tsIsit();
     });
 }

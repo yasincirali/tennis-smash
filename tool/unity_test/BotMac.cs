@@ -258,7 +258,7 @@ public static class BotMac
                 S.araBas = -1f;
             }
             // 2026-12-17: önemli sayı ağır çekiminde taban AGIR_TABAN, rampa (1 − AGIR_TABAN) / AGIR_IN (izin agirYanlis'te sınanır).
-            float alt = agirHak ? Match.AGIR_TABAN : taban, adim = Math.Max((1 - taban) / Match.PENCERE_IN, agirHak || zk < taban - 1e-4f ? (1 - Match.AGIR_TABAN) / Match.AGIR_IN : 0f);
+            float alt = agirHak ? Match.AGIR_TABAN : taban, adim = Math.Max((1 - taban) / Math.Min(Match.PENCERE_IN, Match.PATLA_OUT), agirHak || zk < taban - 1e-4f ? (1 - Match.AGIR_TABAN) / Match.AGIR_IN : 0f);
             if (M.zamanK < alt - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > adim * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.gercekSn = kare * dt;
