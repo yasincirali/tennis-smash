@@ -21,11 +21,11 @@ namespace TennisSmash.Core
         // Raketin bekleme pozundan topa girmesi (gerçek sn; SporcuView.Temas.cs aynı sabiti okur). SES_ON: ses donanımı komuttan ~1–2 kare sonra
         // duyulur (Unity DSP tamponu 512 örnek), bu yüzden vurma sesi temastan bir kare (60 Hz) önce istenir. Telefonda kulakla denenmedi.
         public const float GIRIS = .05f, SES_ON = .017f;
-        // Top çizimi: temas bitince top Core yolundaki yerine Ak sn'de yetişir; geride kaldığı süre doğrusal erir, böylece ilk kareden tam hızla
-        // (biraz üstünde) çıkar. Eski yumuşak geçiş (u²(3 − 2u)) sıfır hızla başlıyordu. Sınıfa göre: zayıf top raketten daha ağır ayrılır, mükemmel fırlar.
-        // İlk sürümde tek süreydi ve temizde ağır çekim yavaş açılıyordu: dokuz türün hepsinde zayıf vuruş temizden hızlı çıkıyordu (sert 47 / 38 m/sn).
-        static readonly float[] AK = { .18f, .10f, .08f };
-        public static float Ak(TemasSinif s) { return AK[(int)s]; }
+        // Top çizimi: temas bitince top Core yolundaki yerine Ak sn'de yetişir; geride kaldığı süre doğrusal erir, böylece ilk kareden kendi hızının
+        // (1 + ITIS) katıyla çıkar ve yavaşlar. Eski yumuşak geçiş (u²(3 − 2u)) sıfır hızla başlıyordu. ITIS sınıfa göre: zayıf top ağır ayrılır, mükemmel
+        // fırlar. Süre geride kalınan süreden çıkar; sabit süreyle raketi geç gelen temiz vuruş mükemmelden hızlı çıkıyordu (servis hareketiyle birlikte ölçüldü).
+        static readonly float[] ITIS = { .15f, .28f, .4f }; public const float AK_MIN = .04f;
+        public static float Ak(TemasSinif s, float geri) { return Math.Max(AK_MIN, geri / ITIS[(int)s]); }
         // Bunun altı: kolun ucuyla yetişilen top. Volede top çok hızlı geldiği için 0,09 sn'lik küçük zaman farkı bile kaliteyi .17'ye indiriyor (sınır .1);
         // yer vuruşunun ölçüsüyle volelerin temizi hiç yoktu (makinede 250 zayıfa 5 temiz).
         public const float ZAYIF_Q = .2f, ZAYIF_Q_VOLE = .13f;
@@ -45,7 +45,7 @@ namespace TennisSmash.Core
         public static float Donma(TemasSinif s, float tur) { return s == TemasSinif.Zayif ? 0f : Math.Max(tur, TEMIZ_EN_AZ); }
 
         // Çizilen topun temas noktasından Core konumuna payı (0..1). mac = vuruştan beri maç sn, geri = temas bittiği anda maç saatinin ne kadar
-        // önde olduğu (maç sn), t = temas bittikten sonra geçen gerçek sn, ak = Ak(sınıf).
+        // önde olduğu (maç sn), t = temas bittikten sonra geçen gerçek sn, ak = Ak(sınıf, geri).
         public static float TopPay(float mac, float geri, float t, float ak)
         {
             if (mac <= 1e-5f) return 0f; float kalan = geri * Math.Max(0f, 1f - t / ak), u = 1f - kalan / mac;

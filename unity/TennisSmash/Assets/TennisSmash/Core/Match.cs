@@ -974,6 +974,8 @@ namespace TennisSmash.Core
             // tek karede sıçramaz kuralı donmada da tutar).
             if (o.online || hitStopKapali) donmaSira = 0f;
             if (o.online) { donma = 0f; agirT = 0f; }   // online: saat hep gerçek hız (MatchOptions.online)
+            // Kendi vuruşumun tutuşunda saat donarken pencere ağır çekimi açılır: top bırakıldığı karede tam hızda (raket topa çabuk girince yarı hızla çıkıyordu).
+            if (donma > 0f && patla && agirT <= 0f && sonVuran == 0) zamanK = Math.Min(1f, zamanK + (1f - PENCERE_TABAN[(int)o.kip]) / PATLA_OUT * dt);
             if (donma > 0f) { donma = Math.Max(0f, donma - gd); if (hitStopKapali) donma = 0f; dokundu = false; return; }
             if (agirT > 0f) agirT = Math.Max(0f, agirT - gd);
             // Ağır çekim: top bana geliyor ve temasa PENCERE_ON'dan az kaldıysa taban hıza iner (gerçek süreyle rampalanır).

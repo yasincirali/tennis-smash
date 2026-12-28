@@ -49,9 +49,9 @@ static class VurusHisTest
                 }
                 else
                 {
-                    sonra += dt; float u = VurusHis.TopPay(M.VurusGecen, geri, sonra, VurusHis.Ak(T.sinif)); for (int j = 0; j < 3; j++) p[j] = yer[j] + (p[j] - yer[j]) * u;
+                    sonra += dt; float u = VurusHis.TopPay(M.VurusGecen, geri, sonra, VurusHis.Ak(T.sinif, geri)); for (int j = 0; j < 3; j++) p[j] = yer[j] + (p[j] - yer[j]) * u;
                     if (T.ilkHiz == 0f) T.ilkHiz = Uzak(p, once) / dt;
-                    if (sonra >= VurusHis.Ak(T.sinif)) { T.enBuyukGeri = 1f - u; T.bitti = true; T = null; }
+                    if (sonra >= VurusHis.Ak(T.sinif, geri)) { T.enBuyukGeri = 1f - u; T.bitti = true; T = null; }
                 }
                 once = p;
             }
@@ -99,7 +99,7 @@ static class VurusHisTest
                     gecen += dt; bool degdi = gecen >= M.GirisSure - 1e-4f; if (M.Donma > 0f) { T.donma += dt; if (!degdi) T.erkenDonma = true; }
                     if (degdi && M.Donma <= 0f) { birakti = true; geri = M.VurusGecen; sonra = 0; T.bekle = gecen; }
                 }
-                else { sonra += dt; float u = VurusHis.TopPay(M.VurusGecen, geri, sonra, VurusHis.Ak(T.sinif)); T.ilkHiz = u * Uzak(new[] { M.gbx, M.gby, M.gbz }, yer) / dt; T.bitti = true; L.Add(T); T = null; }
+                else { sonra += dt; float u = VurusHis.TopPay(M.VurusGecen, geri, sonra, VurusHis.Ak(T.sinif, geri)); T.ilkHiz = u * Uzak(new[] { M.gbx, M.gby, M.gbz }, yer) / dt; T.bitti = true; L.Add(T); T = null; }
             }
         }
         return L;
@@ -134,7 +134,7 @@ static class VurusHisTest
             Kontrol(et + "top raketten ilk karede tam hızla çıkar (hepsi ≥ %80, ortanca ≥ %100)", B.All(x => x.ilkHiz >= x.hiz * .8f) && Med(B.Select(x => x.ilkHiz / x.hiz)) >= 1f, "ortanca %" + (100 * Med(B.Select(x => x.ilkHiz / x.hiz))).ToString("0") + ", en az %" + (100 * B.Min(x => x.ilkHiz / x.hiz)).ToString("0"));
             var S = new[] { Vurus.Topspin, Vurus.Sert, Vurus.Slice }.Select(v => new[] { TemasSinif.Zayif, TemasSinif.Temiz, TemasSinif.Mukemmel }.Select(s => Med(B.Where(x => x.tur == v && x.sinif == s).Select(x => x.ilkHiz))).ToArray()).ToArray();
             Kontrol(et + "mükemmel top temizden ≥ %5 hızlı çıkar, temiz zayıftan yavaş değil", S.All(a => a[1] >= a[0] * .97f && a[2] >= a[1] * 1.05f), "topspin / sert / slice m/sn " + string.Join(" | ", S.Select(a => string.Join(" ", a.Select(v => v.ToString("0"))))));
-            Kontrol(et + "çizilen top Core yoluna yetişir", B.All(x => x.enBuyukGeri < 1e-3f), "en geç " + VurusHis.Ak(TemasSinif.Zayif) + " sn");
+            Kontrol(et + "çizilen top Core yoluna yetişir", B.All(x => x.enBuyukGeri < 1e-3f), "");
             Kontrol(et + "dakik oyuncuda zayıf temas azınlıkta (≤ %30)", pay(TemasSinif.Zayif) <= 30f, "zayıf %" + pay(TemasSinif.Zayif).ToString("0") + ", temiz %" + pay(TemasSinif.Temiz).ToString("0") + ", mükemmel %" + pay(TemasSinif.Mukemmel).ToString("0"));
         }
         foreach (Vurus v in new[] { Vurus.Guvenli, Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Kisa, Vurus.Lob, Vurus.Vole, Vurus.Smac, Vurus.Servis })

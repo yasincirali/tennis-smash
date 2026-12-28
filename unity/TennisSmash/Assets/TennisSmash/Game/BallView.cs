@@ -145,7 +145,7 @@ namespace TennisSmash.Game
                 gecen += dt; giris = M.GirisSure; p = tutYer;
                 if (gecen >= M.GirisSure - 1e-4f && M.Donma <= 0f) { birakti = true; geri = M.VurusGecen; sonra = 0f; izDolu = 0; IzKur(temasEv); }
             }
-            else if (temasta) { sonra += dt; float ak = VurusHis.Ak((TemasSinif)sinif); p = Vector3.Lerp(tutYer, p, VurusHis.TopPay(M.VurusGecen, geri, sonra, ak)); if (sonra >= Mathf.Max(UZA_SURE, ak)) temasta = false; }
+            else if (temasta) { sonra += dt; float ak = VurusHis.Ak((TemasSinif)sinif, geri); p = Vector3.Lerp(tutYer, p, VurusHis.TopPay(M.VurusGecen, geri, sonra, ak)); if (sonra >= Mathf.Max(UZA_SURE, ak)) temasta = false; }
             // Servis kortun içinde vurulur (SporcuView.SERVIS_GOR): atılan top fileye doğru o kadar fazla gider, rakibin topu vuruştan sonra yoluna döner.
             if (M.faz == Faz.Servis && M.atisT >= 0f) p += SporcuView.ServisOn(M.Servisci) * Mathf.Min(1f, M.atisT / Match.ATIS_IDEAL);
             else if (rakipServisT < RAKIP_AK && M.sonVuran == 1) { float u = rakipServisT / RAKIP_AK; p += SporcuView.ServisOn(1) * (1f - u * u * (3f - 2f * u)); rakipServisT += dt; }
