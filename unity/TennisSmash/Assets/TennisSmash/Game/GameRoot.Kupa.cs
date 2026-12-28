@@ -21,7 +21,7 @@ namespace TennisSmash.Game
             Reklam.Hazirla();   // Oyna ile aynı: maç sonunda teklif edilebilecek video (kapalıyken boş)
             MacKur(); KortKur();
             menu.rakip = stil.TamAd; menu.rakipNo = Kayit.O.KadroNo(k, Kayit.O.d[k].tur, Kayit.K); menu.kariyer = new Kariyer.Sonuc();
-            menu.Kapat(); hud.Goster(true); hud.Duyuru(match.stil.ipucu);
+            menu.Kapat(); hud.Goster(true); hud.Duyuru(MacDuyuru());
         }
 
         // Kupa maçından dönüş (Devam, Çık): sıradaki Dünya turu maçı kurulur, Özel kupalar ekranı açılır.

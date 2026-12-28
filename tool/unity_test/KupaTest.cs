@@ -55,7 +55,8 @@ public static class KupaTest
             var r1 = o.MacBitti(0, true, true, K); var r2 = o.MacBitti(0, true, true, K); int turda = o.d[0].tur; var r3 = o.MacBitti(0, true, true, K); var r4 = o.MacBitti(0, true, false, K); var r5 = o.MacBitti(0, false, true, K);
             Kontrol("Üç galibiyet kupa, yenilgi baştan; Pro kupası ayrı", !r1.kupaAldi && !r2.kupaAldi && turda == 2 && r3.kupaAldi && r3.proKupa && o.d[0].kupa == 1 && o.d[0].proKupa == 1 && o.d[0].tur == 0 && r5.elendi && !r4.kupaAldi && !r3.sonrakiAcildi && r3.puanArti == 0, "kupa " + o.d[0].kupa);
             Kontrol("Ödül açılan en ileri turnuvaya denk", r1.ekTop == Kariyer.TurTop(1) && r3.ekTop == Kariyer.TurTop(1) + Kariyer.T[1].kupaTop, r1.ekTop + " / " + r3.ekTop);
-            Kontrol("Kendi rakipli kupa Dünya turu kaydına dokunmaz", K.Kaydet() == kar0, "");
+            // 2026-12-28: rakip temposu ("h=", kaydın son alanı; Core/Tempo.cs) iki yerde ortaktır, bilerek değişir; gerisi aynı kalmalı.
+            Kontrol("Kendi rakipli kupa Dünya turu kaydına dokunmaz (ortak tempo dışında)", K.Kaydet().Split(new[] { ";h=" }, 0)[0] == kar0.Split(new[] { ";h=" }, 0)[0] && K.seri == -1, K.Kaydet().Split(new[] { ";h=" }, 0)[1]);
             var yeniK = new Kariyer(); var son = new Kariyer(); son.acik = Kariyer.T.Length - 1;
             Kontrol("Güç: yeni oyuncuda Kulüp, sona gelende Dünya finali", Math.Abs(o.Rakip(0, 0, yeniK).hiz - OzelKupa.T[0].rakip[0].hiz) < 1e-4f && Math.Abs(o.Rakip(0, 0, son).hiz - (OzelKupa.T[0].rakip[0].hiz + Kariyer.GUC_HIZ * 3f)) < 1e-4f, "");
         }

@@ -213,6 +213,7 @@ namespace TennisSmash.Game
             }
             OyunMerkezi.TurZorla = false;
             yield return YolKareleri();   // 2026-12-22: tur yolu, ödüllü video, paketler (EkranTuru.Yol.cs)
+            yield return TempoKareleri();   // 2026-12-28: rakip temposu satırları (EkranTuru.Tempo.cs)
             yield return TakimKareleri();   // 2026-12-22: Dükkan takımları, desenli skinler; maç Boğaz takımıyla oynanır (desen_olcum)
             Screen.SetResolution(390, 845, false); yield return Bekle(1f);
             root.AntrenmanBasla(new AntAyar { kip = AntKip.Drill, karisik = false, tip = Vurus.Topspin }); yield return Bekle(2.5f); yield return Cek("53_drill");

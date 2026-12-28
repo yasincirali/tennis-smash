@@ -1,3 +1,11 @@
+Bu sürümde rakibin gücü sana göre ayarlanıyor. Kaybedince sıradaki rakip yavaşlar, kazandıkça hızlanır. Oyun bunu maç sonunda yazar.
+
+Neye bakılır:
+- Bir maç kaybet. Kartta "Sıradaki rakip yavaş oynayacak" yazar. Sonraki maçta rakibin yavaşladığını fark ediyor musun, fazla mı kolay?
+- Kariyerde rakip daha çok riske girer, en çok da finalde. Maçlar eskisinden biraz kısa sürer. Uzun gelirse yaz.
+- Üst üste üçten çok maç kazan. Rakip daha çok hücum eder, topu açık köşeye oynar ve daha iyi servis atar. Haksız geliyorsa hangi rakip olduğunu yaz.
+- Yarı yardımlı'da yardım daha az, Pro'da yalnız bir kademe. Arkadaş ve canlı maçta iki taraf hep eşit.
+
 Bu sürümde alkışların, tribün mırıltısının ve vole sesinin kayıtları değişti. Yenileri, kaydı çekenin kendi paylaştığı kayıtlar. Öteki sesler aynı.
 
 Neye bakılır:

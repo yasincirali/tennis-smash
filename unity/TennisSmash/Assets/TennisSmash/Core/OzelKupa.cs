@@ -112,14 +112,14 @@ namespace TennisSmash.Core
         // Kadro sırası (karşılaşma geçmişi için); kupanın kendi rakibiyse -1.
         public int KadroNo(int k, int tur, Kariyer K) { return T[k].rakip != null ? -1 : Uclu(k, K)[tur]; }
         public Style HamRakip(int k, int tur, Kariyer K) { return T[k].rakip != null ? T[k].rakip[tur] : Kadro.U[Uclu(k, K)[tur]]; }
-        public Style Rakip(int k, int tur, Kariyer K) { return Kariyer.Guclendir(HamRakip(k, tur, K), Kariyer.T[Denk(K)].guc + tur * .25f); }
+        public Style Rakip(int k, int tur, Kariyer K) { return Kariyer.Atak(Kariyer.Guclendir(HamRakip(k, tur, K), Kariyer.T[Denk(K)].guc + tur * .25f), tur); }
         public Style SimdiRakip(int k, Kariyer K) { return Rakip(k, d[k].tur, K); }
 
         // ---------- maç sonu ----------
         public Kariyer.Sonuc MacBitti(int k, bool kazandi, bool pro, Kariyer K, int benOyun = -1, int oOyun = -1)
         {
             var q = d[k]; var r = new Kariyer.Sonuc(); int no = KadroNo(k, q.tur, K); var uclu = T[k].rakip == null ? (int[])Uclu(k, K).Clone() : null;
-            r.siraOnce = r.siraSonra = K.SiraNo;
+            r.siraOnce = r.siraSonra = K.SiraNo; K.TempoMac(kazandi, ref r);   // rakip temposu ortak (Core/Tempo.cs)
             q.proSeri = (q.tur == 0 || q.proSeri) && pro;
             if (no >= 0) { if (kazandi) K.gal[no]++; else K.yen[no]++; K.sonBen[no] = benOyun; K.sonO[no] = oOyun; }
             else if (kazandi) q.gal[q.tur]++; else q.yen[q.tur]++;
