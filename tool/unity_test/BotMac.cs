@@ -165,7 +165,7 @@ public static class BotMac
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
             if (donmaT > Match.DONMA_MAX + dt + 1e-4f || (azalt && M.Donma > 0f)) S.donmaUzun = true;
             if (!(M.me.nefes >= 0f && M.me.nefes <= 1f && M.op.nefes >= 0f && M.op.nefes <= 1f)) S.nefBozuk++;
-            if (M.Kesme != kes0) { S.nefBas = Math.Min(S.nefBas, Math.Min(M.me.nefes, M.op.nefes)); if (S.araDeg && !M.IkinciServis && (M.me.nefes < 1f || M.op.nefes < 1f)) S.degNefes++; }
+            if (M.Kesme != kes0) { if (!M.IkinciServis) S.nefBas = Math.Min(S.nefBas, Math.Min(M.me.nefes, M.op.nefes)); if (S.araDeg && !M.IkinciServis && (M.me.nefes < 1f || M.op.nefes < 1f)) S.degNefes++; }
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
@@ -1254,6 +1254,7 @@ public static class BotMac
                 double n2 = O(1, 2), n6 = O(5, 6), n10 = O(9, 11), n16 = O(15, 17), n22 = O(20, 24);
                 Kontrol("Nefes: ralli uzadıkça azalır, ~10. vuruşta eşiğe iner, 20 vuruşta belirgin yorgun", n2 > n6 && n6 > n10 && n10 > n16 && n16 > n22 && Math.Abs(n10 - Match.NEFES_ESIK) <= .1 && Match.YorgunPay((float)n22) >= .45f,
                     "vuruş 1–2: " + n2.ToString("0.00") + ", 5–6: " + n6.ToString("0.00") + ", 9–11: " + n10.ToString("0.00") + ", 15–17: " + n16.ToString("0.00") + ", 20–24: " + n22.ToString("0.00") + " (" + nMac + " maç, en az " + nEn.ToString("0.00") + ")");
+                // Yalnız ilk servislerde (2026-12-28): ikinci servis sayı arası değildir, ilk servis uçarken harcanan nefes geri gelmez (en düşük ,68).
                 Kontrol("Nefes: sayı arasında toparlanır (servise hep ≥ 1 − NEFES_KALAN), taraf değişiminde dolar, 0–1 dışına çıkmaz", nB == 0 && nD == 0 && nBas >= 1f - Match.NEFES_KALAN - 1e-4f,
                     "servise en düşük " + nBas.ToString("0.00") + ", dolmayan değişim " + nD + ", sınır dışı " + nB);
                 Kontrol("Yorgunluk: eşiğe kadar etki yok, dipte sapma ×" + (1f + Match.YORGUN_SAPMA) + ", etki tavanlı", Match.YorgunCarpan(1f) == 1f && Match.YorgunCarpan(Match.NEFES_ESIK) == 1f && Math.Abs(Match.YorgunCarpan(0f) - 1f - Match.YORGUN_SAPMA) < 1e-5f && Match.YorgunCarpan(.3f) > 1f,
