@@ -134,10 +134,12 @@ public static class ArkadasTest
         var pk = new BulutPaket { zaman = 1, arkadas = b1 }; var po = BulutPaket.Oku(pk.Yaz()); Kontrol("iCloud paketi arkadaş satırını taşır, eski paket okunur", po != null && po.arkadas == b1 && BulutPaket.Oku("v=1\nz=5\ni=") != null, "");
 
         // ---------- tarz taşınır mı, denge ----------
+        // 2026-12-28: tarz 5 yerine 20 maçtan özetlenir, sınırlar aynı. Özetin kendisi 5 maçta oynaktı: çapraz farkı aynı kuralla +.07 ile +.16 arası çıkıyor,
+        // maç sayısını (N) büyütmek bunu düzeltmiyordu; 20 maçta beş ayrı dalda +.14 ile +.18.
         if (arg.Length > 1) { for (int t = 0; t < 7; t += 2) for (int tur = 0; tur < 3; tur++) { int w = 0, w2 = 0, m = int.Parse(arg[0]); for (int s = 0; s < m; s++) { if (Oyna(100 + s, Kariyer.Rakip(t, tur), Dengeli, true).M.skor.MacKazanan == 0) w++; if (Oyna(100 + s, Kariyer.Rakip(t, tur), Dengeli, false).M.skor.MacKazanan == 0) w2++; } Console.WriteLine("      kariyer " + t + "/" + tur + " online " + w + "/" + m + ", normal " + w2 + "/" + m); } }
         int N = arg.Length > 0 ? int.Parse(arg[0]) : 24; int[] bir = { 1, 1, 1, 1, 1 }, bes = { 4, 4, 4, 4, 4 };
         var kodlar = new ArkadasKod[PR.Length]; var ols = new Sonuc[PR.Length][];
-        for (int p = 0; p < PR.Length; p++) { kodlar[p] = Kodla(PR[p], 5, bir, 5, Kip.Yardimli); ols[p] = new Sonuc[N]; for (int s = 0; s < N; s++) ols[p][s] = Oyna(100 + s, kodlar[p].Stil(), Dengeli, true); }
+        for (int p = 0; p < PR.Length; p++) { kodlar[p] = Kodla(PR[p], 20, bir, 5, Kip.Yardimli); ols[p] = new Sonuc[N]; for (int s = 0; s < N; s++) ols[p][s] = Oyna(100 + s, kodlar[p].Stil(), Dengeli, true); }
         Func<int, Vurus, double> pay = (p, v) => { double n = 0, t = 0; foreach (var o in ols[p]) { n += o.rakip[(int)v]; for (int i = 0; i < TarzOzet.YER; i++) t += o.rakip[i]; } return n / Math.Max(1, t); };
         for (int p = 0; p < PR.Length; p++)
         {
