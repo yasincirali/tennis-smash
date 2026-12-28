@@ -184,6 +184,19 @@ namespace TennisSmash.Game
                 for (int f = 0; f < 240 && float.IsNaN(M.CepT) && !(M.faz == Faz.Ara && M.servisHata == 0); f++) yield return null;
                 for (int f = 0; f < 60 && !float.IsNaN(M.CepT); f++) { yield return new WaitForEndOfFrame(); Olc(sv, cp); if (f % 4 == 1) Yakin(ad + "_cep_" + f.ToString("00")); yield return null; }
             }
+            // Geç kalan servis (2026-12-28): top düştükten sonra vurulan serviste raket topa değiyor mu, çökerken içten geçme var mı.
+            foreach (float gecT in new[] { 1.02f, 1.08f, 1.12f })
+            {
+                for (int f = 0; f < 1500 && !(M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && M.atisT < 0f); f++) yield return null;
+                var sv = root.Ben.GetComponentInChildren<SporcuView>(); if (M.faz != Faz.Servis || M.Servisci != 0 || sv == null) break;
+                var ge = new Klp(); int say = sv.TemasSay; bool vur = false; string ga = ad + "_gec_" + Mathf.RoundToInt(gecT * 100f); float son = -1f; M.OnTouchDown();
+                for (int f = 0, v = 0; f < 90 && v < 24; f++)
+                {
+                    if (!vur && M.faz == Faz.Servis && M.atisT >= gecT - .017f) { son = M.atisT; vur = true; M.SwipeServe(new SwipeInput { dx = 0f, dy = -160, speed = 1.7f, dist = 186, ms = 120 }); }
+                    yield return new WaitForEndOfFrame(); if (M.atisT > .8f || vur) { Olc(sv, ge); if (!vur ? f % 4 == 0 : v < 4) Yakin(ga + "_" + f.ToString("00")); } if (vur) v++; yield return null;
+                }
+                rap.AppendLine("GECSERVIS " + ad + " atış " + son.ToString("0.00") + " sn: raket kafası–top " + (sv.TemasSay > say ? sv.TemasUzak.ToString("0.00") : "-") + " m | " + Ozet(ge));
+            }
             servisTut = false; System.Func<float, string> cm = v => (v * 100f).ToString("0.0");
             rap.AppendLine("SERVIS " + ad + " | sektirme " + Ozet(sk) + " (top sekerken " + zip + ") | atış " + Ozet(at) + " | cep " + Ozet(cp) + " | kapsül cm: sektirme el " + cm(SporcuView.SkEl) + " kol " + cm(SporcuView.SkKol) + " top " + cm(SporcuView.SkTop) + "; cep el " + cm(SporcuView.CpEl) + " kol " + cm(SporcuView.CpKol));
         }

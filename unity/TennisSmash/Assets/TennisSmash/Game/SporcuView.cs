@@ -500,7 +500,7 @@ namespace TennisSmash.Game
                 // İkinci servis kick klibinin atışıyla (top başın arkasına) atılır.
                 // 2026-12-26: klip servisin atıldığı yarıya göre seçilir (ServisKlip, SporcuView.Temas.cs) ve gövde baştan vuruş yerine göre durur.
                 servisSag = M.ServisSagdan; string sk = ServisKlip(M.IkinciServis ? "serve_kick" : "serve_flat", false); ServisYeri(sk, a); servisAd = sk;
-                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) t = (atisPoz = AtisPoz(klip[sk], M.atisT, M.AtisPlan)) * POZ_SN;
+                if (M.ServisHazir && M.atisT >= 0f && durum.TryGetValue(sk, out st)) { t = (atisPoz = AtisPoz(klip[sk], M.atisT, M.AtisPlan)) * POZ_SN; ServisGec(sk, M.atisT); }
                 else if (durum.TryGetValue(ServisKlip("serve_setup", false), out st)) t = zaman % Mathf.Max(.1f, st.length);
             }
             else if ((planli = !float.IsNaN(a.prepT) && a.prepT < GERI_BASLA && M.gelenTaraf == taraf && !a.savur) || BosTop(M, a, out bosAd, out bosTemas, out hazT))
@@ -655,7 +655,7 @@ namespace TennisSmash.Game
                 return;
             }
 
-            if (GirisServis && servisci && (temasBekle || servisTemas)) { TopMod = 1; TopPos = temasBekle ? AtisTop(atisSonT + girisT, atisHedef) : sonVurusYer; return; }   // servis vuruldu, raket topa gidiyor
+            if (GirisServis && servisci && (temasBekle || servisTemas)) { TopMod = 1; TopPos = temasBekle ? AtisTop(atisSonT + girisT, atisHedef) + servisEk * Duz(0f, 1f, girisT / girisSure) : sonVurusYer; return; }   // servis vuruldu, raket topa gidiyor
             if (M.faz != Faz.Servis || !servisci || !M.ServisHazir) { sektirT = 0f; return; }
             if (M.TopElde)
             {

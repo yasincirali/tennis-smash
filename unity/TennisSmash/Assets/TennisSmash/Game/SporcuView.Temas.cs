@@ -104,7 +104,19 @@ namespace TennisSmash.Game
             float sg = taraf == 0 ? 1f : -1f;
             yerlesHedef = Vector3.ClampMagnitude(Duzlem(Kit.W(a.x + sg * Match.SERVIS_SAG, a.y - sg * Match.SERVIS_ON, 0f) + ServisOn(taraf) - Kit.W(a.x, a.y, 0f) - Yon * TemasNokta(ad)), YERLES);
             if (kesme) { yerles = yerlesHedef; px = a.gx + yerles.x; py = a.gy - yerles.z; }
+            dikeyHedef = 0f;
         }
+        // Geç kalan servis (2026-12-28): top tepeden sonra düşer, ATIS_SON'a yakın vurulan top temas pozunun 60-80 cm altındaydı; raket 1,00 sn'den sonra topun
+        // 8-33 cm üstünden geçiyordu. Gerçekte oyuncu topla birlikte çöker ve dirseği bükük vurur: dizler düşen topu beklerken izler (ServisGec), vuruşta kol da
+        // iner (KOL_EK_SERVIS). Son birkaç santimi top bekler (servisEk). Zamanında vurulan serviste hepsi 0'dır.
+        const float SERVIS_ALT = .34f, KOL_EK_SERVIS = .40f, SERVIS_KOL_RAHAT = .20f; Vector3 servisEk;
+        void ServisGec(string ad, float at)
+        {
+            if (atisT0 < 0f || !float.IsNaN(atisPlan) || at < Match.ATIS_IDEAL) return;
+            float eksik = atisHedef.y - AtisTop(at + GIRIS_SERVIS, atisHedef).y - SERVIS_KOL_RAHAT;   // şimdi vurulsa raketin inmesi gereken yol, kolun rahatça aldığından fazlası
+            dikeyHedef = -Mathf.Clamp(eksik, 0f, SERVIS_ALT);
+        }
+        float KolEn { get { return GirisServis ? KOL_EK_SERVIS : KOL_EK; } }
         // Servis klibi kortun içinde biter (iniş ~80 cm önde). Klipten çıkarken gövde orada kalır, sonra yerine adımlarla döner; yoksa 0,12 sn'lik
         // karışımda geri ışınlanırdı.
         static Quaternion R0(float y) { return Quaternion.Euler(0f, y, 0f); }
@@ -163,13 +175,13 @@ namespace TennisSmash.Game
             bool servis = ad.StartsWith("serve_", System.StringComparison.Ordinal); Quaternion R = transform.localRotation; float hamle = ad.EndsWith("stretch", System.StringComparison.Ordinal) || ad.EndsWith("volley", System.StringComparison.Ordinal) || ad == "overhead" ? HAMLE_UZAN : HAMLE, enIyi = 1e9f; Vector3 ham = Vector3.zero, kal = Vector3.zero; int sec = YOL_GERI;
             for (int i = 0; i < p.Length; i++)
             {
-                Vector3 e = top - (kok + yerles + R * p[i]), h = Vector3.ClampMagnitude(Duzlem(e), hamle); h.y = servis ? Mathf.Clamp(e.y, -.16f, 0f) : Mathf.Clamp(e.y, -DikeyAlt(ad), DIKEY_UST); Vector3 k = e - h;
-                float m = Mathf.Max(0f, k.magnitude - KOL_EK) * 3f + k.magnitude + Duzlem(h).magnitude * .35f + Mathf.Abs(h.y) * .2f + Mathf.Abs(i - YOL_GERI) * .012f;
+                Vector3 e = top - (kok + yerles + R * p[i]), h = Vector3.ClampMagnitude(Duzlem(e), hamle); h.y = servis ? Mathf.Clamp(e.y + SERVIS_KOL_RAHAT * .5f, -SERVIS_ALT, 0f) : Mathf.Clamp(e.y, -DikeyAlt(ad), DIKEY_UST); Vector3 k = e - h;
+                float m = Mathf.Max(0f, k.magnitude - KolEn) * 3f + k.magnitude + Duzlem(h).magnitude * .35f + Mathf.Abs(h.y) * .2f + Mathf.Abs(i - YOL_GERI) * .012f;
                 if (m < enIyi) { enIyi = m; ham = h; kal = k; sec = i; }
             }
             if (!servis) girisSure = Mathf.Clamp((RaketKafa - top).magnitude * GIRIS_YOL, Mathf.Clamp(ham.magnitude / 8f, GIRIS_KISA, GIRIS), GIRIS_UZUN);   // raket uzaktaysa savurma biraz uzar
             else { sec = YOL_GERI; girisSure = Mathf.Clamp((temasT - basla) * GIRIS_ORAN, .001f, GIRIS_SERVIS); }   // plan belliyse raket zaten temasta
-            temasT += (sec - YOL_GERI) * YOL_SN; yerlesHedef = yerles + Duzlem(ham); vurusKok = servis ? Vector3.zero : kok; dikeyHedef = ham.y; kalk = servis ? new Vector3(0f, Mathf.Clamp(kal.y, 0f, SERVIS_KALK), 0f) : Vector3.zero; kolEk = Vector3.ClampMagnitude(kal, KOL_EK); TemasEk = servis || taraf != 0 ? Vector3.zero : Vector3.ClampMagnitude(kolEk - kal, TOP_GEL);
+            temasT += (sec - YOL_GERI) * YOL_SN; yerlesHedef = yerles + Duzlem(ham); vurusKok = servis ? Vector3.zero : kok; dikeyHedef = ham.y; kalk = servis ? new Vector3(0f, Mathf.Clamp(kal.y, 0f, SERVIS_KALK), 0f) : Vector3.zero; kolEk = Vector3.ClampMagnitude(kal, KolEn); servisEk = Vector3.zero; if (servis && kal.y < 0f) { servisEk = Vector3.ClampMagnitude(kal, KolEn - .12f) - kal; sonVurusYer += servisEk; } TemasEk = servis || taraf != 0 ? Vector3.zero : Vector3.ClampMagnitude(kolEk - kal, TOP_GEL);
         }
 
         // Klip anı: girişte basladığı yerden temasa (ivmelenerek), sonra kendi hızında. klipT = temastan beri maç sn.
@@ -211,7 +223,7 @@ namespace TennisSmash.Game
         {
             if (kolEk.sqrMagnitude < 1e-6f && !temasBekle && !tut) return;
             // Temas karesi: kalan fark örneklenmiş iskeletten yeniden ölçülür (koşarken bacak katmanı leğeni bir miktar değiştirir).
-            if (tut || temasBekle && girisT >= girisSure) kolEk = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, KOL_EK);
+            if (tut || temasBekle && girisT >= girisSure) kolEk = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, KolEn);
             float w = girisT < girisSure ? Duz(0f, 1f, girisT / girisSure) : temasBekle || tut ? 1f : 1f - Duz(0f, 1f, (kolSonra += dtGercek) / KOL_IN);
             if (w <= 0f) { kolEk = Vector3.zero; return; }
             KemikBul(); if (ustR == null || onR == null || elR == null) return;

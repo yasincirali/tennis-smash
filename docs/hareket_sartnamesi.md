@@ -409,6 +409,9 @@ Kurallar:
 - **Plansız top.** Core dışarı gidecek topa plan yapmaz ama parmağım vurabilir: oyuncu topun hızına bakıp yine hazırlanır (`BosTop`).
 - **Son anda vurulan top.** Hamle, diz ve kol yetmezse kalan yolu top gelir (`TemasEk`, en çok 70 cm): raket savrulurken çizilen top bana doğru uçmayı sürdürür, raketin
   olduğu yerde buluşurlar. Top, raketin o vuruştaki yolu kadar bekler (`GirisSure`, .05–.07 sn; eskiden sabit .045, raket gelmeden kalkıyordu). Core topu ve saati değişmez.
+- **Geç kalan servis** (`ServisGec`). Tepeden .20 sn'den fazla sonra vurulan top temas pozunun çok altındadır; raket üstünden geçiyordu (atış 1,02 sn'de 8-12 cm, son anda
+  31-46 cm). Oyuncu düşen topla birlikte dizlerini büker (en çok 34 cm), kol dirsekten bükülüp en çok 40 cm iner, kalan birkaç santimi top bekler (`servisEk`): fark en çok
+  4 cm. Zamanında vurulan servis aynıdır. Core değişmedi. Kişi turu her gövdede üç geç servis ölçer (`GECSERVIS`).
 - **Ayak kilidi** (`SporcuView.Ayak.cs`). Basan ayak yerinde kalır; dururken duruş değişirse ayak sürünmez, küçük bir düzeltme adımı atar.
 - **Tarama.** `fbx_icten.py` raketin nesne dönüşünü artık Unity gibi kare kare dörteve alır; Euler eğrisi iki kare arasında uzun yoldan dönüp oyunda olmayan bir
   içten geçme gösteriyordu. Yeni servis: iki gövdede 0, klip geçişlerinde (11.060 kare) 0.
