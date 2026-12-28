@@ -107,7 +107,7 @@ namespace TennisSmash.Game
             for (int kam = 0; kam < 2; kam++)
             {
                 Kamera.AciAyarla(kam == 0 ? Kadraj.VARSAYILAN_ACI : (Kadraj.VARSAYILAN_ACI + 1) % Kadraj.ACILAR.Length); root.KadrajYenile(); yield return null;
-                Vurus[] tur = kam == 0 ? new[] { Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Vole, Vurus.Smac, Vurus.Servis } : new[] { Vurus.Topspin, Vurus.Sert };
+                Vurus[] tur = kam == 0 ? new[] { Vurus.Topspin, Vurus.Sert, Vurus.Slice, Vurus.Kisa, Vurus.Lob, Vurus.Vole, Vurus.Smac, Vurus.Servis } : new[] { Vurus.Topspin, Vurus.Sert };
                 foreach (var v in tur)
                 {
                     temasTur = v == Vurus.Vole ? Vurus.Topspin : v == Vurus.Smac ? Vurus.Sert : v; temasN = 0; topAtildi = false; rng = new System.Random(7);

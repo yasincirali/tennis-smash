@@ -29,14 +29,15 @@ namespace TennisSmash.Game
         const float KAVIS_IZ_ALFA = .5f;
         const int IZ_MIN = 6;
         const float RAKIP_AK = .13f; float rakipServisT = 9f;
-        // Benim vuruşumun temas anı (2026-12-28, Core/VurusHis.cs): top raket girene (GIRIS) ve donma bitene kadar temas noktasında, raketin
-        // üstünde ezilir; bırakıldığı kareden tam hızla çıkar, Core yolundaki yerine VurusHis.AK sn'de yetişir. Çıkış izi sınıfı söyler: zayıfta
+        // Benim vuruşumun temas anı (2026-12-28, Core/VurusHis.cs): top raket girene (Match.GirisSure) ve donma bitene kadar temas noktasında, raketin
+        // üstünde ezilir; bırakıldığı kareden tam hızla çıkar, Core yolundaki yerine VurusHis.Ak sn'de yetişir. Çıkış izi sınıfı söyler: zayıfta
         // ince ve soluk, temizde türün rengi, mükemmelde altın, kalın ve parlak. İz topla birlikte gider, oyuncuyu örtmez.
         bool temasta, birakti; float gecen, geri, sonra; Vector3 tutYer, tutYon = Vector3.forward; int sinif = 1; GameEvent temasEv;
         const float UZA_SURE = .12f; static readonly float[] SINIF_EZ = { .22f, .38f, .52f }, SINIF_UZA = { .1f, .3f, .7f }, SINIF_IZ_ALFA = { .22f, .5f, .85f }, SINIF_IZ_EN = { .65f, 1f, 1.4f };
         float izEn = 1f;
         // Temas anı bu karede çiziliyor mu (ekran turu ölçer).
-        public bool Temasta { get { return temasta && sonra <= 0f && gecen >= VurusHis.GIRIS - 1e-4f; } }
+        public bool Temasta { get { return Temasta1 && sonra <= 0f; } }
+        bool Temasta1 { get { return temasta && gecen >= giris - 1e-4f; } } float giris = VurusHis.GIRIS;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
         // parmak izi ve darbe halkasıyla aynı tablo (His.TUR_RENK). Önce aynı vuruş üç yerde üç renkti (sert izde beyaz-yeşil,
@@ -141,10 +142,10 @@ namespace TennisSmash.Game
             if (temasta && M.sonVuran != 0) temasta = false;
             if (temasta && !birakti)
             {
-                gecen += dt; p = tutYer;
-                if (gecen >= VurusHis.GIRIS - 1e-4f && M.Donma <= 0f) { birakti = true; geri = M.VurusGecen; sonra = 0f; izDolu = 0; IzKur(temasEv); }
+                gecen += dt; giris = M.GirisSure; p = tutYer;
+                if (gecen >= M.GirisSure - 1e-4f && M.Donma <= 0f) { birakti = true; geri = M.VurusGecen; sonra = 0f; izDolu = 0; IzKur(temasEv); }
             }
-            else if (temasta) { sonra += dt; p = Vector3.Lerp(tutYer, p, VurusHis.TopPay(M.VurusGecen, geri, sonra)); if (sonra >= UZA_SURE) temasta = false; }
+            else if (temasta) { sonra += dt; float ak = VurusHis.Ak((TemasSinif)sinif); p = Vector3.Lerp(tutYer, p, VurusHis.TopPay(M.VurusGecen, geri, sonra, ak)); if (sonra >= Mathf.Max(UZA_SURE, ak)) temasta = false; }
             // Servis kortun içinde vurulur (SporcuView.SERVIS_GOR): atılan top fileye doğru o kadar fazla gider, rakibin topu vuruştan sonra yoluna döner.
             if (M.faz == Faz.Servis && M.atisT >= 0f) p += SporcuView.ServisOn(M.Servisci) * Mathf.Min(1f, M.atisT / Match.ATIS_IDEAL);
             else if (rakipServisT < RAKIP_AK && M.sonVuran == 1) { float u = rakipServisT / RAKIP_AK; p += SporcuView.ServisOn(1) * (1f - u * u * (3f - 2f * u)); rakipServisT += dt; }
@@ -164,7 +165,7 @@ namespace TennisSmash.Game
 
             // Ezilme / uzama. Dünya ekseni Kit.W ile: Core (vx, vy, vz) → (vx, vz, −vy).
             float hiz = b.Speed;
-            if (temasta && !His.hareketAzalt && gecen >= VurusHis.GIRIS - 1e-4f)
+            if (Temasta1 && !His.hareketAzalt)
             {   // rakette ezilir (çıkış yönünde basık), çıkarken uzar
                 float ez = sonra > 0f ? 0f : SINIF_EZ[sinif], uz = sonra > 0f ? SINIF_UZA[sinif] * (1f - Mathf.Clamp01(sonra / UZA_SURE)) + UZAMA_K * Mathf.Clamp01((hiz - 8f) / 32f) : 0f;
                 top.localRotation = Quaternion.LookRotation(tutYon); top.localScale = new Vector3(1f + ez * .35f - uz * .3f, 1f + ez * .35f - uz * .3f, 1f - ez + uz) * cap;

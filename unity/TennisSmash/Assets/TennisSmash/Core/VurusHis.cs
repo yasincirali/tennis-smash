@@ -21,10 +21,14 @@ namespace TennisSmash.Core
         // Raketin bekleme pozundan topa girmesi (gerçek sn; SporcuView.Temas.cs aynı sabiti okur). SES_ON: ses donanımı komuttan ~1–2 kare sonra
         // duyulur (Unity DSP tamponu 512 örnek), bu yüzden vurma sesi temastan bir kare (60 Hz) önce istenir. Telefonda kulakla denenmedi.
         public const float GIRIS = .05f, SES_ON = .017f;
-        // Top çizimi: temas bitince top Core yolundaki yerine AK sn'de yetişir; geride kaldığı süre doğrusal erir, böylece ilk kareden tam hızla
-        // (biraz üstünde) çıkar. Eski yumuşak geçiş (u²(3 − 2u)) sıfır hızla başlıyordu.
-        public const float AK = .09f;
-        public const float ZAYIF_Q = .2f;   // bunun altı: kolun ucuyla yetişilen top
+        // Top çizimi: temas bitince top Core yolundaki yerine Ak sn'de yetişir; geride kaldığı süre doğrusal erir, böylece ilk kareden tam hızla
+        // (biraz üstünde) çıkar. Eski yumuşak geçiş (u²(3 − 2u)) sıfır hızla başlıyordu. Sınıfa göre: zayıf top raketten daha ağır ayrılır, mükemmel fırlar.
+        // İlk sürümde tek süreydi ve temizde ağır çekim yavaş açılıyordu: dokuz türün hepsinde zayıf vuruş temizden hızlı çıkıyordu (sert 47 / 38 m/sn).
+        static readonly float[] AK = { .18f, .10f, .08f };
+        public static float Ak(TemasSinif s) { return AK[(int)s]; }
+        // Bunun altı: kolun ucuyla yetişilen top. Volede top çok hızlı geldiği için 0,09 sn'lik küçük zaman farkı bile kaliteyi .17'ye indiriyor (sınır .1);
+        // yer vuruşunun ölçüsüyle volelerin temizi hiç yoktu (makinede 250 zayıfa 5 temiz).
+        public const float ZAYIF_Q = .2f, ZAYIF_Q_VOLE = .13f;
         // Donma (gerçek sn) temasın sınıfından: zayıfta yok, temizde türün kendisi (VurusTablo), mükemmelde Match.MUKEMMEL_DONMA.
         // Slice, drop, lob ve güvenlide de temiz temas bir kare tutulur: raketin topu tuttuğu görünsün.
         public const float TEMIZ_EN_AZ = .016f;
@@ -35,16 +39,16 @@ namespace TennisSmash.Core
             if (e.super) return TemasSinif.Temiz;   // dolu güçle vurulan top zayıf duyulmaz
             if (e.tip == Ev.Servis) return !float.IsNaN(e.zamanlama) && Math.Abs(e.zamanlama) > Match.SERVIS_ZAMAN_ARALIK * .7f ? TemasSinif.Zayif : TemasSinif.Temiz;
             if (!float.IsNaN(e.zamanlama) && Math.Abs(e.zamanlama) > Match.ZAMAN_KOTU) return TemasSinif.Zayif;
-            return e.kalite > 0f && e.kalite < ZAYIF_Q ? TemasSinif.Zayif : TemasSinif.Temiz;
+            return e.kalite > 0f && e.kalite < (e.vurus == Vurus.Vole ? ZAYIF_Q_VOLE : ZAYIF_Q) ? TemasSinif.Zayif : TemasSinif.Temiz;
         }
 
         public static float Donma(TemasSinif s, float tur) { return s == TemasSinif.Zayif ? 0f : Math.Max(tur, TEMIZ_EN_AZ); }
 
         // Çizilen topun temas noktasından Core konumuna payı (0..1). mac = vuruştan beri maç sn, geri = temas bittiği anda maç saatinin ne kadar
-        // önde olduğu (maç sn), t = temas bittikten sonra geçen gerçek sn.
-        public static float TopPay(float mac, float geri, float t)
+        // önde olduğu (maç sn), t = temas bittikten sonra geçen gerçek sn, ak = Ak(sınıf).
+        public static float TopPay(float mac, float geri, float t, float ak)
         {
-            if (mac <= 1e-5f) return 0f; float kalan = geri * Math.Max(0f, 1f - t / AK), u = 1f - kalan / mac;
+            if (mac <= 1e-5f) return 0f; float kalan = geri * Math.Max(0f, 1f - t / ak), u = 1f - kalan / mac;
             return u < 0f ? 0f : u > 1f ? 1f : u;
         }
     }
