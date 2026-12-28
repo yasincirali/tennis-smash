@@ -387,8 +387,19 @@ namespace TennisSmash.Game
         // belirerek geçer: göz topta kalır. En 200 → 160 pt: iki köşeden biri her zaman boş kalsın (ölçümde %15 → %1).
         const float GUC_EN = 160f, GUC_KENAR = 12f, GUC_PAY = 6f, GUC_DONUS = 22f, GUC_GEC = .1f, GUC_BEKLE = .5f; int gucYer, gucHedef; float gucA = 1f, gucT;
         static bool Ortusur(Rect o, float x, Rect b, float p) { return o.x < x + b.width + p && o.xMax > x - p && o.yMax > b.y - p && o.y < b.yMax + p; }
+        // GEÇİCİ (deneme turu, birleştirilmez): ipucu kutusunun yer seçenekleri. 0 bugün, 1 çubuğun yerinde, 2 kort ortasında (merkez y verilir), 3 tek kısa cümle.
+        internal Rect sonOyuncu; internal Rect IpucuYer { get { return neden.worldBound; } }
+        internal void DeneIpucu(string yazi, int sec, float ortaY)
+        {
+            if (dilSurum != Dil.Surum) DilUygula(); gucYazi.text = Dil.T("Güç");
+            NedenBoy(true); neden.text = yazi; neden.style.display = DisplayStyle.Flex; nedenT = 99f; gucKutu.style.visibility = sec == 1 ? Visibility.Hidden : Visibility.Visible;
+            nedenSarK.style.top = StyleKeyword.Auto; nedenSarK.style.bottom = Pt(sec == 1 ? 20f : ALT_PT + 4f); neden.style.translate = new Translate(0f, 0f);
+            if (sec == 2) { nedenSarK.style.bottom = StyleKeyword.Auto; nedenSarK.style.top = ortaY - (Screen.height - Guvenli.yMax); neden.style.translate = new Translate(0f, Length.Percent(-50f)); }
+        }
+        internal void DeneKapat() { nedenT = 0f; neden.style.display = DisplayStyle.None; gucKutu.style.visibility = Visibility.Visible; duyuru = null; servisIpucu = ralliIpucu = true; }
         internal void GucKac(Rect oyuncu, bool acik, float dt)
         {
+            sonOyuncu = acik ? oyuncu : new Rect(-9999f, -9999f, 1f, 1f);
             if (!kuruldu || gucKutu == null) return; if (!acik) oyuncu = new Rect(-9999f, -9999f, 1f, 1f); var b = gucKutu.worldBound; if (b.height < 1f) return; float kw = kok.worldBound.width, yan = kw * .5f - Pt(GUC_EN * .5f + GUC_KENAR), ox = kok.worldBound.center.x, x0 = ox - b.width * .5f; gucT += dt;
             if (gucHedef == 0) { if (Ortusur(oyuncu, x0, b, Pt(GUC_PAY))) { gucHedef = oyuncu.center.x < ox ? 1 : -1; gucT = 0f; } }
             else if (Ortusur(oyuncu, x0 + gucHedef * yan, b, Pt(GUC_PAY)) && !Ortusur(oyuncu, x0 - gucHedef * yan, b, Pt(GUC_PAY))) { gucHedef = -gucHedef; gucT = 0f; }
