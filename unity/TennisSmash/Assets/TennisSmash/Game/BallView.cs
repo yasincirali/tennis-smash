@@ -28,7 +28,7 @@ namespace TennisSmash.Game
         const float GOLGE_ALFA = .62f, GOLGE_BUYU = .15f;
         const float KAVIS_IZ_ALFA = .5f;
         const int IZ_MIN = 6;
-        const float VURUS_TUT = .045f, VURUS_AK = .13f; float tutT = 9f, rakipServisT = 9f; Vector3 tutYer;
+        const float VURUS_TUT = .045f, VURUS_AK = .2f, SERVIS_AK = .3f; float tutT = 9f, akSure = VURUS_AK, tutSure = VURUS_TUT; Vector3 tutYer, tutFark, sonCore, sonEl; SporcuView benSv; bool tutRalli;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
         // parmak izi ve darbe halkasıyla aynı tablo (His.TUR_RENK). Önce aynı vuruş üç yerde üç renkti (sert izde beyaz-yeşil,
@@ -83,33 +83,37 @@ namespace TennisSmash.Game
         public void ElTop(Match M, PlayerView ben, PlayerView rakip, float dt)
         {
             if (cep == null) { cep = Kit.MeshObj("cep_topu", transform, Kit.Sphere(14, 10), top.GetComponent<Renderer>().sharedMaterial, true).transform; cep.gameObject.SetActive(false); }
-            var pv = M.Servisci == 0 ? ben : rakip; var sv = pv != null ? pv.Sporcu : null;
+            benSv = ben != null ? ben.Sporcu : null; var pv = M.Servisci == 0 ? ben : rakip; var sv = pv != null ? pv.Sporcu : null;
             bool cepVar = sv != null && sv.CepVar; if (cep.gameObject.activeSelf != cepVar) cep.gameObject.SetActive(cepVar);
             if (cepVar) { cep.position = sv.CepPos; cep.localScale = Vector3.one * cap * SporcuView.EL_OLCEK; }
             bool elde = sv != null && sv.TopMod == 1;
-            if (!elde) { eldeydi = false; return; }
+            if (!elde)
+            {   // servis vuruldu: raketten çıkan top bulunduğu yerden Core yoluna yetişir (Sync ile aynı kural)
+                if (eldeydi && M.faz == Faz.Ralli) { tutFark = sonEl - sonCore; tutRalli = false; tutSure = VURUS_TUT; tutT = VURUS_TUT + dt; akSure = SERVIS_AK; top.localPosition = izNokta[0] = Kit.W(M.gbx, M.gby, M.gbz) + tutFark * Yetis(); }
+                eldeydi = false; return;
+            }
             if (!eldeydi) { eleT = 0f; eldeydi = true; }
-            Vector3 hedef = sv.TopPos;
+            Vector3 hedef = sonEl = sv.TopPos; if (M.faz == Faz.Ralli) { izDolu = 0; iz.positionCount = 0; }
             if (eleT < ELE_GECIS) { eleT += dt; hedef = Vector3.Lerp(top.position, hedef, Mathf.Clamp01(eleT / ELE_GECIS)); }
-            float olcek = M.atisT >= 0f ? Mathf.Lerp(SporcuView.EL_OLCEK, 1f, Mathf.Clamp01(M.atisT / SporcuView.ATIS_KARIS)) : SporcuView.EL_OLCEK;
+            float olcek = M.atisT >= 0f ? Mathf.Lerp(SporcuView.EL_OLCEK, 1f, Mathf.Clamp01((M.atisT - SporcuView.ATIS_BIRAK) / SporcuView.ATIS_KARIS)) : M.faz == Faz.Ralli ? 1f : SporcuView.EL_OLCEK;
             top.position = hedef; top.localRotation = Quaternion.identity; top.localScale = Vector3.one * cap * olcek;
             float yer = transform.TransformPoint(Vector3.zero).y, yuks = Mathf.Max(0f, hedef.y - yer), k = 1f + yuks * GOLGE_BUYU;
             golge.position = new Vector3(hedef.x, yer + .006f, hedef.z); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
             if (zhR.enabled) { zh.position = hedef; zhHedef.position = hedef; }
         }
 
+        float Yetis() { float u = Mathf.Clamp01((tutT - tutSure) / akSure); return (1f - u) * (1f - u); }
         public void Sync(Match M, float dt)
         {
             var b = M.b; var p = Kit.W(M.gbx, M.gby, M.gbz);
             cap = Ball.R * 2f * (SonCekim.Plan(M) != SonPlan.Genel ? YAKIN_K : GORSEL_K);   // maç sonu yakın planında top gerçek boyuna yakın
             // Raket topa değsin (2026-12-23, SporcuView.Temas.cs): Core topu dokunuş anında yola çıkarır, raket temasa VURUS_TUT sn'de girer. Top o
             // sürede raketin buluştuğu noktada görünür, sonra VURUS_AK sn'de gerçek yoluna yetişir. Yalnız çizim: saat, yol ve sekme değişmez.
-            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == 0) { tutT = 0f; tutYer = Kit.W(e.x, e.y, e.z) + (e.tip == Ev.Servis ? SporcuView.ServisOn(0) : Vector3.zero); }
-                if (e.tip == Ev.Servis && e.taraf == 1) rakipServisT = 0f; }
-            if (tutT < VURUS_TUT + VURUS_AK && M.sonVuran == 0) { float u = Mathf.Clamp01((tutT - VURUS_TUT) / VURUS_AK); p = Vector3.Lerp(tutYer, p, u * u * (3f - 2f * u)); tutT += dt; }
-            // Servis kortun içinde vurulur (SporcuView.SERVIS_GOR): atılan top fileye doğru o kadar fazla gider, rakibin topu vuruştan sonra yoluna döner.
-            if (M.faz == Faz.Servis && M.atisT >= 0f) p += SporcuView.ServisOn(M.Servisci) * Mathf.Min(1f, M.atisT / Match.ATIS_IDEAL);
-            else if (rakipServisT < VURUS_AK && M.sonVuran == 1) { float u = rakipServisT / VURUS_AK; p += SporcuView.ServisOn(1) * (1f - u * u * (3f - 2f * u)); rakipServisT += dt; }
+            // 2026-12-28: yetişme fark (1 − u)² ile söner: top raketten en hızlı hâliyle çıkar ve yavaşlar. Eskiden yavaş çıkıp yolun ortasında 88 m/s'ye
+            // hızlanıyordu (servis 40 m/s). Servisin topu vuruşa kadar SporcuView'dedir (ElTop), oradan aynı kuralla ayrılır.
+            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if (e.tip == Ev.Vurus && e.taraf == 0) { tutT = 0f; tutRalli = true; tutSure = VURUS_TUT; akSure = VURUS_AK; tutYer = Kit.W(e.x, e.y, e.z); } else if (e.tip == Ev.Vurus) tutT = 9f; }
+            sonCore = p; if (tutRalli && tutT > 0f && tutT < 1f && benSv != null) { tutSure = benSv.GirisSure; tutRalli = false; }   // raketin bu vuruştaki yolu kadar (vuruş karesinde henüz bilinmez)
+            if (tutT < tutSure - 1e-4f) { Vector3 yer = tutYer + (tutT > 0f && benSv != null ? benSv.TemasEk * Mathf.Min(1f, (tutT + dt) / tutSure) : Vector3.zero); tutFark = yer - p; p = yer; tutT += dt; } else if (tutT < tutSure + akSure) { tutT += dt; p += tutFark * Yetis(); }
             top.localPosition = p;
             // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
             for (int i = 0; i < M.evN; i++)
