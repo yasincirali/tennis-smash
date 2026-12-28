@@ -742,9 +742,11 @@ public static class BotMac
                     {
                         botYetenek = yet[y];   // 2026-12-20: tohum turnuva sırası yerine kadro bloğundan; eski dört turnuva eski tohumlarıyla (aynı sonuç) koşar
                         // 2026-12-17: kariyerin kendi biçimiyle (tur 7'lik, final 10'luk tie-break maçı; Kariyer.Bicim)
-                        long ka = 0, kt = 0;
-                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + Kariyer.T[t].kadro * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
-                        ps[t, y] = 100.0 * ka / Math.Max(1, kt);
+                        // 2026-12-28: gelişmiş oyuncuda ilk ve son turnuvanın farkı bir puandan az (864 maçta %58,8 / %57,9), 144 maçın gürültüsü ise ±1,5;
+                        // sonuç tohuma kalıyordu. Bu iki ölçüm 6 kat büyük örnekle, ölçütler aynı.
+                        long ka = 0, kt = 0; int kn = y == 2 && (t == 0 || t == Kariyer.T.Length - 1) ? KN * 6 : KN;
+                        for (int i = 0; i < kn; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + Kariyer.T[t].kadro * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
+                        ps[t, y] = 100.0 * ka / Math.Max(1, kt); w[t, y] = w[t, y] * KN / kn;
                         botYetenek = null; botSkor = null;
                     }
                 for (int t = 0; t < Kariyer.T.Length; t++) { kiz += Kariyer.T[t].kisa + " " + w[t, 0] + "/" + w[t, 1] + "/" + w[t, 2] + "  "; kps += Kariyer.T[t].kisa + " %" + ps[t, 0].ToString("0.0") + "/" + ps[t, 1].ToString("0.0") + "/" + ps[t, 2].ToString("0.0") + "  "; }

@@ -7,12 +7,14 @@
 //  • Tek sayı: tempo. 0 = rakip kendi hızında, eksi = yavaş, artı = daha sert. Yeni oyuncu ILK'ten başlar (eski desteğin gücü).
 //  • Kayıp: bir kademe iner, üst üste ikinci kayıptan sonra iki kademe (artıdayken KAYIP_ARTI, en çok 0'a).
 //    Galibiyet: eksideyken bir kademe çıkar; 0 ve üstünde ancak üst üste SERI_SERT galibiyetten sonra.
-//  • Sınır zorluğa göre (ALT): Yardımlı'da tam, Yarı yardımlı'da yarım yardım, Pro'da yardım yok. Artı yön üçünde de aynı.
+//  • Sınır zorluğa göre (ALT): Yardımlı'da en çok dört, Yarı yardımlı'da üç, Pro'da tek kademe yavaş. Artı yön üçünde de aynı.
+//    Yarı −2 ve Pro 0 iken 25 maçta beş maçlık kayıp serisi Yarı'da yeni botta %10, Pro'da orta botta %50 idi; −3 ve −1 ile %3 ve %8.
+//    Pro −2 denendi: orta bot %62 kazanıyor, Pro Yarı'dan ayrılmıyor.
 //  • Rakibin tipi, taktiği, kesme ve kısa top eğilimi değişmez; hücumu en çok HUCUM_EK artar (Kesici Topçu'ya dönmesin).
 //  • Sayı ve zar kayırması yok: yalnız rakibin hızı, hatası, tepkisi, servisi ve hücumu maç başlamadan ayarlanır, maç içinde değişmez.
 //  • Dünya turu ve özel kupalar. Arkadaş maçı, canlı maç ve antrenman hiç kullanmaz (iki taraf eşit).
 //  • Yarıda bırakılan maç tempoyu değiştirmez. Kayıt Kariyer.Kaydet içinde ("h="); iCloud'da öndeki kayıttan gelir.
-// Ölçüm: tool/unity_test/DengeTest.cs (kapı) ve başlığındaki tablo.
+// Ölçüm: tool/unity_test/TempoTest.cs (kapı) ve başlığındaki tablo.
 using System;
 
 namespace TennisSmash.Core
@@ -20,7 +22,7 @@ namespace TennisSmash.Core
     public static class Tempo
     {
         public const int ILK = -3, UST = 4, SERI_SERT = 3, KAYIP_ARTI = 2;
-        public static readonly int[] ALT = { -4, -2, 0 };   // Kip sırası: Yardımlı, Yarı yardımlı, Pro
+        public static readonly int[] ALT = { -4, -3, -1 };   // Kip sırası: Yardımlı, Yarı yardımlı, Pro
         // Eksi yön: kademe ILK'te eski "ilk galibiyet desteği"nin gücü (hata ×1,9, hız −1, tepki +,08, servis ×,7), arası doğrusal.
         public const float YAVAS_HATA = .3f, YAVAS_HIZ = 1f / 3f, YAVAS_TEPKI = .08f / 3f, YAVAS_SERVIS = .1f, HIZ_ALT = 3.6f;
         // Artı yön, kademe başına: rakip daha çok saldırır, daha iyi servis atar, topu daha sık açık köşeye oynar (toplam en çok KOSE_UST)

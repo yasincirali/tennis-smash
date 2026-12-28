@@ -3,13 +3,22 @@
 // 1) Kurallar, kişilik, kayıt ve oyuncuya söylenen metin. 2) Denge: BotMac'in botu baştan bir kariyer oynar (yetenek yükselterek).
 // Oyuncular yapaydır, gerçek oyuncu verisi yok: zamanlama sapması σ (sn), topu kaçırma payı, vuruşların açık köşeye oynanan payı.
 //   acemi ,12 %12 0 · yeni ,09 %7 0 · orta ,06 %3 0 · iyi ,05 %2 %50 · usta ,04 %1 %100 (üst sınır: hep doğru köşe)
-// Ölçüm (28 Ara 2026, Yardımlı, 100 kariyer × 25 maç; önce = ilk galibiyette biten destek):
-//   kazanma %    önce  sonra | 2. maç önce → sonra | 25 maçta 5+ kayıp serisi önce → sonra
-//   acemi          22     55 |        33 → 59      |        92 → 3
-//   yeni           42     61 |        32 → 82      |        54 → 2
-//   orta           67     73 |        48 → 93      |         5 → 0
-//   iyi            95     93 |                    |
-// Final süresi (%90 dilim, dk) önce → sonra: yeni 4,08 → 3,70, orta 4,57 → 4,15, iyi 4,45 → 4,37 (Core/Kariyer.cs Finalist).
+// Ölçüm (28 Ara 2026, 60 kariyer × 25 maç, aynı tohumlar; önce = ilk galibiyette biten destek → sonra):
+//               kazanma %   | 2. maç %  | 25 maçta 5+ kayıp serisi % | final %90 dilim dk | 4 dk'yı aşan final %
+//   Yardımlı acemi  22 → 55 | 28 → 52   | 93 → 5                     | 3,57 → 2,98        |  4 → 0
+//            yeni   42 → 63 | 32 → 78   | 58 → 0                     | 3,97 → 3,42        | 10 → 1
+//            orta   67 → 74 | 45 → 97   |  3 → 0                     | 4,53 → 3,98        | 24 → 9
+//            iyi    96 → 94 | 95 → 100  |  0 → 0                     | 4,45 → 4,00        | 19 → 10
+//   Yarı     acemi  11 → 50 |  8 → 52   | 100 → 27                   | 2,53 → 2,85        |  0 → 0
+//            yeni   29 → 58 | 20 → 68   | 87 → 8                     | 3,85 → 3,42        |  5 → 0
+//            orta   55 → 66 | 38 → 88   | 18 → 0                     | 4,47 → 3,92        | 22 → 7
+//            iyi    90 → 86 | 82 → 100  |  0 → 0                     | 4,43 → 3,93        | 21 → 9
+//   Pro      acemi   7 → 20 |  8 → 15   | 100 → 95                   | 2,75 → 2,83        |  0 → 0
+//            yeni   18 → 38 |  8 → 28   | 97 → 63                    | 3,18 → 3,38        |  2 → 0
+//            orta   41 → 56 | 25 → 53   | 47 → 15                    | 4,25 → 3,65        | 14 → 2
+//            iyi    81 → 77 | 80 → 92   |  0 → 0                     | 4,52 → 4,03        | 21 → 10
+//   Turlarda 4 dk'yı aşan maç (Yardımlı): orta 24 → 16, iyi 15 → 13.
+//   usta (her vuruşu açık köşeye) her zorlukta %97–100 kazanıyor, önce de öyleydi.
 // CI'da küçük örnek koşar, sınırlar örnek payıyla geniş tutuldu.
 using System;
 using System.Collections.Generic;
@@ -53,13 +62,13 @@ public static class TempoTest
         Kontrol("Kayıp yavaşlatır, üst üste ikincisi iki kademe, alt sınır −4", oyna("GGGK").tempo == -1 && oyna("GGGKK").tempo == -3 && oyna("GGGKKKKK").tempo == -4 && oyna("K").tempo == -4, oyna("GGGK").tempo + " " + oyna("GGGKK").tempo + " " + oyna("GGGKKKKK").tempo);
         var kS = new Kariyer { tempo = 0, seri = 0 }; var iz = new List<int>(); foreach (char c in "GGGGGGGGKK") { kS.MacBitti(c == 'G'); iz.Add(kS.tempo); }
         Kontrol("Kendi hızından sonra ancak üçüncü üst üste galibiyette sertleşir, kayıpta gevşer", string.Join(",", iz) == "0,0,1,2,3,4,4,4,2,0", string.Join(",", iz));
-        Kontrol("Zorluk sınırı: Yarı yardımlı'da en çok −2, Pro'da yardım yok, sert yön üçünde aynı", Tempo.Gecerli(-4, Kip.YariYardimli) == -2 && Tempo.Gecerli(-4, Kip.Pro) == 0 && Tempo.Gecerli(-4, Kip.Yardimli) == -4 && Tempo.Gecerli(3, Kip.Pro) == 3 && Tempo.Gecerli(9, Kip.Yardimli) == Tempo.UST, "");
+        Kontrol("Zorluk sınırı: Yarı yardımlı'da en çok −3, Pro'da −1, sert yön üçünde aynı", Tempo.Gecerli(-4, Kip.YariYardimli) == -3 && Tempo.Gecerli(-4, Kip.Pro) == -1 && Tempo.Gecerli(-4, Kip.Yardimli) == -4 && Tempo.Gecerli(3, Kip.Pro) == 3 && Tempo.Gecerli(9, Kip.Yardimli) == Tempo.UST, "");
         // ---------- kişilik ----------
         string kis = "";
         foreach (var ham in Kadro.U)
         {
             float h = ham.hata, z = ham.hiz, hc = ham.hucum, sv = ham.servis; Style once = null;
-            if (Tempo.Uygula(ham, 0, Kip.Yardimli) != ham || Tempo.Uygula(ham, -3, Kip.Pro) != ham) kis += ham.ad + " sıfır; ";
+            if (Tempo.Uygula(ham, 0, Kip.Yardimli) != ham || Tempo.Uygula(ham, -3, Kip.Pro).hata != Tempo.Uygula(ham, -1, Kip.Yardimli).hata) kis += ham.ad + " sıfır; ";
             for (int t = -4; t <= Tempo.UST; t++)
             {
                 var s = Tempo.Uygula(ham, t, Kip.Yardimli);
@@ -72,8 +81,12 @@ public static class TempoTest
         Kontrol("21 rakip: kişilik aynı, her kademe bir öncekinden güçlü, asıl kadro bozulmaz", kis == "", kis);
         float topcu = Kadro.U.Where(u => u.tip == 1).Min(u => u.hucum), kesen = Kadro.U.Where(u => u.tip != 1).Max(u => Tempo.Uygula(u, Tempo.UST, Kip.Yardimli).hucum);
         Kontrol("En sert Kesici ve Duvar bile en az saldıran Topçu'yu geçmez", kesen <= topcu + .01f, kesen.ToString("0.00") + " / " + topcu.ToString("0.00"));
-        var yf = Kadro.U.Select((u, i) => new { u, t = Kadro.Turnuva(i), k = i % 3 }).Where(q => { var a = Kariyer.Rakip(q.t, 2, (q.k + 1) % 3); return a.tamAd != q.u.tamAd || a.kose != Kariyer.FINAL_KOSE || a.hucum <= q.u.hucum || a.hucum > q.u.hucum + Kariyer.FINAL_HUCUM_EK + 1e-4f || q.u.kose != 0f || Kariyer.Rakip(q.t, 1, (q.k + 2) % 3).kose != 0f; }).Select(q => q.u.ad).ToArray();
-        Kontrol("Finalde rakip daha atak, öteki turlarda aynı, kadro bozulmaz", yf.Length == 0, string.Join(",", yf));
+        var yf = Kadro.U.Select((u, i) => new { u, t = Kadro.Turnuva(i), k = i % 3 }).Where(q => { var a = Kariyer.Rakip(q.t, 2, (q.k + 1) % 3); return a.tamAd != q.u.tamAd || a.kose != Kariyer.FINAL_KOSE || a.hucum <= q.u.hucum || a.hucum > q.u.hucum + Kariyer.FINAL_HUCUM_EK + Kariyer.FINAL_SABIR + 1e-4f || q.u.kose != 0f || Kariyer.Rakip(q.t, 1, (q.k + 2) % 3).kose != Kariyer.TUR_KOSE || Kariyer.Rakip(q.t, 1, (q.k + 2) % 3).hucum >= a.hucum; }).Select(q => q.u.ad).ToArray();
+        Kontrol("Finalde rakip turdakinden atak, kadro bozulmaz", yf.Length == 0, string.Join(",", yf));
+        // Duvar her turda, her kademede aynı koşuldaki Topçu'dan ve Kesici'den az saldırır; final dışında maç içi planı hiç değişmez (hücum eşiğin altında).
+        Func<int, int, int, float[]> hu = (tip, tur, t) => Kadro.U.Select((u, i) => new { u, t = Kadro.Turnuva(i), k = i % 3 }).Where(q => q.u.tip == tip).Select(q => Tempo.Uygula(Kariyer.Rakip(q.t, tur, (q.k + 3 - tur) % 3), t, Kip.Yardimli)).Where(s => s.tip == tip).Select(s => s.hucum).ToArray();
+        string dv = ""; for (int tur = 0; tur < Kariyer.TUR_N; tur++) for (int t = -4; t <= Tempo.UST; t++) { float d = hu(0, tur, t).Max(); if (hu(0, tur, t).Length != 7 || d > hu(1, tur, t).Min() || d > hu(2, tur, t).Min() || (!Kariyer.FinalMi(tur) && d >= Match.TAKTIK_HUCUM)) dv += tur + "/" + t + " " + d.ToString("0.00") + " "; }
+        Kontrol("Duvar her turda en az saldıran rakip, final dışında planı aynı", dv == "", dv);
         // ---------- kayıt ----------
         var k1 = oyna("GGGKK"); var k2 = new Kariyer(); bool kay = k2.Yukle(k1.Kaydet()) && k2.tempo == k1.tempo && k2.seri == -2;
         var kE = new Kariyer(); bool eski = kE.Yukle("2;0;1;0;0;0,0,0,0,0,0,0;p=;r=0;d=0;g=1:0:2:1") && kE.tempo == 0;   // eski kayıt, galibiyeti var

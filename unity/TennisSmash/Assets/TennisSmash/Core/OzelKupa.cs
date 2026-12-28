@@ -112,7 +112,7 @@ namespace TennisSmash.Core
         // Kadro sırası (karşılaşma geçmişi için); kupanın kendi rakibiyse -1.
         public int KadroNo(int k, int tur, Kariyer K) { return T[k].rakip != null ? -1 : Uclu(k, K)[tur]; }
         public Style HamRakip(int k, int tur, Kariyer K) { return T[k].rakip != null ? T[k].rakip[tur] : Kadro.U[Uclu(k, K)[tur]]; }
-        public Style Rakip(int k, int tur, Kariyer K) { return Kariyer.Finalist(Kariyer.Guclendir(HamRakip(k, tur, K), Kariyer.T[Denk(K)].guc + tur * .25f), tur); }
+        public Style Rakip(int k, int tur, Kariyer K) { return Kariyer.Atak(Kariyer.Guclendir(HamRakip(k, tur, K), Kariyer.T[Denk(K)].guc + tur * .25f), tur); }
         public Style SimdiRakip(int k, Kariyer K) { return Rakip(k, d[k].tur, K); }
 
         // ---------- maç sonu ----------
