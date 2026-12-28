@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        boyut: ['1080x1920', '886x1920']   # sosyal + fragman / App Store boyutu
+        boyut: ['720x1560']   # sosyal + fragman / App Store boyutu
     steps:
       - uses: actions/checkout@v4
 
@@ -76,7 +76,7 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           # Kare saati oyun saatine kilitli (Time.captureFramerate): yazılım GL yavaş olsa da video gerçek hızda akar.
           timeout 6000 xvfb-run -a -s "-screen 0 ${{ matrix.boyut }}x24" "$EXE" -screen-width ${BOYUT%x*} -screen-height ${BOYUT#*x} -screen-fullscreen 0 \
-            -force-glcore -logFile "$K/player.log" -tsvideo "$K" -tsboyut "$BOYUT" || echo "oyuncu çıkış kodu $?"
+            -force-glcore -logFile "$K/player.log" -tsvideo "$K" -tsboyut "$BOYUT" -tssahne temas || echo "oyuncu çıkış kodu $?"
           ls -la "$K"; cat "$K/rapor.txt" || true
           grep -E "VideoTuru|Exception|Error" "$K/player.log" | grep -v ALSA | tail -60 || true
 
@@ -84,10 +84,10 @@ jobs:
         if: always()
         run: |
           K="$RUNNER_TEMP/kare"; O="$RUNNER_TEMP/video"; mkdir -p "$O"
-          for d in "$K"/k*/; do
+          for d in "$K"/t[0-9]*/; do
             n=$(basename "$d"); ls "$d"/*.jpg > /dev/null 2>&1 || continue
-            ffmpeg -loglevel error -y -framerate 30 -i "$d/%05d.jpg" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "$O/$n.mp4"
-            cp "$d/olay.csv" "$O/${n}_olay.csv" || true
+            ffmpeg -loglevel error -y -framerate 60 -i "$d/%05d.jpg" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "$O/$n.mp4"
+            cp "$d/olay.csv" "$O/${n}_olay.csv" || true; cp "$d/karisim.wav" "$O/${n}_karisim.wav" || true; cp "$d/olcu.csv" "$O/${n}_olcu.csv" || true
           done
           cp -r "$K/ses" "$O/" || true; cp "$K"/ses.csv "$K"/rapor.txt "$K"/player.log "$O/" || true
           ls -la "$O"; du -sh "$O"
