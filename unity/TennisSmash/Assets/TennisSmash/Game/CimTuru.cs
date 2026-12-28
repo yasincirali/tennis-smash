@@ -63,7 +63,7 @@ namespace TennisSmash.Game
                         yield return Gec(.4f); string et = K[k].ad + "_" + aci[a] + "_" + W[b];
                         yield return Ralli(14f); yield return Cek(et);
                         if (k == 1) { string c = root.HudG.CakismaRaporu(); Say(c.StartsWith("çakışma yok"), et + ": " + c); }
-                        if (b < 3) yield return Olc(o, W[b], H[b]);
+                        if (b < 3) yield return Olc(o, W[b], H[b], K[k].ad + "_" + aci[a] + "_" + W[b], a == 0 ? 90 : 20);
                         if (b == 0) { yield return Ralli(8f); sure[k, a] = Sure(W[b], H[b]); }
                     }
                 }
@@ -123,16 +123,17 @@ namespace TennisSmash.Game
         // Zemin ve çizgi: oyuncular, top, efektler gizlenmiş temiz kareden (kort boyunca bir kez). Top ve iz: rallide KARE_N kare; topun pikselleri
         // temiz karenin bütün zemin örnekleriyle, izin pikseli aynı yerin temiz haliyle karşılaştırılır. (İlk tur r231 zemini oyun karesinden
         // okuyordu: iniş işareti, halka ve iz zemin sayılıp topu "seçilmiyor" gösterdi; toprakta bile en az fark 0 çıkıyordu.)
-        IEnumerator Olc(Olcum o, int w, int h)
+        readonly StringBuilder csv = new StringBuilder("kort,kare,x,y,z,en,yakin_x,yakin_y,yerel,ayni,capPx,kayikPx,L,a,b,gL,ga,gb,merkezL,merkezA,merkezB,merkezEn\n"); int kirpN;
+        IEnumerator Olc(Olcum o, int w, int h, string et, int KN)
         {
             w = w * 3; h = h * 3; int n = 0, son = -1, ayni = 0; yield return new WaitForEndOfFrame();
-            var cam = root.Cam; var kort = FindFirstObjectByType<CourtView>(); var gizli = new List<Renderer>();
+            var cam = root.Cam; var kure = FindFirstObjectByType<BallView>().transform.Find("kure"); var kort = FindFirstObjectByType<CourtView>(); var gizli = new List<Renderer>();
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None)) if (r.enabled && !r.transform.IsChildOf(kort.transform)) { r.enabled = false; gizli.Add(r); }
             var temiz = Ciz(w, h, () =>
             {
-                zeminN.Clear(); cizgiN.Clear();
+                zeminN.Clear(); zeminY.Clear(); cizgiN.Clear();
                 for (float y = -4.5f; y < Court.L + 4.5f; y += .3f) for (float x = -2.5f; x < Court.CW + 2.5f; x += .25f)
-                { if (CizgiYakin(x, y) || FileArkasi(y)) continue; var e = cam.WorldToScreenPoint(Kit.W(x, y, 0f)); if (Icinde(e, w, h)) zeminN.Add(e); }
+                { if (CizgiYakin(x, y) || FileArkasi(y)) continue; var e = cam.WorldToScreenPoint(Kit.W(x, y, 0f)); if (Icinde(e, w, h)) { zeminN.Add(e); zeminY.Add(new Vector2(x, y)); } }
                 Cizgiler(cam, w, h);
             });
             foreach (var r in gizli) r.enabled = true;
@@ -142,19 +143,26 @@ namespace TennisSmash.Game
                 float c = 0f; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) c = Mathf.Max(c, Parlak(temiz.GetPixel((int)u[0].x + i, (int)u[0].y + j)));
                 o.cizgi.Add((c + .05f) / (Mathf.Max(Parlak(Yama(temiz, u[1])), Parlak(Yama(temiz, u[2]))) + .05f));
             }
-            for (int f = 0; f < 700 && n < KARE_N; f++)
+            for (int f = 0; f < 6000 && n < KN; f++)
             {
                 yield return Kare(); var M = root.Mac; if (M.faz == Faz.Bitti) break;
                 if (M.faz != Faz.Ralli || M.sonVuran != son) { son = M.faz == Faz.Ralli ? M.sonVuran : -1; ayni = 0; continue; }
                 if (++ayni < 9 || f % 4 != 0) continue;
-                yield return new WaitForEndOfFrame(); Vector3 topE = Vector3.zero, izE = Vector3.zero; float cap = 0f; var izW = gecmis[((gn - 4) % 16 + 16) % 16];   // 3 kare önceki yer: izin gövdesi
-                var t = Ciz(w, h, () => { var p = Kit.W(M.gbx, M.gby, M.gbz); topE = cam.WorldToScreenPoint(p); izE = cam.WorldToScreenPoint(izW); cap = Mathf.Abs(cam.WorldToScreenPoint(p + cam.transform.right * Ball.R * BallView.GORSEL_K).x - topE.x); });
+                yield return new WaitForEndOfFrame(); Vector3 topE = Vector3.zero, izE = Vector3.zero, cizE = Vector3.zero; float cap = 0f; var izW = gecmis[((gn - 4) % 16 + 16) % 16];   // 3 kare önceki yer: izin gövdesi
+                var t = Ciz(w, h, () => { var p = Kit.W(M.gbx, M.gby, M.gbz); topE = cam.WorldToScreenPoint(p); izE = cam.WorldToScreenPoint(izW); cizE = cam.WorldToScreenPoint(kure.position); cap = Mathf.Abs(cam.WorldToScreenPoint(p + cam.transform.right * Ball.R * BallView.GORSEL_K).x - topE.x); });
                 if (Icinde(topE, w, h) && !Oyuncu(M, M.gbx, M.gby) && Mathf.Abs(M.gby - Court.NET) > 1.5f)
                 {
                     // topun ortancası: yarıçapın yarısı içindeki pikseller (parlama ve kenar karışmasın)
                     var pl = new List<Vector3>(); int q = Mathf.Max(1, (int)(cap * .5f)); for (int i = -q; i <= q; i++) for (int j = -q; j <= q; j++) pl.Add(Lab(t.GetPixel((int)topE.x + i, (int)topE.y + j)));
                     pl.Sort((a, b) => a.x.CompareTo(b.x)); var L = pl[pl.Count / 2]; var L0 = Lab(temiz.GetPixel((int)topE.x, (int)topE.y));
-                    if ((L - L0).magnitude > 8f) { float en = float.MaxValue; foreach (var z in zemin) en = Mathf.Min(en, (z - L).magnitude); o.top.Add(en); n++; } else o.kayip++;
+                    if ((L - L0).magnitude > 8f) { float en = float.MaxValue; int ei = 0; for (int i = 0; i < zemin.Count; i++) { float m = (zemin[i] - L).magnitude; if (m < en) { en = m; ei = i; } } o.top.Add(en); n++;
+                        // Neden bakışı: topun çevresindeki zemine uzaklık (yerel), aynı yerin temiz haline uzaklık (ayni), çizilen topun merkezinden okunan renk.
+                        float yerel = float.MaxValue, mEn = float.MaxValue; for (int i = 0; i < 12; i++) { float u = i * Mathf.PI / 6f; yerel = Mathf.Min(yerel, (Lab(Yama(temiz, topE + new Vector3(Mathf.Cos(u), Mathf.Sin(u)) * (cap * 1.6f + 4f))) - L).magnitude); }
+                        var pm = new List<Vector3>(); for (int i = -q; i <= q; i++) for (int j = -q; j <= q; j++) pm.Add(Lab(t.GetPixel((int)cizE.x + i, (int)cizE.y + j))); pm.Sort((a, b) => a.x.CompareTo(b.x)); var LM = pm[pm.Count / 2]; foreach (var z in zemin) mEn = Mathf.Min(mEn, (z - LM).magnitude);
+                        csv.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2:0.00},{3:0.00},{4:0.00},{5:0.0},{6:0.0},{7:0.0},{8:0.0},{9:0.0},{10:0.0},{11:0.0},{12:0.0},{13:0.0},{14:0.0},{15:0.0},{16:0.0},{17:0.0},{18:0.0},{19:0.0},{20:0.0},{21:0.0}",
+                            et, n, M.gbx, M.gby, M.gbz, en, zeminY[ei].x, zeminY[ei].y, yerel, (L - L0).magnitude, cap, ((Vector2)(cizE - topE)).magnitude, L.x, L.y, L.z, zemin[ei].x, zemin[ei].y, zemin[ei].z, LM.x, LM.y, LM.z, mEn));
+                        if (en < 27f && kirpN < 90 || n == 3) { kirpN++; Kirp(t, topE, et + "_" + n.ToString("00") + "_en" + en.ToString("00")); Kirp(temiz, zeminN[ei], et + "_" + n.ToString("00") + "_zemin"); }
+                        File.WriteAllText(Path.Combine(dir, "top_kare.csv"), csv.ToString()); } else o.kayip++;
                 }
                 if (Icinde(izE, w, h) && (izE - topE).sqrMagnitude > 40f * 40f && !Oyuncu(M, izW.x + Court.MID, Court.NET - izW.z) && Mathf.Abs(izW.z) > 1.5f)
                 { float en = 0f; for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) { int x = (int)izE.x + i, y = (int)izE.y + j; if (x < 0 || y < 0 || x >= w || y >= h) continue; en = Mathf.Max(en, (Lab(t.GetPixel(x, y)) - Lab(temiz.GetPixel(x, y))).magnitude); } o.iz.Add(en); }
@@ -164,13 +172,18 @@ namespace TennisSmash.Game
         }
         // Zemin örneği topun boyunda bir yama (9×9 piksel, telefon çözünürlüğünde ~9 cm): göz topu tek çim teliyle değil çevresiyle ayırır.
         // Düz boyalı kortlarda sonuç değişmez; telli çimde tek piksel okumak tek bir parlak teli zemin sayıyordu (r250).
+        void Kirp(Texture2D t, Vector3 e, string ad)
+        {
+            const int B = 240; int x0 = Mathf.Clamp((int)e.x - B / 2, 0, t.width - B), y0 = Mathf.Clamp((int)e.y - B / 2, 0, t.height - B); var k = new Texture2D(B, B, TextureFormat.RGB24, false); k.SetPixels(t.GetPixels(x0, y0, B, B)); k.Apply();
+            Directory.CreateDirectory(Path.Combine(dir, "kirp")); File.WriteAllBytes(Path.Combine(dir, "kirp", ad + ".png"), k.EncodeToPNG()); Destroy(k);
+        }
         static Color Yama(Texture2D t, Vector3 e)
         {
             float r = 0f, g = 0f, b = 0f; int n = 0;
             for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) { int x = (int)e.x + i, y = (int)e.y + j; if (x < 0 || y < 0 || x >= t.width || y >= t.height) continue; var c = t.GetPixel(x, y); r += c.r; g += c.g; b += c.b; n++; }
             return new Color(r / n, g / n, b / n);
         }
-        readonly List<Vector3> zeminN = new List<Vector3>(); readonly List<Vector3[]> cizgiN = new List<Vector3[]>();
+        readonly List<Vector3> zeminN = new List<Vector3>(); readonly List<Vector2> zeminY = new List<Vector2>(); readonly List<Vector3[]> cizgiN = new List<Vector3[]>();
         static bool FileArkasi(float y) { return y > Court.NET - 2.4f && y < Court.NET + .5f; }
         static bool Icinde(Vector3 e, int w, int h) { return e.x > 2 && e.y > 2 && e.x < w - 3 && e.y < h - 3; }
         // Ayakta duran oyuncu, arkasındaki ~3 m zemini örter (kamera kortun yakın ucundan bakar: y büyüklüğü yakın).
