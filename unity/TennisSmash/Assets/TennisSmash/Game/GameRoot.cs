@@ -141,7 +141,7 @@ namespace TennisSmash.Game
             RakipDurus();   // ilk maç rakip kurulmadan önce açıldı (YeniMac yukarıda)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
             acilis = Acilis.Build(transform); acilis.Dokun = AcilisKapat;   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
-            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
+            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle; his.top = top;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); Kayit.Degisti = BulutDegisti; menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Magaza.Degisti = menu.MagazaDegisti; Magaza.Verildi = t => His_Satin(); Magaza.Basla();   // 2026-12-22: işlem gözcüsü ve ürün listesi (ürün yoksa Dükkan'da bölüm yok)

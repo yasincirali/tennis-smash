@@ -14,6 +14,7 @@ namespace TennisSmash.Game
 #if UNITY_IOS && !UNITY_EDITOR
         [DllImport("__Internal")] static extern void TenisTitresimHazirla();
         [DllImport("__Internal")] static extern void TenisTitresim(int tur);
+        [DllImport("__Internal")] static extern void TenisDarbe(int stil, float siddet);
         sealed class IosTitresim : ITitresim
         {
             int sonKare = -1; Tit sonTur;
@@ -22,6 +23,13 @@ namespace TennisSmash.Game
                 int k = Time.frameCount;
                 if (k == sonKare && t <= sonTur) return;   // aynı karede yalnız daha güçlü olan geçer
                 sonKare = k; sonTur = t; TenisTitresim((int)t);
+            }
+            // Vuruş darbesi (2026-12-28): aynı karede daha güçlü bir darbe geçtiyse yutulur (kural Titret ile aynı).
+            public void Vur(Darbe d, float siddet)
+            {
+                int k = Time.frameCount; Tit t = d == Darbe.Agir || d == Darbe.Kati ? Tit.Guclu : d == Darbe.Orta ? Tit.Orta : Tit.Hafif;
+                if (k == sonKare && t <= sonTur) return;
+                sonKare = k; sonTur = t; TenisDarbe((int)d, Mathf.Clamp01(siddet));
             }
         }
         public static ITitresim Titresim() { TenisTitresimHazirla(); return new IosTitresim(); }
