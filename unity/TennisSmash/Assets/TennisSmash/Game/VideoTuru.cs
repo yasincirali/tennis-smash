@@ -15,6 +15,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
+    [DefaultExecutionOrder(1000)]   // yakın kamera oyun kamerasından sonra yazar
     public class VideoTuru : MonoBehaviour
     {
         public const int FPS = 30;
@@ -179,7 +180,9 @@ namespace TennisSmash.Game
             for (int i = 0; i < 5; i++)
             {
                 dizi = DIZI; GameRoot.Tohum = 2070 + i % 3; rng = new System.Random(41 + i % 3); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
-                servisBekle = false; yield return Gec(.5f); yakin = i; yield return Cek(ad[i], sn[i]); yakin = 0;
+                servisBekle = false; yield return Gec(.5f);
+                if (i > 2) for (int n = 0; n < 9000 && !(root.Mac.Servisci == 1 && root.Mac.faz == Faz.Servis); n++) yield return null;   // rakibin servis oyununu bekle
+                yakin = i; Yazilar(i == 0); yield return Cek(ad[i], sn[i]); yakin = 0; Yazilar(true);
             }
             // vole ve smaç maçta seyrek: top makinesi aynı topu atar, oyuncu filede
             string[] ad2 = { "h6_vole_arka", "h7_vole_yan", "h8_smac_arka", "h9_smac_yan" };
@@ -187,15 +190,22 @@ namespace TennisSmash.Game
             {
                 dizi = i < 2 ? new[] { Vurus.Topspin, Vurus.Sert } : new[] { Vurus.Sert }; sira = 0; rng = new System.Random(61 + i / 2); GameRoot.Tohum = 2080 + i / 2;
                 root.AntrenmanBasla(new AntAyar { kip = AntKip.Makine, karisik = false, tip = i < 2 ? Vurus.Vole : Vurus.Smac }); yield return Gec(1.5f);
-                yakin = 1 + i % 2; yield return Cek(ad2[i], i < 2 ? 14f : 16f); yakin = 0;
+                yakin = 1 + i % 2; Yazilar(false); yield return Cek(ad2[i], i < 2 ? 14f : 16f); yakin = 0; Yazilar(true);
             }
             rap.AppendLine("bitti hareket"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); AudioRenderer.Stop(); Application.Quit(0);
+        }
+        // yakın çekimde gösterge ve parlama hareketi örtmesin
+        void Yazilar(bool ac)
+        {
+            His.hareketAzalt = !ac;
+            foreach (var d in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+                if (d.rootVisualElement != null) d.rootVisualElement.style.opacity = ac ? 1f : 0f;
         }
         Vector3 yakinYer; Camera yakinKam;
         void LateUpdate()
         {   // oyuncuyu yakından izler (oyun kamerasından sonra yazar); gövdenin sıçramasını kamera saklamasın diye yatayda yumuşak
             if (yakin == 0 || root == null || root.Mac == null) { yakinYer = Vector3.zero; return; }
-            if (yakinKam == null) yakinKam = Camera.main; if (yakinKam == null) return;
+            if (yakinKam == null) yakinKam = root.Cam; if (yakinKam == null) return;
             var a = yakin > 2 ? root.Mac.op : root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
             yakinKam.fieldOfView = 46f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(1.1f, 2.0f, -5.4f) : yakin == 3 ? new Vector3(-1.1f, 2.0f, 5.4f) : yakin == 4 ? new Vector3(5.6f, 1.5f, .4f) : new Vector3(5.6f, 1.5f, -.4f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.15f);
         }
