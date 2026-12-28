@@ -403,6 +403,34 @@ public static class BotMac
                 "maç " + rN[0] + " servis " + rMin[0].ToString("0.00") + "–" + rMax[0].ToString("0.00") + " sn, online " + rN[1] + " servis " + rMin[1].ToString("0.00") + "–" + rMax[1].ToString("0.00") + " sn, sınır dışı " + rDis[0] + "/" + rDis[1] + ", sektirme " + skN + " (geç başlayan " + skBas + ", geri giden " + skGeri + ")");
             Kontrol("Servis rutini: cepten top yalnız ilk servis hatasının arasında", cepHata > 5 && cepN == cepHata && cepYanlis == 0, "ilk servis hatası " + cepHata + ", cepten top " + cepN + ", yanlış kare " + cepYanlis);
         }
+        {   // Servis jestleri (2026-12-28, yasin: "servislerde bir sorun var"): tek harekette atıp kaydıran parmak tepeye kadar bekler ve cezalanmaz; topu kısa
+            // dokunuşla atan parmağın ikinci hareketi boşa gitmez (vuruşu o yapar); ikinci hareket gelmezse güvenli servis kendiliğinden gider.
+            var kay = new SwipeInput { dx = 0, dy = -160, speed = 1.6f, dist = 160, ms = 100 }; var tik = new SwipeInput { tap = true, ms = 60 };
+            Func<int, float[]> At = tur =>
+            {   // tur 0: tek hareket, 1: dokun + tam zamanında kaydır, 2: dokun + geç kaydır, 3: yalnız dokun; dönen: vuruş anı, zamanlama, güç (vuruş yoksa -1)
+                var M = new Match(9300, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                bool attim = false, vurdum = false; float son = -1f; float hedef = tur == 1 ? Match.ATIS_IDEAL : Match.ATIS_IDEAL + .08f;
+                for (int k = 0; k < 60 * 120; k++)
+                {
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
+                    {
+                        if (!attim) { M.OnTouchDown(); attim = true; }
+                        else if (tur == 0 && !vurdum && M.atisT >= .1f) { M.SwipeShot(kay); vurdum = true; }
+                        else if (tur > 0 && M.atisT >= .06f && son < .06f) M.SwipeShot(tik);
+                        else if ((tur == 1 || tur == 2) && !vurdum && M.atisT >= hedef - .05f) { if (son < hedef - .05f) M.OnTouchDown(); if (M.atisT >= hedef - 1e-3f) { M.SwipeShot(kay); vurdum = true; } }
+                        son = M.atisT;
+                    }
+                    else if (M.faz == Faz.Servis && M.Servisci == 1) return new[] { -2f, 0, 0 };
+                    M.Update(1f / 60f);
+                    for (int e = 0; e < M.evN; e++) if (M.ev[e].tip == Ev.Servis && M.ev[e].taraf == 0) return new[] { son + 1f / 60f, M.ev[e].zamanlama, M.ev[e].guc };
+                }
+                return new[] { -1f, 0f, 0f };
+            };
+            float[] j0 = At(0), j1 = At(1), j2 = At(2), j3 = At(3); string js = ""; foreach (var j in new[] { j0, j1, j2, j3 }) js += j[0].ToString("0.00") + " sn (zamanlama " + j[1].ToString("0.00") + ", güç " + j[2].ToString("0.00") + ")  ";
+            Kontrol("Servis jesti: tek hareket tepeyi bekler ve cezasız", Math.Abs(j0[0] - Match.ATIS_IDEAL) < .04 && float.IsNaN(j0[1]) && j0[2] > j3[2], js);
+            Kontrol("Servis jesti: dokunup sonra kaydıran vuruşu kendi yapar", Math.Abs(j1[0] - Match.ATIS_IDEAL) < .05 && !float.IsNaN(j1[1]) && j1[2] > j3[2] && j2[0] > j1[0] + .04 && j2[1] > .04 && j2[2] > j3[2], js);
+            Kontrol("Servis jesti: yalnız dokunuş güvenli servis atar", j3[0] > Match.ATIS_IDEAL && j3[0] < Match.ATIS_SON && float.IsNaN(j3[1]), js);
+        }
         {   // Servis rutinleri (2026-12-23, yasin: "Tüm rakiplerin servis rutini farklılaşmalı. Bizim oyuncumuz da bazen sektirmeli,
             // bazen düz kullanmalı, şu an top sektirirken elinde top kalıyor gibi görünüyor"; Core/ServisRutini.cs, Kadro.cs).
             //  • Her adlı rakibin rutini ötekilerden farklı; aynı turnuvadaki üç rakip sektirme sayısıyla da ayrılır (maçta tanınır).
@@ -633,7 +661,7 @@ public static class BotMac
 
         // 2b) Kişilikli rakipler (2026-12-10): üçü de yenilebilir ve yenebilir; tarzları ölçülebilir biçimde ayrışır.
         {
-            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18, KES_N = 54;
+            int[] kazan = new int[3], kazanCok = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18, KES_N = 54;
             int tkMac = 0, tkKural = 0, tkOrta = 0; long[] tkSayi = new long[3], tkKaz = new long[3], tkV = new long[3], tkK = new long[3], tkF = new long[3]; int[] tkPlan = new int[3];
             for (int i = 0; i < 3; i++)
             {
@@ -647,7 +675,7 @@ public static class BotMac
                 }
                 // 2026-12-22 (yasin "Çok maçla ölç", Pro satırıyla aynı karar): kesme payı ötekilerde sınıra yakın (main'de Duvar %19,5);
                 // 18 maçta zamanlamayı değiştiren her iş (servis rutini #58: %20,2) satırı çeviriyordu. Pay KES_N maçla ölçülür.
-                for (int s = RN + 1; s <= KES_N; s++) { var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; kRv += r.rakipVurus; }
+                for (int s = RN + 1; s <= KES_N; s++) { var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); if (r.kazanan == 0) kazanCok[i]++; kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; kRv += r.rakipVurus; }
                 ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv + kRv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
             }
             string ko = "Duvar " + kazan[0] + ", Topçu " + kazan[1] + ", Kesici " + kazan[2] + " / " + RN;
@@ -662,10 +690,12 @@ public static class BotMac
                 double f0 = O(tkF, tkSayi, 0), f1 = O(tkF, tkSayi, 1), k0 = O(tkK, tkV, 0), k2 = O(tkK, tkV, 2);
                 Kontrol("Rakip taktiği: maçların ≥ %60'ında plan kurar, yalnız oyun sonunda ve kurala uyarak", tkMac >= 3 * RN * .6 && tkKural == 0 && tkOrta == 0, tkMac + "/" + (3 * RN) + " maç, plan Duvar " + tkPlan[0] + " Topçu " + tkPlan[1] + " Kesici " + tkPlan[2] + ", kural dışı " + tkKural + ", sayı ortasında " + tkOrta);
                 Kontrol("Rakip taktiği File: fileye çıkış sayı başına ≥ 2 kat", tkSayi[1] > 100 && f1 >= 2 * f0, "%" + f1.ToString("0") + " / %" + f0.ToString("0") + " (" + tkSayi[1] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 1).ToString("0") + " (plansız %" + O(tkKaz, tkSayi, 0).ToString("0") + ")");
+                // 2026-12-28: 54 maç yetmiyordu. Aynı kodda taktikli − taktiksiz farkı yalnız tohumdan −6 … +13 oynuyordu (servis atışı uzayınca satır kırmızıya döndü);
+                // 240'ar maçta fark main'de −11, bu değişiklikle +1. Kesme payıyla aynı karar: KES_N maçla ölçülür. Pay: düşüş aynı oran (10/54), artış ~1,5 standart sapma.
                 int[] kapali = new int[3]; botTaktikKapali = true;
-                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f).kazanan == 0) kapali[i]++;
-                botTaktikKapali = false; int ka = kazan[0] + kazan[1] + kazan[2], kTop = kapali[0] + kapali[1] + kapali[2];
-                Kontrol("Rakip taktiği dengeyi bozmaz (botun galibiyeti en çok 10 düşer, artmaz +2'den çok)", kTop - ka <= 10 && ka - kTop <= 2, "taktikli " + ka + "/" + (3 * RN) + " (" + kazan[0] + "/" + kazan[1] + "/" + kazan[2] + "), taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= KES_N; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f).kazanan == 0) kapali[i]++;
+                botTaktikKapali = false; int ka = 0, kTop = 0; for (int i = 0; i < 3; i++) { ka += kazan[i] + kazanCok[i]; kTop += kapali[i]; }
+                Kontrol("Rakip taktiği dengeyi bozmaz (162 maçta botun galibiyeti en çok 30 düşer, 14 artar)", kTop - ka <= 30 && ka - kTop <= 14, "taktikli " + ka + "/" + (3 * KES_N) + ", taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
                 Kontrol("Rakip taktiği Kısa: drop payı vuruşlarının ≥ 1,8 katı", tkV[2] > 200 && k2 >= 1.8 * k0, "%" + k2.ToString("0.0") + " / %" + k0.ToString("0.0") + " (" + tkSayi[2] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 2).ToString("0"));
             }
             // Zorluk seçimi (2026-12-19, Game/Zorluk.cs): Yarı yardımlı menüde seçilebilir. Aynı bot ve tohumlarla Yardımlı'dan
