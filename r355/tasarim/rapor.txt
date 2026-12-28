@@ -1,0 +1,49 @@
+tamam  09_ayarlar_390: düzgün, 24 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık Ayarlar] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili] [Zorluk] [Koşuyu oyun yapar, zamanlama ve erişim payı geniş.] [düğme Yardımlı, seçili] [düğme Yarı yardımlı] [düğme Pro] [Sesler] [Vuruş, sekme, kort ve tribün.] [düğme Açık, seçili] [düğme Seyircisiz] [düğme Kapalı] [Dil] [Oyunun yazıları bu dilde.] [düğme Türkçe, seçili] [düğme English] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç, Vuruş rehberi] [Koç ipuçları] [Maçta bir kez çıkan ipuçlarını yeniden göster.] [düğme Sıfırla, Koç ipuçları] [Ses kayıtları] [Kayıtların sahipleri ve lisansları.] [düğme Aç, Ses kayıtları] [Gizlilik politikası] [Oyunun kullandığı bilgiler. Tarayıcıda açılır.] [düğme Aç, Gizlilik politikası] [Destek] [Sık sorulanlar ve iletişim. Tarayıcıda açılır.] [düğme Aç, Destek] [başlık İstatistikler] [7] [Maç] [4] [Galibiyet] [Ekran 393 × 852 pt · 1x] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar, seçili]
+tamam  09_ayarlar_alt_390: düzgün, 24 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık Ayarlar] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili] [Zorluk] [Koşuyu oyun yapar, zamanlama ve erişim payı geniş.] [düğme Yardımlı, seçili] [düğme Yarı yardımlı] [düğme Pro] [Sesler] [Vuruş, sekme, kort ve tribün.] [düğme Açık, seçili] [düğme Seyircisiz] [düğme Kapalı] [Dil] [Oyunun yazıları bu dilde.] [düğme Türkçe, seçili] [düğme English] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç, Vuruş rehberi] [Koç ipuçları] [Maçta bir kez çıkan ipuçlarını yeniden göster.] [düğme Sıfırla, Koç ipuçları] [Ses kayıtları] [Kayıtların sahipleri ve lisansları.] [düğme Aç, Ses kayıtları] [Gizlilik politikası] [Oyunun kullandığı bilgiler. Tarayıcıda açılır.] [düğme Aç, Gizlilik politikası] [Destek] [Sık sorulanlar ve iletişim. Tarayıcıda açılır.] [düğme Aç, Destek] [başlık İstatistikler] [7] [Maç] [4] [Galibiyet] [Ekran 393 × 852 pt · 1x] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar, seçili]
+tamam  09_ayarlar_son_390: düzgün, 24 düğme, sekme 745
+    okuyucu: [düğme Seviye 4] [düğme 1.240 top] [düğme Görevler, 2 ödül hazır] [başlık Ayarlar] [Hareketi azalt] [Sarsıntı, ağır çekim ve donma kapanır. Ses ve titreşim kalır.] [düğme Kapalı, seçili] [düğme Açık] [Kamera açısı] [TV yayını gibi yüksek ve uzak. Kortun iki yarısı eşit görünür. Varsayılan.] [düğme Geniş] [düğme Yayın, seçili] [Zorluk] [Koşuyu oyun yapar, zamanlama ve erişim payı geniş.] [düğme Yardımlı, seçili] [düğme Yarı yardımlı] [düğme Pro] [Sesler] [Vuruş, sekme, kort ve tribün.] [düğme Açık, seçili] [düğme Seyircisiz] [düğme Kapalı] [Dil] [Oyunun yazıları bu dilde.] [düğme Türkçe, seçili] [düğme English] [Vuruş rehberi] [Her vuruş tek başparmakla nasıl yapılır.] [düğme Aç, Vuruş rehberi] [Koç ipuçları] [Maçta bir kez çıkan ipuçlarını yeniden göster.] [düğme Sıfırla, Koç ipuçları] [Ses kayıtları] [Kayıtların sahipleri ve lisansları.] [düğme Aç, Ses kayıtları] [Gizlilik politikası] [Oyunun kullandığı bilgiler. Tarayıcıda açılır.] [düğme Aç, Gizlilik politikası] [Destek] [Sık sorulanlar ve iletişim. Tarayıcıda açılır.] [düğme Aç, Destek] [başlık İstatistikler] [7] [Maç] [4] [Galibiyet] [Ekran 393 × 852 pt · 1x] [düğme Oyna] [düğme Oyuncum] [düğme Dükkan, ödülün hazır] [düğme Ayarlar, seçili]
+tamam  09_ayarlar_440: düzgün, 24 düğme, sekme 848
+tamam  09_ayarlar_alt_440: düzgün, 24 düğme, sekme 848
+tamam  09_ayarlar_son_440: düzgün, 24 düğme, sekme 848
+tamam  09_ayarlar_320_en: düzgün, 24 düğme, sekme 495
+tamam  09_ayarlar_alt_320_en: düzgün, 24 düğme, sekme 495
+tamam  09_ayarlar_son_320_en: düzgün, 24 düğme, sekme 495
+tamam  09_ayarlar_se_en_yazi2: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_alt_se_en_yazi2: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_son_se_en_yazi2: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_ipad_en: düzgün, 24 düğme, sekme 930
+tamam  09_ayarlar_alt_ipad_en: düzgün, 24 düğme, sekme 930
+tamam  09_ayarlar_son_ipad_en: düzgün, 24 düğme, sekme 930
+tamam  Hepsini topla: 2 ödül, 120 top beklenen, 120 geldi
+  eksik çeviri: Şehir açık · Yarı final / Oynamak için dokun
+tasarim bitti, ekran 15, bulgu 0
+tamam  09_ayarlar_se: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_alt_se: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_son_se: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_ipad: düzgün, 24 düğme, sekme 930
+tamam  09_ayarlar_alt_ipad: düzgün, 24 düğme, sekme 930
+tamam  09_ayarlar_son_ipad: düzgün, 24 düğme, sekme 930
+tamam  09_ayarlar_390_yazi13: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_alt_390_yazi13: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_son_390_yazi13: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_se_en: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_alt_se_en: düzgün, 24 düğme, sekme 588
+tamam  09_ayarlar_son_se_en: düzgün, 24 düğme, sekme 588
+  eksik çeviri: Şehir açık · Yarı final / Oynamak için dokun
+tasarim bitti, ekran 12, bulgu 0
+tamam  09_ayarlar_320: düzgün, 24 düğme, sekme 495
+tamam  09_ayarlar_alt_320: düzgün, 24 düğme, sekme 495
+tamam  09_ayarlar_son_320: düzgün, 24 düğme, sekme 495
+tamam  09_ayarlar_390_en: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_alt_390_en: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_son_390_en: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_390_yazi2: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_alt_390_yazi2: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_son_390_yazi2: düzgün, 24 düğme, sekme 745
+tamam  09_ayarlar_440_en: düzgün, 24 düğme, sekme 848
+tamam  09_ayarlar_alt_440_en: düzgün, 24 düğme, sekme 848
+tamam  09_ayarlar_son_440_en: düzgün, 24 düğme, sekme 848
+  eksik çeviri: Şehir açık · Yarı final / Oynamak için dokun
+tasarim bitti, ekran 12, bulgu 0
