@@ -173,7 +173,7 @@ namespace TennisSmash.Game
 
         // ---------- benim temas anım (2026-12-28, sıra ve sınıflar Core/VurusHis.cs) ----------
         // Olay parmağın karesinde gelir; üç kanal raket topa girince. Sayaç gerçek süreyle akar, BallView ve Match.Donma ile aynı kareleri sayar.
-        public const float ZAYIF_DB = -4.5f, KATMAN_DB = -5f, KATMAN_PERDE = .86f, INIS_DB = 3.5f;
+        public const float ZAYIF_DB = -6f, KATMAN_DB = -2.5f, KATMAN_PERDE = .62f, INIS_DB = 3.5f;
         GameEvent temasE; Vector3 temasP; float temasT; int temasAdim = -1; bool temasMuk, temasSuper, temasFile; TemasSinif temasS; Match temasM; bool guzelTop;
         void TemasBasla(GameEvent e, Vector3 p)
         {
@@ -221,9 +221,10 @@ namespace TennisSmash.Game
             if (!ben) { Cal(uzakSes[t], (servis ? Mathf.Lerp(-5f, 0f, g) : Mathf.Lerp(-7f, 0f, g) + (e.mukemmel ? 1.5f : 0f)) - UZAK_DB, .97f + .06f * g, p, 40); return; }
             var s = VurusHis.Sinif(e); bool zayif = s == TemasSinif.Zayif, dolgun = s == TemasSinif.Mukemmel || e.super;
             Cal(turSes[t], Mathf.Lerp(servis ? -5f : -7f, 0f, g) + (zayif ? ZAYIF_DB : dolgun ? 1.5f : 0f), (zayif ? .93f : .97f) + .06f * g, p, 40);
-            if (zayif) Cal(cCerceve, Mathf.Lerp(-8f, -3f, g), 1f, p, 60);
-            // Dolgun gövde: ikinci bir gerçek temas kaydı, daha kalın perdeyle altta (tek kayıt 0 dB'de tavanda: yalnız düzeyle fark duyulmuyordu).
-            if (dolgun) Cal(turSes[servis || e.vurus == Core.Vurus.Sert || e.vurus == Core.Vurus.Smac ? (int)Core.Vurus.Servis : (int)Core.Vurus.Sert], KATMAN_DB, KATMAN_PERDE, p, 45);
+            if (zayif) Cal(cCerceve, Mathf.Lerp(-11f, -7f, g), 1f, p, 60);
+            // Dolgun gövde: altta bir servis teması, kalın perdeyle. Tek kayıt tavana dayandığı için yalnız düzeyle fark duyulmuyordu (+1 dB); hesapla
+            // (kayıtlar + SesSinir) mükemmel temizden ~3 dB, bası ~3–4 dB güçlü, zayıf temizden ~4 dB kısık. Kulakla telefonda denenmedi.
+            if (dolgun) Cal(turSes[(int)Core.Vurus.Servis], KATMAN_DB, KATMAN_PERDE, p, 45);
         }
 
         void VurusGorsel(GameEvent e, bool ben, Vector3 p)

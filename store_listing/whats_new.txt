@@ -1,3 +1,13 @@
+Bu sürümde topa vurma anı yeniden kuruldu. Oyunun kuralları, topun yolu ve zorluk aynı.
+
+Neye bakılır:
+- Ses ve titreşim artık raket topa değdiği anda gelir, eskiden biraz önce geliyordu. Geç kalıyor gibi gelirse yaz.
+- Top raketten hemen fırlar. Eskiden önce ağır ağır çıkıp sonra hızlanıyordu, en çok da Mükemmel vuruşta.
+- Üç vuruşu gözün kapalı ayırt edebiliyor musun? Zayıf vuruş kısık ve boğuk, temiz vuruş net, Mükemmel vuruş dolgun ve elde keskin.
+- Mükemmel vuruşta topun izi altın renginde ve kalın. Top karşıda yere değince altın bir halka açılır.
+- Mükemmel vuruşta ve smaçta ekran artık beyaza dönmez, oyuncu hep görünür.
+- Rakip vurduğunda ve top sektiğinde titreşim daha hafif. Fazla hafif ya da fazla sertse yaz.
+
 Bu sürümde alkışların, tribün mırıltısının ve vole sesinin kayıtları değişti. Yenileri, kaydı çekenin kendi paylaştığı kayıtlar. Öteki sesler aynı.
 
 Neye bakılır:
