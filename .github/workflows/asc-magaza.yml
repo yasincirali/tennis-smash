@@ -30,6 +30,7 @@ jobs:
         run: |
           case "$DAL" in
             asc-magaza/oku*) python tool/asc/oku.py ;;
+            asc-magaza/adres*) python tool/asc/adres.py ;;
             asc-magaza/kuru*) python tool/asc/magaza.py --kuru && python tool/asc/oku.py ;;
             asc-magaza/uygula*) python tool/asc/magaza.py && python tool/asc/oku.py ;;
             *) echo "Bilinmeyen dal: $DAL"; exit 1 ;;
