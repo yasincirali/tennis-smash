@@ -155,11 +155,20 @@ namespace TennisSmash.Core
             return l;
         }
 
-        public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi, proKupa; public int ekTop, puanArti, siraOnce, siraSonra; }
+        // Rakip temposu (2026-12-28, Core/Tempo.cs): kaybedince sıradaki rakip yavaşlar, kazandıkça hızlanır. seri: üst üste galibiyet (+) / kayıp (−).
+        public int tempo = Tempo.ILK, seri;
+        public void TempoMac(bool kazandi, ref Sonuc r)
+        {
+            r.tempoOnce = tempo; seri = kazandi ? Math.Max(0, seri) + 1 : Math.Min(0, seri) - 1;
+            tempo = Tempo.Sonra(tempo, seri, kazandi); r.tempoSonra = tempo; r.seri = seri;
+        }
+
+        // seri 0 = tempo bu maçta işlenmedi (arkadaş maçı).
+        public struct Sonuc { public bool elendi, kupaAldi, sonrakiAcildi, proKupa; public int ekTop, puanArti, siraOnce, siraSonra, tempoOnce, tempoSonra, seri; }
         // benOyun / oOyun: maçın (tek mini set) oyun skoru; bilinmiyorsa -1 (geçmişte yalnız galibiyet/yenilgi yazılır).
         public Sonuc MacBitti(bool kazandi, int benOyun = -1, int oOyun = -1)
         {
-            var r = new Sonuc(); proSeri = (tur == 0 || proSeri) && proMac; proMac = false; int no = SimdiRakipNo;
+            var r = new Sonuc(); TempoMac(kazandi, ref r); proSeri = (tur == 0 || proSeri) && proMac; proMac = false; int no = SimdiRakipNo;
             r.siraOnce = r.siraSonra = SiraNo;
             if (kazandi) gal[no]++; else yen[no]++;
             sonBen[no] = benOyun; sonO[no] = oOyun;
@@ -185,7 +194,7 @@ namespace TennisSmash.Core
         public string Kaydet()
         {
             var g = new string[Kadro.N]; for (int i = 0; i < g.Length; i++) g[i] = gal[i] + ":" + yen[i] + ":" + sonBen[i] + ":" + sonO[i];
-            return "2;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g) + ";e=" + string.Join(",", enIyi);
+            return "2;" + turnuva + ";" + tur + ";" + kupa + ";" + acik + ";" + string.Join(",", kupaT) + ";p=" + string.Join(",", proKupaT) + ";r=" + (proSeri ? 1 : 0) + ";d=" + string.Join(",", deneme) + ";g=" + string.Join(",", g) + ";e=" + string.Join(",", enIyi) + ";h=" + tempo + "," + seri;
         }
         static int[] Dizi(string alan, int n, int ust)
         {
@@ -205,12 +214,12 @@ namespace TennisSmash.Core
             if (int.TryParse(p[3], out v)) kupaK = Math.Max(0, v);
             Array.Clear(gal, 0, gal.Length); Array.Clear(yen, 0, yen.Length);
             for (int i = 0; i < Kadro.N; i++) sonBen[i] = sonO[i] = -1;
-            string dAlan = null, gAlan = null, pAlan = null, eAlan = null; bool rAlan = false;
+            string dAlan = null, gAlan = null, pAlan = null, eAlan = null, hAlan = null; bool rAlan = false;
             for (int a = 6; a < p.Length; a++)
             {
                 if (p[a].StartsWith("d=")) dAlan = p[a].Substring(2); else if (p[a].StartsWith("g=")) gAlan = p[a].Substring(2);
                 else if (p[a].StartsWith("p=")) pAlan = p[a].Substring(2); else if (p[a].StartsWith("e=")) eAlan = p[a].Substring(2);
-                else if (p[a].StartsWith("r=")) rAlan = p[a] == "r=1";
+                else if (p[a].StartsWith("r=")) rAlan = p[a] == "r=1"; else if (p[a].StartsWith("h=")) hAlan = p[a].Substring(2);
             }
             var dK = Dizi(dAlan, n, int.MaxValue); for (int i = 0; i < n; i++) dK[i] %= Kadro.TURNUVA_BASI;
             if (gAlan != null)
@@ -241,6 +250,14 @@ namespace TennisSmash.Core
             acik = v1 ? ESKI_YENI[acikK] : acikK; turnuva = v1 ? ESKI_YENI[tK] : tK; tur = turK; kupa = kupaK; proSeri = rAlan;
             for (int t = 0; t < T.Length; t++) if (kupaT[t] > 0) enIyi[t] = ASAMA.Length - 1;
             enIyi[turnuva] = Math.Max(enIyi[turnuva], tur);
+            // Tempo (2026-12-28): eski kayıtta alan yok; hiç kazanmamış oyuncu ILK'ten, ötekiler kendi hızındaki rakipten başlar.
+            int galT = kupa + acik + tur; for (int i = 0; i < Kadro.N; i++) galT += gal[i];
+            tempo = galT > 0 ? 0 : Tempo.ILK; seri = 0;
+            if (hAlan != null)
+            {
+                var h = hAlan.Split(','); if (int.TryParse(h[0], out v)) tempo = Math.Max(Tempo.ALT[0], Math.Min(Tempo.UST, v));
+                if (h.Length > 1 && int.TryParse(h[1], out v)) seri = Math.Max(-9999, Math.Min(9999, v));
+            }
             return true;
         }
     }

@@ -119,7 +119,7 @@ namespace TennisSmash.Core
         public Kariyer.Sonuc MacBitti(int k, bool kazandi, bool pro, Kariyer K, int benOyun = -1, int oOyun = -1)
         {
             var q = d[k]; var r = new Kariyer.Sonuc(); int no = KadroNo(k, q.tur, K); var uclu = T[k].rakip == null ? (int[])Uclu(k, K).Clone() : null;
-            r.siraOnce = r.siraSonra = K.SiraNo;
+            r.siraOnce = r.siraSonra = K.SiraNo; K.TempoMac(kazandi, ref r);   // rakip temposu ortak (Core/Tempo.cs)
             q.proSeri = (q.tur == 0 || q.proSeri) && pro;
             if (no >= 0) { if (kazandi) K.gal[no]++; else K.yen[no]++; K.sonBen[no] = benOyun; K.sonO[no] = oOyun; }
             else if (kazandi) q.gal[q.tur]++; else q.yen[q.tur]++;
