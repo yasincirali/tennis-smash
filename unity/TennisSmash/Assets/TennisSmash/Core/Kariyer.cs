@@ -75,22 +75,23 @@ namespace TennisSmash.Core
         }
         // Kariyer maçında rakip riske girer (2026-12-28, yasin kuralı: "normal maçlar kısa ... finaller ... 3-4 dakikayı aşmasın"): hücum
         // eğilimi artar, topu daha sık açık köşeye oynar; ralli kısalır, maç kolaylaşmaz. Finalde çok (FINAL_*), turlarda az (TUR_*);
-        // turda risk maçı biraz kolaylaştırıyordu (son turnuvayı yeteneksiz bot %45 yerine %48 kazandı), TUR_HATA bunu geri alır.
+        // risk rakibi biraz da kolaylaştırıyordu, *_HATA bunu geri alır: tempo 0'da, yeni servisle birlikte 1.008'er maçta kazanma tur / final
+        // main %65 / %66, hatasız payla %63 / %72 (final turdan kolay), bununla %65 / %61; final ortancası 3,1 dk, tur 3,2 dk.
         // Sabırlı rakip (hücumu ve kesmesi az olan, Duvar) ayrıca *_SABIR payı kadar saldırır: 4 dk'yı aşan finallerin yarıya yakını onunlaydı.
         // Duvar yine her turda en az saldıran rakiptir. Üst üste kazananın finalinde tempo onu .5 hücumun üstüne taşır: geride kalırsa kısa top
         // yerine fileye çıkar (RakipTaktik.IlkPlan). Bunu engellemek iyi botta 4 dk'yı aşan finali %13'ten %18'e çıkardı.
-        // Ölçüm (tablo tool/unity_test/TempoTest.cs başlığında): 4 dk'yı aşan final orta botta %24 → %9, iyi botta %19 → %10; tur %24 → %16 ve %15 → %13.
+        // Ölçüm (tablo tool/unity_test/TempoTest.cs başlığında): 4 dk'yı aşan final orta botta %24 → %15, iyi botta %19 → %12; tur %24 → %14 ve %15 → %16.
         // Denenen sayı düzenleri (mini set yerine, yalnız final; orta bot, o ölçümde mini set %16 ve kazanma %67): 7'lik maç tie-break'i %2
         // ama final turdan belirgin kısa (ortanca 2,4 dk), kazanma %61; 8'lik %6, %56; 10'luk %32; 1–1'de 3'lük karar tie-break'i %11, %60;
         // 1–1'de 5'lik (Fast4) %32. Mini set kaldı. Elenen öbür yollar: iki tarafın yorgunluğunu artırmak (süre aynı), finalde hatayı
         // artırmak (%8–10 ama kazanma %81–87).
-        public const float FINAL_HUCUM = 1.5f, FINAL_HUCUM_EK = .2f, FINAL_KOSE = .25f, FINAL_SABIR = .25f;
-        public const float TUR_KOSE = .2f, TUR_SABIR = .1f, TUR_HATA = .97f;
+        public const float FINAL_HUCUM = 1.5f, FINAL_HUCUM_EK = .2f, FINAL_KOSE = .3f, FINAL_SABIR = .25f, FINAL_HATA = .93f;
+        public const float TUR_KOSE = .25f, TUR_SABIR = .1f, TUR_HATA = .97f;
         public static Style Atak(Style s, int tur)   // s kopyadır (Guclendir)
         {
             float sabir = Math.Max(0f, 1f - s.hucum - s.kesme);
             if (!FinalMi(tur)) { s.hucum += sabir * TUR_SABIR; s.kose += TUR_KOSE; s.hata *= TUR_HATA; return s; }
-            s.hucum = Math.Max(s.hucum, Math.Min(Tempo.HUCUM_UST, s.hucum + Math.Min(FINAL_HUCUM_EK, s.hucum * (FINAL_HUCUM - 1f)) + sabir * FINAL_SABIR)); s.kose += FINAL_KOSE; return s;
+            s.hucum = Math.Max(s.hucum, Math.Min(Tempo.HUCUM_UST, s.hucum + Math.Min(FINAL_HUCUM_EK, s.hucum * (FINAL_HUCUM - 1f)) + sabir * FINAL_SABIR)); s.kose += FINAL_KOSE; s.hata *= FINAL_HATA; return s;
         }
         // Rakibin kopyasını g kadar sertleştirir (kişiliği aynı kalır); özel kupalar da bunu kullanır (Core/OzelKupa.cs).
         public static Style Guclendir(Style ham, float g)

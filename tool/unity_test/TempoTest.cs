@@ -5,19 +5,19 @@
 //   acemi ,12 %12 0 · yeni ,09 %7 0 · orta ,06 %3 0 · iyi ,05 %2 %50 · usta ,04 %1 %100 (üst sınır: hep doğru köşe)
 // Ölçüm (28 Ara 2026, 60 kariyer × 25 maç, aynı tohumlar; önce = ilk galibiyette biten destek → sonra):
 //               kazanma %   | 2. maç %  | 25 maçta 5+ kayıp serisi % | final %90 dilim dk | 4 dk'yı aşan final %
-//   Yardımlı acemi  22 → 55 | 28 → 52   | 93 → 5                     | 3,57 → 2,98        |  4 → 0
-//            yeni   42 → 63 | 32 → 78   | 58 → 0                     | 3,97 → 3,42        | 10 → 1
-//            orta   67 → 74 | 45 → 97   |  3 → 0                     | 4,53 → 3,98        | 24 → 9
-//            iyi    96 → 94 | 95 → 100  |  0 → 0                     | 4,45 → 4,00        | 19 → 10
-//   Yarı     acemi  11 → 50 |  8 → 52   | 100 → 27                   | 2,53 → 2,85        |  0 → 0
-//            yeni   29 → 58 | 20 → 68   | 87 → 8                     | 3,85 → 3,42        |  5 → 0
-//            orta   55 → 66 | 38 → 88   | 18 → 0                     | 4,47 → 3,92        | 22 → 7
-//            iyi    90 → 86 | 82 → 100  |  0 → 0                     | 4,43 → 3,93        | 21 → 9
-//   Pro      acemi   7 → 20 |  8 → 15   | 100 → 95                   | 2,75 → 2,83        |  0 → 0
-//            yeni   18 → 38 |  8 → 28   | 97 → 63                    | 3,18 → 3,38        |  2 → 0
-//            orta   41 → 56 | 25 → 53   | 47 → 15                    | 4,25 → 3,65        | 14 → 2
-//            iyi    81 → 77 | 80 → 92   |  0 → 0                     | 4,52 → 4,03        | 21 → 10
-//   Turlarda 4 dk'yı aşan maç (Yardımlı): orta 24 → 16, iyi 15 → 13.
+//   Yardımlı acemi  22 → 57 | 28 → 60   | 93 → 3                     | 3,57 → 3,12        |  4 → 0
+//            yeni   42 → 63 | 32 → 83   | 58 → 2                     | 3,97 → 3,55        | 10 → 4
+//            orta   67 → 75 | 45 → 95   |  3 → 0                     | 4,53 → 4,23        | 24 → 15
+//            iyi    96 → 93 | 95 → 100  |  0 → 0                     | 4,45 → 4,18        | 19 → 12
+//   Yarı     acemi  11 → 51 |  8 → 58   | 100 → 12                   | 2,53 → 2,98        |  0 → 0
+//            yeni   29 → 58 | 20 → 70   | 87 → 3                     | 3,85 → 3,43        |  5 → 1
+//            orta   55 → 67 | 38 → 92   | 18 → 0                     | 4,47 → 3,82        | 22 → 6
+//            iyi    90 → 86 | 82 → 100  |  0 → 0                     | 4,43 → 4,17        | 21 → 13
+//   Pro      acemi   7 → 20 |  8 → 13   | 100 → 95                   | 2,75 → 2,83        |  0 → 0
+//            yeni   18 → 38 |  8 → 27   | 97 → 57                    | 3,18 → 3,05        |  2 → 1
+//            orta   41 → 58 | 25 → 55   | 47 → 3                     | 4,25 → 3,72        | 14 → 5
+//            iyi    81 → 76 | 80 → 87   |  0 → 0                     | 4,52 → 3,87        | 21 → 8
+//   Turlarda 4 dk'yı aşan maç (Yardımlı): orta 24 → 14, iyi 15 → 16. Yeni servisle birlikte (aynı gün, ayrı iş) kazanma ±3 puan içinde aynı.
 //   usta (her vuruşu açık köşeye) her zorlukta %97–100 kazanıyor, önce de öyleydi.
 // CI'da küçük örnek koşar, sınırlar örnek payıyla geniş tutuldu.
 using System;
