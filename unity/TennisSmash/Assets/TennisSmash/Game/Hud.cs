@@ -452,6 +452,8 @@ namespace TennisSmash.Game
             bantUst = -1f; BantYerlestir();
             bant.style.display = DisplayStyle.Flex; bant.style.opacity = 0f; bant.style.translate = new Translate(0f, 0f); bant.style.scale = new Scale(Vector3.one * (His.hareketAzalt ? 1f : .7f));
         }
+        // Yeni maç kurulunca (2026-12-28, ekran turu r360: iPad'de önceki maçın bandı yeni maçın skor tablosuna biniyordu) band beklemeden kapanır.
+        public void BantKapat() { bantT = -1f; if (bant != null) bant.style.display = DisplayStyle.None; }
         void BantIlerle(float dt, bool bitti)
         {
             if (bantT < 0f) return;
