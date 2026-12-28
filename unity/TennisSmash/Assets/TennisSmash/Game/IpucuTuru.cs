@@ -13,7 +13,7 @@ namespace TennisSmash.Game
     public class IpucuTuru : MonoBehaviour
     {
         string dir; GameRoot root; readonly System.Random rng = new System.Random(5); bool tut;
-        readonly StringBuilder yer = new StringBuilder("ekran,kamera,kare,faz,servisci,ben_x,ben_y,ben_w,ben_h,rakip_x,rakip_y,rakip_w,rakip_h,top_x,top_y\n"), kutu = new StringBuilder("ekran,kamera,dil,metin,secenek,x,y,w,h\n"), rap = new StringBuilder();
+        readonly StringBuilder yer = new StringBuilder("ekran,kamera,kare,faz,servisci,ben_x,ben_y,ben_w,ben_h,rakip_x,rakip_y,rakip_w,rakip_h,top_x,top_y,etiket_y0,etiket_y1,guc_x,guc_y,guc_w,guc_h,bant_y0,bant_y1\n"), kutu = new StringBuilder("ekran,kamera,dil,metin,secenek,x,y,w,h\n"), rap = new StringBuilder();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
@@ -29,6 +29,7 @@ namespace TennisSmash.Game
         static string F(float v) { return v.ToString("0", CultureInfo.InvariantCulture); }
         static string Son(string s) { int i = s.IndexOf(". "); return i > 0 && i + 2 < s.Length ? s.Substring(i + 2) : s; }
         Rect Govde(float x, float y) { var a = root.Cam.WorldToScreenPoint(Kit.W(x, y, 0f)); var b = root.Cam.WorldToScreenPoint(Kit.W(x, y, 1.9f)); float w = (b.y - a.y) * .45f; return new Rect(a.x - w * .5f, Screen.height - b.y, w, b.y - a.y); }
+        float EtiketY(bool ust) { var k = root.HisG == null ? default(Rect) : root.HisG.EtiketAlan; return ust ? k.yMin : k.yMax; }
         float OrtaY() { return Screen.height - root.Cam.WorldToScreenPoint(Kit.W(Court.MID, Court.NET + Court.SERVIS * .5f, 0f)).y; }
 
         IEnumerator Start()
@@ -55,19 +56,19 @@ namespace TennisSmash.Game
                     }
                     // Aynı an, dört seçenek: servis (atış havadayken) ve ilk ralli topu bana gelirken.
                     Dil.Secili = Lisan.Turkce; tut = false; var M = root.Mac; bool sv = false, rl = false; int kare = 0;
-                    for (int f = 0; f < 1500 && kare < 900; f++)
+                    for (int f = 0; f < 5000 && (kare < 900 || !sv || !rl); f++)
                     {
                         yield return null; M = root.Mac; if (M.faz == Faz.Bitti) break; root.HudG.DeneKapat();
-                        bool servisAn = M.faz == Faz.Servis || M.faz == Faz.Ralli; if (!servisAn) continue; kare++;
+                        bool servisAn = M.faz == Faz.Servis || M.faz == Faz.Ralli || M.faz == Faz.Ara; if (!servisAn) continue; kare++;
                         var me = root.HudG.sonOyuncu; var op = Govde(M.op.gx, M.op.gy); var t = root.Cam.WorldToScreenPoint(Kit.W(M.gbx, M.gby, M.gbz));
-                        yer.AppendLine(et + "," + f + "," + M.faz + "," + M.Servisci + "," + F(me.x) + "," + F(me.y) + "," + F(me.width) + "," + F(me.height) + "," + F(op.x) + "," + F(op.y) + "," + F(op.width) + "," + F(op.height) + "," + F(t.x) + "," + F(Screen.height - t.y));
+                        yer.AppendLine(et + "," + f + "," + M.faz + "," + M.Servisci + "," + F(me.x) + "," + F(me.y) + "," + F(me.width) + "," + F(me.height) + "," + F(op.x) + "," + F(op.y) + "," + F(op.width) + "," + F(op.height) + "," + F(t.x) + "," +  F(Screen.height - t.y) + "," + F(EtiketY(true)) + "," + F(EtiketY(false)) + "," + F(root.HudG.GucAlan.x) + "," + F(root.HudG.GucAlan.y) + "," + F(root.HudG.GucAlan.width) + "," + F(root.HudG.GucAlan.height) + "," + (root.HudG.BantCakisma() == "bant kapalı" ? "0,0" : F(root.HudG.BantAlan.yMin) + "," + F(root.HudG.BantAlan.yMax)));
                         bool s1 = !sv && M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir, r1 = !rl && M.faz == Faz.Ralli && M.sonVuran == 1 && M.BenKalan < .45f && M.BenKalan > .2f && me.yMax > h * .8f;
                         if (!s1 && !r1) continue; if (s1) sv = true; else rl = true;
                         root.enabled = false;   // maç donar, görünüm aynı karede kalır
                         for (int d = 0; d < 2; d++)
                         {
                             Dil.Secili = dil[d]; 
-                            for (int s = 0; s < 4; s++) { string y = s1 ? (s < 3 ? Dil.T(TARZ) : Son(Dil.T(TARZ))) : Dil.T(s < 3 ? RALLI : RALLI_K); root.HudG.DeneIpucu(y, s, OrtaY()); yield return null; yield return null; yield return Cek(ad + (s1 ? "_servis_" : "_ralli_") + dn[d] + "_" + s); }
+                            for (int s = 0; s < 5; s++) { if (s == 4) { root.HudG.DeneKapat(); yield return null; yield return null; yield return Cek(ad + (s1 ? "_servis_" : "_ralli_") + dn[d] + "_4"); break; } string y = s1 ? (s < 3 ? Dil.T(TARZ) : Son(Dil.T(TARZ))) : Dil.T(s < 3 ? RALLI : RALLI_K); root.HudG.DeneIpucu(y, s, OrtaY()); yield return null; yield return null; yield return Cek(ad + (s1 ? "_servis_" : "_ralli_") + dn[d] + "_" + s); }
                         }
                         Dil.Secili = Lisan.Turkce; root.HudG.DeneKapat(); root.enabled = true;
                     }

@@ -388,7 +388,7 @@ namespace TennisSmash.Game
         const float GUC_EN = 160f, GUC_KENAR = 12f, GUC_PAY = 6f, GUC_DONUS = 22f, GUC_GEC = .1f, GUC_BEKLE = .5f; int gucYer, gucHedef; float gucA = 1f, gucT;
         static bool Ortusur(Rect o, float x, Rect b, float p) { return o.x < x + b.width + p && o.xMax > x - p && o.yMax > b.y - p && o.y < b.yMax + p; }
         // GEÇİCİ (deneme turu, birleştirilmez): ipucu kutusunun yer seçenekleri. 0 bugün, 1 çubuğun yerinde, 2 kort ortasında (merkez y verilir), 3 tek kısa cümle.
-        internal Rect sonOyuncu; internal Rect IpucuYer { get { return neden.worldBound; } }
+        internal Rect sonOyuncu; internal Rect GucAlan { get { return gucKutu.worldBound; } } internal Rect IpucuYer { get { return neden.worldBound; } }
         internal void DeneIpucu(string yazi, int sec, float ortaY)
         {
             if (dilSurum != Dil.Surum) DilUygula(); gucYazi.text = Dil.T("Güç");
