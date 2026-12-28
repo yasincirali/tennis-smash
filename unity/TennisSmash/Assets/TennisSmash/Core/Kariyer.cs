@@ -71,7 +71,18 @@ namespace TennisSmash.Core
         public static Style Rakip(int t, int tur) { return Rakip(t, tur, 0); }
         public static Style Rakip(int t, int tur, int deneme)
         {
-            return Guclendir(Kadro.U[Kadro.No(t, tur, deneme)], T[t].guc + tur * .25f);
+            return Finalist(Guclendir(Kadro.U[Kadro.No(t, tur, deneme)], T[t].guc + tur * .25f), tur);
+        }
+        // Finalde rakip riske girer (2026-12-28, yasin kuralı: "finaller ... 3-4 dakikayı aşmasın"): hücum eğilimi FINAL_HUCUM kat (en çok
+        // FINAL_HUCUM_EK artar), topu daha sık açık köşeye oynar. Ralli kısalır, final kolaylaşmaz.
+        // Ölçüm (100 bot kariyeri, Yardımlı; final %90 dk, 4 dk'yı aşan final): orta bot 4,57 → 4,15, %23 → %14; iyi bot 4,45 → 4,37, %18 → %17;
+        // orta botun final kazanma oranı %70'te kaldı. Kalan uzun finaller 2–1 biten, altın puanlı oyunları olan maçlar: rakiple değil, ancak
+        // sayı düzeni değişirse kısalır. Denenen: iki tarafın yorgunluğunu artırmak (süre aynı), finalde hata ×1,08 (4,0 dk ama final kolaylaşıyor, %83).
+        public const float FINAL_HUCUM = 1.5f, FINAL_HUCUM_EK = .2f, FINAL_KOSE = .25f;
+        public static Style Finalist(Style s, int tur)   // s kopyadır (Guclendir)
+        {
+            if (!FinalMi(tur)) return s;
+            s.hucum = Math.Max(s.hucum, Math.Min(Tempo.HUCUM_UST, s.hucum + Math.Min(FINAL_HUCUM_EK, s.hucum * (FINAL_HUCUM - 1f)))); s.kose += FINAL_KOSE; return s;
         }
         // Rakibin kopyasını g kadar sertleştirir (kişiliği aynı kalır); özel kupalar da bunu kullanır (Core/OzelKupa.cs).
         public static Style Guclendir(Style ham, float g)

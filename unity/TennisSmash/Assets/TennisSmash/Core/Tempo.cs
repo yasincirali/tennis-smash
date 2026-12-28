@@ -23,9 +23,11 @@ namespace TennisSmash.Core
         public static readonly int[] ALT = { -4, -2, 0 };   // Kip sırası: Yardımlı, Yarı yardımlı, Pro
         // Eksi yön: kademe ILK'te eski "ilk galibiyet desteği"nin gücü (hata ×1,9, hız −1, tepki +,08, servis ×,7), arası doğrusal.
         public const float YAVAS_HATA = .3f, YAVAS_HIZ = 1f / 3f, YAVAS_TEPKI = .08f / 3f, YAVAS_SERVIS = .1f, HIZ_ALT = 3.6f;
-        // Artı yön, kademe başına: rakip daha çok saldırır ve daha iyi servis atar. Hata ve hızla sertleştirmek de denendi: ralli ve maç
-        // uzuyor (iyi botun finali %90 dilimde 5,1–5,2 dk), galibiyet oranı aynı kalıyordu.
-        public const float SERT_HUCUM = .42f, HUCUM_EK = .3f, HUCUM_UST = .95f, SERT_SERVIS = .15f, SERVIS_UST = 1.1f, SERT_HATA = .03f, SERT_HIZ = .03f, SERT_TEPKI = .015f, TEPKI_ALT = .14f;
+        // Artı yön, kademe başına: rakip daha çok saldırır, daha iyi servis atar, topu daha sık açık köşeye oynar (toplam en çok KOSE_UST)
+        // ve biraz daha az hata yapar. Hız ve tepki aynı kalır: yasin'in kuralı "finaller 3-4 dakikayı aşmasın"; hızlı ve hatasız rakip
+        // ralliyi uzatıyor. Denenen (iyi bot, kazanma % / final %90 dk; destekli eski hâl 95 / 4,45): hata + hız + tepki 92 / 4,8,
+        // yalnız hücum ve servis 95,5 / 4,35 (zorlaşmıyor), hücum + köşe 95 / 4,1–4,2, hücum + köşe + hata 93 / 4,4 (seçilen).
+        public const float SERT_HUCUM = .42f, HUCUM_EK = .3f, HUCUM_UST = .95f, SERT_SERVIS = .15f, SERVIS_UST = 1.1f, SERT_HATA = .035f, SERT_KOSE = .12f, KOSE_UST = .85f;
 
         // Bu zorlukta gerçekten uygulanan tempo.
         public static int Gecerli(int tempo, Kip kip) { return Math.Max(ALT[(int)kip], Math.Min(UST, tempo)); }
@@ -45,7 +47,7 @@ namespace TennisSmash.Core
                 return s;
             }
             s.hucum = Math.Max(s.hucum, Math.Min(HUCUM_UST, Math.Min(s.hucum + HUCUM_EK, s.hucum * (1f + SERT_HUCUM * t)))); s.servis = Math.Max(s.servis, Math.Min(SERVIS_UST, s.servis * (1f + SERT_SERVIS * t)));
-            s.hata *= 1f - SERT_HATA * t; s.hiz += SERT_HIZ * t; s.tepki = Math.Min(s.tepki, Math.Max(TEPKI_ALT, s.tepki - SERT_TEPKI * t));
+            s.hata *= 1f - SERT_HATA * t; s.kose += Math.Max(0f, Math.Min(SERT_KOSE * t, KOSE_UST - Match.KOSE_TABAN - s.hucum * Match.KOSE_HUCUM - s.kose));
             return s;
         }
 

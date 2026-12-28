@@ -6,8 +6,10 @@
 // Ölçüm (28 Ara 2026, Yardımlı, 100 kariyer × 25 maç; önce = ilk galibiyette biten destek):
 //   kazanma %    önce  sonra | 2. maç önce → sonra | 25 maçta 5+ kayıp serisi önce → sonra
 //   acemi          22     55 |        33 → 59      |        92 → 3
-//   yeni           42     62 |        32 → 83      |        54 → 0
-//   orta           67     72 |        48 → 93      |         5 → 0
+//   yeni           42     61 |        32 → 82      |        54 → 2
+//   orta           67     73 |        48 → 93      |         5 → 0
+//   iyi            95     93 |                    |
+// Final süresi (%90 dilim, dk) önce → sonra: yeni 4,08 → 3,70, orta 4,57 → 4,15, iyi 4,45 → 4,37 (Core/Kariyer.cs Finalist).
 // CI'da küçük örnek koşar, sınırlar örnek payıyla geniş tutuldu.
 using System;
 using System.Collections.Generic;
@@ -62,7 +64,7 @@ public static class TempoTest
             {
                 var s = Tempo.Uygula(ham, t, Kip.Yardimli);
                 if (s.tip != ham.tip || s.tamAd != ham.tamAd || s.ipucu != ham.ipucu || s.kesme != ham.kesme || s.kisa != ham.kisa || s.efor != ham.efor || s.fileci != ham.fileci || (t < 0 && s.hucum != ham.hucum)) kis += ham.ad + " kişilik; ";
-                if (once != null && (s.hata >= once.hata || s.hiz < once.hiz || s.tepki > once.tepki || s.servis < once.servis || s.hucum < once.hucum)) kis += ham.ad + " " + t + " sıra; ";   // her kademe öncekinden güçlü
+                if (once != null && (s.hata >= once.hata || s.kose + s.hucum * Match.KOSE_HUCUM < once.kose + once.hucum * Match.KOSE_HUCUM - 1e-4f || s.hiz < once.hiz || s.tepki > once.tepki || s.servis < once.servis || s.hucum < once.hucum)) kis += ham.ad + " " + t + " sıra; ";   // her kademe öncekinden güçlü
                 once = s;
             }
             if (ham.hata != h || ham.hiz != z || ham.hucum != hc || ham.servis != sv) kis += ham.ad + " bozuldu; ";
@@ -70,6 +72,8 @@ public static class TempoTest
         Kontrol("21 rakip: kişilik aynı, her kademe bir öncekinden güçlü, asıl kadro bozulmaz", kis == "", kis);
         float topcu = Kadro.U.Where(u => u.tip == 1).Min(u => u.hucum), kesen = Kadro.U.Where(u => u.tip != 1).Max(u => Tempo.Uygula(u, Tempo.UST, Kip.Yardimli).hucum);
         Kontrol("En sert Kesici ve Duvar bile en az saldıran Topçu'yu geçmez", kesen <= topcu + .01f, kesen.ToString("0.00") + " / " + topcu.ToString("0.00"));
+        var yf = Kadro.U.Select((u, i) => new { u, t = Kadro.Turnuva(i), k = i % 3 }).Where(q => { var a = Kariyer.Rakip(q.t, 2, (q.k + 1) % 3); return a.tamAd != q.u.tamAd || a.kose != Kariyer.FINAL_KOSE || a.hucum <= q.u.hucum || a.hucum > q.u.hucum + Kariyer.FINAL_HUCUM_EK + 1e-4f || q.u.kose != 0f || Kariyer.Rakip(q.t, 1, (q.k + 2) % 3).kose != 0f; }).Select(q => q.u.ad).ToArray();
+        Kontrol("Finalde rakip daha atak, öteki turlarda aynı, kadro bozulmaz", yf.Length == 0, string.Join(",", yf));
         // ---------- kayıt ----------
         var k1 = oyna("GGGKK"); var k2 = new Kariyer(); bool kay = k2.Yukle(k1.Kaydet()) && k2.tempo == k1.tempo && k2.seri == -2;
         var kE = new Kariyer(); bool eski = kE.Yukle("2;0;1;0;0;0,0,0,0,0,0,0;p=;r=0;d=0;g=1:0:2:1") && kE.tempo == 0;   // eski kayıt, galibiyeti var
