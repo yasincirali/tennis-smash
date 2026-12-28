@@ -1,0 +1,12 @@
+karisim kaydi True kanal 2 hz 48000 tampon 512
+sahne t0_topspin kare 1506
+sahne t0_sert kare 1423
+sahne t0_slice kare 1515
+sahne t0_kisa kare 1624
+sahne t0_lob kare 1633
+sahne t0_vole kare 939
+sahne t0_smac kare 1278
+sahne t0_servis kare 723
+sahne t1_topspin kare 1506
+sahne t1_sert kare 1423
+bitti temas
