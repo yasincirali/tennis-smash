@@ -131,14 +131,22 @@ namespace TennisSmash.Core
         // çok %12 düşer, sapma en çok ×1,9 olur. ATIS_MIN'den önce gelen kaydırma o ana kadar bekler (top elden çıkmadan vurulmaz).
         // Top ATIS_SON'a kadar vurulmazsa tutulur, hak yanmaz. Dokunma (kaydırmasız) güvenli servistir ve tepe anında kendiliğinden
         // vurulur. Bot ve testler OnTouchDown çağırmadan kaydırır: atış o an başlar, tepe anında nötr zamanlamayla vurulur.
+        // 2026-12-28 (yasin: "servislerde bir sorun var ... süper gerçekçi olmasını istiyorum"): atış .62 → .80 sn. Gerçekte topun elden çıkışından vuruşa
+        // ~0,8–1 sn geçer; .62'de hazırlık, diz bükme ve raket düşüşü sığmıyor, oyuncu bir karede zıplayıp vuruyordu. İki girdi kusuru da düzeldi:
+        //  • Tek harekette atıp kaydıran parmak (dokunuş + kaydırma < ATIS_MIN) hep "erken" sayılıp cezalanıyordu: artık tepeye kadar beklenir, nötr zamanlamayla vurulur.
+        //  • Topu kısa bir dokunuşla atan parmağın kalkışı güvenli servis sayılıp tepe anında kendiliğinden vuruyordu; tepede ya da biraz sonra gelen
+        //    kaydırma boşa gidiyordu. Artık güvenli servis tepeden ATIS_TAP sn sonra gider ve atıştan sonraki ikinci dokunuş onu iptal eder (parmak karar verir).
         public const float SERVIS_ON = .3f, SERVIS_SAG = .25f;   // servis teması oyuncunun önünde ve sağında (m)
         public bool ServisSagdan { get { return Sagdan; } }   // görünüm (2026-12-26): servis hangi yarıdan (servisçinin sağı)
-        public const float ATIS_V0 = 6.1f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .62f, ATIS_MIN = .40f, ATIS_SON = 1.05f;
+        public const float ATIS_V0 = 5.8f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .80f, ATIS_MIN = .62f, ATIS_SON = 1.15f, ATIS_TAP = .12f;
         public static readonly float[] SERVIS_MUK = { .10f, .07f, .06f };   // Pro .05 → .06 (2026-12-19, Pro dengesi)
         public const float SERVIS_MUK_HIZ = 1.06f, SERVIS_MUK_SAPMA = .8f, SERVIS_ZAMAN_HIZ = .12f, SERVIS_ZAMAN_SAPMA = .9f, SERVIS_ZAMAN_ARALIK = .3f;
         public const float SERVIS_ZAMAN_DERIN = 6f, SERVIS_ZAMAN_YAN = 1f, SERVIS_GUC_DAR = .8f;
         public const string ATIS_IPUCU = "Top tepedeyken kaydır";
-        public float atisT = -1f; bool atisDokunma, atisOlay;
+        public float atisT = -1f; bool atisDokunma, atisOlay, atisTek;
+        // Bekleyen kaydırma ya da dokunuş hangi anda vuracak (yoksa NaN); görünüm raketi o ana saatle götürür (SporcuView.AtisPoz).
+        float AtisVurAn { get { return !atisDokunma || atisTek ? ATIS_IDEAL : tampon.tap ? ATIS_IDEAL + ATIS_TAP : ATIS_MIN; } }
+        public float AtisPlan { get { return faz != Faz.Servis || atisT < 0f || o.canli && Servisci == 1 ? float.NaN : Servisci == 1 ? ATIS_IDEAL : tamponT > -1f ? Math.Max(AtisVurAn, atisT) : float.NaN; } }
         // Süper vuruş (2026-12-12, yasin: "arcade olacak şekilde vuruş dinamikleri"): temiz vuruşlar güç çubuğunu doldurur (her
         // vuruşum GUC_VURUS, mükemmel zamanlama GUC_MUKEMMEL). Çubuk dolunca ilk Sert vuruş ya da smaç süper vuruştur: SUPER_HIZ
         // kat hızlı, sapması SUPER_SAPMA kat, kısa donma. Güç yalnız oynayarak dolar (satılmaz), sayı kaybedince boşalmaz.
@@ -278,6 +286,8 @@ namespace TennisSmash.Core
         // hazırdır. Rakibin servisi kesmeden RAKIP_SERVIS_BEKLE (+ rastgele RAKIP_SERVIS_OYNA) sn sonra (eskiden 1,3–1,8 sn; atış
         // ATIS_IDEAL'den uzun kalmalı ki kupa pozu ve atış görünsün). Servis hatası ve let arası (HATA_SURE) sevinçsiz, aynı kesmeyle.
         // YURU_HIZ yalnız sayı arası hız sınırı olarak kalır (oyuncu durana kadar koşmaz).
+        // 2026-12-28: servis atışı gerçekçi uzunluğa çıktı (ATIS_IDEAL .62 → .80). Maç uzamasın diye sayı arası 1,2 → 1,1 sn (sevinç klibi 1,1 sn) ve rakibin rasgele
+        // beklemesi 0–0,2 → 0–0,1 sn: özel kupalarda medyan 3,1–4,0 dk (sınır 4).
         // 2026-12-17 (yasin: "sayı aralarında minimal bir sevinç ve maç sonunda da bir sevinç olacak ... daha hızlanması lazım,
         // odak kaybı olmaması lazım"): sayı arası sevinç kısa kaldı; maçı bitiren sayıdan sonra MAC_SONU_SURE boyunca büyük
         // sevinç (görünüm: SporcuView), sonra maç sonu ekranı. Rakibin servis beklemesi 0,8–1,1 sn yerine 0,7–0,9 sn (atış
@@ -286,7 +296,7 @@ namespace TennisSmash.Core
         // kesip yaklaştığı için sevinç okunacak kadar uzar: galibiyet 2,6 → 3,2 sn, kariyer finali galibiyeti 4,6 (raket selamı ve
         // kortun açılışı), kayıp 3,0. Oyun sn; maç sayısının ağır çekimi üstüne ~0,6 gerçek sn ekler. Oyuncu MAC_SONU_GEC'ten
         // sonra dokunursa sevinç biter, maç sonu ekranı gelir (kart ya da yazı yok; son vuruşun parmağı erken geçirmesin diye beklenir).
-        public const float SEVINC_SURE = 1.2f, MAC_SONU_SURE = 3.2f, MAC_SONU_FINAL = 4.6f, MAC_SONU_KAYIP = 3.0f, MAC_SONU_GEC = 1.3f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .7f, RAKIP_SERVIS_OYNA = .2f;
+        public const float SEVINC_SURE = 1.1f, MAC_SONU_SURE = 3.2f, MAC_SONU_FINAL = 4.6f, MAC_SONU_KAYIP = 3.0f, MAC_SONU_GEC = 1.3f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .85f, RAKIP_SERVIS_OYNA = .1f;
         public int Kesme { get; private set; }
         public float MacSonuSure { get { return skor.MacKazanan == 0 ? o.final ? MAC_SONU_FINAL : MAC_SONU_SURE : MAC_SONU_KAYIP; } }
         // Maçı bitiren sayıdan beri geçen oyun sn (sevinç bitince MacSonuSure'de kalır); maç sürerken −1. Çekim, sevinç ve HUD okur.
@@ -405,14 +415,14 @@ namespace TennisSmash.Core
         bool ServisGirdi(SwipeInput sw)
         {
             if (faz != Faz.Servis || Servisci != 0 || !ServisHazir || !CanliServisAcik) return false;
-            tampon = sw; tamponT = t; return true;   // girdi bir sonraki Tik'te işlenir: olaylar Update'in olay tamponuna düşsün
+            atisTek = atisT < ATIS_MIN && atisDokunma && !sw.tap; tampon = sw; tamponT = t; return true;   // girdi bir sonraki Tik'te işlenir: olaylar Update'in olay tamponuna düşsün
         }
         void BenServis(SwipeInput sw)
         {
             // pt birimi (2026-12-10): eski referans piksel eşikleri × 1,33 (hız .4 → .55, aralık 1,8 → 2,4; nişan payı 40 → 53).
             // Yön standardı (2026-12-15): servis de rallideki 5 sabit şeridi kullanır (VurusTablo.Serit); aynı jest kareye hep aynı yere.
             float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : VurusTablo.Serit(sw);
-            float zaman = atisDokunma && !sw.tap ? atisT - ATIS_IDEAL : float.NaN;
+            float zaman = atisDokunma && !sw.tap && !atisTek ? atisT - ATIS_IDEAL : float.NaN;
             bool slice = !sw.tap && Math.Abs(sw.dx) >= SLICE_SERVIS_YAN * Math.Max(1f, Math.Abs(sw.dy)) && Math.Abs(sw.dx) >= SLICE_SERVIS_MIN;
             tamponT = -9f; TarzServis(guc, nisan, slice); ServisAt(0, guc, nisan, zaman, slice);
         }
@@ -565,7 +575,8 @@ namespace TennisSmash.Core
             dokundu = true;
             if (DegisimGoster && DEGISIM_SURE - araT >= DEGISIM_GEC_MIN) araT = 0f;   // karta dokunan arayı geçer
             if (skor.MacBitti && faz == Faz.Ara && MacSonuT >= MAC_SONU_GEC) { macSonuGec = MacSonuT; araT = 0f; }   // maç sonu sevincini geçer
-            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && CanliServisAcik && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
+            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && CanliServisAcik && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; atisTek = false; }
+            else if (faz == Faz.Servis && Servisci == 0 && atisT >= 0f && atisDokunma && tampon.tap) tamponT = -9f;   // atıştan sonraki ikinci dokunuş: güvenli servis iptal, vuruşu bu parmak yapar
         }
 
         // Kaydırma: top erişimdeyse hemen vurur; biraz erken geldiyse TAMPON süresince bekler (Birdie "bekle" tamponu).
@@ -633,6 +644,21 @@ namespace TennisSmash.Core
         public const float NEDEN_Q = .5f;   // .6 botta vuruşların yarısını etiketliyordu (gürültü); .5 yalnız belirgin zayıfları
         string kaliteNeden;
         static int NedenNo(string n) { return n == NEDEN_UZAN ? Z_KOSE : n == NEDEN_ALCAK ? Z_ALCAK : n == NEDEN_YUKSEK ? Z_YUKSEK : Z_BASKI; }
+        // Planlı temasın beklenen kalitesi (görünüm: oyuncu uzanarak mı karşılayacak, hazırlık ona göre; vuruşun kendi hesabı Kalite'dir).
+        public float TahminKalite(int taraf)
+        {
+            Athlete a = A(taraf); if (gelenTaraf != taraf || !gelen.gecerli) return 1f;
+            float yol = Hyp(gelen.sx - a.x, gelen.sy - a.y), sure = Math.Max(0f, gelen.t - t - Math.Max(0f, a.tepkiT)), v = KosuHiz(a), pay = sure - yol / v;   // pay: durmaya kalan süre
+            float son = pay > 0f ? (float)Math.Exp(-pay / .12f) : 1f, eksik = pay > 0f ? 0f : -pay * v;   // Kos: son 0,12 sn'de fren
+            float cU = Clamp(eksik / ERISIM, 0, 1) * .55f, cY = Clamp(Math.Abs(gelen.z - Z_IDEAL) / 2.2f, 0, .3f), cK = Clamp((v * son - 2.5f) / 6f, 0, .25f), cB = Clamp((gelen.baski - BASKI_ESIK) / BASKI_OLCEK, 0, .45f);
+            return 1f - cU - cY - cK - cB + (taraf == 1 ? OKUMA_Q * Math.Min(okuma, OKUMA_MAX) : 0f);
+        }
+        // Oyuncunun topu karşılayacağı an nerede olacağı: planlı duruşa yetişemiyorsa yolda kalır (görünüm: gövde uzanmaya önceden yerleşir).
+        public void TahminYer(int taraf, out float x, out float y)
+        {
+            Athlete a = A(taraf); x = a.x; y = a.y; if (gelenTaraf != taraf || !gelen.gecerli) return;
+            float dx = gelen.sx - a.x, dy = gelen.sy - a.y, d = Hyp(dx, dy), k = d < 1e-3f ? 1f : Math.Min(1f, KosuHiz(a) * Math.Max(0f, gelen.t - t - Math.Max(0f, a.tepkiT)) / d); x += dx * k; y += dy * k;
+        }
         float Kalite(int taraf, float uzak)
         {
             Athlete a = A(taraf);
@@ -1040,7 +1066,7 @@ namespace TennisSmash.Core
                     if (tamponT > -1f && ServisHazir)
                     {
                         if (atisT < 0f) { atisT = 0f; atisDokunma = false; atisOlay = true; }
-                        if (atisT >= (atisDokunma && !tampon.tap ? ATIS_MIN : ATIS_IDEAL)) { BenServis(tampon); return; }
+                        if (atisT >= AtisVurAn) { BenServis(tampon); return; }
                     }
                     else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; if (o.canli) cikis.Add(new CanliOlay { op = CanliOp.AtisIptal }); }   // top tutuldu: hak yanmaz
                 }

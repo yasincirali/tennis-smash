@@ -22,6 +22,22 @@ for ac in bpy.data.actions:
 O=bpy.data.objects; ms=[o for o in O if o.type=='MESH' and not o.name.startswith('raket') and 'isaret' not in o.name and not (o.name.startswith('sac_') and o.name!='sac_'+hair+'__sac')]
 kafa=next(o for o in O if o.name.startswith('raket_kafa')); sap=next(o for o in O if o.name.startswith('raket_sap'))
 clips=json.load(open(cj))['clips']
+# Unity dönüşleri kare kare dörteve çevirir (KarakterImport resampleCurves); FBX'teki Euler eğrisi ise kutup yakınında iki kare arasında uzun yoldan döner
+# (2026-12-28: serve_flat 5–5,3 arasında raket başın içinden geçiyor görünüyordu, oyunda yok). Raketin nesne eğrileri burada da dörteve alınır.
+for o in O:
+    if not o.name.startswith('raket') or o.rotation_mode=='QUATERNION' or not o.animation_data or not o.animation_data.action: continue
+    L=[]; son=max(c['last'] for c in clips)
+    for f_ in range(1,son+1): sc.frame_set(f_); L.append(o.rotation_euler.to_quaternion())
+    o.rotation_mode='QUATERNION'
+    for i,q in enumerate(L):
+        if i and q.dot(L[i-1])<0: q.negate()
+        o.rotation_quaternion=q; o.keyframe_insert('rotation_quaternion',frame=i+1)
+    for l in o.animation_data.action.layers:
+        for st in l.strips:
+            for cb in st.channelbags:
+                for fc in cb.fcurves:
+                    if fc.data_path=='rotation_quaternion':
+                        for k in fc.keyframe_points: k.interpolation='LINEAR'
 def orta(o,W): return sum((W@Vector(c) for c in o.bound_box),Vector())/8
 sc.frame_set(clips[0]['first']); dg=bpy.context.evaluated_depsgraph_get()
 gv=next(o for o in O if o.name.startswith('oy_govde')); e=gv.evaluated_get(dg); m=e.to_mesh(); zs=[(e.matrix_world@v.co).z for v in m.vertices]; 

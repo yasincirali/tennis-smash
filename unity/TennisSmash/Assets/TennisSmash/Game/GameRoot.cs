@@ -139,7 +139,7 @@ namespace TennisSmash.Game
             RakipDurus();   // ilk maç rakip kurulmadan önce açıldı (YeniMac yukarıda)
             hud = Hud.Build(transform); onizle = VurusOnizle.Build(transform); antV = AntrenmanView.Build(transform);
             acilis = Acilis.Build(transform); acilis.Dokun = AcilisKapat;   // açılış perdesi: ilk dokunuşa kadar maç başlamaz
-            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle;
+            his = His.Build(transform, cg.transform); his.kort = kort; his.hud = hud; his.cam = cam; his.onizle = onizle; his.top = top;
             hud.Ipucu(SonrakiIpucu()); hud.Rakip(match.stil.ad); Hava();
             Kayit.Yukle(); Kayit.Degisti = BulutDegisti; menu = Menu.Build(transform, this); menu.OynaIstendi = Oyna; menu.DevamIstendi = Devam; menu.SurdurIstendi = Surdur; menu.YenidenIstendi = Yeniden; menu.CikIstendi = Cik; menu.KariyerSecIstendi = KariyerSec; menu.AntrenmanIstendi = AntrenmanBasla; Menu.TikSes = His_Tik; Giydir(Kayit.giyili);
             Magaza.Degisti = menu.MagazaDegisti; Magaza.Verildi = t => His_Satin(); Magaza.Basla();   // 2026-12-22: işlem gözcüsü ve ürün listesi (ürün yoksa Dükkan'da bölüm yok)
@@ -421,6 +421,7 @@ namespace TennisSmash.Game
             if (!match.Antrenman && Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]) > uzunYazilan)
             { int hak = Ilerleme.UzunOdulluAdet(match.uzunRalliKazanilan[0]); Kayit.I.UzunRalliOdul(hak - uzunYazilan); uzunYazilan = hak; Kayit.Kaydet(); }
             ben.Sevinc(sevincNo, men ? menu.SevincOnizle : -1);   // menüde Sevinç sekmesi / dükkanda seçili sevinç döngüde oynar
+            if (ben.Sporcu != null) ben.Sporcu.Parmak = girdi.CanliVar && !perde && !men ? (girdi.Canli.dist - 8f) / 45f : 0f;   // savurma parmakla başlar (SporcuView.Ritim.cs)
             top.Sync(match, dt); ben.Sync(match, dt); rakip.Sync(match, dt); top.ElTop(match, ben, rakip, dt); antV.Sync(match, perde ? 0f : dt); AntrenmanIzle();
             // servis rutini (ElTop): top sporcunun elinde, kemikler bu karede örneklendi. 2026-12-23: #58 bu yorumu satırın ortasına koymuştu,
             // antV.Sync ve AntrenmanIzle yorumda kalıp hiç çağrılmıyordu (antrenmanda top makinesi ve hedef halkası yok, drill rekoru yazılmıyordu).

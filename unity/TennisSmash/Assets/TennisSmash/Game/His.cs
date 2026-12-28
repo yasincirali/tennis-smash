@@ -60,7 +60,7 @@ namespace TennisSmash.Game
         public static readonly Color MUK_HALKA = new Color(1f, .847f, .29f), SUPER_HALKA = new Color(.886f, .439f, .227f);
         public static bool hareketAzalt;
         public ITitresim titresim = new TitresimYok();
-        public CourtView kort; public Hud hud; public Camera cam; public VurusOnizle onizle;
+        public CourtView kort; public Hud hud; public Camera cam; public VurusOnizle onizle; public BallView top;
         public float Sarsinti { get; private set; }   // GameRoot kameraya uygular (hareketAzalt'ta 0)
 
         const int KAYNAK_N = 18, HALKA_N = 8;
@@ -189,7 +189,7 @@ namespace TennisSmash.Game
             if (temasAdim == 0 && (hemen || temasT >= temasGir - VurusHis.SES_ON - 1e-4f)) { temasAdim = 1; VurusSes(e, true, p); if (temasSuper) Cal(cSuper, 0f); }
             if (temasAdim == 1 && (hemen || temasT >= temasGir - 1e-4f))
             {
-                temasAdim = 2; int t = Mathf.Clamp((int)e.vurus, 0, turDarbe.Length - 1);
+                temasAdim = 2; if (top != null) p = top.TemasYer; int t = Mathf.Clamp((int)e.vurus, 0, turDarbe.Length - 1);
                 if (temasSuper) titresim.Vur(Darbe.Agir, 1f);
                 else if (temasMuk) titresim.Vur(Darbe.Kati, 1f);   // smaçta da: mükemmeli temizden (Agir) ayrılsın
                 else if (temasS == TemasSinif.Zayif) titresim.Vur(Darbe.Yumusak, .5f);
