@@ -72,20 +72,20 @@ jobs:
           sudo chmod -R a+rwX build
           mkdir -p "$RUNNER_TEMP/ekran"
           export LIBGL_ALWAYS_SOFTWARE=1
-          # Geçici dal: yalnız rakip temposu kareleri (iki dil), özel kupa ve menü tasarımı turu.
-          mkdir -p "$RUNNER_TEMP/ekran/en" "$RUNNER_TEMP/ekran/kupa" "$RUNNER_TEMP/ekran/tasarim"
-          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/player.log" -tsekran "$RUNNER_TEMP/ekran" -tsdil tr || echo "oyuncu çıkış kodu $?" &
+          # Geçici dal: menü tasarımı, arkadaş ve canlı maç turu (birleştirilmez).
+          mkdir -p "$RUNNER_TEMP/ekran/tasarim" "$RUNNER_TEMP/ekran/arkadas" "$RUNNER_TEMP/ekran/canli"
+          for i in 0 1 2; do
+            timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 -force-glcore -logFile "$RUNNER_TEMP/ekran/tasarim/player$i.log" -tstasarim "$RUNNER_TEMP/ekran/tasarim" -tsdilim $i -tsdil tr || echo "tasarım $i çıkış $?" &
+            sleep 2
+          done; wait
+          cat "$RUNNER_TEMP"/ekran/tasarim/rapor?.txt > "$RUNNER_TEMP/ekran/tasarim/rapor.txt" || true
+          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 -force-glcore -logFile "$RUNNER_TEMP/ekran/arkadas/player.log" -tsarkadas "$RUNNER_TEMP/ekran/arkadas" -tsdil tr || echo "arkadaş çıkış $?" &
           sleep 2
-          timeout 900 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/en/player.log" -tsekran "$RUNNER_TEMP/ekran/en" -tsdil en || echo "oyuncu (en) çıkış kodu $?" &
-          sleep 2
-          timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/kupa/player.log" -tskupa "$RUNNER_TEMP/ekran/kupa" -tsdil tr || echo "oyuncu (kupa) çıkış kodu $?" &
+          timeout 1200 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 -force-glcore -logFile "$RUNNER_TEMP/ekran/canli/player.log" -tscanli "$RUNNER_TEMP/ekran/canli" -tsdil tr || echo "canlı çıkış $?" &
           wait
-          cat "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt" "$RUNNER_TEMP/ekran/kupa/rapor.txt" || true
-          for r in "$RUNNER_TEMP/ekran/rapor.txt" "$RUNNER_TEMP/ekran/en/rapor.txt"; do grep -q "^dil " "$r" || { echo "::error::Tur bitmedi: $r"; exit 1; }; done
-          grep -q "^kupa bitti" "$RUNNER_TEMP/ekran/kupa/rapor.txt" || { echo "::error::Özel kupa turu bitmedi"; exit 1; }
+          [ "$(grep -c "^tasarim bitti" "$RUNNER_TEMP/ekran/tasarim/rapor.txt")" = 3 ] || { echo "::error::Menü tasarımı turu bitmedi"; exit 1; }
+          grep -q "^arkadas bitti" "$RUNNER_TEMP/ekran/arkadas/rapor.txt" || { echo "::error::Arkadaş turu bitmedi"; exit 1; }
+          grep -q "^canli bitti" "$RUNNER_TEMP/ekran/canli/rapor.txt" || { echo "::error::Canlı maç turu bitmedi"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
