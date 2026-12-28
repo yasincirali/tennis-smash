@@ -199,7 +199,7 @@ namespace TennisSmash.Game
             // maç ve galibiyet sayılmaz (maç sonu ödülüyle aynı kural). Antrenman ve hiç sayı oynanmamış maç sayılmaz.
             if (match != null && !gorevYazildi && !match.Antrenman && match.sayiAdet > 0) { Kayit.G.MacEkle(match, false, false, false); ArkadasKayit.TarzEkle(match); Kayit.Kaydet(); }
             gorevYazildi = false;
-            odulVerildi = false; uzunYazilan = 0;
+            odulVerildi = false; uzunYazilan = 0; if (hud != null) hud.BantKapat(); if (his != null) his.EtiketKapat();   // önceki maçın yazıları
             // 2026-12-28 Rakip temposu (Core/Tempo.cs): kaybedince rakip yavaşlar, kazandıkça hızlanır. Dünya turu ve özel kupalar; arkadaş, canlı ve antrenman hiç.
             bool kariyerMaci = antAyar == null && arkadas == null && kupaNo < 0 && !Kayit.gecici && stil.tamAd.Length > 0 && stil.tamAd == Kayit.K.SimdiRakip.tamAd;
             var mStil = kariyerMaci || (kupaNo >= 0 && !Kayit.gecici) ? Tempo.Uygula(stil, Kayit.K.tempo, Zorluk.Kip) : stil;
