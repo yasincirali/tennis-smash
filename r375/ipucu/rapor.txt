@@ -1,0 +1,11 @@
+320_genis: kare 900, servis karesi True, ralli karesi True
+320_yayin: kare 1096, servis karesi True, ralli karesi True
+375_genis: kare 1219, servis karesi True, ralli karesi True
+375_yayin: kare 951, servis karesi True, ralli karesi True
+390_genis: kare 1040, servis karesi True, ralli karesi True
+390_yayin: kare 900, servis karesi True, ralli karesi True
+440_genis: kare 3314, servis karesi False, ralli karesi True
+440_yayin: kare 900, servis karesi True, ralli karesi True
+768_genis: kare 900, servis karesi True, ralli karesi True
+768_yayin: kare 1001, servis karesi True, ralli karesi True
+ipucu bitti
