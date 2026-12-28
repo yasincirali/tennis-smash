@@ -32,8 +32,18 @@ def bag(tip, no):
 
 
 def fiyat(asc, u, v):
-    if veri(asc, f"/v1/apps/{u}/appPriceSchedule"):
-        return "zaten var, dokunulmadı"
+    # İlk koşuda (23:45) çizelge kaydı vardı ama içinde fiyat görünmüyordu: boşsa yazılır, içinde herhangi bir fiyat varsa dokunulmaz.
+    c = veri(asc, f"/v1/apps/{u}/appPriceSchedule")
+    if c:
+        ham = {}
+        for n in ("manualPrices", "automaticPrices"):
+            j = asc.istek("GET", f"/v1/appPriceSchedules/{c['id']}/{n}?include=appPricePoint,territory&limit=200")
+            ham[n] = [[x["id"], x["attributes"]] for x in j.get("data", [])][:3]
+            ham[n + "_fiyat"] = sorted({x["attributes"].get("customerPrice") for x in j.get("included", []) if x["type"] == "appPricePoints"})
+            ham[n + "_adet"] = len(j.get("data", []))
+        Y["fiyat_ham"] = json.dumps(ham)
+        if ham["manualPrices_adet"] or ham["automaticPrices_adet"]:
+            return "çizelgede fiyat var, dokunulmadı"
     p = [x for x in asc.hepsi(f"/v1/apps/{u}/appPricePoints?filter[territory]=USA&limit=200") if float(x["attributes"]["customerPrice"]) == 0]
     if len(p) != 1:
         raise SystemExit(f"ücretsiz fiyat noktası tek değil: {len(p)}")
