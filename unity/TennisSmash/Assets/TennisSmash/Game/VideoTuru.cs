@@ -15,6 +15,7 @@ using UnityEngine;
 
 namespace TennisSmash.Game
 {
+    [DefaultExecutionOrder(1000)]
     public class VideoTuru : MonoBehaviour
     {
         public static int FPS = 30;
@@ -47,7 +48,7 @@ namespace TennisSmash.Game
             for (int i = 0; i < a.Length - 1; i++)
             {
                 if (a[i] == "-tsvideo") d = a[i + 1];
-                if (a[i] == "-tssahne") { SES_TURU = a[i + 1] == "ses"; TEMAS_TURU = a[i + 1] == "temas"; HAREKET = a[i + 1] == "hareket"; if (TEMAS_TURU) FPS = 60; }
+                if (a[i] == "-tssahne") { SES_TURU = a[i + 1] == "ses"; TEMAS_TURU = a[i + 1] == "temas"; HAREKET = a[i + 1] == "hareket"; if (TEMAS_TURU || HAREKET) FPS = 60; }
                 if (a[i] == "-tspt") { float pt; if (float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out pt) && pt > 100f) PT = pt; }
                 if (a[i] == "-tsboyut") { var p = a[i + 1].Split('x'); int w, h; if (p.Length == 2 && int.TryParse(p[0], out w) && int.TryParse(p[1], out h)) { W = w; H = h; } }
             }
@@ -79,7 +80,7 @@ namespace TennisSmash.Game
             if (TEMAS_TURU) { BotTemas(M); return; }
             if (HAREKET && M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && !servisBekle)
             {   // parmağın yaptığı gibi: dokun (atış), tepede kaydır
-                if (M.atisT < 0f) M.OnTouchDown(); else if (M.atisT >= Match.ATIS_IDEAL - .03f) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -160, speed = 1.9f, dist = 186, ms = 120 });
+                if (M.atisT < 0f) M.OnTouchDown(); else if (M.atisT >= gecT[gecI % 3] - .008f && ++gecI > 0) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -160, speed = 1.9f, dist = 186, ms = 120 });
             }
             else if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir && !servisBekle)
                 M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 160 - 80), dy = -160, speed = 1.6f + 1.0f * (float)rng.NextDouble(), dist = 186, ms = 120 });
@@ -216,21 +217,27 @@ namespace TennisSmash.Game
 
         IEnumerator HareketSahneleri()
         {
-            dizi = DIZI; string[] ad = { "h1_oyun", "h2_arka", "h3_yan" }; float[] sn = { 40f, 40f, 40f };
+            dizi = DIZI; string[] ad = { "h1_oyun", "h2_arka", "h3_yan" }; float[] sn = { 30f, 45f, 45f };
             for (int i = 0; i < 3; i++)
             {
                 GameRoot.Tohum = 2070 + i; rng = new System.Random(41 + i); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
-                servisBekle = false; yield return Gec(.5f); yakin = i; yield return Cek(ad[i], sn[i]); yakin = 0;
+                servisBekle = false; yield return Gec(.5f); yakin = i; gecI = 0; Yazilar(i == 0); yield return Cek(ad[i], sn[i]); yakin = 0; Yazilar(true);
             }
             rap.AppendLine("bitti hareket"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); AudioRenderer.Stop(); Application.Quit(0);
+        }
+        static readonly float[] gecT = { 1.02f, 1.08f, 1.13f }; int gecI;   // geç servis çekimi
+        void Yazilar(bool ac)
+        {
+            His.hareketAzalt = !ac;
+            foreach (var d in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (d.rootVisualElement != null) d.rootVisualElement.style.opacity = ac ? 1f : 0f;
         }
         Vector3 yakinYer; Camera yakinKam;
         void LateUpdate()
         {   // oyuncuyu yakından izler (oyun kamerasından sonra yazar); gövdenin sıçramasını kamera saklamasın diye yatayda yumuşak
             if (yakin == 0 || root == null || root.Mac == null) { yakinYer = Vector3.zero; return; }
-            if (yakinKam == null) yakinKam = Camera.main; if (yakinKam == null) return;
+            if (yakinKam == null) yakinKam = root.Cam; if (yakinKam == null) return;
             var a = root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
-            yakinKam.fieldOfView = 46f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(1.1f, 2.0f, -5.4f) : new Vector3(5.6f, 1.5f, -.4f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.15f);
+            yakinKam.fieldOfView = 46f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(1.1f, 2.0f, -5.4f) : new Vector3(5.6f, 1.5f, -.4f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.4f);
         }
 
         IEnumerator SesSahneleri()
