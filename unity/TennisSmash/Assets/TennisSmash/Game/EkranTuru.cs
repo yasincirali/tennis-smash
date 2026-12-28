@@ -69,6 +69,15 @@ namespace TennisSmash.Game
             Kayit.G.Tohum(7, 4, 0); Kayit.G.sayac[2] = 3; Kayit.G.sayac[3] = 42; Kayit.G.alinan[3] = 1; Kayit.G.sayac[4] = 5; Kayit.G.alinan[4] = 1;
             Kayit.G.sayac[5] = 2; Kayit.G.sayac[6] = 61; Kayit.G.alinan[6] = 3; Kayit.G.sayac[7] = 1; Kayit.G.enUzunRalli = 17;
             servisBekle = true; root.AcilisKapat(); yield return Bekle(1.2f); yield return Cek("40_ana_ekran");
+            // Geçici dal: yalnız tempo kareleri ve ilk maçın duyurusu.
+            yield return TempoKareleri();
+            foreach (var b in new[] { new Vector2Int(390, 845), new Vector2Int(320, 568) })
+            {
+                Screen.SetResolution(b.x, b.y, false); Hud.PtZorla = 1f; yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); Kayit.K.Yukle("1;0;0;0;0;0,0,0,0"); Kayit.K.tempo = -3; Kayit.I.mac = 0; Kayit.gecici = false; root.KariyerSec(0); root.Men.Ac(Menu.Ekran.Ana); root.MacaGir(); Kayit.gecici = true;
+                yield return Bekle(1.2f); yield return Cek("58f_ilk_mac_duyuru_" + b.x);
+            }
+            rap.AppendLine("dil " + Dil.Secili + " eksik_ceviri " + Dil.Eksik.Count); foreach (var e in Dil.Eksik) rap.AppendLine("  eksik: " + e.Replace("\n", " / "));
+            File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); Application.Quit(0); yield break;
             // 2026-12-15: menü ölçüleri gerçek telefon nokta boylarında (1 pt = 1 piksel): küçük iPhone SE ve büyük Pro Max.
             Hud.PtZorla = 1f;
             Screen.SetResolution(375, 667, false); yield return Bekle(1f); root.Men.Ac(Menu.Ekran.Ana); yield return Bekle(.6f); yield return Cek("40b_ana_se");
