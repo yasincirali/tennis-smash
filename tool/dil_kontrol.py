@@ -15,7 +15,7 @@ DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'G
             'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Tempo.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs', 'Core/Katalog.cs',
             'Core/Tarz.cs', 'Game/ArkadasKayit.cs', 'Game/GameRoot.Arkadas.cs', 'Game/Menu.Arkadas.cs',
             'Game/Menu.TurYolu.cs', 'Game/Menu.Video.cs', 'Game/Menu.Magaza.cs', 'Game/Magaza.cs', 'Core/Paket.cs',
-            'Game/Erisim.cs', 'Game/Menu.Canli.cs', 'Game/GameRoot.Canli.cs', 'Core/Match.Canli.cs', 'Core/CanliOturum.cs', 'Core/OzelKupa.cs', 'Game/GameRoot.Kupa.cs', 'Game/Menu.Kupa.cs']
+            'Game/Erisim.cs', 'Game/Menu.Canli.cs', 'Game/GameRoot.Canli.cs', 'Core/Match.Canli.cs', 'Core/CanliOturum.cs', 'Core/OzelKupa.cs', 'Game/GameRoot.Kupa.cs', 'Game/Menu.Kupa.cs', 'Game/Menu.Gizlilik.cs']
 # Oyuncuya görünmeyen ya da çevrilmeyen dizgeler (dosya: dizge). Çevrilmeyenin nedeni yanında.
 YOK = {
     'Core/OzelKupa.cs': {'://kupa', '?deneme'},  # doğrudan bağlantının yolu
@@ -23,6 +23,7 @@ YOK = {
                     'değişim kartı', 'çakışma yok', 'ÇAKIŞMA: ', 'ÇAKIŞMA ', ' bant ', ' bant yok', ' etiket ', 'bant kapalı'},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez
     'Core/Court.cs': {'Rijit (ITF test)'},  # yalnız fizik sınamasında; oyunda kort değil
     'Game/Menu.Istatistik.cs': {'kök yok', 'kaydırma yok', 'görünen ', ' istat_satir ', ' görünür', ' kaydırınca', ' istat_satir yok', 'istat_satir'},  # TurOdulOlcum: ekran turu ölçümü, oyuncu görmez
+    'Game/Menu.Gizlilik.cs': {'https://murphysoft.app/tennis-smash/'},  # site adresi
     'Game/MenuGorev.cs': {'kök yok', 'taşma yok', ' bulgu: ', "taşan yazı '", 'kesişen kardeşler ('},  # TurCakisma: ekran turu ölçümü, oyuncu görmez
 }
 

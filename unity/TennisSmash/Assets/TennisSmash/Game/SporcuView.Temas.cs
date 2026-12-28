@@ -158,7 +158,7 @@ namespace TennisSmash.Game
         // Vuruş anı: temas pozunu seç, hamleyi ve kol erişimini hesapla. basla = klibin şu anki anı (sn), top = temas noktası (dünya, yerel zemin).
         void VurusBasla(string ad, float basla, Vector3 top, Vector3 kok)
         {
-            girisT = 0f; girisAd = ad; girisBas = basla; girisSure = GIRIS; temasT = klip[ad].hitK * POZ_SN; kolEk = Vector3.zero; kolSonra = 0f; kolIki = ad == "bh2_drive";
+            girisT = 0f; temasKlipT = -1f; girisAd = ad; girisBas = basla; girisSure = GIRIS; temasT = klip[ad].hitK * POZ_SN; kolEk = Vector3.zero; kolSonra = 0f; kolIki = ad == "bh2_drive";
             Vector3[] p; if (!temasYol.TryGetValue(ad, out p)) return;
             bool servis = ad.StartsWith("serve_", System.StringComparison.Ordinal); Quaternion R = transform.localRotation; float hamle = ad.EndsWith("stretch", System.StringComparison.Ordinal) || ad.EndsWith("volley", System.StringComparison.Ordinal) || ad == "overhead" ? HAMLE_UZAN : HAMLE, enIyi = 1e9f; Vector3 ham = Vector3.zero, kal = Vector3.zero; int sec = YOL_GERI;
             for (int i = 0; i < p.Length; i++)
@@ -175,9 +175,15 @@ namespace TennisSmash.Game
         // Klip anı: girişte basladığı yerden temasa (ivmelenerek), sonra kendi hızında. klipT = temastan beri maç sn.
         float VurusAni(float klipT, float dtGercek)
         {
-            if (girisT < girisSure) { girisT += dtGercek; float u = Mathf.Clamp01(girisT / girisSure); return Mathf.Lerp(girisBas, temasT, u * (.55f + .45f * u)); }
-            float son = Mathf.Max(0f, klipT - girisSure * (GirisServis ? 1f : .5f)); return GirisServis ? temasT + son : temasT - klip[girisAd].hitK * POZ_SN + RitimSonra(girisAd, son);
+            girisBuKare = girisT < girisSure; if (girisBuKare) { girisT += dtGercek; float u = Mathf.Clamp01(girisT / girisSure); return Mathf.Lerp(girisBas, temasT, u * (.55f + .45f * u)); }
+            float son = KlipSon(klipT); if (temasKlipT >= 0f) son -= temasFark * (1f - Duz(0f, TUT_YETIS, klipT - temasKlipT)); return GirisServis ? temasT + son : temasT - klip[girisAd].hitK * POZ_SN + RitimSonra(girisAd, son);
         }
+
+        // Tutuşta raket topta durur (2026-12-28): klip, girişte geçen maç süresini temastan sonraki ilk karede topluca atlıyordu; raket donmanın ilk karesinde toptan
+        // .5 m (forehand), 1,6 m (smaç) uzağa sıçrayıp orada donuyordu. Artık temas karesindeki pozdan sürer, atlanan süreyi TUT_YETIS sn'de geri alır.
+        const float TUT_YETIS = .1f; float temasKlipT = -1f, temasFark; bool girisBuKare;
+        float KlipSon(float klipT) { return Mathf.Max(0f, klipT - girisSure * (GirisServis ? 1f : .5f)); }
+        void TemasTut(float klipT) { temasKlipT = klipT; temasFark = girisBuKare ? KlipSon(klipT) : 0f; }   // savurma topu yolda karşıladıysa klip zaten kendi anında
 
         // Her kare: yerleşmeyi sür. Yavaş kısım (hazırlık, dönüş) ayak işine yol olarak girer; hamle girişte kısa bir adımdır.
         void YerlesSur(bool vurusta, float klipT, float dt, float dtGercek)
@@ -201,12 +207,12 @@ namespace TennisSmash.Game
         }
 
         // Temasta kalan farkı kol kapatır: el (iki elli backhandde iki el) kolEk kadar uzanır, raketin yönü değişmez; takipte KOL_IN'de söner.
-        void KolErisim(float dtGercek)
+        void KolErisim(float dtGercek, bool tut)   // tut: temastan sonra maç saati henüz akmadı (donma)
         {
-            if (kolEk.sqrMagnitude < 1e-6f && !temasBekle) return;
+            if (kolEk.sqrMagnitude < 1e-6f && !temasBekle && !tut) return;
             // Temas karesi: kalan fark örneklenmiş iskeletten yeniden ölçülür (koşarken bacak katmanı leğeni bir miktar değiştirir).
-            if (temasBekle && girisT >= girisSure) kolEk = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, KOL_EK);
-            float w = girisT < girisSure ? Duz(0f, 1f, girisT / girisSure) : temasBekle ? 1f : 1f - Duz(0f, 1f, (kolSonra += dtGercek) / KOL_IN);
+            if (tut || temasBekle && girisT >= girisSure) kolEk = Vector3.ClampMagnitude(sonVurusYer - RaketKafa, KOL_EK);
+            float w = girisT < girisSure ? Duz(0f, 1f, girisT / girisSure) : temasBekle || tut ? 1f : 1f - Duz(0f, 1f, (kolSonra += dtGercek) / KOL_IN);
             if (w <= 0f) { kolEk = Vector3.zero; return; }
             KemikBul(); if (ustR == null || onR == null || elR == null) return;
             ElKaydir(ustR, onR, elR, kolEk * w);
