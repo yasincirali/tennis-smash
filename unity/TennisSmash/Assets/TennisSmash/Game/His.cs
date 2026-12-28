@@ -512,10 +512,11 @@ namespace TennisSmash.Game
         // sürerken tribün uğultusu altta kalır, kahraman planının kesmesinde ikinci coşku, finalde selamda uzun alkış gelir. Kaybedince
         // uğultu kısık, kendi oyuncuma kesilince kısa bir saygı alkışı. Kesmede tür / çizgi etiketi kapanır: yüzün üstünde yazı kalmasın.
         public const float UGULTU_KAZANC = .6f, UGULTU_KAYIP = .25f; SonPlan cekim;
+        public void EtiketKapat() { if (etiketT > 0f) { etiketT = 0f; if (etiketKuruldu) etiketKutu.style.display = DisplayStyle.None; } }   // yeni maçta da: önceki maçın son yazısı taşınmasın (GameRoot.MacKur)
         void CekimSes(Match M)
         {
             var p = SonCekim.Plan(M); if (p == cekim) return; cekim = p; if (p == SonPlan.Genel) return;
-            if (etiketT > 0f) { etiketT = 0f; if (etiketKuruldu) etiketKutu.style.display = DisplayStyle.None; }
+            EtiketKapat();
             if (p == SonPlan.Kahraman) { titresim.Titret(Tit.Orta); if (Ses.Tribun) { Cal(cCoskun, 0f, 1.04f, null, 20); Cal(cAlkisOrta, -1f, 1f, null, 20); } }
             else if (!Ses.Tribun) return;
             else if (p == SonPlan.Selam) { Cal(cAlkisBuyuk, 0f, .97f, null, 20); Cal(cCoskun, -5f, .95f, null, 20); }
