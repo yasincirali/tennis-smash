@@ -700,11 +700,13 @@ namespace TennisSmash.Game
             vs.Add(Oyuncu(rh, rad.Length > 0 ? rad : Dil.T("Rakip"), RAKIP_RENK, false, dar && cokKisa ? null : gs, basR ? KREM : SOLUK));
             alt.Add(vs);
             // İpucu: rakibin tarzı, tek satır (bilgi simgesiyle). Kısa ekranda yer açmak için gösterilmez; maç başında duyuru olarak da çıkar.
-            if (ipucu.Length > 0 && !kisa)
+            // 2026-12-28 (Core/Tempo.cs): rakip yavaş ya da sert oynayacaksa burada açıkça o yazar; rakibin ipucu maç başı duyurusunda kalır.
+            string ipTempo = rakipNo >= 0 ? Tempo.Durum(Kayit.K.tempo, Zorluk.Kip) : "", ipYazi = ipTempo.Length > 0 ? ipTempo : ipucu;
+            if (ipYazi.Length > 0 && !kisa)
             {
                 var ir = Kutu(true); ir.style.justifyContent = Justify.Center; ir.style.marginTop = Pt(8);
                 var bs = Simge("simge_bilgi", 14, SOLUK); bs.style.marginRight = Pt(4); ir.Add(bs);
-                var il = Yazi(ipucu, Y_DIP, SOLUK); il.style.flexShrink = 1; ir.Add(il); alt.Add(ir);
+                var il = Yazi(ipYazi, Y_DIP, SOLUK); il.style.flexShrink = 1; ir.Add(il); alt.Add(ir);
             }
 
             // Tur yolu (2026-12-16): tek şerit, üç bölüm. Şimdiki tur limon çerçeveli ve kalın; geçilen onaylı; sıradakiler soluk.
@@ -1746,6 +1748,9 @@ namespace TennisSmash.Game
                 kl.style.backgroundColor = iyi ? ALTIN_P : KART; Kose(kl, 8); Dolgu(kl, 8, 12); if (!iyi) Cerceve(kl, 1.5f, CERCEVE); 
                 kt.Add(kl);
             }
+            // Rakip temposu (2026-12-28, Core/Tempo.cs): sıradaki rakip yavaşlıyor ya da sertleşiyorsa açıkça, kurdelenin altında tek satır.
+            string ty0 = odulTurnuva.Length > 0 && kariyer.seri != 0 ? Tempo.MacSonu(kariyer.tempoOnce, kariyer.tempoSonra, kariyer.seri, o.kip) : "";
+            if (ty0.Length > 0) { var tl = Yazi(ty0, Y_YARDIM, KREM, true); tl.style.unityTextAlign = TextAnchor.MiddleCenter; tl.style.whiteSpace = WhiteSpace.Normal; tl.style.marginTop = Pt(8); kt.Add(tl); }
             if (root.CanliMacta) kt.Add(CanliRovansKutu());   // 2026-12-23: arkadaş bekliyor olabilir, kaydırmadan görünsün (Menu.Canli.cs)
             // Sıralama (2026-12-20): en iyi aşama yükseldiyse kurdelenin altında tek satır (yalnız bilgi; ödül tablosuna girmez).
             if (odulTurnuva.Length > 0 && kariyer.puanArti > 0)

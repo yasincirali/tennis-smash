@@ -64,7 +64,8 @@ public static class BotMac
     static bool botTaktikKapali;   // 2026-12-17: rakip taktiği kapalı karşılaştırma (yalnız ölçüm)
     internal static SkorAyar botSkor;   // 2026-12-17 maç süresi: null = eski varsayılan (tek set, 6 oyun); ölçüm ve kariyer kontrolleri biçimi verir
     static bool botDegisimYok, botDegisimGec;   // 2026-12-17: taraf değişimi arası kapalı (online gibi) / bot karta hep dokunur
-    static bool botTekduze, botAkilli;   // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
+    static bool botTekduze; internal static bool botAkilli; internal static double botAkilliPay;   // botAkilliPay 2026-12-28 (denge ölçümü): vuruşlarının bu payını açık köşeye oynayan bot, ötekiler çeşitli
+    // botAkilli 2026-12-13: hep rakibin açık tarafına topspin kaydıran bot (köşe + açık kort)
     static bool _yer;   // 2026-12-13: hep ortaya düz topspin kaydıran bot (ML ajanının bulduğu sömürü)   // 2026-12-10: yetenek kademeleri (null = hepsi 1); ilerleme ölçümleri doldurur
     const float SERVIS_SIGMA = .07f;   // sn; insan parmağının tepe anını tutturma dağılımı (ralli ZAMAN_SIGMA ile aynı mertebe)
     const double BOT_FALSO = .30;   // 2026-12-17: bot oyuncunun yaylı (falsolu) kaydırma payı
@@ -101,9 +102,10 @@ public static class BotMac
     }
 
     internal static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska) { return Oyna(seed, stil, zemin, kip, pIska, ZAMAN_SIGMA, false); }
-    static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt, bool online = false)
+    internal static Sonuc Oyna(int seed, Style stil, Surface zemin, Kip kip, float pIska, float sigma, bool azalt, bool online = false)
     {
         var rng = new Random(seed * 7919 + 13);
+        var arng = new Random(seed * 17 + 5);   // açık köşe zarı ayrı akış (botAkilliPay 0 iken hiç atılmaz)
         var frng = new Random(seed * 31 + 7);   // falso zarı ayrı akış: ana zar dizisi (tür, zamanlama) falsodan önceki gibi kalsın
         var M = new Match(seed, new MatchOptions { kip = kip, zemin = zemin, stil = stil, yetenek = botYetenek, taktik = !botTaktikKapali, skor = botSkor ?? new SkorAyar { ciftler = false, kazanilacakSet = 1 }, degisimArasi = !botDegisimYok, online = online });
         var S = new Sonuc { M = M }; const float dt = 1f / 60f; int sonVuran = -1; float taban = Match.PENCERE_TABAN[(int)kip];
@@ -132,7 +134,7 @@ public static class BotMac
                 {
                     double r = rng.NextDouble(); var sw = new SwipeInput { dx = (float)(rng.NextDouble() * 266 - 133), dy = -146, speed = 1.05f + (float)rng.NextDouble(), dist = 200, ms = 180 };   // 2026-12-10: tür içi güç sürekli; bot hızı drop ve sert eşikleri arasında gezer (ortalama güç ~0)
                     if (botTekduze) sw = new SwipeInput { dx = 0f, dy = -146, speed = 1.4f, dist = 200, ms = 180 };
-                    else if (botAkilli) sw = new SwipeInput { dx = (M.op.x < Court.MID ? 110f : -110f), dy = -146, speed = 1.4f, dist = 200, ms = 180 };
+                    else if (botAkilli || (botAkilliPay > 0.0 && arng.NextDouble() < botAkilliPay)) sw = new SwipeInput { dx = (M.op.x < Court.MID ? 110f : -110f), dy = -146, speed = 1.4f, dist = 200, ms = 180 };
                     else if (r < .2) sw.tap = true; else if (r < .35) sw.speed = 2.6f; else if (r < .45) { sw.dy = 120; sw.dx *= .3f; } else if (r < .5) { sw.dist = 50; sw.speed = .4f; sw.dy = -50; } else if (r < .53) { sw.dist = 160; sw.speed = .5f; sw.dy = -150; sw.bekle = 150f; }
                     // Falso (2026-12-17): yer vuruşlarının ~%30'u yaylı kaydırma (egri ±.15–.35); insan oyuncu yayı bilerek de yapabilir.
                     if (!botTekduze && !botAkilli && !sw.tap && sw.dist >= 100f && sw.bekle == 0f && frng.NextDouble() < BOT_FALSO) sw.egri = (frng.NextDouble() < .5 ? -1f : 1f) * (.15f + .2f * (float)frng.NextDouble());
@@ -163,7 +165,7 @@ public static class BotMac
             if (M.Donma > 0f || d0 > 0f) { donmaT += dt; S.donmaKare++; } else donmaT = 0f;
             if (donmaT > Match.DONMA_MAX + dt + 1e-4f || (azalt && M.Donma > 0f)) S.donmaUzun = true;
             if (!(M.me.nefes >= 0f && M.me.nefes <= 1f && M.op.nefes >= 0f && M.op.nefes <= 1f)) S.nefBozuk++;
-            if (M.Kesme != kes0) { S.nefBas = Math.Min(S.nefBas, Math.Min(M.me.nefes, M.op.nefes)); if (S.araDeg && !M.IkinciServis && (M.me.nefes < 1f || M.op.nefes < 1f)) S.degNefes++; }
+            if (M.Kesme != kes0) { if (!M.IkinciServis) S.nefBas = Math.Min(S.nefBas, Math.Min(M.me.nefes, M.op.nefes)); if (S.araDeg && !M.IkinciServis && (M.me.nefes < 1f || M.op.nefes < 1f)) S.degNefes++; }
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
@@ -258,7 +260,7 @@ public static class BotMac
                 S.araBas = -1f;
             }
             // 2026-12-17: önemli sayı ağır çekiminde taban AGIR_TABAN, rampa (1 − AGIR_TABAN) / AGIR_IN (izin agirYanlis'te sınanır).
-            float alt = agirHak ? Match.AGIR_TABAN : taban, adim = Math.Max((1 - taban) / Match.PENCERE_IN, agirHak || zk < taban - 1e-4f ? (1 - Match.AGIR_TABAN) / Match.AGIR_IN : 0f);
+            float alt = agirHak ? Match.AGIR_TABAN : taban, adim = Math.Max((1 - taban) / Math.Min(Match.PENCERE_IN, Match.PATLA_OUT), agirHak || zk < taban - 1e-4f ? (1 - Match.AGIR_TABAN) / Match.AGIR_IN : 0f);
             if (M.zamanK < alt - 1e-4f || M.zamanK > 1.0001f || Math.Abs(M.zamanK - zk) > adim * dt + 1e-4f) S.pencereBozuk = true;
         }
         S.gercekSn = kare * dt;
@@ -400,6 +402,34 @@ public static class BotMac
             Kontrol("Servis rutini: rakip servisten önce kendi rutinini oynar (+rutin süresi), online'da sektirme yok", rN[0] > 20 && rN[1] > 20 && rDis[0] == 0 && rDis[1] == 0 && skN > 20 && skBas == 0 && skGeri == 0,
                 "maç " + rN[0] + " servis " + rMin[0].ToString("0.00") + "–" + rMax[0].ToString("0.00") + " sn, online " + rN[1] + " servis " + rMin[1].ToString("0.00") + "–" + rMax[1].ToString("0.00") + " sn, sınır dışı " + rDis[0] + "/" + rDis[1] + ", sektirme " + skN + " (geç başlayan " + skBas + ", geri giden " + skGeri + ")");
             Kontrol("Servis rutini: cepten top yalnız ilk servis hatasının arasında", cepHata > 5 && cepN == cepHata && cepYanlis == 0, "ilk servis hatası " + cepHata + ", cepten top " + cepN + ", yanlış kare " + cepYanlis);
+        }
+        {   // Servis jestleri (2026-12-28, yasin: "servislerde bir sorun var"): tek harekette atıp kaydıran parmak tepeye kadar bekler ve cezalanmaz; topu kısa
+            // dokunuşla atan parmağın ikinci hareketi boşa gitmez (vuruşu o yapar); ikinci hareket gelmezse güvenli servis kendiliğinden gider.
+            var kay = new SwipeInput { dx = 0, dy = -160, speed = 1.6f, dist = 160, ms = 100 }; var tik = new SwipeInput { tap = true, ms = 60 };
+            Func<int, float[]> At = tur =>
+            {   // tur 0: tek hareket, 1: dokun + tam zamanında kaydır, 2: dokun + geç kaydır, 3: yalnız dokun; dönen: vuruş anı, zamanlama, güç (vuruş yoksa -1)
+                var M = new Match(9300, new MatchOptions { kip = Kip.Yardimli, zemin = Surface.Sert, stil = orta, skor = new SkorAyar { ciftler = false, kazanilacakSet = 1 } });
+                bool attim = false, vurdum = false; float son = -1f; float hedef = tur == 1 ? Match.ATIS_IDEAL : Match.ATIS_IDEAL + .08f;
+                for (int k = 0; k < 60 * 120; k++)
+                {
+                    if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir)
+                    {
+                        if (!attim) { M.OnTouchDown(); attim = true; }
+                        else if (tur == 0 && !vurdum && M.atisT >= .1f) { M.SwipeShot(kay); vurdum = true; }
+                        else if (tur > 0 && M.atisT >= .06f && son < .06f) M.SwipeShot(tik);
+                        else if ((tur == 1 || tur == 2) && !vurdum && M.atisT >= hedef - .05f) { if (son < hedef - .05f) M.OnTouchDown(); if (M.atisT >= hedef - 1e-3f) { M.SwipeShot(kay); vurdum = true; } }
+                        son = M.atisT;
+                    }
+                    else if (M.faz == Faz.Servis && M.Servisci == 1) return new[] { -2f, 0, 0 };
+                    M.Update(1f / 60f);
+                    for (int e = 0; e < M.evN; e++) if (M.ev[e].tip == Ev.Servis && M.ev[e].taraf == 0) return new[] { son + 1f / 60f, M.ev[e].zamanlama, M.ev[e].guc };
+                }
+                return new[] { -1f, 0f, 0f };
+            };
+            float[] j0 = At(0), j1 = At(1), j2 = At(2), j3 = At(3); string js = ""; foreach (var j in new[] { j0, j1, j2, j3 }) js += j[0].ToString("0.00") + " sn (zamanlama " + j[1].ToString("0.00") + ", güç " + j[2].ToString("0.00") + ")  ";
+            Kontrol("Servis jesti: tek hareket tepeyi bekler ve cezasız", Math.Abs(j0[0] - Match.ATIS_IDEAL) < .04 && float.IsNaN(j0[1]) && j0[2] > j3[2], js);
+            Kontrol("Servis jesti: dokunup sonra kaydıran vuruşu kendi yapar", Math.Abs(j1[0] - Match.ATIS_IDEAL) < .05 && !float.IsNaN(j1[1]) && j1[2] > j3[2] && j2[0] > j1[0] + .04 && j2[1] > .04 && j2[2] > j3[2], js);
+            Kontrol("Servis jesti: yalnız dokunuş güvenli servis atar", j3[0] > Match.ATIS_IDEAL && j3[0] < Match.ATIS_SON && float.IsNaN(j3[1]), js);
         }
         {   // Servis rutinleri (2026-12-23, yasin: "Tüm rakiplerin servis rutini farklılaşmalı. Bizim oyuncumuz da bazen sektirmeli,
             // bazen düz kullanmalı, şu an top sektirirken elinde top kalıyor gibi görünüyor"; Core/ServisRutini.cs, Kadro.cs).
@@ -631,7 +661,7 @@ public static class BotMac
 
         // 2b) Kişilikli rakipler (2026-12-10): üçü de yenilebilir ve yenebilir; tarzları ölçülebilir biçimde ayrışır.
         {
-            int[] kazan = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18, KES_N = 54;
+            int[] kazan = new int[3], kazanCok = new int[3]; double[] ralliO = new double[3], kesmeO = new double[3], aceO = new double[3]; const int RN = 18, KES_N = 54;
             int tkMac = 0, tkKural = 0, tkOrta = 0; long[] tkSayi = new long[3], tkKaz = new long[3], tkV = new long[3], tkK = new long[3], tkF = new long[3]; int[] tkPlan = new int[3];
             for (int i = 0; i < 3; i++)
             {
@@ -645,7 +675,7 @@ public static class BotMac
                 }
                 // 2026-12-22 (yasin "Çok maçla ölç", Pro satırıyla aynı karar): kesme payı ötekilerde sınıra yakın (main'de Duvar %19,5);
                 // 18 maçta zamanlamayı değiştiren her iş (servis rutini #58: %20,2) satırı çeviriyordu. Pay KES_N maçla ölçülür.
-                for (int s = RN + 1; s <= KES_N; s++) { var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; kRv += r.rakipVurus; }
+                for (int s = RN + 1; s <= KES_N; s++) { var r = Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f); if (r.kazanan == 0) kazanCok[i]++; kes += r.rakipTur[(int)Vurus.Slice] + r.rakipTur[(int)Vurus.Kisa]; kRv += r.rakipVurus; rt += r.M.ralliToplam; sn += r.M.sayiAdet; }   // 2026-12-28: ralli uzunluğu da KES_N maçla (144'er maçta oran 1,19; 18 maçta 1,11 ile 1,20 arası oynuyordu)
                 ralliO[i] = (double)rt / Math.Max(1, sn); kesmeO[i] = 100.0 * kes / Math.Max(1, rv + kRv); aceO[i] = 100.0 * rAce / Math.Max(1, rv);
             }
             string ko = "Duvar " + kazan[0] + ", Topçu " + kazan[1] + ", Kesici " + kazan[2] + " / " + RN;
@@ -660,10 +690,12 @@ public static class BotMac
                 double f0 = O(tkF, tkSayi, 0), f1 = O(tkF, tkSayi, 1), k0 = O(tkK, tkV, 0), k2 = O(tkK, tkV, 2);
                 Kontrol("Rakip taktiği: maçların ≥ %60'ında plan kurar, yalnız oyun sonunda ve kurala uyarak", tkMac >= 3 * RN * .6 && tkKural == 0 && tkOrta == 0, tkMac + "/" + (3 * RN) + " maç, plan Duvar " + tkPlan[0] + " Topçu " + tkPlan[1] + " Kesici " + tkPlan[2] + ", kural dışı " + tkKural + ", sayı ortasında " + tkOrta);
                 Kontrol("Rakip taktiği File: fileye çıkış sayı başına ≥ 2 kat", tkSayi[1] > 100 && f1 >= 2 * f0, "%" + f1.ToString("0") + " / %" + f0.ToString("0") + " (" + tkSayi[1] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 1).ToString("0") + " (plansız %" + O(tkKaz, tkSayi, 0).ToString("0") + ")");
+                // 2026-12-28: 54 maç yetmiyordu. Aynı kodda taktikli − taktiksiz farkı yalnız tohumdan −6 … +13 oynuyordu (servis atışı uzayınca satır kırmızıya döndü);
+                // 240'ar maçta fark main'de −11, bu değişiklikle +1. Kesme payıyla aynı karar: KES_N maçla ölçülür. Pay: düşüş aynı oran (10/54), artış ~1,5 standart sapma.
                 int[] kapali = new int[3]; botTaktikKapali = true;
-                for (int i = 0; i < 3; i++) for (int s = 1; s <= RN; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f).kazanan == 0) kapali[i]++;
-                botTaktikKapali = false; int ka = kazan[0] + kazan[1] + kazan[2], kTop = kapali[0] + kapali[1] + kapali[2];
-                Kontrol("Rakip taktiği dengeyi bozmaz (botun galibiyeti en çok 10 düşer, artmaz +2'den çok)", kTop - ka <= 10 && ka - kTop <= 2, "taktikli " + ka + "/" + (3 * RN) + " (" + kazan[0] + "/" + kazan[1] + "/" + kazan[2] + "), taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
+                for (int i = 0; i < 3; i++) for (int s = 1; s <= KES_N; s++) if (Oyna(1200 + i * 100 + s, Style.Rakipler[i], zeminler[s % 3], Kip.Yardimli, .03f).kazanan == 0) kapali[i]++;
+                botTaktikKapali = false; int ka = 0, kTop = 0; for (int i = 0; i < 3; i++) { ka += kazan[i] + kazanCok[i]; kTop += kapali[i]; }
+                Kontrol("Rakip taktiği dengeyi bozmaz (162 maçta botun galibiyeti en çok 30 düşer, 14 artar)", kTop - ka <= 30 && ka - kTop <= 14, "taktikli " + ka + "/" + (3 * KES_N) + ", taktiksiz " + kTop + " (" + kapali[0] + "/" + kapali[1] + "/" + kapali[2] + ")");
                 Kontrol("Rakip taktiği Kısa: drop payı vuruşlarının ≥ 1,8 katı", tkV[2] > 200 && k2 >= 1.8 * k0, "%" + k2.ToString("0.0") + " / %" + k0.ToString("0.0") + " (" + tkSayi[2] + " sayı); rakip sayı payı %" + O(tkKaz, tkSayi, 2).ToString("0"));
             }
             // Zorluk seçimi (2026-12-19, Game/Zorluk.cs): Yarı yardımlı menüde seçilebilir. Aynı bot ve tohumlarla Yardımlı'dan
@@ -740,9 +772,11 @@ public static class BotMac
                     {
                         botYetenek = yet[y];   // 2026-12-20: tohum turnuva sırası yerine kadro bloğundan; eski dört turnuva eski tohumlarıyla (aynı sonuç) koşar
                         // 2026-12-17: kariyerin kendi biçimiyle (tur 7'lik, final 10'luk tie-break maçı; Kariyer.Bicim)
-                        long ka = 0, kt = 0;
-                        for (int i = 0; i < KN; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + Kariyer.T[t].kadro * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
-                        ps[t, y] = 100.0 * ka / Math.Max(1, kt);
+                        // 2026-12-28: gelişmiş oyuncuda ilk ve son turnuvanın farkı bir puandan az (864 maçta %58,8 / %57,9), 144 maçın gürültüsü ise ±1,5;
+                        // sonuç tohuma kalıyordu. Bu iki ölçüm 6 kat büyük örnekle, ölçütler aynı.
+                        long ka = 0, kt = 0; int kn = y == 2 && (t == 0 || t == Kariyer.T.Length - 1) ? KN * 6 : KN;
+                        for (int i = 0; i < kn; i++) { botSkor = Kariyer.Bicim(t, i % Kariyer.TUR_N); var kr = Oyna(5000 + Kariyer.T[t].kadro * 1000 + i, Kariyer.Rakip(t, i % Kariyer.TUR_N), kzm[Kariyer.T[t].zemin], Kip.Yardimli, .03f); if (kr.kazanan == 0) w[t, y]++; ka += kr.M.kazanan[0]; kt += kr.M.sayiAdet; }
+                        ps[t, y] = 100.0 * ka / Math.Max(1, kt); w[t, y] = w[t, y] * KN / kn;
                         botYetenek = null; botSkor = null;
                     }
                 for (int t = 0; t < Kariyer.T.Length; t++) { kiz += Kariyer.T[t].kisa + " " + w[t, 0] + "/" + w[t, 1] + "/" + w[t, 2] + "  "; kps += Kariyer.T[t].kisa + " %" + ps[t, 0].ToString("0.0") + "/" + ps[t, 1].ToString("0.0") + "/" + ps[t, 2].ToString("0.0") + "  "; }
@@ -750,9 +784,12 @@ public static class BotMac
                 Console.WriteLine("     kariyer sayı payı (kademe 1/3/5): " + kps);
                 // 2026-12-17 tie-break maçı: kısa maçta galibiyet sayısı gürültülü (7'lik tie-break ~12 sayı), rakip gücü sayı payında
                 // ölçülür: her kademede Kulüp'te Dünya'dan çok sayı alınır. Galibiyet eşikleri (ilk turnuva kazanılır, son zor ama ulaşılır) aynı.
+                // 2026-12-28 (yasin "Testi büyüt" kararıyla aynı): son turnuvanın galibiyeti 3 kat maçla sayılır, sınır aynı. 1.152 maçta gerçek pay %43; 144 maçta
+                // görünümden başka şeyi değiştirmeyen işler bile 73/144 ile yarıyı bir maç aşabiliyordu.
+                const int SON_KAT = 3; int sonW = w[Kariyer.T.Length - 1, 0]; for (int i = KN; i < KN * SON_KAT; i++) { botSkor = Kariyer.Bicim(Kariyer.T.Length - 1, i % Kariyer.TUR_N); if (Oyna(5000 + Kariyer.T[Kariyer.T.Length - 1].kadro * 1000 + 100000 + i, Kariyer.Rakip(Kariyer.T.Length - 1, i % Kariyer.TUR_N), kzm[Kariyer.T[Kariyer.T.Length - 1].zemin], Kip.Yardimli, .03f).kazanan == 0) sonW++; botSkor = null; }
                 int SON = Kariyer.T.Length - 1;   // 2026-12-20: yedi turnuva; ilk ve son turnuva aynı kurallarla, yeni üçü aradaki güçte
-                bool azalir = ps[0, 0] > ps[SON, 0] && ps[0, 1] > ps[SON, 1] && ps[0, 2] > ps[SON, 2], ilkKazanilir = w[0, 0] >= KN / 2, sonZor = w[SON, 0] <= KN / 2, sonUlasilir = w[SON, 2] >= KN / 3;
-                Kontrol("Kariyer: turnuva güçlenir, yetenekle son turnuva da kazanılır", azalir && ilkKazanilir && sonZor && sonUlasilir, kiz + "| sayı payı " + kps);
+                bool azalir = ps[0, 0] > ps[SON, 0] && ps[0, 1] > ps[SON, 1] && ps[0, 2] > ps[SON, 2], ilkKazanilir = w[0, 0] >= KN / 2, sonZor = sonW <= KN * SON_KAT / 2, sonUlasilir = w[SON, 2] >= KN / 3;
+                Kontrol("Kariyer: turnuva güçlenir, yetenekle son turnuva da kazanılır", azalir && ilkKazanilir && sonZor && sonUlasilir, "son turnuva " + sonW + "/" + KN * SON_KAT + " | " + kiz + "| sayı payı " + kps);
                 var K = new Kariyer(); var r1 = K.MacBitti(true); K.MacBitti(true); var r3 = K.MacBitti(true); var r4 = K.MacBitti(false); var K2 = new Kariyer();
                 bool akis = r1.ekTop == Kariyer.TurTop(0) && r3.kupaAldi && r3.sonrakiAcildi && K.turnuva == 1 && K.kupa == 1 && r4.elendi && K.tur == 0 && K2.Yukle(K.Kaydet()) && K2.acik == 1 && K2.turnuva == 1 && !K2.Sec(2) && K2.Sec(0) && K2.turnuva == 0;
                 // Kupa vitrini (2026-12-13): turnuva başına kupa kaydedilir; eski kayıt (yalnız toplam) toplamı bozmadan dağıtılır.
@@ -877,7 +914,7 @@ public static class BotMac
             Console.WriteLine("     " + iz + "galibiyet " + kazanilan + "/60");
             Kontrol("İlerleme hızı: 5. seviye 5–12 maçta, 10. seviye 18–40 maçta", s5 >= 5 && s5 <= 12 && s10 >= 18 && s10 <= 40, "sv5 " + s5 + ". maç, sv10 " + s10 + ". maç, tüm yetenekler " + (hepsiTam < 0 ? "60+" : hepsiTam + ".") + " maç");
             // Güç: hepsiTam yetenek orta rakibe karşı kazanma oranını artırır ama maçı garanti etmez.
-            int w1 = 0, w5 = 0; const int GN = 144;  // 2026-12-12: 24 maçta ölçüm gürültüsü eşik aralığı kadardı (aynı kod 5 ile 13 arası veriyordu). 2026-12-17 (yasin: "Testi büyüt"): 48 maç da yetmedi, aynı yetenekler bir tohumda -4 diğerlerinde +6..+14 verdi; 144 maça çıkıldı, oyun değişmedi
+            int w1 = 0, w5 = 0; const int GN = 432;  // 2026-12-28: 144 → 432, sınırlar aynı (144 maçta fark aynı kodda %4 ile %25 arası oynuyor). 2026-12-12: 24 maçta ölçüm gürültüsü eşik aralığı kadardı (aynı kod 5 ile 13 arası veriyordu). 2026-12-17 (yasin: "Testi büyüt"): 48 maç da yetmedi, aynı yetenekler bir tohumda -4 diğerlerinde +6..+14 verdi; 144 maça çıkıldı, oyun değişmedi
             for (int i = 0; i < GN; i++) { if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w1++; botYetenek = new[] { 5, 5, 5, 5, 5 }; if (Oyna(4000 + i, Style.Rakipler[i % 3], zeminler[i % 3], Kip.Yardimli, .03f).kazanan == 0) w5++; botYetenek = null; }
             Kontrol("Tüm yetenekler güçlendirir ama garanti etmez (+%10 ile +%40)", w5 - w1 >= GN * .10 && w5 - w1 <= GN * .40 && w5 < GN, "kademe 1: " + w1 + "/" + GN + ", kademe 5: " + w5 + "/" + GN);
         }
@@ -1175,18 +1212,21 @@ public static class BotMac
         {
             string[] sAd = { "6 oyunluk set (eski biçim)", "kariyer turu (mini set, altın puan)", "kariyer finali (mini set, altın puan)" };
             Surface[] sZem = { Surface.Toprak, Surface.Sert, Surface.Cim }; int[][] sYet = { null, new[] { 3, 3, 3, 3, 3 }, new[] { 5, 5, 5, 5, 5 } };
+            // 2026-12-28: tur ve final 252 yerine 1.512 maçla ölçülür, sınırlar aynı: az maçta ortancalar oynuyor, dengeye dokunmayan bir kare kayması
+            // satırı kırıyordu. 1.512 maçta tur 3,18 dk, final 3,14 dk.
+            const int SURE_KAT = 6;
             var sMed = new double[3]; var s90 = new double[3]; int mskN = 0, mskHata = 0, tbMac = 0, tbPlan = 0, tbKural = 0, tbOrta = 0, tbIki = 0;
             for (int sf = 0; sf < sAd.Length; sf++)
             {
                 var sSn = new System.Collections.Generic.List<double>(); long sSayi = 0, sRalli = 0; int sKaz = 0, sBit = 0; var sFaz = new double[5];
-                for (int st = 0; st < Kariyer.T.Length; st++) for (int sTur = 0; sTur < Kariyer.TUR_N; sTur++) for (int sy = 0; sy < 3; sy++) for (int sd = 0; sd < 4; sd++)
+                for (int st = 0; st < Kariyer.T.Length; st++) for (int sTur = 0; sTur < Kariyer.TUR_N; sTur++) for (int sy = 0; sy < 3; sy++) for (int sd = 0; sd < (sf == 0 ? 4 : SURE_KAT * 4); sd++)
                 {
                     // Tur satırı çeyrek ve yarı finali, final satırı finali oynar; her rakip kendi turunun biçimiyle (iki kat örnek için turlar finale de oynatılır).
                     // 2026-12-20: rakip de satırın turundan (tur satırı çeyrek/yarı final rakibi, final satırı final rakibi); biçim artık
                     // ikisinde aynı (altın puan), fark rakibin gücünden gelir. Örnek dört kat (sd, 144 maç): %90 dilimi de sınanır.
                     int bt = sf == 2 ? Kariyer.TUR_N - 1 : sf == 1 ? Math.Min(sTur, Kariyer.TUR_N - 2) : sTur;
                     botSkor = sf == 0 ? new SkorAyar { ciftler = false, kazanilacakSet = 1 } : Kariyer.Bicim(st, bt);
-                    botYetenek = sYet[sy]; var sr = Oyna(8000 + sf * 1000 + st * 100 + sTur * 10 + sy + sd * 37, Kariyer.Rakip(st, sf == 0 ? sTur : bt), sZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
+                    botYetenek = sYet[sy]; var sr = Oyna(8000 + sf * 1000 + st * 100 + sTur * 10 + sy + sd % 4 * 37 + 104729 * (sd / 4), Kariyer.Rakip(st, sf == 0 ? sTur : bt), sZem[Kariyer.T[st].zemin], Kip.Yardimli, .03f); botYetenek = null; botSkor = null;
                     if (!sr.bitti) continue; sBit++; sSn.Add(sr.gercekSn); sSayi += sr.M.sayiAdet; sRalli += sr.M.ralliToplam; sFaz[0] += sr.fazSn[0]; sFaz[1] += sr.fazSn[1]; sFaz[2] += sr.fazSn[2]; sFaz[3] += sr.donmaSn; sFaz[4] += sr.yavasEk; if (sr.kazanan == 0) sKaz++;
                     if (sf > 0) { int mk0 = sr.M.skor.SetSkoru(0, 0), mk1 = sr.M.skor.SetSkoru(1, 0); mskN++; if (!((mk0 == 2 && mk1 <= 1) || (mk1 == 2 && mk0 <= 1)) || sr.M.skor.TamamlananSet != 1) mskHata++; } if (sf > 0) { tbMac++; if (sr.M.TaktikDegisim > 0) tbPlan++; if (sr.M.TaktikDegisim > 1) tbIki++; tbKural += sr.taktikKural; tbOrta += sr.taktikOrtada; }
                 }
@@ -1214,6 +1254,7 @@ public static class BotMac
                 double n2 = O(1, 2), n6 = O(5, 6), n10 = O(9, 11), n16 = O(15, 17), n22 = O(20, 24);
                 Kontrol("Nefes: ralli uzadıkça azalır, ~10. vuruşta eşiğe iner, 20 vuruşta belirgin yorgun", n2 > n6 && n6 > n10 && n10 > n16 && n16 > n22 && Math.Abs(n10 - Match.NEFES_ESIK) <= .1 && Match.YorgunPay((float)n22) >= .45f,
                     "vuruş 1–2: " + n2.ToString("0.00") + ", 5–6: " + n6.ToString("0.00") + ", 9–11: " + n10.ToString("0.00") + ", 15–17: " + n16.ToString("0.00") + ", 20–24: " + n22.ToString("0.00") + " (" + nMac + " maç, en az " + nEn.ToString("0.00") + ")");
+                // Yalnız ilk servislerde (2026-12-28): ikinci servis sayı arası değildir, ilk servis uçarken harcanan nefes geri gelmez (en düşük ,68).
                 Kontrol("Nefes: sayı arasında toparlanır (servise hep ≥ 1 − NEFES_KALAN), taraf değişiminde dolar, 0–1 dışına çıkmaz", nB == 0 && nD == 0 && nBas >= 1f - Match.NEFES_KALAN - 1e-4f,
                     "servise en düşük " + nBas.ToString("0.00") + ", dolmayan değişim " + nD + ", sınır dışı " + nB);
                 Kontrol("Yorgunluk: eşiğe kadar etki yok, dipte sapma ×" + (1f + Match.YORGUN_SAPMA) + ", etki tavanlı", Match.YorgunCarpan(1f) == 1f && Match.YorgunCarpan(Match.NEFES_ESIK) == 1f && Math.Abs(Match.YorgunCarpan(0f) - 1f - Match.YORGUN_SAPMA) < 1e-5f && Match.YorgunCarpan(.3f) > 1f,
@@ -1311,7 +1352,7 @@ public static class BotMac
             Kontrol("Görev tanımları: hedefler artar, cümlede sayı yeri var, başarım kimliği tek", goTanim && Gorev.N == 9, Gorev.N + " zincir");
         }
 
-        // 10) İlk adımlar ve ilk galibiyet desteği (2026-12-20, Core/IlkAdim.cs; yol haritası madde 4 "İlk 3 gün yolu: ilk maçta
+        // 10) İlk adımlar (2026-12-20, Core/IlkAdim.cs) ve ilk maçın yavaş rakibi (2026-12-28'den beri Core/Tempo.cs, önce IlkAdim.Destek; yol haritası madde 4 "İlk 3 gün yolu: ilk maçta
         //     galibiyet, oyuncuyu 8–10 maça taşıyan küçük hedefler"). Acemi bot: zamanlama sapması ve ıska payı normal botun iki
         //     katı (yeni oyuncu tahmini; gerçek oyuncu verisi yok). Ölçüm: ilk kariyer maçında (Kulüp çeyrek finali, mini set)
         //     kazanma oranı desteksiz ve destekli; ilk üç maçta ilk galibiyet; sekiz adımın hazır olduğu maç (yolu oynayan bot:
@@ -1321,7 +1362,7 @@ public static class BotMac
             int[] iaW = new int[6];   // 0 acemi, 1 acemi + destek, 2 normal, 3 normal + destek, 4 yeni (acemiyle normal arası), 5 yeni + destek
             for (int i = 0; i < IAN; i++)
             {
-                botSkor = Kariyer.Bicim(0, 0); var r0 = Kariyer.Rakip(0, 0); var r1 = IlkAdim.Destek(r0, 0, 0, Kip.Yardimli, true);
+                botSkor = Kariyer.Bicim(0, 0); var r0 = Kariyer.Rakip(0, 0); var r1 = Tempo.Uygula(r0, Tempo.ILK, Kip.Yardimli);
                 if (Oyna(15000 + i, r0, Surface.Toprak, Kip.Yardimli, AC_ISKA, AC_SIGMA, false).kazanan == 0) iaW[0]++;
                 if (Oyna(15000 + i, r1, Surface.Toprak, Kip.Yardimli, AC_ISKA, AC_SIGMA, false).kazanan == 0) iaW[1]++;
                 if (Oyna(15000 + i, r0, Surface.Toprak, Kip.Yardimli, .03f).kazanan == 0) iaW[2]++;
@@ -1331,12 +1372,12 @@ public static class BotMac
                 botSkor = null;
             }
             Console.WriteLine("     ilk maç (Kulüp çeyrek finali, " + IAN + " maç): acemi " + iaW[0] + " → destekle " + iaW[1] + ", yeni " + iaW[4] + " → destekle " + iaW[5] + ", normal bot " + iaW[2] + " → destekle " + iaW[3]);
-            Kontrol("İlk galibiyet desteği: yeni oyuncu ilk maçı çoğunlukla kazanır, acemi de sık kazanır, destek farkı belirgin", iaW[5] * 3 >= IAN * 2 && iaW[1] * 5 >= IAN * 2 && iaW[1] - iaW[0] >= IAN / 8,
+            Kontrol("Yavaş ilk rakip: yeni oyuncu ilk maçı çoğunlukla kazanır, acemi de sık kazanır, destek farkı belirgin", iaW[5] * 3 >= IAN * 2 && iaW[1] * 5 >= IAN * 2 && iaW[1] - iaW[0] >= IAN / 8,
                 "acemi %" + (100 * iaW[0] / IAN) + " → %" + (100 * iaW[1] / IAN) + ", yeni %" + (100 * iaW[4] / IAN) + " → %" + (100 * iaW[5] / IAN));
-            Kontrol("İlk galibiyet desteği: maç hâlâ maç (normal bot destekle de bazen kaybeder)", iaW[3] < IAN, "normal %" + (100 * iaW[2] / IAN) + " → %" + (100 * iaW[3] / IAN));
+            Kontrol("Yavaş ilk rakip: maç hâlâ maç (normal bot destekle de bazen kaybeder)", iaW[3] < IAN, "normal %" + (100 * iaW[2] / IAN) + " → %" + (100 * iaW[3] / IAN));
 
             // Yolu oynayan bot (normal ve acemi, 12'şer kariyer): adımın hazır olduğu maç numarası.
-            Surface[] iaKz = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int IAK = 12, IAMAX = 30;
+            Surface[] iaKz = { Surface.Toprak, Surface.Sert, Surface.Cim }; const int IAK = 12, IAMAX = 30, IA_ILK = 3;
             var iaSon = new System.Collections.Generic.List<int>[2]; var iaAdim = new int[2, IlkAdim.N]; var iaAdimN = new int[2, IlkAdim.N];
             int iaIlk3 = 0, iaIlk3Yok = 0, iaYolTop = 0, iaMacTop = 0; bool iaSira = true; var iaAcemiAdim = new System.Collections.Generic.List<int>();
             for (int tip = 0; tip < 2; tip++)
@@ -1346,16 +1387,16 @@ public static class BotMac
                     for (int destekli = (tip == 1 ? 0 : 1); destekli <= 1; destekli++)
                     {   // acemide desteksiz bir kez de: "ilk üç maçta ilk galibiyet" karşılaştırması (yol ölçümü destekli koşuyla)
                         var P = new Ilerleme(); var K = new Kariyer(); var G = new Gorev(); var A = new IlkAdim(); int son = -1, onceAlinan = 0;
-                        for (int m = 0; m < IAMAX && (destekli == 1 ? !A.Bitti : m < IlkAdim.DESTEK_MAC); m++)
+                        for (int m = 0; m < IAMAX && (destekli == 1 ? !A.Bitti : m < IA_ILK); m++)
                         {
                             botYetenek = P.KademeKopya(); botSkor = K.SimdiBicim;
-                            var st = destekli == 1 ? IlkAdim.Destek(K.SimdiRakip, P.mac, P.galibiyet, Kip.Yardimli, true) : K.SimdiRakip;
+                            var st = destekli == 1 ? Tempo.Uygula(K.SimdiRakip, K.tempo, Kip.Yardimli) : K.SimdiRakip;
                             var R = tip == 0 ? Oyna(16000 + ik * 100 + m, st, iaKz[Kariyer.T[K.turnuva].zemin % 3], Kip.Yardimli, .03f)
                                              : Oyna(16000 + ik * 100 + m, st, iaKz[Kariyer.T[K.turnuva].zemin % 3], Kip.Yardimli, AC_ISKA, AC_SIGMA, false);
                             botYetenek = null; botSkor = null;
                             int gun = 20261220 + m / 4; var iod = P.Hesapla(R.M, gun); P.Uygula(ref iod, gun); var iks = K.MacBitti(iod.kazandi); P.top += iks.ekTop;
                             G.MacEkle(R.M, true, iod.kazandi, iks.kupaAldi);
-                            if (tip == 1 && m == IlkAdim.DESTEK_MAC - 1) { if (P.galibiyet > 0) { if (destekli == 1) iaIlk3++; else iaIlk3Yok++; } }
+                            if (tip == 1 && m == IA_ILK - 1) { if (P.galibiyet > 0) { if (destekli == 1) iaIlk3++; else iaIlk3Yok++; } }
                             if (destekli == 0) continue;
                             if (tip == 0 && m < 10) iaMacTop += iod.top + iod.topSeviye + iks.ekTop;
                             // Oyuncu davranışı: görev ödülünü ve adımı toplar, yetenek alır, seviye 3'te parça giyer.
@@ -1388,10 +1429,9 @@ public static class BotMac
             int iaMedN = med(iaSon[0]), iaMedA = med(iaSon[1]), iaMedAd = med(iaAcemiAdim);
             Console.WriteLine("     ilk adımlar: acemi botun 30 maçta aldığı adım sayıları " + string.Join(",", iaAcemiAdim));
             Kontrol("İlk adımlar: normal bot yolu 7–12 maçta bitirir (hedef 8–10), acemi bot 30 maçta yolun yarısını geçer", iaMedN >= 7 && iaMedN <= 12 && iaMedAd >= IlkAdim.N / 2 + 1, "medyan normal " + iaMedN + " maç, acemi bitiş " + iaMedA + ", acemi adım medyanı " + iaMedAd);
-            Kontrol("İlk adımlar: adımlar sırayla alınır, ilk galibiyet desteği acemiyi ilk üç maçta kazandırır", iaSira && iaIlk3 >= iaIlk3Yok && iaIlk3 * 4 >= IAK * 3, "sıra " + iaSira + ", destekle " + iaIlk3 + "/" + IAK + ", desteksiz " + iaIlk3Yok + "/" + IAK);
+            Kontrol("İlk adımlar: adımlar sırayla alınır, yavaş rakip acemiyi ilk üç maçta kazandırır", iaSira && iaIlk3 >= iaIlk3Yok && iaIlk3 * 4 >= IAK * 3, "sıra " + iaSira + ", destekle " + iaIlk3 + "/" + IAK + ", desteksiz " + iaIlk3Yok + "/" + IAK);
             Kontrol("İlk adımlar Top'u maç Top'unun yardımcısı kalır (ilk 10 maçın yarısından az)", IlkAdim.ToplamOdul == 460 && iaYolTop * 2 < iaMacTop, "yol " + IlkAdim.ToplamOdul + " Top (normal botun aldığı " + iaYolTop + "), ilk 10 maç " + iaMacTop + " Top");
-            // Kurallar: süre yok, sıradaki adım hazır değilken ödül yok, sağlanan koşul işaretli kalır, kayıt gidip gelir, destek yalnız
-            // ilk galibiyete kadar ve ilk 3 kariyer maçında, Yardımlı'da; rakibin kişiliği değişmez, asıl stil bozulmaz.
+            // Kurallar: süre yok, sıradaki adım hazır değilken ödül yok, sağlanan koşul işaretli kalır, kayıt gidip gelir.
             var A2 = new IlkAdim(); var P2 = new Ilerleme(); bool iaBos = A2.Al(P2) == 0 && !A2.Hazir;
             A2.Guncelle(new IlkDurum { ace = 1, yeniParca = true }); bool iaBekler = !A2.Hazir && A2.Saglandi(1) && A2.Saglandi(5) && A2.Al(P2) == 0;
             bool iaHazir = A2.Guncelle(new IlkDurum { galibiyet = 1 }); int iaA1 = A2.Al(P2), iaA2 = A2.Al(P2), iaA3 = A2.Al(P2);
@@ -1400,12 +1440,6 @@ public static class BotMac
             var A3 = new IlkAdim(); bool iaKay = A3.Yukle(A2.Kaydet()) && A3.alinan == 2 && A3.gordu == A2.gordu && !new IlkAdim().Yukle("") && !new IlkAdim().Yukle("9;1;1") && !new IlkAdim().Yukle("bozuk");
             var A4 = new IlkAdim(); A4.Yukle("1;99;-1"); bool iaSinir = A4.alinan == IlkAdim.N && A4.Bitti && A4.Al(P2) == 0;
             Kontrol("İlk adımlar: ödül süresiz bekler, sırayla verilir, işaret kalır, kayıt gidip gelir", iaBos && iaBekler && iaAkis && iaYapiskan && iaKay && iaSinir, A2.Kaydet() + ", " + iaA1 + "/" + iaA2 + "/" + iaA3 + " Top");
-            var ds0 = Kariyer.Rakip(0, 0); float h0 = ds0.hata;
-            var ds1 = IlkAdim.Destek(ds0, 0, 0, Kip.Yardimli, true);
-            bool iaDestek = ds1 != ds0 && ds1.hata > ds0.hata && ds1.hiz < ds0.hiz && ds0.hata == h0 && ds1.tip == ds0.tip && ds1.tamAd == ds0.tamAd && ds1.ipucu == ds0.ipucu && ds1.kesme == ds0.kesme && ds1.kisa == ds0.kisa && ds1.hucum == ds0.hucum
-                && IlkAdim.Destek(ds0, 0, 1, Kip.Yardimli, true) == ds0 && IlkAdim.Destek(ds0, IlkAdim.DESTEK_MAC, 0, Kip.Yardimli, true) == ds0
-                && IlkAdim.Destek(ds0, 0, 0, Kip.YariYardimli, true) == ds0 && IlkAdim.Destek(ds0, 0, 0, Kip.Pro, true) == ds0 && IlkAdim.Destek(ds0, 0, 0, Kip.Yardimli, false) == ds0;
-            Kontrol("İlk galibiyet desteği yalnız ilk galibiyete kadar, ilk 3 kariyer maçında, Yardımlı'da; kişilik aynı", iaDestek, "hata " + ds0.hata.ToString("0.00") + " → " + ds1.hata.ToString("0.00") + ", hız " + ds0.hiz.ToString("0.00") + " → " + ds1.hiz.ToString("0.00"));
             bool iaTanim = IlkAdim.N == 8; var iaTur = new System.Collections.Generic.HashSet<IlkTur>();
             foreach (var t in IlkAdim.T) if (t.odul <= 0 || t.cumle.Length == 0 || t.ipucu.Length == 0 || !iaTur.Add(t.tur)) iaTanim = false;
             Kontrol("İlk adımlar tanımları: sekiz ayrı adım, her birinin ödülü ve ipucu var", iaTanim, IlkAdim.N + " adım");

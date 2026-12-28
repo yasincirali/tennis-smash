@@ -75,7 +75,8 @@ public static class ArkadasTest
     // Profili n maç oynatıp tarz kodunu çıkarır (gerçek yol: sayaç → özet → metin → özet).
     static ArkadasKod Kodla(Profil p, int n, int[] kademe, int seviye, Kip kip)
     {
-        var t = new TarzSayac(); for (int s = 1; s <= n; s++) t.MacEkle(Oyna(900 + s, Kariyer.Rakip(1, s % 3), p, false, kip, kademe).M.TarzTopla());
+        // Tarz sabit rakiplerden öğrenilir (2026-12-28): Kariyer.Rakip'in maç kısaltma payı (Kariyer.Atak) değişince bu ölçüm oynamasın.
+        var t = new TarzSayac(); for (int s = 1; s <= n; s++) t.MacEkle(Oyna(900 + s, Kariyer.Guclendir(Kadro.U[Kadro.No(1, s % 3, 0)], Kariyer.T[1].guc + s % 3 * .25f), p, false, kip, kademe).M.TarzTopla());
         var k = new ArkadasKod { kimlik = 77 + n, mac = t.mac, ad = p.ad, seviye = seviye, kip = kip, tarz = t.Ozet() }; Array.Copy(kademe, k.kademe, 5);
         ArkadasKod o; ArkadasKod.Bul("Selam " + k.Yaz() + " hadi", out o); return o;
     }
@@ -134,10 +135,12 @@ public static class ArkadasTest
         var pk = new BulutPaket { zaman = 1, arkadas = b1 }; var po = BulutPaket.Oku(pk.Yaz()); Kontrol("iCloud paketi arkadaş satırını taşır, eski paket okunur", po != null && po.arkadas == b1 && BulutPaket.Oku("v=1\nz=5\ni=") != null, "");
 
         // ---------- tarz taşınır mı, denge ----------
+        // 2026-12-28: tarz 5 yerine 20 maçtan özetlenir, sınırlar aynı. Özetin kendisi 5 maçta oynaktı: çapraz farkı aynı kuralla +.07 ile +.16 arası çıkıyor,
+        // maç sayısını (N) büyütmek bunu düzeltmiyordu; 20 maçta beş ayrı dalda +.14 ile +.18.
         if (arg.Length > 1) { for (int t = 0; t < 7; t += 2) for (int tur = 0; tur < 3; tur++) { int w = 0, w2 = 0, m = int.Parse(arg[0]); for (int s = 0; s < m; s++) { if (Oyna(100 + s, Kariyer.Rakip(t, tur), Dengeli, true).M.skor.MacKazanan == 0) w++; if (Oyna(100 + s, Kariyer.Rakip(t, tur), Dengeli, false).M.skor.MacKazanan == 0) w2++; } Console.WriteLine("      kariyer " + t + "/" + tur + " online " + w + "/" + m + ", normal " + w2 + "/" + m); } }
         int N = arg.Length > 0 ? int.Parse(arg[0]) : 24; int[] bir = { 1, 1, 1, 1, 1 }, bes = { 4, 4, 4, 4, 4 };
         var kodlar = new ArkadasKod[PR.Length]; var ols = new Sonuc[PR.Length][];
-        for (int p = 0; p < PR.Length; p++) { kodlar[p] = Kodla(PR[p], 5, bir, 5, Kip.Yardimli); ols[p] = new Sonuc[N]; for (int s = 0; s < N; s++) ols[p][s] = Oyna(100 + s, kodlar[p].Stil(), Dengeli, true); }
+        for (int p = 0; p < PR.Length; p++) { kodlar[p] = Kodla(PR[p], 20, bir, 5, Kip.Yardimli); ols[p] = new Sonuc[N]; for (int s = 0; s < N; s++) ols[p][s] = Oyna(100 + s, kodlar[p].Stil(), Dengeli, true); }
         Func<int, Vurus, double> pay = (p, v) => { double n = 0, t = 0; foreach (var o in ols[p]) { n += o.rakip[(int)v]; for (int i = 0; i < TarzOzet.YER; i++) t += o.rakip[i]; } return n / Math.Max(1, t); };
         for (int p = 0; p < PR.Length; p++)
         {
@@ -150,8 +153,9 @@ public static class ArkadasTest
         double c0 = 0, c1 = 0, d0 = 0, d1 = 0; foreach (var o in ols[0]) { c0 += o.rakipCapraz; c1 += o.rakipParalel; d0 += o.rakipDis; d1 += o.rakipT; } double q0 = c0 / (c0 + c1), s0 = d0 / (d0 + d1); c0 = c1 = d0 = d1 = 0; foreach (var o in ols[5]) { c0 += o.rakipCapraz; c1 += o.rakipParalel; d0 += o.rakipDis; d1 += o.rakipT; }
         Kontrol("Tarz taşınır: hep çapraz ve dışa servis atan arkadaş öyle oynar", c0 / (c0 + c1) > q0 + .1 && d0 / (d0 + d1) > s0 + .1, "çapraz " + q0.ToString("0.00") + " → " + (c0 / (c0 + c1)).ToString("0.00") + ", dışa " + s0.ToString("0.00") + " → " + (d0 / (d0 + d1)).ToString("0.00"));
         // Gelişmiş arkadaş: yetenekleri 4. kademe, 20. seviye, Pro. Yeni oyuncuyu zorlar ama yenilmez değildir.
-        var gk = Kodla(Dengeli, 5, bes, 20, Kip.Pro); int gz = 0, gg = 0; for (int s = 0; s < N; s++) { if (Oyna(300 + s, gk.Stil(), Dengeli, true).M.skor.MacKazanan == 0) gz++; if (Oyna(300 + s, gk.Stil(), Dengeli, true, Kip.Yardimli, bes).M.skor.MacKazanan == 0) gg++; }
-        Kontrol("Güçlü arkadaş zorlar, yenilmez değil; eşit yetenekle dengeli", gz >= N * .1 && gz <= N * .7 && gg >= N * .25 && gg <= N * .85 && gg >= gz, "yeni oyuncu " + gz + "/" + N + ", gelişmiş oyuncu " + gg + "/" + N);
+        var gk = Kodla(Dengeli, 5, bes, 20, Kip.Pro); int gz = 0, gg = 0, N2 = N * 5;   // 2026-12-28: örnek 24 → 120 maç, sınırlar aynı. 24 maçta sonuç, dengeye dokunmayan bir kare kaymasıyla 9 ile 16 arası oynuyordu (480 maçta 186 ve 198)
+        for (int s = 0; s < N2; s++) { if (Oyna(300 + s, gk.Stil(), Dengeli, true).M.skor.MacKazanan == 0) gz++; if (Oyna(300 + s, gk.Stil(), Dengeli, true, Kip.Yardimli, bes).M.skor.MacKazanan == 0) gg++; }
+        Kontrol("Güçlü arkadaş zorlar, yenilmez değil; eşit yetenekle dengeli", gz >= N2 * .1 && gz <= N2 * .7 && gg >= N2 * .25 && gg <= N2 * .85 && gg >= gz, "yeni oyuncu " + gz + "/" + N2 + ", gelişmiş oyuncu " + gg + "/" + N2);
         // Aynı tohum aynı maç (sayı klibi arkadaş maçında da çalışır) ve tarz alanı kişilikli rakibi değiştirmez.
         var t1 = Oyna(41, kodlar[1].Stil(), Dengeli, true); var t2 = Oyna(41, kodlar[1].Stil(), Dengeli, true); Kontrol("Aynı tohum aynı maç", t1.sn == t2.sn && t1.M.kazanan[0] == t2.M.kazanan[0], t1.sn.ToString("0.0") + " sn");
         Console.WriteLine((hata == 0 ? "Arkadaş testi: tamam (" : "Arkadaş testi: " + hata + " hata (") + adet + " kontrol)"); return hata == 0 ? 0 : 1;

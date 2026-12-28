@@ -17,6 +17,9 @@ grep -E "FAIL|SÜRE|ariyer|Tie-break maçında|Uzun ralli|Yarı yardımlı|Pro|[
 # Sayı klibi (2026-12-19): kaydedilen maç kare kare aynı tekrar oynar, en iyi sayı ve klip sınırları (Core/SayiKlibi.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_tekrar.exe tool/unity_test/TekrarTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_tekrar.exe > /tmp/ts_tekrar.txt || { grep FAIL /tmp/ts_tekrar.txt; exit 1; }
 tail -1 /tmp/ts_tekrar.txt
+# Temas anı (2026-12-28): donma raket topa girince başlar, top tam hızla çıkar, üç temas sınıfı; 30/60/120 kare/sn (Core/VurusHis.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_vurushis.exe tool/unity_test/VurusHisTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_vurushis.exe > /tmp/ts_vurushis.txt || { grep FAIL /tmp/ts_vurushis.txt; exit 1; }
+tail -1 /tmp/ts_vurushis.txt
 # Katalog ve ekonomi (2026-12-22): eski parçalar, seviye yolu, takımlar, fiyat bantları, XP eğrisi, zorluk payı (Core/Katalog.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_katalog.exe tool/unity_test/KatalogTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_katalog.exe > /tmp/ts_katalog.txt || { grep FAIL /tmp/ts_katalog.txt; exit 1; }
 grep -E "Harcama|Seviye eğrisi|Takımlar" /tmp/ts_katalog.txt; tail -1 /tmp/ts_katalog.txt
@@ -38,6 +41,9 @@ grep -E "rtt" /tmp/ts_canli.txt; tail -1 /tmp/ts_canli.txt
 # Özel kupalar (2026-12-23): açılış günü, akış, kayıt, bağlantı, maç süresi (Core/OzelKupa.cs). Maçları BotMac'in botu oynar.
 mcs -main:KupaTest -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kupa.exe tool/unity_test/KupaTest.cs tool/unity_test/BotMac.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kupa.exe > /tmp/ts_kupa.txt || { cat /tmp/ts_kupa.txt; exit 1; }
 grep -E "SÜRE" /tmp/ts_kupa.txt; tail -1 /tmp/ts_kupa.txt
+# Rakip temposu (2026-12-28): kaybedince yavaşlar, kazandıkça hızlanır; kişilik, kayıt, metin ve bot kariyeriyle denge (Core/Tempo.cs).
+mcs -optimize+ -main:TempoTest -nowarn:0219,0414,0649,0169 -out:/tmp/ts_tempo.exe tool/unity_test/TempoTest.cs tool/unity_test/BotMac.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_tempo.exe > /tmp/ts_tempo.txt || { cat /tmp/ts_tempo.txt; exit 1; }
+grep -E "oyuncu \(" /tmp/ts_tempo.txt; tail -1 /tmp/ts_tempo.txt
 # Kadraj (2026-12-13): skor ve Güç bantları, köşe taşması, dikey denge; 4 ekran oranı. Game/Kadraj.cs saf matematik.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kad.exe tool/unity_test/KadrajTest.cs unity/TennisSmash/Assets/TennisSmash/Game/Kadraj.cs && LANG=C.UTF-8 mono /tmp/ts_kad.exe > /tmp/ts_kad.txt || { grep FAIL /tmp/ts_kad.txt; exit 1; }
 tail -1 /tmp/ts_kad.txt

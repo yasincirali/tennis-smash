@@ -28,7 +28,19 @@ namespace TennisSmash.Game
         const float GOLGE_ALFA = .62f, GOLGE_BUYU = .15f;
         const float KAVIS_IZ_ALFA = .5f;
         const int IZ_MIN = 6;
-        const float VURUS_TUT = .045f, VURUS_AK = .13f; float tutT = 9f, rakipServisT = 9f; Vector3 tutYer;
+        // Servis topu raket değene kadar SporcuView'dedir (ElTop, SporcuView.AtisTop); temas noktası Core'unkinden önde olduğu için aradaki fark top
+        // raketten çıktıktan sonra SERVIS_AK sn'de söner ((1 − u)²: top en hızlı hâliyle çıkar). İki tarafta aynı.
+        // Rallide çok erken ya da geç vurulan topta raket yetişemezse kalan yolu top gelir (SporcuView.TemasEk); aynı fark orada RALLI_AK sn'de söner.
+        const float SERVIS_AK = .3f, RALLI_AK = .2f; float farkT = 9f, farkAk = SERVIS_AK; Vector3 fark, sonEl; SporcuView benSv;
+        // Benim vuruşumun temas anı (2026-12-28, Core/VurusHis.cs): top raket girene (Match.GirisSure) ve donma bitene kadar temas noktasında, raketin
+        // üstünde ezilir; bırakıldığı kareden tam hızla çıkar, Core yolundaki yerine VurusHis.Ak sn'de yetişir. Çıkış izi sınıfı söyler: zayıfta
+        // ince ve soluk, temizde türün rengi, mükemmelde altın, kalın ve parlak. İz topla birlikte gider, oyuncuyu örtmez.
+        bool temasta, birakti; float gecen, geri, sonra; Vector3 tutYer, tutYon = Vector3.forward; int sinif = 1; GameEvent temasEv;
+        const float UZA_SURE = .12f; static readonly float[] SINIF_EZ = { .22f, .38f, .52f }, SINIF_UZA = { .1f, .3f, .7f }, SINIF_IZ_ALFA = { .22f, .5f, .85f }, SINIF_IZ_EN = { .65f, 1f, 1.4f };
+        float izEn = 1f;
+        // Temas anı bu karede çiziliyor mu (ekran turu ölçer).
+        public bool Temasta { get { return Temasta1 && sonra <= 0f; } }
+        bool Temasta1 { get { return temasta && gecen >= giris - 1e-4f; } } float giris = VurusHis.GIRIS;
         public const float EZIL_SURE = .07f, EZIL_K = .38f, UZAMA_K = .25f;   // sekme ezilmesi (dikeyde %38), uçuşta 40 m/s'de %25 uzama
         // Tek renk dili (2026-12-17, yasin seçimi "Sadeleştir ve güçlü darbe"): iz rengi artık dönüşten değil vuruş türünden,
         // parmak izi ve darbe halkasıyla aynı tablo (His.TUR_RENK). Önce aynı vuruş üç yerde üç renkti (sert izde beyaz-yeşil,
@@ -83,46 +95,75 @@ namespace TennisSmash.Game
         public void ElTop(Match M, PlayerView ben, PlayerView rakip, float dt)
         {
             if (cep == null) { cep = Kit.MeshObj("cep_topu", transform, Kit.Sphere(14, 10), top.GetComponent<Renderer>().sharedMaterial, true).transform; cep.gameObject.SetActive(false); }
-            var pv = M.Servisci == 0 ? ben : rakip; var sv = pv != null ? pv.Sporcu : null;
+            benSv = ben != null ? ben.Sporcu : null; var pv = M.Servisci == 0 ? ben : rakip; var sv = pv != null ? pv.Sporcu : null;
             bool cepVar = sv != null && sv.CepVar; if (cep.gameObject.activeSelf != cepVar) cep.gameObject.SetActive(cepVar);
             if (cepVar) { cep.position = sv.CepPos; cep.localScale = Vector3.one * cap * SporcuView.EL_OLCEK; }
             bool elde = sv != null && sv.TopMod == 1;
-            if (!elde) { eldeydi = false; return; }
+            if (!elde)
+            {   // servis vuruldu: raketten çıkan top bulunduğu yerden Core yoluna yetişir (Sync ile aynı kural)
+                // Benimki Sync'te: tutuş bitene kadar rakette, sonra yola. Rakibinki burada başlar (o tutulmaz).
+                if (eldeydi && M.faz == Faz.Ralli && M.sonVuran == 1) { fark = sonEl - vurusYer; farkT = dt; farkAk = SERVIS_AK; top.localPosition = izNokta[0] = Kit.W(M.gbx, M.gby, M.gbz) + fark * FarkSon(); }
+                eldeydi = false; return;
+            }
             if (!eldeydi) { eleT = 0f; eldeydi = true; }
-            Vector3 hedef = sv.TopPos;
+            Vector3 hedef = sv.TopPos; sonEl = transform.InverseTransformPoint(hedef); if (M.faz == Faz.Ralli) { if (temasta) { tutYer = sonEl; if (birakti) fark = tutYer - vurusYer; } izDolu = 0; iz.positionCount = 0; }
             if (eleT < ELE_GECIS) { eleT += dt; hedef = Vector3.Lerp(top.position, hedef, Mathf.Clamp01(eleT / ELE_GECIS)); }
-            float olcek = M.atisT >= 0f ? Mathf.Lerp(SporcuView.EL_OLCEK, 1f, Mathf.Clamp01(M.atisT / SporcuView.ATIS_KARIS)) : SporcuView.EL_OLCEK;
+            float olcek = M.atisT >= 0f ? Mathf.Lerp(SporcuView.EL_OLCEK, 1f, Mathf.Clamp01((M.atisT - SporcuView.ATIS_BIRAK) / SporcuView.ATIS_KARIS)) : M.faz == Faz.Ralli ? 1f : SporcuView.EL_OLCEK;
             top.position = hedef; top.localRotation = Quaternion.identity; top.localScale = Vector3.one * cap * olcek;
             float yer = transform.TransformPoint(Vector3.zero).y, yuks = Mathf.Max(0f, hedef.y - yer), k = 1f + yuks * GOLGE_BUYU;
             golge.position = new Vector3(hedef.x, yer + .006f, hedef.z); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
             if (zhR.enabled) { zh.position = hedef; zhHedef.position = hedef; }
         }
 
+        Vector3 vurusYer; float FarkSon() { float u = Mathf.Clamp01(farkT / farkAk); return (1f - u) * (1f - u); }
+        public Vector3 TemasYer { get { return tutYer; } }   // topun raketle buluştuğu yer (yerel; serviste Core noktası değil, görünen top)
+        // Topun raketten çıkış yönü, dünya ekseninde (Core (vx, vy, vz) → (vx, vz, −vy)); dikey bileşen kalkış açısından.
+        public static Vector3 CikisYon(GameEvent e)
+        {
+            float yat = Mathf.Sqrt(e.vx * e.vx + e.vy * e.vy); var y = new Vector3(e.vx, yat * Mathf.Tan(Mathf.Clamp(e.aci, -60f, 60f) * Mathf.Deg2Rad), -e.vy);
+            return y.sqrMagnitude < 1e-4f ? Vector3.forward : y.normalized;
+        }
+        // Vuruşta iz: renk türden (His.TUR_RENK), mükemmel altın, süper turuncu; en ve parlaklık temas sınıfından (yalnız benim vuruşum).
+        void IzKur(GameEvent e)
+        {
+            int t = e.tip == Ev.Servis ? (int)Vurus.Servis : (int)e.vurus; bool ben = e.taraf == 0, muk = ben && e.mukemmel;
+            izRenk = e.super ? His.SUPER_HALKA : muk ? His.MUK_HALKA : t >= 0 && t < His.TUR_RENK.Length ? His.TUR_RENK[t] : IZ_DUZ;
+            izKavis = e.tip == Ev.Vurus && (e.vurus == Vurus.Topspin || e.vurus == Vurus.Slice || e.vurus == Vurus.Lob || e.falso != 0f);
+            int s = ben ? (int)VurusHis.Sinif(e) : 1; if (ben && (e.super || e.vurus == Vurus.Smac && s == 1)) s = 2;
+            izAlfa = ben ? SINIF_IZ_ALFA[s] : izKavis ? KAVIS_IZ_ALFA : .4f; izEn = ben ? SINIF_IZ_EN[s] : 1f;
+        }
+
         public void Sync(Match M, float dt)
         {
             var b = M.b; var p = Kit.W(M.gbx, M.gby, M.gbz);
             cap = Ball.R * 2f * (SonCekim.Plan(M) != SonPlan.Genel ? YAKIN_K : GORSEL_K);   // maç sonu yakın planında top gerçek boyuna yakın
-            // Raket topa değsin (2026-12-23, SporcuView.Temas.cs): Core topu dokunuş anında yola çıkarır, raket temasa VURUS_TUT sn'de girer. Top o
-            // sürede raketin buluştuğu noktada görünür, sonra VURUS_AK sn'de gerçek yoluna yetişir. Yalnız çizim: saat, yol ve sekme değişmez.
-            for (int i = 0; i < M.evN; i++) { var e = M.ev[i]; if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == 0) { tutT = 0f; tutYer = Kit.W(e.x, e.y, e.z) + (e.tip == Ev.Servis ? SporcuView.ServisOn(0) : Vector3.zero); }
-                if (e.tip == Ev.Servis && e.taraf == 1) rakipServisT = 0f; }
-            if (tutT < VURUS_TUT + VURUS_AK && M.sonVuran == 0) { float u = Mathf.Clamp01((tutT - VURUS_TUT) / VURUS_AK); p = Vector3.Lerp(tutYer, p, u * u * (3f - 2f * u)); tutT += dt; }
-            // Servis kortun içinde vurulur (SporcuView.SERVIS_GOR): atılan top fileye doğru o kadar fazla gider, rakibin topu vuruştan sonra yoluna döner.
-            if (M.faz == Faz.Servis && M.atisT >= 0f) p += SporcuView.ServisOn(M.Servisci) * Mathf.Min(1f, M.atisT / Match.ATIS_IDEAL);
-            else if (rakipServisT < VURUS_AK && M.sonVuran == 1) { float u = rakipServisT / VURUS_AK; p += SporcuView.ServisOn(1) * (1f - u * u * (3f - 2f * u)); rakipServisT += dt; }
+            // Raket topa değsin (2026-12-23, SporcuView.Temas.cs): Core topu dokunuş anında yola çıkarır, raket temasa GIRIS sn'de girer. Top o
+            // sürede raketin buluştuğu noktada görünür, sonra gerçek yoluna yetişir. Yalnız çizim: saat, yol ve sekme değişmez.
+            for (int i = 0; i < M.evN; i++)
+            {
+                var e = M.ev[i];
+                if ((e.tip == Ev.Vurus || e.tip == Ev.Servis) && e.taraf == 0)
+                {
+                    temasta = true; birakti = false; gecen = sonra = 0f; temasEv = e; sinif = (int)VurusHis.Sinif(e);
+                    tutYer = Kit.W(e.x, e.y, e.z); tutYon = CikisYon(e);
+                }
+                if (e.tip == Ev.Servis || e.tip == Ev.Vurus) { farkT = 9f; fark = Vector3.zero; vurusYer = Kit.W(e.x, e.y, e.z); }
+            }
+            if (temasta && M.sonVuran != 0) temasta = false;
+            if (temasta && !birakti)
+            {
+                if (gecen > 0f && temasEv.tip == Ev.Vurus && benSv != null) tutYer = vurusYer + benSv.TemasEk * Mathf.Min(1f, (gecen + dt) / Mathf.Max(.001f, M.GirisSure));   // vuruş karesinde henüz bilinmez
+                gecen += dt; giris = M.GirisSure; p = tutYer;
+                if (gecen >= M.GirisSure - 1e-4f && M.Donma <= 0f) { birakti = true; fark = tutYer - vurusYer; farkT = 0f; farkAk = temasEv.tip == Ev.Servis ? SERVIS_AK : RALLI_AK; geri = M.VurusGecen; sonra = 0f; izDolu = 0; IzKur(temasEv); }
+            }
+            else if (temasta) { sonra += dt; float ak = VurusHis.Ak((TemasSinif)sinif, geri); p = Vector3.Lerp(vurusYer, p, VurusHis.TopPay(M.VurusGecen, geri, sonra, ak)); if (sonra >= Mathf.Max(UZA_SURE, ak)) temasta = false; }
+            if ((!temasta || sonra > 0f) && farkT < farkAk) { farkT += dt; p += fark * FarkSon(); }
             top.localPosition = p;
             // Olaylar: vuruşta iz rengi türün dönüşünden; sekmede ezilme başlar ve iz söner (olay tamponu bu karede geçerli).
             for (int i = 0; i < M.evN; i++)
             {
                 var e = M.ev[i];
-                if (e.tip == Ev.Vurus || e.tip == Ev.Servis)
-                {
-                    int t = e.tip == Ev.Servis ? (int)Vurus.Servis : (int)e.vurus;
-                    izRenk = t >= 0 && t < His.TUR_RENK.Length ? His.TUR_RENK[t] : IZ_DUZ;
-                    izAlfa = e.tip == Ev.Vurus && (e.vurus == Vurus.Smac || e.mukemmel) ? .6f : .4f;
-                    izKavis = e.tip == Ev.Vurus && (e.vurus == Vurus.Topspin || e.vurus == Vurus.Slice || e.vurus == Vurus.Lob || e.falso != 0f);
-                    if (izKavis && izAlfa < KAVIS_IZ_ALFA) izAlfa = KAVIS_IZ_ALFA;
-                }
+                if (e.tip == Ev.Vurus || e.tip == Ev.Servis) { if (e.taraf != 0) IzKur(e); }   // benimki top raketten çıkınca (yukarıda)
                 else if (e.tip == Ev.Sekme) { ezilT = His.hareketAzalt ? 0f : EZIL_SURE; izAlfa *= .55f; }
             }
             // Gölge: top yükseldikçe büyür ve solar (yükseklik okuması; graybox'ta tek ışık gölgesi de var).
@@ -133,7 +174,12 @@ namespace TennisSmash.Game
 
             // Ezilme / uzama. Dünya ekseni Kit.W ile: Core (vx, vy, vz) → (vx, vz, −vy).
             float hiz = b.Speed;
-            if (ezilT > 0f)
+            if (Temasta1 && !His.hareketAzalt)
+            {   // rakette ezilir (çıkış yönünde basık), çıkarken uzar
+                float ez = sonra > 0f ? 0f : SINIF_EZ[sinif], uz = sonra > 0f ? SINIF_UZA[sinif] * (1f - Mathf.Clamp01(sonra / UZA_SURE)) + UZAMA_K * Mathf.Clamp01((hiz - 8f) / 32f) : 0f;
+                top.localRotation = Quaternion.LookRotation(tutYon); top.localScale = new Vector3(1f + ez * .35f - uz * .3f, 1f + ez * .35f - uz * .3f, 1f - ez + uz) * cap;
+            }
+            else if (ezilT > 0f)
             {
                 ezilT -= dt; float u = Mathf.Clamp01(ezilT / EZIL_SURE), s = EZIL_K * u * u;   // hızlı ezil, yumuşak geri dön
                 top.localRotation = Quaternion.identity; top.localScale = new Vector3(1f + s * .6f, 1f - s, 1f + s * .6f) * cap;
@@ -157,7 +203,7 @@ namespace TennisSmash.Game
                 izNokta[0] = p;
                 iz.positionCount = izDolu; iz.SetPositions(izNokta);
                 var c = izRenk; c.a = izAlfa; iz.startColor = c; c.a = 0f; iz.endColor = c;
-                iz.widthMultiplier = cap * (.6f + .5f * Mathf.Clamp01(hiz / 40f));
+                iz.widthMultiplier = cap * (.6f + .5f * Mathf.Clamp01(hiz / 40f)) * izEn;
             }
             else iz.positionCount = 0;
             vardi = ucuyor; sonPos = p;

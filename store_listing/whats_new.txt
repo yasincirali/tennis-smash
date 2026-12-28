@@ -1,3 +1,24 @@
+Bu sürümde dört şey değişti: servis ve vuruş hareketleri, topa vurma hissi, rakibin gücü ve Ayarlar'da iki yeni satır.
+
+Hareketler. Neye bakılır:
+- Servisten önce top avuçtan çıkar, kol durmadan yükselip topa vurur. Takılma, topta sıçrama ya da raketin topa değmediği bir an görürsen yaz.
+- Tek hareketle attığın servis artık erken sayılmaz, oyuncu topun tepeye çıkmasını bekler.
+- Uzanılan toplarda son adım gerçek bir hamledir. Basılan ayak yerinde kalır mı, kayan ayak görüyor musun?
+
+Vuruş hissi. Neye bakılır:
+- Ses ve titreşim raket topa değdiği anda gelir, top raketten hemen fırlar. Geç kalıyor gibi gelirse yaz.
+- Üç vuruşu gözün kapalı ayırt edebiliyor musun? Zayıf vuruş kısık ve boğuk, temiz vuruş net, Mükemmel vuruş dolgun ve elde keskin. Aynı fark serviste, volede ve smaçta da var.
+- Mükemmel vuruşta ekran beyaza dönmez, topun izi altın renginde olur, oyuncu hep görünür.
+- Rakip vurduğunda ve top sektiğinde titreşim daha hafif. Fazla hafif ya da fazla sertse yaz.
+
+Rakibin gücü. Neye bakılır:
+- Bir maç kaybet. Kartta "Sıradaki rakip yavaş oynayacak" yazar. Sonraki maçta fark ediyor musun, fazla mı kolay?
+- Üst üste üçten çok maç kazan. Rakip daha çok hücum eder ve daha iyi servis atar. Haksız geliyorsa hangi rakip olduğunu yaz.
+- Kariyer maçları biraz kısaldı. Uzun gelirse yaz. Arkadaş ve canlı maçta iki taraf hep eşit.
+
+Ayarlar. Neye bakılır:
+- En altta Gizlilik politikası ve Destek satırları var. İkisi de sayfayı tarayıcıda açar. Açılmazsa ya da yanlış dilde açılırsa yaz.
+
 Bu sürümde alkışların, tribün mırıltısının ve vole sesinin kayıtları değişti. Yenileri, kaydı çekenin kendi paylaştığı kayıtlar. Öteki sesler aynı.
 
 Neye bakılır:

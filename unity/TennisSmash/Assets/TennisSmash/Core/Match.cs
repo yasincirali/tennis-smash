@@ -39,6 +39,7 @@ namespace TennisSmash.Core
         // Çizgi payı (2026-12-13, çizgi kararı): ilk sekmede topun en yakın geçerli çizgiye uzaklığı (m). + içeride, − dışarıda;
         // top çizgiye değiyorsa 0..CIZGI arası (çizgi içeri sayılır, ITF Kural 12). Fileye bakan kenar sayılmaz. Öteki olaylarda NaN.
         public float cizgi;
+        public float kalite;   // Vurus: temas kalitesi 0..1 (Kalite + zamanlama); öteki olaylarda 0. Görünüm temas sınıfını buradan okur (Core/VurusHis.cs)
     }
 
     // Birim (2026-12-10): pt ve pt/ms (iOS noktası; Game/Girdi.cs). ekranda yukarı = dy < 0. ms: basıştan kalkışa süre.
@@ -66,6 +67,7 @@ namespace TennisSmash.Core
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
         public float efor = 1f;     // nefes harcama çarpanı (Core/Nefes.cs): Duvar dayanıklıdır, Topçu çabuk yorulur; oyuncu, arkadaş ve canlı rakip 1
         public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
+        public float kose;          // topu açık köşeye oynama payına ek (2026-12-28, Core/Tempo.cs: sert rakip); kadroda hep 0
         public bool fileci;   // 2026-12-23 (Core/OzelKupa.cs, Çim ve Vole Kupası): maça File planıyla başlar (RakipTaktik.cs; servis-vole, yaklaşma), beklemeden
         public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
         // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
@@ -130,14 +132,22 @@ namespace TennisSmash.Core
         // çok %12 düşer, sapma en çok ×1,9 olur. ATIS_MIN'den önce gelen kaydırma o ana kadar bekler (top elden çıkmadan vurulmaz).
         // Top ATIS_SON'a kadar vurulmazsa tutulur, hak yanmaz. Dokunma (kaydırmasız) güvenli servistir ve tepe anında kendiliğinden
         // vurulur. Bot ve testler OnTouchDown çağırmadan kaydırır: atış o an başlar, tepe anında nötr zamanlamayla vurulur.
+        // 2026-12-28 (yasin: "servislerde bir sorun var ... süper gerçekçi olmasını istiyorum"): atış .62 → .80 sn. Gerçekte topun elden çıkışından vuruşa
+        // ~0,8–1 sn geçer; .62'de hazırlık, diz bükme ve raket düşüşü sığmıyor, oyuncu bir karede zıplayıp vuruyordu. İki girdi kusuru da düzeldi:
+        //  • Tek harekette atıp kaydıran parmak (dokunuş + kaydırma < ATIS_MIN) hep "erken" sayılıp cezalanıyordu: artık tepeye kadar beklenir, nötr zamanlamayla vurulur.
+        //  • Topu kısa bir dokunuşla atan parmağın kalkışı güvenli servis sayılıp tepe anında kendiliğinden vuruyordu; tepede ya da biraz sonra gelen
+        //    kaydırma boşa gidiyordu. Artık güvenli servis tepeden ATIS_TAP sn sonra gider ve atıştan sonraki ikinci dokunuş onu iptal eder (parmak karar verir).
         public const float SERVIS_ON = .3f, SERVIS_SAG = .25f;   // servis teması oyuncunun önünde ve sağında (m)
         public bool ServisSagdan { get { return Sagdan; } }   // görünüm (2026-12-26): servis hangi yarıdan (servisçinin sağı)
-        public const float ATIS_V0 = 6.1f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .62f, ATIS_MIN = .40f, ATIS_SON = 1.05f;
+        public const float ATIS_V0 = 5.8f, ATIS_Z0 = 1.2f, ATIS_IDEAL = .80f, ATIS_MIN = .62f, ATIS_SON = 1.15f, ATIS_TAP = .12f;
         public static readonly float[] SERVIS_MUK = { .10f, .07f, .06f };   // Pro .05 → .06 (2026-12-19, Pro dengesi)
         public const float SERVIS_MUK_HIZ = 1.06f, SERVIS_MUK_SAPMA = .8f, SERVIS_ZAMAN_HIZ = .12f, SERVIS_ZAMAN_SAPMA = .9f, SERVIS_ZAMAN_ARALIK = .3f;
         public const float SERVIS_ZAMAN_DERIN = 6f, SERVIS_ZAMAN_YAN = 1f, SERVIS_GUC_DAR = .8f;
         public const string ATIS_IPUCU = "Top tepedeyken kaydır";
-        public float atisT = -1f; bool atisDokunma, atisOlay;
+        public float atisT = -1f; bool atisDokunma, atisOlay, atisTek;
+        // Bekleyen kaydırma ya da dokunuş hangi anda vuracak (yoksa NaN); görünüm raketi o ana saatle götürür (SporcuView.AtisPoz).
+        float AtisVurAn { get { return !atisDokunma || atisTek ? ATIS_IDEAL : tampon.tap ? ATIS_IDEAL + ATIS_TAP : ATIS_MIN; } }
+        public float AtisPlan { get { return faz != Faz.Servis || atisT < 0f || o.canli && Servisci == 1 ? float.NaN : Servisci == 1 ? ATIS_IDEAL : tamponT > -1f ? Math.Max(AtisVurAn, atisT) : float.NaN; } }
         // Süper vuruş (2026-12-12, yasin: "arcade olacak şekilde vuruş dinamikleri"): temiz vuruşlar güç çubuğunu doldurur (her
         // vuruşum GUC_VURUS, mükemmel zamanlama GUC_MUKEMMEL). Çubuk dolunca ilk Sert vuruş ya da smaç süper vuruştur: SUPER_HIZ
         // kat hızlı, sapması SUPER_SAPMA kat, kısa donma. Güç yalnız oynayarak dolar (satılmaz), sayı kaybedince boşalmaz.
@@ -173,7 +183,7 @@ namespace TennisSmash.Core
         // maç saatiyle (ağır çekimde gerçek süre 1/zamanK kat uzar: Yardımlı'da ±0,07 maç sn ≈ ±0,16 gerçek sn).
         //  • |fark| ≤ MUKEMMEL_PENCERE[kip] ve temas kalitesi ≥ MUKEMMEL_Q_MIN (0,45 = zorlanmış klip eşiği: uzanarak kurtarılan
         //    top mükemmel sayılmaz; 0,55 ile bot vuruşlarının yalnız %40'ı mükemmeldi, dakik zamanlama az ödüllendiriliyordu): "Mükemmel": kalite +MUKEMMEL_Q, hız ×MUKEMMEL_HIZ,
-        //    isabet hatası ×MUKEMMEL_SAPMA, kısa donma ve ağır çekimin MUKEMMEL_YAVAS kadar uzaması. Ödül ölçülü: bot ölçümünde
+        //    isabet hatası ×MUKEMMEL_SAPMA ve kısa donma (2026-12-28'e kadar ek ağır çekim de vardı). Ödül ölçülü: bot ölçümünde
         //    güçlü rakibe karşı denge bandı (BotMac) bozulmasın; amaç his, kolay kazanç değil.
         //  • |fark| > ZAMAN_KOTU: kalite (|fark| − ZAMAN_KOTU)·ZAMAN_CEZA kadar düşer, en çok ZAMAN_CEZA_MAX. Nazik: geç/erken
         //    vuruş topu kaçırtmaz, yalnız biraz daha az isabetli ve yavaş yapar (Birdie'de de ceza yumuşaktı).
@@ -184,7 +194,7 @@ namespace TennisSmash.Core
         // MUKEMMEL_DONMA, mükemmel smaçta SMAC_MUKEMMEL_DONMA. Rakibin vuruşlarında yalnız smaç donar (RAKIP_SMAC_DONMA):
         // her rakip vuruşunda donma akışı keser. Gerçek süre; donarken Tik koşmaz (top, oyuncular, saat birlikte durur).
         // hitStopKapali (Hareketi Azalt; His her kare yazar) açıkken donma ve ek ağır çekim yok, ses ve titreşim kalır.
-        public const float MUKEMMEL_DONMA = .06f, SMAC_MUKEMMEL_DONMA = .14f, RAKIP_SMAC_DONMA = .05f, DONMA_MAX = .16f;
+        public const float MUKEMMEL_DONMA = .06f, SERVIS_MUKEMMEL_DONMA = .08f, SMAC_MUKEMMEL_DONMA = .14f, RAKIP_SMAC_DONMA = .05f, DONMA_MAX = .16f;
         // Önemli sayı ağır çekimi (2026-12-17): break, set ya da maç sayısını sahibi alınca sayı arasının başı AGIR_SURE gerçek sn
         // AGIR_TABAN hıza iner (AGIR_IN sn'de iner, bitince AGIR_OUT sn'de çıkar). Top son sekmesini, oyuncular durup sevinmeyi
         // ağır yapar; araT maç saniyesi değişmez, yani kesme ve servis aynı akışla gelir. Gerçek süre: ara 1,2 sn → ~1,8 sn,
@@ -192,7 +202,7 @@ namespace TennisSmash.Core
         // Hareketi Azalt'ta da kalır: zaman yavaşlar, ekranda sarsıntı ya da büyüme yok (pencere ağır çekimi gibi).
         public const float AGIR_TABAN = .3f, AGIR_SURE = .8f, AGIR_IN = .12f, AGIR_OUT = .3f;
         public Kritik SonKritik { get; private set; } public bool SonKritikAlindi { get; private set; } public float AgirKalan => agirT;
-        public const float MUKEMMEL_YAVAS = .18f;   // mükemmel / smaç sonrası ağır çekimin tabanda kalma süresi (gerçek sn)
+        public const float PATLA_OUT = .05f;   // kendi vuruşumdan sonra pencere ağır çekiminin açılma süresi (gerçek sn; öteki vuruşlarda PENCERE_OUT)
 
         public readonly Skor skor = new Skor();
         public readonly Ball b = new Ball();
@@ -206,6 +216,7 @@ namespace TennisSmash.Core
         // geçerli, bunlar kalıcı). Donma > 0 iken maç saati durur (hit-stop): kamera bunu "darbe anı" olarak okuyabilir.
         public GameEvent sonVurusEv, sonSekmeEv;
         public float Donma { get { return donma; } }
+        public float VurusGecen { get { return t - vurusT; } }   // son vuruştan beri maç sn (BallView: topun raketten çıkışı)
         // Görünüm konumu (2026-12-10 akşam): Tik 1/240 sn, kare 1/60 sn. Ağır çekimde kare başına 1,8–3 Tik düşer; görünüm
         // doğrudan b.x okuyunca top bir karede 2, ötekinde 3 adım ilerliyor, hız %30–50 dalgalanıyordu (ağır çekimde titrek
         // top; takılma kuralı). Görünüm artık son iki Tik arasında birikim oranıyla ara değer okur: top (gbx, gby, gbz) ve
@@ -226,7 +237,7 @@ namespace TennisSmash.Core
         public readonly int[] smacSayi = new int[2], servisKirdi = new int[2];
         public bool UzunRalli { get { return ralli >= UZUN_RALLI; } }
 
-        readonly Random rng; float birikim, vurusT, donma, yavasT, agirT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu, savurOlay;
+        readonly Random rng; float birikim, vurusT, donma, donmaSira, donmaBekle, agirT, oncekiRpm; SwipeInput tampon; float tamponT = -9f; bool dokundu, savurOlay, patla;
 
         // Sayı klibi (2026-12-19, Core/SayiKlibi.cs): tohum ve girdi kaydı. Kayıt yalnız KaydiBaslat çağrılınca tutulur (GameRoot maçta).
         public readonly int Tohum; public MacKaydi Kaydi { get; private set; }
@@ -276,6 +287,8 @@ namespace TennisSmash.Core
         // hazırdır. Rakibin servisi kesmeden RAKIP_SERVIS_BEKLE (+ rastgele RAKIP_SERVIS_OYNA) sn sonra (eskiden 1,3–1,8 sn; atış
         // ATIS_IDEAL'den uzun kalmalı ki kupa pozu ve atış görünsün). Servis hatası ve let arası (HATA_SURE) sevinçsiz, aynı kesmeyle.
         // YURU_HIZ yalnız sayı arası hız sınırı olarak kalır (oyuncu durana kadar koşmaz).
+        // 2026-12-28: servis atışı gerçekçi uzunluğa çıktı (ATIS_IDEAL .62 → .80). Maç uzamasın diye sayı arası 1,2 → 1,1 sn (sevinç klibi 1,1 sn) ve rakibin rasgele
+        // beklemesi 0–0,2 → 0–0,1 sn: özel kupalarda medyan 3,1–4,0 dk (sınır 4).
         // 2026-12-17 (yasin: "sayı aralarında minimal bir sevinç ve maç sonunda da bir sevinç olacak ... daha hızlanması lazım,
         // odak kaybı olmaması lazım"): sayı arası sevinç kısa kaldı; maçı bitiren sayıdan sonra MAC_SONU_SURE boyunca büyük
         // sevinç (görünüm: SporcuView), sonra maç sonu ekranı. Rakibin servis beklemesi 0,8–1,1 sn yerine 0,7–0,9 sn (atış
@@ -284,7 +297,7 @@ namespace TennisSmash.Core
         // kesip yaklaştığı için sevinç okunacak kadar uzar: galibiyet 2,6 → 3,2 sn, kariyer finali galibiyeti 4,6 (raket selamı ve
         // kortun açılışı), kayıp 3,0. Oyun sn; maç sayısının ağır çekimi üstüne ~0,6 gerçek sn ekler. Oyuncu MAC_SONU_GEC'ten
         // sonra dokunursa sevinç biter, maç sonu ekranı gelir (kart ya da yazı yok; son vuruşun parmağı erken geçirmesin diye beklenir).
-        public const float SEVINC_SURE = 1.2f, MAC_SONU_SURE = 3.2f, MAC_SONU_FINAL = 4.6f, MAC_SONU_KAYIP = 3.0f, MAC_SONU_GEC = 1.3f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .7f, RAKIP_SERVIS_OYNA = .2f;
+        public const float SEVINC_SURE = 1.1f, MAC_SONU_SURE = 3.2f, MAC_SONU_FINAL = 4.6f, MAC_SONU_KAYIP = 3.0f, MAC_SONU_GEC = 1.3f, YURU_HIZ = 2.2f, KARSILAYAN_PAY = .5f, RAKIP_SERVIS_BEKLE = .85f, RAKIP_SERVIS_OYNA = .1f;
         public int Kesme { get; private set; }
         public float MacSonuSure { get { return skor.MacKazanan == 0 ? o.final ? MAC_SONU_FINAL : MAC_SONU_SURE : MAC_SONU_KAYIP; } }
         // Maçı bitiren sayıdan beri geçen oyun sn (sevinç bitince MacSonuSure'de kalır); maç sürerken −1. Çekim, sevinç ve HUD okur.
@@ -403,14 +416,14 @@ namespace TennisSmash.Core
         bool ServisGirdi(SwipeInput sw)
         {
             if (faz != Faz.Servis || Servisci != 0 || !ServisHazir || !CanliServisAcik) return false;
-            tampon = sw; tamponT = t; return true;   // girdi bir sonraki Tik'te işlenir: olaylar Update'in olay tamponuna düşsün
+            atisTek = atisT < ATIS_MIN && atisDokunma && !sw.tap; tampon = sw; tamponT = t; return true;   // girdi bir sonraki Tik'te işlenir: olaylar Update'in olay tamponuna düşsün
         }
         void BenServis(SwipeInput sw)
         {
             // pt birimi (2026-12-10): eski referans piksel eşikleri × 1,33 (hız .4 → .55, aralık 1,8 → 2,4; nişan payı 40 → 53).
             // Yön standardı (2026-12-15): servis de rallideki 5 sabit şeridi kullanır (VurusTablo.Serit); aynı jest kareye hep aynı yere.
             float guc = sw.tap ? .3f : Clamp((sw.speed - .55f) / 2.4f, 0f, 1f), nisan = sw.tap ? 0f : VurusTablo.Serit(sw);
-            float zaman = atisDokunma && !sw.tap ? atisT - ATIS_IDEAL : float.NaN;
+            float zaman = atisDokunma && !sw.tap && !atisTek ? atisT - ATIS_IDEAL : float.NaN;
             bool slice = !sw.tap && Math.Abs(sw.dx) >= SLICE_SERVIS_YAN * Math.Max(1f, Math.Abs(sw.dy)) && Math.Abs(sw.dx) >= SLICE_SERVIS_MIN;
             tamponT = -9f; TarzServis(guc, nisan, slice); ServisAt(0, guc, nisan, zaman, slice);
         }
@@ -477,7 +490,9 @@ namespace TennisSmash.Core
             if (svVole) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Servis; }
             if (muk && sv == 0) { g.tip = Ev.Mukemmel; g.guc = 1f; Emit(g); mukemmelBen++; guc01 = Math.Min(1f, guc01 + GUC_MUKEMMEL); }
             // Benim sert ilk servisim kısa "tok temas" alır (Sert vuruşla aynı 30 ms); ikinci servis ve rakip servisi donmaz.
-            if (sv == 0 && !ikinci && guc > .6f && !hitStopKapali && !o.online) donma = Math.Max(donma, VurusTablo.P[(int)Vurus.Sert].donma);
+            // 2026-12-28: tam zamanında atılan servis de (hangi hak olursa olsun) Mükemmel vuruş kadar tutulur.
+            // Temiz servisin hepsi (kick, slice, yumuşak ilk servis) en az bir kare tutulur; mükemmel servis oyunun en büyük vuruşu, öteki mükemmellerden uzun.
+            if (sv == 0) { DonmaSirala(muk ? SERVIS_MUKEMMEL_DONMA : VurusHis.Donma(VurusHis.Sinif(g), !ikinci && guc > .6f ? VurusTablo.P[(int)Vurus.Sert].donma : 0f)); patla = true; }
             if (sv == 0 && Antrenman) AntVurdu(Vurus.Servis, muk);
             if (o.canli && sv == 0) CanliVurdum(g, false, false, 1f);
         }
@@ -561,7 +576,8 @@ namespace TennisSmash.Core
             dokundu = true;
             if (DegisimGoster && DEGISIM_SURE - araT >= DEGISIM_GEC_MIN) araT = 0f;   // karta dokunan arayı geçer
             if (skor.MacBitti && faz == Faz.Ara && MacSonuT >= MAC_SONU_GEC) { macSonuGec = MacSonuT; araT = 0f; }   // maç sonu sevincini geçer
-            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && CanliServisAcik && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; }
+            if (faz == Faz.Servis && Servisci == 0 && ServisHazir && CanliServisAcik && atisT < 0f) { atisT = 0f; atisDokunma = true; atisOlay = true; atisTek = false; }
+            else if (faz == Faz.Servis && Servisci == 0 && atisT >= 0f && atisDokunma && tampon.tap) tamponT = -9f;   // atıştan sonraki ikinci dokunuş: güvenli servis iptal, vuruşu bu parmak yapar
         }
 
         // Kaydırma: top erişimdeyse hemen vurur; biraz erken geldiyse TAMPON süresince bekler (Birdie "bekle" tamponu).
@@ -629,6 +645,21 @@ namespace TennisSmash.Core
         public const float NEDEN_Q = .5f;   // .6 botta vuruşların yarısını etiketliyordu (gürültü); .5 yalnız belirgin zayıfları
         string kaliteNeden;
         static int NedenNo(string n) { return n == NEDEN_UZAN ? Z_KOSE : n == NEDEN_ALCAK ? Z_ALCAK : n == NEDEN_YUKSEK ? Z_YUKSEK : Z_BASKI; }
+        // Planlı temasın beklenen kalitesi (görünüm: oyuncu uzanarak mı karşılayacak, hazırlık ona göre; vuruşun kendi hesabı Kalite'dir).
+        public float TahminKalite(int taraf)
+        {
+            Athlete a = A(taraf); if (gelenTaraf != taraf || !gelen.gecerli) return 1f;
+            float yol = Hyp(gelen.sx - a.x, gelen.sy - a.y), sure = Math.Max(0f, gelen.t - t - Math.Max(0f, a.tepkiT)), v = KosuHiz(a), pay = sure - yol / v;   // pay: durmaya kalan süre
+            float son = pay > 0f ? (float)Math.Exp(-pay / .12f) : 1f, eksik = pay > 0f ? 0f : -pay * v;   // Kos: son 0,12 sn'de fren
+            float cU = Clamp(eksik / ERISIM, 0, 1) * .55f, cY = Clamp(Math.Abs(gelen.z - Z_IDEAL) / 2.2f, 0, .3f), cK = Clamp((v * son - 2.5f) / 6f, 0, .25f), cB = Clamp((gelen.baski - BASKI_ESIK) / BASKI_OLCEK, 0, .45f);
+            return 1f - cU - cY - cK - cB + (taraf == 1 ? OKUMA_Q * Math.Min(okuma, OKUMA_MAX) : 0f);
+        }
+        // Oyuncunun topu karşılayacağı an nerede olacağı: planlı duruşa yetişemiyorsa yolda kalır (görünüm: gövde uzanmaya önceden yerleşir).
+        public void TahminYer(int taraf, out float x, out float y)
+        {
+            Athlete a = A(taraf); x = a.x; y = a.y; if (gelenTaraf != taraf || !gelen.gecerli) return;
+            float dx = gelen.sx - a.x, dy = gelen.sy - a.y, d = Hyp(dx, dy), k = d < 1e-3f ? 1f : Math.Min(1f, KosuHiz(a) * Math.Max(0f, gelen.t - t - Math.Max(0f, a.tepkiT)) / d); x += dx * k; y += dy * k;
+        }
         float Kalite(int taraf, float uzak)
         {
             Athlete a = A(taraf);
@@ -698,18 +729,19 @@ namespace TennisSmash.Core
             if (taraf == 1) { rakipNeden = q < NEDEN_Q ? NedenNo(kaliteNeden) : -1; rakipBh = bh; if (bh) rakipBhVurus++; else rakipFhVurus++; }
             bool cikti = FileKarar(taraf, tip, q);
             Toparlan(taraf, tx);
-            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, kavis = VurusTablo.Kavisli(tip) ? guc : 0f, falso = falso, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN };
+            var g = new GameEvent { tip = Ev.Vurus, taraf = taraf, x = b.x, y = b.y, z = b.z, guc = Clamp(info.v / 42f, 0f, 1f), vurus = tip, hiz = info.v, donus = b.TopRpm, aci = info.elev * 57.29578f, vx = b.vx, vy = b.vy, kavis = VurusTablo.Kavisli(tip) ? guc : 0f, falso = falso, zamanlama = zaman, mukemmel = muk, super = super, zemin = zemin, neden = taraf == 0 && !muk && q < NEDEN_Q ? kaliteNeden : null, cizgi = float.NaN, kalite = q };
             Emit(g); sonVurusEv = g;
             if (super) { g.tip = Ev.Super; Emit(g); g.tip = Ev.Vurus; }
             if (cikti) { g.tip = Ev.FileCikis; Emit(g); g.tip = Ev.Vurus; }
             if (muk) { g.tip = Ev.Mukemmel; g.guc = q; Emit(g); if (taraf == 0) mukemmelBen++; }
             // Donma ve ek ağır çekim (sabitler yukarıda).
-            float dn = taraf == 0 ? T.donma : tip == Vurus.Smac ? RAKIP_SMAC_DONMA : 0f;
-            if (taraf == 0 && muk) { dn = Math.Max(dn, tip == Vurus.Smac ? SMAC_MUKEMMEL_DONMA : MUKEMMEL_DONMA); yavasT = MUKEMMEL_YAVAS; }
-            else if (taraf == 0 && tip == Vurus.Smac) yavasT = MUKEMMEL_YAVAS;
+            // 2026-12-28: donma temasın sınıfından (Core/VurusHis.cs) ve raket topa girince başlar (DonmaSirala). Mükemmel ve smaçtan sonraki ek
+            // ağır çekim (MUKEMMEL_YAVAS) kalktı: en iyi vuruşta top raketten en yavaş çıkıyordu. Şimdi donma biter, saat PATLA_OUT'ta açılır.
+            float dn = taraf == 0 ? VurusHis.Donma(VurusHis.Sinif(g), T.donma) : tip == Vurus.Smac ? RAKIP_SMAC_DONMA : 0f;
+            if (taraf == 0 && muk) dn = Math.Max(dn, tip == Vurus.Smac ? SMAC_MUKEMMEL_DONMA : MUKEMMEL_DONMA);
             if (super) dn = Math.Max(dn, SUPER_DONMA);
-            if (hitStopKapali || o.online) { dn = 0f; yavasT = 0f; }   // online: hit-stop yok (MatchOptions.online)
-            donma = Math.Min(DONMA_MAX, Math.Max(donma, dn));
+            patla = taraf == 0;
+            if (taraf == 0) DonmaSirala(dn); else if (!hitStopKapali && !o.online) donma = Math.Min(DONMA_MAX, Math.Max(donma, dn));
             if (taraf == 0 && Antrenman) AntVurdu(tip, muk);
             if (o.canli && taraf == 0) CanliVurdum(g, bh, havada, q);
             GelenHesapla(1 - taraf);
@@ -790,6 +822,7 @@ namespace TennisSmash.Core
         }
 
         // Rakibin vuruş seçimi: yükseklik ve konuma göre tür, benden uzağa hedef; hata stil.hata ve kaliteyle büyür.
+        public const float KOSE_TABAN = .45f, KOSE_HUCUM = .4f;   // rakibin topu açık köşeye oynama payı: taban + hücum + Style.kose
         void RakipVur(float uzak, bool bh)
         {
             float q = Math.Min(1f, Kalite(1, uzak) + OKUMA_Q * Math.Min(okuma, OKUMA_MAX)); Vurus tip; float r = Rnd();
@@ -811,7 +844,7 @@ namespace TennisSmash.Core
             // File taktiği: dipteki güvenli top yaklaşma vuruşuna döner (alçak slice ya da derin topspin), ardından fileye çıkar (FileKarar).
             if (FileTaktik && !op.file && sekme > 0 && tip == Vurus.Guvenli && q >= TAKTIK_YAKLAS_Q) tip = stil.kesme > 0f && Rnd() < .5f ? Vurus.Slice : Vurus.Topspin;   // kesmesiz rakip topspinle yaklaşır
             taktikVurus[(int)RakipTaktik]++; if (tip == Vurus.Kisa) taktikKisa[(int)RakipTaktik]++;
-            float kenar = 1.1f + stil.hata * .5f, tx = stil.tarz != null ? TarzHedef(bh) : Rnd() < .45f + stil.hucum * .4f ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
+            float kenar = 1.1f + stil.hata * .5f, tx = stil.tarz != null ? TarzHedef(bh) : Rnd() < KOSE_TABAN + stil.hucum * KOSE_HUCUM + stil.kose ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
             Vur(1, tip, tx, q, bh);
         }
 
@@ -967,17 +1000,20 @@ namespace TennisSmash.Core
             float gd = Math.Min(dt, .05f);
             // Donma (hit-stop): maç saati, top ve oyuncular gerçek süreyle donar; ağır çekim rampası da bekler (BotMac: zamanK
             // tek karede sıçramaz kuralı donmada da tutar).
-            if (o.online) { donma = 0f; yavasT = 0f; agirT = 0f; }   // online: saat hep gerçek hız (MatchOptions.online)
+            if (o.online || hitStopKapali) donmaSira = 0f;
+            if (o.online) { donma = 0f; agirT = 0f; }   // online: saat hep gerçek hız (MatchOptions.online)
+            // Kendi vuruşumun tutuşunda saat donarken pencere ağır çekimi açılır: top bırakıldığı karede tam hızda (raket topa çabuk girince yarı hızla çıkıyordu).
+            if (donma > 0f && patla && agirT <= 0f && sonVuran == 0) zamanK = Math.Min(1f, zamanK + (1f - PENCERE_TABAN[(int)o.kip]) / PATLA_OUT * dt);
             if (donma > 0f) { donma = Math.Max(0f, donma - gd); if (hitStopKapali) donma = 0f; dokundu = false; return; }
-            if (yavasT > 0f) yavasT = hitStopKapali ? 0f : Math.Max(0f, yavasT - gd);
             if (agirT > 0f) agirT = Math.Max(0f, agirT - gd);
             // Ağır çekim: top bana geliyor ve temasa PENCERE_ON'dan az kaldıysa taban hıza iner (gerçek süreyle rampalanır).
-            // Mükemmel / smaç sonrası yavasT boyunca tabanda kalır (top raketten ağır çıkar, sonra hızlanır).
-            float kalan = BenKalan; bool pencere = (faz == Faz.Ralli && !float.IsNaN(kalan) && kalan < PENCERE_ON && kalan > -.15f && sonVuran == 1) || yavasT > 0f;
+            // Kendi vuruşumdan sonra (patla) saat PATLA_OUT'ta açılır: top raketten tam hızla fırlar.
+            float kalan = BenKalan; bool pencere = (faz == Faz.Ralli && !float.IsNaN(kalan) && kalan < PENCERE_ON && kalan > -.15f && sonVuran == 1);
+            if (sonVuran != 0) patla = false;
             float taban = PENCERE_TABAN[(int)o.kip], hedef = o.online ? 1f : agirT > 0f ? AGIR_TABAN : pencere ? taban : 1f;
             // Önemli sayı ağır çekimi (ya da ondan çıkış: zamanK pencere tabanının altında) kendi rampasıyla; öteki pencere rampası.
             float hizK = agirT > 0f || zamanK < taban - 1e-4f ? (1f - AGIR_TABAN) / (hedef < zamanK ? AGIR_IN : AGIR_OUT) * dt
-                       : (1f - taban) / (hedef < zamanK ? PENCERE_IN : PENCERE_OUT) * dt;
+                       : (1f - taban) / (hedef < zamanK ? PENCERE_IN : patla ? PATLA_OUT : PENCERE_OUT) * dt;
             zamanK = hedef < zamanK ? Math.Max(hedef, zamanK - hizK) : Math.Min(hedef, zamanK + hizK);
             birikim += gd * zamanK;
             while (birikim >= Ball.DT && faz != Faz.Bitti)
@@ -987,7 +1023,21 @@ namespace TennisSmash.Core
             }
             if (o.canli) CanliGorunum(birikim / Ball.DT); else Gorunum(birikim / Ball.DT);
             dokundu = false;
+            if (donmaSira > 0f && (donmaBekle -= gd) <= 1e-4f) { donma = Math.Max(donma, donmaSira); donmaSira = 0f; }   // raket topa girdi: tutuş başlar
         }
+        // Benim vuruşumun donması (2026-12-28): parmağın karesinde değil, raket topa girdiği karede başlar (VurusHis.GIRIS gerçek sn sonra;
+        // SporcuView aynı sürede temas pozuna gelir). Hareketi Azalt ve online'da yok.
+        void DonmaSirala(float sn) { donmaSira = hitStopKapali || o.online ? 0f : Math.Min(DONMA_MAX, sn); donmaBekle = GirisSure = VurusHis.GIRIS; }
+        // Raketin bu vuruşta topa girme süresi (gerçek sn). Görünüm vuruş karesinde raketin gerçek yolundan yazar (uzaktaki raket geç, planlı servis hemen
+        // değer); ses, titreşim, topun tutulması ve donma aynı süreyi okur. Yazılmazsa GIRIS. Donmanın yeri kareleri kaydırdığı için kayda girer (SayiKlibi).
+        public float GirisSure { get; private set; } = VurusHis.GIRIS;
+        internal bool girisKayittan;   // sayı tekrarı: süre kayıttan gelir, görünümünki sayılmaz (tekrar maçla kare kare aynı kalsın)
+        public void GirisYaz(float sn, bool kayittan = false)
+        {
+            if (girisKayittan && !kayittan) return; sn = Clamp(sn, 0f, GIRIS_MAX); if (sn == GirisSure) return; if (Kaydi != null && faz != Faz.Bitti) Kaydi.Ekle(new KayitAdim { op = KayitOp.Giris, sure = sn });
+            donmaBekle += sn - GirisSure; GirisSure = sn; if (donmaSira > 0f && donmaBekle <= 1e-4f) { donma = Math.Max(donma, donmaSira); donmaSira = 0f; }   // raket zaten topta: tutuş hemen
+        }
+        public const float GIRIS_MAX = .15f;
 
         // Ara değer: u = birikmiş kesir (0..1); çizim son iki Tik arasında, yani en çok bir Tik (4 ms) geriden gelir. İleriye
         // uzatma (b + d·u) seçilmedi: sekme karesinde top zeminin altına taşardı. Konum bir Tik'te 2 m'den fazla sıçradıysa (servis kurulumu: top
@@ -1018,7 +1068,7 @@ namespace TennisSmash.Core
                     if (tamponT > -1f && ServisHazir)
                     {
                         if (atisT < 0f) { atisT = 0f; atisDokunma = false; atisOlay = true; }
-                        if (atisT >= (atisDokunma && !tampon.tap ? ATIS_MIN : ATIS_IDEAL)) { BenServis(tampon); return; }
+                        if (atisT >= AtisVurAn) { BenServis(tampon); return; }
                     }
                     else if (atisT > ATIS_SON) { atisT = -1f; atisDokunma = false; sonNeden = ATIS_IPUCU; if (o.canli) cikis.Add(new CanliOlay { op = CanliOp.AtisIptal }); }   // top tutuldu: hak yanmaz
                 }

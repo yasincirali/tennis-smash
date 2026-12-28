@@ -12,7 +12,7 @@ KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'unity', 'T
 DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'Game/AntrenmanView.cs', 'Game/Kadraj.cs',
             'Game/Kayit.cs', 'Game/VurusOnizle.cs', 'Game/Acilis.cs', 'Game/Zorluk.cs', 'Game/Menu.Klip.cs', 'Game/GameRoot.Klip.cs', 'Game/KlipKayit.cs',
             'Game/MenuGorev.cs', 'Game/OyunMerkezi.cs', 'Core/Gorev.cs', 'Core/IlkAdim.cs', 'Game/Menu.Istatistik.cs', 'Core/MacIstat.cs', 'Game/Menu.Takim.cs', 'Game/Menu.Vitrin.cs', 'Game/Menu.Karakter.cs', 'Game/Menu.Ses.cs', 'Core/Kisi.cs',
-            'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs', 'Core/Katalog.cs',
+            'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Tempo.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs', 'Core/Katalog.cs',
             'Core/Tarz.cs', 'Game/ArkadasKayit.cs', 'Game/GameRoot.Arkadas.cs', 'Game/Menu.Arkadas.cs',
             'Game/Menu.TurYolu.cs', 'Game/Menu.Video.cs', 'Game/Menu.Magaza.cs', 'Game/Magaza.cs', 'Core/Paket.cs',
             'Game/Erisim.cs', 'Game/Menu.Canli.cs', 'Game/GameRoot.Canli.cs', 'Core/Match.Canli.cs', 'Core/CanliOturum.cs', 'Core/OzelKupa.cs', 'Game/GameRoot.Kupa.cs', 'Game/Menu.Kupa.cs', 'Game/Menu.Gizlilik.cs']

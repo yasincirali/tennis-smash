@@ -4,7 +4,7 @@
 // Core sabit adımlı ve kendi zarıyla (System.Random(tohum)) çalıştığı için aynı tohum + aynı girdi dizisi aynı maçı verir
 // (TekrarTest bunu kare kare sınar). Maç bitince en iyi sayı seçilir; oyuncu isterse aynı sayı yeniden oynatılır ve o sırada
 // videoya çekilir (Game/KlipKayit.cs). Böylece maçın akışı hiç durmaz, kayıt izni sorulmaz, HUD videoya girmez.
-//  • Kaydedilen: Match'in dışarıdan çağrılan bütün değiştiricileri (OnTouchDown, SwipeShot, SwipeServe, RunTo, Update ve
+//  • Kaydedilen: Match'in dışarıdan çağrılan bütün değiştiricileri (OnTouchDown, SwipeShot, SwipeServe, RunTo, GirisYaz, Update ve
 //    Update anındaki hitStopKapali). Onizle yalnız okur (TekrarTest, özgün koşuda her kare Onizle çağırıp tekrarında çağırmaz).
 //  • Kaydedilmeyen: antrenman (ödül paneli yok). Online maç gelince de kayıt aynı (girdiler yerel), seçim maç bitince.
 //  • Sayı sınırları: sayı, önceki sayının arası bitince başlar; klip son topu atıştan KLIP_ONCE sn önce başlar (ilk servis
@@ -18,7 +18,7 @@ using System.Collections.Generic;
 
 namespace TennisSmash.Core
 {
-    public enum KayitOp : byte { Dokun, Kaydir, Servis, Kos, Guncelle, Uzak }   // Uzak: canlı maçta ağdan gelen olay (Core/Canli.cs)
+    public enum KayitOp : byte { Dokun, Kaydir, Servis, Kos, Guncelle, Uzak, Giris }   // Uzak: canlı maçta ağdan gelen olay (Core/Canli.cs)
 
     public struct KayitAdim
     {
@@ -149,7 +149,7 @@ namespace TennisSmash.Core
 
         public SayiTekrari(MacKaydi k, int sayiNo)
         {
-            kayit = k; sayi = k.sayilar[sayiNo]; M = new Match(k.tohum, k.secenek);
+            kayit = k; sayi = k.sayilar[sayiNo]; M = new Match(k.tohum, k.secenek) { girisKayittan = true };
         }
 
         // Klibin başına kadar görüntüsüz ileri sar (3 dakikalık maç ~0,1–0,3 sn; TekrarTest ölçer).
@@ -169,6 +169,7 @@ namespace TennisSmash.Core
                     case KayitOp.Servis: M.SwipeServe(a.sw); break;
                     case KayitOp.Kos: M.RunTo(a.x, a.y, a.sure); break;
                     case KayitOp.Uzak: M.Uzak(a.uzak); break;
+                    case KayitOp.Giris: M.GirisYaz(a.sure, true); break;
                     case KayitOp.Guncelle: M.hitStopKapali = a.azalt; M.Update(a.dt); dt = a.dt; kare++; return true;
                 }
             }
