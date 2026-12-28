@@ -173,8 +173,11 @@ namespace TennisSmash.Game
 
         // ---------- benim temas anım (2026-12-28, sıra ve sınıflar Core/VurusHis.cs) ----------
         // Olay parmağın karesinde gelir; üç kanal raket topa girince. Sayaç gerçek süreyle akar, BallView ve Match.Donma ile aynı kareleri sayar.
-        public const float ZAYIF_DB = -6f, KATMAN_DB = -2.5f, KATMAN_PERDE = .62f, INIS_DB = 3.5f;
-        GameEvent temasE; Vector3 temasP; float temasT; int temasAdim = -1; bool temasMuk, temasSuper, temasFile; TemasSinif temasS; Match temasM; bool guzelTop;
+        // Sert servis (e.guc, hız / 55 m/sn): sert vuruş gibi hissettirir. Serviste 2026-12-28'e kadar görsel tek beyaz halkaydı; zayıf, temiz ve mükemmel
+        // servis ayırt edilmiyordu. Şimdi rallideki aynı üç sınıf. Temas baş üstünde olduğu için halka oyuncuyu örtmez.
+        public const float SERVIS_SERT = .85f;
+        public const float ZAYIF_DB = -6f, KATMAN_DB = -1.5f, KATMAN_GUC = 8f, KATMAN_DROP = -2.5f, KATMAN_PERDE = .62f, INIS_DB = 3.5f;
+        GameEvent temasE; Vector3 temasP; float temasT; int temasAdim = -1; bool temasMuk, temasSuper, temasFile; TemasSinif temasS; Match temasM; bool guzelTop; float temasGir = VurusHis.GIRIS;
         void TemasBasla(GameEvent e, Vector3 p)
         {
             if (temasAdim >= 0) TemasSur(null, true);   // önceki bitmeden yenisi: kalan kanallar hemen
@@ -182,16 +185,16 @@ namespace TennisSmash.Game
         }
         void TemasSur(Match M, bool hemen = false)
         {
-            if (temasAdim < 0) return; if (M != null) { if (temasT <= 0f) temasM = M; else if (temasM != M) { temasAdim = -1; return; } } if (!hemen) temasT += Saat.Dt; var e = temasE; var p = temasP; bool servis = e.tip == Ev.Servis, smac = e.vurus == Core.Vurus.Smac;
-            if (temasAdim == 0 && (hemen || temasT >= VurusHis.GIRIS - VurusHis.SES_ON - 1e-4f)) { temasAdim = 1; VurusSes(e, true, p); if (temasSuper) Cal(cSuper, 0f); }
-            if (temasAdim == 1 && (hemen || temasT >= VurusHis.GIRIS - 1e-4f))
+            if (temasAdim < 0) return; if (M != null) { if (temasT <= 0f) temasM = M; else if (temasM != M) { temasAdim = -1; return; } temasGir = M.GirisSure; } if (!hemen) temasT += Saat.Dt; var e = temasE; var p = temasP; bool servis = e.tip == Ev.Servis, smac = e.vurus == Core.Vurus.Smac;
+            if (temasAdim == 0 && (hemen || temasT >= temasGir - VurusHis.SES_ON - 1e-4f)) { temasAdim = 1; VurusSes(e, true, p); if (temasSuper) Cal(cSuper, 0f); }
+            if (temasAdim == 1 && (hemen || temasT >= temasGir - 1e-4f))
             {
                 temasAdim = 2; int t = Mathf.Clamp((int)e.vurus, 0, turDarbe.Length - 1);
-                if (temasSuper || smac && temasS != TemasSinif.Zayif) titresim.Vur(Darbe.Agir, 1f);
-                else if (temasMuk) titresim.Vur(Darbe.Kati, 1f);
+                if (temasSuper) titresim.Vur(Darbe.Agir, 1f);
+                else if (temasMuk) titresim.Vur(Darbe.Kati, 1f);   // smaçta da: mükemmeli temizden (Agir) ayrılsın
                 else if (temasS == TemasSinif.Zayif) titresim.Vur(Darbe.Yumusak, .5f);
-                else titresim.Vur(servis && e.guc > .85f ? Darbe.Agir : turDarbe[t], turSiddet[t]);
-                if (servis) { ServisRadar(e, true); Halka(p, Color.white, .8f, .25f); } else VurusGorsel(e, true, p);
+                else titresim.Vur(servis && e.guc > SERVIS_SERT ? Darbe.Agir : turDarbe[t], turSiddet[t]);
+                if (servis) ServisRadar(e, true); VurusGorsel(e, true, p);
                 if (temasMuk)
                 {
                     HalkaGuclendir(p, MUK_HALKA, 1.1f, .35f); Sars(.05f);
@@ -210,7 +213,7 @@ namespace TennisSmash.Game
             {   // top raketten çıkıyor: çan vurma sesinin üstüne binmez
                 temasAdim = -1;
                 if (temasMuk) Cal(cMukemmel, 0f, Mathf.Pow(2f, SERI_NOTA[Mathf.Clamp(muSeri - 1, 0, SERI_NOTA.Length - 1)] / 12f));   // seri uzadıkça nota yükselir
-                if (temasMuk || temasSuper || smac && temasS != TemasSinif.Zayif) titresim.Vur(Darbe.Hafif, .7f);
+                if (temasMuk || temasSuper) titresim.Vur(Darbe.Hafif, .7f);
             }
         }
 
@@ -223,27 +226,28 @@ namespace TennisSmash.Game
             Cal(turSes[t], Mathf.Lerp(servis ? -5f : -7f, 0f, g) + (zayif ? ZAYIF_DB : dolgun ? 1.5f : 0f), (zayif ? .93f : .97f) + .06f * g, p, 40);
             if (zayif) Cal(cCerceve, Mathf.Lerp(-11f, -7f, g), 1f, p, 60);
             // Dolgun gövde: altta bir servis teması, kalın perdeyle. Tek kayıt tavana dayandığı için yalnız düzeyle fark duyulmuyordu (+1 dB); hesapla
-            // (kayıtlar + SesSinir) mükemmel temizden ~3 dB, bası ~3–4 dB güçlü, zayıf temizden ~4 dB kısık. Kulakla telefonda denenmedi.
-            if (dolgun) Cal(turSes[(int)Core.Vurus.Servis], KATMAN_DB, KATMAN_PERDE, p, 45);
+            // (kayıtlar + SesSinir) mükemmel temizden 2,2–3,2 dB güçlü, zayıf temizden ~4–5 dB kısık. Gövde vuruşun gücüyle kısılır: sabit düzeyde mükemmel
+            // drop temizinden 6 dB gürültülüydü, yumuşak dokunuş servis gibi patlıyordu. Kulakla telefonda denenmedi.
+            if (dolgun) Cal(turSes[(int)Core.Vurus.Servis], KATMAN_DB - KATMAN_GUC * (1f - g) + (e.vurus == Core.Vurus.Kisa ? KATMAN_DROP : 0f), KATMAN_PERDE, p, 45);
         }
 
         void VurusGorsel(GameEvent e, bool ben, Vector3 p)
         {
             int t = Mathf.Clamp((int)e.vurus, 0, turRenk.Length - 1); float g = Mathf.Clamp01(e.guc);
-            bool smac = e.vurus == Core.Vurus.Smac, sert = smac || e.vurus == Core.Vurus.Sert, zayif = ben && VurusHis.Sinif(e) == TemasSinif.Zayif;
+            bool servis = e.tip == Ev.Servis, smac = e.vurus == Core.Vurus.Smac, sert = smac || e.vurus == Core.Vurus.Sert || servis && e.guc > SERVIS_SERT, zayif = ben && VurusHis.Sinif(e) == TemasSinif.Zayif;
             if (zayif) Halka(p, new Color(.78f, .78f, .76f, .55f), .42f, .16f);
             else Halka(p, turRenk[t], (sert ? .75f : .5f) + .3f * g, sert ? .26f : .22f);
             if (ben && smac) Sars(.08f);
-            // Güçlü darbe: yalnız benim sert, smaç, mükemmel ve süper vuruşumda (rakipte ekran sakin kalır); öteki temiz temasta birkaç küçük kıvılcım.
+            // Güçlü darbe: yalnız benim sert, smaç, mükemmel, süper vuruşumda ve sert servisimde (rakipte ekran sakin kalır); öteki temiz temasta birkaç küçük kıvılcım.
             if (ben && !zayif)
             {
                 bool guclu = sert || e.mukemmel || e.super;
-                var c = e.super ? SUPER_HALKA : e.mukemmel && !sert ? MUK_HALKA : turRenk[t]; var yon = BallView.CikisYon(e);
-                if (guclu) Isin(p, yon, c, smac || e.super ? ISIN_SMAC : ISIN_BOY);
+                var c = e.super ? SUPER_HALKA : e.mukemmel && (!sert || servis) ? MUK_HALKA : turRenk[t]; var yon = BallView.CikisYon(e);
+                if (guclu) Isin(p, yon, c, smac || e.super || servis && e.mukemmel ? ISIN_SMAC : ISIN_BOY);
                 if (!hareketAzalt) Kivilcim(p, yon, c, !guclu ? KIV_TEMIZ : smac || e.super ? KIV_SMAC : KIV_PATLAMA);
             }
             // Tür adı bir kez: parmak üstünde göründüyse üst etiket yok. Mükemmel ve süperde etiket TemasSur'dan gelir (aynı karede).
-            if (ben && !e.mukemmel && !e.super && (onizle == null || !onizle.AdGosterdi(e.vurus))) Etiket(e.vurus, false, null, e.kavis, e.falso);
+            if (ben && !servis && !e.mukemmel && !e.super && (onizle == null || !onizle.AdGosterdi(e.vurus))) Etiket(e.vurus, false, null, e.kavis, e.falso);
         }
 
         // Işın: temas noktasından topun çıkış yönüne uzayan, ISIN_SURE'de sönen ışık çizgisi.

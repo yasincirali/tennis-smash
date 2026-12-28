@@ -584,7 +584,7 @@ namespace TennisSmash.Game
             transform.localPosition = Kit.W(a.gx, a.gy, 0) + yerles + kokEk + new Vector3(0, hop, 0) + (vurusta ? ServisKalk(a.klipT) : Vector3.zero);
             float aci = egim.magnitude; var yuz = Quaternion.Euler(0, yaw0 + yuruYaw + (vitrin || sevincOniz ? VitrinDon : 0f), 0);
             transform.localRotation = aci > .01f ? Quaternion.AngleAxis(aci, Vector3.Cross(Vector3.up, egim / aci)) * yuz : yuz;
-            if (vurdu && vurusta) temasBekle = true;
+            if (vurdu && vurusta) { temasBekle = true; if (taraf == 0) M.GirisYaz(dtGercek + Mathf.Max(0f, GIRIS - girisT)); }   // ses, titreşim ve tutuş raketin gerçek temas karesinde (Core/VurusHis.cs)
             ServisOturt();
             if (vurusta) KolErisim(dtGercek); else kolEk = Vector3.zero;
             if (temasBekle && girisT >= GIRIS) { temasBekle = false; if (vurusta) { TemasUzak = (RaketKafa - sonVurusYer).magnitude; TemasSay++; } }

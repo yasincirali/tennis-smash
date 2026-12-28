@@ -4,6 +4,7 @@ Neye bakılır:
 - Ses ve titreşim artık raket topa değdiği anda gelir, eskiden biraz önce geliyordu. Geç kalıyor gibi gelirse yaz.
 - Top raketten hemen fırlar. Eskiden önce ağır ağır çıkıp sonra hızlanıyordu, en çok da Mükemmel vuruşta.
 - Üç vuruşu gözün kapalı ayırt edebiliyor musun? Zayıf vuruş kısık ve boğuk, temiz vuruş net, Mükemmel vuruş dolgun ve elde keskin.
+- Aynı fark artık serviste, volede ve smaçta da var. Mükemmel servis altın halkayla çıkar, geç kalan servis sönük kalır.
 - Mükemmel vuruşta topun izi altın renginde ve kalın. Top karşıda yere değince altın bir halka açılır.
 - Mükemmel vuruşta ve smaçta ekran artık beyaza dönmez, oyuncu hep görünür.
 - Rakip vurduğunda ve top sektiğinde titreşim daha hafif. Fazla hafif ya da fazla sertse yaz.
