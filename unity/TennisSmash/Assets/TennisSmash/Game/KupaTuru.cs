@@ -95,7 +95,7 @@ namespace TennisSmash.Game
                 yield return Gec(.4f);
             }
             birak = false; root.Men.DevamIstendi(); yield return Gec(.5f); yield return MenuCek("donus_kupa");
-            Say(Kayit.K.Kaydet() == kar0 && !root.KupaMaci && root.Mac.stil.tamAd == Kayit.K.SimdiRakip.tamAd, "Dünya turu değişmedi, sıradaki maç tur maçı (" + root.Mac.stil.tamAd + ")");
+            Say(Kayit.K.Kaydet().Split(new[] { ";h=" }, 0)[0] == kar0.Split(new[] { ";h=" }, 0)[0] /* rakip temposu ortak, Core/Tempo.cs */ && !root.KupaMaci && root.Mac.stil.tamAd == Kayit.K.SimdiRakip.tamAd, "Dünya turu değişmedi, sıradaki maç tur maçı (" + root.Mac.stil.tamAd + ")");
             // Bağlantı: menüde hemen açar, maçta bekler.
             root.Men.Ac(Menu.Ekran.Ana); yield return Gec(.2f); root.BaglantiGeldi("tennissmash://kupa/cim-ve-vole"); yield return Gec(.4f); Say(root.Men.Durum == Menu.Ekran.Kupa && root.Men.TurKupaOn == 2, "bağlantı ana ekranda kupayı açtı"); yield return MenuCek("baglanti_vole");
             root.Men.Ac(Menu.Ekran.Ana); root.MacaGir(); yield return Gec(.4f); root.BaglantiGeldi("tennissmash://kupa/projektor"); yield return Gec(.4f); Say(!root.Men.Acik, "bağlantı süren maçı bozmadı");

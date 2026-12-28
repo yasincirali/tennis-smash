@@ -67,6 +67,7 @@ namespace TennisSmash.Core
         public float hiz = 4.8f, hata = 1f, hucum = .35f, tepki = .22f, servis = .6f;
         public float efor = 1f;     // nefes harcama çarpanı (Core/Nefes.cs): Duvar dayanıklıdır, Topçu çabuk yorulur; oyuncu, arkadaş ve canlı rakip 1
         public float kesme, kisa;   // slice ve drop eğilimi (0 = varsayılan seçim)
+        public float kose;          // topu açık köşeye oynama payına ek (2026-12-28, Core/Tempo.cs: sert rakip); kadroda hep 0
         public bool fileci;   // 2026-12-23 (Core/OzelKupa.cs, Çim ve Vole Kupası): maça File planıyla başlar (RakipTaktik.cs; servis-vole, yaklaşma), beklemeden
         public string ipucu = "";   // maç başında oyuncuya tek satır: güçlü yanı ve nasıl yenilir
         // Adlı kadro (2026-12-19, Core/Kadro.cs): ad skor kutusuna sığan soyaddır, tamAd menüde görünür; tip Duvar/Topçu/Kesici
@@ -821,6 +822,7 @@ namespace TennisSmash.Core
         }
 
         // Rakibin vuruş seçimi: yükseklik ve konuma göre tür, benden uzağa hedef; hata stil.hata ve kaliteyle büyür.
+        public const float KOSE_TABAN = .45f, KOSE_HUCUM = .4f;   // rakibin topu açık köşeye oynama payı: taban + hücum + Style.kose
         void RakipVur(float uzak, bool bh)
         {
             float q = Math.Min(1f, Kalite(1, uzak) + OKUMA_Q * Math.Min(okuma, OKUMA_MAX)); Vurus tip; float r = Rnd();
@@ -842,7 +844,7 @@ namespace TennisSmash.Core
             // File taktiği: dipteki güvenli top yaklaşma vuruşuna döner (alçak slice ya da derin topspin), ardından fileye çıkar (FileKarar).
             if (FileTaktik && !op.file && sekme > 0 && tip == Vurus.Guvenli && q >= TAKTIK_YAKLAS_Q) tip = stil.kesme > 0f && Rnd() < .5f ? Vurus.Slice : Vurus.Topspin;   // kesmesiz rakip topspinle yaklaşır
             taktikVurus[(int)RakipTaktik]++; if (tip == Vurus.Kisa) taktikKisa[(int)RakipTaktik]++;
-            float kenar = 1.1f + stil.hata * .5f, tx = stil.tarz != null ? TarzHedef(bh) : Rnd() < .45f + stil.hucum * .4f ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
+            float kenar = 1.1f + stil.hata * .5f, tx = stil.tarz != null ? TarzHedef(bh) : Rnd() < KOSE_TABAN + stil.hucum * KOSE_HUCUM + stil.kose ? (me.x < Court.MID ? Court.CW - kenar : kenar) : Court.MID + (Rnd() - .5f) * 4f;
             Vur(1, tip, tx, q, bh);
         }
 

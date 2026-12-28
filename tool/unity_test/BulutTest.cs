@@ -119,11 +119,13 @@ public static class BulutTest
         var O1 = Rastgele(new Random(3), "o1"); var O2 = Rastgele(new Random(4), "o2");
         O1.I.mac = 50; O2.I.mac = 40; O1.zaman = 1; O2.zaman = 999; O1.giyili = "3,6,10,14,18,24"; O2.giyili = "1,6,10,14,18,24";
         O1.K.acik = 3; O1.K.turnuva = 2; O1.K.tur = 1; O2.K.acik = 3; O2.K.turnuva = 1; O2.K.tur = 2;
+        O1.K.tempo = -2; O1.K.seri = -1; O2.K.tempo = 3; O2.K.seri = 5;   // 2026-12-28 rakip temposu (Core/Tempo.cs)
         var mO = Bulut.Birlestir(O2.Paket(), O1.Paket()); var kO = new Kariyer(); kO.Yukle(mO.kariyer);
         // 2026-12-26: eski sürüm yalnız altı yuva yazar; aksesuar seçimi ve sahipliği öbür kayıttan kalır, sıra fark etmez.
         string yeniD = "0,90,95;0,6,10,14,18,24,95,101,106,113;b=0,2,8,6,0", eskiD = "0,1;1,6,10,14,18,24";
         Kontrol("Aksesuarlar eski sürümle birleşince kaybolmaz", Bulut.DolapBirlestir(eskiD, yeniD) == "0,1,90,95;1,6,10,14,18,24,95,101,106,113;b=0,2,8,6,0" && Bulut.DolapBirlestir(yeniD, eskiD).Split(';')[1] == "0,6,10,14,18,24,95,101,106,113", Bulut.DolapBirlestir(eskiD, yeniD));
         Kontrol("Daha çok maç oynamış kayıt önde (giyili, turnuva, tur)", mO.dolap.EndsWith(";3,6,10,14,18,24") && kO.turnuva == 2 && kO.tur == 1, "turnuva " + kO.turnuva + ", tur " + kO.tur);
+        Kontrol("Rakip temposu öndeki kayıttan gelir", kO.tempo == -2 && kO.seri == -1, "tempo " + kO.tempo + ", seri " + kO.seri);
         O2.I.mac = 50; var mO2 = Bulut.Birlestir(O1.Paket(), O2.Paket()); kO.Yukle(mO2.kariyer);
         Kontrol("Maç eşitse daha yeni yazılan önde", mO2.dolap.EndsWith(";1,6,10,14,18,24") && kO.turnuva == 1 && kO.tur == 2, "turnuva " + kO.turnuva + ", tur " + kO.tur);
 
