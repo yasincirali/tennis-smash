@@ -227,15 +227,16 @@ namespace TennisSmash.Game
             float w = girisT < girisSure ? Duz(0f, 1f, girisT / girisSure) : temasBekle || tut ? 1f : 1f - Duz(0f, 1f, (kolSonra += dtGercek) / KOL_IN);
             if (w <= 0f) { kolEk = Vector3.zero; return; }
             KemikBul(); if (ustR == null || onR == null || elR == null) return;
-            ElKaydir(ustR, onR, elR, kolEk * w);
+            ElKaydir(ustR, onR, elR, kolEk * w, GirisServis);
             if (kolIki && ustL != null && onL != null && elL != null) ElKaydir(ustL, onL, elL, kolEk * w);
         }
-        static void ElKaydir(Transform ust, Transform on, Transform el, Vector3 d)
+        // onKol: dirsek, ön kol kendi yönünde kalacak yana bükülür. Serviste el inince dirsek geriye açılıyor, raketin yönü sabit olduğu için bilek 130-145° bükülüyordu.
+        static void ElKaydir(Transform ust, Transform on, Transform el, Vector3 d, bool onKol = false)
         {
             Vector3 S = ust.position, E = on.position, H = el.position, h = H + d; Quaternion q = el.rotation;
             float l1 = (E - S).magnitude, l2 = (H - E).magnitude; if (l1 < 1e-4f || l2 < 1e-4f) return;
             Vector3 v = h - S; float L = Mathf.Clamp(v.magnitude, Mathf.Abs(l1 - l2) + .02f, (l1 + l2) * .995f); if (v.sqrMagnitude < 1e-8f) return;
-            Vector3 n = v.normalized, kut = Vector3.ProjectOnPlane(E - S, n); if (kut.sqrMagnitude < 1e-8f) return; kut.Normalize();
+            Vector3 n = v.normalized, kut = Vector3.ProjectOnPlane(onKol ? E + d - S : E - S, n); if (onKol && kut.sqrMagnitude < 1e-4f) kut = Vector3.ProjectOnPlane(E - S, n); if (kut.sqrMagnitude < 1e-8f) return; kut.Normalize();
             float ca = Mathf.Clamp((l1 * l1 + L * L - l2 * l2) / (2f * l1 * L), -1f, 1f);
             KemikYon(ust, on, (n * ca + kut * Mathf.Sqrt(1f - ca * ca)).normalized, 1f);
             KemikYon(on, el, (S + n * L - on.position).normalized, 1f); el.rotation = q;
