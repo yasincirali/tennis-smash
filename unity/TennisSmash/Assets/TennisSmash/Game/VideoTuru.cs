@@ -174,11 +174,20 @@ namespace TennisSmash.Game
 
         IEnumerator HareketSahneleri()
         {
-            dizi = DIZI; string[] ad = { "h1_oyun", "h2_arka", "h3_yan" }; float[] sn = { 40f, 40f, 40f };
-            for (int i = 0; i < 3; i++)
+            // yakin: 0 oyun kamerası, 1 arkadan, 2 yandan, 3 rakip arkadan, 4 rakip yandan
+            string[] ad = { "h1_oyun", "h2_arka", "h3_yan", "h4_rakip_arka", "h5_rakip_yan" }; float[] sn = { 40f, 55f, 55f, 40f, 40f };
+            for (int i = 0; i < 5; i++)
             {
-                GameRoot.Tohum = 2070 + i; rng = new System.Random(41 + i); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
+                dizi = DIZI; GameRoot.Tohum = 2070 + i % 3; rng = new System.Random(41 + i % 3); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
                 servisBekle = false; yield return Gec(.5f); yakin = i; yield return Cek(ad[i], sn[i]); yakin = 0;
+            }
+            // vole ve smaç maçta seyrek: top makinesi aynı topu atar, oyuncu filede
+            string[] ad2 = { "h6_vole_arka", "h7_vole_yan", "h8_smac_arka", "h9_smac_yan" };
+            for (int i = 0; i < 4; i++)
+            {
+                dizi = i < 2 ? new[] { Vurus.Topspin, Vurus.Sert } : new[] { Vurus.Sert }; sira = 0; rng = new System.Random(61 + i / 2); GameRoot.Tohum = 2080 + i / 2;
+                root.AntrenmanBasla(new AntAyar { kip = AntKip.Makine, karisik = false, tip = i < 2 ? Vurus.Vole : Vurus.Smac }); yield return Gec(1.5f);
+                yakin = 1 + i % 2; yield return Cek(ad2[i], i < 2 ? 14f : 16f); yakin = 0;
             }
             rap.AppendLine("bitti hareket"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); AudioRenderer.Stop(); Application.Quit(0);
         }
@@ -187,8 +196,8 @@ namespace TennisSmash.Game
         {   // oyuncuyu yakından izler (oyun kamerasından sonra yazar); gövdenin sıçramasını kamera saklamasın diye yatayda yumuşak
             if (yakin == 0 || root == null || root.Mac == null) { yakinYer = Vector3.zero; return; }
             if (yakinKam == null) yakinKam = Camera.main; if (yakinKam == null) return;
-            var a = root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
-            yakinKam.fieldOfView = 46f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(1.1f, 2.0f, -5.4f) : new Vector3(5.6f, 1.5f, -.4f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.15f);
+            var a = yakin > 2 ? root.Mac.op : root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
+            yakinKam.fieldOfView = 46f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(1.1f, 2.0f, -5.4f) : yakin == 3 ? new Vector3(-1.1f, 2.0f, 5.4f) : yakin == 4 ? new Vector3(5.6f, 1.5f, .4f) : new Vector3(5.6f, 1.5f, -.4f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.15f);
         }
 
         IEnumerator SesSahneleri()
