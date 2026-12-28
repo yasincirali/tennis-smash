@@ -56,7 +56,7 @@ namespace TennisSmash.Game
                 M.TurAc(true, 0, -1); yield return Al("06_yetenek" + e, h);
                 M.TurAc(false, (int)Kategori.Sevinc, -1); yield return Al("07_sevinc" + e, h);
                 M.Ac(Menu.Ekran.Dukkan); yield return Al("08_dukkan" + e, h); M.TurKaydir(420f); yield return Al("08_dukkan_alt" + e, h);
-                M.Ac(Menu.Ekran.Ayarlar); yield return Al("09_ayarlar" + e, h); M.TurKaydir(420f); yield return Al("09_ayarlar_alt" + e, h);
+                M.Ac(Menu.Ekran.Ayarlar); yield return Al("09_ayarlar" + e, h); M.TurKaydir(420f); yield return Al("09_ayarlar_alt" + e, h); M.TurKaydirAlt(); yield return Al("09_ayarlar_son" + e, true);   // en altta gizlilik, destek ve istatistik: her boyda kare
                 M.Ac(Menu.Ekran.Yol); yield return Al("10_yol" + e, h);
                 M.Ac(Menu.Ekran.Kariyer); yield return Al("11_kariyer" + e, h); M.TurRakiplereKaydir(); yield return Al("11_rakipler" + e, h);
                 Kayit.GunZorla = 20280110; M.KupaAc(-1); yield return Al("12_kupa" + e, h); Kayit.GunZorla = 0;

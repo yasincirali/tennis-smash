@@ -1511,6 +1511,7 @@ namespace TennisSmash.Game
             // Reklam rızası (2026-12-22): satır yalnız rızanın sorulduğu ülkelerde çıkar (Game/Reklam.cs).
             if (Reklam.GizlilikGerekli) AyarSatir(ak, "simge_kilit", "Reklam gizliliği", "Reklam için verdiğin izni değiştir.", AyarDugme(SagSimge(Ikincil("Aç", D_KUCUK, null, Reklam.GizlilikAc, Y_YARDIM), "simge_ileri", ORMAN, 14)), true);
             SesKaynakSatiri(ak);
+            GizlilikSatirlari(ak);   // 2026-12-28 (Menu.Gizlilik.cs)
             asv.Add(ak);
             var I = Kayit.I;
             var ik = KartKutu(16); Dolgu(ik, 12, 12); ik.style.marginTop = Pt(12); ik.style.marginBottom = Pt(12); ik.style.flexShrink = 0;

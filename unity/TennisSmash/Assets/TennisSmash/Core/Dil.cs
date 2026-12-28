@@ -96,6 +96,10 @@ namespace TennisSmash.Core
             { "Oyun sessiz. Titreşim kalır.", "The game is silent. Haptics stay on." },
             { "Ses kayıtları", "Sound recordings" },
             { "Kayıtların sahipleri ve lisansları.", "Who made the recordings, and their licenses." },
+            { "Gizlilik politikası", "Privacy policy" },
+            { "Oyunun kullandığı bilgiler. Tarayıcıda açılır.", "What data the game uses. Opens in your browser." },
+            { "Destek", "Support" },
+            { "Sık sorulanlar ve iletişim. Tarayıcıda açılır.", "Common questions and contact. Opens in your browser." },
             { "Açık", "On" },
             { "turnuva|Açık", "Open" },   // turnuva kartı: açılmış, oynanabilir (ayardaki Açık/On değil)
             { "%{0}", "{0}%" },
