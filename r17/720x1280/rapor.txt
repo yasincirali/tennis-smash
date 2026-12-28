@@ -1,0 +1,11 @@
+karisim kaydi True kanal 2 hz 48000 tampon 512
+sahne h1_oyun kare 1200
+sahne h2_arka kare 1650
+sahne h3_yan kare 1650
+sahne h4_rakip_arka kare 1200
+sahne h5_rakip_yan kare 1200
+sahne h6_vole_arka kare 420
+sahne h7_vole_yan kare 420
+sahne h8_smac_arka kare 480
+sahne h9_smac_yan kare 480
+bitti hareket
