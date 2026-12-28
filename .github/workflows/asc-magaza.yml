@@ -30,6 +30,7 @@ jobs:
         run: |
           case "$DAL" in
             asc-magaza/oku-bosluklar*) python tool/asc/bosluk_oku.py ;;
+            asc-magaza/bosluk-uygula*) python tool/asc/bosluk_yaz.py ;;
             asc-magaza/oku*) python tool/asc/oku.py ;;
             asc-magaza/kuru*) python tool/asc/magaza.py --kuru && python tool/asc/oku.py ;;
             asc-magaza/uygula*) python tool/asc/magaza.py && python tool/asc/oku.py ;;
