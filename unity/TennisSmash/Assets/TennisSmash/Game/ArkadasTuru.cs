@@ -83,6 +83,7 @@ namespace TennisSmash.Game
                 for (float t = 0; t < 12f && !(root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2); t += 1f / 30f) yield return null;
                 yield return MacCek("mac_ralli_" + et);
                 yield return RakipOlc(ar.kod, et);
+                yield return BantOlc(et);
             }
             // Son maçı bitir: sayı arasında skor maç sayısına getirilir, bot oynar. Panel, rövanş ve dönüş.
             Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ArkadasOyna(D.Bul(1), 1, false);
@@ -132,6 +133,26 @@ namespace TennisSmash.Game
             Dil.Secili = Lisan.Turkce; H.IpucuDene(root.Mac.stil.ipucu); yield return Gec(.5f); bool acikti = H.IpucuYer.width > 0f; servisTut = false;
             for (int f = 0; f < 90; f++) { yield return new WaitForEndOfFrame(); if (root.Mac.faz == Faz.Ralli && H.IpucuYer.width > 0f) rallide++; }
             Say(kare > 60 && acikti && ben == 0 && op == 0 && rallide == 0 && ck == "", "ipucu " + et + ": kare " + kare + ", oyuncuya değen " + ben + ", rakibe değen " + op + ", rallide açık " + rallide + (ck == "" ? "" : ", " + ck));
+        }
+        // Skor tablosu ve bant (2026-12-29, yasin: "Tek satır"): tek satır duraklat düğmesine değmez; sayı bandı tam açıkken rakibe, oyuncuya,
+        // çizgi yazısına ve göstergelere binmez. Sayılar sırayla bana ve rakibe yazılır, her ikincisinde "Aut" yazısı da açılır.
+        Rect Kisi2(Athlete a) { var y = root.Cam.WorldToScreenPoint(Kit.W(a.gx, a.gy, 0f)); var b = root.Cam.WorldToScreenPoint(Kit.W(a.gx, a.gy, 1.9f)); float w = (b.y - y.y) * .45f; return new Rect(y.x - w * .5f, Screen.height - b.y, w, b.y - y.y); }
+        IEnumerator BantOlc(string et)
+        {
+            var H = root.HudG; var M = root.Mac; var tb = H.TabloAlan; float bos = Screen.safeArea.xMax - Hud.Pt(56f) - tb.xMax; int n = 0, op = 0, ben = 0, etk = 0, etkAcik = 0; string ck = "";
+            for (int s = 0; s < 4; s++)
+            {
+                for (float t = 0; t < 14f && !(M.faz == Faz.Ralli && M.ralli >= 2); t += 1f / 30f) yield return null; if (M.faz != Faz.Ralli) break;
+                M.TurSayi(s % 2); for (int f = 0; f < 20 && H.BantT < .05f; f++) yield return null; if (s >= 2) root.HisG.CizgiEtiketDene(23);
+                for (int f = 0; f < 24 && H.BantT >= 0f && H.BantT < Hud.BANT_KAL; f++)
+                {
+                    yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; if (b.Overlaps(Kisi2(M.me))) ben++;
+                    var e = root.HisG.EtiketAlan; if (e.height > 0f) { etkAcik++; if (e.Overlaps(b) || H.Kesisenler(e) != "yok") etk++; } string c = H.BantCakisma(); if (c != "yok") ck = c;
+                    if (f == 12 && s != 1) yield return Cek("bant_" + et + "_" + s);
+                }
+                yield return Gec(1.2f); if (M.skor.MacBitti) break;
+            }
+            Say(n > 20 && bos >= Hud.Pt(6f) && op == 0 && etk == 0 && ck == "", "bant " + et + ": tablo " + tb.width.ToString("0") + "x" + tb.height.ToString("0") + ", duraklata " + bos.ToString("0") + " pt, kare " + n + ", rakibe binen " + op + ", oyuncuya " + ben + ", yazıya " + etk + "/" + etkAcik + (ck == "" ? "" : ", " + ck));
         }
         // Rakip arkadaşın kişisiyle (Core/Kisi.KodOku) kuruldu mu ve 12 sn'de raket ya da kol vücuduna giriyor mu (IctenOlc, her ikinci kare).
         IEnumerator RakipOlc(ArkadasKod kod, string et)
