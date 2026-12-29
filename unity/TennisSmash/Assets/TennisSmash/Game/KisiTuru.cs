@@ -333,7 +333,7 @@ namespace TennisSmash.Game
                 // Raket–top (2026-12-23): raketin temasa girdiği karede (SporcuView.GIRIS sonrası) kafa merkezi ile temas noktası; top o ana kadar orada çizilir (BallView.VURUS_TUT).
                 var rv = root.Rakip.GetComponentInChildren<SporcuView>();
                 if (sv.TemasSay != tSay) { tSay = sv.TemasSay; if (tSay > 0) { uz.Add(sv.TemasUzak); if (png < 40 && t - pngT > 1.2f) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_temas_" + M.me.klip); } } }
-                if (rv != null && rv.TemasSay != rSay) { rSay = rv.TemasSay; if (rSay > 0) { uzR.Add(rv.TemasUzak); if (!rv.ServisVurdu) topR.Add((rv.RaketKafa - kure.position).magnitude); } }   // topR: çizilen top ile raket (2026-12-29)
+                if (rv != null && rv.TemasSay != rSay) { bool ilk = rSay < 0 || M.sonVuran != 1; rSay = rv.TemasSay; if (rSay > 0 && !ilk) { uzR.Add(rv.TemasUzak); if (!rv.ServisVurdu) topR.Add((rv.RaketKafa - kure.position).magnitude); } }   // topR: çizilen top ile raket (2026-12-29)
                 // Hazır ve karşılama duruşu (2026-12-24, yasin: "Karşılama pozisyonunda raket el ve diğer el sporun doğasına uygun olmalı"): sol elin orta
                 // parmağı sap eksenine ne kadar yakın (cm); iki oyuncuda da. Karşılama: RakipServis.
                 foreach (var h in new[] { sv, rv }) if (h != null) { float d = h.SolElSap(); if (d >= 0f) { int q = h == sv ? 0 : 1; tutN[q]++; tutT[q] += d; tutE[q] = Mathf.Max(tutE[q], d); } }
