@@ -591,7 +591,7 @@ namespace TennisSmash.Game
             if (vurdu && vurusta) { temasBekle = true; if (taraf == 0) M.GirisYaz(dtGercek + Mathf.Max(0f, girisSure - girisT)); }   // ses, titreşim ve tutuş raketin gerçek temas karesinde (Core/VurusHis.cs)
             ServisOturt();
             if (vurusta) KolErisim(dtGercek, temasKlipT >= 0f && a.klipT <= temasKlipT + 1e-4f); else kolEk = Vector3.zero;
-            servisTemas = false; if (temasBekle && girisT >= girisSure) { temasBekle = false; servisTemas = vurusta && GirisServis; if (vurusta) { TemasTut(a.klipT); TemasUzak = (RaketKafa - sonVurusYer - TemasEk).magnitude; TemasSay++; } }
+            servisTemas = false; TopTut = temasBekle && vurusta && !GirisServis; if (temasBekle && girisT >= girisSure) { temasBekle = false; servisTemas = vurusta && GirisServis; if (vurusta) { TemasTut(a.klipT); TemasUzak = (RaketKafa - sonVurusYer - TemasEk).magnitude; TemasSay++; } }
             if (!vitrin && !sevincOniz) AyakKilitle(dt, kesildi);
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }

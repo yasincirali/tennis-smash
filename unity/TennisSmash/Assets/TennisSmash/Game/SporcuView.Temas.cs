@@ -165,6 +165,7 @@ namespace TennisSmash.Game
         // yerde buluşurlar (BallView, yalnız benim vuruşum; Core'un topu ve saati değişmez).
         const float TOP_GEL = .7f; public Vector3 TemasEk { get; private set; }
         bool GirisServis { get { return girisAd != null && girisAd.StartsWith("serve_", System.StringComparison.Ordinal); } }
+        public bool TopTut { get; private set; }   // vuruş olayından raketin değdiği kareye kadar (o kare dahil): rakibin topu orada bekler (BallView)
         public float GirisSure { get { return girisSure; } }   // BallView: top, raket yetişene kadar bekler
         float girisSure = GIRIS;   // temasa kalan yolun süresi (gerçek sn)
         // Koşarken bacaklar ve leğen ayak işi klibinden gelir (HamleBacak'ın almadığı pay): gövdenin öne yatışı kaybolur, raket temasta klipteki yerinin 8 (yavaş)
