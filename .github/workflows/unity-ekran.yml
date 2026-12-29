@@ -74,9 +74,9 @@ jobs:
           export LIBGL_ALWAYS_SOFTWARE=1
           # Çim turnuva kortu (2026-12-23, Game/CimTuru.cs): önce / sonra kareleri, top, iz ve çizgi okunurluğu, kort maliyeti.
           mkdir -p "$RUNNER_TEMP/ekran/cim"
-          timeout 5400 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+          timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
             -force-glcore -logFile "$RUNNER_TEMP/ekran/cim/player.log" -tscim "$RUNNER_TEMP/ekran/cim" -tsdil tr || echo "oyuncu (çim) çıkış kodu $?"
-          cat "$RUNNER_TEMP/ekran/cim/rapor.txt" || true
+          ls -la "$RUNNER_TEMP/ekran/cim" | head -20; tail -60 "$RUNNER_TEMP/ekran/cim/player.log"; cat "$RUNNER_TEMP/ekran/cim/rapor.txt" || true
           grep -q "^cim bitti" "$RUNNER_TEMP/ekran/cim/rapor.txt" || { echo "::error::Çim kort turu bitmedi"; exit 1; }
 
       - uses: actions/upload-artifact@v4
