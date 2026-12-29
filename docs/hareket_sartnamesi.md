@@ -416,6 +416,7 @@ Kurallar:
   uzanma klibinde, vuruş temas noktası daha yüksekte olan slice klibindeydi. Yetişmiyorsa vuruş, hazırlandığı uzanma hareketiyle biter. Koşarken bacak katmanı gövdenin öne yatışını aldığı için
   raket 8-20 cm geride kalıyordu; gövde bu payı baştan yerleşerek verir, kolun erişimi alçak topa kalır. Son santimlerde raketin başı bilekten topa döner (en çok 24°, iki elli ve backhand volede
   34°; orada eller dizlere ve göğse çekilmez). İki oyuncuda aynıdır.
+- Vuruş anında taban: iki ayak alçakta 46, dikken 28 santimden yakınsa kalça ekseninde açılır (`TabanAc`); basan ayak kaymaz, havadaki açık basar, ikisi de basıyorsa biri küçük bir adım atar.
 - **Rakibin topu raketi bekler** (`BallView.RakipTut`). Core topu vuruş anında yola çıkarır, rakibin raketi 1-3 kare sonra girer; çizilen top raketten ortalama 32 cm uzakta yön değiştiriyordu.
   Benimkindeki gibi top raket değene kadar temas noktasında durur, sonra `RALLI_AK` sn'de Core yoluna yetişir. Core topu, saati ve denge değişmez. Kişi turu ölçer (`rakip temas karesi`).
 - **Ayak kilidi** (`SporcuView.Ayak.cs`). Basan ayak yerinde kalır; dururken duruş değişirse ayak sürünmez, küçük bir düzeltme adımı atar.
