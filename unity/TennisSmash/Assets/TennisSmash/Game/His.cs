@@ -388,8 +388,11 @@ namespace TennisSmash.Game
             if (!etiketKuruldu || etiketKap == null) return;
             var r = etiketDoc.rootVisualElement; float h = r.layout.height; if (!(h > 1f)) return;
             float ust = h * ETIKET_UST, ba = hud != null ? hud.BantAltY : -1f;
-            if (ba > 0f) ust = Mathf.Max(ust, ba - r.worldBound.yMin + Hud.Pt(ETIKET_ARALIK));
-            if (etiketT < ETIKET_SURE - 1e-4f && ust < etiketYer) ust = etiketYer;   // bir gösterim içinde yalnız aşağı (bant kapanınca zıplamaz)
+            // 2026-12-29: bant geniş çekimde kort ortasında; yazı o zaman bandın üstünde kalır (altında oyuncu durur). Yakın çekimde bant üstte, yazı altında.
+            float yu = ba > 0f && hud.BantOrtada ? hud.BantUstY - r.worldBound.yMin - Hud.Pt(ETIKET_ARALIK) - etiketKutu.layout.height : -1f;
+            if (yu > hud.TabloAlan.yMax - r.worldBound.yMin + Hud.Pt(ETIKET_ARALIK)) ust = Mathf.Min(ust, yu);
+            else if (ba > 0f) ust = Mathf.Max(ust, ba - r.worldBound.yMin + Hud.Pt(ETIKET_ARALIK));
+            else if (etiketT < ETIKET_SURE - 1e-4f && etiketYer >= 0f) ust = etiketYer;   // bant kapanınca aynı gösterimde zıplamaz
             if (Mathf.Abs(ust - etiketYer) > .5f) { etiketYer = ust; etiketKap.style.top = ust; }
         }
         // Ekran turu için: çizgi kararı etiketini elle göster (bantla aynı anda ölçülsün).

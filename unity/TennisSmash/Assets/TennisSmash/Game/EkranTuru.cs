@@ -509,7 +509,7 @@ namespace TennisSmash.Game
                 var eA = root.HisG.EtiketAlan; float bAlt = root.HudG.BantAlan.yMax, eUst = eA.height > 0f ? eA.yMin : float.NaN;
                 string eK = eA.height <= 0f ? "etiket kapalı" : (eA.Overlaps(root.HudG.BantAlan) ? "bant" : "") + (root.HudG.Kesisenler(eA) == "yok" ? "" : " " + root.HudG.Kesisenler(eA));
                 rap.AppendLine("uzun_bant " + kare + ": odul_satiri " + root.HudG.BantOdulAcik + " uzun_kazanilan " + root.Mac.uzunRalliKazanilan[0] + " kesisme " + root.HudG.BantCakisma()
-                    + " bant_alt " + bAlt.ToString("0") + " cizgi_etiket_ust " + eUst.ToString("0") + " aralik " + (eUst - bAlt).ToString("0")
+                    + " bant_alt " + bAlt.ToString("0") + " cizgi_etiket_ust " + eUst.ToString("0") + " aralik " + (eUst < bAlt ? root.HudG.BantAlan.yMin - eA.yMax : eUst - bAlt).ToString("0")
                     + " etiket_kesisme " + (eK.Trim().Length > 0 ? eK.Trim() : "yok") + " ugultu " + root.HisG.Ugultu.ToString("0.00") + " top_bakiye " + Kayit.I.top);
                 yield return Cek(kare);
                 yield break;
