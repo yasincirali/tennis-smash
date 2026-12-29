@@ -131,7 +131,7 @@ namespace TennisSmash.Game
         }
 
         IEnumerator Ralli(float sn) { for (float t = 0; t < sn && !(root.Mac.faz == Faz.Ralli && root.Mac.sonVuran == 1 && root.Mac.BenKalan < .25f); t += 1f / 30f) yield return Kare(); }
-        object Kare() { var M = root.Mac; if (kureT == null) kureT = FindFirstObjectByType<BallView>().transform.Find("kure"); gecmis[gn++ % gecmis.Length] = kureT.position; return null; }
+        object Kare() { var M = root.Mac; if (kureT == null) { var bv = FindFirstObjectByType<BallView>(); if (bv != null) kureT = bv.transform.Find("kure"); } gecmis[gn++ % gecmis.Length] = kureT != null ? kureT.position : Kit.W(M.gbx, M.gby, M.gbz); return null; }
 
         // Zemin ve çizgi: oyuncular, top, efektler gizlenmiş temiz kareden (kort boyunca bir kez). Top ve iz: rallide en az KARE_N kare; topun pikselleri
         // temiz karede topun çevresinde ve arkasında duran renklerle, izin pikseli aynı yerin temiz haliyle karşılaştırılır. (İlk tur r231 zemini oyun karesinden
