@@ -412,6 +412,12 @@ Kurallar:
 - **Geç kalan servis** (`ServisGec`). Tepeden .20 sn'den fazla sonra vurulan top temas pozunun çok altındadır; raket üstünden geçiyordu (atış 1,02 sn'de 8-12 cm, son anda
   31-46 cm). Oyuncu düşen topla birlikte dizlerini büker (en çok 34 cm), kol dirsekten bükülüp en çok 40 cm iner, kalan birkaç santimi top bekler (`servisEk`): fark en çok
   4 cm. Dirsek, ön kol raketle aynı hizada kalacak yana bükülür (`ElKaydir` onKol); eskiden geç serviste bilek 116-145° kıvrılıyordu, şimdi en çok 56°. Zamanında vurulan servis aynıdır. Core değişmedi. Kişi turu her gövdede üç geç servis ölçer (`GECSERVIS`).
+- **Uzanılan ve alçak top** (2026-12-29, `UzanSec`, `KatmanPay`, `BILEK_MAX`). Rakip alçak topa uzanıp slice vururken raket temas noktasından 58 cm'ye kadar uzakta kalıyordu: hazırlık
+  uzanma klibinde, vuruş temas noktası daha yüksekte olan slice klibindeydi. Yetişmiyorsa vuruş, hazırlandığı uzanma hareketiyle biter. Koşarken bacak katmanı gövdenin öne yatışını aldığı için
+  raket 8-20 cm geride kalıyordu; gövde bu payı baştan yerleşerek verir, kolun erişimi alçak topa kalır. Son santimlerde raketin başı bilekten topa döner (en çok 24°, iki elli ve backhand volede
+  34°; orada eller dizlere ve göğse çekilmez). İki oyuncuda aynıdır.
+- **Rakibin topu raketi bekler** (`BallView.RakipTut`). Core topu vuruş anında yola çıkarır, rakibin raketi 1-3 kare sonra girer; çizilen top raketten ortalama 32 cm uzakta yön değiştiriyordu.
+  Benimkindeki gibi top raket değene kadar temas noktasında durur, sonra `RALLI_AK` sn'de Core yoluna yetişir. Core topu, saati ve denge değişmez. Kişi turu ölçer (`rakip temas karesi`).
 - **Ayak kilidi** (`SporcuView.Ayak.cs`). Basan ayak yerinde kalır; dururken duruş değişirse ayak sürünmez, küçük bir düzeltme adımı atar.
 - **Tarama.** `fbx_icten.py` raketin nesne dönüşünü artık Unity gibi kare kare dörteve alır; Euler eğrisi iki kare arasında uzun yoldan dönüp oyunda olmayan bir
   içten geçme gösteriyordu. Yeni servis: iki gövdede 0, klip geçişlerinde (11.060 kare) 0.
