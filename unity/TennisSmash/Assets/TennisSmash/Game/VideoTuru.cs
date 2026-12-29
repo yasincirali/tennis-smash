@@ -58,12 +58,12 @@ namespace TennisSmash.Game
 
         SwipeInput Kaydir(Vurus v)
         {
-            float dx = (float)(rng.NextDouble() * 200 - 100);
+            float dx = (float)(90 + rng.NextDouble() * 110) * (sira % 2 == 0 ? 1f : -1f);
             switch (v)
             {
                 case Vurus.Sert: return new SwipeInput { dx = dx, dy = -150, speed = 2.7f, dist = 210, ms = 78 };
-                case Vurus.Slice: return new SwipeInput { dx = dx * .4f, dy = 130, speed = 1.2f, dist = 140, ms = 120 };
-                case Vurus.Kisa: return new SwipeInput { dx = dx * .2f, dy = -40, speed = .5f, dist = 45, ms = 90 };
+                case Vurus.Slice: return new SwipeInput { dx = dx * .8f, dy = 130, speed = 1.2f, dist = 140, ms = 120 };
+                case Vurus.Kisa: return new SwipeInput { dx = dx * .35f, dy = -40, speed = .5f, dist = 45, ms = 90 };
                 case Vurus.Lob: return new SwipeInput { dx = dx * .3f, dy = -170, speed = .55f, dist = 175, ms = 320, bekle = 150 };
                 default: return new SwipeInput { dx = dx, dy = -146, speed = 1.33f, dist = 200, ms = 150 };
             }
@@ -217,15 +217,15 @@ namespace TennisSmash.Game
 
         IEnumerator HareketSahneleri()
         {
-            dizi = DIZI; string[] ad = { "h1_oyun", "h2_arka", "h3_yan" }; float[] sn = { 40f, 75f, 75f };
+            dizi = new[] { Vurus.Topspin, Vurus.Slice, Vurus.Kisa, Vurus.Topspin, Vurus.Slice }; string[] ad = { "h1_yan", "h2_arka", "h3_yan" }; float[] sn = { 80f, 80f, 80f };
             for (int i = 0; i < 3; i++)
             {
-                GameRoot.Tohum = 2071; rng = new System.Random(42); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
-                servisBekle = false; yield return Gec(.5f); yakin = i; gecI = 0; Yazilar(i == 0); yield return Cek(ad[i], sn[i]); yakin = 0; Yazilar(true);
+                GameRoot.Tohum = i == 0 ? 3301 : 3307; rng = new System.Random(i == 0 ? 5 : 9); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
+                servisBekle = false; yield return Gec(.5f); yakin = i == 0 ? 3 : i; gecI = 0; Yazilar(false); yield return Cek(ad[i], sn[i]); yakin = 0; Yazilar(true);
             }
             rap.AppendLine("bitti hareket"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); AudioRenderer.Stop(); Application.Quit(0);
         }
-        static readonly float[] gecT = { 1.02f, 1.08f, 1.13f }; int gecI;   // geç servis çekimi
+        static readonly float[] gecT = { .78f, .78f, .78f }; int gecI;   // geç servis çekimi
         void Yazilar(bool ac)
         {
             His.hareketAzalt = !ac;
@@ -236,7 +236,7 @@ namespace TennisSmash.Game
         {   // oyuncuyu yakından izler (oyun kamerasından sonra yazar); gövdenin sıçramasını kamera saklamasın diye yatayda yumuşak
             if (yakin == 0 || root == null || root.Mac == null) { yakinYer = Vector3.zero; if (rak != null) { rak.Close(); rak = null; } return; }
             if (yakinKam == null) yakinKam = root.Cam; if (yakinKam == null) return;
-            if (rak == null) rak = new StreamWriter(Path.Combine(dir, "h" + (yakin + 1) + "_rakip.csv")); if (kure == null) kure = root.GetComponentInChildren<BallView>(true).transform.Find("kure"); var rsv = root.Rakip != null ? root.Rakip.Sporcu : null; if (rsv != null && kure != null && root.Mac.op != null) rak.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4:0.000},{5:0.000}", sahneKare + 1, root.Mac.op.klip, root.Mac.sonVuran, rsv.TemasSay, rsv.TemasUzak, (rsv.RaketKafa - kure.position).magnitude)); rak.Flush();
+            if (rak == null) rak = new StreamWriter(Path.Combine(dir, "h" + (yakin == 3 ? 1 : yakin + 1) + "_rakip.csv")); if (kure == null) kure = root.GetComponentInChildren<BallView>(true).transform.Find("kure"); var rsv = root.Rakip != null ? root.Rakip.Sporcu : null; if (rsv != null && kure != null && root.Mac.op != null) rak.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4:0.000},{5:0.000}", sahneKare + 1, rsv.KaynakIz.Split('@')[0] + "/" + root.Mac.op.klip, root.Mac.sonVuran, rsv.TemasSay, rsv.TemasUzak, (rsv.RaketKafa - kure.position).magnitude)); rak.Flush();
             var a = root.Mac.op; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
             yakinKam.fieldOfView = 50f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(-1.1f, 2.0f, 4.8f) : new Vector3(-5.2f, 1.5f, .3f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.05f);
         }
