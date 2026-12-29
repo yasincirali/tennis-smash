@@ -240,7 +240,7 @@ namespace TennisSmash.Game
             Vector3 y = raketKok.InverseTransformPoint(solParmak.position); y.z = 0f; return y.magnitude * 100f;
         }
 
-        const float BILEK_MAX = 24f, BILEK_IKI = 34f, KOL_IKI_ALT = .12f; float bilekAci; Vector3 bilekEksen;   // derece: temasta raketin topa dönebileceği en büyük açı
+        const float BILEK_MAX = 24f, BILEK_IKI = 34f, KOL_IKI_ALT = .12f, KOL_IKI_UST = .08f, KOL_IKI_GERI = .05f; float bilekAci; Vector3 bilekEksen;   // derece: temasta raketin topa dönebileceği en büyük açı
         // Temasta kalan farkı kol kapatır: el (iki elli backhandde iki el) kolEk kadar uzanır, raketin yönü değişmez; takipte KOL_IN'de söner.
         void KolErisim(float dtGercek, bool tut)   // tut: temastan sonra maç saati henüz akmadı (donma)
         {
@@ -250,7 +250,10 @@ namespace TennisSmash.Game
             float w = girisT < girisSure ? Duz(0f, 1f, girisT / girisSure) : temasBekle || tut ? 1f : 1f - Duz(0f, 1f, (kolSonra += dtGercek) / KOL_IN);
             if (w <= 0f) { kolEk = Vector3.zero; return; }
             KemikBul(); if (ustR == null || onR == null || elR == null) return;
-            bool bilekten = kolIki || girisAd == "bh_volley"; Vector3 uzan = kolEk; if (bilekten) uzan.y = Mathf.Max(uzan.y, -KOL_IKI_ALT);   // iki elli vuruşta ve backhand volede kollar uyluğun önünden geçer: el dizlere inmez, raketin başı iner
+            bool bilekten = kolIki || girisAd == "bh_volley"; Vector3 uzan = kolEk; if (bilekten)
+            {
+                uzan.y = Mathf.Clamp(uzan.y, -KOL_IKI_ALT, KOL_IKI_UST); Vector3 on = transform.localRotation * Vector3.forward; on.y = 0f; float g = Vector3.Dot(uzan, on); if (g < -KOL_IKI_GERI) uzan -= on * (g + KOL_IKI_GERI);
+            }   // iki elli vuruşta ve backhand volede kollar uyluğun önünden geçer: el dizlere inmez, raketin başı iner; göğüs hizasındaki topta da kollar göğse çekilmez
             bool iki = kolIki && ustL != null && onL != null && elL != null; Vector3 sol = iki ? raketKok.InverseTransformPoint(elL.position) : Vector3.zero;
             ElKaydir(ustR, onR, elR, uzan * w, GirisServis);
             if (!GirisServis)
