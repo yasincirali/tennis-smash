@@ -425,6 +425,22 @@ namespace TennisSmash.Game
             }
             return s.Length > 0 ? s : "yok";
         }
+        // GEÇİCİ (deneme turu, birleştirilmez): skor tablosu ve bant seçenekleri. tab 0 bugün, 1 tek satır, 2 saydam; bn 0 bugün, 1 kort ortasında (y verilir), 2 gizli.
+        internal Rect TabloYer { get { return tablo.worldBound; } }
+        internal void DeneTablo(int tab, int bn, float ortaY)
+        {
+            if (dilSurum != Dil.Surum) DilUygula(); gucYazi.text = Dil.T("Güç"); nedenT = 0f; neden.style.display = DisplayStyle.None; duyuru = null; servisIpucu = ralliIpucu = true;
+            bool tek = tab == 1; tablo.style.flexDirection = tek ? FlexDirection.Row : FlexDirection.Column; tablo.style.alignItems = tek ? Align.Center : Align.Stretch; tablo.style.height = tek ? new StyleLength(Pt(44)) : new StyleLength(StyleKeyword.Auto);
+            tablo.style.paddingTop = tablo.style.paddingBottom = tek ? 0f : Pt(8); tablo.style.paddingLeft = tablo.style.paddingRight = Pt(tek ? 8 : 12); tablo.style.opacity = tab == 2 ? .3f : 1f;
+            for (int t = 0; t < 2; t++)
+            {
+                nokta[t].style.marginRight = Pt(tek ? 5 : 8); oyun[t].style.width = Pt(tek ? 18 : 30); puan[t].style.width = Pt(tek ? 32 : 48); tablo[t].style.marginLeft = tek && t == 1 ? Pt(8) : 0f;
+            }
+            senYazi.style.width = tek ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Pt(AD_EN)); rakipYazi.style.width = tek ? new StyleLength(StyleKeyword.Auto) : new StyleLength(Pt(AD_EN));
+            bant.style.visibility = bn == 2 ? Visibility.Hidden : Visibility.Visible; if (bantT < 0f) return;
+            if (bn == 1) bantSar.style.top = ortaY - bant.layout.height * .5f - (Screen.height - Guvenli.yMax); else bantSar.style.top = bantUst;
+        }
+        internal void DeneBantYazi(string bas, string yazi) { bantBaslik.text = bas; bantYazi.text = yazi; }
         public void SkorBandi(Match M, int kazanan, int tur)
         {
             bool kr = M.SonKritikAlindi && M.SonKritik != Kritik.Yok && tur >= 1;   // alınan break oyun, set ve maç olayıyla gelir
