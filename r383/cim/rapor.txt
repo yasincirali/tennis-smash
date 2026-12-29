@@ -1,0 +1,29 @@
+tamam  sıradaki turnuva: Çim kupası, sahne Cim
+tamam  Çim kupası maçı çim turnuva kortunda
+tamam  cim_sonra_genis_390: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 15,710 360x54; güç 116,773 158x52
+tamam  cim_sonra_genis_375: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 8,532 360x54; güç 108,595 159x52
+tamam  cim_sonra_genis_430: çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; alt yazı 35,797 360x54; güç 136,860 158x52
+tamam  cim_sonra_genis_768: çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; alt yazı 204,889 360x54; güç 305,952 158x52
+tamam  cim_sonra_yayin_390: çakışma yok | tablo 12,12 183x98; duraklat 334,12 44x44; alt yazı 15,710 360x54; güç 13,773 158x52
+tamam  cim_sonra_yayin_375: çakışma yok | tablo 12,12 183x98; duraklat 319,12 44x44; alt yazı 8,532 360x54; güç 204,595 159x52
+tamam  cim_sonra_yayin_430: çakışma yok | tablo 12,12 183x98; duraklat 374,12 44x44; alt yazı 35,797 360x54; güç 136,860 158x52
+tamam  cim_sonra_yayin_768: çakışma yok | tablo 12,12 183x98; duraklat 712,12 44x44; alt yazı 204,889 360x54; güç 305,952 158x52
+yakın plan telsiz: kare çizimi 339.1 ms (yazılım GL, 1170×2535)
+yakın plan telli: kare çizimi 354.1 ms (yazılım GL, 1170×2535)
+tamam  maç sonu çekimi çimde: 2 kare
+maliyet cim_once: çizici 26, üçgen 23948, kort kurma en çok 12 ms, kare çizimi geniş 44.6 / yayın 39.3 ms (yazılım GL)
+okunurluk cim_once genis: top ΔE en az 27.91 (ortanca 38.42, 90 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 27.91); iz ΔE %10 45.58 (ortanca 53.28, 59; soluk iz 9.92, 15); çizgi oranı %5 2.86 (ortanca 3.15); zemin parlaklık aralığı 0.20–0.27
+okunurluk cim_once yayin: top ΔE en az 38.58 (ortanca 44.30, 42 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 37.44); iz ΔE %10 48.22 (ortanca 52.66, 42; soluk iz 0.00, 0); çizgi oranı %5 3.22 (ortanca 3.28); zemin parlaklık aralığı 0.20–0.25
+maliyet cim_sonra: çizici 26, üçgen 29978, kort kurma en çok 20 ms, kare çizimi geniş 48.5 / yayın 41.6 ms (yazılım GL)
+okunurluk cim_sonra genis: top ΔE en az 29.31 (ortanca 46.99, 90 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 21.27); iz ΔE %10 53.09 (ortanca 66.82, 56; soluk iz 36.65, 14); çizgi oranı %5 3.26 (ortanca 3.79); zemin parlaklık aralığı 0.09–0.19
+okunurluk cim_sonra yayin: top ΔE en az 40.60 (ortanca 51.86, 42 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 34.23); iz ΔE %10 57.94 (ortanca 67.23, 20; soluk iz 26.29, 16); çizgi oranı %5 3.38 (ortanca 3.94); zemin parlaklık aralığı 0.09–0.18
+maliyet toprak: çizici 26, üçgen 23948, kort kurma en çok 9 ms, kare çizimi geniş 44.5 / yayın 38.7 ms (yazılım GL)
+okunurluk toprak genis: top ΔE en az 35.31 (ortanca 46.33, 30 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 29.74); iz ΔE %10 33.44 (ortanca 64.41, 19; soluk iz 9.04, 5); çizgi oranı %5 3.62 (ortanca 3.75); zemin parlaklık aralığı 0.09–0.21
+okunurluk toprak yayin: top ΔE en az 29.36 (ortanca 43.78, 14 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 30.46); iz ΔE %10 64.11 (ortanca 64.55, 15; soluk iz 0.00, 0); çizgi oranı %5 3.75 (ortanca 3.81); zemin parlaklık aralığı 0.10–0.20
+maliyet sert: çizici 26, üçgen 23948, kort kurma en çok 9 ms, kare çizimi geniş 42.9 / yayın 38.9 ms (yazılım GL)
+okunurluk sert genis: top ΔE en az 38.33 (ortanca 79.82, 30 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 39.16); iz ΔE %10 53.79 (ortanca 64.23, 17; soluk iz 5.25, 7); çizgi oranı %5 4.30 (ortanca 4.71); zemin parlaklık aralığı 0.14–0.18
+okunurluk sert yayin: top ΔE en az 45.96 (ortanca 64.30, 14 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 46.74); iz ΔE %10 56.18 (ortanca 65.30, 8; soluk iz 30.63, 7); çizgi oranı %5 4.59 (ortanca 4.78); zemin parlaklık aralığı 0.14–0.16
+tamam  okunurluk ölçütü genis: öteki kortların en zayıfı top 27.9, iz 33.4, çizgi 2.86
+tamam  okunurluk ölçütü yayin: öteki kortların en zayıfı top 29.4, iz 48.2, çizgi 3.22
+tamam  ölçünün sınaması: çim rengi topta en az 7.67, sınır 25.1 (altında kalmalı)
+cim bitti, bulgu 0
