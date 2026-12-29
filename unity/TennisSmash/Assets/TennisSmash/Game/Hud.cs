@@ -17,7 +17,7 @@ namespace TennisSmash.Game
         static readonly string[] PUAN = { "0", "15", "30", "40", "Av" };
         static readonly string[] SAYI = new string[100];
         static Hud() { for (int i = 0; i < SAYI.Length; i++) SAYI[i] = i.ToString(); }
-        public const int RALLI_ESIK = 4, RALLI_UZUN = 8; const float DUYURU_SURE = 3.5f;   // iki kısa cümle rahat okunur
+        public const int RALLI_ESIK = 4, RALLI_UZUN = 8;
         // Kadraj bantları (2026-12-13, kamera düzeltmesi; GameRoot.Kadrajla okur). Üst: iki satırlık skor tablosu (12 + 2 × ~27 +
         // 2 × 8 pt dolgu ≈ 82) + pay. Alt: Güç çubuğu (20 + ~46 pt) + pay. Tablo büyürse bu sayı da büyümeli, yoksa kort altında kalır.
         public const float UST_PT = 88f, ALT_PT = 76f;
@@ -194,7 +194,7 @@ namespace TennisSmash.Game
         string ipucu = "Yeniden oynamak için dokun";
         public void Ipucu(string s) { ipucu = s; if (bitisIpucu != null) bitisIpucu.text = Dil.T(s); }
         // Rakip adı ve maç başı duyurusu (2026-12-10, kişilikli rakipler): dizgeler rakip değişince bir kez kurulur (karede ayırma yok).
-        string rakipHam = "Rakip", rakipAd = Dil.T("Rakip"), duyuru; Label rakipYazi;
+        string rakipHam = "Rakip", rakipAd = Dil.T("Rakip"); Label rakipYazi;
         public void Rakip(string ad)
         {
             rakipHam = ad; rakipAd = Dil.T(ad); adBak = true; cDurum = -1; BaskiDizgeleri(); cBaski = -1;
@@ -211,7 +211,46 @@ namespace TennisSmash.Game
             for (int n = rakipAd.Length - 1; n > 0; n--) { s = rakipAd.Substring(0, n) + "."; if (AdOlc(s) <= en) break; }
             rakipAd = s; rakipYazi.text = s; BaskiDizgeleri(); cBaski = -1; cDurum = -1;
         }
-        public void Duyuru(string s) { duyuru = s; }
+        // Uzun ipuçları (2026-12-29, yasin: "Kort ortasında"): sıra Core/IpucuSira.cs'de. Kutu servis beklenirken filenin bu yanında durur, top
+        // oyuna girince kapanır. Oyuncu ve rakip arka çizgilerde olduğundan kutu ikisine de değmez. Antrenmanda servis yok: eski yer ve süre.
+        readonly IpucuSira ipuclari = new IpucuSira();
+        internal IpucuSira Ipuclari { get { return ipuclari; } }   // ekran turu
+        internal Rect IpucuYer { get { return ipuclari.Acik != null && GorunurOlc(neden) ? neden.worldBound : Rect.zero; } }   // ekran turu: açık ipucunun kutusu (yoksa sıfır)
+        internal void IpucuDene(string s) { IpucuSil(); servisIpucu = ralliIpucu = true; ipuclari.Ekle(s); }   // ekran turu: yalnız bu ipucu
+        internal Rect sonOyuncu;   // ekran turu: oyuncunun ekrandaki yeri (GucKac)
+        internal static float KortOrtaY = -1f;   // kendi servis karemin ortası, panel pikseli (y aşağı); GameRoot.Kadrajla yazar
+        internal const string SERVIS_IPUCU = "Parmağını bas: top havalanır. Top tepedeyken kaydır.", RALLI_IPUCU = "Yukarı kaydır: topspin, hızlı: sert, aşağı: slice, kısa: drop. Yukarı itip durursan lob.";
+        public void Duyuru(string s) { ipuclari.Ekle(s); }
+        // Yeni maç: önceki maçtan bekleyen ipucu kalmaz; gösterilememiş servis ve vuruş anlatımı yeniden sıraya girebilir.
+        public void IpucuSil()
+        {
+            if (ipuclari.Var(SERVIS_IPUCU)) servisIpucu = false; if (ipuclari.Var(RALLI_IPUCU)) ralliIpucu = false;
+            bool acikti = ipuclari.Acik != null; ipuclari.Sil(); for (int i = 0; i < kocBekleyen.Length; i++) kocBekleyen[i] = null; if (acikti) neden.style.display = DisplayStyle.None;
+        }
+        bool nedenOrta;
+        void NedenYer(bool orta)
+        {
+            orta &= KortOrtaY >= 0f; if (orta == nedenOrta && !orta) return; nedenOrta = orta;
+            if (orta) { nedenSarK.style.bottom = StyleKeyword.Auto; nedenSarK.style.top = KortOrtaY - (Screen.height - Guvenli.yMax); neden.style.translate = new Translate(0f, Length.Percent(-50f)); }
+            else { nedenSarK.style.top = StyleKeyword.Auto; nedenSarK.style.bottom = Pt(ALT_PT + 4f); neden.style.translate = new Translate(0f, 0f); }
+        }
+        void KocGoruldu(string s) { for (int i = 0; i < kocBekleyen.Length; i++) if (kocBekleyen[i] == s) { kocBekleyen[i] = null; kocBayrak |= 1 << i; PlayerPrefs.SetInt(K_KOC, kocBayrak); PlayerPrefs.Save(); } }
+        void IpucuIlerle(Match M, float dt, bool bitti)
+        {
+            if (M.Antrenman) { if (ipuclari.Sayi > 0) { NedenBoy(true); NedenYer(false); string a = ipuclari.Al(); KocGoruldu(a); neden.text = Dil.T(a); nedenT = IpucuSira.SURE; } return; }
+            bool hazir = M.faz == Faz.Servis && M.ServisHazir && !bitti; int sv = M.Servisci;
+            // Oturumda bir kez: kendi servisimde önce atış, rakibin servisinde önce vuruş anlatılır; ikisi de rakibin tarzından önce gelir.
+            if (hazir && !servisIpucu && sv == 0) { servisIpucu = true; ipuclari.Ekle(SERVIS_IPUCU, 0); }
+            if (hazir && !ralliIpucu) { ralliIpucu = true; ipuclari.Ekle(RALLI_IPUCU, ipuclari.Var(SERVIS_IPUCU) && sv == 0 ? 1 : 0); }
+            // Kutuda başka yazı (sayı nedeni, canlı maç satırı), vuruş ya da çizgi etiketi veya skor bandı varken bekler: üst üste binmez.
+            bool uygun = (hazir || ipuclari.Acik != null && M.faz == Faz.Servis && !bitti) && nedenT <= 0f && cCanli == null && canliYazi == null && bantT < 0f && !degAcik && !(cizgiEtiket != null && GorunurOlc(cizgiEtiket));
+            bool durdu = dur.style.visibility == Visibility.Hidden;   // duraklat paneli açık: süre akmaz
+            if (!ipuclari.Adim(durdu ? 0f : dt, uygun)) return;
+            string s = ipuclari.Acik;
+            if (s == null) { if (nedenT <= 0f && cCanli == null) neden.style.display = DisplayStyle.None; return; }
+            KocGoruldu(s);
+            NedenBoy(true); NedenYer(true); neden.text = Dil.T(s); neden.style.display = DisplayStyle.Flex;
+        }
         // Canlı maç satırı (2026-12-23, GameRoot.Canli.cs): bağlantı zayıf, arkadaş bekleniyor, servis saati. Ayrı gösterge değil: sayı nedeni ve
         // duyuruyla aynı kutuda durur ve sürdükçe onların yerine geçer, bu yüzden hiçbir şeyle üst üste binemez.
         // Küçük yazı, tek satır: sürdüğü sırada top bana gelebilir, dar telefonda oyuncumu örtmesin.
@@ -262,14 +301,15 @@ namespace TennisSmash.Game
 
         // Koç ipuçları (2026-12-13, yasin: "muhteşem vuruşu nasıl yapacağını bilebilmeli oyuncu"): her ipucu oyunda yeri gelince
         // (His tetikler: ilk Erken/Geç, rakibin ilk lobu, fileye çıkışı ...) yalnız bir kez, kalıcı bayrakla (PlayerPrefs ts_koc).
-        // Başka duyuru açıkken gösterilmez ve false döner: koşul tekrar oluşunca yeniden denenir. Dizgeler çağıranın sabitleri.
-        const string K_KOC = "ts_koc"; static int kocBayrak = -1;
+        // 2026-12-29: sonraki serviste görünür, bayrak görününce yazılır. Sırada iki ipucu varken false döner: koşul tekrar oluşunca
+        // yeniden denenir. Dizgeler çağıranın sabitleri.
+        const string K_KOC = "ts_koc"; static int kocBayrak = -1; readonly string[] kocBekleyen = new string[32];
         public bool Koc(int bit, string yazi)
         {
             if (kocBayrak < 0) kocBayrak = PlayerPrefs.GetInt(K_KOC, 0);
             if ((kocBayrak & (1 << bit)) != 0) return true;
-            if (!kuruldu || duyuru != null || nedenT > 0f || degAcik) return false;
-            kocBayrak |= 1 << bit; PlayerPrefs.SetInt(K_KOC, kocBayrak); PlayerPrefs.Save(); duyuru = yazi; return true;
+            if (kocBekleyen[bit] != null) return true; if (!kuruldu || ipuclari.Sayi > 1 || !ipuclari.Ekle(yazi)) return false;
+            kocBekleyen[bit] = yazi; return true;
         }
         public static void KocSifirla() { kocBayrak = 0; PlayerPrefs.SetInt(K_KOC, 0); PlayerPrefs.Save(); }
         const int OKUMA_UYAR = 3; const string OKUMA_YAZI = "Rakip oyununu okudu. Yönü ya da vuruşu değiştir."; int sonOkuma;
@@ -389,6 +429,7 @@ namespace TennisSmash.Game
         static bool Ortusur(Rect o, float x, Rect b, float p) { return o.x < x + b.width + p && o.xMax > x - p && o.yMax > b.y - p && o.y < b.yMax + p; }
         internal void GucKac(Rect oyuncu, bool acik, float dt)
         {
+            sonOyuncu = acik ? oyuncu : Rect.zero;
             if (!kuruldu || gucKutu == null) return; if (!acik) oyuncu = new Rect(-9999f, -9999f, 1f, 1f); var b = gucKutu.worldBound; if (b.height < 1f) return; float kw = kok.worldBound.width, yan = kw * .5f - Pt(GUC_EN * .5f + GUC_KENAR), ox = kok.worldBound.center.x, x0 = ox - b.width * .5f; gucT += dt;
             if (gucHedef == 0) { if (Ortusur(oyuncu, x0, b, Pt(GUC_PAY))) { gucHedef = oyuncu.center.x < ox ? 1 : -1; gucT = 0f; } }
             else if (Ortusur(oyuncu, x0 + gucHedef * yan, b, Pt(GUC_PAY)) && !Ortusur(oyuncu, x0 - gucHedef * yan, b, Pt(GUC_PAY))) { gucHedef = -gucHedef; gucT = 0f; }
@@ -585,10 +626,6 @@ namespace TennisSmash.Game
                 cGuc = gc; bool hazir = gc == 100; gucDolu.style.width = Length.Percent(hazir ? 100f : gc * 2f);
                 gucDolu.style.backgroundColor = hazir ? Kit.Hex("#E2703A") : Kit.Hex("#d9f03a"); gucYazi.text = Dil.T(hazir ? "Süper hazır: sert vur" : "Güç");
             }
-            // Servis ipucu: oturumda ilk kendi servisimde bir kez (atış yeni bir hareket; sonra tekrar etmez).
-            if (!servisIpucu && M.faz == Faz.Servis && sv == 0 && M.ServisHazir && !bitti) { servisIpucu = true; duyuru = "Parmağını bas: top havalanır. Top tepedeyken kaydır."; }
-            // 2026-12-15 vuruş standardı: ilk kez top bana gelirken şekiller bir kez söylenir (önizleme parmak ekrandayken gösterir).
-            else if (!ralliIpucu && M.faz == Faz.Ralli && M.gelenTaraf == 0 && !bitti && duyuru == null) { ralliIpucu = true; duyuru = "Yukarı kaydır: topspin, hızlı: sert, aşağı: slice, kısa: drop. Yukarı itip durursan lob."; }
             int rl = (M.faz == Faz.Ralli || M.faz == Faz.Ara) && M.ralli >= RALLI_ESIK && !bitti && !M.Makineli ? M.ralli : 0;   // makinede ralli yok (her top ayrı)
             if (rl != cRalli)
             {
@@ -612,25 +649,26 @@ namespace TennisSmash.Game
                     else antSatir.text = Dil.F("İçeride {0} / {1}", a.iceri, a.top) + (M.Karisik ? "" : "\n" + Dil.F("Doğru vuruş {0}", a.dogru));
                 }
                 // Aynı sonuç yazısı art arda gelebilir ("İçeride"): sonuç sayacı değişince de gösterilir.
-                if (a.sonucNo != cAntSonuc) { cAntSonuc = a.sonucNo; if (!string.IsNullOrEmpty(M.sonNeden)) { cNeden = M.sonNeden; NedenBoy(false); neden.text = Dil.T(cNeden); nedenT = 1.2f; } }
+                if (a.sonucNo != cAntSonuc) { cAntSonuc = a.sonucNo; if (!string.IsNullOrEmpty(M.sonNeden)) { cNeden = M.sonNeden; NedenBoy(false); NedenYer(false); neden.text = Dil.T(cNeden); nedenT = 1.2f; } }
             }
             // Sayı nedeni ~1,2 sn (Core sonNeden değişince; aynı neden art arda gelirse Vurgu tetikler).
             if (!ReferenceEquals(M.sonNeden, cNeden) || (vurguT > 0f && nedenT <= 0f && !string.IsNullOrEmpty(M.sonNeden) && M.faz == Faz.Ara))
-            { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { NedenBoy(false); neden.text = Dil.T(cNeden); nedenT = 1.2f; } }
+            { cNeden = M.sonNeden; if (!string.IsNullOrEmpty(cNeden)) { NedenBoy(false); NedenYer(M.faz == Faz.Servis); neden.text = Dil.T(cNeden); nedenT = 1.2f; } }   // servis beklenirken ("Top tepedeyken kaydır") ipucunun yerinde
             // Okuma uyarısı (2026-12-13, Match okuma): rakip aynı vuruşu aynı yere üçüncü kez okuyunca oyuncu nedenini görsün;
             // yoksa rakip "birden hatasız" olur ve kural gizli kalır. Sabit dizge, eşik geçişinde bir kez.
-            int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR && duyuru == null) duyuru = OKUMA_YAZI; sonOkuma = ok;
-            if (duyuru != null) { NedenBoy(true); neden.text = Dil.T(duyuru); nedenT = DUYURU_SURE; duyuru = null; }
+            int ok = M.Okuma; if (ok == OKUMA_UYAR && sonOkuma < OKUMA_UYAR) ipuclari.Ekle(OKUMA_YAZI); sonOkuma = ok;
             float dt = Saat.Dt;
             YalinIlerle(SonCekim.Plan(M) != SonPlan.Genel, dt);
             BantIlerle(dt, bitti || M.Antrenman);
             DegisimIlerle(M, dt);
             if (canliYazi != null || cCanli != null)
             {
-                if (canliYazi != cCanli) { cCanli = canliYazi; if (cCanli != null) { NedenBoy(true); neden.text = Dil.T(cCanli); nedenT = 0f; neden.style.display = bitti ? DisplayStyle.None : DisplayStyle.Flex; } else if (nedenT <= 0f) neden.style.display = DisplayStyle.None; }
-                else if (nedenT > 0f) { nedenT = 0f; NedenBoy(true); neden.text = Dil.T(cCanli); }   // bu arada yazılan sayı nedeni satırı geri alır
+                if (canliYazi != cCanli) { cCanli = canliYazi; if (cCanli != null) { NedenBoy(true); NedenYer(false); neden.text = Dil.T(cCanli); nedenT = 0f; neden.style.display = bitti ? DisplayStyle.None : DisplayStyle.Flex; } else if (nedenT <= 0f) neden.style.display = DisplayStyle.None; }
+                else if (nedenT > 0f) { nedenT = 0f; NedenBoy(true); NedenYer(false); neden.text = Dil.T(cCanli); }   // bu arada yazılan sayı nedeni satırı geri alır
             }
+            if (nedenOrta && nedenT > 0f && M.faz == Faz.Ralli) nedenT = dt * .5f;   // kısa yazı da top oyuna girince ortada kalmaz
             if (nedenT > 0f) { nedenT -= dt; neden.style.display = nedenT > 0f && !bitti && !degAcik ? DisplayStyle.Flex : DisplayStyle.None; }
+            IpucuIlerle(M, dt, bitti);
             if (vurguT > 0f)
             {   // HUD vurgusu: skor tablosu kısa süre büyür (hareketAzalt'ta yalnız zemin aydınlanır)
                 vurguT = Mathf.Max(0f, vurguT - dt); float u = vurguT / .25f;
