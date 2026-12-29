@@ -1,0 +1,85 @@
+MAC erkek_genis rakip vuruş 15, raket kafası–top uzaklığı ort 0.00 en çok 0.00 m
+MAC erkek_genis rakip temas karesi 15, çizilen top–raket ort 0.00 en çok 0.00 m, 20 cm üstü 0
+TUTUS erkek_genis hazır duruş kare 130, sol el–sap uzaklığı ort 16.2 en çok 97.2 cm
+TUTUS erkek_genis rakip hazır duruş kare 204, sol el–sap uzaklığı ort 13.2 en çok 76.9 cm
+KESİM erkek_genis kesim oturtma erkek: eklem 19, en büyük hata 0.0 mm (calf_l), ölçek 0.5319, el yönü 1.5E-1
+MAC erkek_genis vuruş 16, raket kafası–top uzaklığı ort 0.02 en çok 0.16 m
+  ara_sevinc0 kare 16 içten 0 saç×forma 0
+  ara_sevinc1 kare 17 içten 0 saç×forma 0
+  bh2_drive kare 49 içten 0 saç×forma 0
+  bh_stretch kare 116 içten 0 saç×forma 0
+  bh_volley kare 117 içten 0 saç×forma 0
+  fh_stretch kare 70 içten 0 saç×forma 0
+  fh_topspin kare 91 içten 0 saç×forma 0
+  fh_volley kare 115 içten 0 saç×forma 0
+  rakip_bh1_slice kare 47 içten 0 saç×forma 0
+  rakip_bh2_drive kare 203 içten 0 saç×forma 0
+  rakip_fh_open kare 35 içten 0 saç×forma 0
+  rakip_fh_slice kare 54 içten 0 saç×forma 0
+  rakip_fh_topspin kare 305 içten 0 saç×forma 0
+  rakip_ready_return kare 43 içten 0 saç×forma 0
+  serve_flat kare 129 içten 0 saç×forma 62
+  serve_setup kare 37 içten 0 saç×forma 56
+MAC erkek_yayin rakip vuruş 14, raket kafası–top uzaklığı ort 0.03 en çok 0.13 m
+MAC erkek_yayin rakip temas karesi 14, çizilen top–raket ort 0.03 en çok 0.13 m, 20 cm üstü 0
+TUTUS erkek_yayin hazır duruş kare 163, sol el–sap uzaklığı ort 4.6 en çok 4.7 cm
+TUTUS erkek_yayin rakip hazır duruş kare 269, sol el–sap uzaklığı ort 10.6 en çok 71.6 cm
+KESİM erkek_yayin kesim oturtma erkek: eklem 19, en büyük hata 0.0 mm (calf_l), ölçek 0.5319, el yönü 1.5E-1
+MAC erkek_yayin vuruş 16, raket kafası–top uzaklığı ort 0.01 en çok 0.06 m
+  ara_sevinc0 kare 17 içten 0 saç×forma 0
+  bh2_drive kare 154 içten 0 saç×forma 0
+  bh_stretch kare 100 içten 0 saç×forma 0
+  fh_stretch kare 214 içten 0 saç×forma 0
+  fh_topspin kare 171 içten 0 saç×forma 0
+  rakip_bh1_slice kare 54 içten 0 saç×forma 0
+  rakip_bh2_drive kare 257 içten 0 saç×forma 0
+  rakip_fh_open kare 22 içten 0 saç×forma 0
+  rakip_fh_slice kare 49 içten 0 saç×forma 0
+  rakip_fh_stretch kare 125 içten 0 saç×forma 0
+  rakip_fh_topspin kare 180 içten 0 saç×forma 0
+  rakip_ready_return kare 29 içten 0 saç×forma 0
+  serve_flat kare 77 içten 0 saç×forma 59
+  serve_setup kare 24 içten 0 saç×forma 50
+MAC kadin_genis rakip vuruş 15, raket kafası–top uzaklığı ort 0.00 en çok 0.03 m
+MAC kadin_genis rakip temas karesi 15, çizilen top–raket ort 0.00 en çok 0.03 m, 20 cm üstü 0
+TUTUS kadin_genis hazır duruş kare 170, sol el–sap uzaklığı ort 34.3 en çok 89.0 cm
+TUTUS kadin_genis rakip hazır duruş kare 287, sol el–sap uzaklığı ort 4.5 en çok 5.0 cm
+KESİM kadin_genis kesim oturtma kadın: eklem 19, en büyük hata 0.0 mm (foot_l), ölçek 0.5319, el yönü 1.5E-1
+MAC kadin_genis vuruş 16, raket kafası–top uzaklığı ort 0.02 en çok 0.12 m
+  ara_sevinc0 kare 16 içten 0 saç×forma 0
+  ara_sevinc1 kare 16 içten 0 saç×forma 0
+  ara_sevinc2 kare 17 içten 0 saç×forma 0
+  bh2_drive kare 145 içten 0 saç×forma 0
+  bh_stretch kare 39 içten 0 saç×forma 0
+  bh_volley kare 35 içten 0 saç×forma 0
+  fh_stretch kare 47 içten 0 saç×forma 0
+  fh_topspin kare 181 içten 0 saç×forma 0
+  fh_volley kare 36 içten 0 saç×forma 0
+  rakip_bh1_slice kare 43 içten 0 saç×forma 0
+  rakip_bh2_drive kare 364 içten 0 saç×forma 0
+  rakip_fh_open kare 44 içten 0 saç×forma 0
+  rakip_fh_slice kare 52 içten 0 saç×forma 0
+  rakip_fh_topspin kare 96 içten 0 saç×forma 0
+  rakip_ready_return kare 58 içten 0 saç×forma 0
+  serve_flat kare 174 içten 0 saç×forma 162
+  serve_setup kare 49 içten 0 saç×forma 152
+MAC kadin_yayin rakip vuruş 15, raket kafası–top uzaklığı ort 0.00 en çok 0.02 m
+MAC kadin_yayin rakip temas karesi 15, çizilen top–raket ort 0.00 en çok 0.02 m, 20 cm üstü 0
+TUTUS kadin_yayin hazır duruş kare 163, sol el–sap uzaklığı ort 11.1 en çok 64.9 cm
+TUTUS kadin_yayin rakip hazır duruş kare 256, sol el–sap uzaklığı ort 4.6 en çok 4.8 cm
+KESİM kadin_yayin kesim oturtma kadın: eklem 19, en büyük hata 0.0 mm (foot_l), ölçek 0.5319, el yönü 1.5E-1
+MAC kadin_yayin vuruş 17, raket kafası–top uzaklığı ort 0.01 en çok 0.05 m
+  ara_sevinc0 kare 17 içten 0 saç×forma 0
+  bh2_drive kare 212 içten 0 saç×forma 0
+  bh_stretch kare 150 içten 0 saç×forma 0
+  fh_stretch kare 150 içten 0 saç×forma 0
+  fh_topspin kare 126 içten 0 saç×forma 0
+  rakip_bh1_slice kare 52 içten 0 saç×forma 0
+  rakip_bh2_drive kare 242 içten 0 saç×forma 0
+  rakip_fh_open kare 103 içten 0 saç×forma 0
+  rakip_fh_stretch kare 60 içten 0 saç×forma 0
+  rakip_fh_topspin kare 227 içten 0 saç×forma 0
+  rakip_ready_return kare 29 içten 0 saç×forma 0
+  serve_flat kare 75 içten 0 saç×forma 162
+  serve_setup kare 24 içten 0 saç×forma 125
+kisi bitti
