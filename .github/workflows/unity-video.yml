@@ -89,7 +89,7 @@ jobs:
             ffmpeg -loglevel error -y -framerate 60 -i "$d/%05d.jpg" -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -movflags +faststart "$O/$n.mp4"
             cp "$d/olay.csv" "$O/${n}_olay.csv" || true
           done
-          cp -r "$K/ses" "$O/" || true; cp "$K"/ses.csv "$K"/rapor.txt "$K"/player.log "$O/" || true
+          cp -r "$K/ses" "$O/" || true; cp "$K"/h*_rakip.csv "$K"/ses.csv "$K"/rapor.txt "$K"/player.log "$O/" || true
           ls -la "$O"; du -sh "$O"
 
       - uses: actions/upload-artifact@v4

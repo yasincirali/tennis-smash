@@ -217,10 +217,10 @@ namespace TennisSmash.Game
 
         IEnumerator HareketSahneleri()
         {
-            dizi = DIZI; string[] ad = { "h1_oyun", "h2_arka", "h3_yan" }; float[] sn = { 30f, 45f, 45f };
+            dizi = DIZI; string[] ad = { "h1_oyun", "h2_arka", "h3_yan" }; float[] sn = { 40f, 75f, 75f };
             for (int i = 0; i < 3; i++)
             {
-                GameRoot.Tohum = 2070 + i; rng = new System.Random(41 + i); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
+                GameRoot.Tohum = 2071; rng = new System.Random(42); sira = 0; root.ZeminSec(1); yield return Gec(.3f); if (root.Men.Acik) root.MacaGir();
                 servisBekle = false; yield return Gec(.5f); yakin = i; gecI = 0; Yazilar(i == 0); yield return Cek(ad[i], sn[i]); yakin = 0; Yazilar(true);
             }
             rap.AppendLine("bitti hareket"); ses.Close(); File.WriteAllText(Path.Combine(dir, "rapor.txt"), rap.ToString()); AudioRenderer.Stop(); Application.Quit(0);
@@ -231,13 +231,14 @@ namespace TennisSmash.Game
             His.hareketAzalt = !ac;
             foreach (var d in FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) if (d.rootVisualElement != null) d.rootVisualElement.style.opacity = ac ? 1f : 0f;
         }
-        Vector3 yakinYer; Camera yakinKam;
+        StreamWriter rak; Vector3 yakinYer; Camera yakinKam;
         void LateUpdate()
         {   // oyuncuyu yakından izler (oyun kamerasından sonra yazar); gövdenin sıçramasını kamera saklamasın diye yatayda yumuşak
-            if (yakin == 0 || root == null || root.Mac == null) { yakinYer = Vector3.zero; return; }
+            if (yakin == 0 || root == null || root.Mac == null) { yakinYer = Vector3.zero; if (rak != null) { rak.Close(); rak = null; } return; }
             if (yakinKam == null) yakinKam = root.Cam; if (yakinKam == null) return;
-            var a = root.Mac.me; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
-            yakinKam.fieldOfView = 46f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(1.1f, 2.0f, -5.4f) : new Vector3(5.6f, 1.5f, -.4f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.4f);
+            if (rak == null) rak = new StreamWriter(Path.Combine(dir, "h" + (yakin + 1) + "_rakip.csv")); var rsv = root.Rakip.Sporcu; if (rsv != null) rak.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4:0.000},{5:0.000}", sahneKare + 1, root.Mac.op.klip, root.Mac.sonVuran, rsv.TemasSay, rsv.TemasUzak, (rsv.RaketKafa - kure.position).magnitude)); rak.Flush();
+            var a = root.Mac.op; Vector3 p = Kit.W(a.gx, a.gy, 0f); yakinYer = yakinYer == Vector3.zero || (yakinYer - p).magnitude > 4f ? p : Vector3.Lerp(yakinYer, p, 1f - Mathf.Exp(-Time.deltaTime / .15f));
+            yakinKam.fieldOfView = 50f; yakinKam.transform.position = yakinYer + (yakin == 1 ? new Vector3(-1.1f, 2.0f, 4.8f) : new Vector3(-5.2f, 1.5f, .3f)); yakinKam.transform.LookAt(yakinYer + Vector3.up * 1.05f);
         }
 
         IEnumerator SesSahneleri()
