@@ -367,6 +367,7 @@ namespace TennisSmash.Game
         public const float BANT_ARALIK = 8f, BANT_UST_PT = 110f;
         VisualElement bantSar; float bantUst = -1f; bool bantOrta;
         internal Rect TabloAlan { get { return tablo != null ? tablo.worldBound : Rect.zero; } }
+        internal int BantNo { get; private set; }   // her bant açılışında artar
         public bool BantOrtada { get { return bantOrta; } }
         public float BantUstY => bantT >= 0f && bantSar != null && kok != null && bantUst >= 0f ? kok.worldBound.yMin + bantUst : -1f;
         void BantYerlestir()
@@ -389,17 +390,23 @@ namespace TennisSmash.Game
             {
                 if (bantUst >= 0f && bantBoy == h) return;   // yeri belli: gösterim boyunca sabit
                 if (!(h > 1f)) { bantSar.style.top = KortOrtaY - k0; bantUst = -1f; return; }   // ilk kare: boyu daha ölçülmedi (bant bu karede saydam)
-                float alt = kok.worldBound.yMax - Pt(ALT_PT + 50f) - h, m = KortOrtaY - h * .5f; var o = sonOyuncu;
-                if (o.width > 0f && o.xMax > cx - w * .5f - ara && o.xMin < cx + w * .5f + ara && o.yMax > m - ara && o.yMin < m + h + ara)
+                // Aday yerler: ortası, oyuncunun üstü ve altı, rakibin hemen altı. İki oyuncuyu en az örten, eşitse ortaya en yakın olan seçilir.
+                float alt = Mathf.Max(y, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h), m = KortOrtaY - h * .5f, x = cx - w * .5f, pay = Pt(BANT_KACIS), en = float.MaxValue, sec = m;
+                for (int i = 0; i < 4; i++)
                 {
-                    float yu = o.yMin - ara - h, ya = o.yMax + ara; bool uo = yu >= y, ao = ya <= alt;
-                    if (uo && (!ao || m - yu <= ya - m)) m = yu; else if (ao) m = ya;
+                    float d = Mathf.Clamp(i == 0 ? m : i == 1 ? sonOyuncu.yMin - pay - h : i == 2 ? sonOyuncu.yMax + pay : sonRakip.yMax + ara, y, alt); if (i > 0 && (i < 3 ? sonOyuncu : sonRakip).width <= 0f) continue;
+                    float bedel = KisiOrtu(new Rect(x, d - pay, w, h + 2f * pay)) * 4f + Mathf.Abs(d - m) / Mathf.Max(1f, kok.layout.height); if (bedel < en - 1e-4f) { en = bedel; sec = d; }
                 }
+                m = sec;
                 y = Mathf.Max(y, m); bantBoy = h; bantUst = y - k0; bantSar.style.top = bantUst; return;
             }
             y -= k0; if (y > bantUst + .5f) { bantUst = y; bantSar.style.top = y; }
         }
-        float bantBoy;
+        float bantBoy; const float BANT_KACIS = 14f;   // oyuncu sayıdan sonra birkaç adım daha atar
+        internal Rect sonRakip;   // rakibin ekrandaki yeri (NefesGosterge)
+        // Dikdörtgen iki oyuncunun ne kadarını örtüyor (0 hiç, 1 birinin tamamı).
+        internal float KisiOrtu(Rect r) { return KisiOrt(r, sonOyuncu) + KisiOrt(r, sonRakip); }
+        static float KisiOrt(Rect b, Rect o) { if (o.width <= 0f || o.height <= 0f) return 0f; float w = Mathf.Min(b.xMax, o.xMax) - Mathf.Max(b.x, o.x), h = Mathf.Min(b.yMax, o.yMax) - Mathf.Max(b.y, o.y); return w > 0f && h > 0f ? w * h / (o.width * o.height) : 0f; }
         // Çizgi yazısı bandın altında (2026-12-18, yasin: "Yazıyı bandın altına indir"; ekran turu r116: tabloya inen bant His'in
         // ayrı belgedeki tür / çizgi etiketine 390x845'te 13, SE'de 65 px biniyordu). Bant açıkken bandın DURDUĞU yerin alt kenarı
         // (panel pikseli; giriş ölçeği ve köşeye kayış hesaba katılmaz, böylece etiket kayışta yukarı zıplamaz); kapalıyken −1.
@@ -496,7 +503,7 @@ namespace TennisSmash.Game
         {
             bool kr = M.SonKritikAlindi && M.SonKritik != Kritik.Yok && tur >= 1;   // alınan break oyun, set ve maç olayıyla gelir
             if (!kuruldu || M.Antrenman || (M.skor.MacBitti && !(kr && M.SonKritik == Kritik.Mac))) return;
-            if (Time.frameCount == bantKare && tur <= bantTur) return;
+            if (Time.frameCount == bantKare && tur <= bantTur) return; BantNo++;
             bantKare = Time.frameCount; bantTur = tur;
             var sk = M.skor; string kim = kazanan == 0 ? Dil.T("Sen") : rakipAd, a, b, yazi;
             if (tur == 2) { int son = sk.TamamlananSet - 1; a = S(son >= 0 ? sk.SetSkoru(0, son) : 0); b = S(son >= 0 ? sk.SetSkoru(1, son) : 0); yazi = Dil.F("Set · {0}", kim); }

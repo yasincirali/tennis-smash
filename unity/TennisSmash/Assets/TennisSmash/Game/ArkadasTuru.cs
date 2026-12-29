@@ -118,7 +118,8 @@ namespace TennisSmash.Game
         IEnumerator IpucuOlc(string et)
         {
             string[] dn = { "tr", "en" }; var dil = new[] { Lisan.Turkce, Lisan.Ingilizce }; int kare = 0, ben = 0, op = 0, rallide = 0; string ck = ""; servisTut = true; var H = root.HudG;
-            for (float t = 0; t < 25f && !(root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir); t += 1f / 30f) { if (root.Mac.faz == Faz.Ralli && H.IpucuYer.width > 0f) rallide++; yield return null; }
+            for (float t = 0; t < 8f && root.Mac.faz == Faz.Servis; t += 1f / 30f) yield return null;   // bot bu servisi çoktan atmış olabilir: yenisi beklenir
+            for (float t = 0; t < 60f && !(root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir); t += 1f / 30f) { if (root.Mac.faz == Faz.Ralli && H.IpucuYer.width > 0f) rallide++; yield return null; }
             for (int d = 0; d < 2; d++)
                 for (int m = 0; m < 3; m++)
                 {
@@ -146,13 +147,13 @@ namespace TennisSmash.Game
                 M.TurSayi(s % 2); for (int f = 0; f < 20 && H.BantT < .05f; f++) yield return null; if (s >= 2) root.HisG.CizgiEtiketDene(23);
                 for (int f = 0; f < 24 && H.BantT >= 0f && H.BantT < Hud.BANT_KAL; f++)
                 {
-                    yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; if (b.Overlaps(Kisi2(M.me))) ben++;
+                    yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; { var o = Kisi2(M.me); float gw = Mathf.Min(b.xMax, o.xMax) - Mathf.Max(b.x, o.x), gh = Mathf.Min(b.yMax, o.yMax) - Mathf.Max(b.y, o.y); if (gw > 0f && gh > 0f && gw * gh > .1f * o.width * o.height) ben++; }
                     var e = root.HisG.EtiketAlan; if (e.height > 0f) { etkAcik++; if (e.Overlaps(b) || H.Kesisenler(e) != "yok") etk++; } string c = H.BantCakisma(); if (c != "yok") ck = c;
                     if (f == 12 && s != 1) yield return Cek("bant_" + et + "_" + s);
                 }
                 yield return Gec(1.2f); if (M.skor.MacBitti) break;
             }
-            Say(n > 20 && bos >= Hud.Pt(6f) && op == 0 && etk == 0 && ck == "", "bant " + et + ": tablo " + tb.width.ToString("0") + "x" + tb.height.ToString("0") + ", duraklata " + bos.ToString("0") + " pt, kare " + n + ", rakibe binen " + op + ", oyuncuya " + ben + ", yazıya " + etk + "/" + etkAcik + (ck == "" ? "" : ", " + ck));
+            Say(n > 20 && bos >= Hud.Pt(6f) && op == 0 && ben == 0 && etk == 0 && ck == "", "bant " + et + ": tablo " + tb.width.ToString("0") + "x" + tb.height.ToString("0") + ", duraklata " + bos.ToString("0") + " pt, kare " + n + ", rakibe binen " + op + ", oyuncuya " + ben + ", yazıya " + etk + "/" + etkAcik + (ck == "" ? "" : ", " + ck));
         }
         // Rakip arkadaşın kişisiyle (Core/Kisi.KodOku) kuruldu mu ve 12 sn'de raket ya da kol vücuduna giriyor mu (IctenOlc, her ikinci kare).
         IEnumerator RakipOlc(ArkadasKod kod, string et)
