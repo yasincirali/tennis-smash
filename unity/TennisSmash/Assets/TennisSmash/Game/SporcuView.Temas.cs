@@ -159,7 +159,7 @@ namespace TennisSmash.Game
 
         // Topun yüksekliği (2026-12-28): klibin temas noktasıyla fark eskiden yalnız kolla kapanıyordu, uzanma ve volede raket topun 30–60 cm üstünden ya da
         // altından geçiyordu. Alçak topta gövde iner (ayaklar yerde kalır: AyakKilitle dizleri büker), yüksek topta vuruş anında kısa sıçrama.
-        const float DIKEY_ALT = .20f, DIKEY_UST = .22f; float dikey, dikeyHedef; Vector3 vurusKok, kokSimdi;
+        const float DIKEY_ALT = .26f, DIKEY_UST = .22f; float dikey, dikeyHedef; Vector3 vurusKok, kokSimdi;
         static float DikeyAlt(string ad) { return ad.EndsWith("stretch", System.StringComparison.Ordinal) ? .08f : ad.EndsWith("volley", System.StringComparison.Ordinal) ? .13f : DIKEY_ALT; }   // uzanma ve vole klibi zaten alçak: daha inerse diz yere çöker
         // Çok erken ya da son anda vurulan topta hamle, dizler ve kol yetmezse kalan yolu top gelir: raket savrulurken top bana doğru uçmayı sürdürür, raketin olduğu
         // yerde buluşurlar (BallView, yalnız benim vuruşum; Core'un topu ve saati değişmez).
@@ -240,7 +240,7 @@ namespace TennisSmash.Game
             Vector3 y = raketKok.InverseTransformPoint(solParmak.position); y.z = 0f; return y.magnitude * 100f;
         }
 
-        const float BILEK_MAX = 24f; float bilekAci; Vector3 bilekEksen;   // derece: temasta raketin topa dönebileceği en büyük açı
+        const float BILEK_MAX = 24f, BILEK_IKI = 34f, KOL_IKI_ALT = .12f; float bilekAci; Vector3 bilekEksen;   // derece: temasta raketin topa dönebileceği en büyük açı
         // Temasta kalan farkı kol kapatır: el (iki elli backhandde iki el) kolEk kadar uzanır, raketin yönü değişmez; takipte KOL_IN'de söner.
         void KolErisim(float dtGercek, bool tut)   // tut: temastan sonra maç saati henüz akmadı (donma)
         {
@@ -250,11 +250,12 @@ namespace TennisSmash.Game
             float w = girisT < girisSure ? Duz(0f, 1f, girisT / girisSure) : temasBekle || tut ? 1f : 1f - Duz(0f, 1f, (kolSonra += dtGercek) / KOL_IN);
             if (w <= 0f) { kolEk = Vector3.zero; return; }
             KemikBul(); if (ustR == null || onR == null || elR == null) return;
+            bool bilekten = kolIki || girisAd == "bh_volley"; Vector3 uzan = kolEk; if (bilekten) uzan.y = Mathf.Max(uzan.y, -KOL_IKI_ALT);   // iki elli vuruşta ve backhand volede kollar uyluğun önünden geçer: el dizlere inmez, raketin başı iner
             bool iki = kolIki && ustL != null && onL != null && elL != null; Vector3 sol = iki ? raketKok.InverseTransformPoint(elL.position) : Vector3.zero;
-            ElKaydir(ustR, onR, elR, kolEk * w, GirisServis);
+            ElKaydir(ustR, onR, elR, uzan * w, GirisServis);
             if (!GirisServis)
             {   // kol uzandı, top hâlâ uzakta: raketin başı bilekten topa döner (alçak topta baş bileğin altına iner, gerçekteki gibi)
-                if (girisT >= girisSure && (tut || temasBekle)) { Vector3 v0 = RaketKafa - elR.position, v1 = sonVurusYer - elR.position; bilekEksen = Vector3.Cross(v0, v1); bilekAci = bilekEksen.sqrMagnitude < 1e-8f ? 0f : Mathf.Min(BILEK_MAX, Vector3.Angle(v0, v1)); bilekEksen.Normalize(); }
+                if (girisT >= girisSure && (tut || temasBekle)) { Vector3 v0 = RaketKafa - elR.position, v1 = sonVurusYer - elR.position; bilekEksen = Vector3.Cross(v0, v1); bilekAci = bilekEksen.sqrMagnitude < 1e-8f ? 0f : Mathf.Min(bilekten ? BILEK_IKI : BILEK_MAX, Vector3.Angle(v0, v1)); bilekEksen.Normalize(); }
                 if (girisT >= girisSure && bilekAci > .1f) elR.rotation = Quaternion.AngleAxis(bilekAci * w, bilekEksen) * elR.rotation;
             }
             if (iki) ElKaydir(ustL, onL, elL, raketKok.TransformPoint(sol) - elL.position);
