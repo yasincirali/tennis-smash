@@ -1,0 +1,5 @@
+karisim kaydi True kanal 2 hz 48000 tampon 512
+sahne h1_yan kare 4800
+sahne h2_arka kare 4800
+sahne h3_yan kare 4800
+bitti hareket
