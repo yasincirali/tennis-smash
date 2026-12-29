@@ -1,0 +1,77 @@
+MAC erkek_genis rakip vuruş 14, raket kafası–top uzaklığı ort 0.01 en çok 0.03 m
+MAC erkek_genis rakip temas karesi 14, çizilen top–raket ort 0.01 en çok 0.03 m, 20 cm üstü 0
+TUTUS erkek_genis hazır duruş kare 73, sol el–sap uzaklığı ort 5.0 en çok 29.4 cm
+TUTUS erkek_genis rakip hazır duruş kare 305, sol el–sap uzaklığı ort 9.9 en çok 71.5 cm
+KESİM erkek_genis kesim oturtma erkek: eklem 19, en büyük hata 0.0 mm (calf_l), ölçek 0.5319, el yönü 1.5E-1
+MAC erkek_genis vuruş 14, raket kafası–top uzaklığı ort 0.00 en çok 0.02 m
+  ara_sevinc0 kare 17 içten 0 saç×forma 0
+  ara_sevinc1 kare 16 içten 0 saç×forma 0
+  bh2_drive kare 219 içten 0 saç×forma 0
+  fh_stretch kare 101 içten 0 saç×forma 0
+  fh_topspin kare 246 içten 0 saç×forma 0
+  rakip_bh2_drive kare 233 içten 0 saç×forma 0
+  rakip_bh_stretch kare 196 içten 0 saç×forma 0
+  rakip_fh_open kare 19 içten 0 saç×forma 0
+  rakip_fh_slice kare 102 içten 0 saç×forma 0
+  rakip_fh_topspin kare 93 içten 0 saç×forma 0
+  rakip_ready_return kare 43 içten 0 saç×forma 0
+  serve_flat kare 120 içten 0 saç×forma 59
+  serve_setup kare 37 içten 0 saç×forma 50
+MAC erkek_yayin rakip vuruş 14, raket kafası–top uzaklığı ort 0.00 en çok 0.00 m
+MAC erkek_yayin rakip temas karesi 14, çizilen top–raket ort 0.00 en çok 0.00 m, 20 cm üstü 0
+TUTUS erkek_yayin hazır duruş kare 242, sol el–sap uzaklığı ort 21.8 en çok 107.2 cm
+TUTUS erkek_yayin rakip hazır duruş kare 300, sol el–sap uzaklığı ort 4.5 en çok 4.7 cm
+KESİM erkek_yayin kesim oturtma erkek: eklem 19, en büyük hata 0.0 mm (calf_l), ölçek 0.5319, el yönü 1.5E-1
+MAC erkek_yayin vuruş 16, raket kafası–top uzaklığı ort 0.02 en çok 0.12 m
+  ara_sevinc0 kare 17 içten 0 saç×forma 0
+  ara_sevinc1 kare 16 içten 0 saç×forma 0
+  ara_sevinc2 kare 16 içten 0 saç×forma 0
+  bh2_drive kare 59 içten 0 saç×forma 0
+  bh_stretch kare 167 içten 0 saç×forma 0
+  fh_stretch kare 181 içten 0 saç×forma 0
+  fh_topspin kare 95 içten 0 saç×forma 0
+  rakip_bh1_slice kare 56 içten 0 saç×forma 0
+  rakip_bh2_drive kare 346 içten 0 saç×forma 0
+  rakip_fh_open kare 5 içten 0 saç×forma 0
+  rakip_fh_slice kare 13 içten 0 saç×forma 0
+  rakip_fh_topspin kare 178 içten 0 saç×forma 0
+  rakip_ready_return kare 57 içten 0 saç×forma 0
+  serve_flat kare 153 içten 0 saç×forma 62
+  serve_setup kare 50 içten 0 saç×forma 56
+MAC kadin_genis rakip vuruş 14, raket kafası–top uzaklığı ort 0.00 en çok 0.01 m
+MAC kadin_genis rakip temas karesi 14, çizilen top–raket ort 0.00 en çok 0.01 m, 20 cm üstü 0
+TUTUS kadin_genis hazır duruş kare 159, sol el–sap uzaklığı ort 13.1 en çok 64.9 cm
+TUTUS kadin_genis rakip hazır duruş kare 221, sol el–sap uzaklığı ort 13.4 en çok 84.6 cm
+KESİM kadin_genis kesim oturtma kadın: eklem 19, en büyük hata 0.0 mm (foot_l), ölçek 0.5319, el yönü 1.5E-1
+MAC kadin_genis vuruş 14, raket kafası–top uzaklığı ort 0.01 en çok 0.06 m
+  ara_sevinc0 kare 17 içten 0 saç×forma 0
+  ara_sevinc1 kare 17 içten 0 saç×forma 0
+  bh2_drive kare 222 içten 0 saç×forma 0
+  bh_stretch kare 171 içten 0 saç×forma 0
+  fh_stretch kare 51 içten 0 saç×forma 0
+  fh_topspin kare 152 içten 0 saç×forma 0
+  rakip_bh2_drive kare 286 içten 0 saç×forma 0
+  rakip_fh_open kare 97 içten 0 saç×forma 0
+  rakip_fh_slice kare 36 içten 0 saç×forma 0
+  rakip_fh_topspin kare 245 içten 0 saç×forma 0
+  rakip_ready_return kare 29 içten 0 saç×forma 0
+  serve_flat kare 97 içten 0 saç×forma 162
+  serve_setup kare 30 içten 0 saç×forma 128
+MAC kadin_yayin rakip vuruş 15, raket kafası–top uzaklığı ort 0.00 en çok 0.05 m
+MAC kadin_yayin rakip temas karesi 15, çizilen top–raket ort 0.00 en çok 0.05 m, 20 cm üstü 0
+TUTUS kadin_yayin hazır duruş kare 218, sol el–sap uzaklığı ort 3.7 en çok 3.8 cm
+TUTUS kadin_yayin rakip hazır duruş kare 108, sol el–sap uzaklığı ort 4.6 en çok 4.8 cm
+KESİM kadin_yayin kesim oturtma kadın: eklem 19, en büyük hata 0.0 mm (foot_l), ölçek 0.5319, el yönü 1.5E-1
+MAC kadin_yayin vuruş 16, raket kafası–top uzaklığı ort 0.01 en çok 0.17 m
+  bh2_drive kare 146 içten 0 saç×forma 0
+  bh_stretch kare 260 içten 0 saç×forma 0
+  fh_stretch kare 201 içten 0 saç×forma 8
+  fh_topspin kare 99 içten 0 saç×forma 0
+  rakip_bh2_drive kare 255 içten 0 saç×forma 0
+  rakip_fh_open kare 149 içten 0 saç×forma 0
+  rakip_fh_slice kare 28 içten 0 saç×forma 0
+  rakip_fh_topspin kare 298 içten 0 saç×forma 0
+  rakip_ready_return kare 14 içten 0 saç×forma 0
+  serve_flat kare 38 içten 0 saç×forma 95
+  serve_setup kare 12 içten 0 saç×forma 128
+kisi bitti
