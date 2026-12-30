@@ -382,21 +382,31 @@ namespace TennisSmash.Game
         // Etiket konumu (2026-12-18, yasin: "Yazıyı bandın altına indir"; kural: "Ekranda üst üste binen göstergeler olmasın"):
         // normalde ekranın %34'ünde; skor bandı açıkken bandın alt kenarının ETIKET_ARALIK pt altına iner (bant kapanınca geri).
         // Bant tablonun altına indiğinden (Hud.BantYerlestir) çizgi kararı ("Aut / 23 cm dışarıda") bantla aynı anda çıkıyordu.
-        public const float ETIKET_UST = .34f, ETIKET_ARALIK = 8f; float etiketYer = -1f; int etiketBant = -1; bool etiketUstte = true;
+        public const float ETIKET_UST = .34f, ETIKET_ARALIK = 8f; float etiketYer = -1f; int etiketBant = -1; bool etiketUstte = true; float etiketKay;
         void EtiketYerlestir()
         {
             if (!etiketKuruldu || etiketKap == null) return;
             var r = etiketDoc.rootVisualElement; float h = r.layout.height; if (!(h > 1f)) return;
             float ust = h * ETIKET_UST, ba = hud != null ? hud.BantAltY : -1f;
             // 2026-12-29: bant geniş çekimde kort ortasında; yazı o zaman bandın üstünde kalır (altında oyuncu durur). Yakın çekimde bant üstte, yazı altında.
-            // Üstte rakibi, altta oyuncuyu örtebilir: bant başına bir kez daha az örten yan seçilir, gösterimde değişmez.
+            // Üstte rakibi, altta oyuncuyu örtebilir: bant başına bir kez iki yan, gerekirse biraz sola ya da sağa kaydırılarak denenir; en az örten kalır.
             float k0 = r.worldBound.yMin, ara = Hud.Pt(ETIKET_ARALIK), eh = etiketKutu.layout.height, ew = etiketKutu.layout.width, yu = ba > 0f && hud.BantOrtada ? hud.BantUstY - k0 - ara - eh : -1f;
             if (yu >= 0f && etiketBant != hud.BantNo && eh > 1f)
             {
-                etiketBant = hud.BantNo; float cx = r.worldBound.center.x - ew * .5f, u = Mathf.Min(ust, yu);
-                bool altta = ba + ara + eh < r.worldBound.yMax - Hud.Pt(Hud.ALT_PT + 50f);   // alt yazıya ve Güç'e değmesin
-                etiketUstte = u > hud.TabloAlan.yMax - k0 + ara && (!altta || hud.KisiOrtu(new Rect(cx, u + k0, ew, eh)) <= hud.KisiOrtu(new Rect(cx, ba + ara, ew, eh)) + .05f);
+                etiketBant = hud.BantNo; float W = r.worldBound.width, cx = r.worldBound.center.x - ew * .5f, u = Mathf.Min(ust, yu), en = float.MaxValue, say = W * .5f - ew * .5f - ara;
+                bool ustte = u > hud.TabloAlan.yMax - k0 + ara, altta = ba + ara + eh < r.worldBound.yMax - Hud.Pt(Hud.ALT_PT + 50f);   // alt yazıya ve Güç'e değmesin
+                for (int y = 0; y < 2; y++)
+                {
+                    if (y == 0 ? !ustte : !altta && ustte) continue;
+                    for (int k = -3; k <= 3; k++)
+                    {
+                        float d = Mathf.Clamp(k * ew * .3f, -say, say), c = hud.KisiOrtu(new Rect(cx + d, y == 0 ? u + k0 : ba + ara, ew, eh)) + Mathf.Abs(k) * .04f + y * .03f;
+                        if (c < en - 1e-4f) { en = c; etiketUstte = y == 0; etiketKay = d; }
+                    }
+                }
             }
+            if (yu < 0f && ba > 0f || etiketT >= ETIKET_SURE - 1e-4f && ba <= 0f) etiketKay = 0f;
+            etiketKutu.style.translate = new Translate(etiketKay, 0f);
             if (yu >= 0f && etiketUstte) ust = Mathf.Min(ust, yu);
             else if (ba > 0f) ust = Mathf.Max(ust, ba - r.worldBound.yMin + Hud.Pt(ETIKET_ARALIK));
             else if (etiketT < ETIKET_SURE - 1e-4f && etiketYer >= 0f) ust = etiketYer;   // bant kapanınca aynı gösterimde zıplamaz

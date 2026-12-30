@@ -125,7 +125,7 @@ namespace TennisSmash.Game
 
             // Sayı nedeni ve duyurular (2026-12-13): eskiden tablonun hemen altında, uzak oyuncunun üstündeydi ("Aut" onu örtüyordu).
             // Şimdi Güç çubuğunun üstünde alt yazı gibi: vuruş etiketi (His, üst üçte bir) ile çakışmaz, rakibi örtmez.
-            var nedenSar = new VisualElement(); nedenSar.pickingMode = PickingMode.Ignore; nedenSar.style.position = Position.Absolute; nedenSar.style.left = 0f; nedenSar.style.right = 0f; nedenSar.style.bottom = Pt(ALT_PT + 4f); nedenSar.style.alignItems = Align.Center;
+            var nedenSar = new VisualElement(); nedenSar.pickingMode = PickingMode.Ignore; nedenSar.style.position = Position.Absolute; nedenSar.style.left = 0f; nedenSar.style.right = 0f; nedenSar.style.bottom = nedenAlt = Pt(ALT_PT + 4f); nedenOrta = false; nedenSar.style.alignItems = Align.Center;
             neden = Yazi(22, FontStyle.Bold);
             neden.style.backgroundColor = Zemin; Kose(neden, Pt(10)); Dolgu(neden, Pt(6), Pt(14)); neden.style.display = DisplayStyle.None; nedenSar.Add(neden); kok.Add(nedenSar);
             // Duyuru iki cümle olabilir: dar telefonda taşmasın diye sarar (2026-12-10); kısa sayı nedenleri tek satır kalır.
@@ -233,12 +233,12 @@ namespace TennisSmash.Game
             if (ipuclari.Var(SERVIS_IPUCU)) servisIpucu = false; if (ipuclari.Var(RALLI_IPUCU)) ralliIpucu = false;
             bool acikti = ipuclari.Acik != null; ipuclari.Sil(); for (int i = 0; i < kocBekleyen.Length; i++) kocBekleyen[i] = null; if (acikti) neden.style.display = DisplayStyle.None;
         }
-        bool nedenOrta;
+        bool nedenOrta; float nedenAlt;   // alttaki yeri kuruluşta ölçülür: Güç çubuğuyla aynı ölçekte kalır
         void NedenYer(bool orta)
         {
             orta &= KortOrtaY >= 0f; if (orta == nedenOrta && !orta) return; nedenOrta = orta;
             if (orta) { nedenSarK.style.bottom = StyleKeyword.Auto; nedenSarK.style.top = KortOrtaY - (Screen.height - Guvenli.yMax); neden.style.translate = new Translate(0f, Length.Percent(-50f)); }
-            else { nedenSarK.style.top = StyleKeyword.Auto; nedenSarK.style.bottom = Pt(ALT_PT + 4f); neden.style.translate = new Translate(0f, 0f); }
+            else { nedenSarK.style.top = StyleKeyword.Auto; nedenSarK.style.bottom = nedenAlt; neden.style.translate = new Translate(0f, 0f); }
         }
         void KocGoruldu(string s) { for (int i = 0; i < kocBekleyen.Length; i++) if (kocBekleyen[i] == s) { kocBekleyen[i] = null; kocBayrak |= 1 << i; PlayerPrefs.SetInt(K_KOC, kocBayrak); PlayerPrefs.Save(); } }
         void IpucuIlerle(Match M, float dt, bool bitti)
@@ -362,7 +362,7 @@ namespace TennisSmash.Game
         // altına BANT_ARALIK pt boşlukla iner. Bir gösterim içinde yalnız aşağı iner (hap kaybolunca yukarı zıplamaz);
         // köşeye kayış hedefi kayış başında ölçüldüğü için tabloya kayış aynı kalır.
         // 2026-12-29 (yasin: "Tek satır" seçeneği): bant geniş çekimde rakibi örtüyordu; artık filenin bu yanında, kendi servis karemin ortasında
-        // durur. Oyuncum oradaysa onun en yakın boş yanına geçer ve gösterim boyunca kıpırdamaz. Maç sonunda yakın çekime kesilince eski
+        // durur. Oyuncum oradaysa onun en yakın boş yanına geçer. Maç sonunda yakın çekime kesilince eski
         // yerine çıkar (BANT_UST_PT: iki satırlık tablonun alt kenarı), yüz bandın altında kalır (SonCekim.Kafa).
         public const float BANT_ARALIK = 8f, BANT_UST_PT = 110f;
         VisualElement bantSar; float bantUst = -1f; bool bantOrta;
@@ -388,7 +388,7 @@ namespace TennisSmash.Game
             float ara = Pt(BANT_ARALIK), y = ust + ara;
             if (orta)
             {
-                if (bantUst >= 0f && bantBoy == h) return;   // yeri belli: gösterim boyunca sabit
+                if (bantUst >= 0f && bantBoy == h) { BantKac(k0 + bantUst, w, h, cx, y, k0); return; }   // yeri belli
                 if (!(h > 1f)) { bantSar.style.top = KortOrtaY - k0; bantUst = -1f; return; }   // ilk kare: boyu daha ölçülmedi (bant bu karede saydam)
                 // Aday yerler: ortası, oyuncunun üstü ve altı, rakibin hemen altı. İki oyuncuyu en az örten, eşitse ortaya en yakın olan seçilir.
                 float alt = Mathf.Max(y, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h), m = KortOrtaY - h * .5f, x = cx - w * .5f, pay = Pt(BANT_KACIS), en = float.MaxValue, sec = m; var yol = OyuncuYolu();
@@ -401,6 +401,20 @@ namespace TennisSmash.Game
                 y = Mathf.Max(y, m); bantBoy = h; bantUst = y - k0; bantSar.style.top = bantUst; return;
             }
             y -= k0; if (y > bantUst + .5f) { bantUst = y; bantSar.style.top = y; }
+        }
+        // Yer seçildikten sonra oyuncu banda doğru koşarsa bant onun önünden yumuşakça çekilir (rakibe ve üstteki göstergelere kadar).
+        void BantKac(float ust, float w, float h, float cx, float enUst, float k0)
+        {
+            var o = sonOyuncu; float ara = Pt(BANT_ARALIK), x0 = cx - w * .5f, x1 = cx + w * .5f; if (o.width <= 0f || o.xMax < x0 || o.xMin > x1) return;
+            float hedef = ust;
+            if (o.center.y > ust + h * .5f)
+            {
+                hedef = Mathf.Min(ust, o.yMin - ara - h); if (sonRakip.width > 0f && sonRakip.xMax > x0 && sonRakip.xMin < x1 && sonRakip.yMax < ust + h * .5f) enUst = Mathf.Max(enUst, sonRakip.yMax + ara);
+                hedef = Mathf.Max(hedef, Mathf.Min(enUst, ust));
+            }
+            else hedef = Mathf.Min(Mathf.Max(ust, o.yMax + ara), Mathf.Max(ust, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h));
+            if (Mathf.Abs(hedef - ust) < .5f) return;
+            bantUst = Mathf.Lerp(ust, hedef, 1f - Mathf.Exp(-16f * Saat.Dt)) - k0; bantSar.style.top = bantUst;
         }
         float bantBoy; const float BANT_KACIS = 14f;   // oyuncu sayıdan sonra birkaç adım daha atar
         // Koşan oyuncu sayıdan sonra bir süre daha gider: şimdiki yeri ile KACIS_SURE sonraki yerini birlikte kaplayan kutu.

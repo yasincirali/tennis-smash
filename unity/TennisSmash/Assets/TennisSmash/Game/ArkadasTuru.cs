@@ -100,7 +100,9 @@ namespace TennisSmash.Game
             root.MacaGir(); yield return Gec(.6f); yield return MacCek("kariyer_rakibi");
             Say(yavasKare == 0 && araKare == 0 && macKare > 300, "online: " + macKare + " kare, yavaş " + yavasKare + ", taraf arası " + araKare);
             // Turnuva ipucu (GameRoot.SonrakiIpucu) dil değişince bir kez hazır cümleyle yeniden sorulur; bu işten önce de vardı, yazılır ama sayılmaz.
-            foreach (var e in Dil.Eksik) { if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
+            // Arkadaş adları çevrilmez: ipucu ölçümü maç içinde dil değiştirdiği için sözlüğe sorulurlar.
+            var adlar = new System.Collections.Generic.HashSet<string>(); foreach (var c in kodlar) { adlar.Add(c.ad); adlar.Add(c.ad.Split(' ')[0]); }
+            foreach (var e in Dil.Eksik) { if (adlar.Contains(e)) continue; if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
             Kamera.AciAyarla(a0); rap.AppendLine("arkadas bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
 
