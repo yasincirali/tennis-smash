@@ -391,11 +391,11 @@ namespace TennisSmash.Game
                 if (bantUst >= 0f && bantBoy == h) return;   // yeri belli: gösterim boyunca sabit
                 if (!(h > 1f)) { bantSar.style.top = KortOrtaY - k0; bantUst = -1f; return; }   // ilk kare: boyu daha ölçülmedi (bant bu karede saydam)
                 // Aday yerler: ortası, oyuncunun üstü ve altı, rakibin hemen altı. İki oyuncuyu en az örten, eşitse ortaya en yakın olan seçilir.
-                float alt = Mathf.Max(y, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h), m = KortOrtaY - h * .5f, x = cx - w * .5f, pay = Pt(BANT_KACIS), en = float.MaxValue, sec = m;
+                float alt = Mathf.Max(y, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h), m = KortOrtaY - h * .5f, x = cx - w * .5f, pay = Pt(BANT_KACIS), en = float.MaxValue, sec = m; var yol = OyuncuYolu();
                 for (int i = 0; i < 4; i++)
                 {
-                    float d = Mathf.Clamp(i == 0 ? m : i == 1 ? sonOyuncu.yMin - pay - h : i == 2 ? sonOyuncu.yMax + pay : sonRakip.yMax + ara, y, alt); if (i > 0 && (i < 3 ? sonOyuncu : sonRakip).width <= 0f) continue;
-                    float bedel = KisiOrtu(new Rect(x, d - pay, w, h + 2f * pay)) * 4f + Mathf.Abs(d - m) / Mathf.Max(1f, kok.layout.height); if (bedel < en - 1e-4f) { en = bedel; sec = d; }
+                    float d = Mathf.Clamp(i == 0 ? m : i == 1 ? yol.yMin - pay - h : i == 2 ? yol.yMax + pay : sonRakip.yMax + ara, y, alt); if (i > 0 && (i < 3 ? yol : sonRakip).width <= 0f) continue;
+                    var b = new Rect(x, d - pay, w, h + 2f * pay); float bedel = (KisiOrt(b, sonOyuncu) + KisiOrt(b, yol) + KisiOrt(b, sonRakip)) * 4f + Mathf.Abs(d - m) / Mathf.Max(1f, kok.layout.height); if (bedel < en - 1e-4f) { en = bedel; sec = d; }
                 }
                 m = sec;
                 y = Mathf.Max(y, m); bantBoy = h; bantUst = y - k0; bantSar.style.top = bantUst; return;
@@ -403,6 +403,9 @@ namespace TennisSmash.Game
             y -= k0; if (y > bantUst + .5f) { bantUst = y; bantSar.style.top = y; }
         }
         float bantBoy; const float BANT_KACIS = 14f;   // oyuncu sayıdan sonra birkaç adım daha atar
+        // Koşan oyuncu sayıdan sonra bir süre daha gider: şimdiki yeri ile KACIS_SURE sonraki yerini birlikte kaplayan kutu.
+        Vector2 oyHiz; const float KACIS_SURE = .4f;
+        Rect OyuncuYolu() { var o = sonOyuncu; if (o.width <= 0f) return o; var d = oyHiz * KACIS_SURE; return Rect.MinMaxRect(Mathf.Min(o.xMin, o.xMin + d.x), Mathf.Min(o.yMin, o.yMin + d.y), Mathf.Max(o.xMax, o.xMax + d.x), Mathf.Max(o.yMax, o.yMax + d.y)); }
         internal Rect sonRakip;   // rakibin ekrandaki yeri (NefesGosterge)
         // Dikdörtgen iki oyuncunun ne kadarını örtüyor (0 hiç, 1 birinin tamamı).
         internal float KisiOrtu(Rect r) { return KisiOrt(r, sonOyuncu) + KisiOrt(r, sonRakip); }
@@ -462,6 +465,8 @@ namespace TennisSmash.Game
         static bool Ortusur(Rect o, float x, Rect b, float p) { return o.x < x + b.width + p && o.xMax > x - p && o.yMax > b.y - p && o.y < b.yMax + p; }
         internal void GucKac(Rect oyuncu, bool acik, float dt)
         {
+            if (!acik || sonOyuncu.width <= 0f || dt <= 0f || dt > .2f) oyHiz = Vector2.zero;
+            else { float e = Pt(500f); var v = (oyuncu.center - sonOyuncu.center) / dt; oyHiz += (new Vector2(Mathf.Clamp(v.x, -e, e), Mathf.Clamp(v.y, -e, e)) - oyHiz) * .35f; }
             sonOyuncu = acik ? oyuncu : Rect.zero;
             if (!kuruldu || gucKutu == null) return; if (!acik) oyuncu = new Rect(-9999f, -9999f, 1f, 1f); var b = gucKutu.worldBound; if (b.height < 1f) return; float kw = kok.worldBound.width, yan = kw * .5f - Pt(GUC_EN * .5f + GUC_KENAR), ox = kok.worldBound.center.x, x0 = ox - b.width * .5f; gucT += dt;
             if (gucHedef == 0) { if (Ortusur(oyuncu, x0, b, Pt(GUC_PAY))) { gucHedef = oyuncu.center.x < ox ? 1 : -1; gucT = 0f; } }
