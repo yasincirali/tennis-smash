@@ -1,0 +1,16 @@
+320: kare 900, rakibi örten bugün 796, tek satır 123 | tablo bugün 12,12,184,98, tek satır 12,12,242,44 | bant kare 0 rakip 0 oyuncu 0 | servis True ralli True
+320 maç kaybı t 0.14 plan Genel bant 73,216,174,161 rakip 170,105,12,27 örtü 0.00
+320 genel plan kare 26
+390: kare 900, rakibi örten bugün 271, tek satır 44 | tablo bugün 12,59,184,98, tek satır 12,59,242,44 | bant kare 17 rakip 0 oyuncu 0 | servis True ralli True
+390 maç kaybı t 0.13 plan Genel bant 108,361,174,161 rakip 206,162,18,39 örtü 0.00
+390 genel plan kare 27
+440: kare 900, rakibi örten bugün 232, tek satır 189 | tablo bugün 12,74,184,98, tek satır 12,74,242,44 | bant kare 17 rakip 0 oyuncu 0 | servis True ralli True
+440 maç kaybı t 0.14 plan Genel bant 133,419,174,161 rakip 188,161,21,47 örtü 0.00
+440 genel plan kare 26
+375: kare 901, rakibi örten bugün 301, tek satır 0 | tablo bugün 12,12,184,98, tek satır 12,12,242,44 | bant kare 17 rakip 0 oyuncu 0 | servis True ralli True
+375 maç kaybı t 0.13 plan Genel bant 101,266,174,161 rakip 202,109,15,33 örtü 0.00
+375 genel plan kare 25
+768: kare 1501, rakibi örten bugün 0, tek satır 0 | tablo bugün 12,36,184,98, tek satır 12,36,242,44 | bant kare 17 rakip 0 oyuncu 0 | servis True ralli True
+768 maç kaybı t 0.14 plan Genel bant 297,452,174,161 rakip 340,154,24,53 örtü 0.00
+768 genel plan kare 25
+tablo bitti
