@@ -29,6 +29,9 @@ tail -1 /tmp/ts_kisi.txt
 # Tur yolu, ödüllü video, paketler (2026-12-22): Core/TurYolu.cs, Core/OdulluVideo.cs, Core/Paket.cs.
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_yol.exe tool/unity_test/YolTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_yol.exe > /tmp/ts_yol.txt || { cat /tmp/ts_yol.txt; exit 1; }
 grep -E "ara ödül maç|günde 6 maç|YOL OK" /tmp/ts_yol.txt
+# Kayıp kartı (2026-12-31): neden, çare, en yakın hedef (Core/KayipSoz.cs).
+mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_kayip.exe tool/unity_test/KayipTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_kayip.exe > /tmp/ts_kayip.txt || { cat /tmp/ts_kayip.txt; exit 1; }
+tail -1 /tmp/ts_kayip.txt
 # iCloud kaydı (2026-12-20): paket biçimi, ilerleme asla geri gitmez, Top cüzdanı (Core/Bulut.cs).
 mcs -nowarn:0219,0414,0649,0169 -out:/tmp/ts_bulut.exe tool/unity_test/BulutTest.cs $C/*.cs && LANG=C.UTF-8 mono /tmp/ts_bulut.exe > /tmp/ts_bulut.txt || { grep FAIL /tmp/ts_bulut.txt; exit 1; }
 tail -1 /tmp/ts_bulut.txt

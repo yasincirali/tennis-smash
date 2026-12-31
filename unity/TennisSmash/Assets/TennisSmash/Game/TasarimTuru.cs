@@ -70,6 +70,13 @@ namespace TennisSmash.Game
                 if (p.et == "390") { Yerel.HareketZorla = true; root.AyarYenile(); yield return Al("18_duraklat_telefon_hareket" + e, true); M.Ac(Menu.Ekran.Ayarlar); yield return Al("18_ayarlar_telefon_hareket" + e, true); Say(Kamera.HareketAzalt, "telefonun Hareketi Azalt ayarı oyunda da açık"); Yerel.HareketZorla = false; root.AyarYenile(); }
                 M.istat = MacIstat.Al(root.Mac); M.gorevYeni = 2;
                 { var od = Kayit.I.Hesapla(true, 34, 2, 11, 9, 20261210); root.HudG.Goster(false); M.OdulGoster(od, "2 – 1"); } yield return Al("19_mac_sonu" + e, true);
+                // Kayıp (2026-12-31, Menu.Kayip.cs): neden, çare ve en yakın hedef; ikinci karede belirgin neden yok, rakibin ipucu yazar.
+                {
+                    var A = Kayit.A.Kaydet(); int s1 = Kayit.G.sayac[1], al1 = Kayit.G.alinan[1]; Kayit.A.alinan = IlkAdim.N; Kayit.G.sayac[1] = 13; Kayit.G.alinan[1] = 1;
+                    var im = new MacIstat(); im.neden[MacIstat.N_GEC] = 5; im.neden[2] = 2; im.hataFile = 4; im.hataAut = 5; im.darbe[0] = 30; im.ilkAtilan[0] = 14; im.ilkIceri[0] = 9; M.istat = im; M.gorevYeni = 0;
+                    var ok = Kayit.I.Hesapla(false, 21, 1, 6, 8, 20261210); M.OdulGoster(ok, "1 – 2"); yield return Al("19b_kayip" + e, true);
+                    M.istat = new MacIstat(); M.OdulGoster(ok, "1 – 2"); yield return Al("19c_kayip_nedensiz" + e, h); Kayit.A.Sifirla(); Kayit.A.Yukle(A); Kayit.G.sayac[1] = s1; Kayit.G.alinan[1] = al1; M.istat = MacIstat.Al(root.Mac);
+                }
                 M.Ac(Menu.Ekran.Istatistik); yield return Al("20_istatistik" + e, h); M.istat = null; M.gorevYeni = 0; root.Men.CikIstendi(); yield return Gec(.2f);
             }
             if (dilim <= 0)
