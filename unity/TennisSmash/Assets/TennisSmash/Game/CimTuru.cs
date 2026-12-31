@@ -173,12 +173,12 @@ namespace TennisSmash.Game
                         o.top.Add(en); if (en < o.enAz) { o.enAz = en; o.kare = Kirp(t, topE); } } else o.kayip++;
                 }
                 if (Icinde(izE, w, h) && (izE - topE).sqrMagnitude > 40f * 40f && !Oyuncu(M, izW.x + Court.MID, Court.NET - izW.z) && Mathf.Abs(izW.z) > 1.5f)
-                { float en = 0f; for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) { int x = (int)izE.x + i, y = (int)izE.y + j; if (x < 0 || y < 0 || x >= w || y >= h) continue; en = Mathf.Max(en, (Lab(t.GetPixel(x, y)) - Lab(temiz.GetPixel(x, y))).magnitude); } (iz.startColor.a >= IZ_TAM ? o.iz : o.izZayif).Add(en); }
+                { float en = 0f; for (int i = -4; i <= 4; i++) for (int j = -4; j <= 4; j++) { int x = (int)izE.x + i, y = (int)izE.y + j; if (x < 0 || y < 0 || x >= w || y >= h) continue; en = Mathf.Max(en, (Lab(t.GetPixel(x, y)) - Lab(temiz.GetPixel(x, y))).magnitude); } if (iz.startColor.a >= IZ_TAM && en < 40f && izKareN < 40) { File.WriteAllBytes(Path.Combine(dir, "iz_" + (izKareN++).ToString("00") + "_" + en.ToString("0") + ".png"), Kirp(t, izE)); rap.AppendLine("iz düşük " + en.ToString("0.0") + " yer " + izE.x.ToString("0") + "," + izE.y.ToString("0") + " dünya " + izW + " alfa " + iz.startColor.a.ToString("0.00") + " renk " + iz.startColor + " top " + topE.x.ToString("0") + "," + topE.y.ToString("0")); } (iz.startColor.a >= IZ_TAM ? o.iz : o.izZayif).Add(en); }
                 Destroy(t);
             }
             Destroy(temiz);
         }
-        static byte[] Kirp(Texture2D t, Vector3 e)
+        int izKareN; static byte[] Kirp(Texture2D t, Vector3 e)
         {
             const int B = 240; int x = Mathf.Clamp((int)e.x - B / 2, 0, t.width - B), y = Mathf.Clamp((int)e.y - B / 2, 0, t.height - B); var k = new Texture2D(B, B, TextureFormat.RGB24, false);
             k.SetPixels(t.GetPixels(x, y, B, B)); k.Apply(); var b = k.EncodeToPNG(); Destroy(k); return b;

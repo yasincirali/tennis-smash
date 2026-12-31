@@ -73,12 +73,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ekran"
           export LIBGL_ALWAYS_SOFTWARE=1
           # Çim turnuva kortu (2026-12-23, Game/CimTuru.cs): önce / sonra kareleri, top, iz ve çizgi okunurluğu, kort maliyeti.
-          mkdir -p "$RUNNER_TEMP/ekran/mac_sonu"
-          timeout 1500 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
-            -force-glcore -logFile "$RUNNER_TEMP/ekran/mac_sonu/player.log" -tsmacsonu "$RUNNER_TEMP/ekran/mac_sonu" -tsdil tr || echo "oyuncu (maç sonu) çıkış kodu $?"
-          ls -la "$RUNNER_TEMP/ekran/mac_sonu" | head -20; tail -60 "$RUNNER_TEMP/ekran/mac_sonu/player.log"; cat "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || true
-          rm -rf "$RUNNER_TEMP"/ekran/mac_sonu/video_* "$RUNNER_TEMP"/ekran/mac_sonu/*.wav
-          grep -q "^macsonu bitti" "$RUNNER_TEMP/ekran/mac_sonu/rapor.txt" || { echo "::error::Maç sonu turu bitmedi"; exit 1; }
+          for i in 1 2 3; do
+            mkdir -p "$RUNNER_TEMP/ekran/cim$i"
+            timeout 1800 xvfb-run -a -s "-screen 0 1000x1300x24" "$EXE" -screen-width 390 -screen-height 845 -screen-fullscreen 0 \
+              -force-glcore -logFile "$RUNNER_TEMP/ekran/cim$i/player.log" -tscim "$RUNNER_TEMP/ekran/cim$i" -tsdil tr || echo "oyuncu (çim $i) çıkış kodu $?" &
+          done
+          wait
+          cat "$RUNNER_TEMP"/ekran/cim*/rapor.txt || true; rm -f "$RUNNER_TEMP"/ekran/cim*/buyuk_*.png "$RUNNER_TEMP"/ekran/cim*/mac_sonu_*.png
 
       - uses: actions/upload-artifact@v4
         if: always()
