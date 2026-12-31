@@ -1758,6 +1758,7 @@ namespace TennisSmash.Game
                 string sy = kariyer.siraSonra < kariyer.siraOnce ? Dil.F("Sıralama: +{0} puan, {1}. sıraya çıktın", kariyer.puanArti, kariyer.siraSonra) : Dil.F("Sıralama: +{0} puan, {1}. sıradasın", kariyer.puanArti, kariyer.siraSonra);
                 var sl2 = Yazi(sy, Y_YARDIM, KREM, true); sl2.style.unityTextAlign = TextAnchor.MiddleCenter; sl2.style.whiteSpace = WhiteSpace.Normal; sl2.style.marginTop = Pt(8); kt.Add(sl2);
             }
+            if (!kazandi) KayipKarti(kt);   // 2026-12-31: neden, çare ve en yakın hedef (Menu.Kayip.cs)
             // Ödül tablosu
             var tb = KartKutu(16); Dolgu(tb, 12, 16); tb.style.marginTop = Pt(12);
             var bs = Kutu(true); Erisim.Isle(bs, ErisimRol.Gizli); var bsb = Kutu(); bsb.style.flexGrow = 1; bs.Add(bsb);
