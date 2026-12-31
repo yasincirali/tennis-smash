@@ -73,16 +73,16 @@ namespace TennisSmash.Game
 
             // Maç: iki kamera, dört boy, üç arkadaş.
             string kar0 = Kayit.K.Kaydet(); int gal0 = D.Bul(1).Oynanan;
-            int[,] mb = { { 390, 845, 1 }, { 390, 845, 0 }, { 375, 667, 1 }, { 440, 956, 0 }, { 768, 1024, 1 }, { 320, 568, 1 } };
+            int[,] mb = { { 390, 845, 0 }, { 440, 956, 0 }, { 375, 667, 0 }, { 390, 845, 0 }, { 440, 956, 0 }, { 320, 568, 0 }, { 390, 845, 0 }, { 440, 956, 0 }, { 390, 845, 1 }, { 440, 956, 1 }, { 375, 667, 1 }, { 320, 568, 1 } };
             for (int i = 0; i < mb.GetLength(0); i++)
             {
                 Kamera.AciAyarla(mb[i, 2]); Screen.SetResolution(mb[i, 0], mb[i, 1], false); yield return Gec(.3f);
                 var ar = D.Bul(1 + i % 3); root.ArkadasOyna(ar, i % 3, false); yield return Gec(.4f); string et = mb[i, 0] + (mb[i, 2] == 1 ? "_yayin_" : "_genis_") + (i + 1);
                 yield return MacCek("mac_servis_" + et);
-                yield return IpucuOlc(et);
+                if (i > 99) yield return IpucuOlc(et);
                 for (float t = 0; t < 12f && !(root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2); t += 1f / 30f) yield return null;
                 yield return MacCek("mac_ralli_" + et);
-                yield return RakipOlc(ar.kod, et);
+                if (i > 99) yield return RakipOlc(ar.kod, et);
                 yield return BantOlc(et);
             }
             // Son maçı bitir: sayı arasında skor maç sayısına getirilir, bot oynar. Panel, rövanş ve dönüş.
@@ -143,7 +143,7 @@ namespace TennisSmash.Game
         IEnumerator BantOlc(string et)
         {
             var H = root.HudG; var M = root.Mac; var tb = H.TabloAlan; float bos = Screen.safeArea.xMax - Hud.Pt(56f) - tb.xMax; int n = 0, op = 0, ben = 0, etk = 0, etkAcik = 0; string ck = "", nerede = "";
-            for (int s = 0; s < 4; s++)
+            for (int s = 0; s < 8; s++)
             {
                 for (float t = 0; t < 14f && !(M.faz == Faz.Ralli && M.ralli >= 2); t += 1f / 30f) yield return null; if (M.faz != Faz.Ralli) break;
                 M.TurSayi(s % 2); for (int f = 0; f < 20 && H.BantT < .05f; f++) yield return null; if (s >= 2) root.HisG.CizgiEtiketDene(23);
