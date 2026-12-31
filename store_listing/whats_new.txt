@@ -1,4 +1,4 @@
-Bu sürümde dört şey değişti: servis ve vuruş hareketleri, topa vurma hissi, rakibin gücü ve Ayarlar'da iki yeni satır.
+Bu sürümde beş şey değişti: servis ve vuruş hareketleri, topa vurma hissi, rakibin gücü, maç ekranındaki yazılar ve Ayarlar'da iki yeni satır.
 
 Hareketler. Neye bakılır:
 - Servisten önce top avuçtan çıkar, kol durmadan yükselip topa vurur. Takılma, topta sıçrama ya da raketin topa değmediği bir an görürsen yaz.
@@ -17,6 +17,11 @@ Rakibin gücü. Neye bakılır:
 - Bir maç kaybet. Kartta "Sıradaki rakip yavaş oynayacak" yazar. Sonraki maçta fark ediyor musun, fazla mı kolay?
 - Üst üste üçten çok maç kazan. Rakip daha çok hücum eder ve daha iyi servis atar. Haksız geliyorsa hangi rakip olduğunu yaz.
 - Kariyer maçları biraz kısaldı. Uzun gelirse yaz. Arkadaş ve canlı maçta iki taraf hep eşit.
+
+Maç ekranı. Neye bakılır:
+- Skor tablosu tek satır. Uzaktaki rakibi hep görebiliyor musun, skor bir bakışta okunuyor mu?
+- Sayıdan sonra skor kort ortasında çıkar. Oyuncunun ya da rakibin üstüne gelirse yaz.
+- İpuçları yalnız servis beklerken kort ortasında görünür, top oyuna girince kapanır. Okumaya yetmiyorsa yaz.
 
 Ayarlar. Neye bakılır:
 - En altta Gizlilik politikası ve Destek satırları var. İkisi de sayfayı tarayıcıda açar. Açılmazsa ya da yanlış dilde açılırsa yaz.
