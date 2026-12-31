@@ -366,6 +366,7 @@ namespace TennisSmash.Game
         // yerine çıkar (BANT_UST_PT: iki satırlık tablonun alt kenarı), yüz bandın altında kalır (SonCekim.Kafa).
         public const float BANT_ARALIK = 8f, BANT_UST_PT = 110f;
         VisualElement bantSar; float bantUst = -1f; bool bantOrta;
+        internal Rect NedenAlan { get { return neden != null && GorunurOlc(neden) ? neden.worldBound : Rect.zero; } }   // ekran turu
         internal Rect TabloAlan { get { return tablo != null ? tablo.worldBound : Rect.zero; } }
         internal int BantNo { get; private set; }   // her bant açılışında artar
         public bool BantOrtada { get { return bantOrta; } }
@@ -406,7 +407,7 @@ namespace TennisSmash.Game
         // Oyuncu bir önceki yer seçiminden beri bandın altındaysa bant yukarı, üstündeyse aşağı gider; yön gösterim içinde değişmez.
         void BantKac(float ust, float w, float h, float cx, float enUst, float k0)
         {
-            var o = sonOyuncu; float ara = Pt(BANT_ARALIK), x0 = cx - w * .5f, x1 = cx + w * .5f; if (o.width <= 0f || o.xMax < x0 || o.xMin > x1) return;
+            var o = sonOyuncu; float ara = Pt(BANT_ARALIK + 4f), x0 = cx - w * .5f, x1 = cx + w * .5f; if (o.width <= 0f || o.xMax < x0 || o.xMin > x1) return;
             float hedef = ust, once = oyHiz.y * .12f;   // koşunun birkaç kare sonrası: çekilme geride kalmaz
             if (bantYon == 0) bantYon = o.center.y > ust + h * .5f ? 1 : -1;
             if (bantYon > 0)

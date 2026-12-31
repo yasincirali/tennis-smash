@@ -391,10 +391,12 @@ namespace TennisSmash.Game
             // 2026-12-29: bant geniş çekimde kort ortasında; yazı o zaman bandın üstünde kalır (altında oyuncu durur). Yakın çekimde bant üstte, yazı altında.
             // Üstte rakibi, altta oyuncuyu örtebilir: bant başına bir kez iki yan, gerekirse biraz sola ya da sağa kaydırılarak denenir; en az örten kalır.
             float k0 = r.worldBound.yMin, ara = Hud.Pt(ETIKET_ARALIK), eh = etiketKutu.layout.height, ew = etiketKutu.layout.width, yu = ba > 0f && hud.BantOrtada ? hud.BantUstY - k0 - ara - eh : -1f;
+            bool altta = ba + ara + eh < r.worldBound.yMax - Hud.Pt(Hud.ALT_PT + 50f);   // alt yazıya ve Güç'e değmesin
+            if (yu >= 0f && !etiketUstte && !altta) etiketBant = -1;   // bant oyuncunun önünden aşağı çekildi, altta yer kalmadı: yan yeniden seçilir
             if (yu >= 0f && etiketBant != hud.BantNo && eh > 1f)
             {
                 etiketBant = hud.BantNo; float W = r.worldBound.width, cx = r.worldBound.center.x - ew * .5f, u = Mathf.Min(ust, yu), en = float.MaxValue, say = W * .5f - ew * .5f - ara;
-                bool ustte = u > hud.TabloAlan.yMax - k0 + ara, altta = ba + ara + eh < r.worldBound.yMax - Hud.Pt(Hud.ALT_PT + 50f);   // alt yazıya ve Güç'e değmesin
+                bool ustte = u > hud.TabloAlan.yMax - k0 + ara;
                 for (int y = 0; y < 2; y++)
                 {
                     if (y == 0 ? !ustte : !altta && ustte) continue;
