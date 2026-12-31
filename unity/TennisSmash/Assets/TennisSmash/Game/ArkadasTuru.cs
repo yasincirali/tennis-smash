@@ -16,7 +16,7 @@ namespace TennisSmash.Game
 {
     public class ArkadasTuru : MonoBehaviour
     {
-        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(5); int bulgu, macKare, yavasKare, araKare; bool birak;
+        string dir; GameRoot root; readonly StringBuilder rap = new StringBuilder(); readonly System.Random rng = new System.Random(5); int bulgu, macKare, yavasKare, araKare; bool birak, servisTut;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -29,7 +29,7 @@ namespace TennisSmash.Game
         void Bot(Match M)
         {
             if (M.o.online) { macKare++; if (M.zamanK != 1f || M.Donma > 0f) yavasKare++; if (M.Degisim) araKare++; }
-            if (M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
+            if (!servisTut && M.faz == Faz.Servis && M.Servisci == 0 && M.ServisHazir) M.SwipeServe(new SwipeInput { dx = (float)(rng.NextDouble() * 120 - 60), dy = -160, speed = 1.7f, dist = 186, ms = 120 });
             if (!birak && M.faz == Faz.Ralli && M.sonVuran == 1 && M.HitWindow() && (float.IsNaN(M.BenKalan) || M.BenKalan <= .02f)) M.SwipeShot(new SwipeInput { dx = (float)(rng.NextDouble() * 180 - 90), dy = -146, speed = 1.33f, dist = 200, ms = 150 });
         }
 
@@ -79,9 +79,11 @@ namespace TennisSmash.Game
                 Kamera.AciAyarla(mb[i, 2]); Screen.SetResolution(mb[i, 0], mb[i, 1], false); yield return Gec(.3f);
                 var ar = D.Bul(1 + i % 3); root.ArkadasOyna(ar, i % 3, false); yield return Gec(.4f); string et = mb[i, 0] + (mb[i, 2] == 1 ? "_yayin_" : "_genis_") + (i + 1);
                 yield return MacCek("mac_servis_" + et);
+                yield return IpucuOlc(et);
                 for (float t = 0; t < 12f && !(root.Mac.faz == Faz.Ralli && root.Mac.ralli >= 2); t += 1f / 30f) yield return null;
                 yield return MacCek("mac_ralli_" + et);
                 yield return RakipOlc(ar.kod, et);
+                yield return BantOlc(et);
             }
             // Son maçı bitir: sayı arasında skor maç sayısına getirilir, bot oynar. Panel, rövanş ve dönüş.
             Kamera.AciAyarla(1); Screen.SetResolution(390, 845, false); yield return Gec(.3f); root.ArkadasOyna(D.Bul(1), 1, false);
@@ -98,7 +100,9 @@ namespace TennisSmash.Game
             root.MacaGir(); yield return Gec(.6f); yield return MacCek("kariyer_rakibi");
             Say(yavasKare == 0 && araKare == 0 && macKare > 300, "online: " + macKare + " kare, yavaş " + yavasKare + ", taraf arası " + araKare);
             // Turnuva ipucu (GameRoot.SonrakiIpucu) dil değişince bir kez hazır cümleyle yeniden sorulur; bu işten önce de vardı, yazılır ama sayılmaz.
-            foreach (var e in Dil.Eksik) { if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
+            // Arkadaş adları çevrilmez: ipucu ölçümü maç içinde dil değiştirdiği için sözlüğe sorulurlar.
+            var adlar = new System.Collections.Generic.HashSet<string>(); foreach (var c in kodlar) { adlar.Add(c.ad); adlar.Add(c.ad.Split(' ')[0]); }
+            foreach (var e in Dil.Eksik) { if (adlar.Contains(e)) continue; if (!e.EndsWith("\nOynamak için dokun")) bulgu++; rap.AppendLine("  eksik çeviri: " + e.Replace("\n", " / ")); }
             Kamera.AciAyarla(a0); rap.AppendLine("arkadas bitti, bulgu " + bulgu); Yaz(); Application.Quit(0);
         }
 
@@ -110,6 +114,48 @@ namespace TennisSmash.Game
             yield return Cek(ad); var o = root.HudG.RakipAdOlcu(); string c = root.HudG.CakismaRaporu(); var M = root.Mac;
             Vector3 b = root.Cam.WorldToScreenPoint(Kit.W(M.op.gx, M.op.gy, 1.8f)), a = root.Cam.WorldToScreenPoint(Kit.W(M.op.gx, M.op.gy, 0f)); bool ic = b.x > 0 && b.x < Screen.width && a.y > 0 && b.y < Screen.height;
             Say(c.StartsWith("çakışma yok") && o.x <= o.y + 1f && ic, ad + ": ad '" + M.stil.ad + "' " + o.x.ToString("0") + "/" + o.y.ToString("0") + " pt, rakip boyu " + (b.y - a.y).ToString("0") + " px, ekranda " + ic + ", " + c);
+        }
+        // İpucu kutusu (2026-12-29, yasin: "Kort ortasında"): en uzun ipuçları iki dilde; kutu servis beklenirken hiçbir göstergeye, oyuncuya ve
+        // rakibe değmez, top oyuna girdikten sonraki hiçbir karede açık değildir.
+        IEnumerator IpucuOlc(string et)
+        {
+            string[] dn = { "tr", "en" }; var dil = new[] { Lisan.Turkce, Lisan.Ingilizce }; int kare = 0, ben = 0, op = 0, rallide = 0; string ck = ""; servisTut = true; var H = root.HudG;
+            for (float t = 0; t < 8f && root.Mac.faz == Faz.Servis; t += 1f / 30f) yield return null;   // bot bu servisi çoktan atmış olabilir: yenisi beklenir
+            for (float t = 0; t < 60f && !(root.Mac.faz == Faz.Servis && root.Mac.Servisci == 0 && root.Mac.ServisHazir); t += 1f / 30f) { if (root.Mac.faz == Faz.Ralli && H.IpucuYer.width > 0f) rallide++; yield return null; }
+            for (int d = 0; d < 2; d++)
+                for (int m = 0; m < 3; m++)
+                {
+                    Dil.Secili = dil[d]; H.IpucuDene(m == 0 ? root.Mac.stil.ipucu : m == 1 ? Hud.SERVIS_IPUCU : Hud.RALLI_IPUCU);
+                    for (int f = 0; f < 20; f++)
+                    {
+                        yield return new WaitForEndOfFrame(); var r = H.IpucuYer; if (r.width < 1f) continue; kare++; var h = root.Cam.WorldToScreenPoint(Kit.W(root.Mac.me.gx, root.Mac.me.gy, 2.2f)); if (r.yMax > Screen.height - h.y || H.sonOyuncu.width > 0f && r.Overlaps(H.sonOyuncu)) ben++;
+                        var a = root.Cam.WorldToScreenPoint(Kit.W(root.Mac.op.gx, root.Mac.op.gy, 0f)); if (r.yMin < Screen.height - a.y) op++; string c = H.CakismaRaporu(); if (!c.StartsWith("çakışma yok")) ck = c;
+                    }
+                    if (m != 1) yield return Cek("ipucu_" + et + "_" + dn[d] + "_" + (m == 0 ? "tarz" : "vurus"));
+                }
+            Dil.Secili = Lisan.Turkce; H.IpucuDene(root.Mac.stil.ipucu); yield return Gec(.5f); bool acikti = H.IpucuYer.width > 0f; servisTut = false;
+            for (int f = 0; f < 90; f++) { yield return new WaitForEndOfFrame(); if (root.Mac.faz == Faz.Ralli && H.IpucuYer.width > 0f) rallide++; }
+            Say(kare > 60 && acikti && ben == 0 && op == 0 && rallide == 0 && ck == "", "ipucu " + et + ": kare " + kare + ", oyuncuya değen " + ben + ", rakibe değen " + op + ", rallide açık " + rallide + (ck == "" ? "" : ", " + ck));
+        }
+        // Skor tablosu ve bant (2026-12-29, yasin: "Tek satır"): tek satır duraklat düğmesine değmez; sayı bandı tam açıkken rakibe, oyuncuya,
+        // çizgi yazısına ve göstergelere binmez. Sayılar sırayla bana ve rakibe yazılır, her ikincisinde "Aut" yazısı da açılır.
+        Rect Kisi2(Athlete a) { var y = root.Cam.WorldToScreenPoint(Kit.W(a.gx, a.gy, 0f)); var b = root.Cam.WorldToScreenPoint(Kit.W(a.gx, a.gy, 1.9f)); float w = (b.y - y.y) * .45f; return new Rect(y.x - w * .5f, Screen.height - b.y, w, b.y - y.y); }
+        IEnumerator BantOlc(string et)
+        {
+            var H = root.HudG; var M = root.Mac; var tb = H.TabloAlan; float bos = Screen.safeArea.xMax - Hud.Pt(56f) - tb.xMax; int n = 0, op = 0, ben = 0, etk = 0, etkAcik = 0; string ck = "", nerede = "";
+            for (int s = 0; s < 4; s++)
+            {
+                for (float t = 0; t < 14f && !(M.faz == Faz.Ralli && M.ralli >= 2); t += 1f / 30f) yield return null; if (M.faz != Faz.Ralli) break;
+                M.TurSayi(s % 2); for (int f = 0; f < 20 && H.BantT < .05f; f++) yield return null; if (s >= 2) root.HisG.CizgiEtiketDene(23);
+                for (int f = 0; f < 24 && H.BantT >= 0f && H.BantT < Hud.BANT_KAL; f++)
+                {
+                    yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; { var o = Kisi2(M.me); float gw = Mathf.Min(b.xMax, o.xMax) - Mathf.Max(b.x, o.x), gh = Mathf.Min(b.yMax, o.yMax) - Mathf.Max(b.y, o.y); if (gw > 0f && gh > 0f && gw * gh > .1f * o.width * o.height) { ben++; if (nerede == "") nerede = " (sayı " + s + ", t " + H.BantT.ToString("0.00") + ", bant " + b.yMin.ToString("0") + "–" + b.yMax.ToString("0") + ", oyuncu " + o.yMin.ToString("0") + "–" + o.yMax.ToString("0") + ")"; } }
+                    var e = root.HisG.EtiketAlan; if (e.height > 0f) { etkAcik++; if (e.Overlaps(b) || H.Kesisenler(e) != "yok" || e.Overlaps(H.NedenAlan)) etk++; } string c = H.BantCakisma(); if (c != "yok") ck = c;
+                    if (f == 12 && s != 1) yield return Cek("bant_" + et + "_" + s);
+                }
+                yield return Gec(1.2f); if (M.skor.MacBitti) break;
+            }
+            Say(n > 20 && bos >= Hud.Pt(6f) && op == 0 && ben == 0 && etk == 0 && ck == "", "bant " + et + ": tablo " + tb.width.ToString("0") + "x" + tb.height.ToString("0") + ", duraklata " + bos.ToString("0") + " pt, kare " + n + ", rakibe binen " + op + ", oyuncuya " + ben + nerede + ", yazıya " + etk + "/" + etkAcik + (ck == "" ? "" : ", " + ck));
         }
         // Rakip arkadaşın kişisiyle (Core/Kisi.KodOku) kuruldu mu ve 12 sn'de raket ya da kol vücuduna giriyor mu (IctenOlc, her ikinci kare).
         IEnumerator RakipOlc(ArkadasKod kod, string et)

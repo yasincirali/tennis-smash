@@ -13,6 +13,7 @@ using System.IO;
 using System.Text;
 using TennisSmash.Core;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace TennisSmash.Game
 {
@@ -35,6 +36,9 @@ namespace TennisSmash.Game
             new Sahnem { ad = "h_raket_cevirme", zemin = 1, turnuva = -1, tur = 4, w = 390, h = 845, aci = 0, kazan = true, takim = 3 },
             new Sahnem { ad = "i_promax_kayip", zemin = 0, turnuva = -1, tur = 0, w = 440, h = 956, aci = 0, kazan = false },
             new Sahnem { ad = "j_hareket_azalt", zemin = 0, turnuva = -1, tur = 0, w = 390, h = 845, aci = 1, kazan = true, azalt = true },
+            // En dar ve en geniş ekranda kayıp: "MAÇ" bandı, tek satır skor tablosu ve kayıp kartı arka arkaya gelir (2026-12-31).
+            new Sahnem { ad = "k_320_kayip", zemin = 0, turnuva = -1, tur = 0, w = 320, h = 568, aci = 1, kazan = false },
+            new Sahnem { ad = "l_ipad_kayip", zemin = 1, turnuva = -1, tur = 0, w = 768, h = 1024, aci = 0, kazan = false },
         };
         static readonly float[] ANLAR = { .08f, .27f, .6f, 1.02f, 1.32f, 1.85f, 2.05f, 2.45f, 2.75f, 3.4f, 4.4f };
 
@@ -95,7 +99,7 @@ namespace TennisSmash.Game
             if (M == null || !M.skor.MacBitti || M.skor.MacKazanan != kim) { rap.AppendLine("SAHNE " + s.ad + ": maç sonu yakalanamadı"); yaz = false; yield break; }
             rap.AppendLine("SAHNE " + s.ad + " " + s.w + "x" + s.h + " aci " + Kadraj.ACILAR[s.aci].ad + " kort " + M.zemin.ad + " sevinc " + s.tur + " kazan " + s.kazan + " final " + s.final + " sure " + M.MacSonuSure.ToString("0.0"));
             SporcuView ben = null, rakip = null; foreach (var v in root.GetComponentsInChildren<SporcuView>(true)) if (v.gameObject.name == "ben") ben = v; else rakip = v;
-            var son = new WaitForEndOfFrame(); int an = 0; float gercek = 0f, bitti = 0f, oncekiT = -1f; SonPlan plan = SonPlan.Genel; Olcum o = new Olcum();
+            var son = new WaitForEndOfFrame(); int an = 0; float gercek = 0f, bitti = 0f, oncekiT = -1f; SonPlan plan = SonPlan.Genel; Olcum o = new Olcum(); int cakN = 0, cakKare = 0, panelKare = 0, panelHud = 0, panelEtiket = 0; string cak = "";
             while (bitti < 1.3f)
             {
                 yield return son;
@@ -109,10 +113,16 @@ namespace TennisSmash.Game
                 var hud = root.HudG; var b = hud.BantAlan;
                 if (hud.BantT >= 0f && b.height > 1f) { var bas = Bas(sv, s.w, s.h); if (bas.Overlaps(b)) o.bant++; o.bantAlt = Mathf.Max(o.bantAlt, b.yMax); o.basUst = Mathf.Min(o.basUst, bas.yMin); }
                 if (plan != SonPlan.Genel) o.hud = Mathf.Min(o.hud, hud.Yalin);
+                // Maç bitince göstergeler: panel açılana kadar bant, tablo ve çizgi yazısı birbirine değmez; panel açıkken hiçbiri çizilmez.
+                var et = root.HisG.EtiketAlan; bool hudAcik = hud.Kok.resolvedStyle.display != DisplayStyle.None;
+                if (panel) { if (root.Men.Acik) { panelKare++; if (hudAcik) panelHud++; if (et.height > 0f) panelEtiket++; } }
+                else { cakKare++; string c = hud.CakismaRaporu(); if (!c.StartsWith("çakışma yok") || et.height > 0f && hud.BantT >= 0f && et.Overlaps(b)) { cakN++; if (cak == "") cak = " (t " + t.ToString("0.00") + " " + c + ", yazı " + et + ")"; } }
                 if (an < ANLAR.Length && t >= ANLAR[an] && !panel) { while (an < ANLAR.Length && t >= ANLAR[an]) an++; float isik = Yuz(sv, s.w, s.h); if (plan != SonPlan.Genel && isik >= 0f) o.isik = Mathf.Min(o.isik, isik); Png(s.ad + "_" + (no++).ToString("00") + "_" + plan + "_" + (t * 100f).ToString("000")); }
                 if (bitti >= 1.2f) { Png(s.ad + "_" + (no++).ToString("00") + "_panel"); break; }
                 oncekiT = t; yield return null;
             }
+            string mc = root.Men.TurCakisma(); bool iyi = cakN == 0 && panelKare > 0 && panelHud <= 1 && panelEtiket == 0 && mc == "taşma yok";   // panelin açıldığı ilk karede yerleşim henüz eski
+            rap.AppendLine((iyi ? "  tamam" : s.once ? "  önce (çekim kapalı, oyunda yok)" : "  BULGU") + " gösterge: " + cakKare + " karede çakışan " + cakN + cak + " | panel " + panelKare + " kare, gösterge açık " + panelHud + ", vuruş yazısı açık " + panelEtiket + ", panel " + mc);
             Yaz(plan, o, s); yaz = false; Kamera.HareketAzaltAyarla(false); SonCekim.Kapali = false; yield return Gec(.2f);
         }
 

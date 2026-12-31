@@ -55,6 +55,7 @@ namespace TennisSmash.Game
                 if (!s.hazir || Hemen) { s.payA = pa; s.payB = pb; s.hazir = true; } else { s.payA += (pa - s.payA) * (1f - Mathf.Exp(-(pa > s.payA ? 30f : 3f) * dt)); s.payB += (pb - s.payB) * (1f - Mathf.Exp(-(pb > s.payB ? 30f : 3f) * dt)); }
                 float w = Hud.Pt(EN[t]), h = Hud.Pt(BOY), bos = Hud.Pt(BOSLUK), H = Screen.height, x = kok3.x - w * .5f;
                 s.alt = new Rect(x, H - (kok3.y - s.payA) + bos, w, h);
+                if (t == 1) { float rh = s.payA + s.payB, rw = rh * .45f; hud.sonRakip = !gizle && kok3.z > 0f ? new Rect(kok3.x - rw * .5f, H - (kok3.y + s.payB), rw, rh) : Rect.zero; }
                 float it = t == 1 ? hud.UsttenIt(s.alt) : 0f; s.it = Hemen ? it : s.it + (it - s.it) * (1f - Mathf.Exp(-14f * dt)); if (s.it > .5f) s.alt.y += s.it;
                 if (t == 0)
                 {
