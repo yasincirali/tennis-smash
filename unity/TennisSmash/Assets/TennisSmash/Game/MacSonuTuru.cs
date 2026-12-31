@@ -122,7 +122,7 @@ namespace TennisSmash.Game
                 oncekiT = t; yield return null;
             }
             string mc = root.Men.TurCakisma(); bool iyi = cakN == 0 && panelKare > 0 && panelHud <= 1 && panelEtiket == 0 && mc == "taşma yok";   // panelin açıldığı ilk karede yerleşim henüz eski
-            rap.AppendLine((iyi ? "  tamam" : "  BULGU") + " gösterge: " + cakKare + " karede çakışan " + cakN + cak + " | panel " + panelKare + " kare, gösterge açık " + panelHud + ", vuruş yazısı açık " + panelEtiket + ", panel " + mc);
+            rap.AppendLine((iyi ? "  tamam" : s.once ? "  önce (çekim kapalı, oyunda yok)" : "  BULGU") + " gösterge: " + cakKare + " karede çakışan " + cakN + cak + " | panel " + panelKare + " kare, gösterge açık " + panelHud + ", vuruş yazısı açık " + panelEtiket + ", panel " + mc);
             Yaz(plan, o, s); yaz = false; Kamera.HareketAzaltAyarla(false); SonCekim.Kapali = false; yield return Gec(.2f);
         }
 
