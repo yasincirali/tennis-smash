@@ -1802,8 +1802,16 @@ namespace TennisSmash.Game
             if (!root.CanliMacta) {
             var dv = Birincil(root.ArkadasMaci ? "RÖVANŞ" : "BİR MAÇ DAHA", D_ANA, "simge_oyna", () => { if (root.ArkadasMaci) { if (YenidenIstendi != null) YenidenIstendi(); return; } if (root.KupaMaci) { root.KupaOyna(root.KupaNo); return; } if (DevamIstendi != null) DevamIstendi(); if (OynaIstendi != null) OynaIstendi(); }, Y_BASLIK2); 
             // 2026-12-26: ana düğme altta sabit, kaydırmadan hep görünür (çentikli telefonda yarısı ekranın altında kalıyordu).
-            var dip = Kutu(); dip.style.flexShrink = 0; dip.style.paddingLeft = dip.style.paddingRight = Pt(kenar); dip.style.paddingTop = Pt(8); dip.style.paddingBottom = Mathf.Max(Pt(12), Hud.Guvenli.yMin); dip.Add(dv); kok.Add(dip); }
+            var dip = Kutu(); dip.style.flexShrink = 0; dip.style.paddingLeft = dip.style.paddingRight = Pt(kenar); dip.style.paddingTop = Pt(8); dip.style.paddingBottom = Mathf.Max(Pt(12), Hud.Guvenli.yMin);
+            // 2026-12-31: Ana menü de altta sabit. Listenin sonundaydı, küçük telefonda ve uzun kartta kaydırmadan görünmüyordu. Telefonda
+            // ve büyük yazıda yalnız ev simgesi kalır (adı ekran okuyucuda), tablette yazısıyla; ana düğme hep daha geniş.
+            string an = root.ArkadasMaci ? "Arkadaşlar" : root.KupaMaci ? "Özel kupalar" : "Ana menü"; bool simge = kenar < 24f || buyuk;
+            var alt = Kutu(true); var av = Ikincil(simge ? "" : an, D_ANA, "simge_ev", () => { if (DevamIstendi != null) DevamIstendi(); }, simge ? Y_BASLIK2 : Y_GOVDE);
+            if (simge) { av.style.width = Pt(D_ANA); av.style.paddingLeft = av.style.paddingRight = 0f; Erisim.Ad(av, Dil.T(an)); }
+            av.style.marginRight = Pt(12); av.style.alignSelf = Align.Stretch; dv.style.flexGrow = 1; dv.style.flexShrink = 1; dv.style.flexBasis = 0; dv.style.paddingLeft = dv.style.paddingRight = Pt(8);
+            alt.Add(av); alt.Add(dv); dip.Add(alt); kok.Add(dip); }
             KlipDugmesi(kt);   // 2026-12-19: en iyi sayının klibi (Menu.Klip.cs)
+            if (!root.CanliMacta) return;
             var am = Ikincil(root.ArkadasMaci ? "Arkadaşlar" : root.KupaMaci ? "Özel kupalar" : "Ana menü", D_ORTA, "simge_ev", () => { if (DevamIstendi != null) DevamIstendi(); }); am.style.marginTop = Pt(12); kt.Add(am);
         }
         const float TOP_SUT = 84f, XP_SUT = 60f;   // ödül tablosunun iki sayı sütunu
