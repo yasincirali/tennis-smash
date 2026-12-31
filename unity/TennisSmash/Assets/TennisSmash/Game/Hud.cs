@@ -416,7 +416,8 @@ namespace TennisSmash.Game
             }
             else hedef = Mathf.Min(Mathf.Max(ust, o.yMax + Mathf.Max(0f, once) + ara), Mathf.Max(ust, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h));
             if (Mathf.Abs(hedef - ust) < .5f) return;
-            bantUst = Mathf.Lerp(ust, hedef, 1f - Mathf.Exp(-30f * Saat.Dt)) - k0; bantSar.style.top = bantUst;
+            bantUst = Mathf.Lerp(ust, hedef, bantT < BANT_GIRIS + .1f ? 1f : 1f - Mathf.Exp(-30f * Saat.Dt)) - k0;   // belirirken beklemeden, sonra yumuşak
+            bantSar.style.top = bantUst;
         }
         int bantYon; float bantBoy; const float BANT_KACIS = 14f;   // oyuncu sayıdan sonra birkaç adım daha atar
         // Koşan oyuncu sayıdan sonra bir süre daha gider: şimdiki yeri ile KACIS_SURE sonraki yerini birlikte kaplayan kutu.
