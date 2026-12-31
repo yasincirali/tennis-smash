@@ -1779,6 +1779,7 @@ namespace TennisSmash.Game
             Kalem(tb, null, "Toplam", o.xp, o.top + o.topSeviye + o.topUzunRalli + kariyer.ekTop); var tp = tb[tb.childCount - 1];
             tp.style.marginTop = Pt(12); tp.style.paddingTop = Pt(12); tp.style.borderTopWidth = Pt(1); tp.style.borderTopColor = CERCEVE;
             kt.Add(tb);
+            if (!kazandi) KayipHedefKarti(kt);
             VideoMacDugmesi(kt);   // 2026-12-22: isteğe bağlı ödüllü video, ödülü ayrı satırda (Menu.Video.cs)
             OdulGorevSatiri(kt);   // 2026-12-19: bu maçla tamamlanan görev varsa tek satır (Game/MenuGorev.cs)
             OdulIstatSatiri(kt);   // 2026-12-20: maç istatistiği satırı, dokununca ayrı panel (Game/Menu.Istatistik.cs)
