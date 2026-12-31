@@ -150,7 +150,7 @@ namespace TennisSmash.Game
                 for (int f = 0; f < 24 && H.BantT >= 0f && H.BantT < Hud.BANT_KAL; f++)
                 {
                     yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; { var o = Kisi2(M.me); float gw = Mathf.Min(b.xMax, o.xMax) - Mathf.Max(b.x, o.x), gh = Mathf.Min(b.yMax, o.yMax) - Mathf.Max(b.y, o.y); if (gw > 0f && gh > 0f && gw * gh > .1f * o.width * o.height) { ben++; if (nerede == "") nerede = " (sayı " + s + ", t " + H.BantT.ToString("0.00") + ", bant " + b.yMin.ToString("0") + "–" + b.yMax.ToString("0") + ", oyuncu " + o.yMin.ToString("0") + "–" + o.yMax.ToString("0") + ")"; } }
-                    var e = root.HisG.EtiketAlan; if (e.height > 0f) { etkAcik++; if (e.Overlaps(b) || H.Kesisenler(e) != "yok") etk++; } string c = H.BantCakisma(); if (c != "yok") ck = c;
+                    var e = root.HisG.EtiketAlan; if (e.height > 0f) { etkAcik++; if (e.Overlaps(b) || H.Kesisenler(e) != "yok" || e.Overlaps(H.NedenAlan)) etk++; } string c = H.BantCakisma(); if (c != "yok") ck = c;
                     if (f == 12 && s != 1) yield return Cek("bant_" + et + "_" + s);
                 }
                 yield return Gec(1.2f); if (M.skor.MacBitti) break;
