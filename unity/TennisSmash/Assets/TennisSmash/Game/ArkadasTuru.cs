@@ -73,7 +73,7 @@ namespace TennisSmash.Game
 
             // Maç: iki kamera, dört boy, üç arkadaş.
             string kar0 = Kayit.K.Kaydet(); int gal0 = D.Bul(1).Oynanan;
-            int[,] mb = { { 390, 845, 0 }, { 440, 956, 0 }, { 375, 667, 0 }, { 390, 845, 0 }, { 440, 956, 0 }, { 320, 568, 0 }, { 390, 845, 0 }, { 440, 956, 0 }, { 390, 845, 1 }, { 440, 956, 1 }, { 375, 667, 1 }, { 320, 568, 1 } };
+            int[,] mb = { { 390, 845, 0 }, { 440, 956, 0 }, { 375, 667, 0 }, { 390, 845, 0 }, { 440, 956, 0 }, { 320, 568, 0 }, { 375, 667, 0 }, { 375, 667, 0 }, { 390, 845, 1 }, { 440, 956, 1 }, { 375, 667, 1 }, { 320, 568, 1 } };
             for (int i = 0; i < mb.GetLength(0); i++)
             {
                 Kamera.AciAyarla(mb[i, 2]); Screen.SetResolution(mb[i, 0], mb[i, 1], false); yield return Gec(.3f);
