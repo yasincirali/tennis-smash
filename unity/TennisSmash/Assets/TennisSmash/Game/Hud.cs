@@ -403,20 +403,22 @@ namespace TennisSmash.Game
             y -= k0; if (y > bantUst + .5f) { bantUst = y; bantSar.style.top = y; }
         }
         // Yer seçildikten sonra oyuncu banda doğru koşarsa bant onun önünden yumuşakça çekilir (rakibe ve üstteki göstergelere kadar).
+        // Oyuncu bir önceki yer seçiminden beri bandın altındaysa bant yukarı, üstündeyse aşağı gider; yön gösterim içinde değişmez.
         void BantKac(float ust, float w, float h, float cx, float enUst, float k0)
         {
             var o = sonOyuncu; float ara = Pt(BANT_ARALIK), x0 = cx - w * .5f, x1 = cx + w * .5f; if (o.width <= 0f || o.xMax < x0 || o.xMin > x1) return;
-            float hedef = ust;
-            if (o.center.y > ust + h * .5f)
+            float hedef = ust, once = oyHiz.y * .12f;   // koşunun birkaç kare sonrası: çekilme geride kalmaz
+            if (bantYon == 0) bantYon = o.center.y > ust + h * .5f ? 1 : -1;
+            if (bantYon > 0)
             {
-                hedef = Mathf.Min(ust, o.yMin - ara - h); if (sonRakip.width > 0f && sonRakip.xMax > x0 && sonRakip.xMin < x1 && sonRakip.yMax < ust + h * .5f) enUst = Mathf.Max(enUst, sonRakip.yMax + ara);
+                hedef = Mathf.Min(ust, o.yMin + Mathf.Min(0f, once) - ara - h); if (sonRakip.width > 0f && sonRakip.xMax > x0 && sonRakip.xMin < x1 && sonRakip.yMax < ust + h * .5f) enUst = Mathf.Max(enUst, sonRakip.yMax + ara);
                 hedef = Mathf.Max(hedef, Mathf.Min(enUst, ust));
             }
-            else hedef = Mathf.Min(Mathf.Max(ust, o.yMax + ara), Mathf.Max(ust, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h));
+            else hedef = Mathf.Min(Mathf.Max(ust, o.yMax + Mathf.Max(0f, once) + ara), Mathf.Max(ust, kok.worldBound.yMax - Pt(ALT_PT + 50f) - h));
             if (Mathf.Abs(hedef - ust) < .5f) return;
-            bantUst = Mathf.Lerp(ust, hedef, 1f - Mathf.Exp(-16f * Saat.Dt)) - k0; bantSar.style.top = bantUst;
+            bantUst = Mathf.Lerp(ust, hedef, 1f - Mathf.Exp(-30f * Saat.Dt)) - k0; bantSar.style.top = bantUst;
         }
-        float bantBoy; const float BANT_KACIS = 14f;   // oyuncu sayıdan sonra birkaç adım daha atar
+        int bantYon; float bantBoy; const float BANT_KACIS = 14f;   // oyuncu sayıdan sonra birkaç adım daha atar
         // Koşan oyuncu sayıdan sonra bir süre daha gider: şimdiki yeri ile KACIS_SURE sonraki yerini birlikte kaplayan kutu.
         Vector2 oyHiz; const float KACIS_SURE = .4f;
         Rect OyuncuYolu() { var o = sonOyuncu; if (o.width <= 0f) return o; var d = oyHiz * KACIS_SURE; return Rect.MinMaxRect(Mathf.Min(o.xMin, o.xMin + d.x), Mathf.Min(o.yMin, o.yMin + d.y), Mathf.Max(o.xMax, o.xMax + d.x), Mathf.Max(o.yMax, o.yMax + d.y)); }
@@ -542,7 +544,7 @@ namespace TennisSmash.Game
             bantYazi.text = yazi; bantT = 0f; bantVardi = bantDHazir = false;
             bantOdul.text = UZUN_ODUL;   // dil maç ortasında değişmez ama bant her açılışta güncel dili yazar
             bantOdul.style.display = kazanan == 0 && M.UzunRalli && M.uzunRalliKazanilan[0] <= Ilerleme.UZUN_RALLI_ODUL_MAX ? DisplayStyle.Flex : DisplayStyle.None;   // sayı Ara'da, ralli sayacı henüz sıfırlanmadı; tavanı aşan sayıda satır yok
-            bantUst = -1f; bantBoy = -1f; BantYerlestir();
+            bantUst = -1f; bantBoy = -1f; bantYon = 0; BantYerlestir();
             bant.style.display = DisplayStyle.Flex; bant.style.opacity = 0f; bant.style.translate = new Translate(0f, 0f); bant.style.scale = new Scale(Vector3.one * (His.hareketAzalt ? 1f : .7f));
         }
         // Yeni maç kurulunca (2026-12-28, ekran turu r360: iPad'de önceki maçın bandı yeni maçın skor tablosuna biniyordu) band beklemeden kapanır.

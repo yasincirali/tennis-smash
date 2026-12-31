@@ -142,20 +142,20 @@ namespace TennisSmash.Game
         Rect Kisi2(Athlete a) { var y = root.Cam.WorldToScreenPoint(Kit.W(a.gx, a.gy, 0f)); var b = root.Cam.WorldToScreenPoint(Kit.W(a.gx, a.gy, 1.9f)); float w = (b.y - y.y) * .45f; return new Rect(y.x - w * .5f, Screen.height - b.y, w, b.y - y.y); }
         IEnumerator BantOlc(string et)
         {
-            var H = root.HudG; var M = root.Mac; var tb = H.TabloAlan; float bos = Screen.safeArea.xMax - Hud.Pt(56f) - tb.xMax; int n = 0, op = 0, ben = 0, etk = 0, etkAcik = 0; string ck = "";
+            var H = root.HudG; var M = root.Mac; var tb = H.TabloAlan; float bos = Screen.safeArea.xMax - Hud.Pt(56f) - tb.xMax; int n = 0, op = 0, ben = 0, etk = 0, etkAcik = 0; string ck = "", nerede = "";
             for (int s = 0; s < 4; s++)
             {
                 for (float t = 0; t < 14f && !(M.faz == Faz.Ralli && M.ralli >= 2); t += 1f / 30f) yield return null; if (M.faz != Faz.Ralli) break;
                 M.TurSayi(s % 2); for (int f = 0; f < 20 && H.BantT < .05f; f++) yield return null; if (s >= 2) root.HisG.CizgiEtiketDene(23);
                 for (int f = 0; f < 24 && H.BantT >= 0f && H.BantT < Hud.BANT_KAL; f++)
                 {
-                    yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; { var o = Kisi2(M.me); float gw = Mathf.Min(b.xMax, o.xMax) - Mathf.Max(b.x, o.x), gh = Mathf.Min(b.yMax, o.yMax) - Mathf.Max(b.y, o.y); if (gw > 0f && gh > 0f && gw * gh > .1f * o.width * o.height) ben++; }
+                    yield return new WaitForEndOfFrame(); if (H.BantT < Hud.BANT_GIRIS + .07f) continue; var b = H.BantAlan; n++; if (b.Overlaps(Kisi2(M.op))) op++; { var o = Kisi2(M.me); float gw = Mathf.Min(b.xMax, o.xMax) - Mathf.Max(b.x, o.x), gh = Mathf.Min(b.yMax, o.yMax) - Mathf.Max(b.y, o.y); if (gw > 0f && gh > 0f && gw * gh > .1f * o.width * o.height) { ben++; if (nerede == "") nerede = " (sayı " + s + ", t " + H.BantT.ToString("0.00") + ", bant " + b.yMin.ToString("0") + "–" + b.yMax.ToString("0") + ", oyuncu " + o.yMin.ToString("0") + "–" + o.yMax.ToString("0") + ")"; } }
                     var e = root.HisG.EtiketAlan; if (e.height > 0f) { etkAcik++; if (e.Overlaps(b) || H.Kesisenler(e) != "yok") etk++; } string c = H.BantCakisma(); if (c != "yok") ck = c;
                     if (f == 12 && s != 1) yield return Cek("bant_" + et + "_" + s);
                 }
                 yield return Gec(1.2f); if (M.skor.MacBitti) break;
             }
-            Say(n > 20 && bos >= Hud.Pt(6f) && op == 0 && ben == 0 && etk == 0 && ck == "", "bant " + et + ": tablo " + tb.width.ToString("0") + "x" + tb.height.ToString("0") + ", duraklata " + bos.ToString("0") + " pt, kare " + n + ", rakibe binen " + op + ", oyuncuya " + ben + ", yazıya " + etk + "/" + etkAcik + (ck == "" ? "" : ", " + ck));
+            Say(n > 20 && bos >= Hud.Pt(6f) && op == 0 && ben == 0 && etk == 0 && ck == "", "bant " + et + ": tablo " + tb.width.ToString("0") + "x" + tb.height.ToString("0") + ", duraklata " + bos.ToString("0") + " pt, kare " + n + ", rakibe binen " + op + ", oyuncuya " + ben + nerede + ", yazıya " + etk + "/" + etkAcik + (ck == "" ? "" : ", " + ck));
         }
         // Rakip arkadaşın kişisiyle (Core/Kisi.KodOku) kuruldu mu ve 12 sn'de raket ya da kol vücuduna giriyor mu (IctenOlc, her ikinci kare).
         IEnumerator RakipOlc(ArkadasKod kod, string et)
