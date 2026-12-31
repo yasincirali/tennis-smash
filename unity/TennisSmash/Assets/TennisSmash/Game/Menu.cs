@@ -1759,6 +1759,7 @@ namespace TennisSmash.Game
                 string sy = kariyer.siraSonra < kariyer.siraOnce ? Dil.F("Sıralama: +{0} puan, {1}. sıraya çıktın", kariyer.puanArti, kariyer.siraSonra) : Dil.F("Sıralama: +{0} puan, {1}. sıradasın", kariyer.puanArti, kariyer.siraSonra);
                 var sl2 = Yazi(sy, Y_YARDIM, KREM, true); sl2.style.unityTextAlign = TextAnchor.MiddleCenter; sl2.style.whiteSpace = WhiteSpace.Normal; sl2.style.marginTop = Pt(8); kt.Add(sl2);
             }
+            if (!kazandi) KayipKarti(kt);   // 2026-12-31: neden, çare ve en yakın hedef (Menu.Kayip.cs)
             // Ödül tablosu
             var tb = KartKutu(16); Dolgu(tb, 12, 16); tb.style.marginTop = Pt(12);
             var bs = Kutu(true); Erisim.Isle(bs, ErisimRol.Gizli); var bsb = Kutu(); bsb.style.flexGrow = 1; bs.Add(bsb);
@@ -1778,6 +1779,7 @@ namespace TennisSmash.Game
             Kalem(tb, null, "Toplam", o.xp, o.top + o.topSeviye + o.topUzunRalli + kariyer.ekTop); var tp = tb[tb.childCount - 1];
             tp.style.marginTop = Pt(12); tp.style.paddingTop = Pt(12); tp.style.borderTopWidth = Pt(1); tp.style.borderTopColor = CERCEVE;
             kt.Add(tb);
+            if (!kazandi) KayipHedefKarti(kt);
             VideoMacDugmesi(kt);   // 2026-12-22: isteğe bağlı ödüllü video, ödülü ayrı satırda (Menu.Video.cs)
             OdulGorevSatiri(kt);   // 2026-12-19: bu maçla tamamlanan görev varsa tek satır (Game/MenuGorev.cs)
             OdulIstatSatiri(kt);   // 2026-12-20: maç istatistiği satırı, dokununca ayrı panel (Game/Menu.Istatistik.cs)
