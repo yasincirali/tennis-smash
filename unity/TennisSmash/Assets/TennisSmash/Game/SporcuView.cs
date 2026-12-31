@@ -534,6 +534,7 @@ namespace TennisSmash.Game
             else if (k.Length > 0 && k != "serve_setup" && a.klipT < Mathf.Lerp(BITIR, BITIR_KOSU, Mathf.InverseLerp(1f, 4f, sur)))
             {   // temas sonrası bitiriş
                 string ad = k == "idle_ready" || k == "ready_return" ? null : ServisKlip(Yedek(k, a.bh), servisSlice);
+                if (vurdu && ad != null) uzanVurus = UzanSec(ad, vurusYer, Kit.W(a.gx, a.gy, 0f)); if (ad != null && uzanVurus != null) ad = uzanVurus;
                 if (ad != null && durum.TryGetValue(ad, out st) && klip[ad].hitK >= 0)
                 {
                     vurusta = true; kSure = KARISIM_VURUS;
@@ -551,7 +552,7 @@ namespace TennisSmash.Game
                 else st = null;
             }
             if (!hazirlik) { hazirSt = null; parmakW = 0f; }   // hazırlık bitti: sonraki top birim dönüşten başlar
-            if (!vurusta) { vurusKlipT = -1f; girisAd = null; if (!hazirlik && !bekliyor) yerlesHedef = Vector3.zero; }
+            if (!vurusta) { vurusKlipT = -1f; girisAd = null; uzanVurus = null; if (!hazirlik && !bekliyor) yerlesHedef = Vector3.zero; }
             if (st != null) Kaynak(false, st, t, kSure);
             else
             {   // serbest: fileye dönük hazır duruş (servisi karşılarken alçak karşılama duruşu) + hız ağırlığıyla ayak işi
@@ -590,7 +591,7 @@ namespace TennisSmash.Game
             if (vurdu && vurusta) { temasBekle = true; if (taraf == 0) M.GirisYaz(dtGercek + Mathf.Max(0f, girisSure - girisT)); }   // ses, titreşim ve tutuş raketin gerçek temas karesinde (Core/VurusHis.cs)
             ServisOturt();
             if (vurusta) KolErisim(dtGercek, temasKlipT >= 0f && a.klipT <= temasKlipT + 1e-4f); else kolEk = Vector3.zero;
-            servisTemas = false; if (temasBekle && girisT >= girisSure) { temasBekle = false; servisTemas = vurusta && GirisServis; if (vurusta) { TemasTut(a.klipT); TemasUzak = (RaketKafa - sonVurusYer - TemasEk).magnitude; TemasSay++; } }
+            servisTemas = false; TopTut = temasBekle && vurusta && !GirisServis; if (temasBekle && girisT >= girisSure) { temasBekle = false; servisTemas = vurusta && GirisServis; if (vurusta) { TemasTut(a.klipT); TemasUzak = (RaketKafa - sonVurusYer - TemasEk).magnitude; TemasSay++; } }
             if (!vitrin && !sevincOniz) AyakKilitle(dt, kesildi);
             if (vitrin || sevincOniz) { TopMod = 0; CepVar = false; } else Rutin(M, dt);
             if (!vitrin) { Sevinc(dtGercek); Uzgun(dt); BasTakip(M, a, dtGercek); }

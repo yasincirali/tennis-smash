@@ -4,6 +4,7 @@ Hareketler. Neye bakılır:
 - Servisten önce top avuçtan çıkar, kol durmadan yükselip topa vurur. Takılma, topta sıçrama ya da raketin topa değmediği bir an görürsen yaz.
 - Tek hareketle attığın servis artık erken sayılmaz, oyuncu topun tepeye çıkmasını bekler.
 - Servisi bilerek çok geç vur. Oyuncu düşen topla birlikte dizlerini büker, raket yine topa değer.
+- Rakibi köşeye koştur ve alçak top at. Uzanıp vururken de raketi topa değer, top raketten çıkar.
 - Uzanılan toplarda son adım gerçek bir hamledir. Basılan ayak yerinde kalır mı, kayan ayak görüyor musun?
 
 Vuruş hissi. Neye bakılır:
