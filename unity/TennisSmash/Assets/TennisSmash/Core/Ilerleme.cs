@@ -18,7 +18,7 @@ namespace TennisSmash.Core
     // Bir maçın getirdiği ödül: görünüm satır satır gösterir (kalem adı + XP + Top), toplamı Ilerleme.Uygula yazar.
     public struct MacOdul
     {
-        public bool kazandi, gununIlki;
+        public bool kazandi, gununIlki, bekleyen;   // bekleyen: topGun önceki bir günden (BIRIK)
         public int sayi, ace, mukemmel, uzunRalli;        // kazanılan sayı, ace, mükemmel vuruş, en uzun ralli
         public int xp, top;                                // toplam
         public int xpMac, xpSayi, xpBeceri, topMac, topSayi, topBeceri, topGun;   // kalemler
@@ -82,13 +82,29 @@ namespace TennisSmash.Core
         // günde bir kez, maç oynamadan alınan küçük Top. Sabit yedili liste sırayla döner; gün kaçırmak sırayı sıfırlamaz, ceza ve
         // süre baskısı yok (yalnız "yarın yine gel" nedeni). Tutar bir maçın yarısını geçmez: ilerlemenin ana kaynağı oynamak kalır.
         public static readonly int[] HEDIYE = { 30, 40, 50, 60, 80, 100, 150 };
+        // Birikme (2026-12-31, yasin: "best-practiceler nasılsa öyle olsun ... hissi olumlu değişmeli"; üç oyunun ortak kuralı): hediye ve
+        // günün ilk galibiyeti en çok BIRIK güne kadar oyuncuyu bekler. Hediyeler tek dokunuşta hepsi alınır, bekleyen galibiyet
+        // ödülünü her galibiyet birer öder. Ekran kaçan günü saymaz. Her gün giren oyuncunun kazancı değişmez.
+        public const int BIRIK = 3;
+        public static int GunFark(int eski, int yeni)
+        {
+            DateTime a, b; return Tarih(eski, out a) && Tarih(yeni, out b) ? (int)Math.Round((b - a).TotalDays) : 0;
+        }
+        static bool Tarih(int g, out DateTime d)
+        {
+            int y = g / 10000, a = g / 100 % 100, n = g % 100; d = DateTime.MinValue;
+            if (y < 2000 || y > 9000 || a < 1 || a > 12 || n < 1 || n > DateTime.DaysInMonth(y, a)) return false;
+            d = new DateTime(y, a, n); return true;
+        }
         public int hediyeGun, hediyeSira;                  // son alınan gün (yyyymmdd) ve listede sıradaki adım
         public bool HediyeHazir(int gun) { return gun != hediyeGun; }
-        public int HediyeTutar { get { return HEDIYE[hediyeSira % HEDIYE.Length]; } }
+        public int HediyeSayi(int gun) { return !HediyeHazir(gun) ? 0 : Math.Max(1, Math.Min(BIRIK, GunFark(hediyeGun, gun))); }
+        public int HediyeTutar { get { return HEDIYE[hediyeSira % HEDIYE.Length]; } }   // sıradaki tek hediye
+        public int HediyeToplam(int gun) { int t = 0; for (int i = 0; i < HediyeSayi(gun); i++) t += HEDIYE[(hediyeSira + i) % HEDIYE.Length]; return t; }
         public int HediyeAl(int gun)
         {
-            if (!HediyeHazir(gun)) return 0;
-            int t = HediyeTutar; top += t; hediyeGun = gun; hediyeSira = (hediyeSira + 1) % HEDIYE.Length; return t;
+            int n = HediyeSayi(gun), t = HediyeToplam(gun); if (n == 0) return 0;
+            top += t; hediyeGun = gun; hediyeSira = (hediyeSira + n) % HEDIYE.Length; return t;
         }
 
         // Paketten (gerçek parayla) gelen ve henüz harcanmamış Top (2026-12-22, Core/Paket.cs): top'un içindedir, yetenek almaz
@@ -98,6 +114,9 @@ namespace TennisSmash.Core
 
         public int xp, top, mac, galibiyet, sonGun;        // xp = toplam; sonGun = günün ilk galibiyeti verilen gün (yyyymmdd)
         public readonly int[] kademe = { 1, 1, 1, 1, 1 };
+        public int galStok;                                // sonGun'den sonra hâlâ bekleyen galibiyet ödülü (0..BIRIK-1)
+        // gun'de kazanılacak maçların kaçı +TOP_GUN öder (bugünkü + bekleyenler, en çok BIRIK).
+        public int GalibiyetHak(int gun) { return gun == sonGun ? galStok : sonGun == 0 ? 1 : Math.Min(BIRIK, 1 + galStok + Math.Max(0, GunFark(sonGun, gun) - 1)); }
 
         public int Seviye { get { int s = 1, k = xp; while (s < SEVIYE_MAX && k >= SeviyeXp(s)) { k -= SeviyeXp(s); s++; } return s; } }
         // Seviye içi ilerleme: (kazanılan, gereken). Son seviyede çubuk dolu.
@@ -131,7 +150,7 @@ namespace TennisSmash.Core
             o.xpBeceri = ace * XP_ACE + Math.Min(XP_MUKEMMEL_MAX, mukemmel * XP_MUKEMMEL) + (uzun ? XP_RALLI : 0);
             o.topMac = TOP_OYNA + (kazandi ? TOP_KAZAN : 0); o.topSayi = sayi * TOP_SAYI;
             o.topBeceri = ace * TOP_ACE + Math.Min(TOP_MUKEMMEL_MAX, mukemmel * TOP_MUKEMMEL) + (uzun ? TOP_RALLI : 0);
-            o.gununIlki = kazandi && gun != sonGun; o.topGun = o.gununIlki ? TOP_GUN : 0;
+            o.gununIlki = kazandi && GalibiyetHak(gun) > 0; o.bekleyen = o.gununIlki && gun == sonGun; o.topGun = o.gununIlki ? TOP_GUN : 0;
             o.topZorluk = ZorlukTop(kip, o.topMac + o.topSayi + o.topBeceri);
             o.xp = o.xpMac + o.xpSayi + o.xpBeceri; o.top = o.topMac + o.topSayi + o.topBeceri + o.topGun + o.topZorluk;
             return o;
@@ -142,7 +161,7 @@ namespace TennisSmash.Core
         // Ödülü yazar; seviye atlandıysa her yeni seviyenin ödül Top'u eklenir (odul.topSeviye, odul.top'a dahil DEĞİL: ayrı satır).
         public void Uygula(ref MacOdul o, int gun)
         {
-            o.seviyeOnce = Seviye; xp += o.xp; top += o.top; mac++; if (o.kazandi) galibiyet++; if (o.gununIlki) sonGun = gun;
+            o.seviyeOnce = Seviye; xp += o.xp; top += o.top; mac++; if (o.kazandi) galibiyet++; if (o.gununIlki) { galStok = GalibiyetHak(gun) - 1; sonGun = gun; }
             o.seviyeSonra = Seviye; o.topSeviye = 0;
             for (int s = o.seviyeOnce + 1; s <= o.seviyeSonra; s++) o.topSeviye += SeviyeOdulu(s);
             top += o.topSeviye;
@@ -151,10 +170,10 @@ namespace TennisSmash.Core
         // Yeteneklerin maça etkisi: MatchOptions.yetenek olarak verilir (null = hepsi 1).
         public int[] KademeKopya() { return (int[])kademe.Clone(); }
 
-        // Kalıcılık: "1;xp;top;mac;galibiyet;sonGun;k0,k1,k2,k3,k4;hediyeGun;hediyeSira" (son iki alan 2026-12-12'de eklendi;
+        // Kalıcılık: "1;xp;top;mac;galibiyet;sonGun;k0,k1,k2,k3,k4;hediyeGun;hediyeSira[;galStok]" (galStok 2026-12-31, yalnız varsa; son iki alan 2026-12-12'de eklendi;
         // eski kayıtta yoksa 0 kalır, sürüm aynı "1" ki eski build yeni kaydı da okuyabilsin: fazla alanı yok sayar). Bozuk ya da eski metin sıfırdan başlatmaz, okunabilen alanı
         // alır (oyuncu ilerlemesi silinmez); bilinmeyen sürüm false döner ve durum değişmez.
-        public string Kaydet() { return "1;" + xp + ";" + top + ";" + mac + ";" + galibiyet + ";" + sonGun + ";" + string.Join(",", Array.ConvertAll(kademe, k => k.ToString())) + ";" + hediyeGun + ";" + hediyeSira; }
+        public string Kaydet() { return "1;" + xp + ";" + top + ";" + mac + ";" + galibiyet + ";" + sonGun + ";" + string.Join(",", Array.ConvertAll(kademe, k => k.ToString())) + ";" + hediyeGun + ";" + hediyeSira + (galStok > 0 ? ";" + galStok : ""); }
         public bool Yukle(string s)
         {
             if (string.IsNullOrEmpty(s)) return false;
@@ -168,6 +187,7 @@ namespace TennisSmash.Core
             string[] k = p[6].Split(',');
             for (int i = 0; i < YETENEK_N && i < k.Length; i++) if (int.TryParse(k[i], out v)) kademe[i] = Math.Max(1, Math.Min(KADEME_MAX, v));
             if (p.Length >= 9) { if (int.TryParse(p[7], out v)) hediyeGun = v; if (int.TryParse(p[8], out v)) hediyeSira = Math.Max(0, v) % HEDIYE.Length; }
+            if (p.Length >= 10 && int.TryParse(p[9], out v)) galStok = Math.Max(0, Math.Min(BIRIK - 1, v));
             return true;
         }
     }
