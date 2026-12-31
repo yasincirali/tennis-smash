@@ -44,6 +44,13 @@ namespace TennisSmash.Game
                 root.Men.Ac(Menu.Ekran.Dukkan); yield return YolCek("56f_dukkan_video" + gs[gi]);
                 if (gi == 0) { root.Men.TurVideoHediye(); yield return YolCek("56f2_dukkan_video_alindi"); root.Men.Ac(Menu.Ekran.Ayarlar); yield return YolCek("56i_ayarlar_reklam"); }
                 Reklam.TurZorla = false;
+                // Bekleyen günlük ödüller (2026-12-31, Ilerleme.BIRIK): dört gün girmemiş oyuncunun hediyesi ve bekleyen galibiyet ödülü.
+                {
+                    var I = Kayit.I; int hg = I.hediyeGun, hs = I.hediyeSira, sg = I.sonGun, gk = I.galStok; var d4 = System.DateTime.Now.AddDays(-4);
+                    I.hediyeGun = d4.Year * 10000 + d4.Month * 100 + d4.Day; I.hediyeSira = 2; root.Men.Ac(Menu.Ekran.Dukkan); yield return YolCek("56l_bekleyen_hediye" + gs[gi]);
+                    I.sonGun = gun; I.galStok = 2; { var od = I.Hesapla(true, 30, 2, 9, 7, gun); root.Men.OdulGoster(od, "2 – 0"); } yield return YolCek("56m_bekleyen_galibiyet" + gs[gi]);
+                    I.hediyeGun = hg; I.hediyeSira = hs; I.sonGun = sg; I.galStok = gk;
+                }
                 // Paketler (örnek fiyatla).
                 Magaza.TurZorla = true; root.Men.Ac(Menu.Ekran.Dukkan); yield return Bekle(.3f); root.Men.TurPaketler(); yield return YolCek("56g_paketler" + gs[gi]);
                 Magaza.TurZorla = false;
