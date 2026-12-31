@@ -1,0 +1,53 @@
+tamam  sıradaki turnuva: Çim kupası, sahne Cim
+tamam  Çim kupası maçı çim turnuva kortunda
+iz düşük 38.1 yer 517,1627 dünya (-0.68, 3.25, 3.84) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 525,1574
+iz düşük 35.5 yer 525,1575 dünya (-0.52, 3.17, 1.73) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 535,1505
+iz düşük 33.4 yer 544,1418 dünya (-0.23, 2.48, -2.19) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 555,1313
+iz düşük 31.1 yer 565,1189 dünya (0.03, 1.11, -5.78) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 576,1048
+iz düşük 37.6 yer 571,1644 dünya (0.13, 3.30, 8.55) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 583,1586
+iz düşük 37.2 yer 583,1587 dünya (0.30, 3.69, 6.27) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 596,1516
+iz düşük 35.4 yer 596,1516 dünya (0.45, 3.87, 4.09) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 608,1431
+iz düşük 33.6 yer 608,1431 dünya (0.60, 3.85, 2.02) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 620,1333
+iz düşük 32.9 yer 633,1222 dünya (0.89, 3.26, -1.86) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 645,1097
+iz düşük 31.2 yer 645,1097 dünya (1.02, 2.71, -3.68) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 657,962
+tamam  cim_sonra_genis_390: çakışma yok | tablo 12,12 252x44; duraklat 334,12 44x44; güç 116,773 158x52
+iz düşük 37.5 yer 738,1809 dünya (2.06, 3.09, 4.86) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 733,1744
+iz düşük 35.6 yer 733,1744 dünya (1.90, 3.08, 2.73) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 727,1661
+iz düşük 36.7 yer 712,1444 dünya (1.46, 1.96, -3.11) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 704,1309
+iz düşük 33.0 yer 704,1309 dünya (1.32, 1.25, -4.88) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 696,1157
+tamam  cim_sonra_genis_375: çakışma yok | tablo 12,12 252x44; duraklat 319,12 44x44; güç 108,595 159x52
+tamam  cim_sonra_genis_430: çakışma yok | tablo 12,12 251x44; duraklat 374,12 44x44; güç 136,860 158x52
+iz düşük 36.6 yer 573,2042 dünya (-0.82, 4.56, 2.67) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 544,1958
+iz düşük 32.8 yer 484,1732 dünya (-1.64, 3.45, -2.85) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 453,1590
+iz düşük 32.8 yer 453,1590 dünya (-1.89, 2.75, -4.54) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 423,1429
+iz düşük 32.1 yer 423,1429 dünya (-2.13, 1.88, -6.15) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 394,1250
+tamam  cim_sonra_genis_768: çakışma yok | tablo 12,12 251x44; duraklat 712,12 44x44; güç 597,952 158x52
+tamam  cim_sonra_yayin_390: çakışma yok | tablo 12,12 252x44; duraklat 334,12 44x44; güç 116,773 158x52
+iz düşük 38.9 yer 626,1895 dünya (0.49, 2.26, 7.04) alfa 0.40 renk RGBA(0.780, 0.698, 1.000, 0.400) top 634,1835
+iz düşük 34.8 yer 634,1835 dünya (0.58, 2.37, 5.55) alfa 0.40 renk RGBA(0.780, 0.698, 1.000, 0.400) top 641,1765
+iz düşük 37.2 yer 641,1765 dünya (0.66, 2.34, 4.11) alfa 0.40 renk RGBA(0.780, 0.698, 1.000, 0.400) top 649,1684
+iz düşük 31.8 yer 649,1684 dünya (0.73, 2.16, 2.74) alfa 0.40 renk RGBA(0.780, 0.698, 1.000, 0.400) top 657,1593
+tamam  cim_sonra_yayin_375: çakışma yok | tablo 12,12 252x44; duraklat 319,12 44x44; güç 108,595 159x52
+tamam  cim_sonra_yayin_430: çakışma yok | tablo 12,12 251x44; duraklat 374,12 44x44
+tamam  cim_sonra_yayin_768: çakışma yok | tablo 12,12 251x44; duraklat 712,12 44x44; güç 13,952 158x52
+iz düşük 37.4 yer 384,1869 dünya (-2.77, 3.37, 6.26) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 376,1809
+iz düşük 35.5 yer 369,1734 dünya (-2.74, 3.18, 2.18) alfa 0.40 renk RGBA(0.961, 0.949, 0.910, 0.400) top 361,1641
+yakın plan telsiz: kare çizimi 585.8 ms (yazılım GL, 1170×2535)
+yakın plan telli: kare çizimi 585.1 ms (yazılım GL, 1170×2535)
+tamam  maç sonu çekimi çimde: 2 kare
+maliyet cim_once: çizici 26, üçgen 23948, kort kurma en çok 84 ms, kare çizimi geniş 93.9 / yayın 85.6 ms (yazılım GL)
+okunurluk cim_once genis: top ΔE en az 26.99 (ortanca 39.00, 90 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 26.99); iz ΔE %10 44.80 (ortanca 52.53, 54; soluk iz 30.46, 14); çizgi oranı %5 2.86 (ortanca 3.15); zemin parlaklık aralığı 0.20–0.27
+okunurluk cim_once yayin: top ΔE en az 34.20 (ortanca 44.51, 42 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 33.75); iz ΔE %10 35.35 (ortanca 49.74, 35; soluk iz 32.86, 7); çizgi oranı %5 3.22 (ortanca 3.28); zemin parlaklık aralığı 0.20–0.25
+maliyet cim_sonra: çizici 26, üçgen 29978, kort kurma en çok 110 ms, kare çizimi geniş 115.1 / yayın 103.2 ms (yazılım GL)
+okunurluk cim_sonra genis: top ΔE en az 28.20 (ortanca 48.10, 90 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 22.73); iz ΔE %10 35.64 (ortanca 66.59, 42; soluk iz 21.83, 20); çizgi oranı %5 3.27 (ortanca 3.78); zemin parlaklık aralığı 0.09–0.19
+okunurluk cim_sonra yayin: top ΔE en az 41.71 (ortanca 48.66, 42 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 36.52); iz ΔE %10 34.75 (ortanca 70.13, 13; soluk iz 43.17, 21); çizgi oranı %5 3.38 (ortanca 3.93); zemin parlaklık aralığı 0.09–0.18
+maliyet toprak: çizici 26, üçgen 23948, kort kurma en çok 19 ms, kare çizimi geniş 95.0 / yayın 72.0 ms (yazılım GL)
+okunurluk toprak genis: top ΔE en az 30.67 (ortanca 44.04, 30 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 29.63); iz ΔE %10 40.13 (ortanca 65.27, 23; soluk iz 17.53, 2); çizgi oranı %5 3.62 (ortanca 3.75); zemin parlaklık aralığı 0.09–0.21
+okunurluk toprak yayin: top ΔE en az 33.97 (ortanca 43.70, 14 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 29.77); iz ΔE %10 64.32 (ortanca 65.19, 10; soluk iz 23.94, 3); çizgi oranı %5 3.75 (ortanca 3.81); zemin parlaklık aralığı 0.10–0.20
+maliyet sert: çizici 26, üçgen 23948, kort kurma en çok 17 ms, kare çizimi geniş 82.7 / yayın 81.4 ms (yazılım GL)
+okunurluk sert genis: top ΔE en az 37.25 (ortanca 78.90, 30 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 37.63); iz ΔE %10 52.90 (ortanca 64.84, 18; soluk iz 37.65, 5); çizgi oranı %5 4.30 (ortanca 4.71); zemin parlaklık aralığı 0.14–0.18
+okunurluk sert yayin: top ΔE en az 66.50 (ortanca 85.11, 14 kare, oyuncu ya da efekt örttü 0; kortun en yakın rengine en az 48.15); iz ΔE %10 65.05 (ortanca 65.41, 14; soluk iz 0.00, 0); çizgi oranı %5 4.59 (ortanca 4.78); zemin parlaklık aralığı 0.14–0.16
+BULGU  okunurluk ölçütü genis: öteki kortların en zayıfı top 27.0, iz 40.1, çizgi 2.86
+tamam  okunurluk ölçütü yayin: öteki kortların en zayıfı top 34.0, iz 35.4, çizgi 3.22
+tamam  ölçünün sınaması: çim rengi topta en az 7.72, sınır 24.3 (altında kalmalı)
+cim bitti, bulgu 1
