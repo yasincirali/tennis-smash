@@ -26,6 +26,13 @@ Maç ekranı. Neye bakılır:
 Ayarlar. Neye bakılır:
 - En altta Gizlilik politikası ve Destek satırları var. İkisi de sayfayı tarayıcıda açar. Açılmazsa ya da yanlış dilde açılırsa yaz.
 
+Bu sürümde kayıp ekranı ve günlük ödüller de değişti.
+
+Neye bakılır:
+- Bir maç kaybet. Kart en çok sayıyı neyin götürdüğünü, tek çaresini ve en yakın hedefini söyler. Söylediği neden sana doğru geliyor mu?
+- Birkaç gün girme. Dükkandaki günlük hediyeler en çok üç gün bekler ve tek dokunuşta gelir. Bekleyen galibiyet ödülünü her galibiyet birer öder.
+- Her gün giriyorsan ödüllerde farklı bir şey görmemelisin.
+
 Bu sürümde alkışların, tribün mırıltısının ve vole sesinin kayıtları değişti. Yenileri, kaydı çekenin kendi paylaştığı kayıtlar. Öteki sesler aynı.
 
 Neye bakılır:

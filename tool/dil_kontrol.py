@@ -15,9 +15,10 @@ DOSYALAR = ['Game/Menu.cs', 'Game/Hud.cs', 'Game/His.cs', 'Game/GameRoot.cs', 'G
             'Core/Match.cs', 'Core/Antrenman.cs', 'Core/Court.cs', 'Core/Kariyer.cs', 'Core/Tempo.cs', 'Core/Kadro.cs', 'Core/VurusTablo.cs', 'Core/Ilerleme.cs', 'Core/Katalog.cs',
             'Core/Tarz.cs', 'Game/ArkadasKayit.cs', 'Game/GameRoot.Arkadas.cs', 'Game/Menu.Arkadas.cs',
             'Game/Menu.TurYolu.cs', 'Game/Menu.Video.cs', 'Game/Menu.Magaza.cs', 'Game/Magaza.cs', 'Core/Paket.cs',
-            'Game/Erisim.cs', 'Game/Menu.Canli.cs', 'Game/GameRoot.Canli.cs', 'Core/Match.Canli.cs', 'Core/CanliOturum.cs', 'Core/OzelKupa.cs', 'Game/GameRoot.Kupa.cs', 'Game/Menu.Kupa.cs', 'Game/Menu.Gizlilik.cs']
+            'Game/Erisim.cs', 'Game/Menu.Canli.cs', 'Game/GameRoot.Canli.cs', 'Core/Match.Canli.cs', 'Core/CanliOturum.cs', 'Core/OzelKupa.cs', 'Game/GameRoot.Kupa.cs', 'Game/Menu.Kupa.cs', 'Game/Menu.Gizlilik.cs', 'Core/KayipSoz.cs', 'Game/Menu.Kayip.cs']
 # Oyuncuya görünmeyen ya da çevrilmeyen dizgeler (dosya: dizge). Çevrilmeyenin nedeni yanında.
 YOK = {
+    'Game/Menu.Kayip.cs': {'kayip_kart'},  # öğe adı
     'Core/OzelKupa.cs': {'://kupa', '?deneme'},  # doğrudan bağlantının yolu
     'Game/Hud.cs': {'kurulmadı', 'tablo', 'duraklat', 'baskı', 'ralli', 'alt yazı', 'güç', 'skor bandı',
                     'değişim kartı', 'çakışma yok', 'ÇAKIŞMA: ', 'ÇAKIŞMA ', ' bant ', ' bant yok', ' etiket ', 'bant kapalı'},  # CakismaRaporu: ekran turu ölçümü, oyuncu görmez

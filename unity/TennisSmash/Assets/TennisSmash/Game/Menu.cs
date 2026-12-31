@@ -748,11 +748,11 @@ namespace TennisSmash.Game
         // (uydurma sayı yok). Kupa yalnız finalde verilir: finalden önce "Finalde kupa" diye ayrıca yazar, toplama girmez.
         VisualElement KazancSerit()
         {
-            bool kup = turnuva.Length > 0, fin = kup && Kayit.K.tur == Kariyer.TUR_N - 1, gun = Kayit.I.sonGun != Kayit.Gun(); int kt = Kayit.K.Simdi.kupaTop;
+            bool kup = turnuva.Length > 0, fin = kup && Kayit.K.tur == Kariyer.TUR_N - 1, gun = Kayit.I.GalibiyetHak(Kayit.Gun()) > 0, bek = gun && Kayit.I.sonGun == Kayit.Gun(); int kt = Kayit.K.Simdi.kupaTop;
             int top = Ilerleme.TOP_OYNA + Ilerleme.TOP_KAZAN + Kariyer.TurTop(Kayit.K.turnuva) + (gun ? Ilerleme.TOP_GUN : 0) + (fin ? kt : 0);
             var k = KartKutu(16); Dolgu(k, 8, 12); k.style.marginTop = Pt(kisa ? 8 : 12); k.style.flexDirection = FlexDirection.Row; k.style.alignItems = Align.Center; k.style.flexShrink = 0;
             var o = Kutu(); o.style.flexGrow = 1; o.style.flexShrink = 1; o.style.flexBasis = 0; o.style.marginRight = Pt(12); o.Add(Yazi("Kazanırsan", Y_YARDIM, KREM, true));
-            string s = fin ? Dil.F(gun ? "Kupa +{0} ve günün ilk galibiyeti +{1} içinde" : "Kupa +{0} içinde", kt, Ilerleme.TOP_GUN) : gun ? Dil.F("Günün ilk galibiyeti +{0} içinde", Ilerleme.TOP_GUN) : "";
+            string s = fin ? Dil.F(bek ? "Kupa +{0} ve bekleyen galibiyet ödülü +{1} içinde" : gun ? "Kupa +{0} ve günün ilk galibiyeti +{1} içinde" : "Kupa +{0} içinde", kt, Ilerleme.TOP_GUN) : gun ? Dil.F(bek ? "Bekleyen galibiyet ödülü +{0} içinde" : "Günün ilk galibiyeti +{0} içinde", Ilerleme.TOP_GUN) : "";
             if (kup && !fin && !(kisa && s.Length > 0)) { string f = Dil.F("Finalde kupa +{0}", kt); s = s.Length > 0 ? Dil.F("{0} · {1}", s, f) : f; }
             if (cokKisa) s = "";   // SE ve 320: yalnız toplam; oyuncuya ve karşılaşmaya yer kalsın
             if (s.Length > 0) { var a = Yazi(s, Y_DIP, SOLUK); a.style.marginTop = Pt(4); o.Add(a); } k.Add(o);
@@ -1084,16 +1084,17 @@ namespace TennisSmash.Game
             var hsim = Simge("simge_hediye", 32, hazir ? ALTIN_P : SOLUK); hsim.style.marginRight = Pt(8); hs.Add(hsim);
             var hb = Kutu(); hb.style.flexGrow = 1; hb.style.flexShrink = 1; hb.style.flexBasis = 0; hb.style.marginRight = Pt(8);
             hb.Add(Yazi("Günlük hediye", Y_GOVDE, KREM, true));
-            hb.Add(Yazi(hazir ? Dil.F("Her gün biraz daha büyük, 7. gün {0} top", Ilerleme.HEDIYE[Ilerleme.HEDIYE.Length - 1]) : Dil.F("Bugün aldın. Yarın: {0} top", I.HediyeTutar), Y_DIP, SOLUK)); hs.Add(hb);
+            int adet = I.HediyeSayi(Kayit.Gun());   // 2026-12-31: bekleyen hediyeler (en çok üç) tek dokunuşta
+            hb.Add(Yazi(adet > 1 ? "Bekleyen hediyelerin tek dokunuşta senin" : hazir ? Dil.F("Her gün biraz daha büyük, 7. gün {0} top", Ilerleme.HEDIYE[Ilerleme.HEDIYE.Length - 1]) : Dil.F("Bugün aldın. Yarın: {0} top", I.HediyeTutar), Y_DIP, SOLUK)); hs.Add(hb);
             VisualElement hd;
-            if (hazir) hd = Birincil(Dil.F("Al · +{0}", I.HediyeTutar), D_ORTA, "top", () => { if (Kayit.HediyeAl() > 0) { root.His_Satin(); Kur(); } });
+            if (hazir) hd = Birincil(Dil.F("Al · +{0}", I.HediyeToplam(Kayit.Gun())), D_ORTA, "top", () => { if (Kayit.HediyeAl() > 0) { root.His_Satin(); Kur(); } });
             else hd = SagSimge(Pasif("Alındı", D_KUCUK, null, Y_YARDIM), "simge_onay", PASIF_YAZI, 16);
             hd.style.flexShrink = 0; Yanina(hs, hb, hd); hk.Add(hs);
             // Yedili şerit: alınanlar limon onaylı, sıradaki altın çerçeveli.
             var hl7 = Kutu(true); hl7.style.marginTop = Pt(8); if (buyuk) hl7.style.flexWrap = Wrap.Wrap;
             for (int k = 0; k < Ilerleme.HEDIYE.Length; k++)
             {
-                bool alindi = k < I.hediyeSira, sira = k == I.hediyeSira;
+                bool sira = (k - I.hediyeSira + Ilerleme.HEDIYE.Length) % Ilerleme.HEDIYE.Length < Mathf.Max(1, adet), alindi = !sira && k < I.hediyeSira;
                 var g = Kutu(); g.style.flexGrow = 1; if (buyuk) { g.style.minWidth = Pt(64); g.style.marginBottom = Pt(4); g.style.paddingTop = g.style.paddingBottom = Pt(4); } else { g.style.flexBasis = 0; g.style.height = Pt(42); } g.style.marginRight = k < Ilerleme.HEDIYE.Length - 1 ? Pt(4) : 0; Kose(g, 8);
                 g.style.alignItems = Align.Center; g.style.justifyContent = Justify.Center; g.style.backgroundColor = sira ? KART_SEC : KOYU;
                 Cerceve(g, sira ? 2f : 1f, sira ? (hazir ? ALTIN_P : KREM) : CERCEVE);
@@ -1758,6 +1759,7 @@ namespace TennisSmash.Game
                 string sy = kariyer.siraSonra < kariyer.siraOnce ? Dil.F("Sıralama: +{0} puan, {1}. sıraya çıktın", kariyer.puanArti, kariyer.siraSonra) : Dil.F("Sıralama: +{0} puan, {1}. sıradasın", kariyer.puanArti, kariyer.siraSonra);
                 var sl2 = Yazi(sy, Y_YARDIM, KREM, true); sl2.style.unityTextAlign = TextAnchor.MiddleCenter; sl2.style.whiteSpace = WhiteSpace.Normal; sl2.style.marginTop = Pt(8); kt.Add(sl2);
             }
+            if (!kazandi) KayipKarti(kt);   // 2026-12-31: neden, çare ve en yakın hedef (Menu.Kayip.cs)
             // Ödül tablosu
             var tb = KartKutu(16); Dolgu(tb, 12, 16); tb.style.marginTop = Pt(12);
             var bs = Kutu(true); Erisim.Isle(bs, ErisimRol.Gizli); var bsb = Kutu(); bsb.style.flexGrow = 1; bs.Add(bsb);
@@ -1769,7 +1771,7 @@ namespace TennisSmash.Game
             // Uzun ralli (2026-12-17): Top'u sayı anında yazıldı (Ilerleme.UzunRalliOdul); burada ayrı satırda gösterilir, toplama girer.
             if (o.topUzunRalli > 0) Kalem(tb, "simge_top_dikis", Dil.F("Uzun ralli × {0}", o.uzunRalliSayi), 0, o.topUzunRalli);
             if (o.topZorluk > 0) Kalem(tb, "simge_yukari", o.kip == Kip.Pro ? "Pro payı" : "Yarı yardımlı payı", 0, o.topZorluk);   // 2026-12-22 (Ilerleme.ZorlukTop)
-            if (o.topGun > 0) Kalem(tb, "simge_hediye", "Günün ilk galibiyeti", 0, o.topGun);
+            if (o.topGun > 0) Kalem(tb, "simge_hediye", o.bekleyen ? "Bekleyen galibiyet ödülü" : "Günün ilk galibiyeti", 0, o.topGun);
             if (o.topSeviye > 0) Kalem(tb, "simge_yukari", "Seviye ödülü", 0, o.topSeviye);
             if (kariyer.ekTop > 0) Kalem(tb, "simge_defne", kariyer.kupaAldi ? Dil.F("Kupa ve {0}", Dil.Kucuk(Dil.T(odulTur))) : Dil.F("{0} galibiyeti", Dil.T(odulTur)), 0, kariyer.ekTop);
             // Toplam (2026-12-26, tasarım bulguları 9. madde): üstünde ince çizgi, sayılar yukarıdakilerle aynı iki sütunda. Önce altın şeritti:
@@ -1777,6 +1779,7 @@ namespace TennisSmash.Game
             Kalem(tb, null, "Toplam", o.xp, o.top + o.topSeviye + o.topUzunRalli + kariyer.ekTop); var tp = tb[tb.childCount - 1];
             tp.style.marginTop = Pt(12); tp.style.paddingTop = Pt(12); tp.style.borderTopWidth = Pt(1); tp.style.borderTopColor = CERCEVE;
             kt.Add(tb);
+            if (!kazandi) KayipHedefKarti(kt);
             VideoMacDugmesi(kt);   // 2026-12-22: isteğe bağlı ödüllü video, ödülü ayrı satırda (Menu.Video.cs)
             OdulGorevSatiri(kt);   // 2026-12-19: bu maçla tamamlanan görev varsa tek satır (Game/MenuGorev.cs)
             OdulIstatSatiri(kt);   // 2026-12-20: maç istatistiği satırı, dokununca ayrı panel (Game/Menu.Istatistik.cs)
