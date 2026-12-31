@@ -152,7 +152,8 @@ namespace TennisSmash.Core
         {
             if (!var_) return "";
             on.xp = Math.Max(on.xp, arka.xp); on.mac = Math.Max(on.mac, arka.mac); on.galibiyet = Math.Max(on.galibiyet, arka.galibiyet);
-            on.sonGun = Math.Max(on.sonGun, arka.sonGun);
+            // Bekleyen galibiyet ödülü sonGun'e bağlı: daha yeni günle gelir, aynı günse az olanı (iki telefonda iki kez ödenmesin).
+            if (arka.sonGun > on.sonGun) { on.sonGun = arka.sonGun; on.galStok = arka.galStok; } else if (arka.sonGun == on.sonGun) on.galStok = Math.Min(on.galStok, arka.galStok);
             for (int i = 0; i < Ilerleme.YETENEK_N; i++) on.kademe[i] = Math.Max(on.kademe[i], arka.kademe[i]);
             // Hediye: daha yeni gün kazanır, sırası onunla gelir (aynı gün iki telefonda alındıysa öndekinin sırası).
             if (arka.hediyeGun > on.hediyeGun) { on.hediyeGun = arka.hediyeGun; on.hediyeSira = arka.hediyeSira; }
