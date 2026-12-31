@@ -323,7 +323,7 @@ namespace TennisSmash.Game
         IEnumerator Mac(int beden, int aci)
         {
             string et = (beden == 1 ? "kadin_" : "erkek_") + (aci == 0 ? "genis" : "yayin"); Kamera.AciAyarla(aci); Kayit.kisi = K(beden); rng = new System.Random(7); int sev = 0;
-            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); var uzR = new List<float>(); int tSay = -1, rSay = -1, son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null; var tutN = new int[2]; var tutT = new float[2]; var tutE = new float[2];
+            var kl = new SortedDictionary<string, Klp>(System.StringComparer.Ordinal); var uz = new List<float>(); var uzR = new List<float>(); var topR = new List<float>(); var kure = root.GetComponentInChildren<BallView>(true).transform.Find("kure"); int tSay = -1, rSay = -1, son = -1, png = 0, sevKare = 0; Faz of = Faz.Bitti; float pngT = -9f; Match M = null; var tutN = new int[2]; var tutT = new float[2]; var tutE = new float[2];
             for (float t = 0f; t < MAC_SN; t += 1f / 30f)
             {
                 if (M == null || M.faz == Faz.Bitti) { root.ZeminSec(1); if (root.Men.Acik) root.MacaGir(); yield return null; M = root.Mac; root.Giydir(Kayit.giyili); of = Faz.Bitti; }
@@ -333,7 +333,7 @@ namespace TennisSmash.Game
                 // Raket–top (2026-12-23): raketin temasa girdiği karede (SporcuView.GIRIS sonrası) kafa merkezi ile temas noktası; top o ana kadar orada çizilir (BallView.VURUS_TUT).
                 var rv = root.Rakip.GetComponentInChildren<SporcuView>();
                 if (sv.TemasSay != tSay) { tSay = sv.TemasSay; if (tSay > 0) { uz.Add(sv.TemasUzak); if (png < 40 && t - pngT > 1.2f) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_temas_" + M.me.klip); } } }
-                if (rv != null && rv.TemasSay != rSay) { rSay = rv.TemasSay; if (rSay > 0) uzR.Add(rv.TemasUzak); }
+                if (rv != null && rv.TemasSay != rSay) { bool ilk = rSay < 0 || M.sonVuran != 1; rSay = rv.TemasSay; if (rSay > 0 && !ilk) { uzR.Add(rv.TemasUzak); if (!rv.ServisVurdu) topR.Add((rv.RaketKafa - kure.position).magnitude); } }   // topR: çizilen top ile raket (2026-12-29)
                 // Hazır ve karşılama duruşu (2026-12-24, yasin: "Karşılama pozisyonunda raket el ve diğer el sporun doğasına uygun olmalı"): sol elin orta
                 // parmağı sap eksenine ne kadar yakın (cm); iki oyuncuda da. Karşılama: RakipServis.
                 foreach (var h in new[] { sv, rv }) if (h != null) { float d = h.SolElSap(); if (d >= 0f) { int q = h == sv ? 0 : 1; tutN[q]++; tutT[q] += d; tutE[q] = Mathf.Max(tutE[q], d); } }
@@ -342,6 +342,7 @@ namespace TennisSmash.Game
                 {
                     string ad = sevinc ? "ara_sevinc" + (sev + 5) % 6 : M.me.klip ?? "?"; Klp k; if (!kl.TryGetValue(ad, out k)) kl[ad] = k = new Klp();
                     Olc(sv, k);
+                    if (rv != null && !sevinc && M.faz == Faz.Ralli) { ad = "rakip_" + (M.op.klip ?? "?"); if (!kl.TryGetValue(ad, out k)) kl[ad] = k = new Klp(); Olc(rv, k); }
                 }
                 if (sevinc) { if (++sevKare % 14 == 0 && png < 40) { Png("mac_" + et + "_" + (png++).ToString("00") + "_sevinc" + (sev + 5) % 6); } }
                 else if (vurdu && t - pngT > 2.5f && png < 40) { pngT = t; Png("mac_" + et + "_" + (png++).ToString("00") + "_" + M.me.klip); }
@@ -349,6 +350,7 @@ namespace TennisSmash.Game
             }
             float ort = 0f, enb = 0f; foreach (var u in uz) { ort += u; enb = Mathf.Max(enb, u); }
             float ortR = 0f, enbR = 0f; foreach (var u in uzR) { ortR += u; enbR = Mathf.Max(enbR, u); } rap.AppendLine("MAC " + et + " rakip vuruş " + uzR.Count + ", raket kafası–top uzaklığı ort " + (uzR.Count > 0 ? ortR / uzR.Count : 0f).ToString("0.00") + " en çok " + enbR.ToString("0.00") + " m");
+            float ortT = 0f, enbT = 0f; int uzakT = 0; foreach (var u in topR) { ortT += u; enbT = Mathf.Max(enbT, u); if (u > .2f) uzakT++; } rap.AppendLine("MAC " + et + " rakip temas karesi " + topR.Count + ", çizilen top–raket ort " + (topR.Count > 0 ? ortT / topR.Count : 0f).ToString("0.00") + " en çok " + enbT.ToString("0.00") + " m, 20 cm üstü " + uzakT);
             for (int q = 0; q < 2; q++) rap.AppendLine("TUTUS " + et + (q == 0 ? "" : " rakip") + " hazır duruş kare " + tutN[q] + ", sol el–sap uzaklığı ort " + (tutN[q] > 0 ? tutT[q] / tutN[q] : 0f).ToString("0.0") + " en çok " + tutE[q].ToString("0.0") + " cm");
             rap.AppendLine("KESİM " + et + " " + SporcuView.KesimIz);
             rap.AppendLine("MAC " + et + " vuruş " + uz.Count + ", raket kafası–top uzaklığı ort " + (uz.Count > 0 ? ort / uz.Count : 0f).ToString("0.00") + " en çok " + enb.ToString("0.00") + " m");

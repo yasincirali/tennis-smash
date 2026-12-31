@@ -96,6 +96,7 @@ namespace TennisSmash.Game
         {
             if (cep == null) { cep = Kit.MeshObj("cep_topu", transform, Kit.Sphere(14, 10), top.GetComponent<Renderer>().sharedMaterial, true).transform; cep.gameObject.SetActive(false); }
             benSv = ben != null ? ben.Sporcu : null; var pv = M.Servisci == 0 ? ben : rakip; var sv = pv != null ? pv.Sporcu : null;
+            RakipTut(M, rakip != null ? rakip.Sporcu : null, dt);
             bool cepVar = sv != null && sv.CepVar; if (cep.gameObject.activeSelf != cepVar) cep.gameObject.SetActive(cepVar);
             if (cepVar) { cep.position = sv.CepPos; cep.localScale = Vector3.one * cap * SporcuView.EL_OLCEK; }
             bool elde = sv != null && sv.TopMod == 1;
@@ -113,6 +114,18 @@ namespace TennisSmash.Game
             float yer = transform.TransformPoint(Vector3.zero).y, yuks = Mathf.Max(0f, hedef.y - yer), k = 1f + yuks * GOLGE_BUYU;
             golge.position = new Vector3(hedef.x, yer + .006f, hedef.z); golge.localScale = new Vector3(k, 1, k) * cap * 1.6f;
             if (zhR.enabled) { zh.position = hedef; zhHedef.position = hedef; }
+        }
+
+        // Rakibin vuruşu (2026-12-29): Core topu vuruş anında yola çıkarır, rakibin raketi temasa 1-3 kare sonra girer; top raketten 30-75 cm uzaktayken yön
+        // değiştiriyordu. Benimkindeki gibi top raket değene kadar temas noktasında durur, sonra RALLI_AK sn'de Core yoluna yetişir. Yalnız çizim.
+        bool rakipTuttu;
+        void RakipTut(Match M, SporcuView rs, float dt)
+        {
+            bool tut = rs != null && rs.TopTut && M.faz == Faz.Ralli && M.sonVuran == 1 && M.topCanli; if (!tut && !rakipTuttu) return;
+            Vector3 c = Kit.W(M.gbx, M.gby, M.gbz), p = vurusYer;
+            if (!tut) { rakipTuttu = false; if (M.faz != Faz.Ralli || M.sonVuran != 1) return; fark = vurusYer - c; farkT = dt; farkAk = RALLI_AK; p = c + fark * FarkSon(); izNokta[0] = p; }
+            else { rakipTuttu = true; izDolu = 0; iz.positionCount = 0; }
+            top.localPosition = sonPos = p; golge.localPosition = new Vector3(p.x, .006f, p.z);
         }
 
         Vector3 vurusYer; float FarkSon() { float u = Mathf.Clamp01(farkT / farkAk); return (1f - u) * (1f - u); }

@@ -65,6 +65,7 @@ namespace TennisSmash.Game
         {
             float w = 0f, h; if (st != null && (hazirlik || vurusta) && hamlePay.TryGetValue(st, out h)) w = h * (hazirlik ? Duz(.18f, .02f, hazT) : 1f - Duz(.12f, .32f, a.klipT));
             hamleW += (w - hamleW) * (1f - Mathf.Exp(-dt / .035f));
+            w = st != null && (hazirlik || vurusta) && hamlePay.ContainsKey(st) ? hazirlik ? Duz(.4f, .25f, hazT) : 1f - Duz(.2f, .4f, a.klipT) : 0f; tabanW += (w - tabanW) * (1f - Mathf.Exp(-dt / .035f));
         }
 
         // Omuz dönüşü: vuruş klibinde leğen de döner (forehandde yan durulur). Koşarken leğen ayak işinden geldiği için bu pay kayboluyor, gövde fileye dönük
